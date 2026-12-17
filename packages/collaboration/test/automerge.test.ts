@@ -32,7 +32,8 @@ function presence(peers: Record<string, AutomergeCursorPresence>) {
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-test("another person's Automerge cursors are drawn where they point, and this editor's selection goes out as cursors", async () => {
+test("remote cursors are drawn and the selection is sent", async () => {
+  // another person's Automerge cursors are drawn where they point, and this editor's selection goes out as cursors
   const { schema } = basicSchemaAdapter;
   const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hello world")])]);
   const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));
@@ -66,7 +67,8 @@ test("another person's Automerge cursors are drawn where they point, and this ed
   expect([A.getCursorPosition(doc, path, cursor.anchor), A.getCursorPosition(doc, path, cursor.head)]).toEqual([0, 5]);
 });
 
-test("a peer with no user or cursor is named by its id, with no position; blur withdraws this editor's cursor", async () => {
+test("a peer without user or cursor is named by its id", async () => {
+  // a peer with no user or cursor is named by its id, with no position; blur withdraws this editor's cursor
   const { schema } = basicSchemaAdapter;
   const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hi")])]);
   const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));

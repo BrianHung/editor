@@ -17,7 +17,8 @@ async function compose(page: Page, field: Locator, text: string) {
 }
 
 // The registry's suggestion list asks of every key before the field does: both get one answer.
-test("the Enter that commits IME text in the link field is the IME's, whoever asks; the next one links", async ({ page }) => {
+test("the IME's commit Enter in the link field is the IME's", async ({ page }) => {
+  // the Enter that commits IME text in the link field is the IME's, whoever asks; the next one links
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -35,7 +36,8 @@ test("the Enter that commits IME text in the link field is the IME's, whoever as
   await expect(text).toBeFocused();
 });
 
-test("the Enter that commits IME text in an equation's field is the IME's; the next one closes it", async ({ page }) => {
+test("the IME's commit Enter in an equation field is the IME's", async ({ page }) => {
+  // the Enter that commits IME text in an equation's field is the IME's; the next one closes it
   await page.goto("/examples/math/");
   const editor = page.getByLabel("Math demo", { exact: true });
   const equation = editor.locator("[data-node=math_inline]");

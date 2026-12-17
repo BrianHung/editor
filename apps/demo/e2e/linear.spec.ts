@@ -36,9 +36,8 @@ async function description(page: Page) {
  * and the comment box (coauthor's docs/parity/linear-comment.linear.json). Offsets are read from
  * inside a box's border, so its half-pixel ring, drawn a whole pixel at 1x, moves nothing.
  */
-test("Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px under the text above; text sits 16px under a title, 6px under a subheading", async ({
-  page,
-}) => {
+test("issue: description heading sizes and spacing", async ({ page }) => {
+  // Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px under the text above; text sits 16px under a title, 6px under a subheading
   const text = await description(page);
   for (const line of ["# One", "under one", "## Two", "under two", "### Three", "under three"]) {
     await page.keyboard.type(line);
@@ -68,9 +67,8 @@ test("Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px unde
     ]);
 });
 
-test("Linear, as measured: Inter at 15/24px, 450, -0.1px; a list 6px under the text, its items 6px apart and 24px in a level; 22px around a quote and a code block", async ({
-  page,
-}) => {
+test("issue, as measured: body text, lists and quotes", async ({ page }) => {
+  // Linear, as measured: Inter at 15/24px, 450, -0.1px; a list 6px under the text, its items 6px apart and 24px in a level; 22px around a quote and a code block
   const text = await description(page);
   expect(await css(text, ["font-family", "font-size", "line-height", "font-weight", "letter-spacing"])).toEqual({
     "font-family": expect.stringMatching(/^"Inter Variable", /),
@@ -130,9 +128,8 @@ test("Linear, as measured: Inter at 15/24px, 450, -0.1px; a list 6px under the t
   ).toEqual({ width: "7.5px", fromText: -20.25 });
 });
 
-test("Linear, as measured: code at 12/20px, inline at 15/16 of the text; a code block's gutter 16px in and 20px from the code, its header 6px down and 10px in", async ({
-  page,
-}) => {
+test("issue, as measured: inline code and code blocks", async ({ page }) => {
+  // Linear, as measured: code at 12/20px, inline at 15/16 of the text; a code block's gutter 16px in and 20px from the code, its header 6px down and 10px in
   const text = await description(page);
   await page.keyboard.type("an `inline` word");
   expect(await css(text.locator(":not(pre) > code").last(), ["font-family", "font-size", "padding", "border-radius"])).toEqual({
@@ -173,9 +170,8 @@ test("Linear, as measured: code at 12/20px, inline at 15/16 of the text; a code 
   expect(new Set(buttons)).toEqual(new Set(["26x26"]));
 });
 
-test("Linear, as measured: a to-do's 14px box, rounded 3px, its text 24px in and 10px after it, at 65% when done; nested and flat lists alike", async ({
-  page,
-}) => {
+test("issue, as measured: to-do boxes and text", async ({ page }) => {
+  // Linear, as measured: a to-do's 14px box, rounded 3px, its text 24px in and 10px after it, at 65% when done; nested and flat lists alike
   await page.goto("/gallery/#linear");
   const nested = await listLayout(page.getByLabel("Linear nested lists"));
   expect(nested.items.map(({ text, x }) => `${text} ${x}`)).toEqual([
@@ -199,9 +195,8 @@ test("Linear, as measured: a to-do's 14px box, rounded 3px, its text 24px in and
   expect(await listLayout(page.getByLabel("Linear flat lists"))).toEqual(nested);
 });
 
-test("Linear, as measured: the comment box is one row with 10px corners: a 20px avatar on the text's line, the text 12px down, send a 24px circle 16px in", async ({
-  page,
-}) => {
+test("issue, as measured: the comment box row", async ({ page }) => {
+  // Linear, as measured: the comment box is one row with 10px corners: a 20px avatar on the text's line, the text 12px down, send a 24px circle 16px in
   const { scene, box } = await comment(page);
   const composer = scene.locator("[data-slot=message-composer]");
   expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "10px", padding: "12px 16px" });
@@ -219,7 +214,7 @@ test("Linear, as measured: the comment box is one row with 10px corners: a 20px 
   });
 });
 
-test("Linear: / opens its blocks below the caret, and marks the query", async ({ page }) => {
+test("issue: / opens blocks below the caret", async ({ page }) => {
   // A window with room under the comment box, which ends the scene.
   await page.setViewportSize({ width: 1280, height: 1000 });
   const { box } = await comment(page);
@@ -240,7 +235,7 @@ test("Linear: / opens its blocks below the caret, and marks the query", async ({
   await expect(box.locator("[data-autocomplete-query]")).toHaveCount(0);
 });
 
-test("Linear: Enter in the comment box's menu picks the block and sends nothing", async ({ page }) => {
+test("issue: Enter in the comment menu picks, not sends", async ({ page }) => {
   const { scene, box } = await comment(page);
   const before = await scene.locator("article").count();
   await page.keyboard.type("/numb");
@@ -250,7 +245,7 @@ test("Linear: Enter in the comment box's menu picks the block and sends nothing"
   await expect(scene.locator("article")).toHaveCount(before);
 });
 
-test("Linear: Enter with no results keeps the text and sends nothing", async ({ page }) => {
+test("issue: Enter with no results sends nothing", async ({ page }) => {
   const { scene, box } = await comment(page);
   const before = await scene.locator("article").count();
   await page.keyboard.type("/zzzz");
@@ -263,7 +258,7 @@ test("Linear: Enter with no results keeps the text and sends nothing", async ({ 
   await expect(scene.locator("article")).toHaveCount(before);
 });
 
-test("Linear: a mention is one atom, and one Backspace deletes it", async ({ page }) => {
+test("issue: one Backspace deletes a mention", async ({ page }) => {
   const { box } = await comment(page);
   await page.keyboard.type("hi @gra");
   await expect(page.getByRole("listbox", { name: "People" })).toContainText("Users");
@@ -275,14 +270,15 @@ test("Linear: a mention is one atom, and one Backspace deletes it", async ({ pag
   await expect(box).toHaveText("hi ");
 });
 
-test("Linear: ⌘⇧9 makes a numbered list", async ({ page }) => {
+test("issue: ⌘⇧9 makes a numbered list", async ({ page }) => {
   const { box } = await comment(page);
   await page.keyboard.type("one");
   await page.keyboard.press("ControlOrMeta+Shift+9");
   await expect(box.locator("ol li")).toHaveText("one");
 });
 
-test("Linear: the selection toolbar is a pill in Linear's order, and its … menu underlines and quotes", async ({ page }) => {
+test("issue: the selection toolbar pill and its … menu", async ({ page }) => {
+  // Linear: the selection toolbar is a pill in Linear's order, and its … menu underlines and quotes
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
@@ -310,7 +306,8 @@ test("Linear: the selection toolbar is a pill in Linear's order, and its … men
   await expect(text.locator("blockquote")).toHaveCount(1);
 });
 
-test("Linear: a code block's line numbers stay put while its code scrolls; Enter on two blank lines at its end leaves it", async ({ page }) => {
+test("issue: code line numbers stay; two blank Enters leave", async ({ page }) => {
+  // Linear: a code block's line numbers stay put while its code scrolls; Enter on two blank lines at its end leaves it
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
@@ -336,7 +333,7 @@ test("Linear: a code block's line numbers stay put while its code scrolls; Enter
   await expect(text.locator("pre + p")).toHaveText("after");
 });
 
-test("Linear: a code block's header ends with Delete, which takes the block out", async ({ page }) => {
+test("issue: a code block header's Delete removes it", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");

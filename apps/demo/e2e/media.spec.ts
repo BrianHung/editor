@@ -32,7 +32,7 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
   await expect(blocks.nth(before.indexOf("IMG"))).toHaveText(text);
 });
 
-test("an empty image takes a link at once; its alt text comes from its toolbar after", async ({ page }) => {
+test("an empty image takes a link, then alt text", async ({ page }) => {
   await page.goto("/examples/image/");
   const editor = page.getByLabel("Image demo");
   const empty = editor.locator("[data-node=image][data-empty]");
@@ -57,7 +57,7 @@ test("an empty image takes a link at once; its alt text comes from its toolbar a
   await expect(image).toHaveAttribute("alt", "A leaf");
 });
 
-test("/video takes a file link and plays it; a YouTube link makes an embed", async ({ page }) => {
+test("/video plays a file link; a video site embeds", async ({ page }) => {
   await page.goto("/examples/video/");
   const editor = page.getByLabel("Video demo");
   await editor.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));

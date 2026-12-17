@@ -11,7 +11,8 @@ afterEach(cleanup);
 const extension = union(basicSetup(), mentions());
 const { schema } = createState(extension);
 
-test("a block ending in a mention, copied from a message, gains no line break from the view's trailing <br>", () => {
+test("a block ending in a mention copies without a break", () => {
+  // a block ending in a mention, copied from a message, gains no line break from the view's trailing <br>
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("see "), schema.nodes.mention!.create({ id: "u1", label: "Ada" })])]);
   const { container } = render(
     <Message.Root extension={extension} content={doc}>

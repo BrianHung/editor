@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({
-  page,
-}) => {
+test("resting on a page mention shows a preview card", async ({ page }) => {
+  // resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it
   // Room below the demo, so the card opens under the mention rather than flipping above it.
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/examples/link-popover/");
@@ -32,7 +31,8 @@ test("resting on a page mention loads a small read-only copy of the page under i
   await expect(card.getByText("https://prosemirror.net")).toBeHidden();
 });
 
-test("a mention selected from the keyboard opens its card, as resting the pointer on it does; Escape closes it", async ({ page }) => {
+test("a keyboard-selected mention opens its card", async ({ page }) => {
+  // a mention selected from the keyboard opens its card, as resting the pointer on it does; Escape closes it
   await page.goto("/examples/link-popover/");
   const text = page.getByLabel("Link preview demo");
   const card = page.locator("[data-base-ui-portal]");
@@ -49,9 +49,8 @@ test("a mention selected from the keyboard opens its card, as resting the pointe
   await expect(card.getByText("What ships this quarter")).toBeHidden();
 });
 
-test("the card is never visible without its content: it loads while the pointer rests, opens once at its size, switches without an empty frame, opens at once from the cache, and never shows for a pass-by", async ({
-  page,
-}) => {
+test("the card never shows empty", async ({ page }) => {
+  // the card is never visible without its content: it loads while the pointer rests, opens once at its size, switches without an empty frame, opens at once from the cache, and never shows for a pass-by
   await page.goto("/examples/link-popover/");
   const text = page.getByLabel("Link preview demo");
   const card = page.locator("[data-base-ui-portal]");

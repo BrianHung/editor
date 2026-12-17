@@ -49,7 +49,8 @@ async function peers(content: string) {
   return { ada, bob };
 }
 
-test("with y-prosemirror, another peer's keystroke keeps folds and cursors here where they were in the text", async () => {
+test("a peer keystroke keeps local folds and cursors in place", async () => {
+  // with y-prosemirror, another peer's keystroke keeps folds and cursors here where they were in the text
   const { ada, bob } = await peers("<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>");
   expect(bob.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   // Bob folds the toggle and sees Ada's cursor on "summary".
@@ -65,7 +66,7 @@ test("with y-prosemirror, another peer's keystroke keeps folds and cursors here 
   expect(bob.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("summary");
 });
 
-test("blocks selected as blocks stay so, mapped, when a peer types elsewhere", async () => {
+test("selected blocks stay selected when a peer types elsewhere", async () => {
   const { ada, bob } = await peers("<p>one</p><p>two</p><p>three</p>");
   ada.dispatch(ada.state.tr.setSelection(BlockSelection.create(ada.state.doc, 5, 10)));
   bob.dispatch(bob.state.tr.insertText("x", 1));

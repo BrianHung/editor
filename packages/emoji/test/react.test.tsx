@@ -51,7 +51,8 @@ function type(text: string) {
 }
 const press = (key: string) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
 
-test("the : completions offer emoji for the query, and Enter inserts the highlighted one", async () => {
+test(": completions insert the highlighted emoji on Enter", async () => {
+  // the : completions offer emoji for the query, and Enter inserts the highlighted one
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <Editor.Root extension={extension}>
@@ -78,7 +79,7 @@ test("the : completions offer emoji for the query, and Enter inserts the highlig
 // emoji it is given, and all 1,900 take seconds under load.
 const grid = { ...data, emojis: data.emojis.slice(0, 24) };
 
-test("arrow keys move through the picker's grid, and picking inserts into the editor", async () => {
+test("arrows move through the grid; picking inserts", async () => {
   render(
     <EmojiProvider renderer="native" data={grid} defaultFrequents={{}}>
       <Editor.Root extension={extension}>
@@ -157,7 +158,8 @@ function SuggestionMenu() {
   );
 }
 
-test("useEmojiMenu gives a view the app owns the : list in emoji-components' shape; the editor keeps the keys", async () => {
+test("useEmojiMenu gives an app-owned view the : list", async () => {
+  // useEmojiMenu gives a view the app owns the : list in emoji-components' shape; the editor keeps the keys
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <OwnedView>
@@ -199,7 +201,7 @@ test("useEmojiMenu gives a view the app owns the : list in emoji-components' sha
   expect(view.state.doc.textContent).toBe("hi 😃 :tad");
 });
 
-test("useEmojiMenu's insert puts a picker's emoji in place of the query", async () => {
+test("useEmojiMenu's insert replaces the query", async () => {
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <OwnedView>
@@ -225,7 +227,8 @@ test("useEmojiMenu's insert puts a picker's emoji in place of the query", async 
   expect(view.state.doc.textContent).toBe("go 🎉");
 });
 
-test("useEmojiMenu's query and insert are the : query's, though another source's list starts before it", async () => {
+test("useEmojiMenu follows the : query among other sources", async () => {
+  // useEmojiMenu's query and insert are the : query's, though another source's list starts before it
   // An @ source for full names, as a people menu has: single spaces allowed in the query.
   const people: CompletionSource = (ctx) => {
     const t = ctx.trigger("@", { spaced: true });
@@ -277,7 +280,7 @@ function Grid() {
   useEmojiMenu({ ownKeys: true });
   return null;
 }
-test("a grid kept mounted keeps its keys after another list has come and gone", async () => {
+test("a mounted grid keeps its keys after another list", async () => {
   const slash: CompletionSource = (ctx) => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Heading 1" }, { label: "Quote" }], validFor: /^\w*$/ };
@@ -318,7 +321,8 @@ function GridMenu() {
   );
 }
 
-test("a grid that takes its own keys: the arrows move its highlight, Enter inserts its emoji for the query, and Escape still closes", async () => {
+test("a grid with its own keys moves, inserts and closes", async () => {
+  // a grid that takes its own keys: the arrows move its highlight, Enter inserts its emoji for the query, and Escape still closes
   render(
     <EmojiProvider renderer="native" data={grid} defaultFrequents={{}}>
       <OwnedView completions={emojiCompletions({ matchBy: "search", limit: 200 })}>
@@ -360,7 +364,8 @@ function Completions({ limit, matchBy }: { limit?: number; matchBy?: "shortcode"
   return null;
 }
 
-test("useEmojiCompletions readies a lazy editor's : list under Editor.Provider as it mounts, and its options follow its props", async () => {
+test("useEmojiCompletions readies a lazy list as it mounts", async () => {
+  // useEmojiCompletions readies a lazy editor's : list under Editor.Provider as it mounts, and its options follow its props
   const box = (limit: number) => (
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <OwnedView lazy completions={emojiCompletions()}>

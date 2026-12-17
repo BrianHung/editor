@@ -22,7 +22,7 @@ const at = (view: ReturnType<typeof setup>["view"], text: string) => {
   return found;
 };
 
-test("a row left with one column gives way to its blocks, the cursor staying in them", () => {
+test("a row left with one column unwraps around the cursor", () => {
   const { view, doc, select } = page(row("<p>A</p><p>A2</p>", "<p>B</p>"));
   select(at(view, "A2") + 2);
   // B's column goes: the row unwraps, and the cursor is still after the A2's "A".
@@ -32,7 +32,8 @@ test("a row left with one column gives way to its blocks, the cursor staying in 
   expect(view.state.selection.from).toBe(at(view, "A2") + 2);
 });
 
-test("a row pasted into a column is flattened into it; a column with no width in a sized row gets an equal share", () => {
+test("a pasted row flattens; unsized columns get equal shares", () => {
+  // a row pasted into a column is flattened into it; a column with no width in a sized row gets an equal share
   const { view, doc } = page(row("<p>A</p>", "<p>B</p>"));
   const nested = view.state.schema.nodeFromJSON({
     type: "column_list",
@@ -50,7 +51,8 @@ test("a row pasted into a column is flattened into it; a column with no width in
   expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.225, 0.525, 0.25]);
 });
 
-test("/3 columns takes an empty line's place, with the cursor in the first; Turn into keeps the text", () => {
+test("/3 columns replaces an empty line; Turn into keeps text", () => {
+  // /3 columns takes an empty line's place, with the cursor in the first; Turn into keeps the text
   const { view, doc, select, type } = page("<p>Intro</p><p></p>");
   select(at(view, "") + 1);
   view.dispatch(view.state.tr);
@@ -68,7 +70,8 @@ test("/3 columns takes an empty line's place, with the cursor in the first; Turn
   expect(view.state.selection.$from.parent.textContent).toBe("Intro");
 });
 
-test("a block dropped beside another makes a row; beside a column, a new column; leaving one column unwraps it", () => {
+test("dropping beside a block or column makes or grows a row", () => {
+  // a block dropped beside another makes a row; beside a column, a new column; leaving one column unwraps it
   const { view, doc } = page("<p>A</p><p>B</p><p>C</p>");
   const move = (text: string, target: number, side: "left" | "right") => {
     const pos = at(view, text);
@@ -93,7 +96,7 @@ test("a block dropped beside another makes a row; beside a column, a new column;
   expect(doc()).toBe('doc(paragraph("C"), column_list(column(paragraph("A")), column(paragraph("B")), column(paragraph("D"))))');
 });
 
-test("placeBeside says no, dry or run alike, beside a block that holds what is dragged", () => {
+test("placeBeside refuses a block that holds the dragged one", () => {
   const { view, doc } = page("<blockquote><p>A</p></blockquote><p>B</p>");
   const quote = 0;
   const a = at(view, "A");
@@ -103,7 +106,8 @@ test("placeBeside says no, dry or run alike, beside a block that holds what is d
   expect(doc()).toBe('doc(blockquote(paragraph("A")), paragraph("B"))');
 });
 
-test("Backspace at a column's start joins it to the column before, which then gives way", () => {
+test("Backspace at a column's start joins it to the one before", () => {
+  // Backspace at a column's start joins it to the column before, which then gives way
   const { view, doc, select, press } = page(`${row("<p>A</p><p>A2</p>", "<p>B</p>")}<p>After</p>`);
   select(at(view, "B") + 1);
   press("Backspace");
@@ -111,7 +115,8 @@ test("Backspace at a column's start joins it to the column before, which then gi
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
 });
 
-test("Backspace at a column's start joins only into a line that takes its content as it is; otherwise it selects the block before", () => {
+test("Backspace joins columns only into a fitting line", () => {
+  // Backspace at a column's start joins only into a line that takes its content as it is; otherwise it selects the block before
   const extension = union(basicSetup(), columns());
   const b = tagged<"code_block" | "code_figure" | "code_caption" | "column_list" | "column" | "strong">(extension);
   const code = b.code_block;
@@ -130,7 +135,8 @@ test("Backspace at a column's start joins only into a line that takes its conten
   expect(current.doc()).toBe('doc(code_block("codeb"))');
 });
 
-test("Backspace at the start of a line after a row joins it to the end of the row's last column", () => {
+test("Backspace after a row joins into its last column", () => {
+  // Backspace at the start of a line after a row joins it to the end of the row's last column
   const { view, doc, select, press } = page(`${row("<p>A</p>", "<p>B</p>")}<p>C</p>`);
   select(at(view, "C") + 1);
   press("Backspace");
@@ -138,14 +144,16 @@ test("Backspace at the start of a line after a row joins it to the end of the ro
   expect(view.state.selection.from).toBe(at(view, "BC") + 2);
 });
 
-test("Backspace at the start of a list item with items under it, first in a column, takes the item out of the list, its children kept", () => {
+test("Backspace on a nested item first in a column lifts it", () => {
+  // Backspace at the start of a list item with items under it, first in a column, takes the item out of the list, its children kept
   const { view, doc, select, press } = page(row("<p>A</p>", "<ul><li><p>x</p><ul><li><p>child</p></li></ul></li></ul>"));
   select(at(view, "x") + 1);
   press("Backspace");
   expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("x"), bullet_list(list_item(paragraph("child"))))))');
 });
 
-test("Backspace at the start of a column's first list item makes it text where it is, as anywhere else", () => {
+test("Backspace on a column's first list item makes it text", () => {
+  // Backspace at the start of a column's first list item makes it text where it is, as anywhere else
   for (const [list, close] of [
     ["<ol><li><p>t2</p></li><li><p>t3</p></li></ol>", 'column(paragraph("t2"), ordered_list(list_item(paragraph("t3"))))'],
     ["<ul><li><p>t2</p></li></ul>", 'column(paragraph("t2"))'],
@@ -162,7 +170,8 @@ test("Backspace at the start of a column's first list item makes it text where i
   current = undefined;
 });
 
-test("Backspace at the start of a to-do, a toggle heading or a flat list's item that begins a column does what it does anywhere: the column stays", () => {
+test("Backspace on a special block starting a column keeps it", () => {
+  // Backspace at the start of a to-do, a toggle heading or a flat list's item that begins a column does what it does anywhere: the column stays
   for (const flat of [false, true]) {
     const extension = union(flat ? flatListSetup() : basicSetup(), columns());
     const b = tagged<"list" | "checklist_item" | "toggle_heading" | "column_list" | "column">(extension);
@@ -189,7 +198,8 @@ test("Backspace at the start of a to-do, a toggle heading or a flat list's item 
   current = undefined;
 });
 
-test("Quote or Callout over blocks before a row and in its columns keeps the columns: each column's blocks are wrapped in it", () => {
+test("Quote or Callout across a row wraps each column's blocks", () => {
+  // Quote or Callout over blocks before a row and in its columns keeps the columns: each column's blocks are wrapped in it
   for (const [id, open, close] of [
     ["quote", "<blockquote>", "</blockquote>"],
     ["callout", "<aside data-node='callout'><div data-slot='callout-body'>", "</div></aside>"],
@@ -208,7 +218,8 @@ test("Quote or Callout over blocks before a row and in its columns keeps the col
   current = undefined;
 });
 
-test("a preview draws shares on a row's columns, leaving the document alone, until it changes", () => {
+test("a preview draws column shares without changing the doc", () => {
+  // a preview draws shares on a row's columns, leaving the document alone, until it changes
   const { view } = page(row("<p>A</p>", "<p>B</p>"));
   const pos = at(view, "A") - 2;
   const width = () =>

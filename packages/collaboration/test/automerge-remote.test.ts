@@ -44,7 +44,8 @@ afterEach(() => view?.destroy());
 // known as remote, as Yjs's and Loro's are: comments don't report it to `onChange` (to be stored as
 // this peer's), block ids aren't written over it, and the suggest mode doesn't rewrite it as this
 // person's suggestion.
-test("with automergeSync, another peer's Automerge change is known as remote, and this editor's own isn't", async () => {
+test("automergeSync marks peer changes remote, own changes local", async () => {
+  // with automergeSync, another peer's Automerge change is known as remote, and this editor's own isn't
   const { schema } = basicSchemaAdapter;
   const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hello world")])]);
   const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));

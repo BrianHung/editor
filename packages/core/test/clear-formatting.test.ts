@@ -24,7 +24,8 @@ const extension = union(
 
 const { doc, p, strong, em, link } = tagged<"strong" | "em" | "link">(extension);
 
-test("clearFormatting takes the styles off the selection and keeps its links; it needs a selection with some", () => {
+test("clearFormatting removes styles and keeps links", () => {
+  // clearFormatting takes the styles off the selection and keeps its links; it needs a selection with some
   const start = doc(p("<a>", strong("bold ", em("both")), " ", link({ href: "/x" }, strong("link")), " plain<b>"));
   const view = new EditorView(document.createElement("div"), { state: createState(extension, { content: start }) });
   const { a: from = 0, b: to = 0 } = start.tag;

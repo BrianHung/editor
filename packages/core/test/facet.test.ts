@@ -6,7 +6,8 @@ import { resolveExtension, settle } from "../src/binding";
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
 describe("facets", () => {
-  test("inputs combine highest priority first, then in the order given; nothing added gives combine([])", () => {
+  test("inputs combine by priority, then order", () => {
+    // inputs combine highest priority first, then in the order given; nothing added gives combine([])
     const names = Facet.define<string>();
     const first = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "none" });
     const state = createState(union(base, names.of("a"), Prec.high(names.of("b")), names.of("c"), Prec.low(union(names.of("d"), first.of("x")))));
@@ -15,7 +16,7 @@ describe("facets", () => {
     expect(facetValue(createState(base), first)).toBe("none");
   });
 
-  test("enables adds its extension once, however many inputs there are", () => {
+  test("enables adds its extension once", () => {
     let made = 0;
     const plugin = plugins.of(() => {
       made++;
@@ -96,7 +97,7 @@ describe("compartments", () => {
     return next;
   };
 
-  test("reconfigure changes what one holds, out of history, and keeps everything else", () => {
+  test("reconfigure changes one value, out of history", () => {
     const mode = Compartment.define();
     const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const outside = new Plugin({});
@@ -118,7 +119,8 @@ describe("compartments", () => {
     expect(Compartment.define().reconfigure(label.of("x"))(state)).toBe(false);
   });
 
-  test("a plugin's state reads the reconfigured value in the transaction that reconfigures it", () => {
+  test("a plugin state reads the value in the same transaction", () => {
+    // a plugin's state reads the reconfigured value in the transaction that reconfigures it
     const mode = Compartment.define();
     const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const reader = plugins.of(
@@ -128,7 +130,7 @@ describe("compartments", () => {
     expect(state.plugins.map((p) => p.getState(state))).toContain("view");
   });
 
-  test("a configuration made again starts from what transactions reconfigured", () => {
+  test("a rebuilt configuration starts from reconfigured values", () => {
     const mode = Compartment.define();
     const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const next = run(createState(union(base, mode.of(label.of("edit")))), mode.reconfigure(label.of("view")));
@@ -137,7 +139,7 @@ describe("compartments", () => {
     expect(facetValue(next.reconfigure({ plugins: resolveExtension(root, { schema: next.schema, state: next }).plugins }), label)).toBe("view");
   });
 
-  test("a reconfiguration that changes keys takes effect once the state settles", () => {
+  test("key reconfiguration applies once the state settles", () => {
     const slot = Compartment.define();
     const bold = () => true;
     const state = createState(union(base, slot.of(keymap.of({}))));
@@ -150,13 +152,14 @@ describe("compartments", () => {
     expect(slot.get(settled)).toBe(slot.get(applied));
   });
 
-  test("a reconfiguration that adds a node throws: the schema is fixed when the state is made", () => {
+  test("adding a node by reconfiguration throws", () => {
+    // a reconfiguration that adds a node throws: the schema is fixed when the state is made
     const slot = Compartment.define();
     const state = createState(union(base, slot.of(union())));
     expect(() => run(state, slot.reconfigure(nodeSpecs.of({ figure: { content: "text*" } })))).toThrow(expect.objectContaining({ code: "core/not-in-schema" }));
   });
 
-  test("a plugin that read a facet is made again when a compartment changes it", () => {
+  test("a plugin that read a facet is rebuilt on change", () => {
     const names = Facet.define<string>();
     const slot = Compartment.define();
     const seen: (readonly string[])[] = [];
@@ -171,7 +174,7 @@ describe("compartments", () => {
 });
 
 describe("named commands", () => {
-  test("handlers run by priority until one applies, then the fallback", () => {
+  test("handlers run by priority, then the fallback", () => {
     const seen: string[] = [];
     const step =
       (name: string, applies = false) =>
@@ -206,7 +209,8 @@ describe("named commands", () => {
   });
 });
 
-test("combineConfig takes each option from the input that sets it, else its default; two different values conflict unless merged", () => {
+test("combineConfig merges options and flags conflicts", () => {
+  // combineConfig takes each option from the input that sets it, else its default; two different values conflict unless merged
   interface Options {
     limit?: number | undefined;
     label?: string | null | undefined;

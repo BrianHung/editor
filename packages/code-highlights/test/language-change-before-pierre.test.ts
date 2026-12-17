@@ -15,7 +15,8 @@ function viewOf(content: string) {
   return view;
 }
 
-test("before Pierre loads, a painted block whose language changes keeps no colours of its old language", async () => {
+test("a language change before Pierre loads drops old colours", async () => {
+  // before Pierre loads, a painted block whose language changes keeps no colours of its old language
   const view = viewOf('<pre><code class="language-ts">const a = "x";</code></pre><pre><code class="language-python">def f(): pass</code></pre>');
   const tokens = (block: number) => view.dom.children[block]!.querySelectorAll("span[data-code-token]").length;
   // Painted once its lexer arrives, whenever the other's does.

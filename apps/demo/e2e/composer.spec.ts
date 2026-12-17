@@ -30,7 +30,8 @@ for (const { name, viewport } of sizes)
       test.use({ viewport, colorScheme });
       const phone = name === "phone";
 
-      test("ChatGPT: one row, then the text's own row once it wraps; the model leaves on a phone", async ({ page }) => {
+      test("chat box: one row, then its own row once text wraps", async ({ page }) => {
+        // ChatGPT: one row, then the text's own row once it wraps; the model leaves on a phone
         const { region, composer } = await scene(page, "ChatGPT");
         const send = region.getByRole("button", { name: "Send" });
         expect(await inside(send, composer)).toBe(true);
@@ -47,7 +48,7 @@ for (const { name, viewport } of sizes)
         expect((await composer.boundingBox())!.x + (await composer.boundingBox())!.width).toBeLessThanOrEqual(viewport.width);
       });
 
-      test("Claude: the text on top, then + and send in a row under it", async ({ page }) => {
+      test("prompt box: text on top, + and send below", async ({ page }) => {
         const { region, composer } = await scene(page, "Claude");
         const [text, plus, voice] = await Promise.all([
           composer.getByRole("textbox").boundingBox(),
@@ -62,7 +63,7 @@ for (const { name, viewport } of sizes)
         await expect(composer.getByRole("button", { name: "Send" })).toBeEnabled();
       });
 
-      test("Slack: send at the box's bottom right; Enter sends and empties the box", async ({ page }) => {
+      test("message box: send at bottom right; Enter sends", async ({ page }) => {
         const { region, composer } = await scene(page, "Slack");
         const send = region.getByRole("button", { name: "Send now" });
         expect(await inside(send, composer)).toBe(true);
@@ -73,7 +74,7 @@ for (const { name, viewport } of sizes)
         await expect(composer).toHaveAttribute("data-empty", "");
       });
 
-      test("Linear: ⌘Enter sends a comment; Enter starts a line", async ({ page }) => {
+      test("issue comment: ⌘Enter sends; Enter starts a line", async ({ page }) => {
         const { region, composer } = await scene(page, "Linear");
         const box = region.getByLabel("Leave a comment…");
         await box.click();
@@ -86,7 +87,8 @@ for (const { name, viewport } of sizes)
         await expect(composer).toHaveAttribute("data-empty", "");
       });
 
-      test("Notion and Linear comments: Edit opens the comment in a box with Cancel and Save; Escape cancels", async ({ page }) => {
+      test("comments: Edit opens a box with Cancel and Save", async ({ page }) => {
+        // Notion and Linear comments: Edit opens the comment in a box with Cancel and Save; Escape cancels
         await page.goto("/examples/comment-composer/");
         for (const [i, send] of [
           [0, "ControlOrMeta+Enter"],

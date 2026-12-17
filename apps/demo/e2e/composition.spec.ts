@@ -6,7 +6,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/examples/composition/");
 });
 
-test("the slash menu's parts work in the app's own popover: its heading, the rows, picking one, and its empty state", async ({ page }) => {
+test("slash menu parts work in the app's own popover", async ({ page }) => {
+  // the slash menu's parts work in the app's own popover: its heading, the rows, picking one, and its empty state
   const text = page.getByLabel("Slash menu in a popover");
   await text.locator("p").last().click();
   await page.keyboard.type("/");
@@ -33,7 +34,8 @@ test("the slash menu's parts work in the app's own popover: its heading, the row
   await expect(picker).toBeHidden();
 });
 
-test("the block handle's parts take the app's own menu, and leave out the + it didn't add", async ({ page }) => {
+test("block handle parts take the app's own menu", async ({ page }) => {
+  // the block handle's parts take the app's own menu, and leave out the + it didn't add
   const text = page.getByLabel("Block handle with its own menu");
   const options = page.getByRole("button", { name: "Block options" });
   await text.locator("h2").hover();
@@ -54,7 +56,7 @@ test("the block handle's parts take the app's own menu, and leave out the + it d
   await expect(text.locator("p").nth(2)).toHaveText((await text.locator("p").nth(1).textContent()) ?? "");
 });
 
-test("a page's parts let the app render its own title above the text", async ({ page }) => {
+test("page parts let the app render its own title", async ({ page }) => {
   const title = page.getByRole("textbox", { name: "Title" });
   const text = page.getByLabel("Page text");
   // The title isn't in the document.

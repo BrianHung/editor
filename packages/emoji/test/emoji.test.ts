@@ -27,7 +27,8 @@ const searchEmoji = (s: typeof store, query: string, options: Parameters<typeof 
   return found;
 };
 
-test("search puts the exact shortcode first, then those it starts by how commonly each means it, then keywords; what you pick most rises, in your skin tone", () => {
+test("search ranks exact, prefix, then keywords, then usage", () => {
+  // search puts the exact shortcode first, then those it starts by how commonly each means it, then keywords; what you pick most rises, in your skin tone
   expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
   // Smiling in name and keywords both, 😃 and 😄 come before 😏 smirk, as in the apps.
   const smi = searchEmoji(store, "smi").map((m) => m.emoji);
@@ -55,7 +56,8 @@ test("search puts the exact shortcode first, then those it starts by how commonl
   expect(searchEmoji(store, "thumbsup")[0]).toMatchObject({ emoji: "👍🏽", unified: "1f44d-1f3fd" });
 });
 
-test("rank and keywords are an app's data: the shortest shortcode first, as a chat app lists them; or an app's own order and words", () => {
+test("rank and keywords can come from the app", () => {
+  // rank and keywords are an app's data: the shortest shortcode first, as a chat app lists them; or an app's own order and words
   const codes = (query: string, options: Parameters<typeof findEmoji>[2]) => searchEmoji(store, query, options).map((m) => m.shortcode);
   expect(codes("smi", { rank: "shortest", limit: 4 })).toEqual(["smile", "smirk", "smiley", "smile_cat"]);
   // 😉 has no word "smile" in the data; an app's keywords find it, and its order puts it third, or
@@ -66,7 +68,8 @@ test("rank and keywords are an app's data: the shortest shortcode first, as a ch
   expect(codes("smi", { limit: 40 })).not.toContain("wink");
 });
 
-test("matchBy: by shortcode, the shortcodes the query starts, marked; by search, names and keywords, as emoji-components' suggestions match", () => {
+test("matchBy picks shortcode or name and keyword matching", () => {
+  // matchBy: by shortcode, the shortcodes the query starts, marked; by search, names and keywords, as emoji-components' suggestions match
   const by = (query: string, matchBy: "shortcode" | "search") => searchEmoji(store, query, { matchBy, limit: 3 });
   const [first, second] = by("party", "shortcode");
   expect([first, second].map((m) => [m?.emoji, m?.shortcode, m?.match])).toEqual([
@@ -82,7 +85,8 @@ test("matchBy: by shortcode, the shortcodes the query starts, marked; by search,
   expect(searchEmoji(store, "party", { limit: 3 })).toEqual(by("party", "shortcode"));
 });
 
-test("emojiCompletions by search offers names and keywords, and waits for a search engine that answers later", async () => {
+test("search completions wait for a late search engine", async () => {
+  // emojiCompletions by search offers names and keywords, and waits for a search engine that answers later
   const shortcodes = editor();
   shortcodes.type(":party");
   await settle();
@@ -109,14 +113,15 @@ test("emojiCompletions by search offers names and keywords, and waits for a sear
   expect(view.state.doc.textContent).toBe("hi 🎉");
 });
 
-test("two emoji merge field by field, the higher's first: one's store and another's laziness", () => {
+test("two emoji merge field by field", () => {
+  // two emoji merge field by field, the higher's first: one's store and another's laziness
   store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
   const { view } = (current = setup(union(basicSetup(), emoji({ lazy: true }), emoji({ store }))));
   expect(emojiStoreOf(view.state)).toBe(store);
   expect(store.status()).toBe("idle");
 });
 
-test("a lazy editor loads its data on the first `:` query, not when it mounts", async () => {
+test("a lazy editor loads data on the first : query", async () => {
   store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
   const { type, view } = (current = setup(union(basicSetup(), emojiCompletions(), emoji({ store, lazy: true }))));
   type("hi :");
@@ -130,7 +135,7 @@ test("a lazy editor loads its data on the first `:` query, not when it mounts", 
   expect(autocompleteOf(view.state)?.options[0]?.completion.label).toBe("smiley");
 });
 
-test("`:` completes emoji after two characters, best first; an emoticon offers none", async () => {
+test(": completes after two characters, emoticons never", async () => {
   const { type, view } = editor();
   type("hi :s");
   await settle();
@@ -143,7 +148,8 @@ test("`:` completes emoji after two characters, best first; an emoticon offers n
   expect(autocompleteOf(view.state)).toBeNull();
 });
 
-test("options swapped in say how the : list offers emoji over the source's own, option by option", async () => {
+test("swapped options override the source's option by option", async () => {
+  // options swapped in say how the : list offers emoji over the source's own, option by option
   const { type, view, press } = editor();
   const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
   const two = completionOptions.of({ limit: 2 });
@@ -163,7 +169,8 @@ test("options swapped in say how the : list offers emoji over the source's own, 
   expect(view.state.doc.textContent).toBe("hi :smi :s");
 });
 
-test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace right after brings the shortcode back", async () => {
+test(":smile: converts on its colon; Backspace reverts it", async () => {
+  // :smile: becomes 😄 on its closing colon and closes the : list; Backspace right after brings the shortcode back
   const { type, doc, view, press } = editor();
   type("hi :smile");
   await settle();
@@ -179,7 +186,8 @@ test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace
   expect(doc()).toBe('doc(paragraph("hi :smile:"))');
 });
 
-test(":smile: becomes 😄 at the start of a line after a hard break, as at a block's start", () => {
+test(":smile: converts after a hard break", () => {
+  // :smile: becomes 😄 at the start of a line after a hard break, as at a block's start
   const { type, doc, select, view } = editor("<p>hi<br></p>");
   select(view.state.doc.content.size - 1);
   type(":smile:");

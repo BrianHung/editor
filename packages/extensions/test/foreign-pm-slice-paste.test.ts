@@ -21,11 +21,11 @@ function paste(html: string) {
   return out;
 }
 
-test("control: Linear's to-dos without the attribute paste as to-dos", () => {
+test("control: foreign to-dos without the attribute paste", () => {
   expect(paste(linear)).toContain('checklist_item("t1"), checklist_item("t2")');
 });
 
-test("Linear's to-dos as ProseMirror copies them (with data-pm-slice) paste as to-dos", () => {
+test("foreign to-dos with data-pm-slice paste as to-dos", () => {
   const copied = linear.replace("<ul ", '<ul data-pm-slice="1 1 []" ');
   expect(paste(copied)).toContain('checklist_item("t1"), checklist_item("t2")');
 });

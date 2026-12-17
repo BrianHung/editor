@@ -60,35 +60,34 @@ function Menu({ columns = 1 }: { columns?: number }) {
 test.each([
   { columns: 1, list: "listbox", group: "group", option: "[role=option]" },
   { columns: 2, list: "grid", group: "rowgroup", option: "[role=row] > [role=gridcell]" },
-])(
-  "the $list the text controls has grouped options, the highlight as aria-activedescendant, and the match marked",
-  async ({ columns, list: role, group: groupRole, option }) => {
-    render(
-      <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi </p>">
-        <Menu columns={columns} />
-        <Editor.Content />
-      </Editor.Root>,
-    );
-    await act(async () => {});
-    await act(async () => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4))));
-    // Typed one character at a time, as a person does.
-    for (const ch of "@al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));
+])("the list has grouped options, active descendant and match", async ({ columns, list: role, group: groupRole, option }) => {
+  // the $list the text controls has grouped options, the highlight as aria-activedescendant, and the match marked
+  render(
+    <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi </p>">
+      <Menu columns={columns} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4))));
+  // Typed one character at a time, as a person does.
+  for (const ch of "@al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));
 
-    const list = document.querySelector(`[role=${role}]`)!;
-    expect(view.dom.getAttribute("aria-controls")).toBe(list.id);
-    const group = list.querySelector(`[role=${groupRole}]`)!;
-    expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent).toBe("People");
-    const options = [...list.querySelectorAll(option)];
-    // A prefix first, then initials.
-    expect(options.map((o) => o.textContent)).toEqual(["Alan Turing", "Ada Lovelace"]);
-    expect(view.dom.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
-    expect(options[0]!.getAttribute("aria-selected")).toBe("true");
-    expect(options[0]!.querySelector("mark")?.textContent).toBe("Al");
-    expect(view.dom.querySelector("[data-autocomplete-query]")?.textContent).toBe("@al");
-  },
-);
+  const list = document.querySelector(`[role=${role}]`)!;
+  expect(view.dom.getAttribute("aria-controls")).toBe(list.id);
+  const group = list.querySelector(`[role=${groupRole}]`)!;
+  expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent).toBe("People");
+  const options = [...list.querySelectorAll(option)];
+  // A prefix first, then initials.
+  expect(options.map((o) => o.textContent)).toEqual(["Alan Turing", "Ada Lovelace"]);
+  expect(view.dom.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
+  expect(options[0]!.getAttribute("aria-selected")).toBe("true");
+  expect(options[0]!.querySelector("mark")?.textContent).toBe("Al");
+  expect(view.dom.querySelector("[data-autocomplete-query]")?.textContent).toBe("@al");
+});
 
-test("under Editor.Root, typing a trigger and a query opens the list with nothing dispatched while plugin views update", async () => {
+test("typing a trigger under Editor.Root opens the list", async () => {
+  // under Editor.Root, typing a trigger and a query opens the list with nothing dispatched while plugin views update
   // Plugin views update inside React's commit there (react-prosemirror's layout effect), where a
   // dispatch flushes a render inside the one being committed. Two plugins around autocomplete's
   // note when its view is updating; a transaction dispatched meanwhile came from its update.
@@ -144,7 +143,8 @@ function Composer() {
   );
 }
 
-test("under Editor.Provider, the parts serve a view the app owns: @ lists people, and a click picks one", async () => {
+test("under Editor.Provider the parts serve an app's view", async () => {
+  // under Editor.Provider, the parts serve a view the app owns: @ lists people, and a click picks one
   render(<Composer />);
   await act(async () => {});
   for (const ch of "hi @al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));

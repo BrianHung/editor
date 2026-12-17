@@ -18,7 +18,7 @@ const need = (name: string): Builder => {
 const row = need("column_list");
 const column = need("column");
 
-test("a block leaves its column (which keeps another block) for a new column beside it", () => {
+test("a block leaves its column for a new column beside it", () => {
   // row(column(p(A)), column(p(B1), p(B2))): column B at 5, B1 at 6..10
   const start = doc(row(column(p("A")), column(p("B1"), p("B2"))));
   const colB = 6;
@@ -54,7 +54,7 @@ class Blocks extends Selection {
   }
 }
 
-test("wrapInColumns keeps a selection of whole blocks on those blocks", () => {
+test("wrapInColumns keeps a whole-block selection on those blocks", () => {
   const start = stateOf(extension, doc(p("A"), p("B")));
   let state = start.apply(start.tr.setSelection(new Blocks(start.doc, 0, start.doc.content.size)));
   wrapInColumns(2)(state, (tr) => (state = state.apply(tr)));

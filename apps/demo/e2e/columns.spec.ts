@@ -14,7 +14,8 @@ async function drag(page: Page, block: Locator, to: { x: number; y: number }) {
   await expect(page.getByRole("menu", { name: "Block" })).toBeHidden();
 }
 
-test("a block dropped past another's right edge goes beside it, and again beside a column", async ({ page }) => {
+test("a block dropped past another's right edge goes beside", async ({ page }) => {
+  // a block dropped past another's right edge goes beside it, and again beside a column
   await page.goto("/examples/columns/");
   const text = page.getByLabel("Columns demo");
   const line = text.locator(":scope > p", { hasText: "Drag this line" });
@@ -36,7 +37,8 @@ test("a block dropped past another's right edge goes beside it, and again beside
   await expect(text.locator(":scope > p")).toHaveText(["Or type / and choose 3 columns."]);
 });
 
-test("the handle between two columns shares the row as it is dragged, and stores the widths when it is let go", async ({ page }) => {
+test("the column handle shares the row and stores on release", async ({ page }) => {
+  // the handle between two columns shares the row as it is dragged, and stores the widths when it is let go
   await page.goto("/examples/columns/");
   const text = page.getByLabel("Columns demo");
   const columns = text.locator(":scope > [data-node=column_list]").first().locator(":scope > [data-node=column]");

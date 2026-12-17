@@ -41,7 +41,7 @@ function randomDoc(schema: Schema, random: () => number): Node {
 }
 
 describe("toggles holding to-dos in Markdown", () => {
-  test("a toggle list or toggle heading with a to-do inside reads as written", () => {
+  test("toggles with a to-do inside read as written", () => {
     expect(markdown.parse("::::toggle\n- a\n\n  - [ ] b\n\n::::\n\nafter\n").toString()).toBe(
       'doc(toggle_list(list_item(paragraph("a"), checklist_item("b"))), paragraph("after"))',
     );

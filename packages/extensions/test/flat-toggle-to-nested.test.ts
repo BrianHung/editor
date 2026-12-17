@@ -18,7 +18,7 @@ const copyAll = (ed: ReturnType<typeof setup>) => {
   return ed.view.serializeForClipboard(doc.slice(0, doc.content.size)).dom.innerHTML;
 };
 
-test("control: a nested toggle list copied into a flat-list editor is a toggle", () => {
+test("control: a nested toggle pastes into flat lists", () => {
   const from = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>t</p><p>body</p></li></ul>`);
   const into = setup(flatListSetup(), "<p></p>");
   into.select(1);
@@ -29,7 +29,7 @@ test("control: a nested toggle list copied into a flat-list editor is a toggle",
   into.destroy();
 });
 
-test("a flat toggle copied into a nested-list editor is a toggle list", () => {
+test("a flat toggle pastes into nested lists", () => {
   const from = setup(flatListSetup(), `<ul><li data-list-kind="toggle"><p>t</p><p>body</p></li></ul>`);
   const into = setup(basicSetup(), "<p></p>");
   into.select(1);

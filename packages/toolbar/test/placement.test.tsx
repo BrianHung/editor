@@ -55,7 +55,7 @@ test.each([
   { placement: "beside", phone: false, room: false, side: "bottom", at: end },
   { placement: "beside", phone: true, room: true, side: "top", at: "dock" },
   { placement: "after", phone: true, room: true, side: "top", at: "dock" },
-] as const)("$placement, phone $phone, room beside $room: $side of the $at", ({ placement, phone: onPhone, room, side, at }) => {
+] as const)("$placement, phone $phone, room $room: $side of the $at", ({ placement, phone: onPhone, room, side, at }) => {
   phone = onPhone;
   screenWidth = room ? COLUMN_END + 16 + POPUP_WIDTH : COLUMN_END + 16 + POPUP_WIDTH - 1;
   const result = place(placement);
@@ -68,7 +68,7 @@ test.each([
   expect(result.hidesWithAnchor).toBe(side === "top" ? at !== "dock" : side === "right");
 });
 
-test("beside the column, it fits again when what the text scrolls in is resized", () => {
+test("beside the column, it fits again after a resize", () => {
   const observers: (() => void)[] = [];
   vi.stubGlobal(
     "ResizeObserver",

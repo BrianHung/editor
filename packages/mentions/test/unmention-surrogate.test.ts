@@ -4,7 +4,8 @@ import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { mentions, unmentionBackward } from "../src";
 
-test("unmentionBackward takes off the last character, not half of an emoji's surrogate pair", () => {
+test("unmentionBackward never splits a surrogate pair", () => {
+  // unmentionBackward takes off the last character, not half of an emoji's surrogate pair
   const start = createState(union(basicSetup(), mentions()));
   const { schema } = start;
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.nodes.mention!.create({ id: "g", kind: "group", label: "Party 🎉" })])]);

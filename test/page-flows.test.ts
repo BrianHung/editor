@@ -23,7 +23,8 @@ const at = (doc: Node, text: string) => {
 // Suggest mode on a page with a title threw on every edit, then let no plugin append (two new
 // blocks had one id); a nested item left empty turned its parent into a heading in Markdown; and an
 // item whose first block is a list lost its kind in HTML.
-test("a reviewer suggests edits to a page, and its Markdown and HTML keep what they made", () => {
+test("a reviewer's suggestions survive Markdown and HTML", () => {
+  // a reviewer suggests edits to a page, and its Markdown and HTML keep what they made
   const editor = setup(pageExtension, '<h1>Plan</h1><p>Ship it</p><ul><li><p>One</p></li></ul><div data-list-kind="toggle"><p>Two</p></div>');
   const { view } = editor;
   editor.run(setMode("suggest"));
@@ -57,7 +58,8 @@ test("a reviewer suggests edits to a page, and its Markdown and HTML keep what t
 // A paste that starts with a heading, list or quote is closed into blocks of its own, and a list cut
 // at the end of its first item, or a toggle heading cut below its heading, was closed as it was cut:
 // the page went invalid and the paste threw.
-test("a person copies from the end of a list item through a toggle heading and pastes it into the title", () => {
+test("a copy from a list through a toggle pastes in a title", () => {
+  // a person copies from the end of a list item through a toggle heading and pastes it into the title
   const editor = setup(
     pageExtension,
     '<h1>Plan</h1><ol><li><p>First</p></li><li><p>Second</p></li></ol><div data-node="toggle_heading"><h3>Toggle</h3><p>Under it</p></div><p>Last</p>',

@@ -12,7 +12,8 @@ import { embed } from "../src/react";
 // the frame's origin, the frame can lift its own sandbox; hydration doesn't fix the attribute, and a
 // sandbox change only applies on the frame's next navigation anyway. The schema's own `toDOM` already
 // treats an unknown page as same-origin for this reason (`frameSandbox(provider, { sameOrigin: true })`).
-test("a frame drawn without knowing the page's origin never gets allow-same-origin with allow-scripts", () => {
+test("a frame without the origin never mixes same-origin", () => {
+  // a frame drawn without knowing the page's origin never gets allow-same-origin with allow-scripts
   const extension = union(basicSetup(), embed({ generic: true }));
   const content = { type: "doc", content: [{ type: "embed", attrs: { url: "https://app.example/shared/page" } }] };
   const html = renderToString(

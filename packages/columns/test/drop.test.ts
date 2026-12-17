@@ -61,7 +61,8 @@ function laidOut(content: string) {
 
 const dist = (rect: DOMRect, x: number) => (x < rect.left ? rect.left - x : x > rect.right ? x - rect.right : 0);
 
-test("beside a block on the page: past its right edge, or well past its left; over it, none", () => {
+test("drop targets beside a block on the page", () => {
+  // beside a block on the page: past its right edge, or well past its left; over it, none
   const { drop } = laidOut("<p>A</p><p>B</p>");
   expect(drop(720, 50)).toEqual({ drop: { pos: 3, side: "right" }, measured: 1 });
   expect(drop(40, 10)).toEqual({ drop: { pos: 0, side: "left" }, measured: 1 });
@@ -72,7 +73,8 @@ test("beside a block on the page: past its right edge, or well past its left; ov
   expect(drop(400, -5)).toEqual({ drop: null, measured: 0 });
 });
 
-test("in a row: into a gap beside the column before it, past either end; never more than two boxes read", () => {
+test("drop targets in a row read at most two boxes", () => {
+  // in a row: into a gap beside the column before it, past either end; never more than two boxes read
   const { drop } = laidOut(`<p>Intro</p>${row("<p>A</p>", "<p>B</p>", "<p>C</p>")}`);
   // Columns at 8 (A), 13 (B) and 18 (C), across x 100–292, 304–496 and 508–700.
   expect(drop(298, 60)).toEqual({ drop: { pos: 8, side: "right" }, measured: 2 });

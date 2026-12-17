@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 // The flat list's to-do rule takes `[X] ` (GitHub writes it too); the to-do block's rule doesn't,
 // so the same keystrokes tick a to-do in one list model and leave text in the other.
 
-test("`[X] ` makes a ticked to-do block, as it makes a ticked flat to-do", () => {
+test("`[X] ` makes a ticked to-do", () => {
   const flat = setup(flatListSetup(), "<p></p>");
   flat.select(1);
   flat.type("[X] ");

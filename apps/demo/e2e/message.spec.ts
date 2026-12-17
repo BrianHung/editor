@@ -10,7 +10,8 @@ async function sent(page: Page) {
   return scene;
 }
 
-test("Message: ChatGPT's reply streams in under a caret, its finished blocks kept as they are, then reads as its Markdown", async ({ page }) => {
+test("Message: a reply streams in under a caret", async ({ page }) => {
+  // Message: ChatGPT's reply streams in under a caret, its finished blocks kept as they are, then reads as its Markdown
   const scene = await sent(page);
   // Your message, as the box wrote it, in a bubble at the end of its row.
   const bubble = scene.locator("[data-slot=message][data-variant=bubble]");
@@ -43,7 +44,8 @@ test("Message: ChatGPT's reply streams in under a caret, its finished blocks kep
   await expect(reply.locator("[data-slot=code-wrap]")).toHaveCount(0);
 });
 
-test("Message: a code block copies its code, from Copy or from a selection inside it; across blocks, Markdown", async ({ page, context }) => {
+test("Message: code blocks copy code; across blocks Markdown", async ({ page, context }) => {
+  // Message: a code block copies its code, from Copy or from a selection inside it; across blocks, Markdown
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const scene = await sent(page);
   const reply = scene.locator("[data-slot=message]").last();

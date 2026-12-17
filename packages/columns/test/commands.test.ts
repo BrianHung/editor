@@ -26,7 +26,7 @@ describe("insertColumns", () => {
 });
 
 describe("wrapInColumns", () => {
-  test("puts the blocks the selection is in in the first column, keeping the selection on its text", () =>
+  test("puts the selected blocks in the first column", () =>
     apply(extension, doc(p("o<a>ne"), p("tw<b>o"), p("three")), wrapInColumns(2), doc(row(column(p("o<a>ne"), p("tw<b>o")), column(p())), p("three"))));
 
   test("fails inside columns", () => apply(extension, doc(row(column(p("o<a>ne")), column(p()))), wrapInColumns(2), null));
@@ -76,7 +76,8 @@ describe("placeBeside", () => {
     apply(extension, doc(quote(p("A")), p("B")), move(1, 4, 0, "right"), null);
   });
 
-  test("fails beside a block whose parent can't hold a row in its place, as a captioned code block's figure", () => {
+  test("fails beside a block whose parent can't hold a row", () => {
+    // fails beside a block whose parent can't hold a row in its place, as a captioned code block's figure
     // A figure of one line, as a code figure is of its code and caption.
     const framed = union(extension, nodeSpecs.of({ frame: { group: "block", content: "paragraph" } }));
     const { doc, p, frame } = tagged<"frame">(framed) as unknown as Record<string, Builder>;

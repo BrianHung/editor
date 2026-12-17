@@ -17,7 +17,7 @@ const {
   Builder
 >;
 
-test("clearing a row leaves the cells of the next row a rowspan reaches", () =>
+test("clearing a row keeps next-row cells a rowspan reaches", () =>
   apply(
     extension,
     doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
@@ -25,5 +25,5 @@ test("clearing a row leaves the cells of the next row a rowspan reaches", () =>
     doc(tableNode(tr(td({ rowspan: 2 }), td()), tr(td("c"))), p()),
   ));
 
-test("nothing goes in before a header row, even from a row merged into it", () =>
+test("nothing goes before a header row", () =>
   apply(extension, doc(tableNode(tr(th({ rowspan: 2 }, "a"), th("b")), tr(td("c"))), p()), insertTableLine(0, { axis: "row", index: 1 }, "before"), null));

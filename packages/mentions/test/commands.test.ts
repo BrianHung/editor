@@ -34,7 +34,7 @@ describe("Backspace after a mention", () => {
 
   test("deleteMentionBefore deletes it whole", () => apply(extension, doc(p("hi ", mention(ada), "<a>!")), deleteMentionBefore, doc(p("hi <a>!"))));
 
-  test("unmentionBackward turns it back into its text, less the last character", () =>
+  test("unmentionBackward restores its text less one char", () =>
     apply(extension, doc(p("hi ", mention(ada), "<a>")), unmentionBackward, doc(p("hi @Ada Lovelac<a>"))));
 
   test("each fails with no mention just before the cursor", () => {

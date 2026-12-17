@@ -23,7 +23,7 @@ const h = (text: string) => (text ? th(text) : th());
 /** A table of one row per array, a cell per string, and a paragraph after it. */
 const grid = (...rows: string[][]) => doc(tableNode(...rows.map((row) => tr(...row.map(c)))), p());
 
-describe("insertTableLine, duplicateTableLine, clearTableLine and deleteTableLine", () => {
+describe("insert, duplicate, clear and delete table lines", () => {
   test("inserts a row after", () =>
     apply(extension, grid(["a", "b"], ["c", "d"]), insertTableLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
 
@@ -55,7 +55,7 @@ describe("toggleTableHeader", () => {
   test("makes the first row header cells", () =>
     apply(extension, grid(["a", "b"], ["c", "d"]), toggleTableHeader(0, "row"), doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
 
-  test("turning the column off keeps the corner while the row is a header", () =>
+  test("turning the column off keeps a header row's corner", () =>
     apply(
       extension,
       doc(tableNode(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
@@ -82,7 +82,7 @@ describe("table line commands under merged cells", () => {
     ));
 
   // The line takes in the merged cell's whole span, as prosemirror-tables' `rowSelection` does.
-  test("clears a row and the merged cell reaching into it, not the rows that cell spans", () =>
+  test("clears a row and the merged cell reaching into it", () =>
     apply(
       extension,
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),

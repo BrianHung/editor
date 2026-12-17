@@ -202,7 +202,8 @@ fuzz("uploads settle into every copy, never start where nothing can edit, and le
 
 // What the fuzzer can't reach: undo, another peer's presence, and a paste's files beside its HTML.
 
-test("a second replacement that succeeds undoes back to the block's own file, in one step", async () => {
+test("a second successful replacement undoes in one step", async () => {
+  // a second replacement that succeeds undoes back to the block's own file, in one step
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const finishes: ((src: string) => void)[] = [];
   const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
@@ -222,7 +223,8 @@ test("a second replacement that succeeds undoes back to the block's own file, in
   vi.useRealTimers();
 });
 
-test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) is the one heard and told", async () => {
+test("a swapped uploadPresence is the one used", async () => {
+  // uploadPresence swapped in a compartment (a facet value, as `swap` allows) is the one heard and told
   const flush = async () => {
     for (let i = 0; i < 5; i++) await Promise.resolve();
   };
@@ -255,7 +257,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
 
 // Word, Excel, PowerPoint and Numbers on macOS (and Google Sheets in Chrome) put a PNG picture of
 // the copied text beside its HTML, which Chrome lists in `clipboardData.files`.
-test("text copied from an office app, with its picture beside it, pastes as text", () => {
+test("office-app text with a picture pastes as text", () => {
   const ed = setup(union(basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })), "<p></p>");
   const html = '<html><body><p class="MsoNormal"><span lang="EN-US">Quarterly numbers</span></p></body></html>';
   const clipboardData = {

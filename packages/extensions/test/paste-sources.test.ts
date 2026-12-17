@@ -45,7 +45,7 @@ function wikiToHTML(data: string, doc: Document, state: EditorState): string | n
   return out.innerHTML;
 }
 
-test("a source of your own is read when its data is pasted, through its own parsers", () => {
+test("a custom paste source uses its own parsers", () => {
   const { view } = setup(
     union(
       doc(),

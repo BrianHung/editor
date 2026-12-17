@@ -25,7 +25,7 @@ function run(before: EditorState) {
 
 const QUOTE = "<blockquote><p>first</p><p>a quote</p></blockquote>";
 
-test("Enter at the end of a quote's last line starts a text block after the quote", () => {
+test("Enter at a quote's end starts a block after it", () => {
   const { ran, after } = run(state(QUOTE, 16));
   expect(ran).toBe(true);
   expect(after?.doc.toString()).toBe('doc(blockquote(paragraph("first"), paragraph("a quote")), paragraph)');
@@ -33,19 +33,22 @@ test("Enter at the end of a quote's last line starts a text block after the quot
   expect(after?.selection.$from.depth).toBe(1);
 });
 
-test("Enter inside the last line takes the text after the cursor out, and a selection with it", () => {
+test("Enter in the last line moves the rest out", () => {
+  // Enter inside the last line takes the text after the cursor out, and a selection with it
   expect(run(state(QUOTE, 11)).after?.doc.toString()).toBe('doc(blockquote(paragraph("first"), paragraph("a ")), paragraph("quote"))');
   expect(run(state(QUOTE, 10, 12)).after?.doc.toString()).toBe('doc(blockquote(paragraph("first"), paragraph("a")), paragraph("uote"))');
 });
 
-test("Enter is left its own at a line's start, on an empty line, in an earlier line and outside quotes", () => {
+test("Enter stays default at line starts and empty lines", () => {
+  // Enter is left its own at a line's start, on an empty line, in an earlier line and outside quotes
   expect(run(state(QUOTE, 9)).ran).toBe(false);
   expect(run(state("<blockquote><p>first</p><p></p></blockquote>", 9)).ran).toBe(false);
   expect(run(state(QUOTE, 4)).ran).toBe(false);
   expect(run(state("<p>text</p>", 3)).ran).toBe(false);
 });
 
-test('blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once', () => {
+test("blockquote.enter continue or leave", () => {
+  // blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once
   const quote = (enter: "continue" | "leave") => {
     const { type, press, view } = setup(union(doc(), paragraph(), blockquote({ trigger: ">", enter }), baseKeymap()));
     type("> one");

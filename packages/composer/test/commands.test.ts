@@ -12,7 +12,7 @@ describe("newLine", () => {
 
   test("starts the next item in a list", () => apply(extension, doc(ul(li(p("one<a>")))), newLine, doc(ul(li(p("one")), li(p("<a>"))))));
 
-  test("with composer.continueListOnSend, leaves the list from an empty item", () => {
+  test("continueListOnSend leaves the list from an empty item", () => {
     const listed = union(extension, composer.continueListOnSend());
     apply(listed, doc(ul(li(p("one")), li(p("<a>")))), newLine, doc(ul(li(p("one"))), p("<a>")));
   });

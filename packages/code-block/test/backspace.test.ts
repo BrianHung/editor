@@ -18,7 +18,8 @@ function captioned(caption: string) {
   return t;
 }
 
-test("Backspace at the start of captioned code makes it a paragraph, its caption the next; undo puts the figure back", () => {
+test("Backspace at captioned code's start makes a paragraph", () => {
+  // Backspace at the start of captioned code makes it a paragraph, its caption the next; undo puts the figure back
   const t = captioned("cap");
   const before = t.view.state.doc;
   expect(t.doc()).toBe('doc(paragraph("x"), code_figure(code_block("a\\nb"), code_caption("cap")))');

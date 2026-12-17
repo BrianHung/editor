@@ -28,7 +28,8 @@ function Hold({ value }: { value: string }) {
   return null;
 }
 
-test("two components holding one compartment: the later unmounting gives it back to the one still mounted, not the tree", async () => {
+test("a shared compartment returns to the still-mounted part", async () => {
+  // two components holding one compartment: the later unmounting gives it back to the one still mounted, not the tree
   const tree = (b: boolean) => (
     <Editor.Root extension={union(extension, slot.of(label.of("tree")))} defaultContent="<p>hi</p>">
       <Probe />
@@ -52,7 +53,7 @@ function Copier() {
   return null;
 }
 
-test("useCopy leaves no timer behind when it unmounts before the clipboard answers", async () => {
+test("useCopy leaves no timer after unmounting", async () => {
   vi.useFakeTimers();
   let resolve!: () => void;
   Object.defineProperty(navigator, "clipboard", { value: { writeText: () => new Promise<void>((r) => (resolve = r)) }, configurable: true });

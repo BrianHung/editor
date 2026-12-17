@@ -90,7 +90,8 @@ test("content.css's new tokens default to what it drew before", async ({ page })
   });
 });
 
-test("content.css's tokens restyle to-dos, line blocks, lists, toggles, code, quotes, callouts, links and dividers", async ({ page }) => {
+test("content.css tokens restyle every block kind", async ({ page }) => {
+  // content.css's tokens restyle to-dos, line blocks, lists, toggles, code, quotes, callouts, links and dividers
   await blocks(page, {
     "--editor-checklist-size": "20px",
     "--editor-checklist-border-width": "2px",
@@ -163,19 +164,22 @@ const phoneCode = (page: Page, whiteSpace?: string) =>
     return widths;
   }, whiteSpace);
 
-test("a long line of code stays in its column where the editor is sized by its content, and scrolls there", async ({ page }) => {
+test("a long code line scrolls inside a content-sized column", async ({ page }) => {
+  // a long line of code stays in its column where the editor is sized by its content, and scrolls there
   await page.goto("/examples/markdown/");
   expect(await phoneCode(page)).toEqual({ editor: 358, pre: 358, scrolls: true, lines: 1 });
 });
 
-test("with --editor-code-white-space: pre-wrap, a name longer than the column wraps inside it rather than scrolling", async ({ page }) => {
+test("pre-wrap code wraps a long name in its column", async ({ page }) => {
+  // with --editor-code-white-space: pre-wrap, a name longer than the column wraps inside it rather than scrolling
   await page.goto("/examples/markdown/");
   const { lines, ...widths } = await phoneCode(page, "pre-wrap");
   expect(widths).toEqual({ editor: 358, pre: 358, scrolls: false });
   expect(lines).toBeGreaterThan(2);
 });
 
-test("a heading with no letter-spacing of its own has the text's, however the text's was set", async ({ page }) => {
+test("a heading inherits the text's letter-spacing", async ({ page }) => {
+  // a heading with no letter-spacing of its own has the text's, however the text's was set
   const root = await blocks(page);
   // A class of the host's on the editor, not the token.
   await root.evaluate((el) => {
@@ -235,7 +239,8 @@ async function boxes(page: Page, tokens: Record<string, string>) {
   );
 }
 
-test("a box stands at the text's sides and a table at the column's, by what they are, whichever package drew them", async ({ page }) => {
+test("boxes align to the text and tables to the column", async ({ page }) => {
+  // a box stands at the text's sides and a table at the column's, by what they are, whichever package drew them
   await boxes(page, { "--editor-block-padding-inline": "2px" });
   expect(await sides(page)).toEqual({
     text: "2 2",
@@ -249,7 +254,7 @@ test("a box stands at the text's sides and a table at the column's, by what they
   });
 });
 
-test("--editor-box-margin-inline sets boxes apart from the text: 0px spans the column", async ({ page }) => {
+test("--editor-box-margin-inline sets boxes apart", async ({ page }) => {
   await boxes(page, { "--editor-block-padding-inline": "2px", "--editor-box-margin-inline": "0px" });
   expect(await sides(page)).toEqual({
     text: "2 2",
@@ -288,7 +293,8 @@ const LISTS = `
   <div class="prosemirror-flat-list" data-list-kind="bullet"><div class="list-marker"></div><div class="list-content"><p>Flat</p></div></div>
 `;
 
-test("a list's lines end where a paragraph's text does by default, and run past it to the column's end with an inset", async ({ page }) => {
+test("list lines end with paragraphs unless inset", async ({ page }) => {
+  // a list's lines end where a paragraph's text does by default, and run past it to the column's end with an inset
   const root = await blocks(page);
   await root.evaluate((el, html) => {
     el.innerHTML = html;
@@ -312,7 +318,7 @@ const headingRoom = (page: Page) =>
 
 const HEADINGS = "<p>Text</p><h3>Three</h3><h4>Four</h4><h5>Five</h5><h6>Six</h6>";
 
-test("h4 to h6 have room of their own above them, not h3's, each set by its own tokens", async ({ page }) => {
+test("h4 to h6 have their own spacing tokens", async ({ page }) => {
   const root = await blocks(page, {
     "--editor-block-padding-block": "8px",
     "--editor-h3-margin-start": "0px",
@@ -336,7 +342,8 @@ test("h4 to h6 have room of their own above them, not h3's, each set by its own 
   expect(await headingRoom(page)).toEqual({ h3: "0px 24px", h4: "0px 20px", h5: "0px 18px", h6: "0px 16px" });
 });
 
-test("the text's letter-spacing is --editor-letter-spacing's, and its surroundings' when the token is unset", async ({ page }) => {
+test("text letter-spacing follows --editor-letter-spacing", async ({ page }) => {
+  // the text's letter-spacing is --editor-letter-spacing's, and its surroundings' when the token is unset
   const root = await blocks(page);
   // A page whose own text is tracked in: the editor keeps the token's default, normal, until told otherwise.
   await page.evaluate(() => {
@@ -364,7 +371,8 @@ async function highlight(page: Page, swatch: string, selected = true) {
   return page.screenshot({ clip: { x: box.x + box.width / 2 - 4, y: box.y + box.height / 2 - 4, width: 8, height: 8 } });
 }
 
-test("--editor-selection-background colors selected text in the editor alone; unset, the page's own selection shows", async ({ page }) => {
+test("--editor-selection-background colors selections", async ({ page }) => {
+  // --editor-selection-background colors selected text in the editor alone; unset, the page's own selection shows
   const root = await blocks(page);
   // A run of spaces in the editor and one like it outside, drawn only by their highlight.
   const inEditor = "[data-test-swatch]";
@@ -434,9 +442,8 @@ const MARKERS = `
   <div data-node="checklist_item" data-checked="false"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>To do</p></div></div>
 `;
 
-test("--editor-list-markers: boxed draws each marker, and a to-do's box, centered in a --editor-list-marker-width box; unset, the browser's markers", async ({
-  page,
-}) => {
+test("--editor-list-markers: boxed centers markers", async ({ page }) => {
+  // --editor-list-markers: boxed draws each marker, and a to-do's box, centered in a --editor-list-marker-width box; unset, the browser's markers
   const root = await blocks(page, { "--editor-list-indent": "32px", "--editor-checklist-size": "16px", "--editor-checklist-gap": "10px" });
   await root.evaluate((el, html) => {
     el.innerHTML = html;
@@ -469,7 +476,8 @@ test("--editor-list-markers: boxed draws each marker, and a to-do's box, centere
   });
 });
 
-test("--editor-toggle-heading-indent sets a toggle heading's blocks in from its heading's text", async ({ page }) => {
+test("--editor-toggle-heading-indent insets the body", async ({ page }) => {
+  // --editor-toggle-heading-indent sets a toggle heading's blocks in from its heading's text
   const root = await blocks(page);
   await root.evaluate((el) => {
     el.innerHTML = '<div data-node="toggle_heading"><h2><span data-slot="toggle-button" aria-expanded="true"></span>Plan</h2><p>Inside</p></div>';
@@ -480,7 +488,7 @@ test("--editor-toggle-heading-indent sets a toggle heading's blocks in from its 
   await expect(inside).toHaveCSS("margin-left", "6px");
 });
 
-test("--editor-menu-highlight-ring rings the row the keys reach; unset, none", async ({ page }) => {
+test("--editor-menu-highlight-ring rings the keyed row", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");

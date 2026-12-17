@@ -40,7 +40,8 @@ async function mount(ext = extension) {
   await act(async () => {});
 }
 
-test("⌘/ opens the block's menu from the text for the block with the cursor; select() selects it as a node, as the menu and a drag act on it", async () => {
+test("⌘/ opens the cursor block's menu and selects it", async () => {
+  // ⌘/ opens the block's menu from the text for the block with the cursor; select() selects it as a node, as the menu and a drag act on it
   await mount();
   expect(handle.open).toBe(false);
   await act(async () => {
@@ -56,7 +57,7 @@ test("⌘/ opens the block's menu from the text for the block with the cursor; s
   expect(handle.open).toBe(false);
 });
 
-test("typing renders the handle no more: it reads only the block it is on", async () => {
+test("typing doesn't re-render the handle", async () => {
   await mount();
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2))));
   const before = renders;
@@ -64,7 +65,8 @@ test("typing renders the handle no more: it reads only the block it is on", asyn
   expect(renders).toBe(before);
 });
 
-test("a drag ends even when the button that started it is gone, so the handle comes back", async () => {
+test("a drag ends even when its button is gone", async () => {
+  // a drag ends even when the button that started it is gone, so the handle comes back
   await mount();
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
@@ -80,7 +82,8 @@ test("a drag ends even when the button that started it is gone, so the handle co
   expect(handle.dragging).toBe(false);
 });
 
-test("the handle follows its block through another peer's edit, stays while the pointer moves onto it, and hides when you type", async () => {
+test("the handle follows its block and hides when you type", async () => {
+  // the handle follows its block through another peer's edit, stays while the pointer moves onto it, and hides when you type
   await mount();
   // The pointer over "three".
   view.posAtCoords = () => ({ pos: 16, inside: -1, affinity: 0 });
@@ -113,7 +116,8 @@ test("the handle follows its block through another peer's edit, stays while the 
   expect(handle.open).toBe(false);
 });
 
-test("the handle hides while text in its block is selected, as the formatting toolbar is up then, and comes back once it is a cursor", async () => {
+test("the handle hides while text in its block is selected", async () => {
+  // the handle hides while text in its block is selected, as the formatting toolbar is up then, and comes back once it is a cursor
   await mount();
   view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
   const hover = async () =>
@@ -131,7 +135,7 @@ test("the handle hides while text in its block is selected, as the formatting to
   expect(handle.open).toBe(true);
 });
 
-test("⌘/ with blocks selected opens the menu for all of them, keeping them selected", async () => {
+test("⌘/ with blocks selected opens the menu for them all", async () => {
   await mount(union(basicSetup(), blockSelection(), blockHandle()));
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));

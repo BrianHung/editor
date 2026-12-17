@@ -5,7 +5,7 @@ import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
 // handler). `children` guards only against a block listed under itself, so blocks listing the same
 // child many times fan out exponentially: 7 blocks below make 10^6 paragraphs, and a paste hangs.
 
-test("a block listed many times under others is written once, not once per path", () => {
+test("a block listed under many parents is written once", () => {
   const block: Record<string, unknown> = {};
   const levels = 6;
   for (let i = 0; i <= levels; i++) {

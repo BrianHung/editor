@@ -29,7 +29,8 @@ async function mount(content: string) {
   return place;
 }
 
-test("a bookmark's icon and picture that both fail to load are each dropped once, and neither is drawn again", async () => {
+test("failing bookmark pictures are dropped once", async () => {
+  // a bookmark's icon and picture that both fail to load are each dropped once, and neither is drawn again
   const place = await mount(
     '<figure data-node="bookmark"><a href="https://example.com/"><span data-slot="bookmark-title">Example</span><img data-slot="bookmark-icon" src="https://example.com/icon.png"><img data-slot="bookmark-image" src="https://example.com/image.png"></a></figure>',
   );

@@ -6,7 +6,8 @@ const notion = async (page: Page) => {
   return page.getByRole("region", { name: "Notion" }).first();
 };
 
-test("a table wider than the text column reaches past it and scrolls sideways, its first column under the text", async ({ page }) => {
+test("a wide table overflows the column and scrolls", async ({ page }) => {
+  // a table wider than the text column reaches past it and scrolls sideways, its first column under the text
   const text = (await notion(page)).getByLabel("Page text");
   const paragraph = text.locator(":scope > p").first();
   await text.locator(":scope > p").last().click();
@@ -43,7 +44,8 @@ test("a table wider than the text column reaches past it and scrolls sideways, i
   await expect.poll(async () => (await table.boundingBox())!.x).toBeCloseTo(before.x - 200, 0);
 });
 
-test("Full width in the page menu widens the text column and the title with it, and undoes in one step", async ({ page }) => {
+test("Full width widens text and title in one undo step", async ({ page }) => {
+  // Full width in the page menu widens the text column and the title with it, and undoes in one step
   const scene = await notion(page);
   const text = scene.getByLabel("Page text");
   const paragraph = text.locator(":scope > p").first();
@@ -71,9 +73,8 @@ test("Full width in the page menu widens the text column and the title with it, 
   expect(Math.round((await paragraph.boundingBox())!.width)).toBe(708);
 });
 
-test("the header adds a cover and an icon over the title, the page menu sets the typeface and small text, and each undoes in its own step", async ({
-  page,
-}) => {
+test("cover, icon, typeface and size each undo alone", async ({ page }) => {
+  // the header adds a cover and an icon over the title, the page menu sets the typeface and small text, and each undoes in its own step
   const scene = await notion(page);
   const text = scene.getByLabel("Page text");
   const header = scene.locator("[data-slot=page-header]");
@@ -124,7 +125,8 @@ test("the header adds a cover and an icon over the title, the page menu sets the
   await expect(title).toHaveText("Launch plan");
 });
 
-test("the home page shows each style flush in its frame, and the chat apps mid-conversation", async ({ page }) => {
+test("the home page frames each style flush", async ({ page }) => {
+  // the home page shows each style flush in its frame, and the chat apps mid-conversation
   await page.goto("/");
   for (const style of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
     await page.getByRole("tab", { name: style, exact: true }).click();

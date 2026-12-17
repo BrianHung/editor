@@ -24,7 +24,7 @@ test("a block of many tokens made plain loses its colours", () => {
   expect(tokens(plain)).toEqual([]);
 });
 
-test("a block of many tokens put in another language has only that language's tokens", () => {
+test("a block switched language has only that language's tokens", () => {
   const state = createState(extension, { content: block("typescript", code) });
   const python = state.apply(state.tr.setNodeAttribute(0, "language", "python"));
   const fresh = createState(extension, { content: python.doc.toJSON() });

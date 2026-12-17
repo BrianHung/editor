@@ -25,7 +25,8 @@ const typed = (text: string, options?: TypographyOptions) => {
 };
 
 describe("typography", () => {
-  test("quotes open at the start, after a space or a bracket, and close elsewhere, apostrophes too", () => {
+  test("quotes open at starts and after brackets, close elsewhere", () => {
+    // quotes open at the start, after a space or a bracket, and close elsewhere, apostrophes too
     expect(typed(`"Hi," she said. 'It's (sort of) "done."'`)).toBe("“Hi,” she said. ‘It’s (sort of) “done.”’");
     expect(typed(`("a") ['b']`)).toBe("(“a”) [‘b’]");
   });
@@ -57,7 +58,8 @@ describe("typography", () => {
     expect(typed("a --- b")).toBe("a --- b");
   });
 
-  test("in CJK text a quote opens after a letter unless one is open, and after full-width punctuation", () => {
+  test("CJK quotes open after letters and full-width punctuation", () => {
+    // in CJK text a quote opens after a letter unless one is open, and after full-width punctuation
     expect(typed(`他说"你好"`)).toBe("他说“你好”");
     expect(typed(`他说："好"，（"对"）`)).toBe("他说：“好”，（“对”）");
     expect(typed(`「'a'」`)).toBe("「‘a’」");
@@ -68,7 +70,7 @@ describe("typography", () => {
     expect(typed("'90s")).toBe("’90s");
   });
 
-  test("no rule runs while an IME composes; they run on what it gave once it ends", () => {
+  test("no rule runs while an IME composes", () => {
     vi.useFakeTimers();
     const { type, view } = page();
     view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
@@ -99,7 +101,7 @@ describe("typography", () => {
     expect(typed(text, without("symbols", "fractions"))).toBe("“a” ‘b’ — … → ≥ ± (c) 1/2 ");
   });
 
-  test("guillemets, multiplication and superscripts are off unless asked for", () => {
+  test("guillemets, × and superscripts are opt-in", () => {
     const text = "<<a>> 2x3 m^2 ";
     expect(typed(text)).toBe(text);
     expect(typed(text, also("guillemets", "multiplication", "superscripts"))).toBe("«a» 2×3 m² ");
@@ -109,7 +111,7 @@ describe("typography", () => {
     expect(typed("<<Bonjour>> et <<salut>>", also("guillemets"))).toBe("«Bonjour» et «salut»");
   });
 
-  test("x is × only between two numbers, never in a word or a hex number", () => {
+  test("x becomes × only between two numbers", () => {
     const on = also("multiplication");
     expect(typed("2x3, 4 x 4, 1.5x2 and 1920x1080 ", on)).toBe("2×3, 4 × 4, 1.5×2 and 1920×1080 ");
     expect(typed("2x3x4", on)).toBe("2×3×4");
@@ -143,7 +145,7 @@ describe("typography", () => {
     expect(view.state.doc.textContent).toBe("<< 2x3 m^2");
   });
 
-  test("none of them while an IME composes; they run on what it gave once it ends", () => {
+  test("no typography rule runs while an IME composes", () => {
     vi.useFakeTimers();
     const { type, view } = page(also("guillemets", "multiplication", "superscripts"));
     view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
@@ -173,7 +175,8 @@ describe("typography", () => {
     expect(view.state.doc.textContent).toBe("(c)");
   });
 
-  test("Backspace takes back a Markdown shortcut too, as it does with or without typography", () => {
+  test("Backspace takes back a Markdown shortcut too", () => {
+    // Backspace takes back a Markdown shortcut too, as it does with or without typography
     for (const extension of [basicSetup(), union(basicSetup(), typography())]) {
       const { type, press, doc } = (current = setup(extension, "<p></p>"));
       type("## ");

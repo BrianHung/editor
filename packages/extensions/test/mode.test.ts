@@ -26,7 +26,8 @@ const page = (editorMode: EditorMode, content: string) => (current = setup(union
 describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
 
-  test("nothing the person does changes the document: typing, paste, drop, Enter, Backspace, Tab", () => {
+  test("nothing the person does changes the document", () => {
+    // nothing the person does changes the document: typing, paste, drop, Enter, Backspace, Tab
     const { view, doc, type, press, select } = page(editorMode, CONTENT);
     const before = doc();
     select(6);
@@ -54,7 +55,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(view.state.selection.to).toBe(6);
   });
 
-  test("the text says it's read-only and can't be edited, but takes focus", () => {
+  test("the text is read-only but focusable", () => {
     const { view } = page(editorMode, CONTENT);
     expect(view.editable).toBe(false);
     expect(view.dom.getAttribute("contenteditable")).toBe("false");
@@ -63,7 +64,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(view.dom.getAttribute("tabindex")).toBe("0");
   });
 
-  test("a to-do's box doesn't tick; a toggle still folds, as folding is the reader's own", () => {
+  test("to-dos don't tick; toggles still fold", () => {
     const { view, doc, select } = page(
       editorMode,
       '<div data-node="checklist_item"><div data-slot="checklist-text">Buy</div></div><ul data-node="toggle_list"><li><p>Summary</p><p>Body</p></li></ul>',
@@ -89,7 +90,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(open).toHaveBeenCalledWith("https://example.com/", "_blank", "noopener,noreferrer");
   });
 
-  test("another peer's edits still arrive, and the documents stay the same", () => {
+  test("peer edits still arrive and stay in step", () => {
     const { peers, sync } = collabPeers("<p>Hello</p>", {
       ada: union(basicSetup(), mode({ mode: "edit" })),
       bo: union(basicSetup(), mode({ mode: editorMode })),
@@ -102,7 +103,8 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(bo.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   });
 
-  test("a change marked allowDocChange gets through: the app's own, such as loading a newer version", () => {
+  test("allowDocChange lets the app's own change through", () => {
+    // a change marked allowDocChange gets through: the app's own, such as loading a newer version
     const { view, doc } = page(editorMode, "<p>Old</p>");
     view.dispatch(mode.allowDocChange(view.state.tr.insertText("New ", 1)));
     expect(doc()).toBe('doc(paragraph("New Old"))');
@@ -110,7 +112,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 });
 
 describe("the mode", () => {
-  test("is edit by default, and setMode swaps it while plugins keep their state", () => {
+  test("defaults to edit; setMode keeps plugin state", () => {
     const state = createState(union(basicSetup(), mode()), { content: "<p>Hi</p>" });
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
@@ -134,7 +136,7 @@ describe("the mode", () => {
     expect(view.state.selection.from).toBe(1);
   });
 
-  test("suggest without something that records suggestions changes nothing", () => {
+  test("suggest without a recorder changes nothing", () => {
     const { doc, type, select } = page("suggest", "<p>Hi</p>");
     select(3);
     type("!");

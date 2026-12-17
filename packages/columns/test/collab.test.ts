@@ -7,7 +7,8 @@ import { columns } from "../src";
 const extension = union(basicSetup(), columns());
 const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
 
-test("two peers who each delete a column leave one: neither unwraps the row as the other's edit arrives, and the next edit made here unwraps it once", () => {
+test("two peers each deleting a column leave one, unwrapped once", () => {
+  // two peers who each delete a column leave one: neither unwraps the row as the other's edit arrives, and the next edit made here unwraps it once
   const {
     peers: [a, b],
     sync,
@@ -25,7 +26,8 @@ test("two peers who each delete a column leave one: neither unwraps the row as t
   expect(a!.state.doc.toString()).toBe('doc(paragraph("A"), paragraph("end!"))');
 });
 
-test("a peer's widths and another's new column meet as widths that sum to 1, filled in by the next edit made here", () => {
+test("peer widths and a new column sum to 1 after the next edit", () => {
+  // a peer's widths and another's new column meet as widths that sum to 1, filled in by the next edit made here
   const {
     peers: [a, b],
     sync,

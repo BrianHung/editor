@@ -13,7 +13,8 @@ afterEach(cleanup);
 const extension = union(basicSetup(), mentions(), dateMentions());
 const { schema } = createState(extension);
 
-test("a date mention copied from a message drawn with DateMentionView keeps its label, not the relative words on screen", () => {
+test("a copied date mention keeps its label, not screen text", () => {
+  // a date mention copied from a message drawn with DateMentionView keeps its label, not the relative words on screen
   const attrs = dateParts.attrsFor("2026-12-25");
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("on "), schema.nodes.mention!.create(attrs)])]);
   const { container } = render(

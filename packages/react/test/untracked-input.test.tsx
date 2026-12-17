@@ -43,7 +43,8 @@ test.each([
   ["-", "bullet_list(list_item(paragraph))"],
   [">", "blockquote(paragraph)"],
   ["a", 'paragraph("a ")'],
-])("text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it", async (char, after) => {
+])("browser-written text (%s) reaches the state", async (char, after) => {
+  // text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
     <Editor.Root extension={markdownQuotes} defaultContent="<p>one</p><p></p>">
@@ -83,7 +84,8 @@ async function select(pos: number) {
   });
 }
 
-test("text a script writes right after a typed key reaches the state: the key's own beforeinput, cancelled, took no edit", async () => {
+test("script text after a cancelled key reaches the state", async () => {
+  // text a script writes right after a typed key reaches the state: the key's own beforeinput, cancelled, took no edit
   await mount("<p>one</p><p></p>");
   await select(6);
   // react-prosemirror takes a typed key from its beforeinput and cancels it; the script edits in the same task.
@@ -94,7 +96,8 @@ test("text a script writes right after a typed key reaches the state: the key's 
   expect(view.state.doc.lastChild?.textContent).toBe("x");
 });
 
-test("a batch React drew in an earlier task is not read, nor undone, as the browser's edit", async () => {
+test("an earlier React batch isn't read as a browser edit", async () => {
+  // a batch React drew in an earlier task is not read, nor undone, as the browser's edit
   await mount("<p>one</p><p></p>");
   await select(6);
   const paragraph = view.dom.querySelectorAll("p")[1] as HTMLElement;
@@ -118,7 +121,8 @@ test("a batch React drew in an earlier task is not read, nor undone, as the brow
   expect(widget.isConnected).toBe(true);
 });
 
-test("deletions the browser makes are read without writing the old selection into the changed text", async () => {
+test("browser deletions keep the old selection out", async () => {
+  // deletions the browser makes are read without writing the old selection into the changed text
   const errors: unknown[] = [];
   const onError = (event: ErrorEvent) => {
     errors.push(event.error);
@@ -145,7 +149,8 @@ test("deletions the browser makes are read without writing the old selection int
   expect(view.state.doc.textContent).toBe("abcde");
 });
 
-test("a paragraph the browser starts outside a code block's text is Enter in the code: a new line", async () => {
+test("a browser paragraph outside code is Enter in code", async () => {
+  // a paragraph the browser starts outside a code block's text is Enter in the code: a new line
   await mount("<pre><code>ab</code></pre>");
   await select(3);
   const pre = view.dom.querySelector("pre") as HTMLElement;

@@ -12,7 +12,8 @@ async function claudeBox(page: Page) {
   return { scene, box };
 }
 
-test("Claude: / lists commands and skills; a skill goes in as one chip, which Backspace selects, then deletes", async ({ page }) => {
+test("prompt box: / inserts a skill chip; Backspace selects it", async ({ page }) => {
+  // Claude: / lists commands and skills; a skill goes in as one chip, which Backspace selects, then deletes
   const { box } = await claudeBox(page);
   await page.keyboard.type("/");
   const list = page.getByRole("listbox", { name: "Commands and skills" });
@@ -33,7 +34,8 @@ test("Claude: / lists commands and skills; a skill goes in as one chip, which Ba
   await expect(chip).toHaveCount(0);
 });
 
-test("Claude: @ refers to an artifact, listed under its heading over the caret, and inserts a chip", async ({ page }) => {
+test("prompt box: @ inserts an artifact chip", async ({ page }) => {
+  // Claude: @ refers to an artifact, listed under its heading over the caret, and inserts a chip
   const { box } = await claudeBox(page);
   await page.keyboard.type("see @");
   const list = page.getByRole("listbox", { name: "Mention suggestions" });
@@ -64,9 +66,8 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   await expect(list).toBeHidden();
 });
 
-test("Claude: an empty box has voice mode where send goes, and keeps it beside Dictate once typed in; Shift+Enter in a list adds an item, and on an empty one leaves the list", async ({
-  page,
-}) => {
+test("prompt box: voice mode, Dictate and list Enter", async ({ page }) => {
+  // Claude: an empty box has voice mode where send goes, and keeps it beside Dictate once typed in; Shift+Enter in a list adds an item, and on an empty one leaves the list
   const { scene, box } = await claudeBox(page);
   await expect(scene.getByRole("button", { name: "Send" })).toBeHidden();
   await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeVisible();
@@ -83,7 +84,7 @@ test("Claude: an empty box has voice mode where send goes, and keeps it beside D
   await expect(box.locator(":scope > p")).toHaveText("after");
 });
 
-test("Claude: the + menu's keys highlight in blue, the pointer in gray", async ({ page }) => {
+test("prompt box: + menu keys highlight blue, pointer gray", async ({ page }) => {
   const { scene } = await claudeBox(page);
   await scene.getByRole("button", { name: "Add files, connectors, and more" }).click();
   const menu = page.getByRole("menu");
@@ -98,7 +99,7 @@ test("Claude: the + menu's keys highlight in blue, the pointer in gray", async (
   await expect(next).toHaveCSS("background-color", "rgb(36, 118, 214)");
 });
 
-test("Claude: the model picker checks one model and sets effort in a submenu", async ({ page }) => {
+test("prompt box: the model picker sets model and effort", async ({ page }) => {
   const { scene } = await claudeBox(page);
   await scene.getByRole("button", { name: "Model: Opus 5.5 High" }).click();
   const menu = page.getByRole("menu");
@@ -112,7 +113,7 @@ test("Claude: the model picker checks one model and sets effort in a submenu", a
   await expect(scene.getByRole("button", { name: "Model: Opus 5.5 Medium" })).toBeVisible();
 });
 
-test("Claude: hovering + names it; the permission menu checks its mode", async ({ page }) => {
+test("prompt box: + has a tooltip; permissions check a mode", async ({ page }) => {
   const { scene } = await claudeBox(page);
   await scene.getByRole("button", { name: "Add files, connectors, and more" }).hover();
   await expect(page.locator("[data-side]").getByText("Add files, connectors, and more")).toBeVisible();
@@ -120,7 +121,7 @@ test("Claude: hovering + names it; the permission menu checks its mode", async (
   await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
 });
 
-test("Claude: under a box narrower than 480px, the permission mode is its icon alone", async ({ page }) => {
+test("prompt box: under 480px the permission mode is an icon", async ({ page }) => {
   const { scene, box } = await claudeBox(page);
   const mode = scene.getByRole("button", { name: "Permission mode: Auto" });
   await expect(mode.getByText("Auto")).toBeVisible();
@@ -133,7 +134,7 @@ test("Claude: under a box narrower than 480px, the permission mode is its icon a
   await expect(mode).toHaveCSS("width", "30px");
 });
 
-test("Claude: a list taller than its menu fades 28px at each end with more past it", async ({ page }) => {
+test("prompt box: a long menu fades 28px at each end", async ({ page }) => {
   await claudeBox(page);
   await page.keyboard.type("/");
   const list = page.locator("[data-slot=autocomplete-list]");
@@ -151,7 +152,8 @@ test("Claude: a list taller than its menu fades 28px at each end with more past 
 test.describe("motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  test("Claude: the box's shadow deepens over 200ms as it takes focus; the + menu opens at once", async ({ page }) => {
+  test("prompt box: focus deepens the shadow; + opens at once", async ({ page }) => {
+    // Claude: the box's shadow deepens over 200ms as it takes focus; the + menu opens at once
     const { scene } = await claudeBox(page);
     const composer = scene.locator("[data-slot=message-composer]");
     await expect(composer).toHaveCSS("transition-duration", "0.2s");
@@ -168,9 +170,8 @@ test.describe("motion", () => {
  * 077e365d, the home box 656px wide), where it scrolls (a cap that scales with the window, measured in rescore 4), and its lists and to-dos
  * (styles/claude.css).
  */
-test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to its cap, then scrolls", async ({
-  page,
-}) => {
+test("prompt box, as measured: font, width, corners, growth", async ({ page }) => {
+  // Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to its cap, then scrolls
   const { scene, box } = await claudeBox(page);
   const composer = scene.locator("[data-slot=message-composer]");
   expect(await css(box, ["font-family", "font-size", "line-height", "padding-left", "padding-right"])).toEqual({
@@ -191,7 +192,8 @@ test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 
   expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 });
 
-test("Claude, as measured: the text's cap scales with the window, as Claude's, to 24rem and 1rem of bleed", async ({ page }) => {
+test("prompt box, as measured: the text's cap scales", async ({ page }) => {
+  // Claude, as measured: the text's cap scales with the window, as Claude's, to 24rem and 1rem of bleed
   for (const [height, cap] of [
     [645, 230.6],
     [1000, 400],
@@ -212,9 +214,8 @@ async function claudeReply(page: Page) {
   return { scene, box };
 }
 
-test("Claude, as measured: the reply box under a conversation stops at seven lines and 1.75rem: 175px of text, 183px from the box's edge, in a 227px box", async ({
-  page,
-}) => {
+test("prompt box, as measured: the reply box stops at 7 lines", async ({ page }) => {
+  // Claude, as measured: the reply box under a conversation stops at seven lines and 1.75rem: 175px of text, 183px from the box's edge, in a 227px box
   const { scene, box } = await claudeReply(page);
   const composer = scene.locator("[data-slot=message-composer]");
   expect(await box.evaluate((el) => Number.parseFloat(getComputedStyle(el).maxHeight))).toBeCloseTo(175, 1);
@@ -228,9 +229,8 @@ test("Claude, as measured: the reply box under a conversation stops at seven lin
   expect(outer.height).toBeCloseTo(227, 0);
 });
 
-test("Claude, as measured: ``` and a space start code 16px below the text's top and 8px from the box's right, with an empty line after it", async ({
-  page,
-}) => {
+test("prompt box, as measured: ``` and space start code", async ({ page }) => {
+  // Claude, as measured: ``` and a space start code 16px below the text's top and 8px from the box's right, with an empty line after it
   const { scene, box } = await claudeReply(page);
   const composer = scene.locator("[data-slot=message-composer]");
   await page.keyboard.type("``` // sum it");
@@ -245,9 +245,8 @@ test("Claude, as measured: ``` and a space start code 16px below the text's top 
   expect(outer.height).toBeCloseTo(170, 0);
 });
 
-test("Claude, as measured: the reply box's text starts 44px in on its row, and 16px in and 11.5px down once it has a row of its own, in a 101px box", async ({
-  page,
-}) => {
+test("prompt box, as measured: reply box text insets", async ({ page }) => {
+  // Claude, as measured: the reply box's text starts 44px in on its row, and 16px in and 11.5px down once it has a row of its own, in a 101px box
   const { scene, box } = await claudeReply(page);
   const composer = scene.locator("[data-slot=message-composer]");
   await page.keyboard.type("one");
@@ -266,7 +265,7 @@ test("Claude, as measured: the reply box's text starts 44px in on its row, and 1
   expect(stacked.height).toBeCloseTo(101, 0);
 });
 
-test("Claude: a sent message comes into view, the conversation scrolled to it", async ({ page }) => {
+test("prompt box: a sent message scrolls into view", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Claude", exact: true }).click();
   const scene = page.getByRole("region", { name: "Claude" });
@@ -276,9 +275,8 @@ test("Claude: a sent message comes into view, the conversation scrolled to it", 
   await expect(scene.locator("[data-variant=bubble]", { hasText: "Where do I start?" })).toBeInViewport();
 });
 
-test("Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do's 13px box 0.625em in, 0.5em before its text, struck through when done", async ({
-  page,
-}) => {
+test("prompt box, as measured: list levels and to-do boxes", async ({ page }) => {
+  // Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do's 13px box 0.625em in, 0.5em before its text, struck through when done
   await page.goto("/gallery/#claude");
   const nested = await listLayout(page.getByLabel("Claude nested lists"));
   // 15px text on 21px lines: levels 37.5px apart, a line every 21 + 3.75px.

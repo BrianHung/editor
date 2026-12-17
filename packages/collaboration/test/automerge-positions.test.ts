@@ -46,7 +46,7 @@ test("every place text can go maps to an index and back", () => {
   for (const pos of places) expect(editorPosAt(adapter, spans, textIndexAt(adapter, spans, pos))).toBe(pos);
 });
 
-test("text ahead of the first block marker is the first paragraph's", () => {
+test("text before the first block marker is the first paragraph's", () => {
   const doc = A.change(A.from<Text>({ text: "" }), (d) => {
     A.splice(d, path, 0, 0, "abcd");
     A.splitBlock(d, path, 2, { type: "paragraph", parents: [], attrs: {} });
@@ -67,7 +67,7 @@ test("index 0 lands inside a leading block, not before it", () => {
 /** The index into `doc`'s text at editor position `pos`, to make edits by what the editor shows. */
 const at = (doc: A.Doc<Text>, pos: number) => textIndexAt(adapter, A.spans(doc, path), pos);
 
-test("a remote cursor follows its text through concurrent edits on both sides", () => {
+test("a remote cursor follows its text through concurrent edits", () => {
   // <p>Hello world</p><p>tail</p>: "world" at 7..12, "tail" at 14..18.
   const base = from(p("Hello world"), p("tail"));
   const [caret] = anchor(base, 7, 7);
@@ -90,7 +90,8 @@ test("a remote cursor follows its text through concurrent edits on both sides", 
   }
 });
 
-test("a comment's ends, kept as cursors, still span its text after concurrent edits in and around it", () => {
+test("comment cursors span their text after concurrent edits", () => {
+  // a comment's ends, kept as cursors, still span its text after concurrent edits in and around it
   // <p>The quick brown fox</p>: "quick brown" at 5..16.
   const base = from(p("The quick brown fox"), p("jumps"));
   const [start, end] = anchor(base, 5, 16);
@@ -109,7 +110,8 @@ test("a comment's ends, kept as cursors, still span its text after concurrent ed
   expect(pm.textContent).toBe("quickish brown foxesjumps");
 });
 
-test("a comment whose text is deleted elsewhere collapses rather than spanning its neighbours", () => {
+test("a comment whose text is deleted elsewhere collapses", () => {
+  // a comment whose text is deleted elsewhere collapses rather than spanning its neighbours
   // <p>keep gone keep</p>: "gone" at 6..10.
   const base = from(p("keep gone keep"));
   const [start, end] = anchor(base, 6, 10);

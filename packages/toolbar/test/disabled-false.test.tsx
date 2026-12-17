@@ -19,7 +19,7 @@ function Probe() {
 
 // An app's `disabled` only adds to a part's own reasons: `disabled={false}` doesn't turn on a
 // button whose mode can't edit.
-test("disabled={false} doesn't enable a Toolbar.Mark in a mode that can't edit", async () => {
+test("disabled={false} doesn't enable a read-only Toolbar.Mark", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode="view">
       <Probe />

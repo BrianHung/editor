@@ -37,7 +37,7 @@ describe("flat lists as you type", () => {
     expect(outline(view.state.doc)).toBe(made);
   });
 
-  test("in a heading, `> ` makes a toggle heading, as with nested lists", () => {
+  test("in a heading, `> ` makes a toggle heading", () => {
     const { type, view } = page();
     type("## ");
     type("> Plan");
@@ -45,7 +45,7 @@ describe("flat lists as you type", () => {
     expect(outline(view.state.doc)).not.toContain("toggle(");
   });
 
-  test("the everyday path: “- ”, Tab, Enter on an empty item, Shift-Tab", () => {
+  test("the everyday path: “- ”, Tab, Enter, Shift-Tab", () => {
     const { type, press, view } = page();
     type("- one");
     press("Enter");
@@ -64,7 +64,8 @@ describe("flat lists as you type", () => {
     expect(outline(view.state.doc)).toBe('bullet("one" bullet("two")) bullet("three") ""');
   });
 
-  test("typing another marker at an item's start turns that item alone into its kind, children and all", () => {
+  test("a marker typed at an item's start changes its kind", () => {
+    // typing another marker at an item's start turns that item alone into its kind, children and all
     const { type, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>");
     select(2);
     type("[] ");
@@ -73,7 +74,8 @@ describe("flat lists as you type", () => {
 });
 
 describe("flat list keys", () => {
-  test("Backspace at a nested item's start makes it text under its parent, then outdents it, then joins it above", () => {
+  test("Backspace at a nested flat item's start steps it out", () => {
+    // Backspace at a nested item's start makes it text under its parent, then outdents it, then joins it above
     const { press, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>");
     select(6); // the start of "b"
     press("Backspace");
@@ -84,14 +86,14 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('bullet("ab")');
   });
 
-  test("Shift+Tab on an item at the top of its lists in a quote leaves it where it is", () => {
+  test("Shift+Tab on a top item in a quote stays put", () => {
     const { press, view, select } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
     select(3);
     expect(press("Shift-Tab")).toBe(true);
     expect(outline(view.state.doc)).toBe('blockquote(bullet("a"))');
   });
 
-  test("Backspace on a paragraph after a list joins it to the last item", () => {
+  test("Backspace after a list joins the last item", () => {
     const { press, view, select } = page("<ul><li><p>a</p></li></ul><p>b</p>");
     select(view.state.doc.content.size - 2);
     press("Backspace");
@@ -107,7 +109,7 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('bullet("a") bullet("b") bullet("c")');
   });
 
-  test("Shift-Tab in a code figure under an item never throws, and answers as it runs", () => {
+  test("Shift-Tab in a code figure under an item never throws", () => {
     for (const content of [
       "<blockquote><ul><li><p></p><figure><pre><code>c9</code></pre><figcaption></figcaption></figure></li></ul></blockquote>",
       "<ul><li><p>a</p><ul><li><p>b</p><figure><pre><code>c9</code></pre><figcaption>cap</figcaption></figure></li></ul></li></ul>",
@@ -123,7 +125,8 @@ describe("flat list keys", () => {
     }
   });
 
-  test("Shift-Tab on a line in an item's body leaves it the plain line it was, beside the item, the blocks after it under it", () => {
+  test("Shift-Tab on a body line leaves it a plain line", () => {
+    // Shift-Tab on a line in an item's body leaves it the plain line it was, beside the item, the blocks after it under it
     const { press, view, select } = page(
       '<ul data-node="toggle_list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul><ul><li><p>b</p><p>d</p></li></ul>',
     );
@@ -141,7 +144,7 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('toggle("t") plain("a" "" "c") bullet("b") "d"');
   });
 
-  test("a plain item whose last block under it leaves is its line again", () => {
+  test("a plain item whose last child leaves is its line again", () => {
     const { press, view, select } = page('<div data-list-kind="plain"><p>a</p><p>b</p></div>');
     expect(outline(view.state.doc)).toBe('plain("a" "b")');
     select(6); // in "b"
@@ -149,7 +152,7 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('"a" "b"');
   });
 
-  test("a plain item is its blocks in Markdown, and itself in the HTML it copies", () => {
+  test("a plain item is its blocks in Markdown and HTML", () => {
     const content = '<div data-list-kind="plain"><p>a</p><p>b</p></div><ul><li><p>c</p></li></ul>';
     const { view } = (current = setup(flatListSetup(), content));
     const markdown = markdownOf(view.state);
@@ -167,7 +170,7 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('bullet("a")');
   });
 
-  test("⌘⇧↑ and ⌘⇧↓ move an item with what is under it, out of its parent at the edge", () => {
+  test("⌘⇧↑ and ⌘⇧↓ move an item with its children", () => {
     const { press, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p><ul><li><p>c</p></li></ul></li></ul></li><li><p>d</p></li></ul>");
     select(7); // in "b"
     press("Mod-Shift-ArrowUp");
@@ -177,7 +180,8 @@ describe("flat list keys", () => {
     expect(view.state.selection.$from.parent.textContent).toBe("b");
   });
 
-  test("an item's only block, selected as a node, doesn't move out and leave the item empty", () => {
+  test("an item's only selected block doesn't move out", () => {
+    // an item's only block, selected as a node, doesn't move out and leave the item empty
     const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
     expect(view.state.selection.$from.parent.type.name).toBe("list");
@@ -194,7 +198,7 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('task[x]("one") task("two")');
   });
 
-  test("a toggle folds for its reader alone, leaving the document as it was", () => {
+  test("a toggle folds for its reader alone", () => {
     const { press, type, view, run } = page();
     type("> title");
     press("Enter");
@@ -206,7 +210,8 @@ describe("flat list keys", () => {
     expect(view.state.doc.eq(before)).toBe(true);
   });
 
-  test("folds in one transaction apply in order: two of one toggle leave it open, one each folds both", () => {
+  test("folds in one transaction apply in order", () => {
+    // folds in one transaction apply in order: two of one toggle leave it open, one each folds both
     const { press, type, view, run } = page("<p></p>");
     type("> one");
     press("Enter");
@@ -225,7 +230,7 @@ describe("flat list keys", () => {
 });
 
 describe("flat lists in and out", () => {
-  test("HTML from other editors: nested lists, checkbox items and toggles", () => {
+  test("HTML from other editors: lists, checkboxes, toggles", () => {
     const { view } = page(
       '<ul><li><p>a</p><ol><li><p>b</p></li></ol></li></ul><ul data-slot="checklist-list"><li><input type="checkbox" checked><p>done</p></li></ul><ul data-node="toggle_list"><li><p>t</p></li></ul>',
     );
@@ -257,7 +262,8 @@ describe("flat lists in and out", () => {
     expect(format.serialize(doc)).toBe(markdown);
   });
 
-  test("Markdown keeps numbers that start again, and a tight list first in a quote writes no empty line", () => {
+  test("Markdown keeps restarted numbers and tight lists", () => {
+    // Markdown keeps numbers that start again, and a tight list first in a quote writes no empty line
     const { view } = (current = setup(flatListSetup()));
     const format = markdownOf(view.state);
     const { schema } = view.state;
@@ -281,7 +287,8 @@ describe("flat lists in and out", () => {
     expect(format.parse(format.serialize(doc)).toString()).toBe(doc.toString());
   });
 
-  test("Markdown writes the block after an item once, of every kind, saved and read twice", () => {
+  test("Markdown writes a block after an item once", () => {
+    // Markdown writes the block after an item once, of every kind, saved and read twice
     const { view } = (current = setup(flatListSetup()));
     const format = markdownOf(view.state);
     const { schema } = view.state;
@@ -301,7 +308,8 @@ describe("flat lists in and out", () => {
       }
   });
 
-  test("copied and pasted back, a numbered item keeps its number, and a run that starts again stays apart", () => {
+  test("copy and paste keeps numbers and restarted runs", () => {
+    // copied and pasted back, a numbered item keeps its number, and a run that starts again stays apart
     const { view } = page();
     const { schema } = view.state;
     const item = (order: number | null, text: string) => schema.node("list", { kind: "ordered", order }, schema.node("paragraph", null, schema.text(text)));
@@ -313,7 +321,8 @@ describe("flat lists in and out", () => {
     into.destroy();
   });
 
-  test("copied out, items are plain lists with checkboxes, their text the words, and paste back the same", () => {
+  test("items copy out as plain lists and paste back the same", () => {
+    // copied out, items are plain lists with checkboxes, their text the words, and paste back the same
     const { view } = page('<ul><li data-list-kind="task" data-list-checked><p>done</p><ul><li><p>under</p></li></ul></li></ul><ol><li><p>one</p></li></ol>');
     const { dom, text } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));
     expect(dom.innerHTML).toContain('<li><input type="checkbox" checked=""><p>done</p><ul><li><p>under</p></li></ul></li>');

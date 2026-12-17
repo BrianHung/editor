@@ -19,7 +19,8 @@ afterEach(() => {
   Range.prototype.getClientRects = rects;
 });
 
-test("a press the browser counts as a first click is a single click, though it follows a double click on the same spot", () => {
+test("a fresh first click after a double click is single", () => {
+  // a press the browser counts as a first click is a single click, though it follows a double click on the same spot
   // jsdom has no layout: a press lands in "word", and a selection has no boxes.
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {

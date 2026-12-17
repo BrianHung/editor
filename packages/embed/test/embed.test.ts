@@ -46,7 +46,8 @@ function pasteHTML(view: EditorView, html: string) {
 const savedHTML = (state: EditorState) =>
   getHTML(state.doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) });
 
-test("with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link", () => {
+test("with no providers, links become bookmarks or links", () => {
+  // with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link
   const { view, doc, run } = (current = setup(union(basicSetup(), embed()), "<p></p>"));
   expect(resolveEmbed(VIDEO, [])).toBeNull();
   expect(run(insertEmbed(VIDEO))).toBe(false);
@@ -60,7 +61,8 @@ test("with no providers nothing embeds: a pasted link is offered as a bookmark o
   saved.destroy();
 });
 
-test("an app's provider embeds its links, and its frame round-trips through HTML, from the link", () => {
+test("an app's provider embeds links that round-trip HTML", () => {
+  // an app's provider embeds its links, and its frame round-trips through HTML, from the link
   const { view, run } = page("<p></p>");
   expect(run(insertEmbed(VIDEO))).toBe(true);
   const html = savedHTML(view.state);
@@ -82,7 +84,8 @@ test("an app's provider embeds its links, and its frame round-trips through HTML
   expect(savedHTML(view.state)).toBe(html);
 });
 
-test("a provider's unsafe frame is refused, and its sandbox and allow are cut to what an embed may have", () => {
+test("unsafe frames are refused; sandbox and allow are cut", () => {
+  // a provider's unsafe frame is refused, and its sandbox and allow are cut to what an embed may have
   const unsafe = (src: string): EmbedProvider => ({ name: "bad", title: "Bad", match: () => ({ src }), sandbox: ["allow-scripts"] });
   for (const src of [
     "javascript:alert(1)",
@@ -114,7 +117,8 @@ test("a provider's unsafe frame is refused, and its sandbox and allow are cut to
   expect(frame.allow).toBe("fullscreen");
 });
 
-test("the generic provider stays opt-in, after the app's, and the paste menu never offers it", () => {
+test("the generic provider is opt-in and never offered", () => {
+  // the generic provider stays opt-in, after the app's, and the paste menu never offers it
   expect(page("<p></p>").run(insertEmbed("https://example.com/page"))).toBe(false);
   const { view, run } = page("<p></p>", { generic: true });
   expect(run(insertEmbed("https://example.com/page"))).toBe(true);
@@ -127,7 +131,7 @@ test("the generic provider stays opt-in, after the app's, and the paste menu nev
   expect(savedHTML(view.state)).toContain('data-provider="player"');
 });
 
-test("only https links embed; script, data, http and credentials never do", () => {
+test("only https links embed", () => {
   for (const bad of [
     "javascript:alert(1)",
     "java\tscript:alert(1)",
@@ -144,7 +148,8 @@ test("only https links embed; script, data, http and credentials never do", () =
   expect(embedFrameAttrs(resolved, "https://example.com")).toMatchObject({ referrerPolicy: "strict-origin-when-cross-origin", loading: "lazy" });
 });
 
-test("an embed stores only its link and box; its frame is what a provider makes of the link, never a stored address", () => {
+test("an embed stores only its link and box", () => {
+  // an embed stores only its link and box; its frame is what a provider makes of the link, never a stored address
   const { view } = page(`<p>a</p><figure data-node="embed" data-url="${VIDEO}" data-provider="player"><iframe src="https://evil.example/x"></iframe></figure>`);
   pasteHTML(view, '<iframe src="https://evil.example/x"></iframe><iframe src="https://video.example/v/xyz"></iframe>');
   const embeds = view.state.doc.children.filter((n) => n.type.name === "embed");
@@ -156,7 +161,8 @@ test("an embed stores only its link and box; its frame is what a provider makes 
   expect(html).toContain('<iframe src="https://player.example/xyz"');
 });
 
-test("a link pasted on an empty line stays a link and the paste menu offers a bookmark and an embed; undo gives the link back", () => {
+test("a link on an empty line offers bookmark and embed", () => {
+  // a link pasted on an empty line stays a link and the paste menu offers a bookmark and an embed; undo gives the link back
   const { view, doc, press } = page("<p></p>");
   pasteText(view, "https://video.example/v/abc");
   expect(doc()).toBe('doc(paragraph(link("https://video.example/v/abc")))');
@@ -169,7 +175,8 @@ test("a link pasted on an empty line stays a link and the paste menu offers a bo
   expect(doc()).toBe('doc(paragraph(link("https://video.example/v/abc")))');
 });
 
-test("a link no provider takes is offered as a bookmark, and one pasted in a line of text as neither", () => {
+test("unembeddable links offer a bookmark, or nothing inline", () => {
+  // a link no provider takes is offered as a bookmark, and one pasted in a line of text as neither
   const { view, doc } = page("<p></p>");
   pasteText(view, "https://example.com/page");
   expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
@@ -183,7 +190,7 @@ test("a link no provider takes is offered as a bookmark, and one pasted in a lin
   expect(pasteLinkChoicesOf(text.view.state)).toEqual([]);
 });
 
-test("with paste: embed a supported link embeds at once, and any other link stays text", () => {
+test("paste: embed embeds supported links at once", () => {
   const { view, doc } = page("<p></p>", { paste: "embed" });
   pasteText(view, "https://video.example/v/abc");
   expect(doc()).toMatch(/^doc\(embed/);
@@ -192,7 +199,8 @@ test("with paste: embed a supported link embeds at once, and any other link stay
   expect(next.doc()).not.toContain("embed");
 });
 
-test("a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video", () => {
+test("video pickers and embeds swap by link kind", () => {
+  // a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video
   const { view, doc, run, select, press, type } = (current = setup(union(basicSetup(), video(), embed({ providers: [player] })), "<p></p>"));
   select(1);
   run(insertMedia("video"));
@@ -212,7 +220,8 @@ test("a video site's link given to a video's picker makes an embed in its place,
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 });
 
-test("a bookmark is pending only while fetchBookmark looks it up; one it found nothing for gets an empty title, and one never asked about shows its link", async () => {
+test("a bookmark is pending only during fetchBookmark", async () => {
+  // a bookmark is pending only while fetchBookmark looks it up; one it found nothing for gets an empty title, and one never asked about shows its link
   const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
   const asked: string[] = [];
   const { view } = page("<p></p>", {
@@ -239,7 +248,8 @@ test("a bookmark is pending only while fetchBookmark looks it up; one it found n
   expect(isBookmarkPending(other.view.state, "https://prosemirror.net/")).toBe(false);
 });
 
-test("a looked-up picture given as a path is resolved against the bookmark's page, as its Markdown reads one; an unsafe one is dropped", async () => {
+test("relative bookmark pictures resolve; unsafe ones drop", async () => {
+  // a looked-up picture given as a path is resolved against the bookmark's page, as its Markdown reads one; an unsafe one is dropped
   let answer!: (meta: BookmarkMetadata | null) => void;
   const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
   insertBookmark("https://example.com/post/1")(view.state, view.dispatch);
@@ -250,7 +260,8 @@ test("a looked-up picture given as a path is resolved against the bookmark's pag
   expect(bookmark?.attrs).toMatchObject({ title: "Post", image: "https://example.com/og.png", icon: null });
 });
 
-test("a bookmark of a link already looked up, put in later, gets its card; a lookup that failed is tried again by the next one", async () => {
+test("a later bookmark of a known link gets its card", async () => {
+  // a bookmark of a link already looked up, put in later, gets its card; a lookup that failed is tried again by the next one
   const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
   const failures: (() => void)[] = [];
   let fail = false;
@@ -290,7 +301,8 @@ test("a bookmark of a link already looked up, put in later, gets its card; a loo
   expect(titles().filter((title) => title !== "Example")).toEqual(["Other", "Other"]);
 });
 
-test("a lookup that finds a title fills in the card, outside the undo history, and is no longer pending", async () => {
+test("a found title fills the card outside undo history", async () => {
+  // a lookup that finds a title fills in the card, outside the undo history, and is no longer pending
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
   const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
   const url = "https://example.com/";
@@ -304,7 +316,8 @@ test("a lookup that finds a title fills in the card, outside the undo history, a
   expect(bookmark.attrs).toMatchObject({ title: "Example", description: "A page." });
 });
 
-test("a lookup settles, and fills the card, in every mode: the fill is the editor's own write", async () => {
+test("a lookup fills the card in every mode", async () => {
+  // a lookup settles, and fills the card, in every mode: the fill is the editor's own write
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
   current = setup(union(basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })), "<p></p>");
   const { view } = current;
@@ -318,7 +331,8 @@ test("a lookup settles, and fills the card, in every mode: the fill is the edito
   expect(view.state.doc.children.find((n) => n.type.name === "bookmark")?.attrs.title).toBe("Example");
 });
 
-test("a bookmark with a picture survives its HTML as a bookmark, with images defined before it", () => {
+test("a bookmark with a picture round-trips its HTML", () => {
+  // a bookmark with a picture survives its HTML as a bookmark, with images defined before it
   const { schema } = createState(union(basicSetup(), image(), embed()));
   const bookmark = schema.node("bookmark", { url: "https://example.com/", title: "Ex", image: "https://example.com/og.png" }, schema.text("cap"));
   const back = parseContent(schema, getHTML(schema.node("doc", null, [bookmark]))).firstChild!;
@@ -326,7 +340,8 @@ test("a bookmark with a picture survives its HTML as a bookmark, with images def
   expect(back.attrs).toEqual(bookmark.attrs);
 });
 
-test("a bookmark's title survives its HTML: none stays none, so a pasted card is still looked up, and an empty one stays empty", () => {
+test("a bookmark's title round-trips its HTML", () => {
+  // a bookmark's title survives its HTML: none stays none, so a pasted card is still looked up, and an empty one stays empty
   const { schema } = createState(union(basicSetup(), embed()));
   const url = "https://example.com/";
   for (const title of [null, "", "Example"]) {
@@ -335,7 +350,8 @@ test("a bookmark's title survives its HTML: none stays none, so a pasted card is
   }
 });
 
-test("a bookmark read from HTML takes its pictures as one made from a link does: paths against its page, unsafe ones dropped", () => {
+test("HTML bookmarks resolve pictures like link ones", () => {
+  // a bookmark read from HTML takes its pictures as one made from a link does: paths against its page, unsafe ones dropped
   const state = createState(union(basicSetup(), embed()));
   const div = document.createElement("div");
   div.innerHTML =

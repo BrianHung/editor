@@ -38,7 +38,7 @@ const posOf = (view: ReturnType<typeof setup>["view"], text: string) => {
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
 
 describe("moving blocks from the keyboard", () => {
-  test("⌘⇧↑ and ⌘⇧↓ move the block with the cursor, which stays where it was in the text", () => {
+  test("⌘⇧↑ and ⌘⇧↓ move the cursor's block", () => {
     const { view, press, select } = page("<p>one</p><p>two</p><p>three</p>");
     select(8); // "tw|o"
     expect(press("Mod-Shift-ArrowUp")).toBe(true);
@@ -80,7 +80,8 @@ describe("moving blocks from the keyboard", () => {
     expect(view.state.doc.toString()).toBe(before);
   });
 
-  test("a toggle heading's heading moves the whole toggle, and a list item's later block stays below its paragraph", () => {
+  test("moving a toggle heading or list item moves its body", () => {
+    // a toggle heading's heading moves the whole toggle, and a list item's later block stays below its paragraph
     const { view, run, select } = page();
     load(view, [
       { type: "toggle_heading", content: [{ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "t" }] }, para("b")] },
@@ -102,7 +103,7 @@ describe("moving blocks from the keyboard", () => {
 });
 
 describe("duplicating and deleting blocks", () => {
-  test("⌘D copies the block below and moves the cursor into the copy, in one undo step", () => {
+  test("⌘D duplicates the block below in one undo step", () => {
     const { view, press, select } = page("<h2>Title</h2><p>after</p>");
     select(3);
     press("Mod-d");
@@ -120,7 +121,8 @@ describe("duplicating and deleting blocks", () => {
     expect(view.state.selection.empty).toBe(true);
   });
 
-  test("whole blocks selected as such are those blocks: an item's first paragraph alone, a list's every item", () => {
+  test("selected whole blocks are exactly those blocks", () => {
+    // whole blocks selected as such are those blocks: an item's first paragraph alone, a list's every item
     const { view, run, doc } = page("<p>before</p><ul><li><p>title</p><p>x</p></li></ul><p>after</p>");
     // Between blocks, as a block selection's ends are: around the item's first paragraph.
     view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(10), view.state.doc.resolve(17))));
@@ -134,7 +136,7 @@ describe("duplicating and deleting blocks", () => {
     );
   });
 
-  test("selectBlockAt selects a list item from its paragraph's position", () => {
+  test("selectBlockAt selects a list item from its paragraph", () => {
     const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
     expect(blockRangeAt(view.state, 2)?.from).toBe(1);
     run(selectBlockAt(2));
@@ -156,7 +158,7 @@ class Span extends Selection {
   }
 }
 
-test("moving a block keeps a selection of any kind on it, mapped by its own map", () => {
+test("moving a block keeps any selection on it", () => {
   const { view, run } = page("<p>one</p><p>two</p>");
   view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(1), view.state.doc.resolve(3))));
   run(moveBlockDown);
@@ -166,7 +168,8 @@ test("moving a block keeps a selection of any kind on it, mapped by its own map"
 });
 
 describe("colors", () => {
-  test("text color and background are set apart, by a palette's name or a CSS color, and read back", () => {
+  test("text color and background are set and read apart", () => {
+    // text color and background are set apart, by a palette's name or a CSS color, and read back
     const { view, run, select, press } = page("<p>hello</p>");
     select(1, 6);
     run(setColor("red"));
@@ -219,7 +222,8 @@ describe("colors", () => {
     expect(html).not.toContain("var(--editor-background-gray)");
   });
 
-  test("a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too", () => {
+  test("a palette's HTML writes block and mark colors", () => {
+    // a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
     current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
     current.run(setTextAlign("center"));
@@ -257,7 +261,7 @@ describe("alignment", () => {
 });
 
 describe("the selection while focus is elsewhere", () => {
-  test("stays shaded after the text loses focus, and not while it has it", () => {
+  test("shaded after blur, not while focused", () => {
     const { view, select } = page("<p>hello</p>");
     select(1, 6);
     view.dom.dispatchEvent(new FocusEvent("focus"));
@@ -270,7 +274,8 @@ describe("the selection while focus is elsewhere", () => {
 describe("adding a block beside another, as a block's + does", () => {
   const add = (view: ReturnType<typeof setup>["view"], pos: number, above = false) => addBlock(pos, { above })(view.state, view.dispatch);
 
-  test("beside a list item, another item of the list; beside a list of one, an item inside it", () => {
+  test("beside a list item adds another item", () => {
+    // beside a list item, another item of the list; beside a list of one, an item inside it
     const { view } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul><ol><li><p>c</p></li></ol>");
     const a = view.state.doc.resolve(posOf(view, "a")).before(2);
     expect(add(view, a)).toBe(true);
@@ -283,7 +288,8 @@ describe("adding a block beside another, as a block's + does", () => {
     expect(getHTML(view.state.doc)).toContain("<ol><li><p></p></li><li><p>c</p></li></ol>");
   });
 
-  test("beside a to-do, an unticked to-do; beside a flat list's item, an item of its kind; elsewhere a paragraph", () => {
+  test("beside a to-do or flat item adds one of its kind", () => {
+    // beside a to-do, an unticked to-do; beside a flat list's item, an item of its kind; elsewhere a paragraph
     const { view } = page('<div data-node="checklist_item" data-checked="true"><div data-slot="checklist-text">done</div></div><h2>title</h2>');
     expect(add(view, 0)).toBe(true);
     expect(view.state.doc.child(1).type.name).toBe("checklist_item");

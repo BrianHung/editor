@@ -13,7 +13,7 @@ function Avatars() {
   return <p>{names.join(", ") || "Nobody"}</p>;
 }
 
-test("useCollaborators lists who is here, and throws without the extension", async () => {
+test("useCollaborators lists people and throws without extension", async () => {
   const ada = { id: "ada", name: "Ada", color: "#2383e2" };
   render(
     <Editor.Root extension={union(basicSetup(), collaborationCursors({ collaborators: [ada] }))}>

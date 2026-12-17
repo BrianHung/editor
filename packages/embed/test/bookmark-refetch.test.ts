@@ -5,7 +5,8 @@ import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { embed, insertBookmark } from "../src";
 
-test("typing in the caption of a bookmark whose lookup failed doesn't look its link up again on every keystroke", async () => {
+test("caption typing doesn't refetch a failed bookmark", async () => {
+  // typing in the caption of a bookmark whose lookup failed doesn't look its link up again on every keystroke
   const asked: string[] = [];
   const { view, destroy } = setup(
     union(

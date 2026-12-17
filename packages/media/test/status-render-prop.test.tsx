@@ -31,7 +31,8 @@ function Probe() {
   return null;
 }
 
-test("MediaBlock.Status draws its `render` element when the upload failed or went stale, as it does while uploading", async () => {
+test("MediaBlock.Status renders on failure or staleness", async () => {
+  // MediaBlock.Status draws its `render` element when the upload failed or went stale, as it does while uploading
   const { container } = render(
     <Editor.Root extension={union(basicSetup(), image(), nodeComponents.of({ image: View }))} defaultContent="<p></p>">
       <Probe />

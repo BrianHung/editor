@@ -16,7 +16,7 @@ const insert =
 
 // `sequence` applies only when every command does: a filter refusing one command's transaction
 // refuses the whole sequence, rather than leaving that command's steps out.
-test("sequence applies nothing when a filter refuses one of its commands", () => {
+test("sequence applies nothing when a filter refuses", () => {
   let state = createState(union(nodes, noX), { content: "<p>ab</p>" });
   const ran = Command.sequence(insert("x"), insert("y"))(state, (tr) => (state = state.apply(tr)));
   expect(ran).toBe(false);

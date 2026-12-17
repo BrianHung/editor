@@ -74,7 +74,8 @@ function failures(loading: boolean) {
 
 // setComments that changes one anchor empties the whole undo journal (`journal = emptyJournal`),
 // where addComment and removeComment `forget` only the id they touch: the other comments lose what undo puts back.
-test("loading anchors back with one other anchor changed doesn't change what undo puts back for the rest", () => {
+test("reloading with one anchor changed keeps the others' undo", () => {
+  // loading anchors back with one other anchor changed doesn't change what undo puts back for the rest
   expect(failures(false)).toEqual([]);
   const loaded = failures(true);
   expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);

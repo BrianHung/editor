@@ -39,7 +39,7 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 
 const requests = () => requested;
 
-test("focusToolbar moves with bind, and aria-keyshortcuts names the key it is bound to", () => {
+test("focusToolbar rebinds and aria-keyshortcuts follows", () => {
   const moved = mount(union(basicSetup(), bubbleMenu(), focusToolbar.keys(["Mod-Shift-y"])), "<p>hello</p>", 1, 6);
   expect(moved.dom.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+Y");
   expect(press(moved, "Alt-F10")).toBe(false);
@@ -53,7 +53,8 @@ test("focusToolbar moves with bind, and aria-keyshortcuts names the key it is bo
   expect(requests()).toBe(0);
 });
 
-test("a dismissed toolbar stays away through another peer's edit above the selection, and comes back when the selection moves", () => {
+test("a dismissed toolbar returns only when the selection moves", () => {
+  // a dismissed toolbar stays away through another peer's edit above the selection, and comes back when the selection moves
   const v = mount(union(basicSetup(), bubbleMenu()), "<p>one</p><p>hello</p>", 6, 11);
   closeBubbleMenu(v.state, v.dispatch);
   // A remote edit above it, as steps.

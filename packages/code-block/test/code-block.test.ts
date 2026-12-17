@@ -39,7 +39,7 @@ test("``` makes a code block at once, in the default language", () => {
   expect(view.state.doc.firstChild!.attrs.language).toBe("typescript");
 });
 
-test("Code from a block menu or `/` starts in the default language, read each time", () => {
+test("a new code block starts in the current default language", () => {
   let last = "python";
   const { view, select } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: () => last })), "<p>x</p><p>y</p>"));
   const code = blockTypesOf(view.state).find((type) => type.id === "code")!;
@@ -51,7 +51,8 @@ test("Code from a block menu or `/` starts in the default language, read each ti
   expect(view.state.doc.lastChild!.attrs.language).toBe("rust");
 });
 
-test("Enter keeps the line's indent; Backspace at the start makes a paragraph, keeping the text", () => {
+test("Enter keeps the indent; Backspace at start makes a paragraph", () => {
+  // Enter keeps the line's indent; Backspace at the start makes a paragraph, keeping the text
   const { type, press, doc, select, view } = page("<pre><code>if (a) {</code></pre>");
   select(view.state.doc.firstChild!.nodeSize - 1);
   press("Enter");
@@ -64,7 +65,8 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
-test("with codeBlock.leaveOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
+test("leaveCodeOnTripleEnter leaves on a second blank line", () => {
+  // with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them
   const { type, press, doc: outline } = (current = setup(union(doc(), paragraph(), codeBlock(), codeBlock.leaveOnTripleEnter())));
   type("```a");
   press("Enter");
@@ -78,7 +80,8 @@ test("with codeBlock.leaveOnTripleEnter(), Enter on a second blank line at the e
 const plain = (options?: Parameters<typeof codeBlock>[0], content?: string, ...ways: Extension[]) =>
   (current = setup(union(doc(), paragraph(), codeBlock(options), ...ways), content));
 
-test("with codeBlock.leaveOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
+test("leaveCodeOnClosingFence leaves on a last-line fence", () => {
+  // with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code
   const { type, press, doc } = plain({}, undefined, codeBlock.leaveOnClosingFence());
   type("```a");
   press("Enter");
@@ -101,7 +104,8 @@ test("with codeBlock.leaveOnClosingFence(), Enter on a last line of ``` leaves t
   expect(only.doc()).toBe('doc(paragraph("b"))');
 });
 
-test('with fenceOn "enter", ``` stays text until Enter, and the block takes the language typed after it', () => {
+test('fenceOn "enter" opens the block on Enter', () => {
+  // with fenceOn "enter", ``` stays text until Enter, and the block takes the language typed after it
   const { type, press, doc, view } = plain({ fenceOn: "enter" });
   type("```js");
   expect(doc()).toBe('doc(paragraph("```js"))');
@@ -118,7 +122,8 @@ test('with fenceOn "enter", ``` stays text until Enter, and the block takes the 
   expect(other.doc()).toBe('doc(code_block("y"))');
 });
 
-test('with fenceOn "space", ``` and a space open a block at once, in the language typed between; Enter still does', () => {
+test('fenceOn "space" opens the block on the space', () => {
+  // with fenceOn "space", ``` and a space open a block at once, in the language typed between; Enter still does
   const { type, doc, view } = plain({ fenceOn: "space", defaultLanguage: "ts" });
   type("```");
   expect(doc()).toBe('doc(paragraph("```"))');
@@ -140,7 +145,8 @@ test('with fenceOn "space", ``` and a space open a block at once, in the languag
   expect(inline.doc()).toBe('doc(paragraph("a ``` b"))');
 });
 
-test("lineAfterFence: a fence's block at the end gets an empty line after it, which leaving the block moves to", () => {
+test("lineAfterFence adds an empty line after a final block", () => {
+  // lineAfterFence: a fence's block at the end gets an empty line after it, which leaving the block moves to
   const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true }, undefined, codeBlock.leaveOnClosingFence());
   type("``` a");
   expect(doc()).toBe('doc(code_block("a"), paragraph)');
@@ -158,7 +164,8 @@ test("lineAfterFence: a fence's block at the end gets an empty line after it, wh
   expect(off.doc()).toBe('doc(code_block("a"))');
 });
 
-test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null leaves both keys to the page", () => {
+test("indentUnit sets Tab's indent; null frees the keys", () => {
+  // indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null leaves both keys to the page
   const { type, press, doc } = plain({ indentUnit: "\t" });
   type("```a");
   expect(press("Tab")).toBe(true);
@@ -178,7 +185,8 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
   expect(none.press("Shift-Tab")).toBe(false);
 });
 
-test("indentCodeLines indents each line the selection touches at its start, the caret's alone too", () => {
+test("indentCodeLines indents each touched line's start", () => {
+  // indentCodeLines indents each line the selection touches at its start, the caret's alone too
   const { type, doc: outline, run, select } = (current = setup(union(doc(), paragraph(), codeBlock())));
   type("```ab");
   select(2);
@@ -187,7 +195,7 @@ test("indentCodeLines indents each line the selection touches at its start, the 
   expect(current.view.state.selection.from).toBe(3);
 });
 
-test("indentCodeLines indents every line a selection touches, and undoes as one", () => {
+test("indentCodeLines indents touched lines and undoes as one", () => {
   const { view, run, doc, select } = page("<pre><code>ab\ncd\nef</code></pre>");
   select(2, 5);
   expect(run(indentCodeLines("\t"))).toBe(true);
@@ -196,7 +204,8 @@ test("indentCodeLines indents every line a selection touches, and undoes as one"
   expect(view.state.doc.textContent).toBe("ab\ncd\nef");
 });
 
-test("with codeBlock.leaveOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
+test("leaveCodeOnArrowDown adds a paragraph after the last block", () => {
+  // with leaveCodeOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's
   const { type, press, doc } = plain({}, undefined, codeBlock.leaveOnArrowDown());
   type("```a");
   expect(press("ArrowDown")).toBe(true);
@@ -213,7 +222,7 @@ test("with codeBlock.leaveOnArrowDown(), ↓ on the last line of a code block th
   expect(off.press("ArrowDown")).toBe(false);
 });
 
-test("code from GitHub, GitLab, highlighters and VS Code keeps its language", () => {
+test("code pasted from editors and highlighters keeps its language", () => {
   const { view, doc } = page(
     [
       '<div class="highlight highlight-source-rust"><pre>fn main() {}</pre></div>',
@@ -231,7 +240,8 @@ test("code from GitHub, GitLab, highlighters and VS Code keeps its language", ()
   expect(view.state.doc.lastChild!.attrs.language).toBe("tsx");
 });
 
-test('with pasteFromEditor: "lines", code from VS Code comes in a paragraph a line, its indent kept', () => {
+test('pasteFromEditor "lines" pastes a paragraph per line', () => {
+  // with pasteFromEditor: "lines", code from VS Code comes in a paragraph a line, its indent kept
   const { view, type, doc } = plain({ pasteFromEditor: "lines" });
   type("x ");
   const clipboardData = { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\n\r\nc" })[t] ?? "" };
@@ -243,12 +253,13 @@ test('with pasteFromEditor: "lines", code from VS Code comes in a paragraph a li
   expect(dispatch.mock.calls[0]?.[0].getMeta("paste")).toBe(true);
 });
 
-test("pasted code drawn one element a line is one block, its lines kept", () => {
+test("code drawn one element a line pastes as one block", () => {
   const { doc } = page("<pre><code><div>a</div><div><br></div><div>  b</div></code></pre><pre>x<br>y</pre>");
   expect(doc()).toBe('doc(code_block("a\\n\\n  b"), code_block("x\\ny"))');
 });
 
-test("commands act on the code block at a position or the selection's, and say no to a position that is gone", () => {
+test("commands target a position or the selection's block", () => {
+  // commands act on the code block at a position or the selection's, and say no to a position that is gone
   const { view, run, select } = page("<p>a</p><pre><code>x</code></pre><p>b</p>");
   select(4);
   expect(run(setCodeLanguage("PY"))).toBe(true);
@@ -265,7 +276,8 @@ test("commands act on the code block at a position or the selection's, and say n
 
 const figure = '<figure data-node="code_figure"><pre data-wrap=""><code>x</code></pre><figcaption>Setup</figcaption></figure>';
 
-test("⌘⌥M starts a caption, a figure around the code with the cursor in it, and takes an empty one away", () => {
+test("⌘⌥M toggles a caption figure around the code", () => {
+  // ⌘⌥M starts a caption, a figure around the code with the cursor in it, and takes an empty one away
   const { view, select, doc } = page('<pre data-wrap=""><code>x</code></pre>');
   select(1);
   expect(toggleCodeCaption(view.state, view.dispatch)).toBe(true);
@@ -289,7 +301,8 @@ test("⌘⌥M goes between code and a caption with words, which stays", () => {
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Setup")))');
 });
 
-test("a caption reads and writes as HTML: a figure with the code and a figcaption, anyone's too", () => {
+test("a caption reads and writes as figure and figcaption", () => {
+  // a caption reads and writes as HTML: a figure with the code and a figcaption, anyone's too
   const { view } = page(figure);
   expect(view.state.doc.firstChild?.lastChild?.textContent).toBe("Setup");
   const html = view.dom.innerHTML;
@@ -299,7 +312,8 @@ test("a caption reads and writes as HTML: a figure with the code and a figcaptio
   expect(other.doc()).toBe('doc(code_figure(code_block("y"), code_caption("From a docs site")))');
 });
 
-test("setCodeCaption writes, replaces and takes away a caption; the width goes with the figure", () => {
+test("setCodeCaption writes, replaces and removes a caption", () => {
+  // setCodeCaption writes, replaces and takes away a caption; the width goes with the figure
   const { view, doc, run } = page('<pre data-layout="wide"><code>x</code></pre>');
   expect(run(setCodeCaption("One", 0))).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("One")))');
@@ -312,7 +326,8 @@ test("setCodeCaption writes, replaces and takes away a caption; the width goes w
   expect(view.state.doc.firstChild!.attrs.layout).toBe("wide");
 });
 
-test("a caption added or taken away keeps every position in the code: the code is wrapped and lifted, not made again", () => {
+test("adding a caption keeps every position in the code", () => {
+  // a caption added or taken away keeps every position in the code: the code is wrapped and lifted, not made again
   const { view } = page("<pre><code>abc</code></pre>");
   const caught = (command: Command) => {
     let made: Transaction | undefined;
@@ -336,7 +351,8 @@ test("deleting a captioned code block takes its figure with it", () => {
   expect(doc()).toBe('doc(paragraph("a"))');
 });
 
-test("in a caption, Enter goes on to a line after the figure, Escape back to the code, and Backspace in an empty one takes it away", () => {
+test("caption keys: Enter, Escape and Backspace", () => {
+  // in a caption, Enter goes on to a line after the figure, Escape back to the code, and Backspace in an empty one takes it away
   const { view, select, press, doc, run } = page(figure);
   // In "Setup", after "Set".
   select(8);
@@ -357,7 +373,7 @@ test("in a caption, Enter goes on to a line after the figure, Escape back to the
   expect(doc()).toBe('doc(code_block("x"), paragraph("up"))');
 });
 
-test("Delete at the end of captioned code joins nothing, and ⌘Enter leaves the figure", () => {
+test("Delete at captioned code's end joins nothing", () => {
   const { view, select, press, doc } = page(figure);
   select(2);
   press("Delete");
@@ -367,7 +383,8 @@ test("Delete at the end of captioned code joins nothing, and ⌘Enter leaves the
   expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
 });
 
-test("codeBlock.languageLabel and codeBlock.normalizeLanguage are the package's own, for a header of yours", () => {
+test("codeLanguageLabel and normalizeCodeLanguage are exported", () => {
+  // codeLanguageLabel and normalizeCodeLanguage are the package's own, for a header of yours
   expect(codeBlock.normalizeLanguage(" TS ")).toBe("typescript");
   expect(codeBlock.normalizeLanguage("text")).toBe("");
   expect(codeBlock.normalizeLanguage(null)).toBe("");
@@ -376,7 +393,7 @@ test("codeBlock.languageLabel and codeBlock.normalizeLanguage are the package's 
   expect(codeBlock.languageLabel("zig-ish")).toBe("zig-ish");
 });
 
-test("the package's keys are named commands, so a host moves or takes off each one", () => {
+test("the package's keys are named commands", () => {
   const moved = union(basicSetup(), toggleCodeCaption.keys(["Mod-Shift-m"]), exitCodeBlock.keys([]), setCodeBlock.keys([]));
   const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
   expect(Command.keysOf(view.state, toggleCodeCaption)).toEqual(["Mod-Shift-m"]);
@@ -393,13 +410,14 @@ test("the package's keys are named commands, so a host moves or takes off each o
   expect(Command.keysOf(view.state, setCodeBlock)).toEqual([]);
 });
 
-test("a language named like an Object member is a language like any other", () => {
+test("a language named like an Object member is ordinary", () => {
   for (const name of ["constructor", "__proto__", "toString"]) expect(codeBlock.normalizeLanguage(name)).toBe(name.toLowerCase());
   const { doc } = page('<pre data-language="constructor"><code>x</code></pre><pre data-language="__proto__"><code>y</code></pre>');
   expect(doc()).toBe('doc(code_block("x"), code_block("y"))');
 });
 
-test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code", () => {
+test("captions: false removes the caption nodes and keys", () => {
+  // with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code
   const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
   const { view, select, press, doc: outline, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
   expect(view.state.schema.nodes.code_figure).toBeUndefined();

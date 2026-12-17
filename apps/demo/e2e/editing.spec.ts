@@ -31,7 +31,8 @@ test("Markdown as you type, in a real browser", async ({ page }) => {
   await expect(text.locator("[data-list-kind] code")).toHaveText("code");
 });
 
-test("Markdown that arrives in one go (an autocorrected word, an IME commit) converts, and undo and redo walk it back and forth cleanly", async ({ page }) => {
+test("one-shot Markdown converts and undoes cleanly", async ({ page }) => {
+  // Markdown that arrives in one go (an autocorrected word, an IME commit) converts, and undo and redo walk it back and forth cleanly
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const text = await atEnd(page);
@@ -57,7 +58,8 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
   await expect(text.locator("strong", { hasText: "this bold" })).toHaveCount(0);
 });
 
-test("a storm of scripted edits, as autofill and extensions make them, keeps the page whole, and its history walks it all back and forth", async ({ page }) => {
+test("a storm of scripted edits keeps the page and history", async ({ page }) => {
+  // a storm of scripted edits, as autofill and extensions make them, keeps the page whole, and its history walks it all back and forth
   // Hundreds of undo steps each way, a key press apiece.
   test.setTimeout(120_000);
   const errors: string[] = [];
@@ -107,7 +109,7 @@ test("a storm of scripted edits, as autofill and extensions make them, keeps the
   expect(errors).toEqual([]);
 });
 
-test("to-dos continue on Enter, end on an empty one, and tick on a click", async ({ page }) => {
+test("to-dos continue, end and tick", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("[] first");
   await page.keyboard.press("Enter");
@@ -130,7 +132,8 @@ test("to-dos continue on Enter, end on an empty one, and tick on a click", async
   await expect(todos.nth(3)).not.toHaveAttribute("data-list-checked");
 });
 
-test("a list as you type: `- ` starts it, Tab nests, Enter on an empty item steps out, Shift+Tab outdents and stops at the top", async ({ page }) => {
+test("typing a list: start, nest, step out, outdent", async ({ page }) => {
+  // a list as you type: `- ` starts it, Tab nests, Enter on an empty item steps out, Shift+Tab outdents and stops at the top
   const text = await atEnd(page);
   const bullets = text.locator(':scope > [data-list-kind="bullet"]');
   const under = (item: import("@playwright/test").Locator) => item.locator(':scope > .list-content > [data-list-kind="bullet"]');
@@ -234,7 +237,8 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(toolbar).toBeVisible();
 });
 
-test("a toolbar menu gives focus back to the text after a pick and on Escape, however it was opened", async ({ page }) => {
+test("a toolbar menu returns focus to the text", async ({ page }) => {
+  // a toolbar menu gives focus back to the text after a pick and on Escape, however it was opened
   await page.goto("/gallery/#notion");
   const text = page.getByLabel("Notion page editor", { exact: true });
   const line = text.locator(":scope > p").first();
@@ -267,7 +271,8 @@ test("a toolbar menu gives focus back to the text after a pick and on Escape, ho
   await expect(line).toHaveText(/^Type/);
 });
 
-test("a toolbar coming up under a resting pointer opens no menu; moving onto Turn into opens it, and the text keeps focus", async ({ page }) => {
+test("a toolbar under a resting pointer opens no menu", async ({ page }) => {
+  // a toolbar coming up under a resting pointer opens no menu; moving onto Turn into opens it, and the text keeps focus
   const text = await atEnd(page);
   await page.keyboard.type("see docs");
   const select = async () => {
@@ -293,7 +298,7 @@ test("a toolbar coming up under a resting pointer opens no menu; moving onto Tur
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("docs");
 });
 
-test("a click on Turn into just after the pointer lands keeps the menu its hover opens", async ({ page }) => {
+test("clicking Turn into right after hovering keeps it open", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("see docs");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -314,7 +319,8 @@ test("a click on Turn into just after the pointer lands keeps the menu its hover
   }
 });
 
-test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it", async ({ page }) => {
+test("Turn into from a bulleted item makes a top heading", async ({ page }) => {
+  // Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it
   const text = await atEnd(page);
   await page.keyboard.type("- before");
   await page.keyboard.press("Enter");
@@ -342,9 +348,8 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(1);
 });
 
-test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list that Enter continues", async ({
-  page,
-}) => {
+test("the message box is the same editor, fewer extensions", async ({ page }) => {
+  // the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list that Enter continues
   const slack = await openStyle(page, "Slack");
   const box = slack.getByLabel("Message #general");
   await box.click();
@@ -370,7 +375,8 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
   await expect(box).toHaveText("");
 });
 
-test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each", async ({ page }) => {
+test("`/` opens an announced, filterable block menu", async ({ page }) => {
+  // `/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each
   const text = await atEnd(page);
   // Said by the editor's own live region (one per editor), on the page before the menu opens.
   const regions = page.locator("[data-slot=autocomplete-announcer]");

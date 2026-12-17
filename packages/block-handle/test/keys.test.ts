@@ -55,7 +55,8 @@ function point(view: EditorView, pos: number) {
   vi.advanceTimersToNextFrame();
 }
 
-test("the hovered block is kept outside the state: following the pointer and hiding it make no transaction; another peer's edit moves it, typing clears it", async () => {
+test("the hovered block lives outside the state", async () => {
+  // the hovered block is kept outside the state: following the pointer and hiding it make no transaction; another peer's edit moves it, typing clears it
   const view = mount(union(basicSetup(), blockHandle()), "<p>one</p><p>two</p>", 2);
   const hover = blockHoverOf(view);
   if (!hover) throw new Error("No hover");
@@ -79,7 +80,8 @@ test("the hovered block is kept outside the state: following the pointer and hid
   expect(hover.get()).toBe(null);
 });
 
-test("each of a transaction's effects is read, in order: the menu opened and closed in one sequence is closed", async () => {
+test("each of a transaction's effects is read in order", async () => {
+  // each of a transaction's effects is read, in order: the menu opened and closed in one sequence is closed
   const view = mount(union(basicSetup(), blockHandle()), "<p>one</p><p>two</p>", 2);
   point(view, 6);
   Command.sequence(openBlockMenuAtPointer, closeBlockMenu, openBlockMenuAtPointer)(view.state, view.dispatch);
@@ -88,7 +90,7 @@ test("each of a transaction's effects is read, in order: the menu opened and clo
   expect(blockHandleOf(view.state)?.menu).toBe(null);
 });
 
-test("two editors from one extension each keep their own hovered block and menu", async () => {
+test("two editors keep their own hovered block and menu", async () => {
   const extension = union(basicSetup(), blockHandle());
   const a = mount(extension, "<p>one</p><p>two</p>", 2);
   const b = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>one</p><p>two</p>" }), dispatchTransaction });

@@ -9,9 +9,8 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("⌘K links the selection; a cursor in the link shows no card, the pointer resting on it shows one; ⌘K there edits it, and an emptied field removes it", async ({
-  page,
-}) => {
+test("⌘K links, edits and removes links with a card", async ({ page }) => {
+  // ⌘K links the selection; a cursor in the link shows no card, the pointer resting on it shows one; ⌘K there edits it, and an emptied field removes it
   const text = await atEnd(page);
   await page.keyboard.type("see docs");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -57,7 +56,8 @@ test("⌘K links the selection; a cursor in the link shows no card, the pointer 
   await expect(text).toBeFocused();
 });
 
-test("on its own, the link popover shows the link a cursor rests in: Tab moves in, Escape goes back, Remove takes it off", async ({ page }) => {
+test("the link popover's Tab, Escape and Remove", async ({ page }) => {
+  // on its own, the link popover shows the link a cursor rests in: Tab moves in, Escape goes back, Remove takes it off
   await page.goto("/examples/link-popover/");
   const text = page.getByLabel("Link popover demo");
   await text.getByText("this link").click();
@@ -78,7 +78,8 @@ test("on its own, the link popover shows the link a cursor rests in: Tab moves i
   await expect(text).toBeFocused();
 });
 
-test("Notion's ⌘K lists Recents under the field: typing narrows them, Enter links to the highlighted one", async ({ page }) => {
+test("page ⌘K lists recents to link to", async ({ page }) => {
+  // Notion's ⌘K lists Recents under the field: typing narrows them, Enter links to the highlighted one
   const text = await atEnd(page);
   await page.keyboard.type("see the plan");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -96,7 +97,8 @@ test("Notion's ⌘K lists Recents under the field: typing narrows them, Enter li
   await expect(text).toBeFocused();
 });
 
-test("Notion's ⌘K offers an address typed in as a web page, after the pages, and Enter links to it", async ({ page }) => {
+test("page ⌘K offers a typed address after the pages", async ({ page }) => {
+  // Notion's ⌘K offers an address typed in as a web page, after the pages, and Enter links to it
   const text = await atEnd(page);
   await page.keyboard.type("see the site");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -109,7 +111,8 @@ test("Notion's ⌘K offers an address typed in as a web page, after the pages, a
   await expect(text.locator('a[href="https://example.com"]')).toHaveText("site");
 });
 
-test("Notion's card under a link the pointer rests on has the address, Copy and Edit; Edit opens the link's field", async ({ page }) => {
+test("page link card has the address, Copy and Edit", async ({ page }) => {
+  // Notion's card under a link the pointer rests on has the address, Copy and Edit; Edit opens the link's field
   const text = await atEnd(page);
   await page.keyboard.type("see the site");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");

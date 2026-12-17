@@ -21,7 +21,7 @@ const caret = (page: Page) =>
     return { before: range.toString(), collapsed: sel.isCollapsed };
   });
 
-test("a mention is one character: the cursor steps over it, Backspace takes it whole", async ({ page }) => {
+test("a mention is one character to the cursor", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("hi @gra");
   await page.keyboard.press("Enter");
@@ -43,7 +43,8 @@ test("a mention is one character: the cursor steps over it, Backspace takes it w
   await expect(text.locator("p").last()).toHaveText("hi x");
 });
 
-test("`:` suggests emoji by name in a grid; Enter puts the emoji in, Escape leaves what was typed", async ({ page }) => {
+test("`:` suggests emoji in a grid", async ({ page }) => {
+  // `:` suggests emoji by name in a grid; Enter puts the emoji in, Escape leaves what was typed
   const text = await atEnd(page);
   await page.keyboard.type(":smile");
   // Notion's, twelve to a row: rows of cells, the highlighted one the text's active descendant.

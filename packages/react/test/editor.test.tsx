@@ -76,7 +76,8 @@ function App({ onDocChange }: { onDocChange?: (text: string) => void }) {
   );
 }
 
-test("Root and Content render the document, editable, and hooks hand out ProseMirror's view", async () => {
+test("Root and Content render and expose the view", async () => {
+  // Root and Content render the document, editable, and hooks hand out ProseMirror's view
   render(<App />);
   await act(async () => {});
   const content = document.querySelector("[data-slot=editor-content]")!;
@@ -86,7 +87,8 @@ test("Root and Content render the document, editable, and hooks hand out ProseMi
   expect(view.state.doc.textContent).toBe("hello world");
 });
 
-test("a button reads the state with useEditorState and runs a command with useCommand; changes are reported", async () => {
+test("useEditorState reads and useCommand runs commands", async () => {
+  // a button reads the state with useEditorState and runs a command with useCommand; changes are reported
   const changes: string[] = [];
   render(<App onDocChange={(t) => changes.push(t)} />);
   await act(async () => {});
@@ -137,7 +139,8 @@ function Host({ open, also = false }: { open: boolean; also?: boolean }) {
   );
 }
 
-test("useExtension adds an extension while a component is mounted, and takes it away when the last one that added it goes", async () => {
+test("useExtension adds while mounted, removes after the last", async () => {
+  // useExtension adds an extension while a component is mounted, and takes it away when the last one that added it goes
   const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
   const { rerender } = render(<Host open={true} also={true} />);
   await act(async () => {});
@@ -180,7 +183,8 @@ function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?:
   );
 }
 
-test("useKeymap binds keys while mounted, runs the latest commands, and sits between a preset's command and a menu", async () => {
+test("useKeymap binds latest commands between preset and menu", async () => {
+  // useKeymap binds keys while mounted, runs the latest commands, and sits between a preset's command and a menu
   const ran = keymapRan;
   const press = (key: string, ctrlKey = false) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, ctrlKey })));
   const { rerender } = render(<KeymapHost shortcut={false} />);
@@ -221,7 +225,7 @@ function BlockerHost({ blocked, ran }: { blocked: boolean; ran: string[] }) {
   );
 }
 
-test("useKeymap follows a key that switches between null and a command", async () => {
+test("useKeymap follows a key switching null and command", async () => {
   const ran = keymapRan;
   ran.length = 0;
   const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter" })));
@@ -244,7 +248,7 @@ function Counted() {
   return <span>{String(on)}</span>;
 }
 
-test("a part re-renders only when what it reads changes, not on every keystroke", async () => {
+test("a part re-renders only when its reading changes", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<p>hi</p>">
       <Probe />
@@ -280,7 +284,8 @@ function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
   );
 }
 
-test("a new extension prop is not read (the editor keeps its schema and history); useExtension still works", async () => {
+test("a new extension prop is ignored; useExtension works", async () => {
+  // a new extension prop is not read (the editor keeps its schema and history); useExtension still works
   const { rerender } = render(<Swap ext={extension} open={false} />);
   await act(async () => {});
   const first = view;
@@ -318,7 +323,8 @@ function Mode({ value }: { value: string }) {
   return null;
 }
 
-test("useCompartment swaps what a compartment holds, and unmounting gives back the tree's", async () => {
+test("useCompartment swaps and restores a compartment", async () => {
+  // useCompartment swaps what a compartment holds, and unmounting gives back the tree's
   const { rerender } = render(
     <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
       <Probe />
@@ -365,7 +371,8 @@ function Owned({ show, value }: { show: boolean; value: string }) {
   );
 }
 
-test("under Editor.Provider, useCompartment swaps a compartment's facet values in a transaction and gives them back", async () => {
+test("useCompartment swaps facet values under Provider", async () => {
+  // under Editor.Provider, useCompartment swaps a compartment's facet values in a transaction and gives them back
   const { rerender } = render(<Owned show value="view" />);
   await act(async () => {});
   expect(facetValue(view.state, label)).toBe("view");
@@ -379,7 +386,7 @@ test("under Editor.Provider, useCompartment swaps a compartment's facet values i
   expect(facetValue(view.state, label)).toBe("tree");
 });
 
-test("a new extension after mount is ignored, and said so once in development", async () => {
+test("a new extension after mount warns once in development", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const { rerender } = render(<Editor.Root extension={extension} defaultContent="<p>hi</p>" />);
   rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
@@ -389,7 +396,8 @@ test("a new extension after mount is ignored, and said so once in development", 
   warn.mockRestore();
 });
 
-test("hydrating a server render of HTML content matches it, then fills in the content, outside the undo history", async () => {
+test("hydration matches, then fills content outside history", async () => {
+  // hydrating a server render of HTML content matches it, then fills in the content, outside the undo history
   const app = (
     <Editor.Root extension={extension} defaultContent="<p>hello</p>">
       <Probe />
@@ -440,7 +448,8 @@ function TransitionHost() {
   );
 }
 
-test("a render that skips a transition's update doesn't lose the transaction: the next applies after it", async () => {
+test("a skipped transition update doesn't lose transactions", async () => {
+  // a render that skips a transition's update doesn't lose the transaction: the next applies after it
   render(<TransitionHost />);
   await act(async () => {});
   await act(async () => {
@@ -454,7 +463,8 @@ test("a render that skips a transition's update doesn't lose the transaction: th
   expect(view.state.doc.textContent).toBe("2ab1");
 });
 
-test("a transaction made from the view's older state keeps the newest selection: a caret just moved doesn't go back", async () => {
+test("a stale-state transaction keeps the newest selection", async () => {
+  // a transaction made from the view's older state keeps the newest selection: a caret just moved doesn't go back
   render(<App />);
   await act(async () => {});
   await act(async () => {
@@ -483,7 +493,8 @@ test("a transaction made from the view's older state keeps the newest selection:
  */
 const later = (tr: Transaction) => tr.setMeta("async", true);
 
-test("two transactions made before React drew the first both land, in order: the second is rebased over the first", async () => {
+test("two undrawn transactions both land, rebased in order", async () => {
+  // two transactions made before React drew the first both land, in order: the second is rebased over the first
   const changes: string[] = [];
   render(<App onDocChange={(t) => changes.push(t)} />);
   await act(async () => {});
@@ -502,7 +513,8 @@ test("two transactions made before React drew the first both land, in order: the
   expect(view.state.doc.textContent).toBe("hello world");
 });
 
-test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
+test("a stale change keeps selection, effects and meta", async () => {
+  // a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out
   const typed = Effect.define<string>({ name: "typed" });
   const marked = Effect.define<number>({ name: "marked", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
@@ -547,7 +559,8 @@ test("a stale change keeps its own selection and effects, mapped, and ProseMirro
   expect(seen.at(-1)).toEqual([undefined, undefined, undefined, undefined]);
 });
 
-test("Mod-z pressed before React drew what was just typed: the stale undo is dropped, with a warning, and the typing stays in history", async () => {
+test("a stale Mod-z is dropped with a warning", async () => {
+  // Mod-z pressed before React drew what was just typed: the stale undo is dropped, with a warning, and the typing stays in history
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   render(<App />);
   await act(async () => {});
@@ -570,7 +583,8 @@ test("Mod-z pressed before React drew what was just typed: the stale undo is dro
   expect(view.state.doc.textContent).toBe("hello world");
 });
 
-test("a transaction made from a state older than the one the view shows is dropped with a warning, not applied to the wrong text", async () => {
+test("a transaction from an older state is dropped", async () => {
+  // a transaction made from a state older than the one the view shows is dropped with a warning, not applied to the wrong text
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   render(<App />);
   await act(async () => {});
@@ -583,7 +597,8 @@ test("a transaction made from a state older than the one the view shows is dropp
   warn.mockRestore();
 });
 
-test("a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported", async () => {
+test("a null dispatch filter drops the transaction silently", async () => {
+  // a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported
   const states: EditorState[] = [];
   const dropping = union(
     extension,
@@ -622,7 +637,8 @@ function Labelled({ text, heard }: { text: string; heard: string[] }) {
   return null;
 }
 
-test("useCommandEffect runs the latest command after React commits, again when its deps change, and leaves focus where it is", async () => {
+test("useCommandEffect runs after commit and on deps change", async () => {
+  // useCommandEffect runs the latest command after React commits, again when its deps change, and leaves focus where it is
   const heard: string[] = [];
   const outside = document.createElement("input");
   document.body.append(outside);
@@ -651,7 +667,7 @@ function Runs({ on, run }: { on: boolean; run: () => boolean }) {
   return null;
 }
 
-test("useCommandEffect runs nothing for null, and nothing once the editor is gone", async () => {
+test("useCommandEffect skips null and a gone editor", async () => {
   const run = vi.fn(() => true);
   const { rerender, unmount } = render(
     <Editor.Root extension={extension}>
@@ -672,7 +688,7 @@ test("useCommandEffect runs nothing for null, and nothing once the editor is gon
   expect(run).not.toHaveBeenCalled();
 });
 
-test("Content's unstyled marks the text for the library's stylesheets to leave alone", async () => {
+test("unstyled Content opts out of the stylesheets", async () => {
   render(
     <Editor.Root extension={extension}>
       <Editor.Content unstyled />
@@ -689,7 +705,8 @@ function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
   return <hr {...props} data-name={name} />;
 }
 
-test("a node view reads the state it is drawn for: a block added past the old document's end finds itself", async () => {
+test("a node view reads the state it is drawn for", async () => {
+  // a node view reads the state it is drawn for: a block added past the old document's end finds itself
   render(
     <Editor.Root extension={union(extension, nodeComponents.of({ horizontal_rule: Rule }))} defaultContent="<p>a</p>">
       <Probe />
@@ -710,7 +727,8 @@ function ModeProbe() {
   return null;
 }
 
-test("the mode prop: view and comment are read-only and say so, a remote edit still arrives, and the mode changes while it runs", async () => {
+test("the mode prop makes view and comment read-only", async () => {
+  // the mode prop: view and comment are read-only and say so, a remote edit still arrives, and the mode changes while it runs
   const changes: string[] = [];
   const page = (m: EditorMode) => (
     <Editor.Root extension={extension} defaultContent="<p>hello</p>" mode={m} onDocChange={(doc) => changes.push(doc.textContent)}>
@@ -778,7 +796,8 @@ function ListeningHost({ name, listening }: { name: string; listening: boolean }
   );
 }
 
-test("useEffectListener hears each effect once with the latest render's listener, several dispatched in one task included, and stops on unmount", async () => {
+test("useEffectListener hears each effect once until unmount", async () => {
+  // useEffectListener hears each effect once with the latest render's listener, several dispatched in one task included, and stops on unmount
   const { rerender } = render(<ListeningHost name="a" listening />);
   await act(async () => {});
   await act(async () => {

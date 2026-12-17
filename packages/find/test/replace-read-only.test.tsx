@@ -19,7 +19,8 @@ function Probe() {
 
 // Where the mode can't edit, find's replace doesn't apply and its buttons are off, as the toolbar's
 // and the link popover's are.
-test("in a mode that can't edit, Replace and Replace all are disabled and the commands don't apply", async () => {
+test("a read-only mode disables Replace and Replace all", async () => {
+  // in a mode that can't edit, Replace and Replace all are disabled and the commands don't apply
   render(
     <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>tea tea</p>" mode="view">
       <Probe />

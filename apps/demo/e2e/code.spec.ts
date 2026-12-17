@@ -14,7 +14,8 @@ async function codeBlock(page: import("@playwright/test").Page) {
   return { text, pre };
 }
 
-test("the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code", async ({ page }) => {
+test("the language combobox filters, picks and returns focus", async ({ page }) => {
+  // the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code
   const { pre } = await codeBlock(page);
   const button = pre.getByRole("button", { name: /^Language:/ });
   await toMiddle(button);
@@ -33,7 +34,8 @@ test("the language button opens a combobox under it; typing filters, Enter picks
   await expect(pre.locator("code")).toHaveText("x = 1");
 });
 
-test("a new block starts in JavaScript, highlighted, as Notion's first does; then in the language picked last, across visits", async ({ page }) => {
+test("a new block starts in JavaScript, then the last pick", async ({ page }) => {
+  // a new block starts in JavaScript, highlighted, as Notion's first does; then in the language picked last, across visits
   const { text, pre } = await codeBlock(page);
   await expect(pre).toHaveAttribute("data-language", "javascript");
   await page.keyboard.type("const a = 1");
@@ -47,7 +49,7 @@ test("a new block starts in JavaScript, highlighted, as Notion's first does; the
   await expect(text.locator("pre").last()).toHaveAttribute("data-language", "python");
 });
 
-test("Escape closes it into the code; a click elsewhere closes it where the click went", async ({ page }) => {
+test("Escape closes into code; a click closes elsewhere", async ({ page }) => {
   const { text, pre } = await codeBlock(page);
   await pre.getByRole("button", { name: /^Language:/ }).click();
   const search = page.getByRole("combobox", { name: "Search languages" });
@@ -64,7 +66,8 @@ test("Escape closes it into the code; a click elsewhere closes it where the clic
   await expect(pre).not.toHaveAttribute("data-menu-open", "");
 });
 
-test("the block's ⋯ menu wraps the code and gives it a caption, a line of text under it that takes the cursor and undoes as text", async ({ page }) => {
+test("the ⋯ menu wraps code and adds an undoable caption", async ({ page }) => {
+  // the block's ⋯ menu wraps the code and gives it a caption, a line of text under it that takes the cursor and undoes as text
   const { text, pre } = await codeBlock(page);
   await page.keyboard.type("x = 1");
   await pre.getByRole("button", { name: "Block actions" }).click();

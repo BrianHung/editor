@@ -28,7 +28,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 // prosemirror-view before 1.42.9 wrote its own selection back 20ms after focus whenever the browser's
 // differed, so a key that moved the selection in that time was undone before the view read it.
-test("a selection made from the keyboard just after the text takes focus back is kept", async () => {
+test("a keyboard selection made on refocus is kept", async () => {
   const doc = schema.node("doc", null, [schema.node("paragraph", null, schema.text("Escape the card"))]);
   const mount = document.body.appendChild(document.createElement("div"));
   // jsdom focuses only what has a tabindex.

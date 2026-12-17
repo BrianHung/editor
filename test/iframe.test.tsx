@@ -84,7 +84,7 @@ test("toc: going to a heading in the frame scrolls it to the top", () => {
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
 });
 
-test("message: a copy across two list items in the frame keeps their list", () => {
+test("message: a copy across items in a frame keeps the list", () => {
   const win = frame();
   const root = win.document.body.appendChild(win.document.createElement("div"));
   root.innerHTML = "<ol start='3'><li><p>One</p></li><li><p>Two</p></li></ol>";
@@ -127,7 +127,8 @@ async function mountImage(content: string) {
   return result;
 }
 
-test("media: a button in the frame's image doesn't select it; a press on the image does", async () => {
+test("media: a button in a framed image doesn't select it", async () => {
+  // media: a button in the frame's image doesn't select it; a press on the image does
   const { container } = await mountImage('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   const frameDiv = container.querySelector("[data-slot=media-frame]");
   const button = frameDiv?.ownerDocument.createElement("button");
@@ -139,7 +140,8 @@ test("media: a button in the frame's image doesn't select it; a press on the ima
   expect(toolbar.open).toBe(true);
 });
 
-test("media: a key pressed in a control in the frame's image is the control's, not the editor's", async () => {
+test("media: a key in a framed image's control is its own", async () => {
+  // media: a key pressed in a control in the frame's image is the control's, not the editor's
   const { container } = await mountImage('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   fireEvent.mouseDown(container.querySelector("img")!, { button: 0 });
   const frameDiv = container.querySelector("[data-slot=media-frame]");
@@ -150,7 +152,8 @@ test("media: a key pressed in a control in the frame's image is the control's, n
   expect(view.state.doc.firstChild?.type.name).toBe("image");
 });
 
-test("media: hovering the frame's image shows its toolbar, and a size is a share of its column", async () => {
+test("media: hovering a framed image shows its toolbar", async () => {
+  // media: hovering the frame's image shows its toolbar, and a size is a share of its column
   const win = frame();
   win.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof win.matchMedia;
   const { container } = render(
@@ -177,7 +180,7 @@ function Menu() {
   return null;
 }
 
-test("code-block: the language menu in the frame opens at its button", async () => {
+test("code-block: the framed language menu opens at its button", async () => {
   const { container } = await renderIn(
     <Editor.Root extension={union(basicSetup(), codeBlock())} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
       <Editor.Content />

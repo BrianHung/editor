@@ -56,5 +56,5 @@ function check(md: Markdown, seed: number) {
   }
 }
 
-test("streamed, every finished prefix reads as parse reads it (nested lists)", () => check(markdown, 3));
-test("streamed, every finished prefix reads as parse reads it (flat lists)", () => check(flat, 11));
+test("streamed prefixes parse alike (nested lists)", () => check(markdown, 3));
+test("streamed prefixes parse alike (flat lists)", () => check(flat, 11));

@@ -17,7 +17,8 @@ const ids = (state: EditorState) => {
   return out;
 };
 
-test("ids in a loaded document are kept, written back, and survive a change of block type", () => {
+test("loaded ids are kept and survive a block type change", () => {
+  // ids in a loaded document are kept, written back, and survive a change of block type
   let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
   expect(ids(state)).toEqual(["a", "b"]);
   expect(getHTML(state.doc)).toContain('data-block-id="a"');
@@ -30,7 +31,7 @@ test("ids in a loaded document are kept, written back, and survive a change of b
   expect(ids(state)).toEqual(["a", "b"]);
 });
 
-test("splitting a block keeps its id on the first half and gives the second a new one", () => {
+test("a split keeps the id first and gives the rest a new one", () => {
   let state = load('<p data-block-id="a">Hello world</p>');
   state = apply(state, state.tr.split(6));
   const [first, second] = ids(state);
@@ -38,14 +39,16 @@ test("splitting a block keeps its id on the first half and gives the second a ne
   expect(second).toMatch(/^new/);
 });
 
-test("Return at the start of a block keeps its id on its text, and the empty line above gets a new one", () => {
+test("Return at a block's start keeps its id on its text", () => {
+  // Return at the start of a block keeps its id on its text, and the empty line above gets a new one
   let state = load('<p data-block-id="a">Hello</p>');
   state = apply(state, state.tr.split(1));
   expect(findBlock(state, "a")?.node.textContent).toBe("Hello");
   expect(ids(state)[0]).toMatch(/^new/);
 });
 
-test("a pasted copy of a block gets a new id, wherever it lands, and the original keeps its own", () => {
+test("a pasted copy of a block gets a new id", () => {
+  // a pasted copy of a block gets a new id, wherever it lands, and the original keeps its own
   let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
   const copied = state.doc.slice(0, 5);
   state = apply(state, state.tr.replace(state.doc.content.size, state.doc.content.size, copied));
@@ -57,7 +60,8 @@ test("a pasted copy of a block gets a new id, wherever it lands, and the origina
   expect(findBlock(state, "a")?.node.textContent).toBe("One");
 });
 
-test("a copy pasted mid-line, the rest of the line joining its last block, gets new ids, and the original keeps its own", () => {
+test("a copy pasted mid-line gets new ids", () => {
+  // a copy pasted mid-line, the rest of the line joining its last block, gets new ids, and the original keeps its own
   let state = load('<p data-block-id="a">Line</p><blockquote data-block-id="q"><p data-block-id="b">Quoted</p></blockquote>');
   // "Quote", copied from the quote with its line left open: the text after the cursor joins the copy.
   const copied = state.doc.slice(7, 13);
@@ -77,7 +81,8 @@ test("a duplicated list item and its paragraph get new ids", () => {
   expect(new Set(all).size).toBe(5);
 });
 
-test("the default ids are 12 random hex characters, made without randomUUID (missing on plain-http pages)", () => {
+test("default ids are 12 hex characters without randomUUID", () => {
+  // the default ids are 12 random hex characters, made without randomUUID (missing on plain-http pages)
   const randomUUID = crypto.randomUUID;
   Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
   try {

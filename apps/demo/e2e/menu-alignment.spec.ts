@@ -23,7 +23,7 @@ async function offset(page: Page, scene: string, typed: string, menu: string, ca
   return { dx: m.x - c.x, dy: m.y - (c.y + c.height) };
 }
 
-test("Notion: the menu's edge is 1px left of the chip and 6.5px below it, for / and @", async ({ page }) => {
+test("page: menus sit 1px left, 6.5px below the chip", async ({ page }) => {
   for (const [typed, menu] of [
     [" /", "Blocks"],
     [" @", "People"],
@@ -34,14 +34,15 @@ test("Notion: the menu's edge is 1px left of the chip and 6.5px below it, for / 
   }
 });
 
-test("Linear: the menu's edge is on the chip's and 4px below it", async ({ page }) => {
+test("issue: menus sit on the chip's edge, 4px below", async ({ page }) => {
   // Measured as Linear's: the card's outer edge, border and all.
   const { dx, dy } = await offset(page, "Linear", "/", "Blocks", true);
   expect(dx).toBeCloseTo(0, 0);
   expect(dy).toBeCloseTo(4, 0);
 });
 
-test("Gallery: an @ menu over a message box sits above the whole box, not over its top edge", async ({ page }) => {
+test("Gallery: an @ menu sits above the whole message box", async ({ page }) => {
+  // Gallery: an @ menu over a message box sits above the whole box, not over its top edge
   for (const [style, gap] of [["linear", 4]] as const) {
     await page.goto(`/gallery/#${style}`);
     const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Mention menu" }) });

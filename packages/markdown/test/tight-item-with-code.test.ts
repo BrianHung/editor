@@ -8,7 +8,7 @@ const { n, doc, p } = builders();
 // a paragraph and then code (code from VS Code pasted in an item lands there) would come back
 // loose, its spacing changing on every save. A fence may interrupt a paragraph, so the tight list
 // needs no blank line.
-test("a tight list item holding a paragraph and code stays tight through Markdown", () => {
+test("a tight item with paragraph and code stays tight", () => {
   const before = doc(n("bullet_list", n("list_item", p("x"), n("code_block", { language: "javascript" }, "a"))));
   const written = markdown.serialize(before);
   expect(markdown.parse(written).toString()).toBe(before.toString());

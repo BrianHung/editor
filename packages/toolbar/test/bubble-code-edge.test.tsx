@@ -23,7 +23,8 @@ function Probe() {
 
 // The default `shouldShow` is "some text is selected, outside code". A selection that starts at
 // the very end of a paragraph selects none of its text, only code, yet the paragraph counts as prose.
-test("a selection of code alone, dragged from the end of the paragraph above, shows no bubble menu", async () => {
+test("a code-only selection dragged from above has no bubble", async () => {
+  // a selection of code alone, dragged from the end of the paragraph above, shows no bubble menu
   render(
     <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent="<p>prose</p><pre><code>code</code></pre>">
       <Editor.Content />

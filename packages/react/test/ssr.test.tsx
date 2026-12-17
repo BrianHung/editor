@@ -6,7 +6,8 @@ import { Editor } from "../src";
 
 const extension = basicSetup();
 
-test("the README's example renders on a server: HTML content is left for the browser, JSON is rendered", () => {
+test("the README example renders on a server", () => {
+  // the README's example renders on a server: HTML content is left for the browser, JSON is rendered
   const fromHTML = renderToString(
     <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
       <Editor.Content />

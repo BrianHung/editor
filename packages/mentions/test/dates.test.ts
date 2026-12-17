@@ -32,7 +32,7 @@ describe("dates", () => {
     expect(dateMentions.fromISO("Dec 9")).toBeNull();
   });
 
-  test("words for days: relative, weekdays, next and last, counts, months and ISO", () => {
+  test("day words: relative, weekdays, counts, months, ISO", () => {
     const read = (text: string) => parseDate(text, { today });
     expect([read("today"), read("Tomorrow"), read("yesterday")]).toEqual(["2026-12-09", "2026-12-10", "2026-12-08"]);
     // The coming one, never today; the last one before today.
@@ -42,7 +42,8 @@ describe("dates", () => {
     expect([read("feb 30"), read("someday"), read(""), read("fr")]).toEqual([null, null, null, null]);
   });
 
-  test("next friday is in next week, counted from the locale's first day, and never the coming one", () => {
+  test("next friday is next week by the locale's first day", () => {
+    // next friday is in next week, counted from the locale's first day, and never the coming one
     expect([dateMentions.firstDayOfWeek("en-US"), dateMentions.firstDayOfWeek("fr-FR")]).toEqual([0, 1]);
     const next = (text: string, on: string, locale: string) => parseDate(text, { today: on, locale });
     // On Wednesday the 9th: next week's Friday, the 18th, in either week.
@@ -69,7 +70,7 @@ describe("dates", () => {
     expect(read("feb 29", "2026-03-01")).toBe("2028-02-29");
   });
 
-  test("counts are one to five digits: nothing that throws, overflows or reads a sign", () => {
+  test("counts are one to five digits", () => {
     const read = (text: string) => parseDate(text, { today });
     expect(() => read("in 200000000 days")).not.toThrow();
     expect([read("in 200000000 days"), read("in 3000000 days"), read("in -3 days"), read("in 1e2 days"), read("-3 days ago")]).toEqual([
@@ -96,7 +97,7 @@ describe("dates", () => {
     expect(dateMentions.label("2026-12-05")).toBe("December 5, 2026");
   });
 
-  test("the @ list's days: Today and Tomorrow, then what the query starts or names", () => {
+  test("the @ list offers Today, Tomorrow, then matches", () => {
     const suggest = (query: string) => dateMentions.suggestions(query, { today, locale: "en-US" }).map((s) => `${s.label} ${s.date}`);
     expect(suggest("")).toEqual(["Today 2026-12-09", "Tomorrow 2026-12-10"]);
     expect(suggest("tom")).toEqual(["Tomorrow 2026-12-10"]);
@@ -113,7 +114,7 @@ describe("dates", () => {
 describe("times, ranges and formats", () => {
   const LA = "America/Los_Angeles";
 
-  test("a time is to the minute with its offset from UTC, in a time zone's clock", () => {
+  test("a time is to the minute with its UTC offset", () => {
     expect(toISODateTime("2026-12-10", "15:00", { timeZone: LA })).toBe("2026-12-10T15:00-08:00");
     expect(toISODateTime("2026-07-01", "15:00", { timeZone: LA })).toBe("2026-07-01T15:00-07:00");
     expect(toISODateTime("2026-12-10", "15:00", { timeZone: "Asia/Kolkata" })).toBe("2026-12-10T15:00+05:30");
@@ -134,7 +135,7 @@ describe("times, ranges and formats", () => {
     expect(dateMentions.dayAndTime("2026-12-10", "Asia/Tokyo")).toEqual({ day: "2026-12-10", time: null });
   });
 
-  test("a value is checked and put in one form: an end of the same kind, after the start", () => {
+  test("a value is normalized; a range's end follows its start", () => {
     expect(normalizeDate({ date: "2026-12-12", end: "2026-12-09" })).toEqual({ date: "2026-12-09", end: "2026-12-12", timeZone: null, format: null });
     expect(normalizeDate({ date: "2026-12-09", format: "relative" })?.format).toBeNull();
     // Times compare as moments: 4:00 in New York is 9:00 UTC, before 10:00 UTC.
@@ -149,7 +150,8 @@ describe("times, ranges and formats", () => {
     ]).toEqual([null, null, null]);
   });
 
-  test("times and ranges shown relative to today, the zone named when it is the mention's", () => {
+  test("times and ranges show relative to today", () => {
+    // times and ranges shown relative to today, the zone named when it is the mention's
     const show = (value: Parameters<typeof formatDate>[0], on = today) => formatDate(value, { today: on, locale: "en-US" });
     expect(show({ date: "2026-12-09T15:00-08:00", timeZone: LA })).toBe("Today 3:00 PM PST");
     expect(show({ date: "2026-12-09T15:00-08:00", end: "2026-12-12T17:00-08:00", timeZone: LA })).toBe("Today 3:00 PM → Dec 12 5:00 PM PST");
@@ -168,7 +170,7 @@ describe("times, ranges and formats", () => {
     expect(formatDate({ date: "2026-12-10T15:00-08:00", timeZone: LA }, { today, locale: "fr" })).toBe("Demain 15:00 UTC−8");
   });
 
-  test("formats write the days in full or as numbers in the order named", () => {
+  test("formats write days in full or as ordered numbers", () => {
     const show = (format: "full" | "month-day-year" | "day-month-year" | "year-month-day") =>
       formatDate({ date: "2026-12-09", end: "2027-01-05", format }, { today, locale: "en-US" });
     expect(show("full")).toBe("December 9, 2026 → January 5, 2027");
@@ -177,7 +179,8 @@ describe("times, ranges and formats", () => {
     expect(show("year-month-day")).toBe("2026/12/09 → 2027/01/05");
   });
 
-  test("the label, its plain text, is English and the same whoever writes it, at the offset it was written with", () => {
+  test("the label is fixed English at its written offset", () => {
+    // the label, its plain text, is English and the same whoever writes it, at the offset it was written with
     expect(dateMentions.label({ date: "2026-12-09T15:00-08:00", end: "2026-12-12T17:30-08:00" })).toBe(
       "December 9, 2026 3:00 PM UTC-8 → December 12, 2026 5:30 PM UTC-8",
     );
@@ -200,7 +203,7 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content = "<p>Due</p>") => (current = setup(union(basicSetup(), notionPaste(), mentions(), dateMentions()), content));
 
-test("Notion's dates paste as date mentions, a range with its end", () => {
+test("exported dates paste as date mentions with ranges", () => {
   const { view } = page("<p></p>");
   pasteNotion(view, [
     ["Due "],
@@ -219,7 +222,7 @@ test("Notion's dates paste as date mentions, a range with its end", () => {
 });
 
 describe("date mentions", () => {
-  test("without dateMentions, one still goes in, as written out, and no picker opens", () => {
+  test("without dateMentions a date goes in as text", () => {
     const { view, run, select } = (current = setup(union(basicSetup(), mentions()), "<p>Due</p>"));
     expect(hasDatePicker(view.state)).toBe(false);
     select(4);
@@ -250,7 +253,7 @@ describe("date mentions", () => {
     expect(dateMentions.attrsFor("2026-02-30")).toBeNull();
   });
 
-  test("insertToday puts in the day it runs on, with its picker open, as /date does", () => {
+  test("insertToday inserts today and opens the picker", () => {
     const { view, run, select } = page();
     select(4);
     run(insertToday);
@@ -259,7 +262,8 @@ describe("date mentions", () => {
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: day });
   });
 
-  test("insertDateMention can open the picker, which a new day closes, the label following", () => {
+  test("insertDateMention opens a picker that a new day closes", () => {
+    // insertDateMention can open the picker, which a new day closes, the label following
     const { view, run, select } = page();
     select(4);
     run(insertDateMention("2026-12-09", { open: true }));
@@ -281,7 +285,8 @@ describe("date mentions", () => {
     expect(run(setMentionDate("2026-12-20"))).toBe(false);
   });
 
-  test("the picker follows its mention through edits, and closes when the selection moves or it goes", () => {
+  test("the picker follows its mention and closes when it leaves", () => {
+    // the picker follows its mention through edits, and closes when the selection moves or it goes
     const { view, run, select } = page();
     select(4);
     run(insertDateMention("2026-12-09"));
@@ -311,7 +316,8 @@ describe("date mentions", () => {
     expect(openDatePickerAt(1)(view.state)).toBe(true);
   });
 
-  test("the picker stays on its mention through another peer's edit written over the whole document, and closes when the edit spans it", () => {
+  test("the picker survives a peer's whole-document edit", () => {
+    // the picker stays on its mention through another peer's edit written over the whole document, and closes when the edit spans it
     const { view, run, select } = page("<p>Due</p><p>Later</p>");
     select(4);
     run(insertDateMention("2026-12-09"));
@@ -333,7 +339,8 @@ describe("date mentions", () => {
     expect(datePickerOf(view.state)).toBeNull();
   });
 
-  test("the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does", () => {
+  test("the picker follows its mention through a replace", () => {
+    // the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does
     const extension = union(basicSetup(), mentions(), dateMentions());
     const { peers, sync } = collabPeers("<p>Due</p><p>Later</p>", { ada: extension, bob: extension }, { wholeDocument: true });
     const [ada, bob] = peers;
@@ -352,7 +359,7 @@ describe("date mentions", () => {
     expect(ada.state.doc.nodeAt(8)?.attrs.date).toBe("2026-12-09");
   });
 
-  test("Alt+ArrowDown beside a date opens its picker, mentions selectable or not", () => {
+  test("Alt+ArrowDown beside a date opens its picker", () => {
     for (const selectable of [true, false]) {
       current?.destroy();
       const { view, run, select, press } = (current = setup(union(basicSetup(), mentions({ selectable }), dateMentions()), "<p>Due</p>"));
@@ -368,7 +375,7 @@ describe("date mentions", () => {
     }
   });
 
-  test("a click on a date mention opens its picker, the cursor after it", () => {
+  test("a click on a date mention opens its picker", () => {
     const { view, run, select } = page();
     select(4);
     run(insertDateMention("2026-12-09"));
@@ -381,7 +388,8 @@ describe("date mentions", () => {
     expect(view.state.selection.from).toBe(5);
   });
 
-  test("a range, a time, a format and a time zone, as the picker changes them, in one form and through HTML", () => {
+  test("picker changes round-trip in one form and HTML", () => {
+    // a range, a time, a format and a time zone, as the picker changes them, in one form and through HTML
     const { view, run, select } = page();
     select(4);
     run(insertDateMention("2026-12-09"));
@@ -419,7 +427,8 @@ describe("date mentions", () => {
     expect(value()).toMatchObject({ date: "2026-12-10", end: null });
   });
 
-  test("an end an hour on runs past midnight, and setMentionDate keeps what it isn't given", () => {
+  test("an hour past midnight rolls; setMentionDate keeps the rest", () => {
+    // an end an hour on runs past midnight, and setMentionDate keeps what it isn't given
     const { view, run, select } = page();
     select(4);
     run(insertDateMention({ date: "2026-12-09T23:30-08:00", timeZone: "America/Los_Angeles" }));

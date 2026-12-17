@@ -52,7 +52,7 @@ describe("open equations", () => {
   });
 });
 
-test("Turn into Block equation makes a line's text the equation's TeX", () => {
+test("Turn into Block equation uses the line as TeX", () => {
   const type = blockTypesOf(stateOf(extension, doc(p("x")))).find((t) => t.id === "math-block");
   apply(extension, doc(p("Intro"), p("x^<a>2")), type!.turnInto!, doc(p("Intro"), block("x^2")));
 });

@@ -79,7 +79,8 @@ function record(): Transaction[] {
 const frame = () => act(async () => void vi.advanceTimersToNextFrame());
 const widthsOf = (el: HTMLElement) => Number(el.style.getPropertyValue("--editor-column-preview-width"));
 
-test("a resize draws its widths in the DOM as it moves, and stores them as one change when it ends", async () => {
+test("a resize previews in the DOM and stores once on end", async () => {
+  // a resize draws its widths in the DOM as it moves, and stores them as one change when it ends
   const { place, unmount } = await mount();
   const [a, b] = layOut();
   expect([...a.parentElement!.children]).toEqual([a, b]);
@@ -102,7 +103,7 @@ test("a resize draws its widths in the DOM as it moves, and stores them as one c
   await unmount();
 });
 
-test("a resize previews at most once a frame, and not again for widths already drawn", async () => {
+test("a resize previews at most once a frame", async () => {
   const { place, unmount } = await mount();
   layOut();
   const handle = await handleAt(place, 200);
@@ -120,7 +121,7 @@ test("a resize previews at most once a frame, and not again for widths already d
   await unmount();
 });
 
-test("a cancelled resize draws the row's own widths again and stores nothing", async () => {
+test("a cancelled resize restores widths and stores nothing", async () => {
   const { place, unmount } = await mount();
   const [a] = layOut();
   const handle = await handleAt(place, 200);
@@ -135,7 +136,7 @@ test("a cancelled resize draws the row's own widths again and stores nothing", a
   await unmount();
 });
 
-test("a resize released at widths that store as the row's own ends its preview", async () => {
+test("a resize released at the stored widths ends its preview", async () => {
   const { place, unmount } = await mount(
     "<p>x</p><div data-node='column_list'><div data-node='column' data-width='0.5'><p>A</p></div><div data-node='column' data-width='0.5'><p>B</p></div></div>",
   );
@@ -153,7 +154,7 @@ test("a resize released at widths that store as the row's own ends its preview",
   await unmount();
 });
 
-test("a resize released where it started stores nothing, so leaves no undo step", async () => {
+test("a resize released where it started stores nothing", async () => {
   const { place, unmount } = await mount();
   layOut();
   const handle = await handleAt(place, 200);
@@ -167,7 +168,7 @@ test("a resize released where it started stores nothing, so leaves no undo step"
   await unmount();
 });
 
-test("a resize stores its widths on release, even after an edit above the row", async () => {
+test("a resize stores its widths after an edit above the row", async () => {
   const { place, unmount } = await mount();
   layOut();
   const handle = await handleAt(place, 200);

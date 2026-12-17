@@ -1,7 +1,8 @@
 import { expect, type Locator, test } from "@playwright/test";
 import { positioned, toMiddle } from "./position";
 
-test("a row's grip opens its menu under it; an item acts on that row; Escape closes into the text", async ({ page }) => {
+test("a row grip opens its menu; Escape returns to text", async ({ page }) => {
+  // a row's grip opens its menu under it; an item acts on that row; Escape closes into the text
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -28,7 +29,8 @@ test("a row's grip opens its menu under it; an item acts on that row; Escape clo
   await expect(text).toBeFocused();
 });
 
-test("after a line's menu closes, a click in another cell puts the cursor there before the next key", async ({ page }) => {
+test("after a line menu closes, a click places the cursor", async ({ page }) => {
+  // after a line's menu closes, a click in another cell puts the cursor there before the next key
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -52,7 +54,8 @@ test("after a line's menu closes, a click in another cell puts the cursor there 
   await expect(table.locator("td").first()).toHaveText("first");
 });
 
-test("dragging the row bar adds rows as it goes, one undo takes them back, and the controls still work after", async ({ page }) => {
+test("the row bar adds rows in one undo step", async ({ page }) => {
+  // dragging the row bar adds rows as it goes, one undo takes them back, and the controls still work after
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -89,9 +92,8 @@ test("dragging the row bar adds rows as it goes, one undo takes them back, and t
   await expect(page.getByRole("menu", { name: "Row 1" })).toBeVisible();
 });
 
-test("dragging the column bar adds columns as it goes, keeps them on release, one undo takes them back, and the controls still work after", async ({
-  page,
-}) => {
+test("the column bar adds columns in one undo step", async ({ page }) => {
+  // dragging the column bar adds columns as it goes, keeps them on release, one undo takes them back, and the controls still work after
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -131,7 +133,8 @@ test("dragging the column bar adds columns as it goes, keeps them on release, on
   await expect(page.getByRole("menu", { name: "Column 1" })).toBeVisible();
 });
 
-test("↓ goes to the cell below, and from the last row of a table that ends the page leaves it for a new paragraph", async ({ page }) => {
+test("↓ moves down cells and leaves a final table", async ({ page }) => {
+  // ↓ goes to the cell below, and from the last row of a table that ends the page leaves it for a new paragraph
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -149,9 +152,8 @@ test("↓ goes to the cell below, and from the last row of a table that ends the
   await expect(text.locator("table").last().locator("tr")).toHaveCount(3);
 });
 
-test("the Header row switch makes the first row header cells that nothing goes above, and the header row stays in view while the table scrolls", async ({
-  page,
-}) => {
+test("the Header row switch pins and fixes the first row", async ({ page }) => {
+  // the Header row switch makes the first row header cells that nothing goes above, and the header row stays in view while the table scrolls
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -188,7 +190,8 @@ test("the Header row switch makes the first row header cells that nothing goes a
   expect(first.y).toBeGreaterThanOrEqual(-1);
 });
 
-test("dragging a row's grip moves the row, and a column's the column, with a line where it lands; one undo each puts it back", async ({ page }) => {
+test("grip drags move rows and columns, one undo each", async ({ page }) => {
+  // dragging a row's grip moves the row, and a column's the column, with a line where it lands; one undo each puts it back
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -233,7 +236,8 @@ test("dragging a row's grip moves the row, and a column's the column, with a lin
   expect((await cells())[0]).toEqual(["b", "a", ""]);
 });
 
-test("a row's grip selects the row's cells, ringed in blue with no tint as Notion's are, without scrolling the page", async ({ page }) => {
+test("a row grip selects and rings the row's cells", async ({ page }) => {
+  // a row's grip selects the row's cells, ringed in blue with no tint as Notion's are, without scrolling the page
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();

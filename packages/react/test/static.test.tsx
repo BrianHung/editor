@@ -14,7 +14,8 @@ function Probe() {
   return <output data-editable={String(useEditable())} data-mode={useMode()} data-view={String(useEditorView())} />;
 }
 
-test("Editor.Static draws a document with no view, read-only to its parts, and on a server", () => {
+test("Editor.Static draws read-only without a view", () => {
+  // Editor.Static draws a document with no view, read-only to its parts, and on a server
   const { container } = render(
     <Editor.Static extension={extension} content={doc("One", "Two")}>
       <Editor.Content />
@@ -34,7 +35,8 @@ test("Editor.Static draws a document with no view, read-only to its parts, and o
   ).toContain(">Served</p>");
 });
 
-test("Editor.Static draws a new document as the difference: unchanged blocks keep their elements", () => {
+test("Editor.Static keeps unchanged blocks' elements", () => {
+  // Editor.Static draws a new document as the difference: unchanged blocks keep their elements
   const { container, rerender } = render(
     <Editor.Static extension={extension} content={doc("One", "Two")}>
       <Editor.Content />
@@ -57,7 +59,8 @@ function Wide() {
   return <output>{String(useEditorState((state) => state.doc.attrs.wide))}</output>;
 }
 
-test("Editor.Static draws a new document whose only change is the document's own attributes, as with its content too", () => {
+test("Editor.Static redraws for doc attribute changes", () => {
+  // Editor.Static draws a new document whose only change is the document's own attributes, as with its content too
   // A page's settings are the doc node's attributes.
   const page = union(Prec.high(nodeSpecs.of({ doc: { content: "block+", attrs: { wide: { default: false } } } })), basicSetup());
   const draw = (content: Record<string, unknown>) => (

@@ -34,7 +34,8 @@ function paste(view: EditorView, text: string) {
 const URL = "https://prosemirror.net/docs/";
 
 describe("a pasted link", () => {
-  test("goes in as a link over no selection, mid-line too, and offers the choices extensions add, then keeping it", () => {
+  test("goes in as a link and offers the extensions' choices", () => {
+    // goes in as a link over no selection, mid-line too, and offers the choices extensions add, then keeping it
     const { view, doc, select } = page();
     select(4);
     paste(view, ` ${URL} `);
@@ -44,7 +45,7 @@ describe("a pasted link", () => {
     expect(pasteLinkChoicesOf(view.state)).toEqual(["shout", "link"]);
   });
 
-  test("a choice is an undo step of its own: undo gives the link back", () => {
+  test("a choice is its own undo step", () => {
     const { view, doc, select, press, run } = page();
     select(4);
     paste(view, URL);
@@ -55,7 +56,7 @@ describe("a pasted link", () => {
     expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
   });
 
-  test('"link" keeps it, as Escape and typing do: the menu has nothing left to offer', () => {
+  test('"link" keeps it and closes the menu', () => {
     const { view, doc, select, run, type } = page();
     select(4);
     paste(view, URL);
@@ -77,7 +78,8 @@ describe("a pasted link", () => {
     expect(pastedLinkOf(view.state)).toBeNull();
   });
 
-  test("not in code, not for text with more than a link in it, and not without a choice to offer", () => {
+  test("not in code, mixed text, or without a choice", () => {
+    // not in code, not for text with more than a link in it, and not without a choice to offer
     const code = page("<p><code>ab</code></p>");
     code.select(2);
     paste(code.view, URL);
@@ -94,7 +96,7 @@ describe("a pasted link", () => {
     expect(none.doc()).toBe(`doc(paragraph("See${URL}"))`);
   });
 
-  test("another peer's edit before it moves it; one through it ends it", () => {
+  test("a peer edit before it moves it; through it ends it", () => {
     const { view, select } = page();
     select(4);
     paste(view, URL);
@@ -114,7 +116,8 @@ describe("web addresses in pasted text", () => {
     view.dom.dispatchEvent(event);
   };
 
-  test("are links, as typed ones become with autolink: not their trailing punctuation, nor in code", () => {
+  test("become links without trailing punctuation, not in code", () => {
+    // are links, as typed ones become with autolink: not their trailing punctuation, nor in code
     const { view, doc, select } = (current = setup(basicSetup(), "<p>a</p><pre><code>b</code></pre>"));
     select(2);
     pasteEvent(view, " see https://example.com/a. or www.prosemirror.net");

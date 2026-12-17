@@ -28,7 +28,7 @@ describe("file handlers", () => {
   const paste = (view: EditorView, files: File[]) =>
     view.someProp("handlePaste", (f) => f(view, { clipboardData: { files, getData: () => "" } } as unknown as ClipboardEvent, Slice.empty));
 
-  test("files pasted go to the handlers, highest priority first, until one takes them", () => {
+  test("pasted files go to handlers by priority", () => {
     const seen: string[] = [];
     const view = mount(
       union(
@@ -46,7 +46,8 @@ describe("file handlers", () => {
     view.destroy();
   });
 
-  test("files dropped from outside go to the drop handlers, with where they fell; a move inside the editor doesn't", () => {
+  test("dropped outside files go to drop handlers with position", () => {
+    // files dropped from outside go to the drop handlers, with where they fell; a move inside the editor doesn't
     const seen: number[] = [];
     const view = mount(
       union(

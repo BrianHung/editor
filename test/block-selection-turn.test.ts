@@ -7,7 +7,8 @@ import { expect, test } from "vitest";
 
 const extension = union(basicSetup(), table(), blockSelection({ marquee: false, announce: false }));
 
-test("blocks selected as blocks and turned into any type stay selected, the dry run agreeing, with tables and code among them", () => {
+test("selected blocks stay selected through any Turn into", () => {
+  // blocks selected as blocks and turned into any type stay selected, the dry run agreeing, with tables and code among them
   let seed = 7;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;

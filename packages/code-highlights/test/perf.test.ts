@@ -5,7 +5,7 @@ import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { codeHighlights } from "../src";
 
-test("typing in a document of 500 code blocks does the work of typing in one", () => {
+test("typing among 500 code blocks costs as much as one", () => {
   let made = 0;
   let edits = 0;
   let lines = 0;

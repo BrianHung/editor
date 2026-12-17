@@ -25,7 +25,8 @@ function Margin() {
   );
 }
 
-test("useComments lists the anchors with a box to position against, and follows the active one", async () => {
+test("useComments lists anchors with boxes and the active one", async () => {
+  // useComments lists the anchors with a box to position against, and follows the active one
   render(
     <Editor.Root extension={union(basicSetup(), comments())} defaultContent="<p>hello world</p>">
       <Editor.Content />

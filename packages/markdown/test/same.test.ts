@@ -14,7 +14,7 @@ describe("lists", () => {
       ),
     ));
 
-  test("a loose list: a blank line between items, and an item's paragraphs apart", () =>
+  test("a loose list: blank lines between items", () =>
     same("- one\n\n  more\n\n- two\n", doc(n("bullet_list", { tight: false }, n("list_item", p("one"), p("more")), n("list_item", p("two"))))));
 
   test("a loose list of one-line items stays loose", () =>
@@ -43,14 +43,14 @@ describe("flat lists", () => {
   const f = builders(flat.schema);
   const item = (kind: string, ...children: Parameters<typeof f.p>) => f.n("list", { kind }, f.p(...children));
 
-  test("a run of each kind is one list; runs of other kinds stand apart", () =>
+  test("runs of a kind are one list; other kinds stand apart", () =>
     same(
       "- a\n- [x] done\n\n1. one\n2. two\n",
       f.doc(item("bullet", "a"), f.n("list", { kind: "task", checked: true }, f.p("done")), item("ordered", "one"), item("ordered", "two")),
       flat,
     ));
 
-  test("a run with an item of several blocks is loose: a blank line between items", () =>
+  test("a run with a multi-block item is loose", () =>
     same("- a\n\n  more\n\n- b\n", f.doc(f.n("list", { kind: "bullet" }, f.p("a"), f.p("more")), item("bullet", "b")), flat));
 
   test("a tight run's nested items, one line each", () =>
@@ -60,7 +60,7 @@ describe("flat lists", () => {
       flat,
     ));
 
-  test("items nested under an item's line, and toggles in a container", () =>
+  test("items under an item's line and toggles in a container", () =>
     same("- a\n  - b\n\n:::toggle\n- t\n\n:::\n", f.doc(f.n("list", { kind: "bullet" }, f.p("a"), item("bullet", "b")), item("toggle", "t")), flat));
 });
 
@@ -71,7 +71,7 @@ describe("containers", () => {
       doc(n("callout", { icon: "💡", color: "gray" }, n("callout", { icon: "⚠️", color: "yellow" }, p("Inner")))),
     ));
 
-  test("code with a line of colons in a container lengthens its fence", () =>
+  test("a colon line in a container lengthens its fence", () =>
     same('::::callout{icon="💡" color="gray"}\n```\n:::\n```\n\n::::\n', doc(n("callout", { icon: "💡", color: "gray" }, n("code_block", ":::")))));
 
   test("a table's cells are written apart, on one line each", () =>

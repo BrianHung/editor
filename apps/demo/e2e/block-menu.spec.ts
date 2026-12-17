@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("⌘/ opens the block's menu on its search; typing filters; an action keeps the text focused; Escape goes back", async ({ page }) => {
+test("⌘/ opens the block menu's search; Escape returns", async ({ page }) => {
+  // ⌘/ opens the block's menu on its search; typing filters; an action keeps the text focused; Escape goes back
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -31,7 +32,8 @@ test("⌘/ opens the block's menu on its search; typing filters; an action keeps
   await expect(paragraphs.filter({ hasText: /^second!$/ })).toHaveCount(1);
 });
 
-test("the block menu's search keeps focus: ↓ moves the highlight, Enter turns the block into a heading, and the text has focus again", async ({ page }) => {
+test("the block menu's search keeps focus through ↓ and Enter", async ({ page }) => {
+  // the block menu's search keeps focus: ↓ moves the highlight, Enter turns the block into a heading, and the text has focus again
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -54,7 +56,8 @@ test("the block menu's search keeps focus: ↓ moves the highlight, Enter turns 
   await expect(text).toBeFocused();
 });
 
-test("the block menu's search finds colors as rows of their own, Brown text and Brown background, as Notion's does", async ({ page }) => {
+test("the block menu's search finds text and background colors", async ({ page }) => {
+  // the block menu's search finds colors as rows of their own, Brown text and Brown background, as Notion's does
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -70,7 +73,8 @@ test("the block menu's search finds colors as rows of their own, Brown text and 
   await expect(line).toHaveAttribute("data-background", "brown");
 });
 
-test("text color from the toolbar applies to the selection and the menu shows it checked", async ({ page }) => {
+test("toolbar text color applies and shows as checked", async ({ page }) => {
+  // text color from the toolbar applies to the selection and the menu shows it checked
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -92,7 +96,7 @@ test("text color from the toolbar applies to the selection and the menu shows it
   await expect(page.getByRole("menuitemradio", { name: /^Red/ }).first()).toHaveAttribute("aria-checked", "true");
 });
 
-test("a list item's Turn into says it is a list, as the toolbar does", async ({ page }) => {
+test("a list item's Turn into says it is a list", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -103,7 +107,8 @@ test("a list item's Turn into says it is a list, as the toolbar does", async ({ 
   await expect(page.getByRole("menuitemradio", { name: "Text" })).toHaveAttribute("aria-checked", "false");
 });
 
-test("Escape closes a submenu the pointer opened first, then the block menu, as Notion's do", async ({ page }) => {
+test("Escape closes a submenu first, then the block menu", async ({ page }) => {
+  // Escape closes a submenu the pointer opened first, then the block menu, as Notion's do
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -125,7 +130,8 @@ test("Escape closes a submenu the pointer opened first, then the block menu, as 
   await expect(text.locator("p", { hasText: "paint me" }).locator("[data-background], [data-color]")).toHaveCount(0);
 });
 
-test("Color from the block's menu colors the block itself and keeps it selected, as Notion's does", async ({ page }) => {
+test("Color from the block menu colors the selected block", async ({ page }) => {
+  // Color from the block's menu colors the block itself and keeps it selected, as Notion's does
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -149,9 +155,8 @@ test("Color from the block's menu colors the block itself and keeps it selected,
   await expect(page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown background/ })).toHaveAttribute("aria-checked", "true");
 });
 
-test("a block picked by its handle stays selected as a block through Turn into, Color and a second Turn into, then Backspace deletes it, as Notion's does", async ({
-  page,
-}) => {
+test("a handle-picked block stays selected through actions", async ({ page }) => {
+  // a block picked by its handle stays selected as a block through Turn into, Color and a second Turn into, then Backspace deletes it, as Notion's does
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -200,7 +205,8 @@ test("a block picked by its handle stays selected as a block through Turn into, 
   await expect(text.getByText("turn me")).toHaveCount(0);
 });
 
-test("a click on Turn into opens it, as resting on it does, and a second click leaves it open", async ({ page }) => {
+test("clicking Turn into opens it and keeps it open", async ({ page }) => {
+  // a click on Turn into opens it, as resting on it does, and a second click leaves it open
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -220,7 +226,7 @@ test("a click on Turn into opens it, as resting on it does, and a second click l
   await expect(text.locator("h2", { hasText: "press me" })).toHaveCount(1);
 });
 
-test("Move to lists the host's places, filtered as you type, and moves the block there", async ({ page }) => {
+test("Move to filters places and moves the block", async ({ page }) => {
   await page.goto("/examples/block-handle/");
   const text = page.getByLabel("Block handle with the app's actions");
   const block = text.locator(":scope > p", { hasText: "Thank the testers." });

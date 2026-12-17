@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("Notion: the handle's buttons say what they do, under them, after the pointer rests", async ({ page }) => {
+test("page: the handle's buttons have tooltips", async ({ page }) => {
+  // Notion: the handle's buttons say what they do, under them, after the pointer rests
   await page.goto("/");
   await page.getByRole("tab", { name: "Notion", exact: true }).click();
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
@@ -16,7 +17,7 @@ test("Notion: the handle's buttons say what they do, under them, after the point
   await expect(drag).toHaveAccessibleName("Block options");
 });
 
-test("Linear: a toolbar button's tooltip has its name and its keys, above it", async ({ page }) => {
+test("issue: a toolbar tooltip shows name and keys", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear", exact: true }).click();
   await page

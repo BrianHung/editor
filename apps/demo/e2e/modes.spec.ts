@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("modes: viewing and commenting leave the page as it is, commenting adds comments, suggesting keeps edits as suggestions", async ({ page }) => {
+test("modes: view, comment and suggest behave", async ({ page }) => {
+  // modes: viewing and commenting leave the page as it is, commenting adds comments, suggesting keeps edits as suggestions
   await page.goto("/examples/modes/");
   const text = page.getByLabel("Page in modes");
   const status = page.locator("[data-slot=modes-status]");
@@ -62,7 +63,8 @@ test("modes: viewing and commenting leave the page as it is, commenting adds com
   await expect(text.locator("h2")).toHaveText("Launch plan soon");
 });
 
-test("the block menu's Suggest edits switches the page to suggesting and back, as its mode picker shows", async ({ page }) => {
+test("Suggest edits in the block menu toggles suggesting", async ({ page }) => {
+  // the block menu's Suggest edits switches the page to suggesting and back, as its mode picker shows
   await page.goto("/examples/modes/");
   const text = page.getByLabel("Page in modes");
   const status = page.locator("[data-slot=modes-status]");

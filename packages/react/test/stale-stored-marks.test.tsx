@@ -17,7 +17,8 @@ function Probe() {
   return null;
 }
 
-test("⌘B on a caret, then a plugin view's meta-only transaction from the state the view still shows, keeps bold stored", async () => {
+test("⌘B on a caret survives a meta-only stale transaction", async () => {
+  // ⌘B on a caret, then a plugin view's meta-only transaction from the state the view still shows, keeps bold stored
   render(
     <Editor.Root extension={basicSetup()} defaultContent="<p>hello</p>">
       <Probe />

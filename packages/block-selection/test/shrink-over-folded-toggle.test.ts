@@ -11,7 +11,7 @@ afterEach(() => ed?.destroy());
 
 // Growing up past a folded toggle takes it whole, and shrinking back steps over it whole too, never
 // into its hidden lines, which Delete would then erase unseen.
-test("Shift-↓ shrinking back over a folded toggle never selects its hidden lines", () => {
+test("Shift-↓ over a folded toggle skips its hidden lines", () => {
   ed = setup(extension, "<p>A</p><ul data-node='toggle_list'><li><p>S</p><p>hidden</p></li></ul><p>C</p>");
   const { view, run, press, select } = ed;
   run(toggleFoldAt(4));

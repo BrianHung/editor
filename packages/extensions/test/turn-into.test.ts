@@ -33,7 +33,8 @@ const blockType = (id: string) => {
 };
 
 describe("turnInto", () => {
-  test("a title whose children end with a leaf block takes the leaf along into what it becomes, and no type throws", () => {
+  test("a title ending in a leaf block takes it along", () => {
+    // a title whose children end with a leaf block takes the leaf along into what it becomes, and no type throws
     apply(extension, doc(ul(li(p("a<a>"), hr()))), blockType("toggle-heading-1"), doc(toggleHeading(h1("a<a>"), hr())));
     apply(extension, doc(toggleHeading(h1("a<a>"), hr())), blockType("bulleted-list"), doc(ul(li(p("a<a>"), hr()))));
     apply(extension, doc(toggleHeading(h1("a<a>"), hr())), blockType("toggle-list"), doc(toggleList(li(p("a<a>"), hr()))));
@@ -52,11 +53,13 @@ describe("turnInto", () => {
     }
   });
 
-  test("the dry run says no where the run changes nothing: a nested item numbered already, beside a to-do", () => {
+  test("the dry run says no where the run changes nothing", () => {
+    // the dry run says no where the run changes nothing: a nested item numbered already, beside a to-do
     apply(extension, doc(ol(li(p("x"), ol(li(p("t<a>10"))), todo("y")))), blockType("numbered-list"), null);
   });
 
-  test("into a list, a range from a nested item out to a loose block that the list can't wrap does nothing, dry run and run alike", () => {
+  test("into a list, an unwrappable range does nothing", () => {
+    // into a list, a range from a nested item out to a loose block that the list can't wrap does nothing, dry run and run alike
     for (const id of ["bulleted-list", "toggle-list"]) apply(extension, doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), p("t2<b>")), blockType(id), null);
     // Numbered: the nested item is numbered already, so it stays, and the paragraph is numbered beside it.
     apply(
@@ -67,7 +70,8 @@ describe("turnInto", () => {
     );
   });
 
-  test("an item with the paragraph after it, made the item's own kind, makes the paragraph one too, in the same list", () => {
+  test("an item made its own kind takes the paragraph after", () => {
+    // an item with the paragraph after it, made the item's own kind, makes the paragraph one too, in the same list
     apply(extension, doc(ul(li(p("<a>a"))), p("b<b>")), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b<b>")))));
     apply(extension, doc(ol(li(p("<a>a"))), p("b<b>")), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
     apply(extension, doc(toggleList(li(p("<a>a"))), p("b<b>")), blockType("toggle-list"), doc(toggleList(li(p("<a>a")), li(p("b<b>")))));
@@ -88,7 +92,8 @@ describe("turnInto", () => {
     }
   });
 
-  test("blocks in a quote or callout further up stay in it, and the blocks after them join it", () => {
+  test("blocks in a quote above stay; following blocks join", () => {
+    // blocks in a quote or callout further up stay in it, and the blocks after them join it
     apply(
       extension,
       doc(quote(calloutNode(calloutNode(h2("<a>t0"), h2("t1")), todo("t2"))), p("t3<b>")),
@@ -103,14 +108,15 @@ describe("turnInto", () => {
     );
   });
 
-  test("an item made the kind it is, with the paragraph after it, undoes in one step", () => {
+  test("an item made its own kind undoes in one step", () => {
     const before = doc(ul(li(p("<a>a"), ul(li(p("a1"))))), p("b<b>"));
     let state = apply(extension, before, blockType("bulleted-list"), doc(ul(li(p("<a>a"), ul(li(p("a1")))), li(p("b<b>")))));
     undo(state, (tr) => (state = state.apply(tr)));
     expect(state.doc.eq(before)).toBe(true);
   });
 
-  test("a toggle heading in a list item, made a quote or a callout, isn't taken for a list item: the heading leaves it for one, under the item", () => {
+  test("a toggle heading in an item isn't taken for an item", () => {
+    // a toggle heading in a list item, made a quote or a callout, isn't taken for a list item: the heading leaves it for one, under the item
     for (const [id, wrap] of [
       ["quote", quote],
       ["callout", calloutNode],
@@ -119,7 +125,7 @@ describe("turnInto", () => {
     }
   });
 
-  test("a bulleted item becomes a top-level heading; its children follow it out and its neighbours stay listed", () =>
+  test("a bulleted item becomes a top-level heading", () =>
     apply(
       extension,
       doc(ul(li(p("a")), li(p("<a>b"), ul(li(p("b1")))), li(p("c")))),
@@ -127,7 +133,7 @@ describe("turnInto", () => {
       doc(ul(li(p("a"))), h1("<a>b"), ul(li(p("b1"))), ul(li(p("c")))),
     ));
 
-  test("a nested item becomes a heading under its parent item, as a child of it", () =>
+  test("a nested item becomes a heading under its parent", () =>
     apply(
       extension,
       doc(ul(li(p("a")), li(p("b"), ul(li(p("<a>b1")))), li(p("c")))),
@@ -135,7 +141,7 @@ describe("turnInto", () => {
       doc(ul(li(p("a")), li(p("b"), h2("<a>b1")), li(p("c")))),
     ));
 
-  test("several items become headings, and a nested one under them stays an item", () =>
+  test("several items become headings; nested ones stay", () =>
     apply(
       extension,
       doc(ul(li(p("<a>a")), li(p("b"), ul(li(p("b1")))), li(p("c<b>")))),
@@ -165,7 +171,7 @@ describe("turnInto", () => {
     apply(extension, doc(p("<a>q")), turnInto(toggleBlockquote, { into: "blockquote", children: true }), doc(quote(p("<a>q"))));
   });
 
-  test("a quote in a callout is left at once, the rest of each staying", () =>
+  test("a quote in a callout is left at once", () =>
     apply(
       extension,
       doc(calloutNode(quote(p("x"), p("<a>q")), p("y"))),
@@ -176,7 +182,7 @@ describe("turnInto", () => {
   test("an item in a quote takes its children out with it", () =>
     apply(extension, doc(quote(ul(li(p("<a>b"), ul(li(p("b1"))))))), turnInto(setHeading({ level: 1 })), doc(h1("<a>b"), ul(li(p("b1"))))));
 
-  test("a toggle heading becomes a heading; what was inside follows it", () =>
+  test("a toggle heading becomes a heading with its body", () =>
     apply(extension, doc(toggleHeading(h1("<a>h"), p("x"))), turnInto(setHeading({ level: 2 })), doc(h2("<a>h"), p("x"))));
 
   test("a heading becomes a bulleted item", () =>
@@ -187,7 +193,7 @@ describe("turnInto", () => {
     apply(extension, doc(p("<a>t")), turnInto(setHeading({ level: 1 })), doc(h1("<a>t")));
   });
 
-  test("a quote under a bulleted item becomes a list under it; the item stays", () =>
+  test("a quote under a bulleted item becomes a list", () =>
     apply(
       extension,
       doc(ul(li(p("a"), quote(p("<a>q"))))),
@@ -195,7 +201,7 @@ describe("turnInto", () => {
       doc(ul(li(p("a"), ul(li(p("<a>q")))))),
     ));
 
-  test("a quote under a numbered item becomes a numbered list under it; the items around keep their numbers", () =>
+  test("a quote under a numbered item becomes a numbered list", () =>
     apply(
       extension,
       doc(ol(li(p("a")), li(p("b"), quote(p("<a>q"))), li(p("c")))),
@@ -203,7 +209,7 @@ describe("turnInto", () => {
       doc(ol(li(p("a")), li(p("b"), ol(li(p("<a>q")))), li(p("c")))),
     ));
 
-  test("where the command doesn't apply once the block has left, it only leaves", () => {
+  test("where the command no longer applies, it only leaves", () => {
     apply(
       extension,
       doc(quote(p("<a>q"))),
@@ -218,7 +224,7 @@ describe("turnInto", () => {
 
   test("a paragraph in no wrapper turned into Text has nothing to do", () => apply(extension, doc(p("<a>t")), blockType("text"), null));
 
-  test("an item's other blocks go inside the item it becomes, in any kind of list", () => {
+  test("an item's other blocks go inside the new item", () => {
     apply(extension, doc(ul(li(p("<a>a"), p("x")))), blockType("numbered-list"), doc(ol(li(p("<a>a"), p("x")))));
     apply(extension, doc(ul(li(p("<a>a"), p("x")))), blockType("toggle-list"), doc(toggleList(li(p("<a>a"), p("x")))));
     apply(extension, doc(toggleList(li(p("<a>a"), p("body")))), blockType("bulleted-list"), doc(ul(li(p("<a>a"), p("body")))));
@@ -233,7 +239,8 @@ describe("turnInto", () => {
       doc(ol(li(p("<a>a"), p("a2")), li(p("b<b>"), p("b2")))),
     ));
 
-  test("items turned into another list stay where they are, their list changed around them, so their ids are kept", () => {
+  test("items turned into another list keep their ids", () => {
+    // items turned into another list stay where they are, their list changed around them, so their ids are kept
     const withIds = union(extension, nodeAttr.of({ type: "list_item", attr: "id", default: null, toDOM: "data-id" }));
     const { doc, p, ul, ol, li } = tagged(withIds);
     const item = (id: string, ...content: Tagged[]) => li({ id }, ...content);
@@ -252,20 +259,22 @@ describe("turnInto", () => {
   test("blocks of a quote turned into a list are an item each", () =>
     apply(extension, doc(quote(p("<a>a"), p("b<b>"))), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b<b>"))))));
 
-  test("an item and a paragraph in no list, turned into another list, become one list; the paragraph isn't left out", () => {
+  test("an item and a loose paragraph become one list", () => {
+    // an item and a paragraph in no list, turned into another list, become one list; the paragraph isn't left out
     apply(extension, doc(ul(li(p("<a>a"))), p("b<b>")), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
     apply(extension, doc(p("<a>a"), ul(li(p("b<b>")))), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
     apply(extension, doc(ul(li(p("<a>a"))), p("b"), ul(li(p("c<b>")))), blockType("toggle-list"), doc(toggleList(li(p("<a>a")), li(p("b")), li(p("c<b>")))));
   });
 
-  test("an item and a paragraph turned into another list undo in one step", () => {
+  test("an item and a paragraph made a list undo in one step", () => {
     const before = doc(ul(li(p("<a>a"), ul(li(p("a1"))))), p("b<b>"));
     let state = apply(extension, before, blockType("numbered-list"), doc(ol(li(p("<a>a"), ul(li(p("a1")))), li(p("b<b>")))));
     undo(state, (tr) => (state = state.apply(tr)));
     expect(state.doc.eq(before)).toBe(true);
   });
 
-  test("random selections turned into each block type, then undone, give back the document; the dry run agrees with the run", () => {
+  test("random turn-intos undo to the document; dry runs agree", () => {
+    // random selections turned into each block type, then undone, give back the document; the dry run agrees with the run
     const start = doc(
       ul(li(p("a"), ul(li(p("a1")))), li(p("b"))),
       p("c"),
@@ -305,7 +314,8 @@ describe("turnInto", () => {
     }
   });
 
-  test("a peer typing in the paragraph while an item and it become a numbered list keeps the typing, in the list", () => {
+  test("peer typing survives an item and paragraph becoming a list", () => {
+    // a peer typing in the paragraph while an item and it become a numbered list keeps the typing, in the list
     const {
       peers: [a, b],
       sync,
@@ -342,7 +352,8 @@ describe("turnInto keeps an item at its level and its block's id", () => {
   const nested = (b: Tagged) => doc(ul(li(p("a"), ul(li(p("p")), b, li(p("n"))))));
   const flatNested = (b: Tagged) => f.doc(bullet(f.p("a"), bullet(f.p("p")), b, bullet(f.p("n"))));
 
-  test("a run that takes in the block holding a later one leaves that one's selection in its text", () => {
+  test("a run taking in a block keeps a later selection's text", () => {
+    // a run that takes in the block holding a later one leaves that one's selection in its text
     const codeFigure = has(f.code_figure);
     const caption = has(f.code_caption);
     const heading = has(f.heading);
@@ -358,7 +369,8 @@ describe("turnInto keeps an item at its level and its block's id", () => {
     warn.mockRestore();
   });
 
-  test("a nested item made the kind it is already stays as it is, in nested and flat lists", () => {
+  test("a nested item made its own kind stays the same", () => {
+    // a nested item made the kind it is already stays as it is, in nested and flat lists
     apply(extension, nested(li(p("<a>b"))), blockType("bulleted-list"), null);
     apply(extension, doc(ul(li(p("a"), ol(li(p("<a>b")))))), blockType("numbered-list"), null);
     apply(extension, doc(ul(li(p("a"), toggleList(li(p("<a>b")))))), blockType("toggle-list"), null);
@@ -371,7 +383,8 @@ describe("turnInto keeps an item at its level and its block's id", () => {
     }
   });
 
-  test("flat items made another kind keep their children as they are, and a quote holding items isn't taken into a list: its text leaves it, as from any quote", () => {
+  test("flat items keep children; quoted items leave the quote", () => {
+    // flat items made another kind keep their children as they are, and a quote holding items isn't taken into a list: its text leaves it, as from any quote
     apply(flat, f.doc(bullet(f.p("<a>a"), f.p("b<b>"))), flatType("numbered-list"), f.doc(list({ kind: "ordered" }, f.p("<a>a"), f.p("b<b>"))));
     apply(
       flat,
@@ -381,7 +394,8 @@ describe("turnInto keeps an item at its level and its block's id", () => {
     );
   });
 
-  test("a nested item made another kind of item stays at its level, between its neighbours", () => {
+  test("a nested item made another kind keeps its level", () => {
+    // a nested item made another kind of item stays at its level, between its neighbours
     apply(extension, nested(li(p("<a>b"))), blockType("numbered-list"), doc(ul(li(p("a"), ul(li(p("p"))), ol(li(p("<a>b"))), ul(li(p("n")))))));
     for (const kind of ["ordered", "task", "toggle"] as const) {
       const id = { ordered: "numbered-list", task: "to-do-list", toggle: "toggle-list" }[kind];
@@ -389,7 +403,8 @@ describe("turnInto keeps an item at its level and its block's id", () => {
     }
   });
 
-  test("a block keeps its id through every kind it can become, wrapped in a quote or callout too; lines made one keep the first's", () => {
+  test("a block keeps its id through every kind", () => {
+    // a block keeps its id through every kind it can become, wrapped in a quote or callout too; lines made one keep the first's
     const ids = nodeAttr.of({ type: (type) => type.isTextblock, attr: "id", default: null });
     for (const [name, base] of [
       ["nested", union(extension, ids)],
