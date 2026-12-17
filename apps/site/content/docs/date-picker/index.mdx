@@ -59,13 +59,11 @@ Adds `components/ui/date-picker.tsx` and installs the packages and items it uses
 ```tsx
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { mentions } from "@editor-components/mentions";
-import { dateMentions } from "@editor-components/mentions/dates";
-import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { dateMentions, mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 
-const editor = union(basicSetup(), mentions(), dateMentions(), defineDateMentionViews());
+const editor = union(basicSetup(), mentions(), dateMentions());
 
 export function Notes() {
   return (

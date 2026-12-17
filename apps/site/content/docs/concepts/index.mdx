@@ -64,13 +64,13 @@ const canBold = toggleBold(view.state); // asks
 toggleBold(view.state, view.dispatch); // does
 ```
 
-A command that needs arguments is a creator that returns one: `insertTable({ rows: 3, columns: 3 })`. A command that takes none is the command itself: `toggleBold`, never `toggleBold()`. `sequence(a, b)` runs commands as one transaction, and one undo step.
+A command that needs arguments is a creator that returns one: `insertTable({ rows: 3, columns: 3 })`. A command that takes none is the command itself: `toggleBold`, never `toggleBold()`. `Command.sequence(a, b)` runs commands as one transaction, and one undo step.
 
 In React, `useCommand()` runs a command on the editor it is inside, and a toolbar's `Toolbar.Button` takes one as its `command`.
 
 ## Extensions
 
-An **extension** is a value that configures an editor: nodes, marks, plugins, keys, input rules, node views. Each feature is a function named `define<Feature>` that takes one optional options object and returns one. `union` combines them into one, which is what an editor is given:
+An **extension** is a value that configures an editor: nodes, marks, plugins, keys, input rules, node views. Each feature is a function named for it, a noun (`table()`, `math()`, `history()`), that takes one optional options object and returns one. `union` combines them into one, which is what an editor is given:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -83,15 +83,15 @@ const extension = union(basicSetup(), table(), math({ inline: false }));
 
 `union` flattens nested unions, and a part added twice (the same value) is kept once. Make an extension once, outside your components: a new value each render would reconfigure the editor each render.
 
-### Priority
+### Precedence
 
-Where two extensions both want the same thing (a key, a paste), the one with the higher **priority** goes first. By default, the one listed first wins. `withPriority` moves an extension up or down:
+Where two extensions both want the same thing (a key, a paste), the one with the higher **precedence** goes first. By default, the one listed first wins. `Prec.high` and `Prec.low` (and `Prec.highest`, `Prec.lowest`) move an extension up or down, as CodeMirror's `Prec` does:
 
 ```ts
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 
-const mine = withPriority(keymap.of({ "Mod-s": () => true }), Priority.high);
+const mine = Prec.high(keymap.of({ "Mod-s": () => true }));
 const withSave = union(basicSetup(), mine);
 ```
 
@@ -99,7 +99,7 @@ const withSave = union(basicSetup(), mine);
 
 ### Facets
 
-A **facet** is an extension point that any package can define and any extension can add to. Nodes and marks are themselves facets (`nodeSpecs`, `markSpecs`), and a new one is `Facet.define()`. `facetValue(state, facet)` reads what was added, combined, highest priority first:
+A **facet** is an extension point that any package can define and any extension can add to. Nodes and marks are themselves facets (`nodeSpecs`, `markSpecs`), and a new one is `Facet.define()`. `facetValue(state, facet)` reads what was added, combined, highest precedence first:
 
 ```ts
 import { Facet, facetValue, union } from "@editor-components/core";
@@ -112,27 +112,28 @@ facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from wi
 
 ### Compartments
 
-A **compartment** is a part of the configuration you can swap while the editor runs, without making a new state: turn a feature on or off, change an option. It holds plugins, keys, rules and facet inputs, never nodes or marks, since the schema is fixed.
+A **compartment** is a part of the configuration you can change while the editor runs, without making a new state: turn a feature on or off, change an option. It holds plugins, keys, rules and facet inputs, never nodes or marks, since the schema is fixed.
 
 ```ts
 import { createState, Compartment, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { typography } from "@editor-components/extensions/typography";
 
-const typography = Compartment.define();
-const start = createState(union(basicSetup(), typography.of(typography())));
+const typographySlot = Compartment.define("typography");
+const start = createState(union(basicSetup(), typographySlot.of(typography())));
 
-view.updateState(typography.reconfigure(view.state, union()));
+// A command: the view's dispatch applies it.
+typographySlot.reconfigure(union())(view.state, view.dispatch);
 ```
 
-Plugins in both configurations keep their state. In React, `useCompartment(compartment, extension)` does this while a component is mounted.
+`compartment.reconfigure(extension)` is the one way to change a compartment, as CodeMirror's `reconfigure` effect is. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` for the new plugins and keys; a view whose state you keep calls `settle` from there. In React, `useCompartment(compartment, extension)` does this while a component is mounted.
 
 ## Effects and events
 
 A transaction can carry typed **effects** to a plugin's state, in place of an untyped `setMeta`. An effect no state keeps is an **event**, which listeners hear once the view has applied it:
 
 ```ts
-import { addEffects, Effect, onEffect, transactionListener, union } from "@editor-components/core";
+import { Effect, onEffect, transactionListener, union } from "@editor-components/core";
 
 const cancelled = Effect.define<null>();
 const listening = union(
@@ -142,7 +143,7 @@ const listening = union(
   }),
 );
 
-view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
+view.dispatch(Effect.add(view.state.tr, cancelled.of(null)));
 ```
 
 ## Modes
@@ -150,7 +151,8 @@ view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
 A **mode** says what the person may do: `"edit"` (the default), `"suggest"` (edits become suggestions, with `@editor-components/review`), `"comment"` or `"view"`. It is held in a compartment, so it changes without a new state:
 
 ```ts
-import { createState, mode, dispatchTransaction, setMode, union } from "@editor-components/core";
+import { createState, mode, setMode, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
 

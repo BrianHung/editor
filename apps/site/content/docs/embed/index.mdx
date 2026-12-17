@@ -78,12 +78,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/); the fram
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { embed } from "@editor-components/embed";
-import { defineEmbedViews } from "@editor-components/embed/react";
+import { embed } from "@editor-components/embed/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
 import { providers } from "@/lib/embed-providers";
 
-const extension = union(basicSetup(), embed({ providers }), defineEmbedViews());
+const extension = union(basicSetup(), embed({ providers }));
 ```
 
 ```tsx
@@ -105,7 +104,7 @@ The nodes are `embed` and `bookmark`. An embed stores only its link and its box:
 
 The package names no site: which links embed is yours to say, as `embed({ providers })`. A provider is a site: how its links become a frame, and what that frame may do. The first that takes a link wins. Each site below is a recipe in the registry, to copy in and edit like any component, with a comment on why it needs each permission it asks for. A recipe is plain TypeScript that imports only `@editor-components/embed`, and `embed-providers.ts` imports them from beside it, so the folder goes anywhere in any app, shadcn or not. The package itself ships none, on any entry: which sites embed is the app's decision.
 
-<AttrTable head={["Item", "Export", "Links"]} rows={api.embedProviders} />
+<AttrTable head={["Item", "Export", "Links"]} rows={api.embedProvider} />
 
 <PackageManagers dlx="shadcn@latest add @editor/embed-provider-youtube" />
 
@@ -139,13 +138,13 @@ embed({ providers: [loom] });
 
 <PropsTable rows={api.embedProviderFields} />
 
-`match` returns the frame's `src` and its `aspectRatio` (a video) or starting `height`, or null for a link that isn't its site's. `embedProviders.of(provider)` adds one from elsewhere in the editor's extensions. `embed({ generic: true })` also embeds any other `https:` page, after your providers; it is off by default, since most sites refuse to be framed.
+`match` returns the frame's `src` and its `aspectRatio` (a video) or starting `height`, or null for a link that isn't its site's. `embedProvider.of(provider)` adds one from elsewhere in the editor's extensions. `embed({ generic: true })` also embeds any other `https:` page, after your providers; it is off by default, since most sites refuse to be framed.
 
 ### Security
 
 These hold for every provider, whoever wrote it. Only `https:` links reach a provider; `http:`, `javascript:`, `data:` and links with credentials never do, and a `src` a provider returns that isn't `https:` is refused, so the link doesn't embed. Every frame is `sandbox`ed with only its provider's allowances, never `allow-top-navigation`, `allow-modals` or `allow-downloads` whatever it asks for, and `allow` grants each feature to the frame's own origin only. Frames load lazily and send `referrerpolicy="strict-origin-when-cross-origin"`. A frame on the page's own origin never gets `allow-same-origin`.
 
-The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link from `embedSerializer(base, providers)`, which extends a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProviders)) })`. Each frame has its provider's sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link. Two editors on one schema each frame with their own providers.
+The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link from `embedSerializer(base, providers)`, which extends a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Each frame has its provider's sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link. Two editors on one schema each frame with their own providers.
 
 ### Bookmarks
 
@@ -162,7 +161,7 @@ embed({
 
 ## Anatomy
 
-An embed has the same two layers as an [image](/docs/image/#anatomy): `EmbedView` and `BookmarkView`, node views on the `MediaBlock` parts (`defineEmbedViews({ component, bookmark })` takes your own), and `EmbedControls`, which is `EmbedToolbar` and `EmbedPicker`. The toolbar is Media Controls' parts on `useEmbedToolbar()`:
+An embed has the same two layers as an [image](/docs/image/#anatomy): `EmbedView` and `BookmarkView`, node views on the `MediaBlock` parts (`embed({ component, bookmark })` from `/react` takes your own), and `EmbedControls`, which is `EmbedToolbar` and `EmbedPicker`. The toolbar is Media Controls' parts on `useEmbedToolbar()`:
 
 ```tsx
 import { useEmbedToolbar } from "@editor-components/embed/react";

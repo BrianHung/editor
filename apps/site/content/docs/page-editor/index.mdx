@@ -96,9 +96,9 @@ import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const page = page({ title: "Untitled" });
+const extension = page({ title: "Untitled" });
 
-<PageEditor.Root extension={page} defaultContent={content}>
+<PageEditor.Root extension={extension} defaultContent={content}>
   <PageHeader />
   <PageEditor.Content />
   <SlashMenu />
@@ -145,7 +145,7 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`page()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([page](#definepage)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
+`page()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([page](#page)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
 
 ```tsx
 import type { BlockType } from "@editor-components/extensions/block-types";
@@ -218,12 +218,12 @@ import { addComment, comments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
 import { page, PageEditor } from "@/components/page-editor";
 
-const page = union(page(), comments({ onChange: save }));
+const extension = union(page(), comments({ onChange: save }));
 
 export function Page() {
   return (
     <PageEditor
-      extension={page}
+      extension={extension}
       onCommentSend={(view, comment) => {
         const id = crypto.randomUUID();
         addComment(id)(view.state, view.dispatch);

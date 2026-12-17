@@ -68,11 +68,10 @@ Set up the stylesheets once, as in [Installation](/docs/installation/), with `@i
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { math } from "@editor-components/math";
-import { defineMathViews } from "@editor-components/math/react";
+import { math } from "@editor-components/math/react";
 import { MathEditor } from "@/components/ui/math-editor";
 
-const extension = union(basicSetup(), math(), defineMathViews());
+const extension = union(basicSetup(), math());
 ```
 
 ```tsx
@@ -129,7 +128,7 @@ export function MyMathEditor() {
 </ComponentPreview>
 
 ```tsx
-const extension = union(basicSetup(), math({ edit: "in-place" }), defineMathViews());
+const extension = union(basicSetup(), math({ edit: "in-place" }));
 ```
 
 ### Block equations only
@@ -141,10 +140,10 @@ const extension = union(basicSetup(), math({ edit: "in-place" }), defineMathView
 </ComponentPreview>
 
 ```tsx
-const extension = union(basicSetup(), math({ inline: false }), defineMathViews());
+const extension = union(basicSetup(), math({ inline: false }));
 ```
 
-The two kinds of equation are one feature, opened, edited and closed by one plugin and its keys, so leaving one out is an option of `math` rather than a second extension to combine. `defineMathViews()` draws whichever nodes the schema has.
+The two kinds of equation are one feature, opened, edited and closed by one plugin and its keys, so leaving one out is an option of `math` rather than a second extension to combine. `math()` from `/react` draws whichever nodes the schema has.
 
 ### Your own popover
 

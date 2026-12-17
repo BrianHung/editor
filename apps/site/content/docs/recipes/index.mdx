@@ -138,7 +138,7 @@ Other changes work the same way:
 - **Keys.** Each command's `.keys([...])` sets its keys, such as `toggleStrike.keys(["Mod-Shift-x"])`. `keymap.of` adds keys of your own.
 - **Menus.** `slashActions({ palette })` builds the `/` menu's color actions from your palette. An `@` menu's sections come from a search function, so point it at your API.
 - **Pastes and files.** `pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
-- **Emoji.** `defineEmojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
+- **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
 - **Undo.** `message({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
 
 To change the look instead, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).

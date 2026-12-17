@@ -109,7 +109,7 @@ import { filePart } from "@/components/ai-chat";
 import { messageView } from "@/components/message";
 import { MessageComposer } from "@/components/message-composer";
 
-const composer = union(composer({ attachments: true }), messageView());
+const extension = union(composer({ attachments: true }), messageView());
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 
 function Box() {
@@ -125,7 +125,7 @@ function Box() {
   );
 }
 
-<Editor.Root extension={composer}>
+<Editor.Root extension={extension}>
   <Box />
 </Editor.Root>;
 ```

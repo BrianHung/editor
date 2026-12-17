@@ -1,6 +1,6 @@
 ---
 title: Keymap
-description: Which key does what, in any editor. Keys run named commands; small key behaviors move them, a null key unbinds one, and priority decides who gets a key first.
+description: Which key does what, in any editor. Keys run named commands; small key behaviors move them, a null key unbinds one, and precedence decides who gets a key first.
 ---
 
 import * as api from "@/docs/api";
@@ -86,26 +86,26 @@ Which blocks a box takes is its schema's, not its keys': `message({ blocks: ["li
 
 ```ts
 import { sendMessage, sendOnModEnter } from "@editor-components/composer";
-import { Priority, union, withPriority } from "@editor-components/core";
+import { Prec, union } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
-union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high), message());
+union(sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])), message());
 ```
 
-`bind([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
+`keys([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
 
 ```ts
 import { newLine } from "@editor-components/composer";
-import { Priority, union, withPriority } from "@editor-components/core";
+import { Prec, union } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
-union(withPriority(newLine.keys([]), Priority.high), message());
+union(Prec.high(newLine.keys([])), message());
 ```
 
 ### Every package's own shortcut
 
-The same `bind` moves any feature's shortcut, page or box: each is a named command, never a `key` option.
+The same `keys` moves any feature's shortcut, page or box: each is a named command, never a `key` option.
 
 <AttrTable head={["Command", "Package", "Default"]} rows={api.featureCommands} />
 
@@ -118,24 +118,24 @@ import { bubbleMenu, focusToolbar } from "@editor-components/toolbar";
 union(linkPopover(), editLink.keys(["Mod-Shift-k"]), bubbleMenu(), focusToolbar.keys([]));
 ```
 
-`keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
+`Command.keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
 
 ## Unbinding a key: `null`
 
 A key bound to `null` reaches no keymap below it, whatever the modifier order. The browser gets it instead: here Tab always moves focus out of the box.
 
 ```ts
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, Prec, union } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
-union(withPriority(keymap.of({ Tab: null }), Priority.highest), message());
+union(Prec.highest(keymap.of({ Tab: null })), message());
 ```
 
-## Priority
+## Precedence
 
-Every keymap sits at a priority, and a key a higher keymap handles never reaches a lower one.
+Every keymap sits at a precedence, and a key a higher keymap handles never reaches a lower one.
 
-<AttrTable head={["Priority", "Who binds there"]} rows={api.keyPriorities} />
+<AttrTable head={["Precedence", "Who binds there"]} rows={api.keyPriorities} />
 
 That is why an open `/` or `@` menu's Enter picks an item rather than sending: the menu's keys are `highest`, above the box's `high`. Once the menu closes, its keymap no longer handles Enter, and Enter sends again. Escape works the same way: it closes an open menu first, and only then cancels an edit.
 
@@ -152,7 +152,7 @@ union(composer(), completionKeys.pick.keys(["Tab"]));
 
 ## Keys for a component you own
 
-`useKeymap(keys, { priority })` from `@editor-components/react` binds keys while a component is mounted. Each key runs the latest render's function, so `keys` can be a new object every render.
+`useKeymap(keys, { prec })` from `@editor-components/react` binds keys while a component is mounted. Each key runs the latest render's function, so `keys` can be a new object every render.
 
 ```tsx
 import { useKeymap } from "@editor-components/react";
@@ -166,7 +166,7 @@ function ModelSelect() {
 }
 ```
 
-It binds at `default`, below the box's commands. To take Enter from the box, while a popover of yours is open, give it `{ priority: Priority.highest }`.
+It binds at `Prec.default`, below the box's commands. To take Enter from the box, while a popover of yours is open, give it `{ prec: Prec.highest }`.
 
 ## IME
 
@@ -174,4 +174,4 @@ Enter never sends while an input method is composing. In Japanese, Chinese or Ko
 
 ## Underneath
 
-It is all plain ProseMirror keymaps. `keymap.of(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its priority. A key behavior is a `bind`, `useKeymap` is `useExtension(withPriority(keymap.of(keys), priority))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.
+It is all plain ProseMirror keymaps. `keymap.of(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its precedence. A key behavior is a `keys`, `useKeymap` is `useExtension(prec(keymap.of(keys)))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.

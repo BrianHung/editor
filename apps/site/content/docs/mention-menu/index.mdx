@@ -62,19 +62,18 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `mentions()` adds the mention node, and `defineMentionViews()` draws it. Give the menu sections, each with a heading and the things under it:
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `mentions()` from `@editor-components/mentions/react` adds the mention node and draws it. Give the menu sections, each with a heading and the things under it:
 
 ```tsx
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { mentions } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const mentions = union(basicSetup(), mentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions());
 
-<Editor.Root extension={mentions}>
+<Editor.Root extension={extension}>
   <Editor.Content aria-label="Page text" />
   <MentionMenu
     sections={[
@@ -137,17 +136,15 @@ A mention in the text reads the `--editor-mention-*` tokens and the menu reads `
 
 ## Dates
 
-Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `dateMentions()` beside `mentions()`, and draw mentions with `defineDateMentionViews()` in place of `defineMentionViews()`, so a date shows relative to today and opens its picker:
+Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `dateMentions()` beside `mentions()`, both from `/react`, so a date shows relative to today and opens its picker:
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { mentions } from "@editor-components/mentions";
-import { dateMentions } from "@editor-components/mentions/dates";
-import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { dateMentions, mentions } from "@editor-components/mentions/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const mentions = union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }), defineDateMentionViews());
+const extension = union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }));
 
 <MentionMenu sections={[{ name: "People", items: people }]} dates />;
 ```

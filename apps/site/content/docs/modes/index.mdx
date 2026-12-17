@@ -23,11 +23,12 @@ import { Editor } from "@editor-components/react";
 </Editor.Root>
 ```
 
-Outside React, `mode` puts it in the extension and the `setMode` command changes it. It is held in a [compartment](/docs/concepts/#compartments) and swapped in a transaction, so plugins keep their state:
+Outside React, `mode` puts it in the extension and the `setMode` command changes it. It is held in a [compartment](/docs/concepts/#compartments) and reconfigured in a transaction, so plugins keep their state:
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { createState, mode, dispatchTransaction, setMode, union } from "@editor-components/core";
+import { createState, mode, setMode, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 
 const place = document.querySelector("#editor");
@@ -42,8 +43,8 @@ setMode("edit")(view.state, view.dispatch);
 A single `filterTransaction` enforces the mode, whatever dispatched the change: a key, a paste, a drop, a menu or a command run from code. Parts don't each check for themselves; they read the mode only to hide what would edit (`useEditable()`, `useMode()`). The guard lets through:
 
 - anything that leaves the document alone: the selection, a comment's anchor, a toggle folded (folding is the reader's own and never written to the document);
-- another peer's edits (`isRemoteTransaction`), so in comment and view the document still follows the others;
-- a change marked `allowDocChange(tr)`: the app's own, such as loading a newer version.
+- another peer's edits (`isRemoteTransaction` from `@editor-components/core/binding`), so in comment and view the document still follows the others;
+- a change marked `mode.allowDocChange(tr)`: the app's own, such as loading a newer version.
 
 In comment and view the text is not editable (`contenteditable="false"`) but keeps a `tabindex`, so it takes focus and its text can be selected and copied. It has `aria-readonly="true"`, every mode puts `data-mode` on it, and `Editor.Content` describes the mode with `aria-description`, in words from `ModeLabels`.
 
@@ -81,7 +82,7 @@ proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
 
 A review of the changes since an earlier version (`review`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
 
-The edit is rewritten before it is applied, in a dispatch filter (`dispatchFilter`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `suggestions`, the suggest mode changes nothing.
+The edit is rewritten before it is applied, in a dispatch filter (`dispatchFilter`): `Editor.Root` runs them on every dispatch, and so does `dispatchTransaction` from `@editor-components/core/binding`, which a plain view takes as its own. Without `suggestions`, the suggest mode changes nothing.
 
 ## API Reference
 

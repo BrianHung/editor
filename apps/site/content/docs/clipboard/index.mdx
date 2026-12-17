@@ -25,11 +25,11 @@ Pasting with ⌘⇧V pastes plain text. A table cell with several paragraphs kee
 Pasted colors are dropped by default, since a document stores colors by palette name. To keep them, `matchPalette` maps each to the nearest of your palette's colors, and drops black and white text, white backgrounds and hues far from all of them:
 
 ```ts title="editor.ts"
-import { matchPalette } from "@editor-components/extensions/color";
-import { basicSetup } from "@editor-components/basic";
+import { color, matchPalette } from "@editor-components/extensions/color";
 import { palette } from "@/components/ui/color-palette";
 
-basicSetup({ color: { paste: matchPalette(palette) } });
+// In your copy of basicSetup's features, in place of color():
+color({ paste: matchPalette(palette) });
 ```
 
 ## Copying out
@@ -39,10 +39,11 @@ Copied HTML has lists as `<ul>` and `<ol>`, to-dos as checkbox lists, code as `<
 Colors are written as the editor draws them, which is a CSS variable. Pass your palette to write the colors themselves, for apps without your CSS:
 
 ```ts title="editor.ts"
-import { basicSetup } from "@editor-components/basic";
+import { clipboard } from "@editor-components/extensions/clipboard";
 import { palette } from "@/components/ui/color-palette";
 
-basicSetup({ clipboard: { colors: { palette, scheme: "light" } } });
+// In your copy of basicSetup's features, in place of clipboard():
+clipboard({ colors: { palette, scheme: "light" } });
 ```
 
 Some apps read less than this: Google Docs pastes checkbox lists as bullets.

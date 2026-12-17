@@ -94,11 +94,11 @@ export const extensionPoints: [string, string][] = [
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
     "dispatchFilter",
-    "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them.",
+    "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)`, from `@editor-components/core/binding`, runs them.",
   ],
   [
     "dispatchTransaction",
-    "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
+    "From `@editor-components/core/binding`, a plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
     "Effect.define<T>({ map, set })",
@@ -401,10 +401,10 @@ export const keymapRecipes: string[][] = [
 ];
 
 export const keyPriorities: string[][] = [
-  ["`highest`", "An open menu's keys: `@`, `/` and `:`'s Enter, arrows and Escape."],
-  ["`high`", "The box's commands: `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`."],
-  ["`default`", "An extension's own keys, and `useKeymap` unless given a priority."],
-  ["`low`", "A named command's keys by default, such as the page's `enter`, under anything bound to the same key."],
+  ["`Prec.highest`", "An open menu's keys: `@`, `/` and `:`'s Enter, arrows and Escape."],
+  ["`Prec.high`", "The box's commands: `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`."],
+  ["`Prec.default`", "An extension's own keys, and `useKeymap` unless given a `prec`."],
+  ["`Prec.low`", "A named command's keys by default, such as the page's `enter`, under anything bound to the same key."],
 ];
 
 export const blockHandleParts: string[][] = [
@@ -1007,10 +1007,10 @@ export const modeApi: string[][] = [
   ["`mode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
   ["`setMode(mode)`", "The command that switches to another mode."],
   ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
-  ["`allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
-  ["`directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as it is."],
-  ["`bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
-  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`."],
+  ["`mode.allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
+  ["`mode.directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as it is."],
+  ["`mode.bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
+  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`; from `@editor-components/core/binding`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`ModeLabels`", "Each mode's `aria-description`: a context taking any of the modes' words, English for the rest."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],

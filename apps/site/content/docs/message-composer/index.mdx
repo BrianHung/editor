@@ -82,9 +82,9 @@ import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const message = union(composer(), message());
+const extension = union(composer(), message());
 
-<Editor.Root extension={message}>
+<Editor.Root extension={extension}>
   <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
     <MessageComposer.Content />
     <MessageComposer.Footer>
@@ -181,9 +181,9 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const message = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
+const extension = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
 
-<Editor.Root extension={message}>
+<Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
 </Editor.Root>;
 ```
@@ -361,15 +361,15 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
 
 ### Rules about sending
 
-Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRules.of(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
+Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRule.of(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
 
 ```tsx
-import { composer, sendRules } from "@editor-components/composer";
+import { composer, sendRule } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { message, MessageComposer } from "@/components/message-composer";
 
 // Over 4,000 characters, nothing sends, and trying says why.
-const message = union(composer(), sendRules.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
+const extension = union(composer(), sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
 
 <MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
@@ -403,7 +403,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and swap it (`settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit.
+Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and reconfigure it (`settings.reconfigure(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit.
 
 ### Layouts from state
 

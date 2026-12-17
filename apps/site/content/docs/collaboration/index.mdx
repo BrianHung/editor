@@ -30,7 +30,7 @@ The adapters are entries of their own (`/yjs`, `/loro`, `/automerge`), and each 
 ```ts
 import { basicSetup } from "@editor-components/basic";
 import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
-import { keymap, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, plugins, Prec, union } from "@editor-components/core";
 import { redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
@@ -45,11 +45,11 @@ const extension = union(
   yjsSync(fragment),
   plugins.of(yUndoPlugin()),
   yjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
-  withPriority(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+  Prec.high(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand })),
 );
 ```
 
-`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, with the transactions it brings in from other peers known as theirs (see [Plugins that write](#plugins-that-write)). The binding's undo keys go in at a high priority, so they come before the editor's own history. y-prosemirror writes each change another peer makes as one step replacing the whole document, keeping the nodes it didn't change; every package maps what it keeps (comments, folds, open menus) through core's `changedMapping(tr)`, which matches those nodes by identity and narrows the step to one range per place that changed, so a batch or a reconnect with edits far apart leaves everything between them where it is.
+`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, with the transactions it brings in from other peers known as theirs (see [Plugins that write](#plugins-that-write)). The binding's undo keys go in at a high precedence (`Prec.high`), so they come before the editor's own history. y-prosemirror writes each change another peer makes as one step replacing the whole document, keeping the nodes it didn't change; every package maps what it keeps (comments, folds, open menus) through core's `changedMapping(tr)`, which matches those nodes by identity and narrows the step to one range per place that changed, so a batch or a reconnect with edits far apart leaves everything between them where it is.
 
 ## Automerge
 
@@ -63,7 +63,7 @@ const extension = union(
 import { Presence, Repo } from "@automerge/automerge-repo";
 import { basicSchemaAdapter as adapter } from "@automerge/prosemirror";
 import { automergeCursors, automergeSync } from "@editor-components/collaboration/automerge";
-import { defineMarks, defineNodes, union } from "@editor-components/core";
+import { markSpecs, nodeSpecs, union } from "@editor-components/core";
 
 // Your repo syncs through its network adapter; the text lives at `path` in the document.
 const handle = new Repo().create({ text: "" });
@@ -72,14 +72,14 @@ const presence = new Presence({ handle });
 presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
 
 const extension = union(
-  defineNodes(adapter.schema.spec.nodes),
-  defineMarks(adapter.schema.spec.marks),
+  nodeSpecs.of(adapter.schema.spec.nodes.toObject()),
+  markSpecs.of(adapter.schema.spec.marks.toObject()),
   automergeSync({ handle, path, adapter }),
   automergeCursors({ handle, path, adapter, presence }),
 );
 ```
 
-Its blocks map to a schema it describes, so the editor takes that schema's nodes and marks (`defineNodes(adapter.schema.spec.nodes)`). `automergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, with the adapter pointed at the editor's own node types, and the changes it brings in from other peers known as theirs.
+Its blocks map to a schema it describes, so the editor takes that schema's nodes and marks (`nodeSpecs.of(adapter.schema.spec.nodes.toObject())`). `automergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, with the adapter pointed at the editor's own node types, and the changes it brings in from other peers known as theirs.
 
 ## Loro
 
@@ -109,14 +109,14 @@ const extension = union(
 
 ## Cursors of your own
 
-With another binding, give `defineCollaborationCursors` people with positions in the current document. Between updates, their cursors move with every edit:
+With another binding, give `collaborationCursors` people with positions in the current document. Between updates, their cursors move with every edit:
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { defineCollaborationCursors, setCollaborators } from "@editor-components/collaboration";
+import { collaborationCursors, setCollaborators } from "@editor-components/collaboration";
 import { union } from "@editor-components/core";
 
-const extension = union(basicSetup(), defineCollaborationCursors());
+const extension = union(basicSetup(), collaborationCursors());
 
 setCollaborators([{ id: "grace", name: "Grace", color: "#d44c47", anchor: 20, head: 31 }])(view.state, view.dispatch);
 ```
@@ -131,7 +131,7 @@ A name fades a few seconds after its person stops moving or typing (`idleAfter`,
 
 ## Plugins that write
 
-A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core` tells them apart. Each binding's `define…Sync` tells it which those are: `yjsSync`, `loroSync` and `automergeSync`. A binding of your own that dispatches another peer's edits adds the `remoteEffect` effect to them (`addEffects(tr, remoteEffect.of(true))`), or is recognised by its own plugin key through the `remoteTransactions` facet.
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` tells them apart. Each binding's sync feature tells it which those are: `yjsSync`, `loroSync` and `automergeSync`. A binding of your own that dispatches another peer's edits adds the `remoteEffect` effect to them (`Effect.add(tr, remoteEffect.of(true))`), or is recognised by its own plugin key through the `remoteTransactions` facet.
 
 ## Turning it on and off
 

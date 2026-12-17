@@ -7,10 +7,11 @@ Nothing under `@editor-components/core` needs React or `Editor.Root`. An extensi
 
 ## EditorState and EditorView
 
-`resolveExtension(extension)` returns `{ schema, plugins }`, ready for `EditorState.create`:
+`resolveExtension(extension)`, from `@editor-components/core/binding`, returns `{ schema, plugins }`, ready for `EditorState.create`:
 
 ```ts title="editor.ts"
-import { dispatchTransaction, resolveExtension, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { dispatchTransaction, resolveExtension } from "@editor-components/core/binding";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { basicSetup } from "@editor-components/basic";
 import { table, insertTable } from "@editor-components/table";
@@ -31,7 +32,7 @@ toggleBold(view.state, view.dispatch);
 Pass your schema as an option, `resolveExtension(extension, { schema })`, and it returns the extension's plugins for it, without making a schema of its own. The node specs are exported, each named `<node>Spec`, so you can add them to yours: `mathInlineSpec` and `mathBlockSpec` from `@editor-components/math`, `mentionSpec` from `@editor-components/mentions`, `codeBlockSpec` from `@editor-components/code-block`.
 
 ```ts title="editor.ts"
-import { resolveExtension } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { math, insertMathInline, mathBlockSpec, mathInlineSpec } from "@editor-components/math";
 import { Schema } from "prosemirror-model";
 import { schema as basic } from "prosemirror-schema-basic";
@@ -53,7 +54,7 @@ An extension's plugins work in any ProseMirror editor: resolve it against your s
 
 ```ts title="editor.ts"
 import { codeHighlights } from "@editor-components/code-highlights";
-import { resolveExtension } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { history } from "prosemirror-history";
 import { schema } from "prosemirror-schema-basic";
 import { EditorState } from "prosemirror-state";
@@ -67,7 +68,7 @@ const state = EditorState.create({ schema, plugins: [...plugins, history()] });
 Tiptap is ProseMirror underneath, so an extension's plugins work in a Tiptap `Extension`. Resolve them against the editor's schema, and add the node specs as Tiptap nodes. Add `MathExtension` beside your other extensions:
 
 ```ts title="math.ts"
-import { resolveExtension } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { math, insertMathInline, mathBlockSpec, mathInlineSpec } from "@editor-components/math";
 import { Editor, Extension, Node } from "@tiptap/core";
 import type { NodeSpec } from "@tiptap/pm/model";
@@ -85,13 +86,13 @@ const fromSpec = (name: string, spec: NodeSpec) =>
     extendNodeSchema: (extension) => (extension.name === name ? { parseDOM: spec.parseDOM, toDOM: spec.toDOM, leafText: spec.leafText } : {}),
   });
 
-const math = math();
+const extension = math();
 
 export const MathExtension = Extension.create({
   name: "math",
   addExtensions: () => [fromSpec("math_inline", mathInlineSpec), fromSpec("math_block", mathBlockSpec)],
   addProseMirrorPlugins() {
-    return resolveExtension(math, { schema: this.editor.schema }).plugins;
+    return resolveExtension(extension, { schema: this.editor.schema }).plugins;
   },
 });
 

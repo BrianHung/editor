@@ -68,14 +68,12 @@ The package alone is the image, video and file nodes, their uploads and commands
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { video } from "@editor-components/media";
-import { defineVideoViews } from "@editor-components/media/react";
+import { video } from "@editor-components/media/react";
 import { VideoControls } from "@/components/ui/video-controls";
 
 const extension = union(
   basicSetup(),
   video({ upload: async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) }) }),
-  defineVideoViews(),
 );
 ```
 
@@ -96,7 +94,7 @@ A link to a video site isn't a file the browser can play. Given to a video's pic
 
 ## Anatomy
 
-A video has the same two layers as an [image](/docs/image/#anatomy): `VideoView`, a node view on the `MediaBlock` parts (`defineVideoViews({ component })` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
+A video has the same two layers as an [image](/docs/image/#anatomy): `VideoView`, a node view on the `MediaBlock` parts (`video({ component })` from `/react` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
 
 ```tsx
 import { useVideoToolbar } from "@editor-components/media/react";

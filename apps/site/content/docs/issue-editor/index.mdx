@@ -42,12 +42,12 @@ import { messageView, Message } from "@/components/message";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 
-const page = page({ title: "Issue title" });
+const extension = page({ title: "Issue title" });
 const view = messageView();
 const comment = commentComposer();
 
 <div>
-  <PageEditor extension={page} />
+  <PageEditor extension={extension} />
   <aside>
     <EditorMenu>
       <EditorMenuTrigger />

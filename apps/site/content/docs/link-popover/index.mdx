@@ -150,12 +150,12 @@ import { page } from "@/components/page-editor";
 import { LinkPreview } from "@/components/ui/link-preview";
 import { PagePreview } from "@/components/ui/page-preview";
 
-const page = page();
+const extension = page();
 
 <LinkPreview className="w-auto">
   {async (target) =>
     target.kind === "mention" && target.mentionKind === "page" ? (
-      <PagePreview content={(await getPage(target.id)).content} label={target.label} extension={page} />
+      <PagePreview content={(await getPage(target.id)).content} label={target.label} extension={extension} />
     ) : null
   }
 </LinkPreview>;

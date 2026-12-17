@@ -17,24 +17,15 @@ import demo from "@/pages/examples/markdown/demo.tsx?raw";
 
 ## Usage
 
-Each package has its Markdown rules in a `/markdown` entry. Add the rules for the packages you use:
+Each feature brings its own Markdown rules (`heading.markdown`, `table.markdown`), so an editor reads and writes whatever its features add. `markdownOf`, `markdownPaste()` and `markdownCopy()` read them:
 
 ```tsx
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownCopy, markdownPaste, markdownOf } from "@editor-components/markdown";
 import { table } from "@editor-components/table";
-import { defineTableMarkdown } from "@editor-components/table/markdown";
 
-const extension = union(
-  basicSetup(),
-  table(),
-  defineExtensionsMarkdown(),
-  defineTableMarkdown(),
-  markdownPaste(),
-  markdownCopy(),
-);
+const extension = union(basicSetup(), table(), markdownPaste(), markdownCopy());
 
 const markdown = markdownOf(view.state);
 const text = markdown.serialize(view.state.doc);
@@ -75,10 +66,10 @@ async function stream(reply: AsyncIterable<string>, show: (doc: Node) => void) {
 
 ## A rule of your own
 
-`markdownRules.of(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher priority replaces a package's.
+`markdownRules.of(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher precedence (`Prec.high`) replaces a package's. The facet and its writer helpers are in `@editor-components/markdown/rules`, which loads no markdown-it, so a feature can bring its rules without it.
 
 ```ts
-import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 markdownRules.of({
   nodes: {

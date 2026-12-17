@@ -120,16 +120,15 @@ import { PageOutline } from "@/components/ui/page-outline";
 
 ### The package's own block
 
-Without the registry's component, `defineTableOfContentsViews()` draws the block with the package's `TableOfContentsView`, and `@editor-components/toc/styles.css` (or `content.css`) styles it as the registry's is styled: each link on a line of its own, cut short with an ellipsis and shaded on hover, its words underlined and indented by depth. Copy no CSS from the registry; set the tokens.
+Without the registry's component, `tableOfContents()` from `@editor-components/toc/react` draws the block with the package's `TableOfContentsView`, and `@editor-components/toc/styles.css` (or `content.css`) styles it as the registry's is styled: each link on a line of its own, cut short with an ellipsis and shaded on hover, its words underlined and indented by depth. Copy no CSS from the registry; set the tokens.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
-import { tableOfContents } from "@editor-components/toc";
-import { defineTableOfContentsViews } from "@editor-components/toc/react";
+import { tableOfContents } from "@editor-components/toc/react";
 
-const extension = union(basicSetup(), blockIds(), tableOfContents(), defineTableOfContentsViews());
+const extension = union(basicSetup(), blockIds(), tableOfContents());
 ```
 
 ```css
@@ -144,14 +143,13 @@ The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[dat
 
 ### Your own block
 
-`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `defineTableOfContentsViews({ filter })` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPosOf(state, heading)` is where it is now.
+`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `tableOfContents({ filter })` from `/react` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPosOf(state, heading)` is where it is now.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { tableOfContents } from "@editor-components/toc";
-import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
+import { tableOfContents, useTableOfContents } from "@editor-components/toc/react";
 import { forwardRef } from "react";
 
 const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _block, children: _, ...props }, ref) => {
@@ -167,7 +165,7 @@ const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
   );
 });
 
-const extension = union(basicSetup(), tableOfContents(), defineTableOfContentsViews({ component: TableOfContents }));
+const extension = union(basicSetup(), tableOfContents({ component: TableOfContents }));
 ```
 
 ## API Reference
