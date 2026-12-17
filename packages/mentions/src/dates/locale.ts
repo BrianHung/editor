@@ -1,4 +1,4 @@
-import { defineFacet, type Facet, facetValue } from "@editor-components/core";
+import { Facet, facetValue } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 
 /**
@@ -6,7 +6,7 @@ import type { EditorState } from "prosemirror-state";
  * given wins; with none, the runtime's. Static, so every reader (the view, the `@` list, the
  * picker) takes it from the one place.
  */
-export const mentionLocale: Facet<Intl.LocalesArgument, Intl.LocalesArgument> = defineFacet<Intl.LocalesArgument, Intl.LocalesArgument>({
+export const mentionLocale: Facet<Intl.LocalesArgument, Intl.LocalesArgument> = Facet.define<Intl.LocalesArgument, Intl.LocalesArgument>({
   name: "mentionLocale",
   combine: (inputs) => inputs[inputs.length - 1],
 });

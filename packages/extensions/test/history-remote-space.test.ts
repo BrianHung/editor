@@ -1,4 +1,5 @@
-import { addEffects, remoteEffect, union } from "@editor-components/core";
+import { addEffects, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { undo } from "prosemirror-history";
 import { expect, test } from "vitest";

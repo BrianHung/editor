@@ -1,4 +1,4 @@
-import { createState, definePlugin, union } from "@editor-components/core";
+import { createState, plugins, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -20,7 +20,7 @@ Range.prototype.getBoundingClientRect = () => document.createElement("div").getB
 
 /** How many transactions have changed the document: what another peer would receive. */
 const changesKey = new PluginKey<number>("changes");
-const countsChanges = definePlugin(new Plugin<number>({ key: changesKey, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } }));
+const countsChanges = plugins.of(new Plugin<number>({ key: changesKey, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } }));
 const extension = union(defineBasicExtension(), defineTable(), countsChanges);
 let view: EditorView;
 function Probe() {

@@ -1,13 +1,5 @@
-import {
-  createState,
-  definePlugin,
-  dispatchTransaction,
-  isUndoRedo,
-  isRemoteTransaction,
-  parseContent,
-  transactionListeners,
-  union,
-} from "@editor-components/core";
+import { createState, dispatchTransaction, isRemoteTransaction, parseContent, plugins, transactionListeners, union } from "@editor-components/core";
+import { isUndoRedo } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { addComment, type CommentRange, defineComments } from "@editor-components/comments";
@@ -42,7 +34,7 @@ test("Yjs's undo of this person's own delete is this person's edit: onChange rep
         defineBasicExtension(),
         defineComments({ onChange: (c) => void reported.push(c) }),
         defineYjsSync(doc.getXmlFragment("pm")),
-        definePlugin(yUndoPlugin()),
+        plugins.of(yUndoPlugin()),
         defineYjsPositions(),
         transactionListeners.of(({ transactions, state }) => {
           for (const tr of transactions)
@@ -78,7 +70,7 @@ test("Yjs's undo of this person's own delete is this person's edit: onChange rep
 test("what plugins append to Yjs's undo reaches the fragment", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
-  const extension = union(defineBasicExtension(), defineBlockIds(), defineYjsSync(fragment), definePlugin(yUndoPlugin()), defineYjsPositions());
+  const extension = union(defineBasicExtension(), defineBlockIds(), defineYjsSync(fragment), plugins.of(yUndoPlugin()), defineYjsPositions());
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);

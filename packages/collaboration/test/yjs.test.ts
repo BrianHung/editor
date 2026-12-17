@@ -1,4 +1,5 @@
-import { createState, definePlugin, filterDispatch, parseContent, remoteTransactions, union } from "@editor-components/core";
+import { createState, parseContent, plugins, union } from "@editor-components/core";
+import { filterDispatch, remoteTransactions } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { BlockSelection, defineBlockSelection, isBlockSelection } from "@editor-components/block-selection";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
@@ -24,7 +25,7 @@ async function peers(content: string) {
     union(
       defineBasicExtension(),
       defineBlockSelection({ marquee: false }),
-      definePlugin(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+      plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       defineCollaborationCursors(),
     );

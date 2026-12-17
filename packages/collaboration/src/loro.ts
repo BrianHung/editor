@@ -1,4 +1,4 @@
-import { definePlugin, type Extension, union } from "@editor-components/core";
+import { type Extension, plugins, union } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
 import {
   type CursorEphemeralStore,
@@ -19,9 +19,9 @@ import { presencePlugin } from "./presence";
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
  * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's.
  */
-export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
+export function defineLoroSync(options: LoroSyncPluginProps): Extension {
   return union(
-    definePlugin(LoroSyncPlugin(options)),
+    plugins.of(LoroSyncPlugin(options)),
     bindingTransactions(
       (tr) => {
         const type = tr.getMeta(loroSyncPluginKey)?.type;
@@ -49,7 +49,7 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
  * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
-export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension<never, never> {
+export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
   // which the presence below remembers.
@@ -114,5 +114,5 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     };
   });
 
-  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
+  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
 }

@@ -1,4 +1,4 @@
-import { changedMapping, positionFinderOf } from "@editor-components/core";
+import { changedMapping, positionFinderOf } from "@editor-components/core/internal";
 import type { Node, Slice } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { StepMap } from "prosemirror-transform";

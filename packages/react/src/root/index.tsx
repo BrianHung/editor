@@ -1,4 +1,4 @@
-import { type Content, type EditorMode, type Extension, createState, defineMode, union } from "@editor-components/core";
+import { type Content, createState, defineMode, type EditorMode, type Extension, union } from "@editor-components/core";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";

@@ -1,4 +1,4 @@
-import { allowDocChange, defineMode, deleteBackward, type EditorMode, setMode, union, undo } from "@editor-components/core";
+import { allowDocChange, defineMode, deleteBackward, type EditorMode, setMode, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { BlockSelection, defineBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";

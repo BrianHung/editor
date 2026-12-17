@@ -1,4 +1,4 @@
-import { defineFacet, type Extension, type Facet } from "@editor-components/core";
+import { type Extension, Facet } from "@editor-components/core";
 
 /** Where an upload under way is, as its uploader's presence says. */
 export type UploadPresenceStatus = "uploading" | "failed";
@@ -28,10 +28,10 @@ export interface UploadPresence {
 }
 
 /** The app's upload presence. The last one added wins. */
-export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> = defineFacet<UploadPresence, UploadPresence | undefined>({
+export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> = Facet.define<UploadPresence, UploadPresence | undefined>({
   name: "uploadPresence",
   combine: (inputs) => inputs[inputs.length - 1],
 });
 
 /** Tell other peers which uploads this one is running, and hear which they are, through the binding's presence. */
-export const defineUploadPresence = (presence: UploadPresence): Extension<never, never> => uploadPresence.of(presence);
+export const defineUploadPresence = (presence: UploadPresence): Extension => uploadPresence.of(presence);

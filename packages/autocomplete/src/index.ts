@@ -1,4 +1,4 @@
-import { defineFacet, definePlugin, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { type Extension, Facet, facetValue, plugins, Priority, union, withPriority } from "@editor-components/core";
 import { type AutocompleteOptions, config } from "./config";
 import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
@@ -27,9 +27,9 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
-const plugin: Extension<never, never> = withPriority(
+const plugin: Extension = withPriority(
   union(
-    definePlugin(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSources), ...facetValue(state, config) }))),
+    plugins.of(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSources), ...facetValue(state, config) }))),
     ...Object.values(completionKeys).map((command) => command.keymap),
   ),
   Priority.highest,
@@ -40,7 +40,7 @@ const plugin: Extension<never, never> = withPriority(
  * on, so a menu can bring its own. Sources are asked highest priority first; every answer is shown,
  * grouped by section.
  */
-export const completionSources = defineFacet<CompletionSource>({ name: "completionSources", enables: plugin });
+export const completionSources = Facet.define<CompletionSource>({ name: "completionSources", enables: plugin });
 
 /**
  * Completions as you type, from sources that answer now or later: a `/` menu of blocks, `@` people
@@ -49,6 +49,6 @@ export const completionSources = defineFacet<CompletionSource>({ name: "completi
  * (an option with a `submenu` shows it in the list's place), Escape closes for the rest of the word,
  * and ⌃Space asks for completions where the cursor is: `completionKeys`, named commands to rebind.
  */
-export function defineAutocomplete({ sources = [], ...options }: AutocompleteOptions = {}): Extension<never, never> {
+export function defineAutocomplete({ sources = [], ...options }: AutocompleteOptions = {}): Extension {
   return union(config.of(options), plugin, ...sources.map((source) => completionSources.of(source)));
 }

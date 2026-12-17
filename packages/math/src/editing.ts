@@ -1,4 +1,5 @@
-import { addEffects, changedMapping, defineEffect, editorError, effectOf, isDOMNode, isRemoteTransaction, isUndoRedo, mapPos } from "@editor-components/core";
+import { addEffects, effectValues, isRemoteTransaction, StateEffect } from "@editor-components/core";
+import { changedMapping, editorError, isDOMNode, isUndoRedo, mapPos } from "@editor-components/core/internal";
 import type { Node as PMNode } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -42,8 +43,7 @@ interface PluginState {
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-export const setOpen = defineEffect<Open | null>({
-  set: true,
+export const setOpen = StateEffect.define<Open | null>({
   map: (open, mapping) => {
     if (!open) return null;
     const pos = mapPos(open.pos, mapping);
@@ -64,7 +64,7 @@ const modes = new WeakMap<Plugin, MathEditMode>();
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */
-export const mathOpened = defineEffect<number>({ map: mapPos });
+export const mathOpened = StateEffect.define<number>({ map: mapPos });
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
@@ -184,7 +184,7 @@ export const setMathSource =
 /** The open equation after `tr`: as set, or mapped, and closed once it isn't the selected node. */
 function openAfter(edit: MathEditMode, tr: Transaction, value: PluginState, state: EditorState): PluginState {
   if (edit === "in-place") return value;
-  const set = effectOf(tr, setOpen);
+  const set = effectValues(tr, setOpen).at(-1);
   if (set === null) return value.open ? { ...value, open: null } : value;
   if (set) return { ...value, open: set };
   if (!value.open) return value;

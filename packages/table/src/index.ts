@@ -1,15 +1,15 @@
 import {
-  defineKeymap,
   defineNodes,
-  defineNodeViews,
-  definePlugin,
   indent,
   insertParagraph,
+  isDOMElement,
+  keymap,
+  nodeViews,
   outdent,
+  plugins,
   Priority,
   union,
   withPriority,
-  isDOMElement,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
@@ -298,19 +298,19 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
     defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : defineNodeViews({ table: (node, view) => new View(node, minColumnWidth, view) }),
+    resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
     withPriority(
       union(
-        resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
+        resizable ? plugins.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         // A table selected whole is a block (the block handle selects it so), not all its cells.
-        definePlugin(tableEditing({ allowTableNodeSelection: true })),
-        definePlugin(selectionEdges),
-        definePlugin(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
-        definePlugin(previewPlugin),
+        plugins.of(tableEditing({ allowTableNodeSelection: true })),
+        plugins.of(selectionEdges),
+        plugins.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
+        plugins.of(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
-        defineKeymap({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
-        defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
+        keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
+        keymap.of({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
       Priority.high,
     ),

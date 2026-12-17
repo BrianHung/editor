@@ -1,4 +1,5 @@
-import { defineFacet, editorError, type Extension, type Facet, facetValue } from "@editor-components/core";
+import { type Extension, Facet, facetValue } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import type { EditorState } from "prosemirror-state";
 
 /* The app's upload: where a block's file goes, and what gives back its URL. */
@@ -24,7 +25,7 @@ export interface MediaUploadOptions {
 export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<MediaUpload, MediaUpload | undefined>({
+const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });
@@ -34,7 +35,7 @@ const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<Med
  * its own: `defineMediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
  * Without one, files become `data:` URLs.
  */
-export const defineMediaUpload = (upload: MediaUpload): Extension<never, never> => mediaUpload.of(upload);
+export const defineMediaUpload = (upload: MediaUpload): Extension => mediaUpload.of(upload);
 
 /** A file as a `data:` URL: the upload when the app has none. */
 const readAsDataURL: MediaUpload = (file, { signal }) =>

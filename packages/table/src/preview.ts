@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, changedMapping, defineEffect, defineFacet, effectOf, effectValues, facetValue, mapPos } from "@editor-components/core";
+import { addEffects, effectValues, Facet, facetValue, StateEffect } from "@editor-components/core";
+import { changedMapping, mapPos, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -18,8 +19,7 @@ export interface TablePreviewSpec {
 
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
 /** Sets the preview, or ends it with null. */
-export const setPreview = defineEffect<TableResizePreview | null>({
-  set: true,
+export const setPreview = StateEffect.define<TableResizePreview | null>({
   map: (preview, mapping) => {
     if (!preview) return null;
     const pos = mapPos(preview.pos, mapping);
@@ -87,7 +87,7 @@ function drawPart(doc: Document, part: TablePreviewPart) {
  * wraps such a widget in an element of its own, as react-prosemirror does in a `<span>`, which a
  * table can't hold, gives widgets of its own (`@editor-components/table/react` does for React).
  */
-export const tablePreviewWidget = defineFacet<TablePreviewWidget, TablePreviewWidget>({
+export const tablePreviewWidget = Facet.define<TablePreviewWidget, TablePreviewWidget>({
   name: "tablePreviewWidget",
   combine: (inputs) =>
     inputs[0] ?? ((pos, part, spec) => Decoration.widget(pos, (view) => drawPart(view.dom.ownerDocument, part), { ...spec, ignoreSelection: true })),
@@ -156,7 +156,7 @@ export const previewPlugin = new Plugin<TableResizePreview | null>({
   state: {
     init: () => null,
     apply(tr, value) {
-      if (effectValues(tr, setPreview).length > 0) return effectOf(tr, setPreview) ?? null;
+      if (effectValues(tr, setPreview).length > 0) return effectValues(tr, setPreview).at(-1) ?? null;
       if (!value || !tr.docChanged) return value;
       const pos = changedMapping(tr).mapResult(value.pos, 1);
       if (pos.deleted) return null;

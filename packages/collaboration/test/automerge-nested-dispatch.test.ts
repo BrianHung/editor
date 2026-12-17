@@ -1,15 +1,6 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import {
-  createState,
-  defineMarks,
-  defineNodes,
-  definePlugin,
-  dispatchTransaction,
-  isRemoteTransaction,
-  transactionListeners,
-  union,
-} from "@editor-components/core";
+import { createState, defineMarks, defineNodes, dispatchTransaction, isRemoteTransaction, plugins, transactionListeners, union } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -65,7 +56,7 @@ test("an edit dispatched while another peer's Automerge change is drawn is this 
         defineNodes(nodes),
         defineMarks(marks),
         defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
-        definePlugin(answering),
+        plugins.of(answering),
         transactionListeners.of(({ transactions, state }) => {
           for (const tr of transactions) if (tr.docChanged) seen.push({ text: tr.doc.textContent, remote: isRemoteTransaction(tr, state) });
         }),

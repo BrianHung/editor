@@ -9,7 +9,7 @@ import {
   sendMessage,
   sendOnEnter,
 } from "@editor-components/composer";
-import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, Priority, union, withPriority } from "@editor-components/core";
 import { defineEmojiCompletions } from "@editor-components/emoji";
 import { toggleCode } from "@editor-components/extensions/code";
 import { defineHeading } from "@editor-components/extensions/heading";
@@ -73,7 +73,7 @@ export function slackMessage() {
     defineEmojiCompletions({ rank: "shortest" }),
     // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
     withPriority(
-      defineKeymap({
+      keymap.of({
         Backspace: (state, dispatch, view) => {
           if (!unmentionBackward(state, dispatch)) return false;
           if (view) openCompletion(view.state, view.dispatch, view);

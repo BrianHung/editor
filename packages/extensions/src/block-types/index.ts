@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { defineFacet, type Facet, facetValue } from "@editor-components/core";
+import { Facet, facetValue } from "@editor-components/core";
 import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/titled";
 
@@ -54,7 +54,7 @@ export interface BlockType {
 }
 
 /** The kinds of block an editor offers, from its extensions, highest priority first. */
-export const blockTypes: Facet<BlockType> = defineFacet<BlockType>({ name: "blockTypes" });
+export const blockTypes: Facet<BlockType> = Facet.define<BlockType>({ name: "blockTypes" });
 
 /** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
 const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();

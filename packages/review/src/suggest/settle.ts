@@ -2,7 +2,7 @@
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { EditorState, Selection, type Transaction } from "prosemirror-state";
-import { BREAK, isBreak, isStruck, isSuggestionKind, suggestionAttrsOf, suggestionIdOf } from "./marks";
+import { BREAK, isBreak, isStruck, isSuggestionKind, suggestionIdOf } from "./marks";
 
 /**
  * Settle the suggestion stored as `id`, or every one when it is null: accepted, its insertions
@@ -15,7 +15,7 @@ export function settle(state: EditorState, accept: boolean, id: string | number 
   const tr = state.tr;
   const { insertion, deletion, modification } = state.schema.marks;
   const [drop, keep] = accept ? [deletion, insertion] : [insertion, deletion];
-  const ours = (mark: Mark) => id === null || suggestionAttrsOf(mark).id === id;
+  const ours = (mark: Mark) => id === null || mark.attrs.id === id;
   const edits: { pos: number; edit: (at: number) => unknown }[] = [];
   const breaks: { pos: number; mark: Mark }[] = [];
   const markups: ({ pos: number } & ReturnType<typeof unmodified>)[] = [];
@@ -27,7 +27,7 @@ export function settle(state: EditorState, accept: boolean, id: string | number 
   state.doc.descendants((node, pos) => {
     if (keepStruck && isStruck(node)) {
       node.descendants((child) => {
-        if (child.text?.includes(BREAK)) for (const mark of child.marks) struckBreaks.add(suggestionAttrsOf(mark).id);
+        if (child.text?.includes(BREAK)) for (const mark of child.marks) struckBreaks.add(mark.attrs.id);
       });
       return false;
     }
@@ -39,7 +39,7 @@ export function settle(state: EditorState, accept: boolean, id: string | number 
     if (node.isInline) {
       // A break to drop joins its block to the next; one to keep goes, its blocks staying parted.
       // The other half of a break begun in a struck block stays, as that block does, its suggestion still.
-      if (!mark || (node.text?.includes(BREAK) && struckBreaks.has(suggestionAttrsOf(mark).id))) return false;
+      if (!mark || (node.text?.includes(BREAK) && struckBreaks.has(mark.attrs.id))) return false;
       if (mark.type === drop && node.text?.includes(BREAK)) breaks.push({ pos, mark });
       else if (mark.type === drop || isBreak(node)) edits.push({ pos, edit: (at) => tr.delete(at, end(at)) });
       else edits.push({ pos, edit: (at) => tr.removeMark(at, end(at), mark) });
@@ -94,7 +94,7 @@ function unmodified(node: Node, ours: (mark: Mark) => boolean, undo: boolean) {
     if (mark.type !== schema.marks.modification || !ours(mark)) continue;
     marks = mark.removeFromSet(marks);
     if (!undo) continue;
-    const { type: what, attrName, previousValue, newValue } = suggestionAttrsOf(mark);
+    const { type: what, attrName, previousValue, newValue } = mark.attrs;
     if (what === "nodeType" && typeof previousValue === "string") type = schema.nodes[previousValue] ?? type;
     // An attribute the node's earlier type didn't have is stored as null: its default then.
     else if (what === "attr" && attrName !== null) attrs[attrName] = previousValue ?? undefined;

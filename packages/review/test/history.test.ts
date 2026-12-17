@@ -1,4 +1,4 @@
-import { defineMode, type EditorMode, Priority, setMode, union, withPriority, redo, undo } from "@editor-components/core";
+import { defineMode, type EditorMode, Priority, redo, setMode, undo, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";

@@ -1,16 +1,16 @@
 import {
   allowDocChange,
-  type Extension,
+  blockMarks,
   defineMarks,
-  definePlugin,
-  facets,
-  isAllowedDocChange,
-  isUndoRedo,
+  dispatchFilters,
+  type Extension,
   isRemoteTransaction,
   modeOf,
   onEffect,
+  plugins,
   union,
 } from "@editor-components/core";
+import { isAllowedDocChange, isUndoRedo } from "@editor-components/core/internal";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { compositionPlugin, isComposed } from "./suggest/composition";
@@ -59,11 +59,11 @@ const suggest = (tr: Transaction, state: EditorState) => {
 export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
     defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
-    facets.blockMarks.of(KINDS),
-    definePlugin(suggestChanges()),
-    definePlugin(suggestionsPlugin()),
-    definePlugin(compositionPlugin()),
-    facets.dispatchFilters.of(suggest),
+    blockMarks.of(KINDS),
+    plugins.of(suggestChanges()),
+    plugins.of(suggestionsPlugin()),
+    plugins.of(compositionPlugin()),
+    dispatchFilters.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
     onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
   );

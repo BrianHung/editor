@@ -1,8 +1,8 @@
 // The suggestions in a document, kept as it changes.
-import { changedMapping, changedRanges } from "@editor-components/core";
+import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import { isSuggestionKind, type SuggestionKind, suggestionAttrsOf } from "./marks";
+import { isSuggestionKind, type SuggestionKind } from "./marks";
 
 /**
  * A suggestion in the document: its id, what it does, and the range it covers (all its pieces, end
@@ -43,8 +43,8 @@ function piecesIn(doc: Node, from: number, to: number): Piece[] {
       const kind = mark.type.name;
       if (isSuggestionKind(kind))
         out.push({
-          id: String(suggestionAttrsOf(mark).id),
-          stored: suggestionAttrsOf(mark).id,
+          id: String(mark.attrs.id),
+          stored: mark.attrs.id,
           kind,
           from: pos,
           to: pos + node.nodeSize,

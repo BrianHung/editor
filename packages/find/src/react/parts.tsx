@@ -1,5 +1,6 @@
 import { announce } from "@react-aria/live-announcer";
-import { defineKeymap, editorError, Priority, withPriority } from "@editor-components/core";
+import { keymap, Priority, withPriority } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import { type FindOptions, openFind } from "@editor-components/find";
 import { fieldKeyDown, Part, type PartProps, useEditorView, useExtension, useMergedRef } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
@@ -74,7 +75,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     useMemo(
       () =>
         withPriority(
-          defineKeymap({
+          keymap.of({
             "Mod-f": (state, dispatch) => {
               if (!openFind(state, dispatch)) return false;
               if (dispatch) focusField(field.current);

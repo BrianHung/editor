@@ -1,4 +1,5 @@
-import { skipHistory, definePlugin, Priority, withPriority } from "@editor-components/core";
+import { plugins, Priority, withPriority } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -37,7 +38,7 @@ function syncSelection(view: EditorView): void {
  */
 export const defineSelectionSync = () =>
   withPriority(
-    definePlugin(
+    plugins.of(
       new Plugin({
         props: {
           handleDOMEvents: {

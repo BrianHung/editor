@@ -2,20 +2,17 @@ import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
   addEffects,
-  definePlugin,
-  editorError,
+  dispatchFilters,
   type Extension,
-  facets,
   isRemoteTransaction,
-  pluginViewOf,
+  plugins,
   Priority,
-  remoteEffect,
-  skipsHistory,
   transactionListeners,
   union,
   ViewPlugin,
   withPriority,
 } from "@editor-components/core";
+import { editorError, remoteEffect, skipsHistory } from "@editor-components/core/internal";
 import type { Node, Schema } from "prosemirror-model";
 import { Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -193,14 +190,7 @@ const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
  * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
  * on the `cursor` channel while it has focus.
  */
-export function defineAutomergeCursors({
-  handle,
-  path,
-  adapter,
-  presence,
-  user,
-  idleAfter = DEFAULT_IDLE_AFTER,
-}: AutomergeCursorsOptions): Extension<never, never> {
+export function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const text: Text = { handle, path, adapter };
 
@@ -229,10 +219,10 @@ export function defineAutomergeCursors({
   // before it, so others see this person typing. Another peer's edits only move it.
   const published = transactionListeners.of(({ view, transactions, startState, state }) => {
     const typed = transactions.some((tr) => tr.docChanged && !skipsHistory(tr) && !isRemoteTransaction(tr, state));
-    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) pluginViewOf(view, publishers)?.publish(typed);
+    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
-  return union(collaborationCursors({ activity }), definePlugin([listen, publish]), published);
+  return union(collaborationCursors({ activity }), plugins.of([listen, publish]), published);
 }
 
 /** Options for `defineAutomergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */
@@ -274,7 +264,7 @@ function withSchema(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
  * has no undo manager of its own: undo is the editor's history (`defineHistory`). Made once per
  * schema, so a reconfigure keeps it.
  */
-export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension<never, never> {
+export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
   // Whether the binding is applying another peer's change and has yet to dispatch it.
   let applying = false;
   type Listener = Parameters<DocHandle<T>["on"]>[1];
@@ -302,12 +292,12 @@ export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncO
   };
   let made: { schema: Schema; plugin: ReturnType<typeof syncPlugin> } | null = null;
   return union(
-    definePlugin(({ schema }) => {
+    plugins.of(({ schema }) => {
       if (made?.schema !== schema) made = { schema, plugin: syncPlugin({ adapter: withSchema(adapter, schema), handle: noting, path }) };
       return made.plugin;
     }),
     withPriority(
-      facets.dispatchFilters.of((tr) => {
+      dispatchFilters.of((tr) => {
         if (!applying) return tr;
         applying = false;
         return addEffects(tr, remoteEffect.of(true));

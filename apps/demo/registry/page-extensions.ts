@@ -48,8 +48,6 @@ import { defineLastColorKey } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { defineFileBlock } from "@/components/ui/file-block";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
-import { headingAttrsOf } from "@editor-components/extensions/heading";
-import { flatListAttrsOf } from "@editor-components/extensions/flat-list";
 import { CodeHeader } from "./page-code-header";
 
 export interface PageOptions {
@@ -181,7 +179,7 @@ export function definePage({
     definePlaceholder({
       text: (block, state) => {
         if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
-        return block.type === "heading" ? `Heading ${headingAttrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? placeholder);
+        return block.type === "heading" ? `Heading ${block.attrs.level}` : (itemPlaceholder(block.type, state) ?? placeholder);
       },
     }),
   );
@@ -203,6 +201,6 @@ function itemPlaceholder(type: string, state: EditorState): string | null {
   const { $from } = state.selection;
   if ($from.depth < 2 || $from.index(-1) !== 0) return null;
   const item = $from.node(-1);
-  const kind = item.type.name === "list" ? flatListAttrsOf(item).kind : item.type.name === "list_item" ? $from.node(-2).type.name : "";
+  const kind = item.type.name === "list" ? item.attrs.kind : item.type.name === "list_item" ? $from.node(-2).type.name : "";
   return ITEM_PLACEHOLDERS[kind] ?? null;
 }

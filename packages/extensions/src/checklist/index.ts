@@ -1,4 +1,4 @@
-import { defineInputRule, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
+import { defineNodes, enter, inputRules, isActive, isDOMElement, plugins, setBlockType, union } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
@@ -6,7 +6,7 @@ import { textblockRule } from "../utils/rules";
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
-import { checklistAttrs, checklistAttrsOf } from "./attrs";
+import { checklistAttrs } from "./attrs";
 
 /**
  * Enter in a to-do starts the next one, unticked, over a selection too (which it deletes first); with
@@ -46,7 +46,7 @@ const pressToTick = () =>
           if (node.type.name !== "checklist_item") return false;
           const pos = $pos.before();
           event.preventDefault();
-          view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !checklistAttrsOf(node).checked }));
+          view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
           return true;
         },
       },
@@ -62,8 +62,6 @@ export interface ChecklistLabels {
   /** The box's name, read with whether it is ticked. Default "Done". */
   checkbox: string;
 }
-
-export { checklistAttrsOf } from "./attrs";
 
 /** Options for `defineChecklist`. */
 export interface ChecklistOptions {
@@ -96,8 +94,8 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         ],
         toDOM: (node) => [
           "div",
-          { "data-node": "checklist_item", "data-checked": String(checklistAttrsOf(node).checked) },
-          ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkbox), contenteditable: "false" }],
+          { "data-node": "checklist_item", "data-checked": String(node.attrs.checked) },
+          ["span", { ...checkboxAttrs(node.attrs.checked, checkbox), contenteditable: "false" }],
           ["div", { "data-slot": "checklist-text" }, 0],
         ],
       },
@@ -105,8 +103,8 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
     enter.handler(continueTodo),
     toggleChecked.keymap,
     todoShortcuts,
-    defineInputRule(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
-    definePlugin(pressToTick()),
+    inputRules.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
+    plugins.of(pressToTick()),
     blockTypes.of({
       ...listTypes.task,
       group: "list",

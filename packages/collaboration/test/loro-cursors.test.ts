@@ -1,4 +1,5 @@
-import { createState, definePlugin, filterDispatch, union } from "@editor-components/core";
+import { createState, plugins, union } from "@editor-components/core";
+import { filterDispatch } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { LoroDoc, LoroList, LoroMap, LoroText } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin } from "loro-prosemirror";
@@ -29,7 +30,7 @@ async function peers(text: string) {
   const ada = new CursorEphemeralStore(mine.peerIdStr);
   // In the page: a caret marks itself idle only while it is drawn.
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {
-    state: createState(union(defineBasicExtension(), definePlugin(LoroSyncPlugin({ doc: mine })), defineLoroCursors({ store: ada, idleAfter: 1000 }))),
+    state: createState(union(defineBasicExtension(), plugins.of(LoroSyncPlugin({ doc: mine })), defineLoroCursors({ store: ada, idleAfter: 1000 }))),
     dispatchTransaction(this: EditorView, tr) {
       const next = filterDispatch(this.state, tr);
       if (next) this.updateState(this.state.apply(next));

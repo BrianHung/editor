@@ -1,4 +1,4 @@
-import { defineFacet, type Facet, facetValue } from "@editor-components/core";
+import { Facet, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -72,7 +72,7 @@ export interface MediaBlockSpec {
 export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 
 /** The media blocks an editor has: `defineMediaBlock` adds to it. */
-export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({ name: "mediaBlocks" });
+export const mediaBlocks: Facet<MediaBlockSpec> = Facet.define<MediaBlockSpec>({ name: "mediaBlocks" });
 
 /** The spec of a media block's node type, or undefined when it isn't one. */
 export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | undefined {

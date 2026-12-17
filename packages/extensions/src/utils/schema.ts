@@ -1,5 +1,5 @@
 import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 /*
  * A node or mark type by name, for an extension's rules and commands to find a type it defines itself,

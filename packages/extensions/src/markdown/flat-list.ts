@@ -1,17 +1,16 @@
 import { defineMarkdown, type MarkdownItPlugin, type MarkdownSerializerState, type StateCore, type Token, writeContainer } from "@editor-components/markdown";
 import { type Node, Schema } from "prosemirror-model";
 import { toggles } from "./toggle-list";
-import { flatListAttrsOf } from "@editor-components/extensions/flat-list";
 
 /** Whether `node` is a flat list's item with a marker, which Markdown writes in a list: not a plain item. */
-const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isInGroup("flatList") && flatListAttrsOf(node).kind !== "plain";
+const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isInGroup("flatList") && node.attrs.kind !== "plain";
 
 /**
  * Which items Markdown writes as one list: numbered items together, toggles together (in a
  * container), and bullets with to-dos, which share `- `.
  */
 const runOf = (node: Node) => {
-  const { kind } = flatListAttrsOf(node);
+  const { kind } = node.attrs;
   return kind === "ordered" || kind === "toggle" ? kind : "bullet";
 };
 
@@ -22,7 +21,7 @@ const runOf = (node: Node) => {
 function startsRun(parent: Node, index: number): boolean {
   const node = parent.child(index);
   const before = parent.maybeChild(index - 1);
-  return !isItem(node) || !isItem(before) || runOf(before) !== runOf(node) || (runOf(node) === "ordered" && flatListAttrsOf(node).order !== null);
+  return !isItem(node) || !isItem(before) || runOf(before) !== runOf(node) || (runOf(node) === "ordered" && node.attrs.order !== null);
 }
 
 /** The run of items that starts at `index` in `parent`. */
@@ -45,15 +44,15 @@ function delimiterAt(parent: Node, index: number): "." | ")" {
 /** The markers of the run at `index` in `parent`, by item, and how far its items' blocks are indented under them. */
 function markersOf(parent: Node, index: number, items: readonly Node[]): { marker: (i: number) => string; indent: number } {
   const first = items[0];
-  if (first && flatListAttrsOf(first).kind === "ordered") {
-    const start = flatListAttrsOf(first).order ?? 1;
+  if (first && first.attrs.kind === "ordered") {
+    const start = first.attrs.order ?? 1;
     const width = String(start + items.length - 1).length;
     const delimiter = delimiterAt(parent, index);
     return { marker: (i) => `${String(start + i).padStart(width, " ")}${delimiter} `, indent: width + 2 };
   }
   const marker = (i: number) => {
     const item = items[i];
-    return item && flatListAttrsOf(item).kind === "task" ? `- [${flatListAttrsOf(item).checked ? "x" : " "}] ` : "- ";
+    return item && item.attrs.kind === "task" ? `- [${item.attrs.checked ? "x" : " "}] ` : "- ";
   };
   return { marker, indent: 2 };
 }
@@ -69,7 +68,7 @@ function isTight(item: Node): boolean {
     const child = item.child(i);
     if (!isItem(child) || runOf(child) === "toggle" || !isTight(child)) return false;
     if (i === 1 && child.firstChild?.content.size === 0) return false;
-    if (i === 1 && runOf(child) === "ordered" && (flatListAttrsOf(child).order ?? 1) !== 1) return false;
+    if (i === 1 && runOf(child) === "ordered" && (child.attrs.order ?? 1) !== 1) return false;
   }
   return true;
 }
@@ -106,7 +105,7 @@ function writeRun(state: MarkdownSerializerState, parent: Node, index: number, i
   items.forEach((item, i) => {
     state.wrapBlock(" ".repeat(indent), marker(i), item, () => {
       // A to-do's box is read only before text: a first block of another kind goes under it.
-      if (flatListAttrsOf(item).kind === "task" && item.firstChild?.type.name !== "paragraph") state.closeBlock(item);
+      if (item.attrs.kind === "task" && item.firstChild?.type.name !== "paragraph") state.closeBlock(item);
       state.renderContent(item);
     });
   });

@@ -1,17 +1,18 @@
 // Recording an edit as suggestions.
-import { addEffects, allowDocChange, defineEffect, defineFacet, facetValue, randomId } from "@editor-components/core";
+import { addEffects, allowDocChange, Facet, facetValue, StateEffect } from "@editor-components/core";
+import { randomId } from "@editor-components/core/internal";
 import { carryOver, copyMeta } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, type Step } from "prosemirror-transform";
-import { BREAK, isInStruck, suggestionAttrsOf } from "./marks";
+import { BREAK, isInStruck } from "./marks";
 import { replacingBlocks } from "./replace-blocks";
 import { changedChildren, padded, settle } from "./settle";
 import { refusal, shaped, struckChanged } from "./shape";
 
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
-export const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
+export const suggestionIds = Facet.define<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
 
 /** What the library's exact record of an edit would have broken, each with its words for a log. */
 export const blocksReplacedReasons = {
@@ -40,7 +41,7 @@ export interface ReplacedBlocks {
  * On the transaction that records an edit as its blocks replaced, heard once it is applied:
  * `onEffect(blocksReplaced, (why) => log(why.reason))`.
  */
-export const blocksReplaced = defineEffect<ReplacedBlocks>();
+export const blocksReplaced = StateEffect.define<ReplacedBlocks>();
 
 /**
  * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps
@@ -57,8 +58,8 @@ function typesGoBack(doc: Node): boolean {
   let back = true;
   doc.descendants((node) => {
     for (const mark of node.marks)
-      if (mark.type.name === "modification" && suggestionAttrsOf(mark).type === "nodeType") {
-        const previous = suggestionAttrsOf(mark).previousValue;
+      if (mark.type.name === "modification" && mark.attrs.type === "nodeType") {
+        const previous = mark.attrs.previousValue;
         back &&= typeof previous === "string" && !!doc.type.schema.nodes[previous]?.validContent(node.content);
       }
     return back;

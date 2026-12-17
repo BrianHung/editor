@@ -1,7 +1,7 @@
 import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { history, undo } from "prosemirror-history";
-import { keymap } from "prosemirror-keymap";
+import { keymap as keymapPlugin } from "prosemirror-keymap";
 import { Schema } from "prosemirror-model";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { type Command, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
@@ -11,24 +11,24 @@ import { describe, expect, test } from "vitest";
 import {
   addEffects,
   createState,
-  dispatchTransaction,
-  defineEffect,
-  defineKeymap,
   defineMarks,
   defineMode,
   defineNodes,
-  definePlugin,
+  dispatchTransaction,
   getHTML,
   getText,
   isActive,
-  isAllowedDocChange,
+  keymap,
   onEffect,
+  plugins,
   resolveExtension,
   sequence,
   setContent,
+  StateEffect,
   toggleMark,
   union,
 } from "../src";
+import { isAllowedDocChange } from "../src/internal";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {
@@ -37,7 +37,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
         defineNodes(nodes),
         defineNodes(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         defineMarks(marks),
-        definePlugin([history(), dropCursor(), gapCursor(), tableEditing(), keymap({ "Mod-z": undo })]),
+        plugins.of([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
       ),
       { content: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>" },
     );
@@ -65,7 +65,7 @@ test("a schema given to createState is the state's, with its document used as it
 });
 
 describe("adding an extension to a running editor", () => {
-  const base = () => union(defineNodes(nodes), defineMarks(marks), definePlugin(history()), defineKeymap({ "Mod-z": undo }));
+  const base = () => union(defineNodes(nodes), defineMarks(marks), plugins.of(history()), keymap.of({ "Mod-z": undo }));
   const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
 
   test("is state.reconfigure with the union's plugins; the undo history and selection survive", () => {
@@ -74,7 +74,7 @@ describe("adding an extension to a running editor", () => {
     view.dispatch(view.state.tr.insertText("!", 6));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     const seen: string[] = [];
-    const more = union(extension, defineKeymap({ F2: () => (seen.push("F2"), true) }));
+    const more = union(extension, keymap.of({ F2: () => (seen.push("F2"), true) }));
     view.updateState(view.state.reconfigure({ plugins: resolveExtension(more, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBe(true);
     view.updateState(view.state.reconfigure({ plugins: resolveExtension(extension, { schema: view.state.schema }).plugins }));
@@ -90,7 +90,7 @@ describe("adding an extension to a running editor", () => {
 describe("helpers: sequence, isActive, content in and out", () => {
   const make = () => {
     const view = new EditorView(document.createElement("div"), {
-      state: createState(union(defineNodes(nodes), defineMarks(marks), definePlugin(history())), { content: "<p>hello world</p>" }),
+      state: createState(union(defineNodes(nodes), defineMarks(marks), plugins.of(history())), { content: "<p>hello world</p>" }),
     });
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
     return view;
@@ -99,8 +99,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
   test("sequence runs commands in order as one undo step; if one doesn't apply, none do", () => {
     const view = make();
     expect(sequence(toggleMark("strong"), toggleMark("em"))(view.state, view.dispatch)).toBe(true);
-    expect(isActive(view, "strong") && isActive(view, "em")).toBe(true);
-    expect(isActive(view, view.state.schema.marks.strong!)).toBe(true);
+    expect(isActive(view.state, "strong") && isActive(view.state, "em")).toBe(true);
+    expect(isActive(view.state, view.state.schema.marks.strong!)).toBe(true);
     undo(view.state, view.dispatch);
     expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
     expect(sequence(toggleMark("strong"), () => false, toggleMark("em"))(view.state, view.dispatch)).toBe(false);
@@ -155,7 +155,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("a sequence carries each command's selection, stored marks and effects", () => {
     const view = make();
-    const ping = defineEffect<string>();
+    const ping = StateEffect.define<string>();
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
       state: createState(
@@ -188,14 +188,14 @@ describe("helpers: sequence, isActive, content in and out", () => {
     const view = make();
     setContent("<blockquote><h2>t</h2></blockquote>")(view.state, view.dispatch);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-    expect(isActive(view, "heading", { level: 2 })).toBe(true);
+    expect(isActive(view.state, "heading", { level: 2 })).toBe(true);
     expect(isActive(view.state, "heading", { level: 1 })).toBe(false);
-    expect(isActive(view, "blockquote")).toBe(true);
-    expect(isActive(view, view.state.schema.nodes.heading!, { level: 2 })).toBe(true);
-    expect(isActive(view, "nope")).toBe(false);
+    expect(isActive(view.state, "blockquote")).toBe(true);
+    expect(isActive(view.state, view.state.schema.nodes.heading!, { level: 2 })).toBe(true);
+    expect(isActive(view.state, "nope")).toBe(false);
     setContent("<p>a</p><hr><p>b</p>")(view.state, view.dispatch);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
-    expect(isActive(view, "horizontal_rule")).toBe(true);
+    expect(isActive(view.state, "horizontal_rule")).toBe(true);
     view.destroy();
   });
 

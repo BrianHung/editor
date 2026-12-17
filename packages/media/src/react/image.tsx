@@ -1,4 +1,3 @@
-import { imageAttrsOf } from "#internal";
 import { isSafeMediaSrc } from "@editor-components/media";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef, useState } from "react";
@@ -16,7 +15,7 @@ function Picture() {
   const labels = useMediaLabels();
   // The source that didn't load: a new one is tried again.
   const [broken, setBroken] = useState<string | null>(null);
-  const { alt, title } = imageAttrsOf(block.node);
+  const { alt, title } = block.node.attrs;
   if (block.status === "empty") return <Placeholder>{labels.addImage}</Placeholder>;
   if (block.src && block.src === broken)
     return (

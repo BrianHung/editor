@@ -1,4 +1,4 @@
-import { type Extension, createState, defineNodeAttr, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { createState, defineNodes, type Extension, nodeAttrs, plugins, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -65,8 +65,8 @@ const cells = (view: EditorView) => {
 
 /** Marks each new cell, after the change that made it, as block ids do. */
 const marksCells = union(
-  defineNodeAttr({ type: "table_cell", attr: "seen", default: false }),
-  definePlugin(
+  nodeAttrs.of({ type: "table_cell", attr: "seen", default: false }),
+  plugins.of(
     new Plugin({
       appendTransaction: (_trs, _old, state) => {
         const tr = state.tr;

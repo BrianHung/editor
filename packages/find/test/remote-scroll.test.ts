@@ -1,4 +1,5 @@
-import { addEffects, remoteEffect, union } from "@editor-components/core";
+import { addEffects, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";

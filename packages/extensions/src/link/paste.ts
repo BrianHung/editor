@@ -1,18 +1,17 @@
 import {
-  skipHistory,
   addEffects,
-  changedMapping,
-  defineEffect,
-  defineFacet,
-  definePlugin,
-  effectOf,
+  effectValues,
+  Facet,
   facetValue,
   isEditable,
   isInCode,
   isRemoteTransaction,
+  plugins,
   Priority,
+  StateEffect,
   withPriority,
 } from "@editor-components/core";
+import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { closeHistory } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { canMarkAt } from "../utils/marks";
@@ -37,7 +36,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = defineEffect<PastedLink>({ set: true });
+const pasted = StateEffect.define<PastedLink>();
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
@@ -52,7 +51,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
   state: {
     init: () => null,
     apply(tr, link, _old, state) {
-      const set = effectOf(tr, pasted);
+      const set = effectValues(tr, pasted).at(-1);
       if (set) return set;
       if (!link || !(tr.docChanged || tr.selectionSet)) return link;
       if (!isRemoteTransaction(tr, state)) return null;
@@ -88,10 +87,10 @@ const pastedLinks = new Plugin<PastedLink | null>({
  * in as a link, and `pastedLinkOf` keeps it until anything else changes. Over selected text, the
  * link mark links the text instead.
  */
-export const pasteLinkChoices = defineFacet<PasteLinkChoice>({
+export const pasteLinkChoices = Facet.define<PasteLinkChoice>({
   name: "pasteLinkChoices",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
-  enables: withPriority(definePlugin(pastedLinks), Priority.low),
+  enables: withPriority(plugins.of(pastedLinks), Priority.low),
 });
 
 /** The link just pasted over no selection, until anything else changes; null when there is none. */

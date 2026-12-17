@@ -4,7 +4,6 @@ import { isDOMElement } from "./dom";
 import { type Facet, isInput, type Part } from "./facet";
 import { editorError } from "./diagnostic";
 
-
 /** The inputs to a facet, in priority order. */
 const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>
   (groups.get(facet) ?? []).flatMap((part) => (isInput(part, facet) ? [part.value] : []));

@@ -1,4 +1,4 @@
-import { defineCompartment, defineFacet, facetValue, union } from "@editor-components/core";
+import { Compartment, Facet, facetValue, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
@@ -19,8 +19,8 @@ function Probe() {
   return null;
 }
 
-const slot = defineCompartment();
-const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const slot = new Compartment();
+const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
 function Hold({ value }: { value: string }) {
   // A stable extension, as useExtension's docs ask for.
   const [ext] = useState(() => label.of(value));

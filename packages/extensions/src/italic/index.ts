@@ -1,4 +1,4 @@
-import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { defineCommand, defineMarks, inputRules, Priority, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
@@ -21,6 +21,6 @@ export function defineItalic({ delimiters = ["*", "_"] }: ItalicOptions = {}) {
       },
     }),
     toggleItalic.keymap,
-    defineInputRule(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
+    inputRules.of(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
   );
 }

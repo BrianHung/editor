@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { defineNodeAttr, union } from "@editor-components/core";
+import { nodeAttrs, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, type Peer } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import { defineBlockIds, findBlock } from "../src";
 
 // The same `id` attribute, without the plugin that fills it in: a peer that doesn't run block-ids.
-const idAttrOnly = defineNodeAttr({ type: (t) => t.isBlock && !t.isLeaf && t !== t.schema.topNodeType, attr: "id", default: null, toDOM: "data-block-id" });
+const idAttrOnly = nodeAttrs.of({ type: (t) => t.isBlock && !t.isLeaf && t !== t.schema.topNodeType, attr: "id", default: null, toDOM: "data-block-id" });
 
 // People editing one document. Each peer's ids are its name and a count, so a test can tell who
 // minted an id, and how many each minted.

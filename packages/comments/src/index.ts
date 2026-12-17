@@ -1,4 +1,5 @@
-import { definePlugin, keptPositions, union } from "@editor-components/core";
+import { plugins, union } from "@editor-components/core";
+import { keptPositions } from "@editor-components/core/internal";
 import { type CommentsOptions, commentsListener, commentsPlugin, keptEnds } from "./comments";
 
 export type { CommentAnchor, CommentRange } from "./anchor";
@@ -21,7 +22,7 @@ export {
  */
 export function defineComments(options?: CommentsOptions) {
   return union(
-    definePlugin(() => commentsPlugin()),
+    plugins.of(() => commentsPlugin()),
     commentsListener(options),
     keptPositions.of(keptEnds),
   );

@@ -1,7 +1,7 @@
 import { closedBefore, type MarkSerializerSpec } from "@editor-components/markdown";
 import { defaultMarkdownSerializer } from "prosemirror-markdown";
 import type { Mark, Node } from "prosemirror-model";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 /* prosemirror-markdown's own writers, for the nodes and marks it has them for. */
 

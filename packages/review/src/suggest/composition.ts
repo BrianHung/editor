@@ -1,5 +1,6 @@
 // What an IME composes in the suggest mode: let through as typed, recorded once the composition ends.
-import { allowDocChange, imeCompositionOf, modeOf, skipHistory } from "@editor-components/core";
+import { allowDocChange, modeOf } from "@editor-components/core";
+import { imeCompositionOf, skipHistory } from "@editor-components/core/internal";
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Mapping, ReplaceStep, type Step } from "prosemirror-transform";

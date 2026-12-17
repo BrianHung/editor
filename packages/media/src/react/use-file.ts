@@ -1,6 +1,5 @@
 import { formatFileSize } from "@editor-components/extensions/files";
 import { type FileAttrs, isSafeMediaSrc, openMediaPickerAt, setMediaAttrs } from "@editor-components/media";
-import { fileAttrsOf } from "#internal";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback } from "react";
@@ -51,7 +50,7 @@ export function useFileBlock(): UseFileBlock {
   const view = useEditorView();
   const block = useMediaBlock();
   const { getPos } = block;
-  const attrs = fileAttrsOf(block.node);
+  const attrs = block.node.attrs;
   const run = useCallback(
     (fn: (view: EditorView, pos: number) => void) => {
       if (view && !view.isDestroyed) fn(view, getPos());
@@ -59,7 +58,11 @@ export function useFileBlock(): UseFileBlock {
     [view, getPos],
   );
   return {
-    ...attrs,
+    src: attrs.src,
+    name: attrs.name,
+    size: attrs.size,
+    mimeType: attrs.mimeType,
+    upload: attrs.upload,
     status: block.status,
     sizeLabel: formatFileSize(attrs.size),
     progress: block.progress,

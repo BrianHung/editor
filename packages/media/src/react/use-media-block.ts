@@ -1,8 +1,8 @@
-import { editorError, type Filled, isDOMNode } from "@editor-components/core";
+import type { Filled } from "@editor-components/core";
+import { editorError, isDOMNode } from "@editor-components/core/internal";
 import {
   closeMediaPicker,
   type MediaAlign,
-  mediaAttrsOf,
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
@@ -154,7 +154,7 @@ export function useMediaBlockState({
     return !!frame.current && isDOMNode(event.target) && frame.current.contains(event.target);
   });
 
-  const { width, align, aspectRatio } = mediaAttrsOf(node);
+  const { width, align, aspectRatio } = node.attrs;
   // An embed has a height of its own; other blocks take theirs from their width and shape.
   const height = optionalNumberAttr(node, "height");
   const spans = spansWidth(node.attrs);

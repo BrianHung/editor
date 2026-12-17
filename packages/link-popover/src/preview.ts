@@ -1,4 +1,3 @@
-import { attrsReader } from "@editor-components/core";
 import { linkAt } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
@@ -13,20 +12,12 @@ export type LinkPreviewTarget =
 /** Whether `node` is a mention, of the schema's `mention` type. */
 const isMention = (node: Node | null | undefined): boolean => !!node && node.type === node.type.schema.nodes.mention;
 
-/** The attributes of a mention a card reads, as @editor-components/mentions declares them, read without depending on it. */
-const mentionAttrsOf = attrsReader({
-  id: { validate: "string" },
-  kind: { default: "person", validate: "string" },
-  label: { default: "", validate: "string" },
-  url: { default: null, validate: "string|null" },
-});
-
 /** The preview target at a position: the link a character is in, or a mention node. */
 function targetAt(state: EditorState, pos: number): LinkPreviewTarget | null {
   const node = state.doc.nodeAt(pos);
   if (node && isMention(node)) {
     // An untitled link mention is named by its address, as its chip is.
-    const { id, kind, label, url } = mentionAttrsOf(node);
+    const { id, kind, label, url } = node.attrs;
     return { kind: "mention", id, mentionKind: kind, label: label || url || "", pos };
   }
   if (!node?.isText) return null;

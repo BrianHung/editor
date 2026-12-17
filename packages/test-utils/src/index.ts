@@ -1,4 +1,4 @@
-import { type Extension, createState, dispatchTransaction } from "@editor-components/core";
+import { createState, dispatchTransaction, type Extension } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { stateOf, type Tagged } from "./builders";

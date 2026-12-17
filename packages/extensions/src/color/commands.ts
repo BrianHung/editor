@@ -2,7 +2,7 @@ import { defineCommand, Priority } from "@editor-components/core";
 import type { Mark, MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/marks";
-import { type ColorAttrs, colorAttrsOf, type ColorKind, KINDS } from "./resolve";
+import { type ColorAttrs, type ColorKind, KINDS } from "./resolve";
 
 type TextRange = { from: number; to: number };
 
@@ -129,7 +129,7 @@ export const setBlockColor =
  */
 export function blockColorOf(state: EditorState): ColorAttrs {
   const { selection } = state;
-  const colors = (node: Node): ColorAttrs => colorAttrsOf(node);
+  const colors = (node: Node): ColorAttrs => ({ color: node.attrs.color, background: node.attrs.background });
   if (selection instanceof NodeSelection && takesColor(selection.node)) return colors(selection.node);
   const { $from } = selection;
   for (let depth = $from.depth; depth > 0; depth--) {

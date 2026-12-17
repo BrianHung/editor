@@ -1,22 +1,22 @@
 import {
   addEffects,
+  Compartment,
   createState,
   defineCommand,
-  defineCompartment,
-  defineEffect,
-  defineFacet,
-  defineKeymap,
+  dispatchFilters,
   type EditorMode,
-  effectOf,
-  facets,
+  effectValues,
+  Facet,
   facetValue,
   isActive,
+  keymap,
   Priority,
-  remoteEffect,
+  StateEffect,
+  undo,
   union,
   withPriority,
-  undo,
 } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { closeHistory } from "prosemirror-history";
 import { defineDoc } from "@editor-components/extensions/doc";
@@ -121,7 +121,7 @@ test("a part outside Root says where it belongs", () => {
 });
 
 const f2Seen: string[] = [];
-const f2 = defineKeymap({ F2: () => (f2Seen.push("F2"), true) });
+const f2 = keymap.of({ F2: () => (f2Seen.push("F2"), true) });
 
 function Menu() {
   useExtension(f2);
@@ -169,7 +169,7 @@ function Shortcut({ label, ran, priority }: { label: string; ran: string[]; prio
 const keymapRan: string[] = [];
 const sendCommand = defineCommand({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
 const menuOpen = { current: false };
-const menuKeys = withPriority(defineKeymap({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
+const menuKeys = withPriority(keymap.of({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
 const keymapExtension = union(defineDoc(), defineParagraph(), defineText(), sendCommand.keymap, menuKeys);
 
 function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
@@ -309,8 +309,8 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
 });
 
-const mode = defineCompartment();
-const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const mode = new Compartment();
+const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
   useCompartment(
@@ -505,15 +505,19 @@ test("two transactions made before React drew the first both land, in order: the
 });
 
 test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
-  const typed = defineEffect<string>({ set: true });
-  const marked = defineEffect<number>({ set: true, map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = StateEffect.define<string>();
+  const marked = StateEffect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root
       extension={extension}
       defaultContent="<p>hello world</p>"
       onStateChange={(_state, transactions) =>
-        seen.push(transactions.slice(0, 1).flatMap((tr) => [effectOf(tr, typed), effectOf(tr, marked), tr.getMeta("addToHistory"), tr.getMeta("other")]))
+        seen.push(
+          transactions
+            .slice(0, 1)
+            .flatMap((tr) => [effectValues(tr, typed).at(-1), effectValues(tr, marked).at(-1), tr.getMeta("addToHistory"), tr.getMeta("other")]),
+        )
       }
     >
       <Probe />
@@ -585,7 +589,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   const states: EditorState[] = [];
   const dropping = union(
     extension,
-    facets.dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+    dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
   );
   render(
     <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>
@@ -605,7 +609,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   expect(view.state.doc.textContent).toBe("xhi");
 });
 
-const labelled = defineEffect<string>();
+const labelled = StateEffect.define<string>();
 
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
@@ -758,7 +762,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
 });
 
 /** An event for `useEffectListener`, and what its listeners heard. */
-const ping = defineEffect<number>();
+const ping = StateEffect.define<number>();
 const heard: string[] = [];
 function Listener({ name }: { name: string }) {
   useEffectListener(ping, (value) => heard.push(`${name} ${value}`));

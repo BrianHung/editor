@@ -1,4 +1,3 @@
-import type { InputRule } from "prosemirror-inputrules";
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
 import type { Command, EditorState, Plugin, Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";

@@ -1,4 +1,5 @@
-import { type Content, editorError, logWarning, setContent } from "@editor-components/core";
+import { type Content, setContent } from "@editor-components/core";
+import { editorError, logWarning } from "@editor-components/core/internal";
 import {
   type Attachment,
   addAttachments,

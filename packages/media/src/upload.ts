@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, isEditable, randomId } from "@editor-components/core";
+import { addEffects, isEditable } from "@editor-components/core";
+import { randomId, skipHistory } from "@editor-components/core/internal";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";

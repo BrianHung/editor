@@ -67,12 +67,12 @@ export const extensionParts: [string, string][] = [
   ["definePlugin", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
   ["defineKeymap", "Key bindings; higher priorities run first."],
   ["defineInputRule", "Input rules, such as Markdown shortcuts."],
-  ["defineNodeViews({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
+  ["nodeViews.of({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
 ];
 
 export const extensionPoints: [string, string][] = [
   [
-    "defineFacet<Input, Output>({ combine, enables })",
+    "Facet.define<Input, Output>({ combine, enables })",
     "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration, so a plugin being made reads it with `ctx.facet(facet)`.",
   ],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
@@ -86,12 +86,12 @@ export const extensionPoints: [string, string][] = [
     "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`.",
   ],
   [
-    "ViewPlugin, pluginViewOf(view, plugin)",
+    "ViewPlugin, plugin.get(view)",
     "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
   ],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
-    "facets.dispatchFilters",
+    "dispatchFilters",
     "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them.",
   ],
   [
@@ -99,7 +99,7 @@ export const extensionPoints: [string, string][] = [
     "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
-    "defineEffect<T>({ map, set })",
+    "StateEffect.define<T>({ map, set })",
     "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads.",
   ],
 ];
@@ -1009,7 +1009,7 @@ export const modeApi: string[][] = [
   ["`setMode(mode)`", "The command that switches to another mode."],
   ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
   ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
-  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `facets.dispatchFilters`."],
+  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilters`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`ModeLabels`", "Each mode's `aria-description`: a context taking any of the modes' words, English for the rest."],
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],

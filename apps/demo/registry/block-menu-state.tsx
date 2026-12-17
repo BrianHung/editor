@@ -1,8 +1,7 @@
 "use client";
 
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
-import { codeBlockAttrsOf } from "@editor-components/code-block";
-import { defineKeymap, isDOMElement, modeOf, sequence, setMode } from "@editor-components/core";
+import { isDOMElement, keymap, modeOf, sequence, setMode } from "@editor-components/core";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -173,7 +172,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const latest = useLatest(options);
   const keys = useMemo(
     () =>
-      defineKeymap({
+      keymap.of({
         "Mod-Ctrl-l": (state) => {
           const block = blockAtSelection(state);
           return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);
@@ -218,7 +217,7 @@ export function useBlockInfo(block: BlockRange) {
     const top = state.doc.nodeAt(block.from);
     const node = codeOf(top);
     const text = state.doc.textBetween(block.from, Math.min(block.to, state.doc.content.size), " ", " ");
-    const attrs = node?.type.name === "code_block" ? codeBlockAttrsOf(node) : null;
+    const attrs = node?.type.name === "code_block" ? node.attrs : null;
     return {
       code: !!node?.type.spec.code,
       wrap: attrs?.wrap ?? false,

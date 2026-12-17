@@ -1,5 +1,3 @@
-// The marks prosemirror-suggest-changes records suggestions with, and what reads them.
-import { attrsReader } from "@editor-components/core";
 import { modification } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Mark, MarkSpec, Node, ResolvedPos } from "prosemirror-model";
 
@@ -11,18 +9,8 @@ export type SuggestionKind = (typeof KINDS)[number];
 /** Whether a mark's name is a suggestion's. */
 export const isSuggestionKind = (name: string): name is SuggestionKind => KINDS.some((kind) => kind === name);
 
-/** The attributes of prosemirror-suggest-changes' marks, as its schema declares them. */
-export const suggestionAttrsOf = attrsReader({
-  // Its `suggestionIdValidate`, which it doesn't export.
-  id: { validate: "number|string" },
-  type: { default: "", validate: "string" },
-  attrName: { default: null, validate: "string|null" },
-  previousValue: { default: null },
-  newValue: { default: null },
-});
-
 /** A suggestion mark's id, or undefined without a mark. */
-export const suggestionIdOf = (mark: Mark | undefined): string | number | undefined => mark && suggestionAttrsOf(mark).id;
+export const suggestionIdOf = (mark: Mark | undefined): string | number | undefined => mark?.attrs.id;
 
 /** What prosemirror-suggest-changes marks an inserted or deleted break between blocks with. */
 export const BREAK = "\u200B";
@@ -60,7 +48,7 @@ function jsonOf(text: string | undefined): unknown {
 export const modificationSpec: MarkSpec = {
   ...modification,
   toDOM: (mark, inline) => {
-    const { id, type, attrName, previousValue, newValue } = suggestionAttrsOf(mark);
+    const { id, type, attrName, previousValue, newValue } = mark.attrs;
     return [
       inline ? "span" : "div",
       {

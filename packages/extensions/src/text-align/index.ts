@@ -1,4 +1,4 @@
-import { defineKeymap, defineNodeAttr, union } from "@editor-components/core";
+import { keymap, nodeAttrs, union } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
@@ -52,14 +52,14 @@ export const textAlignOf = (state: EditorState): Alignment | null => alignmentOf
  */
 export function defineTextAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}) {
   return union(
-    defineNodeAttr({
+    nodeAttrs.of({
       type: (type: NodeType) => types.includes(type.name),
       attr: "align",
       default: null,
       toDOM: (value) => (isAlignment(value) ? { style: `text-align: ${value}` } : null),
       parseDOM: (dom) => (isAlignment(dom.style.textAlign) ? dom.style.textAlign : null),
     }),
-    defineKeymap({
+    keymap.of({
       "Mod-Shift-l": setTextAlign("left"),
       "Mod-Shift-e": setTextAlign("center"),
       "Mod-Shift-r": setTextAlign("right"),

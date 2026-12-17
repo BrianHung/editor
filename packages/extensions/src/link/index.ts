@@ -1,4 +1,4 @@
-import { attrsReader, defineInputRule, defineMarks, definePlugin, isInCode, isDOMElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { defineMarks, inputRules, isDOMElement, isInCode, plugins, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -54,9 +54,6 @@ export function linkAt(state: EditorState, range: { from: number; to: number } =
 
 const linkAttrs = { href: { validate: "string" }, title: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
 
-/** A link's `href` and `title`. */
-export const linkAttrsOf = attrsReader(linkAttrs);
-
 /** A block's runs of text carrying one link each. */
 function linkRuns(parent: Node, start: number, type: MarkType): LinkRange[] {
   const runs: LinkRange[] = [];
@@ -66,7 +63,7 @@ function linkRuns(parent: Node, start: number, type: MarkType): LinkRange[] {
     const end = pos + node.nodeSize;
     if (mark) {
       const last = runs.at(-1);
-      const { href } = linkAttrsOf(mark);
+      const { href } = mark.attrs;
       if (last && last.to === pos && last.href === href) last.to = end;
       else runs.push({ from: pos, to: end, href });
     }
@@ -98,7 +95,7 @@ export const setLink =
     if (!type || !range || !isSafeURL(href) || !canMark(state.doc, range.from, range.to, type)) return false;
     if (dispatch) {
       const old = linkAt(state) ? type.isInSet(state.doc.nodeAt(range.from)?.marks ?? []) : undefined;
-      const mark = type.create({ href, title: title === undefined ? (old ? linkAttrsOf(old).title : null) : title });
+      const mark = type.create({ href, title: title === undefined ? (old ? old.attrs.title : null) : title });
       dispatch(state.tr.removeMark(range.from, range.to, type).addMark(range.from, range.to, mark));
     }
     return true;
@@ -160,7 +157,7 @@ const openOnClick = () =>
           const link = event.target.closest("a[href]");
           const href = link?.getAttribute("href");
           if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
-          const from = pluginViewOf(view, presses)?.at;
+          const from = presses.get(view)?.at;
           if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
           event.preventDefault();
           view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");
@@ -243,7 +240,7 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
 
 /** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
 const linkPastedText = () =>
-  definePlugin(
+  plugins.of(
     ({ schema }) =>
       new Plugin({
         props: {
@@ -279,16 +276,16 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
           },
         ],
         toDOM: (mark) => {
-          const { href, title } = linkAttrsOf(mark);
+          const { href, title } = mark.attrs;
           return ["a", { href: isSafeURL(href) ? href : null, title }, 0];
         },
       },
     }),
-    definePlugin(pasteOverSelection()),
-    definePlugin(openOnClick()),
+    plugins.of(pasteOverSelection()),
+    plugins.of(openOnClick()),
     autolink
       ? union(
-          defineInputRule(({ schema }) => autolinkRule(markType(schema, "link"))),
+          inputRules.of(({ schema }) => autolinkRule(markType(schema, "link"))),
           linkPastedText(),
         )
       : union(),

@@ -1,5 +1,5 @@
-import { attrsReader, type Filled, isInCode } from "@editor-components/core";
-import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
+import { isInCode } from "@editor-components/core";
+import type { Attrs, AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { dataAttr, OPTIONAL } from "./attrs";
 
@@ -30,9 +30,6 @@ const mentionAttrs = {
   timeZone: optional,
   format: optional,
 } as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
-
-/** A mention's attributes, typed. */
-export const mentionAttrsOf: (node: Node) => Filled<MentionAttrs> = attrsReader(mentionAttrs);
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -79,7 +76,7 @@ export const defaultMentionKinds: Record<string, MentionKind> = {
 };
 
 /** The words a mention shows: its label, or its `url` while it has none (a page's title not yet known). */
-export const mentionLabel = (attrs: MentionAttrs): string => attrs.label || attrs.url || "";
+export const mentionLabel = (attrs: Attrs): string => attrs.label || attrs.url || "";
 
 /** What a mention of `kind` starts with (`@`), or nothing for a kind `kinds` doesn't have. */
 const prefixOf = (kinds: Record<string, MentionKind>, kind: string) => (Object.hasOwn(kinds, kind) ? (kinds[kind]?.prefix ?? "") : "");
@@ -88,7 +85,7 @@ const prefixOf = (kinds: Record<string, MentionKind>, kind: string) => (Object.h
  * A mention's plain text: its kind's prefix, its identifier if it has one, and its label, or its
  * `url` without one (`@Ada`, `#general`, `ENG-123 Menus open at the caret`).
  */
-export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKind> = defaultMentionKinds): string {
+export function mentionText(attrs: Attrs, kinds: Record<string, MentionKind> = defaultMentionKinds): string {
   return `${prefixOf(kinds, attrs.kind ?? "person")}${attrs.identifier ? `${attrs.identifier} ` : ""}${mentionLabel(attrs)}`;
 }
 
@@ -102,7 +99,7 @@ export interface MentionSpecOptions {
 
 /** A mention's attributes as its HTML has them, which `toDOM` and the React view both write so a copy keeps them. */
 export function mentionDOMAttrs(node: Node): Record<string, string> {
-  const mention = mentionAttrsOf(node);
+  const mention = node.attrs;
   const attrs: Record<string, string> = { "data-node": "mention", "data-kind": mention.kind, "data-id": mention.id };
   for (const name of OPTIONAL) {
     const value = mention[name];
@@ -121,7 +118,7 @@ export function mentionDOMAttrs(node: Node): Record<string, string> {
  * The `@` is its kind's prefix.
  */
 export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: MentionSpecOptions = {}): NodeSpec {
-  const text = (attrs: MentionAttrs) => mentionText(attrs, kinds);
+  const text = (attrs: Attrs) => mentionText(attrs, kinds);
   return {
     group: "inline",
     inline: true,
@@ -147,12 +144,12 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
     toDOM: (node) => {
       const attrs = mentionDOMAttrs(node);
       // The label in its own `[data-slot=mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
-      const mention = mentionAttrsOf(node);
+      const mention = node.attrs;
       const label = mentionLabel(mention);
       const before = text(mention).slice(0, -label.length || undefined);
       const labelled = ["span", { "data-slot": "mention-label" }, label];
       return before ? ["span", attrs, before, labelled] : ["span", attrs, labelled];
     },
-    leafText: (node) => text(mentionAttrsOf(node)),
+    leafText: (node) => text(node.attrs),
   };
 }

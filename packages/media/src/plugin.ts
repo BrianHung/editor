@@ -1,16 +1,5 @@
-import {
-  skipHistory,
-  addEffects,
-  allowDocChange,
-  changedMapping,
-  changedRanges,
-  effectsIn,
-  facetValue,
-  isRemoteTransaction,
-  pluginViewOf,
-  transactionListeners,
-  ViewPlugin,
-} from "@editor-components/core";
+import { addEffects, allowDocChange, facetValue, isRemoteTransaction, transactionListeners, ViewPlugin } from "@editor-components/core";
+import { changedMapping, changedRanges, effectsIn, skipHistory } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
@@ -18,7 +7,7 @@ import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./spec";
 import { isCopiedImage, pastedURL, pasteMediaURL } from "./paste";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
-import { mediaAttrsOf, optionalTextAttr, textAttr } from "./schema";
+import { optionalTextAttr, textAttr } from "./schema";
 import {
   addUploads,
   blockOfUpload,
@@ -165,12 +154,12 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
  */
 export const measureMedia = transactionListeners.of(({ transactions, state, view }) => {
   const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-  const media = pluginViewOf(view, mediaViews);
+  const media = mediaViews.get(view);
   if (!ranges.length || !media) return;
   const { measuring, measures } = media;
   blocksIn(state, ranges, (node, _pos, spec) => {
     const src = textAttr(node, spec.source ?? "src");
-    if (!spec.measure || mediaAttrsOf(node).aspectRatio !== null || optionalTextAttr(node, "upload") || !src || measuring.has(src)) return;
+    if (!spec.measure || node.attrs.aspectRatio !== null || optionalTextAttr(node, "upload") || !src || measuring.has(src)) return;
     measuring.add(src);
     spec.measure(src, { ownerDocument: view.dom.ownerDocument, signal: measures.signal }).then(
       (size) => {
@@ -188,7 +177,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
   const tr = view.state.tr;
   view.state.doc.descendants((node, pos) => {
     const spec = mediaSpec(view.state, node.type.name);
-    if (spec && textAttr(node, spec.source ?? "src") === src && mediaAttrsOf(node).aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
+    if (spec && textAttr(node, spec.source ?? "src") === src && node.attrs.aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
   if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
@@ -296,7 +285,7 @@ class MediaView implements PluginView {
 const mediaViews = new ViewPlugin((view) => new MediaView(view));
 
 /** The uploads `view` runs, or null in an editor without media blocks. */
-export const uploadsOf = (view: EditorView): Uploads | null => pluginViewOf(view, mediaViews)?.uploads ?? null;
+export const uploadsOf = (view: EditorView): Uploads | null => mediaViews.get(view)?.uploads ?? null;
 
 /**
  * What a block marked with the upload `id` takes once it is over here: its source, or, where a

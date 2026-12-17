@@ -1,18 +1,9 @@
-import {
-  addEffects,
-  changedMapping,
-  defineEffect,
-  effectOf,
-  type Filled,
-  isComposing,
-  isRemoteTransaction,
-  mapPosOrNull,
-  skipHistory,
-} from "@editor-components/core";
+import { addEffects, effectValues, type Filled, isRemoteTransaction, StateEffect } from "@editor-components/core";
+import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { insertMention, type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
+import { insertMention, type MentionAttrs } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
@@ -21,18 +12,18 @@ export interface DatePicker extends Filled<DateValue> {
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
-const setOpen = defineEffect<number | null>({ set: true, map: mapPosOrNull });
+const setOpen = StateEffect.define<number | null>({ map: mapPosOrNull });
 
 const key = new PluginKey<number | null>("date-picker");
 
 /** Whether a node is a mention of a day. */
 export const isDateMention = (node: Node | null | undefined): node is Node =>
-  node?.type.name === "mention" && mentionAttrsOf(node).kind === "date" && mentionAttrsOf(node).date !== null;
+  node?.type.name === "mention" && node.attrs.kind === "date" && node.attrs.date !== null;
 
 /** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
 export function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null {
   if (!isDateMention(node)) return null;
-  const { date, end, timeZone, format } = mentionAttrsOf(node);
+  const { date, end, timeZone, format } = node.attrs;
   return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
 }
 
@@ -217,7 +208,7 @@ export const datePickerPlugin = () =>
     state: {
       init: () => null,
       apply(tr, pos, _old, state) {
-        const set = effectOf(tr, setOpen);
+        const set = effectValues(tr, setOpen).at(-1);
         if (set !== undefined) return set;
         if (pos == null || (!tr.docChanged && !tr.selectionSet)) return pos;
         const at = tr.docChanged ? follow(pos, tr) : pos;

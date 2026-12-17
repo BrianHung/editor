@@ -1,4 +1,4 @@
-import { attrsReader, defineCommand, defineInputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
+import { defineCommand, defineNodes, deleteBackward, enter, indent, inputRules, outdent, Priority, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
@@ -124,9 +124,6 @@ const orderedListAttrs = {
   tight: { default: true, validate: "boolean" },
 } as const satisfies Record<string, AttributeSpec>;
 
-/** An ordered list's first number, and whether Markdown writes it `tight`, its items without blank lines between. */
-export const orderedListAttrsOf = attrsReader(orderedListAttrs);
-
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
  * its list into that kind); Enter starts the next item (on an empty item, leaves the list); Backspace
@@ -163,7 +160,7 @@ export function defineList() {
           },
         ],
         toDOM: (node) => {
-          const { order } = orderedListAttrsOf(node);
+          const { order } = node.attrs;
           return order === 1 ? ["ol", 0] : ["ol", { start: order }, 0];
         },
       },
@@ -177,7 +174,7 @@ export function defineList() {
     outdent.handler(outdentListItem),
     toggleBulletList.keymap,
     toggleOrderedList.keymap,
-    defineInputRule(({ schema }) => [
+    inputRules.of(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
       wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
@@ -185,7 +182,7 @@ export function defineList() {
         /^(\d+)\.\s$/,
         nodeType(schema, "ordered_list"),
         (m) => ({ order: Number(m[1]) }),
-        (m, node) => node.childCount + orderedListAttrsOf(node).order === Number(m[1]),
+        (m, node) => node.childCount + node.attrs.order === Number(m[1]),
       ),
     ]),
     blockTypes.of({

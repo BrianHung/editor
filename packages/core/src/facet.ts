@@ -1,5 +1,5 @@
 import type { Schema } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { editorError } from "./diagnostic";
 import type { Compartment } from "./compartment";
 import type { Made } from "./resolve";
@@ -22,7 +22,7 @@ declare const names: unique symbol;
 
 /** A piece of an editor's configuration: facet inputs, or a union of extensions. Its type names the nodes and marks it defines. */
 export interface Extension<Nodes extends string = never, Marks extends string = never> {
-  // A method's parameters are bivariant, so an extension of any names is an `Extension`, and the names are still inferred.
+  // Method parameters are bivariant: an extension of any names is an `Extension`, and the names are still inferred.
   readonly [names]?: { names(nodes: Nodes, marks: Marks): void };
 }
 
@@ -127,6 +127,14 @@ export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value 
 /** @internal Whether a part is an input to `facet`. */
 export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
 
+/** Options with every one set, as a facet's `combine` gives them back. */
+export type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
+
+/** What `combineConfig` gives back: each option set, or else its default. */
+export type CombinedConfig<Options, Defaults> = {
+  [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
+};
+
 /**
  * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
  * from the first input that sets it, else from `defaults`.
@@ -134,7 +142,7 @@ export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part &
 export function combineConfig<Options extends object, const Defaults extends { readonly [K in keyof Options]-?: unknown }>(
   inputs: readonly Options[],
   defaults: Defaults,
-): { [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never) } {
+): CombinedConfig<Options, Defaults> {
   const combined: Record<string, unknown> = { ...defaults };
   const set = new Set<string>();
   for (const input of inputs)
@@ -143,7 +151,7 @@ export function combineConfig<Options extends object, const Defaults extends { r
         set.add(key);
         combined[key] = value;
       }
-  return combined as { [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never) };
+  return combined as CombinedConfig<Options, Defaults>;
 }
 
 /** @internal Two lists of the same items, in the same order. */
@@ -235,8 +243,7 @@ function swappedIn(state: EditorState): Swapped | null {
 const noContents: ReadonlyMap<Compartment, Extension> = new Map();
 
 /** @internal What each compartment of `state`'s configuration holds, swaps included. */
-export const contentsOf = (state: EditorState): ReadonlyMap<Compartment, Extension> =>
-  swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
+export const contentsOf = (state: EditorState): ReadonlyMap<Compartment, Extension> => swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
 
 /** A facet's value in `state`, as CodeMirror's `state.facet(f)`. */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {

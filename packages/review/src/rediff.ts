@@ -1,4 +1,4 @@
-import { changedRanges } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core/internal";
 import type { Transaction } from "prosemirror-state";
 import { changeId, diffRegion, type IndexedChange, type ReviewChange } from "./diff";
 import type { Review } from "./review";

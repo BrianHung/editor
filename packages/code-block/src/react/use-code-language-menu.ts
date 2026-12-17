@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core";
-import { closeCodeLanguageMenu, codeBlockAttrsOf, type CodeLanguage, codeLanguageLabel, codeLanguages, setCodeLanguage } from "@editor-components/code-block";
+import { closeCodeLanguageMenu, type CodeLanguage, codeLanguageLabel, codeLanguages, setCodeLanguage } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
@@ -38,7 +38,7 @@ export function useCodeLanguageMenu({ languages = codeLanguages, onPick }: UseCo
     (state) => {
       const pos = codeLanguageMenuOf(state);
       const node = pos === null ? null : state.doc.nodeAt(pos);
-      return pos === null || !node ? null : { pos, language: codeBlockAttrsOf(node).language };
+      return pos === null || !node ? null : { pos, language: node.attrs.language };
     },
     (a, b) => a?.pos === b?.pos && a?.language === b?.language,
   );

@@ -1,5 +1,5 @@
 import { defineMarkdown, htmlElement, htmlTag } from "@editor-components/markdown";
-import { defaultMentionKinds, type MentionKind, mentionAttrsOf } from "@editor-components/mentions";
+import { defaultMentionKinds, type MentionKind } from "@editor-components/mentions";
 import { dataAttr, mentionText, OPTIONAL } from "#internal";
 
 /** Options for `defineMentionsMarkdown`. */
@@ -19,7 +19,7 @@ export const defineMentionsMarkdown = ({ kinds = defaultMentionKinds }: Mentions
   defineMarkdown({
     nodes: {
       mention: (state, node) => {
-        const attrs = mentionAttrsOf(node);
+        const attrs = node.attrs;
         const data = Object.fromEntries(OPTIONAL.map((name) => [dataAttr(name), attrs[name]]));
         const open = htmlTag("span", { "data-node": "mention", "data-id": attrs.id, "data-kind": attrs.kind, "data-label": attrs.label, ...data });
         state.text(`${open}${state.esc(mentionText(attrs, kinds))}</span>`, false);

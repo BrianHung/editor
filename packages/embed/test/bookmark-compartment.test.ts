@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { defineCompartment, union } from "@editor-components/core";
+import { Compartment, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { type BookmarkMetadata, defineEmbed, type FetchBookmark, insertBookmark } from "../src";
@@ -15,7 +15,7 @@ test("a bookmark lookup under way survives its embed extension being reconfigure
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
       lookups.push({ signal, answer: resolve });
     });
-  const slot = defineCompartment();
+  const slot = new Compartment();
   const { view, destroy } = setup(union(defineBasicExtension(), slot.of(defineEmbed({ fetchBookmark }))), "<p></p>");
   insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);

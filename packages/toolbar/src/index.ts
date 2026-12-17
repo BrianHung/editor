@@ -1,16 +1,5 @@
-import {
-  skipHistory,
-  addEffects,
-  ariaKeyShortcuts,
-  changedMapping,
-  defineCommand,
-  defineEffect,
-  definePlugin,
-  effectOf,
-  keysOf,
-  Priority,
-  union,
-} from "@editor-components/core";
+import { addEffects, ariaKeyShortcuts, defineCommand, effectValues, keysOf, plugins, Priority, StateEffect, union } from "@editor-components/core";
+import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
 /** What `bubbleMenuOf` reads. */
@@ -23,14 +12,14 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = defineEffect<BubbleMenuState>({ set: true });
+const setState = StateEffect.define<BubbleMenuState>();
 
 /**
  * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
  * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
  * listens with `useEffectListener(toolbarFocusRequested, …)`.
  */
-export const toolbarFocusRequested = defineEffect<null>();
+export const toolbarFocusRequested = StateEffect.define<null>();
 
 /** The bubble menu's state, or null in an editor without `defineBubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
@@ -75,13 +64,13 @@ function shortcuts(state: EditorState): Record<string, string> {
  */
 export function defineBubbleMenu() {
   return union(
-    definePlugin(
+    plugins.of(
       new Plugin<BubbleMenuState>({
         key,
         state: {
           init: () => ({ dismissed: null }),
           apply: (tr, value) => {
-            const set = effectOf(tr, setState);
+            const set = effectValues(tr, setState).at(-1);
             if (set) return set;
             if (!value.dismissed) return value;
             const dismissed = tr.docChanged ? value.dismissed.map(changedMapping(tr)) : value.dismissed;

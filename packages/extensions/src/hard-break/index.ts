@@ -1,4 +1,5 @@
-import { changedRanges, defineKeymap, defineNodes, definePlugin, isRemoteTransaction, union } from "@editor-components/core";
+import { defineNodes, isRemoteTransaction, keymap, plugins, union } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core/internal";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import { type Command, Plugin, TextSelection, type Transaction } from "prosemirror-state";
 
@@ -59,7 +60,7 @@ export function defineHardBreak() {
     defineNodes({
       hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
     }),
-    defineKeymap({ "Shift-Enter": key, "Mod-Enter": key }),
-    definePlugin(newlinesAsBreaks),
+    keymap.of({ "Shift-Enter": key, "Mod-Enter": key }),
+    plugins.of(newlinesAsBreaks),
   );
 }

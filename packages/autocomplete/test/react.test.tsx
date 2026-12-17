@@ -1,4 +1,4 @@
-import { createState, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { createState, plugins, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -94,7 +94,7 @@ test("under Editor.Root, typing a trigger and a query opens the list with nothin
   // note when its view is updating; a transaction dispatched meanwhile came from its update.
   let updating = false;
   const inUpdate: Transaction[] = [];
-  const mark = (on: boolean) => withPriority(definePlugin(new Plugin({ view: () => ({ update: () => void (updating = on) }) })), Priority.highest);
+  const mark = (on: boolean) => withPriority(plugins.of(new Plugin({ view: () => ({ update: () => void (updating = on) }) })), Priority.highest);
   const errors: string[] = [];
   const spy = vi.spyOn(console, "error").mockImplementation((...args) => void errors.push(args.map(String).join(" ")));
   render(

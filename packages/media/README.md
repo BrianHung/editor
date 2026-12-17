@@ -11,7 +11,7 @@ npm install @editor-components/media
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
+import { keymap, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineFile, defineImage, defineMediaUpload, defineVideo } from "@editor-components/media";
 import { defineFileViews, defineImageViews, defineVideoViews } from "@editor-components/media/react";
@@ -44,7 +44,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | ⌘⌥M | From the block to its caption, and from the caption back to the block |
 | Escape | Closes the picker |
 
-The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(defineKeymap({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest)`.
+The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest)`.
 
 ## Nodes
 
@@ -143,7 +143,7 @@ Files pasted and dropped come in through `defineFilePasteHandler` and `defineFil
 ## A media block of your own
 
 ```ts
-import { defineNodes, union } from "@editor-components/core";
+import { defineNodes, keymap, union } from "@editor-components/core";
 import { defineMediaBlock, mediaAttrs, uploadAttrs } from "@editor-components/media";
 
 const audio = {
@@ -206,7 +206,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `insertMedia`) |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`mediaAttrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
+`node.attrs` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
 
 ## React
 

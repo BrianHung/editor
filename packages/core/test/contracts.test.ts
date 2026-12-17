@@ -4,11 +4,11 @@ import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   createState,
-  defineKeymap,
   defineNodes,
-  definePlugin,
   dispatchTransaction,
   insertNode,
+  keymap,
+  plugins,
   Priority,
   sequence,
   setContent,
@@ -50,7 +50,7 @@ test("setContent replaces the whole document, its own attributes included", () =
 
 test("a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)", () => {
   const lower = vi.fn<Command>(() => true);
-  const state = createState(union(nodes, defineKeymap({ "Ctrl-b": lower }), withPriority(defineKeymap({ "Mod-b": null }), Priority.high)), {
+  const state = createState(union(nodes, keymap.of({ "Ctrl-b": lower }), withPriority(keymap.of({ "Mod-b": null }), Priority.high)), {
     content: "<p>a</p>",
   });
   view = new EditorView(document.createElement("div"), { state, dispatchTransaction });
@@ -69,7 +69,7 @@ test("listeners hear a state given to the view that isn't recorded (a fresh one)
 });
 
 test("sequence keeps a command's closeHistory, so its change is its own undo step", () => {
-  const ext = union(nodes, definePlugin(history()));
+  const ext = union(nodes, plugins.of(history()));
   let state = createState(ext, { content: "<p>a</p>" });
   const type =
     (text: string): Command =>
@@ -89,7 +89,7 @@ test("sequence keeps a command's closeHistory, so its change is its own undo ste
 });
 
 test("sequence keeps its edits in the history beside a step out of it (a selection, a fold), and leaves them out when every edit is", () => {
-  const ext = union(nodes, definePlugin(history()));
+  const ext = union(nodes, plugins.of(history()));
   const outOfHistory: Command = (s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 1)).setMeta("addToHistory", false)), true);
   const type: Command = (s, d) => (d?.(s.tr.insertText("x", 1)), true);
   const typeOutOfHistory: Command = (s, d) => (d?.(s.tr.insertText("x", 1).setMeta("addToHistory", false)), true);

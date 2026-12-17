@@ -3,16 +3,16 @@ import {
   addEffects,
   createState,
   defineMode,
-  definePlugin,
   deleteBackward,
   enter,
   type Extension,
-  remoteEffect,
+  plugins,
   setBlockType,
   toggleMark,
   undo,
   union,
 } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { acceptAllChanges, blocksReplacedReasons, changesOf, defineSuggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -48,7 +48,7 @@ const suggesting = (clientID: string): Extension =>
     defineBasicExtension(),
     defineSuggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
     defineMode({ mode: "suggest" }),
-    definePlugin(() => collab({ clientID })),
+    plugins.of(() => collab({ clientID })),
   );
 
 /** `doc` with every suggestion accepted, or rejected. */
@@ -91,7 +91,7 @@ async function execute(actions: Action[]) {
     union(
       defineBasicExtension(),
       defineSuggestions(),
-      definePlugin(() => collab({ clientID: "b" })),
+      plugins.of(() => collab({ clientID: "b" })),
     ),
     { content },
   );

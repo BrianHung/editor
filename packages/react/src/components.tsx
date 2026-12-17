@@ -1,4 +1,5 @@
-import { editorError, type Extension, facets, union } from "@editor-components/core";
+import { type Extension, markComponents, nodeComponents, union } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import type { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, createContext, forwardRef, useContext } from "react";
 
@@ -52,11 +53,11 @@ function withNodeView(View: ComponentType<NodeViewComponentProps>): ComponentTyp
  * and `nodeProps.contentDOMRef` to the element that holds `children` if the node has content; the
  * parts inside it read them with `useNodeProps()`.
  */
-export function defineNodeComponents(components: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Extension<never, never> {
-  return union(...Object.entries(components).map(([name, component]) => facets.nodeComponents.of({ name, component: withNodeView(component) })));
+export function defineNodeComponents(components: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Extension {
+  return union(...Object.entries(components).map(([name, component]) => nodeComponents.of({ name, component: withNodeView(component) })));
 }
 
 /** Draw mark types with React components: `defineMarkComponents({ link: LinkView })`. Each must pass its `ref` to the element that holds `children`. */
-export function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension<never, never> {
-  return union(...Object.entries(components).map(([name, component]) => facets.markComponents.of({ name, component })));
+export function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension {
+  return union(...Object.entries(components).map(([name, component]) => markComponents.of({ name, component })));
 }

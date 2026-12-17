@@ -1,4 +1,5 @@
-import { addEffects, createState, dispatchTransaction, type Extension, remoteEffect, sequence, union } from "@editor-components/core";
+import { addEffects, createState, dispatchTransaction, type Extension, sequence, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

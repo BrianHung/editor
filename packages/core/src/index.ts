@@ -1,7 +1,19 @@
+export { Compartment } from "./compartment";
 export {
-  Compartment,
-} from "./compartment";
-export { combineConfig, type Extension, type ExtensionContext, Facet, type FacetConfig, facetValue, type MarksOf, type NodesOf, Priority, union, withPriority } from "./facet";
+  type CombinedConfig,
+  combineConfig,
+  type Extension,
+  type ExtensionContext,
+  Facet,
+  type FacetConfig,
+  facetValue,
+  type Filled,
+  type MarksOf,
+  type NodesOf,
+  Priority,
+  union,
+  withPriority,
+} from "./facet";
 export {
   blockMarks,
   type ComponentTypes,

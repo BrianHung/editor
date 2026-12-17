@@ -1,22 +1,12 @@
-import {
-  skipHistory,
-  allowDocChange,
-  changedRanges,
-  definePlugin,
-  type Extension,
-  isRemoteTransaction,
-  pluginViewOf,
-  transactionListeners,
-  union,
-  ViewPlugin,
-} from "@editor-components/core";
+import { allowDocChange, type Extension, isRemoteTransaction, plugins, transactionListeners, union, ViewPlugin } from "@editor-components/core";
+import { changedRanges, skipHistory } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import { isSafeURL } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { Plugin, type PluginView, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
+import { type MentionAttrs, mentionTypeFor } from "./schema";
 
 /** What a page says about itself, for a mention of it: its title, and its site's icon. */
 export interface LinkMetadata {
@@ -33,7 +23,7 @@ export interface LinkMetadata {
 export type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
 
 /** Whether a node is a mention of a web page. */
-export const isLinkMention = (node: Node | null | undefined): node is Node => node?.type.name === "mention" && mentionAttrsOf(node).kind === "link";
+export const isLinkMention = (node: Node | null | undefined): node is Node => node?.type.name === "mention" && node.attrs.kind === "link";
 
 /**
  * A mention of a web page: `kind: "link"`, the address as its `url` and id, and no label until
@@ -71,7 +61,7 @@ export function linkHost(url: string): string {
 function waiting(doc: Node, ranges: { from: number; to: number }[]): string[] {
   const urls = new Set<string>();
   for (const { node } of changedNodes(doc, ranges, isLinkMention)) {
-    const { label, url } = mentionAttrsOf(node);
+    const { label, url } = node.attrs;
     if (!label && url) urls.add(url);
   }
   return [...urls];
@@ -88,7 +78,7 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
   const tr = view.state.tr;
   const title = typeof meta?.title === "string" ? meta.title.trim() : "";
   view.state.doc.descendants((node, pos) => {
-    if (isLinkMention(node) && mentionAttrsOf(node).url === url && !mentionAttrsOf(node).label) {
+    if (isLinkMention(node) && node.attrs.url === url && !node.attrs.label) {
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: title || url, icon: title ? iconOf(meta?.icon) : null });
     }
   });
@@ -134,15 +124,15 @@ class Lookups implements PluginView {
  * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
  * counted or dropped however many mentions a paste brings.
  */
-export function defineLinkLookups(resolveLink: ResolveLink): Extension<never, never> {
+export function defineLinkLookups(resolveLink: ResolveLink): Extension {
   const lookups = new ViewPlugin((view) => new Lookups(view, resolveLink));
   return union(
-    definePlugin(new Plugin({ view: lookups.view })),
+    plugins.of(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
     transactionListeners.of(({ view, transactions, state, gap }) => {
       const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-      if (ranges.length) pluginViewOf(view, lookups)?.look(waiting(state.doc, ranges));
+      if (ranges.length) lookups.get(view)?.look(waiting(state.doc, ranges));
     }),
   );
 }
@@ -152,7 +142,7 @@ export const openLinkMentions = () =>
   new Plugin({
     props: {
       handleClickOn(view, _pos, node, _nodePos, event, direct) {
-        const url = isLinkMention(node) ? mentionAttrsOf(node).url : null;
+        const url = isLinkMention(node) ? node.attrs.url : null;
         if (view.editable || !direct || event.button !== 0 || !url || !isSafeURL(url)) return false;
         view.dom.ownerDocument.defaultView?.open(url, "_blank", "noopener,noreferrer");
         return true;

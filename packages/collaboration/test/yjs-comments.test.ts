@@ -1,4 +1,5 @@
-import { createState, definePlugin, filterDispatch, parseContent, remoteTransactions, union } from "@editor-components/core";
+import { createState, parseContent, plugins, union } from "@editor-components/core";
+import { filterDispatch, remoteTransactions } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { addComment, commentsOf, defineComments } from "@editor-components/comments";
 import { prosemirrorToYXmlFragment, undo, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";
@@ -24,8 +25,8 @@ async function peers(content: string) {
     union(
       defineBasicExtension(),
       defineComments(),
-      definePlugin(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
-      definePlugin(yUndoPlugin()),
+      plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+      plugins.of(yUndoPlugin()),
       remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       defineYjsPositions(),
     );

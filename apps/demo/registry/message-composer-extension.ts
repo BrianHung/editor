@@ -41,7 +41,7 @@ export interface MessageOptions {
    * Enter sends) is a new line in one: `leaveCodeOnTripleEnter()`, `leaveCodeOnClosingFence()` or
    * `leaveCodeOnArrowDown()`. Default the first and the last, as most editors.
    */
-  leaveCode?: Extension<never, never> | undefined;
+  leaveCode?: Extension | undefined;
   /** Options for `defineHistory`: what one undo takes back, a word (`undoGrouping.word`) or a burst of edits (`undoGrouping.burst`). */
   history?: HistoryOptions | undefined;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */

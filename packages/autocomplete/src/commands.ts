@@ -1,9 +1,10 @@
-import { skipHistory, addEffects, type Effect, isEditable } from "@editor-components/core";
+import { addEffects, isEditable, type StateEffect } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import type { Command, EditorState } from "prosemirror-state";
 import { type AutocompleteState, cursor } from "./active";
 import { closeEffect, highlightEffect, key, pickedEffect, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
 
-const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(addEffects(state.tr, effect));
+const ui = <T>(state: EditorState, effect: StateEffect<T>) => skipHistory(addEffects(state.tr, effect));
 
 /** Open the list where the cursor is, asking every source: ⌃Space. Applies with `defineAutocomplete`. */
 export const openCompletion: Command = (state, dispatch) => {

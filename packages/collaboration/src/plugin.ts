@@ -1,16 +1,5 @@
-import {
-  skipHistory,
-  addEffects,
-  changedMapping,
-  defineEffect,
-  definePlugin,
-  effectOf,
-  type Extension,
-  onEffect,
-  pluginViewOf,
-  union,
-  ViewPlugin,
-} from "@editor-components/core";
+import { addEffects, effectValues, type Extension, onEffect, plugins, StateEffect, union, ViewPlugin } from "@editor-components/core";
+import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -46,8 +35,7 @@ const NONE: readonly Collaborator[] = [];
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
 
 /** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
-const replaceCollaborators = defineEffect<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
-  set: true,
+const replaceCollaborators = StateEffect.define<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
   map: ({ collaborators, moved }, mapping) => ({
     collaborators: collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c)),
     moved,
@@ -130,10 +118,10 @@ class Cursors implements PluginView {
 }
 
 /** The cursors plugin, and what tells each editor's carets who moved. */
-export function collaborationCursors({ collaborators: initial = NONE, idleAfter, activity }: CollaborationCursorsPluginOptions = {}): Extension<never, never> {
+export function collaborationCursors({ collaborators: initial = NONE, idleAfter, activity }: CollaborationCursorsPluginOptions = {}): Extension {
   const cursors = new ViewPlugin((view) => new Cursors(view, activity ?? new Activity(idleAfter)));
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
-    pluginViewOf(view, cursors)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
+    cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
   const plugin = new Plugin<PluginState>({
     key,
     state: {
@@ -142,7 +130,7 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
         return { collaborators, decorations: decorate(doc, collaborators, caret) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
-        const next = effectOf(tr, replaceCollaborators);
+        const next = effectValues(tr, replaceCollaborators).at(-1);
         if (next) return { collaborators: next.collaborators, decorations: decorate(tr.doc, next.collaborators, caret) };
         if (!tr.docChanged) return prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
@@ -158,9 +146,9 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
     view: cursors.view,
   });
   return union(
-    definePlugin(plugin),
+    plugins.of(plugin),
     onEffect(replaceCollaborators, ({ moved }, { view }) => {
-      const activity = pluginViewOf(view, cursors)?.activity;
+      const activity = cursors.get(view)?.activity;
       for (const id of moved) activity?.touch(id);
     }),
   );
@@ -170,7 +158,7 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
  * Other people's cursors and selections as decorations, from `setCollaborators` or an adapter
  * (`/yjs`, `/loro`, `/automerge`).
  */
-export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension<never, never> = collaborationCursors;
+export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension = collaborationCursors;
 
 const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
   samePeople(a, b) && a.every((c, i) => c.anchor === b[i]?.anchor && c.head === b[i]?.head);

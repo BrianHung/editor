@@ -3,6 +3,7 @@
 
 export { effectsIn } from "./effect";
 export { filterDispatch } from "./dispatch";
+export { isAllowedDocChange } from "./mode";
 export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
 export { historyTransactions, imeCompositionOf, isUndoRedo, setUndoGroup, skipHistory, skipsHistory, undoGroupOf } from "./history";
 export { type KeptPosition, keptPositions, positionFinderOf, positionFinders, remoteEffect, remoteTransactions } from "./remote";

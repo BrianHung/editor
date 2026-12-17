@@ -1,4 +1,4 @@
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import {
   attachmentsOf,
   type ComposerHandlers,

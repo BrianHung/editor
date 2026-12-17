@@ -33,6 +33,6 @@ declare module "@editor-components/extensions/clipboard" {
  * blocks, as far as its schema has them, and as their words where it doesn't. Add it beside
  * `defineClipboard`; a kind is read another way with `pastedBlockParsers.of({ source: "notion", … })`.
  */
-export function defineNotionPaste(): Extension<never, never> {
+export function defineNotionPaste(): Extension {
   return pasteSourceReaders.of(notionPasteSource);
 }

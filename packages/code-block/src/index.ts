@@ -1,20 +1,20 @@
 import {
-  type Extension,
-  defineInputRule,
-  defineKeymap,
   defineNodes,
-  definePlugin,
-  pasteOneLine,
   deleteBackward,
   enter,
-  isInCode,
+  type Extension,
   indent,
+  inputRules,
   isActive,
+  isInCode,
+  keymap,
   outdent,
+  plugins,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
+import { pasteOneLine } from "@editor-components/core/internal";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
@@ -50,7 +50,7 @@ import { vscodePastePlugin } from "./paste";
 import { codeBlockSpec } from "./schema";
 
 export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
-export { codeBlockAttrsOf, codeBlockSpec, targetCodeBlock } from "./schema";
+export { codeBlockSpec, targetCodeBlock } from "./schema";
 
 export {
   codeBlockToParagraph,
@@ -146,13 +146,13 @@ export interface CodeBlockOptions {
  * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
  * Above the block's own Enter, which would start a third.
  */
-export const leaveCodeOnTripleEnter = (): Extension<never, never> => withPriority(enter.handler(leaveCodeAfterBlankLines), Priority.high);
+export const leaveCodeOnTripleEnter = (): Extension => withPriority(enter.handler(leaveCodeAfterBlankLines), Priority.high);
 
 /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). */
-export const leaveCodeOnClosingFence = (): Extension<never, never> => withPriority(enter.handler(leaveCodeAfterFence), Priority.high);
+export const leaveCodeOnClosingFence = (): Extension => withPriority(enter.handler(leaveCodeAfterFence), Priority.high);
 
 /** ↓ on the last line of a block that ends the document starts a paragraph after it (`leaveCodeBelow`). */
-export const leaveCodeOnArrowDown = (): Extension<never, never> => defineKeymap({ ArrowDown: leaveCodeBelow });
+export const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });
 
 /**
  * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
@@ -168,21 +168,23 @@ export function defineCodeBlock({
   captions = true,
 }: CodeBlockOptions = {}) {
   const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
+  // Named, so a union of this one's names and none keeps them.
+  const captionNodes: Extension<"code_figure" | "code_caption"> = captions ? defineCaptions() : union();
   return union(
     defineNodes({ code_block: codeBlockSpec }),
     defineBlockWidth({ type: "code_block" }),
-    captions ? defineCaptions() : union(),
+    captionNodes,
     !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
     setCodeBlock.handler(makeCodeBlock),
     exitCodeBlock.handler(exitCode),
-    definePlugin(languageMenuPlugin()),
+    plugins.of(languageMenuPlugin()),
     fenceOn === "backticks"
-      ? defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
+      ? inputRules.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
       : enter.handler(fenceOnEnter(language, lineAfterFence)),
     fenceOn === "space"
-      ? defineInputRule(
+      ? inputRules.of(
           () =>
             new InputRule(/^```([\w+#.-]*) $/, (state, match, start, end) =>
               fenceToCode(state, start, end, { language: language(match[1] ?? "") }, lineAfterFence),
@@ -190,7 +192,7 @@ export function defineCodeBlock({
         )
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
+    withPriority(plugins.of(vscodePastePlugin(pasteFromEditor)), Priority.high),
     blockTypes.of({
       id: "code",
       title: "Code",
@@ -211,7 +213,7 @@ export function defineCodeBlock({
 function defineCaptions() {
   return union(
     defineNodes({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
-    definePlugin(
+    plugins.of(
       new Plugin({
         props: { handlePaste: (view, _event, slice) => view.state.selection.$from.parent.type.name === "code_caption" && pasteOneLine(view, slice) },
       }),

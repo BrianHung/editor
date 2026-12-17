@@ -1,11 +1,12 @@
-import { addEffects, createState, getHTML, getText, remoteEffect, union } from "@editor-components/core";
+import { addEffects, createState, getHTML, getText, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { defineMentions, type LinkMetadata, mentionAttrsOf, type ResolveLink } from "../src";
+import { defineMentions, type LinkMetadata, type ResolveLink } from "../src";
 import { linkHost } from "../src/links";
 import { linkMention } from "../src/links";
 
@@ -48,7 +49,7 @@ const URL = "https://prosemirror.net/docs/";
 const page = (resolveLink: ResolveLink) => (current = setup(union(defineBasicExtension(), defineMentions({ resolveLink })), "<p>See</p>"));
 const mention = (view: EditorView) => {
   const node = view.state.doc.firstChild?.child(1);
-  return node ? mentionAttrsOf(node) : null;
+  return node ? node.attrs : null;
 };
 
 test("with resolveLink, the paste menu offers Mention: a chip waiting for the page's title, then with its title and icon", async () => {

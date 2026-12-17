@@ -1,5 +1,6 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { addEffects, defineCompartment, defineMode, definePlugin, type EditorMode, remoteEffect, setMode, undo, union } from "@editor-components/core";
+import { addEffects, Compartment, defineMode, type EditorMode, plugins, setMode, undo, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { type Node, Slice } from "prosemirror-model";
@@ -82,7 +83,7 @@ async function execute(actions: Action[]) {
       calls.push(call);
     });
   let locked = false;
-  const lock = definePlugin(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
+  const lock = plugins.of(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
   const ed = setup(union(defineBasicExtension(), defineImage({ upload }), defineFile({ upload }), defineMode({ mode: "edit" }), lock), PAGE);
   const { view } = ed;
   const errors: string[] = [];
@@ -236,7 +237,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
   // The first room says another peer is uploading u1; the room swapped in says nobody is.
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
-  const slot = defineCompartment();
+  const slot = new Compartment();
   const { view, destroy } = setup(union(defineBasicExtension(), defineImage(), slot.of(defineUploadPresence(first.presence))), "<p></p>");
   await flush();
   const image = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });

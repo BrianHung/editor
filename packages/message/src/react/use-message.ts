@@ -1,7 +1,7 @@
 import type { Markdown } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { createContext, useContext } from "react";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 /** What `useMessage` returns. */
 export interface UseMessage {

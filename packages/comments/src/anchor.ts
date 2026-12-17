@@ -1,4 +1,4 @@
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import type { Mappable } from "prosemirror-transform";
 

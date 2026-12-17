@@ -1,7 +1,7 @@
-import { addAttrs } from "@editor-components/core";
+import { addAttrs } from "@editor-components/core/internal";
 import { DOMSerializer, type Schema } from "prosemirror-model";
 import type { Palette } from "./palette";
-import { colorAttrsOf, colorDOMAttrs, type ColorResolver, isCSSColor, KINDS } from "./resolve";
+import { colorDOMAttrs, type ColorResolver, isCSSColor, KINDS } from "./resolve";
 
 /** A resolver that writes out `palette`'s colors for one scheme, for HTML read without the palette's CSS. CSS colors pass through. */
 const paletteResolver =
@@ -28,7 +28,7 @@ export function colorSerializer(schema: Schema, colors: ColorResolver | { palett
     const attrs = type.spec.attrs;
     if (!write || !attrs || !KINDS.every((kind) => kind in attrs)) continue;
     nodes[name] = (node) => {
-      const colors = colorAttrsOf(node);
+      const colors = node.attrs;
       if (!colors.color && !colors.background) return write(node);
       const plain = node.type.create({ ...node.attrs, color: null, background: null }, node.content, node.marks);
       return addAttrs(write(plain), colorDOMAttrs(colors, resolve));
@@ -37,7 +37,7 @@ export function colorSerializer(schema: Schema, colors: ColorResolver | { palett
   const marks = { ...base.marks };
   if (schema.marks.color)
     marks.color = (mark) => {
-      const colors = colorAttrsOf(mark);
+      const colors = mark.attrs;
       return [colors.background ? "mark" : "span", colorDOMAttrs(colors, resolve), 0];
     };
   return new DOMSerializer(nodes, marks);

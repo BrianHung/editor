@@ -1,9 +1,10 @@
-import { skipHistory, addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { addEffects, effectValues, plugins, StateEffect } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 const key = new PluginKey<boolean>("focus-mode");
-const setOn = defineEffect<boolean>({ set: true });
+const setOn = StateEffect.define<boolean>();
 
 /** Whether focus mode is on. */
 export const isFocusMode = (state: EditorState): boolean => !!key.getState(state);
@@ -32,12 +33,12 @@ export interface FocusModeOptions {
  * `--editor-focus-mode-opacity`. Turn it on and off with `setFocusMode(on)` or `toggleFocusMode`.
  */
 export function defineFocusMode({ enabled = false }: FocusModeOptions = {}) {
-  return definePlugin(
+  return plugins.of(
     new Plugin<boolean>({
       key,
       state: {
         init: () => enabled,
-        apply: (tr, on) => effectOf(tr, setOn) ?? on,
+        apply: (tr, on) => effectValues(tr, setOn).at(-1) ?? on,
       },
       props: {
         attributes: (state): Record<string, string> => (isFocusMode(state) ? { "data-focus-mode": "" } : {}),

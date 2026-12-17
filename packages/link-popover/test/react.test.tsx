@@ -1,4 +1,5 @@
-import { addEffects, defineNodes, remoteEffect, union } from "@editor-components/core";
+import { addEffects, defineNodes, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

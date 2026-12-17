@@ -66,13 +66,13 @@ defineCodeBlock();
 - It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
   `defineBlockIds({ types, generateId }: BlockIdsOptions = {})`.
 - It returns an `Extension`. Combine extensions with `union`, and set their order with
-  `withPriority`. Its return type names the nodes and marks it adds, `Extension<never, never>` for
+  `withPriority`. Its return type names the nodes and marks it adds, `Extension` for
   none, so a union's schema keeps their names; a part it may leave out is `union()` in its place,
   never an array spread. `scripts/check-api.mjs` fails on a bare `Extension` or one with `string`
   names in a snapshot.
 - Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
   is that map, as ProseMirror's own `nodeViews` prop is: `defineNodes({ … })`,
-  `defineNodeViews({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
+  `nodeViews.of({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
 - React node views come from `define<Kind>Views(options?)` in the `/react` entry, always plural, even
   for one node: `defineCodeBlockViews()`, `defineTableOfContentsViews()`. Add them beside the root
   extension: `union(defineMath(), defineMathViews())`.
@@ -113,7 +113,7 @@ as `setBlockType(type, attrs)` is.
 ```ts
 toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
-defineKeymap({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
+keymap.of({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
 acceptChange(id);
 ```
 
@@ -191,7 +191,7 @@ acceptChange(id);
 
 ## Keys
 
-Keys are one model: `defineKeymap(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
+Keys are one model: `keymap.of(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
 A key a higher keymap handles never reaches a lower one.
 
 - **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
@@ -202,10 +202,10 @@ A key a higher keymap handles never reaches a lower one.
   it with `editLink.bind(["Mod-Shift-k"])` and takes it off with `editLink.bind([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
   `keysOf(state, command)`, so it says the key the host chose.
-- **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
+- **Unbind a key with `null`**: `withPriority(keymap.of({ Tab: null }), Priority.high)` takes Tab
   from every keymap below it, so the browser has it (focus moves on). Modifier order doesn't matter.
   A key that should do nothing at all, the browser's own action included (⌘B in a box without
-  bold), is bound to a command that does nothing: `defineKeymap({ "Mod-b": () => true })`.
+  bold), is bound to a command that does nothing: `keymap.of({ "Mod-b": () => true })`.
 - **Priority decides who gets a key first**: an open menu's keys are bound at `highest`, a message
   box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
@@ -220,7 +220,7 @@ A key a higher keymap handles never reaches a lower one.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
 - A component's own shortcut, while it is mounted, is `useKeymap(keys, { priority })` in React:
-  `useExtension(withPriority(defineKeymap(keys), priority))` whose commands are the latest render's.
+  `useExtension(withPriority(keymap.of(keys), priority))` whose commands are the latest render's.
 - **A key that belongs to an IME composition is the IME's.** In the editor's text, keymaps go
   through `composingKeymap` and a `handleKeyDown` asks `isComposing(view, event)`. A text field of
   its own (a link's, an equation's, find's, an app's title) asks `isComposingKey(event)` first, of
@@ -239,7 +239,7 @@ and are named for what they return:
 | `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(view, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 
-A plugin's state changes through effects: `defineEffect<T>()` makes one, a command adds it with
+A plugin's state changes through effects: `StateEffect.define<T>()` makes one, a command adds it with
 `addEffects(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
@@ -247,15 +247,15 @@ A transaction can carry several effects of one kind (`sequence(addComment(a), ad
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
 `for (const value of effectValues(tr, addEffect)) …`. Only a kind
-declared to set one whole value, `defineEffect<T>({ set: true })`, may be read last-wins with
-`effectOf(tr, effect)`; the types refuse `effectOf` on any other, so an effect that adds or changes
+declared to set one whole value, `StateEffect.define<T>()`, may be read last-wins with
+`effectValues(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
 plugin is the editor's own, so neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view
 needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's
 plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a
-`ViewPlugin`, found with `pluginViewOf(view, plugin)`, as CodeMirror's `view.plugin(p)`:
+`ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`:
 
 ```ts
 class Press implements PluginView {
@@ -263,7 +263,7 @@ class Press implements PluginView {
   // …listens on view.dom, and stops in destroy()
 }
 const presses = new ViewPlugin((view) => new Press(view));
-const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!pluginViewOf(view, presses)?.at } });
+const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } });
 ```
 
 No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
@@ -280,7 +280,7 @@ plugin state for a view or a hook to compare with the last one it saw.
 
 ```ts
 // The package: the command dispatches the effect, and nothing stores it.
-export const toolbarFocusRequested = defineEffect<null>();
+export const toolbarFocusRequested = StateEffect.define<null>();
 dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
@@ -310,7 +310,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
   dispatches before one draw) is one update with `gap: true` and the two states, never silence.
 - **Effects that hold positions move.** Positions in an effect are in the document its transaction
-  makes. An effect kind that holds one has a `map` (`defineEffect({ map })`, CodeMirror's
+  makes. An effect kind that holds one has a `map` (`StateEffect.define({ map })`, CodeMirror's
   `StateEffect.define({ map })`), so the effect follows its text when the transaction is applied
   after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the

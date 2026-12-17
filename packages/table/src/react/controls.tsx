@@ -4,7 +4,7 @@ import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import { mergeProps } from "react-aria";
 import { useTableControlsLabels } from "./labels";
 import type { UseTableControls } from "./use-table-controls";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 const Context = createContext<UseTableControls | null>(null);
 

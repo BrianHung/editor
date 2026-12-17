@@ -1,15 +1,5 @@
-import {
-  attrsReader,
-  addEffects,
-  changedMapping,
-  changedRanges,
-  defineEffect,
-  defineNodes,
-  definePlugin,
-  effectOf,
-  union,
-  isDOMElement,
-} from "@editor-components/core";
+import { addEffects, defineNodes, effectValues, isDOMElement, plugins, StateEffect, union } from "@editor-components/core";
+import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
@@ -168,7 +158,7 @@ const targetKey = new PluginKey<Target | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
-const setTarget = defineEffect<Target>({ set: true });
+const setTarget = StateEffect.define<Target>();
 
 const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -185,7 +175,7 @@ const targetPlugin = new Plugin<Target | null>({
   state: {
     init: () => null,
     apply(tr, prev) {
-      const set = effectOf(tr, setTarget);
+      const set = effectValues(tr, setTarget).at(-1);
       if (set !== undefined) return set;
       return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
     },
@@ -231,9 +221,6 @@ export interface TableOfContentsAttrs {
 
 const tocAttrs = { color: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
 
-/** A table of contents' text `color`, a palette's name or a CSS color, or null for the page's. */
-export const tableOfContentsAttrsOf = attrsReader(tocAttrs);
-
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
@@ -247,7 +234,7 @@ export const tableOfContentsSpec: NodeSpec = {
   attrs: tocAttrs,
   parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
-    const { color } = tableOfContentsAttrsOf(node);
+    const { color } = node.attrs;
     const css = color ? resolveColor(color, "color") : undefined;
     return ["nav", { "data-node": "table_of_contents", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
@@ -291,7 +278,7 @@ export const setTableOfContentsColor =
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const node = at < 0 || at > state.doc.content.size ? null : state.doc.nodeAt(at);
-    if (node?.type.name !== "table_of_contents" || tableOfContentsAttrsOf(node).color === color) return false;
+    if (node?.type.name !== "table_of_contents" || node.attrs.color === color) return false;
     dispatch?.(state.tr.setNodeAttribute(at, "color", color));
     return true;
   };
@@ -303,8 +290,8 @@ export const setTableOfContentsColor =
 export function defineTableOfContents() {
   return union(
     defineNodes({ table_of_contents: tableOfContentsSpec }),
-    definePlugin(outlinePlugin),
-    definePlugin(targetPlugin),
+    plugins.of(outlinePlugin),
+    plugins.of(targetPlugin),
     blockTypes.of({
       id: "table-of-contents",
       title: "Table of contents",

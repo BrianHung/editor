@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { defineNodes, deleteBackward, enter, indent, inputRules, keymap, outdent, plugins, union } from "@editor-components/core";
 import { type BlockType, blockTypes, turnInto } from "../block-types";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
@@ -29,10 +29,8 @@ export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
-import { flatListAttrs, flatListAttrsOf } from "./attrs";
+import { flatListAttrs } from "./attrs";
 import { splitPlainLine, unwrapBarePlainItems } from "./plain";
-
-export { flatListAttrsOf } from "./attrs";
 
 /** The kinds of list a command makes: prosemirror-flat-list's own, each with its marker. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
@@ -55,7 +53,7 @@ export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatLis
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 function listKindOf(state: EditorState): ListKind | null {
   const item = blockOfFirstLine(state.selection.$from);
-  const kind = item && isListNode(item) ? flatListAttrsOf(item).kind : null;
+  const kind = item && isListNode(item) ? item.attrs.kind : null;
   return kind && isListKind(kind) ? kind : null;
 }
 
@@ -64,7 +62,7 @@ function listKindOf(state: EditorState): ListKind | null {
  * markers are drawn in CSS, in the same box; a toggle's arrow is its fold's.
  */
 const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
-  flatListAttrsOf(node).kind === "task" ? [["span", checkboxAttrs(flatListAttrsOf(node).checked, labels.checkbox)]] : [];
+  node.attrs.kind === "task" ? [["span", checkboxAttrs(node.attrs.checked, labels.checkbox)]] : [];
 
 /**
  * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
@@ -100,7 +98,7 @@ const parseRules: TagParseRule[] = [
  */
 function attributesOf(node: Node) {
   const attrs = defaultAttributesGetter(node);
-  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": flatListAttrsOf(node).kind };
+  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": node.attrs.kind };
 }
 
 /**
@@ -141,19 +139,19 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     }),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
-    definePlugin(createListEventPlugin()),
+    plugins.of(createListEventPlugin()),
     defineFolding(labels),
-    definePlugin(unwrapBarePlainItems),
+    plugins.of(unwrapBarePlainItems),
     enter.handler(splitPlainLine),
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
     deleteBackward.handler(joinAfterList(isListNode)),
     indent.handler(indentList),
     outdent.handler(outdentList),
-    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
+    keymap.of({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
     toggleChecked.keymap,
     todoShortcuts,
-    defineInputRule(() => [
+    inputRules.of(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
       listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
         const order = Number(match[1]);

@@ -1,4 +1,4 @@
-import { union, undo } from "@editor-components/core";
+import { undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { blockTypesOf } from "@editor-components/extensions/block-types";

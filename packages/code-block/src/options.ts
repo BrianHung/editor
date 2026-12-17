@@ -1,12 +1,12 @@
 import type { Command } from "prosemirror-state";
-import { codeBlockAttrsOf, targetCodeBlock } from "./schema";
+import { targetCodeBlock } from "./schema";
 
 /** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. Fails when they already do. */
 export const setCodeWrap =
   (wrap: boolean, pos?: number): Command =>
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
-    if (!block || codeBlockAttrsOf(block.node).wrap === wrap) return false;
+    if (!block || block.node.attrs.wrap === wrap) return false;
     dispatch?.(state.tr.setNodeAttribute(block.pos, "wrap", wrap));
     return true;
   };
@@ -20,6 +20,6 @@ export const toggleCodeWrapAt = (pos: number): Command => toggleWrap(pos);
 function toggleWrap(pos?: number): Command {
   return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
-    return !!block && setCodeWrap(!codeBlockAttrsOf(block.node).wrap, block.pos)(state, dispatch);
+    return !!block && setCodeWrap(!block.node.attrs.wrap, block.pos)(state, dispatch);
   };
 }

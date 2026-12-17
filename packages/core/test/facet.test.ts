@@ -3,16 +3,15 @@ import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import {
   combineConfig,
+  Compartment,
   createState,
   defineCommand,
-  defineCompartment,
-  defineFacet,
-  defineKeymap,
   defineMarks,
   defineNodes,
-  definePlugin,
+  Facet,
   facetValue,
-  facets,
+  keymap,
+  plugins,
   Priority,
   resolveExtension,
   union,
@@ -23,8 +22,8 @@ const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content:
 
 describe("facets", () => {
   test("inputs combine highest priority first, then in the order given; nothing added gives combine([])", () => {
-    const names = defineFacet<string>();
-    const first = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "none" });
+    const names = Facet.define<string>();
+    const first = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "none" });
     const state = createState(
       union(base, names.of("a"), withPriority(names.of("b"), Priority.high), names.of("c"), withPriority(union(names.of("d"), first.of("x")), Priority.low)),
     );
@@ -35,19 +34,19 @@ describe("facets", () => {
 
   test("enables adds its extension once, however many inputs there are", () => {
     let made = 0;
-    const plugin = definePlugin(() => {
+    const plugin = plugins.of(() => {
       made++;
       return new Plugin({});
     });
-    const items = defineFacet<string>({ enables: plugin });
-    const { plugins } = resolveExtension(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
+    const items = Facet.define<string>({ enables: plugin });
+    const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
     expect(made).toBe(1);
     // That plugin, the click count, the transaction log and the configuration's own.
-    expect(plugins).toHaveLength(4);
+    expect(resolved.plugins).toHaveLength(4);
   });
 
   test("state.reconfigure gives a new configuration fresh values", () => {
-    const names = defineFacet<string>();
+    const names = Facet.define<string>();
     const a = union(base, names.of("a"));
     const state = createState(a);
     // The same configuration resolves to the same plugins, so they keep their state.
@@ -64,19 +63,19 @@ describe("facets", () => {
 describe("reading facets while plugins are made", () => {
   test("a plugin reads them while it is made", () => {
     let bound: string[] = [];
-    const help = definePlugin((ctx) => {
-      bound = ctx.facet(facets.keymaps).flatMap((k) => Object.keys(k));
+    const help = plugins.of((ctx) => {
+      bound = ctx.facet(keymap).flatMap((k) => Object.keys(k));
       return [];
     });
-    resolveExtension(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
+    resolveExtension(union(base, help, keymap.of({ "Mod-b": () => true }), keymap.of({ "Mod-i": () => true })));
     expect(bound).toEqual(["Mod-b", "Mod-i"]);
   });
 });
 
 describe("compartments", () => {
   test("reconfigure swaps what one holds and keeps everything else", () => {
-    const mode = defineCompartment();
-    const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const mode = new Compartment();
+    const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const outside = new Plugin({});
     let state = createState(union(base, mode.of(label.of("edit"))));
     state = state.reconfigure({ plugins: [...state.plugins, outside] });
@@ -88,8 +87,8 @@ describe("compartments", () => {
   });
 
   test("a transaction swaps a compartment's facet values, out of history, and a reconfiguration starts from the swap", () => {
-    const mode = defineCompartment();
-    const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const mode = new Compartment();
+    const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const state = createState(union(base, mode.of(label.of("edit"))));
     const plugins = state.plugins;
     expect(mode.swap(label.of("view"))(state)).toBe(true);
@@ -105,20 +104,20 @@ describe("compartments", () => {
     expect(facetValue(next.reconfigure({ plugins: resolveExtension(union(base, mode.of(label.of("edit"))), { schema: next.schema }).plugins }), label)).toBe(
       "edit",
     );
-    expect(defineCompartment().swap(label.of("x"))(state)).toBe(false);
+    expect(new Compartment().swap(label.of("x"))(state)).toBe(false);
   });
 
   test("a swap that would change plugins or keys throws: only a reconfiguration makes those", () => {
-    const slot = defineCompartment();
-    const state = createState(union(base, slot.of(defineKeymap({}))));
-    expect(() => slot.swap(defineKeymap({ "Mod-b": () => true }))(state)).toThrow(/reconfigure/);
+    const slot = new Compartment();
+    const state = createState(union(base, slot.of(keymap.of({}))));
+    expect(() => slot.swap(keymap.of({ "Mod-b": () => true }))(state)).toThrow(/reconfigure/);
   });
 
   test("a plugin that read a facet is made again when a compartment changes it", () => {
-    const names = defineFacet<string>();
-    const slot = defineCompartment();
+    const names = Facet.define<string>();
+    const slot = new Compartment();
     const seen: (readonly string[])[] = [];
-    const reader = definePlugin((ctx) => {
+    const reader = plugins.of((ctx) => {
       seen.push(ctx.facet(names));
       return [];
     });

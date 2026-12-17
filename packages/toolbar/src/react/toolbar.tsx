@@ -1,4 +1,4 @@
-import { isActive, isEditable, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
+import { isActive, isDOMElement, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";

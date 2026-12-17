@@ -1,6 +1,5 @@
-import { createState, sequence } from "@editor-components/core";
+import { createState, sequence, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import type { Command } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { collaboratorsOf, defineCollaborationCursors, setCollaborators } from "../src";

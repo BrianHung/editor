@@ -4,11 +4,11 @@
  * value into what CSS draws, and a palette, if the app has one, gives each name its light and dark.
  */
 
-import { defineMarks, defineNodeAttr, union } from "@editor-components/core";
+import { defineMarks, nodeAttrs, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
-import { attrOf, colorAttrs, colorAttrsOf, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
+import { attrOf, colorAttrs, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
 
 export {
   backgroundOf,
@@ -22,7 +22,7 @@ export {
 } from "./commands";
 export { type Palette, type PaletteEntry, type PaletteValue, paletteCSS, paletteLabel } from "./palette";
 export { matchPalette, type PastedColor } from "./paste";
-export { type ColorAttrs, colorAttrsOf, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
+export { type ColorAttrs, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
 export { colorSerializer } from "./serializer";
 
 /** Options for `defineColor`. */
@@ -50,7 +50,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
   const nodeTypes = new Set(blocks);
   // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
   const blockAttr = (kind: ColorKind) =>
-    defineNodeAttr({
+    nodeAttrs.of({
       type: (type: NodeType) => nodeTypes.has(type.name),
       attr: kind,
       default: null,
@@ -86,7 +86,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
           },
         ],
         toDOM: (mark) => {
-          const colors = colorAttrsOf(mark);
+          const colors = mark.attrs;
           return [colors.background ? "mark" : "span", colorDOMAttrs(colors, resolve), 0];
         },
       },

@@ -2,7 +2,7 @@ import { defineNodeComponents, type NodeViewComponentProps } from "@editor-compo
 import type { Heading } from "@editor-components/toc";
 import type { ComponentType } from "react";
 import { filteredTableOfContentsView, TableOfContentsView } from "./view";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 export { type UseActiveHeadingOptions, useActiveHeading } from "./use-active-heading";
 export { TableOfContentsLabels } from "./labels";

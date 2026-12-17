@@ -1,19 +1,17 @@
 import {
   ariaKeyShortcuts,
-  changedMapping,
-  changedRanges,
-  definePlugin,
   deleteBackward,
   deleteForward,
   effectValues,
   enter,
   insertParagraph,
   keysOf,
-  mapPos,
+  plugins,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
+import { changedMapping, changedRanges, mapPos } from "@editor-components/core/internal";
 import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
 import { Plugin, type Transaction } from "prosemirror-state";
@@ -204,7 +202,7 @@ const foldPlugin = (labels: ToggleLabels) =>
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
     union(
-      definePlugin(foldPlugin({ ...english, ...labels })),
+      plugins.of(foldPlugin({ ...english, ...labels })),
       toggleFold.keymap,
       enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
       deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),

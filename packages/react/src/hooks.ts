@@ -1,15 +1,15 @@
 import {
   addTransactionListener,
   type Compartment,
-  defineKeymap,
   type EditorMode,
-  type EffectType,
   effectValues,
   type Extension,
   isEditable,
   type KeyBindings,
+  keymap,
   modeOf,
   Priority,
+  type StateEffectType,
   type TransactionUpdate,
   withPriority,
 } from "@editor-components/core";
@@ -134,7 +134,7 @@ export interface UseKeymapOptions {
 
 /**
  * Keys bound while the component is mounted: `useKeymap({ "Mod-m": () => (setOpen(true), true) })`,
- * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(withPriority(defineKeymap(keys), priority))`:
+ * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(withPriority(keymap.of(keys), priority))`:
  * each key runs the command of the latest render, so `keys` can be a new object every time; the
  * keymap is made again only when a key is added or removed, turns null or stops being null, or the
  * priority changes. `null` unbinds a key below.
@@ -149,7 +149,7 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
     const bindings: Record<string, Command | null> = {};
     for (const key of unbound.split("\n")) if (key) bindings[key] = null;
     for (const key of bound.split("\n")) if (key) bindings[key] = (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false;
-    return withPriority(defineKeymap(bindings), priority);
+    return withPriority(keymap.of(bindings), priority);
   }, [bound, unbound, priority]);
   useExtension(extension);
 }
@@ -169,7 +169,7 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
  * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
  * with the latest render's closure.
  */
-export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+export function useEffectListener<T>(type: StateEffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");
   const latest = useLatest(listener);
   useIsomorphicLayoutEffect(

@@ -1,6 +1,5 @@
 import { defineMarkdown, type MarkSerializerSpec } from "@editor-components/markdown";
 import { defaultMarkWriter } from "./defaults";
-import { linkAttrsOf } from "@editor-components/extensions/link";
 
 const plain = defaultMarkWriter("link");
 
@@ -14,9 +13,9 @@ const bracketed = (href: string) => /[\s<>]/.test(href);
  */
 const link: MarkSerializerSpec = {
   open: (state, mark, parent, index) =>
-    bracketed(linkAttrsOf(mark).href) ? "[" : typeof plain.open === "string" ? plain.open : plain.open(state, mark, parent, index),
+    bracketed(mark.attrs.href) ? "[" : typeof plain.open === "string" ? plain.open : plain.open(state, mark, parent, index),
   close: (state, mark, parent, index) => {
-    const { href, title } = linkAttrsOf(mark);
+    const { href, title } = mark.attrs;
     // The plain writer's close ends an autolink (`<https://…>`), and says whether this is one.
     const end = bracketed(href) ? null : typeof plain.close === "string" ? plain.close : plain.close(state, mark, parent, index);
     if (end === ">") return end;

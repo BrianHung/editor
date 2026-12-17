@@ -1,4 +1,5 @@
-import { addEffects, effectsIn, pluginViewOf, type TransactionUpdate, transactionListeners, ViewPlugin } from "@editor-components/core";
+import { addEffects, transactionListeners, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
+import { effectsIn } from "@editor-components/core/internal";
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -178,7 +179,7 @@ const deliveries = new WeakMap<Sent, Promise<boolean>>();
 
 const composers = new ViewPlugin((view) => new ComposerView(view));
 
-export const composerViewOf = (view: EditorView): ComposerView | null => pluginViewOf(view, composers);
+export const composerViewOf = (view: EditorView): ComposerView | null => composers.get(view);
 
 /** Each view's `ComposerView` hears what its view applies. */
 export const composerListener = transactionListeners.of((update) => composerViewOf(update.view)?.heard(update));

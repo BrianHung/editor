@@ -1,20 +1,5 @@
-import {
-  skipHistory,
-  skipsHistory,
-  addEffects,
-  changedMapping,
-  defineCommand,
-  defineEffect,
-  defineFacet,
-  definePlugin,
-  type Facet,
-  facetValue,
-  type Effect,
-  effectsIn,
-  isRemoteTransaction,
-  Priority,
-  union,
-} from "@editor-components/core";
+import { addEffects, defineCommand, Facet, facetValue, isRemoteTransaction, plugins, Priority, StateEffect, union } from "@editor-components/core";
+import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
@@ -41,12 +26,12 @@ type PluginState = { editing: boolean; dismissed: Range | null; atCursor: boolea
 
 const key = new PluginKey<PluginState>("link-popover");
 /** Open or close the link editor. */
-const setEditing = defineEffect<boolean>();
+const setEditing = StateEffect.define<boolean>();
 /** The link the popover was closed for, or null. */
-const setDismissed = defineEffect<Range | null>();
+const setDismissed = StateEffect.define<Range | null>();
 
 /** A transaction of the popover's alone, outside the history. */
-const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
+const ui = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
 
 /** The link popover's state, or null in an editor without `defineLinkPopover`. */
 export function linkPopoverOf(state: EditorState): LinkPopoverState | null {
@@ -74,7 +59,7 @@ export type LinkEditorHost = "popover" | "toolbar";
  * the field adds `linkEditorHost.of("toolbar")` while it is mounted; then the popover steps aside, so
  * one part edits a link at a time. A link the cursor rests in is always the popover's.
  */
-export const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost> = defineFacet({
+export const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost> = Facet.define({
   name: "linkEditorHost",
   combine: (hosts) => (hosts.includes("toolbar") ? "toolbar" : "popover"),
 });
@@ -154,5 +139,5 @@ export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], prior
  * the card the pointer opens never shows over the popover's own link.
  */
 export function defineLinkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
-  return union(definePlugin(linkPopoverPlugin(atCursor)), editLink.keymap);
+  return union(plugins.of(linkPopoverPlugin(atCursor)), editLink.keymap);
 }

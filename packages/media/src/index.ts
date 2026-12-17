@@ -33,7 +33,6 @@ export {
   type MediaAttrs,
   type MediaWidth,
   mediaAttrs,
-  mediaAttrsOf,
   mediaFigureAttrs,
   parseMediaAlign,
   parseMediaFigure,

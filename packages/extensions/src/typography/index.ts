@@ -1,4 +1,4 @@
-import { defineInputRule } from "@editor-components/core";
+import { inputRules } from "@editor-components/core";
 import { InputRule, ellipsis, smartQuotes } from "prosemirror-inputrules";
 import type { ResolvedPos } from "prosemirror-model";
 
@@ -175,5 +175,5 @@ export function defineTypography({ rules = defaultTypographyRules }: TypographyO
   const on = groups.filter(([group]) => rules.includes(group)).flatMap(([, group]) => group);
   // Dashes first: the character that ends a `--` is the dash's, even a quote.
   if (rules.includes("dashes")) on.unshift(dashes(rules.includes("quotes")));
-  return defineInputRule(on);
+  return inputRules.of(on);
 }

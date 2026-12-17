@@ -1,4 +1,4 @@
-import { definePlugin, facetValue, isInCode } from "@editor-components/core";
+import { facetValue, isInCode, plugins } from "@editor-components/core";
 import { Fragment, type Node, type Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { markdownOf, markdownSlice } from "./markdown";
@@ -21,7 +21,7 @@ const passOn = undefined as unknown as Slice;
 
 /** Pasted plain text that reads as Markdown, read into blocks by the editor's Markdown. */
 export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions = {}) {
-  return definePlugin(
+  return plugins.of(
     new Plugin({
       props: {
         clipboardTextParser(text, $context, plain, view) {
@@ -52,7 +52,7 @@ function partOfOne(slice: Slice): Node | null {
  * block's syntax (`## `, a fence).
  */
 export function defineMarkdownCopy() {
-  return definePlugin(
+  return plugins.of(
     new Plugin({
       props: {
         clipboardTextSerializer(slice, view) {

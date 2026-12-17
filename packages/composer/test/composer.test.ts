@@ -1,10 +1,10 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import {
   addTransactionListener,
-  defineCompartment,
-  defineKeymap,
+  Compartment,
   effectValues,
   type Extension,
+  keymap,
   Priority,
   sequence,
   undo,
@@ -87,7 +87,7 @@ beforeAll(() => {
 type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
 /** How the app shows the box, in a compartment of the test's own, as an app without React holds it. */
-const settings = defineCompartment();
+const settings = new Compartment();
 let shown: ComposerConfig = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
 const configure = (config: ComposerConfig) => settings.swap(composerConfig.of((shown = { ...shown, ...config })));
@@ -501,7 +501,7 @@ test("recallOnArrows leaves ↑ to the tray while it has files, and to the caret
 });
 
 test("a key that does nothing above the box's keymaps is swallowed: neither a command nor the browser's own", () => {
-  const { view, type, press } = box({}, withPriority(defineKeymap({ "Mod-b": () => true }), Priority.high));
+  const { view, type, press } = box({}, withPriority(keymap.of({ "Mod-b": () => true }), Priority.high));
   type("word");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
   expect(press("Mod-b")).toBe(true);
@@ -529,7 +529,7 @@ test("a behaviour's key is moved with bind above it, unbound with bind([]), or t
   expect(off.view.state.doc.firstChild?.lastChild?.type.name).toBe("hard_break");
   off.destroy();
   // Null takes Enter from everything below: neither send nor a new paragraph.
-  const taken = box({ onSend }, withPriority(defineKeymap({ Enter: null }), Priority.highest));
+  const taken = box({ onSend }, withPriority(keymap.of({ Enter: null }), Priority.highest));
   taken.type("b");
   expect(taken.press("Enter")).toBe(false);
   await settle();

@@ -1,4 +1,4 @@
-import { createState, defineMode, defineNodeAttr, parseContent, sequence, union, redo, undo } from "@editor-components/core";
+import { createState, defineMode, nodeAttrs, parseContent, redo, sequence, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -42,7 +42,7 @@ test("diffBlocks matches blocks by id where they have one and by content otherwi
   expect(after.nodeAt(changes[2]!.after.from)!.textContent).toBe("New");
 
   // Blocks with ids are matched by id: an edit keeps its id, a move is a removal and an insertion.
-  const ids = createState(union(defineBasicExtension(), defineNodeAttr({ type: "*", attr: "id", default: null, toDOM: "data-id" }))).schema;
+  const ids = createState(union(defineBasicExtension(), nodeAttrs.of({ type: "*", attr: "id", default: null, toDOM: "data-id" }))).schema;
   const moved = diffBlocks(
     doc('<p data-id="a">One</p><p data-id="b">Two</p><p data-id="c">Three</p>', ids),
     doc('<p data-id="b">Two!</p><p data-id="c">Three</p><p data-id="a">One</p>', ids),

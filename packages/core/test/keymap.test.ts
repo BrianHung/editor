@@ -1,7 +1,7 @@
 import type { Command } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { createState, defineCommand, defineKeymap, defineNodes, type Extension, keysOf, Priority, resolveExtension, union, withPriority } from "../src";
+import { createState, defineCommand, defineNodes, type Extension, keymap, keysOf, Priority, resolveExtension, union, withPriority } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -34,8 +34,8 @@ describe("keymaps", () => {
   test("a key a higher keymap binds to null reaches no lower keymap, in any modifier order", () => {
     const press = keys(
       union(
-        defineKeymap({ Tab: named("indent"), "Mod-Shift-x": named("strike"), Enter: named("split") }),
-        withPriority(defineKeymap({ Tab: null, "Shift-Mod-x": null }), Priority.high),
+        keymap.of({ Tab: named("indent"), "Mod-Shift-x": named("strike"), Enter: named("split") }),
+        withPriority(keymap.of({ Tab: null, "Shift-Mod-x": null }), Priority.high),
       ),
     );
     expect(press("Tab")).toBeNull();
@@ -44,9 +44,9 @@ describe("keymaps", () => {
   });
 
   test("a keymap made again under a new null loses its only key", () => {
-    const lower = defineKeymap({ Enter: named("split") });
+    const lower = keymap.of({ Enter: named("split") });
     const state = createState(union(base, lower));
-    const { plugins } = resolveExtension(union(base, lower, withPriority(defineKeymap({ Enter: null }), Priority.high)), { schema: state.schema, state });
+    const { plugins } = resolveExtension(union(base, lower, withPriority(keymap.of({ Enter: null }), Priority.high)), { schema: state.schema, state });
     view = new EditorView(document.createElement("div"), { state: state.reconfigure({ plugins }) });
     const mounted = view;
     ran = null;
@@ -57,9 +57,9 @@ describe("keymaps", () => {
   test("null unbinds only below it: a keymap above still has the key", () => {
     const press = keys(
       union(
-        withPriority(defineKeymap({ Tab: named("menu") }), Priority.highest),
-        withPriority(defineKeymap({ Tab: null }), Priority.high),
-        defineKeymap({ Tab: named("indent") }),
+        withPriority(keymap.of({ Tab: named("menu") }), Priority.highest),
+        withPriority(keymap.of({ Tab: null }), Priority.high),
+        keymap.of({ Tab: named("indent") }),
       ),
     );
     expect(press("Tab")).toBe("menu");
@@ -96,10 +96,10 @@ describe("keymaps", () => {
 
   test("a command's key priority: one bound high beats a default keymap, one bound low doesn't", () => {
     const high = defineCommand({ name: "send", keys: ["Enter"], priority: Priority.high, fallback: named("send") });
-    expect(keys(union(defineKeymap({ Enter: named("split") }), high.keymap))("Enter")).toBe("send");
+    expect(keys(union(keymap.of({ Enter: named("split") }), high.keymap))("Enter")).toBe("send");
     view?.destroy();
     const low = defineCommand({ name: "send", keys: ["Enter"], fallback: named("send") });
-    expect(keys(union(defineKeymap({ Enter: named("split") }), low.keymap))("Enter")).toBe("split");
+    expect(keys(union(keymap.of({ Enter: named("split") }), low.keymap))("Enter")).toBe("split");
   });
 
   test("a key handler runs for the command's keys only: pressed, before its handlers; run another way, never", () => {

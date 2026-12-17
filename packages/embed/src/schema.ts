@@ -1,5 +1,4 @@
 import { type MediaAttrs, type MediaWidth, mediaAttrs, mediaFigureAttrs, parseMediaFigure, parseMediaSize, parseMediaWidth } from "@editor-components/media";
-import { attrsReader } from "@editor-components/core";
 import { type AttributeSpec, type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
 import {
   bookmarkPicture,
@@ -46,10 +45,8 @@ declare module "@editor-components/media" {
 /** The link an embed and a bookmark both hold. */
 const urlAttrs = { url: { default: "", validate: "string" } } as const satisfies Record<string, AttributeSpec>;
 
-const urlAttrsOf = attrsReader(urlAttrs);
-
 /** The link of an embed or a bookmark. */
-export const linkedURLOf = (node: Node): string => urlAttrsOf(node).url;
+export const linkedURLOf = (node: Node): string => node.attrs.url;
 
 const embedAttrs = {
   ...urlAttrs,
@@ -64,12 +61,6 @@ const bookmarkAttrs = {
   image: { default: null, validate: "string|null" },
   icon: { default: null, validate: "string|null" },
 } as const satisfies Record<string, AttributeSpec>;
-
-/** An embed's attributes, typed. */
-export const embedAttrsOf: (node: Node) => EmbedAttrs = attrsReader(embedAttrs);
-
-/** A bookmark's attributes, typed. */
-export const bookmarkAttrsOf: (node: Node) => BookmarkAttrs = attrsReader(bookmarkAttrs);
 
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
@@ -113,7 +104,7 @@ export const embedSpec: NodeSpec = {
 
 /** An embed as HTML: framed as `resolved` says, never by an address the document holds; without it, its link alone. */
 function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
-  const attrs = embedAttrsOf(node);
+  const attrs = node.attrs;
   const { url, width, height } = attrs;
   const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaFigureAttrs(attrs) };
   if (resolved) figure["data-provider"] = resolved.provider.name;
@@ -140,7 +131,7 @@ function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
  * `toDOM` writes an embed's link and box, with no frame.
  */
 export function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer {
-  return new DOMSerializer({ ...base.nodes, embed: (node) => embedDOM(node, resolveEmbed(embedAttrsOf(node).url, providers)) }, base.marks);
+  return new DOMSerializer({ ...base.nodes, embed: (node) => embedDOM(node, resolveEmbed(node.attrs.url, providers)) }, base.marks);
 }
 
 /** A link as a card, with its caption as content: `<figure data-node="bookmark">`. */
@@ -175,7 +166,7 @@ export const bookmarkSpec: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { url, title, description, image, icon } = bookmarkAttrsOf(node);
+    const { url, title, description, image, icon } = node.attrs;
     const href = parseEmbedURL(url)?.href ?? null;
     // Without a title, the link stands in for one, in its own slot, so it isn't read back as the title.
     const card: DOMOutputSpec[] = [title === null ? ["span", { "data-slot": "bookmark-url" }, url] : ["span", { "data-slot": "bookmark-title" }, title]];

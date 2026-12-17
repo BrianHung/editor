@@ -1,5 +1,4 @@
 import { type AttributeSpec, Fragment, type Node, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
-import { attrsReader } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { normalizeCodeLanguage } from "./languages";
 
@@ -103,9 +102,6 @@ const codeBlockAttrs = {
   wrap: { default: false, validate: "boolean" },
 } as const satisfies Record<string, AttributeSpec>;
 
-/** A code block's `language` ('' for plain text) and whether its long lines `wrap`. */
-export const codeBlockAttrsOf = attrsReader(codeBlockAttrs);
-
 /**
  * A block of code in a language (`attrs.language`, '' for plain text), with no marks. `wrap` says
  * whether long lines wrap or scroll. A caption puts it in a `code_figure` (see `codeFigureSpec`).
@@ -119,7 +115,7 @@ export const codeBlockSpec: NodeSpec = {
   defining: true,
   parseDOM,
   toDOM: (node) => {
-    const { language, wrap } = codeBlockAttrsOf(node);
+    const { language, wrap } = node.attrs;
     const attrs: Record<string, string> = {};
     if (language) attrs["data-language"] = language;
     if (wrap) attrs["data-wrap"] = "";

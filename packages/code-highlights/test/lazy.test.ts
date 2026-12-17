@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { addEffects, createState, definePlugin, type Effect, effectsIn, union } from "@editor-components/core";
+import { addEffects, createState, plugins, type StateEffect, union } from "@editor-components/core";
+import { effectsIn } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
@@ -138,7 +139,7 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
   await tick();
   expect([edited(), count.disposed]).toEqual([1, 0]);
   // Another state, with its own tokenizers and other plugins: the first one's is freed, the new one's kept.
-  view.updateState(createState(union(extension, definePlugin(new Plugin({}))), { content }));
+  view.updateState(createState(union(extension, plugins.of(new Plugin({}))), { content }));
   await tick();
   expect([count.made, count.disposed]).toEqual([2, 1]);
   expect(edited()).toBe(2);
@@ -150,7 +151,7 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
 test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
   const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
-  const effects: Effect<unknown>[] = [];
+  const effects: StateEffect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
   const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));
   await next();

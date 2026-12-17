@@ -1,17 +1,5 @@
-import {
-  skipHistory,
-  addEffects,
-  changedMapping,
-  createState,
-  defineEffect,
-  definePlugin,
-  effectOf,
-  type Extension,
-  filterDispatch,
-  positionFinders,
-  remoteEffect,
-  union,
-} from "@editor-components/core";
+import { addEffects, createState, effectValues, type Extension, plugins, StateEffect, union } from "@editor-components/core";
+import { changedMapping, filterDispatch, positionFinders, remoteEffect, skipHistory } from "@editor-components/core/internal";
 import { recordTransactions } from "@editor-components/core/binding";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
@@ -33,11 +21,11 @@ export interface Peer {
 }
 
 /** The steps a whole-document replace stands for, as a binding knows them: where they took each position. */
-const wroteAs = defineEffect<Mapping>({ set: true });
+const wroteAs = StateEffect.define<Mapping>();
 
 /** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`positionFinders`) finds them. */
 const followSteps = positionFinders.of((tr) => {
-  const mapping = effectOf(tr, wroteAs);
+  const mapping = effectValues(tr, wroteAs).at(-1);
   // Step by step, as a peer taking the steps themselves maps through them.
   return mapping ? (pos, assoc) => mapping.maps.reduce((at, map) => map.map(at, assoc), pos) : null;
 });
@@ -78,7 +66,7 @@ export function collabPeers(
           : extension
         : union(
             extension,
-            definePlugin(() => collab({ clientID: name })),
+            plugins.of(() => collab({ clientID: name })),
           ),
       { content },
     );

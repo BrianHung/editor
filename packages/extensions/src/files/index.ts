@@ -1,6 +1,6 @@
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue } from "@editor-components/core";
+import { type Extension, Facet, facetValue, plugins } from "@editor-components/core";
 
 /** What a `defineFilePasteHandler` handler is given: the files pasted, and the paste. */
 export interface FilePasteOptions {
@@ -37,7 +37,7 @@ function isPictureOfText(view: EditorView, data: DataTransfer | null): boolean {
 }
 
 /** One plugin for both facets: it asks the handlers in priority order, first one to take the files wins. */
-const filesPlugin: Extension<never, never> = definePlugin(
+const filesPlugin: Extension = plugins.of(
   () =>
     new Plugin({
       props: {
@@ -59,13 +59,13 @@ const filesPlugin: Extension<never, never> = definePlugin(
 );
 
 /** The handlers of pasted files, highest priority first. */
-const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = defineFacet<FileHandler<FilePasteOptions>>({
+const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = Facet.define<FileHandler<FilePasteOptions>>({
   name: "filePasteHandlers",
   enables: filesPlugin,
 });
 
 /** The handlers of dropped files, highest priority first. */
-const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = defineFacet<FileHandler<FileDropOptions>>({
+const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = Facet.define<FileHandler<FileDropOptions>>({
   name: "fileDropHandlers",
   enables: filesPlugin,
 });
@@ -75,14 +75,14 @@ const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = defineFacet<FileHa
  * `defineFilePasteHandler(({ view, files }) => upload(view, files))`. Return true when it took them.
  * Handlers run highest priority first, until one does.
  */
-export const defineFilePasteHandler = (handler: FileHandler<FilePasteOptions>): Extension<never, never> => filePasteHandlers.of(handler);
+export const defineFilePasteHandler = (handler: FileHandler<FilePasteOptions>): Extension => filePasteHandlers.of(handler);
 
 /**
  * Files dropped on the editor from outside it come to `handler`, with the position they fell at:
  * `defineFileDropHandler(({ view, files, pos }) => upload(view, files, pos))`. Return true when it
  * took them; ProseMirror then prevents the drop's default. Handlers run highest priority first, until one does.
  */
-export const defineFileDropHandler = (handler: FileHandler<FileDropOptions>): Extension<never, never> => fileDropHandlers.of(handler);
+export const defineFileDropHandler = (handler: FileHandler<FileDropOptions>): Extension => fileDropHandlers.of(handler);
 
 /**
  * A size in bytes as people read it: `8 B`, `24.5 KB`, `3 MB`. Powers of 1024, one decimal under

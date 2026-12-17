@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, allowDocChange, type Effect, facetValue } from "@editor-components/core";
+import { addEffects, allowDocChange, facetValue, type StateEffect } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -6,7 +7,7 @@ import { type MediaBlockSpec, type MediaSize, mediaSpec } from "./spec";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
 import { findUpload, mediaKey, type Upload, uploadDone, uploadFailed, uploadProgress, uploadSettled } from "./state";
 import { type MediaUploadProgress, uploaderOf } from "./uploader";
-import { mediaAttrsOf, optionalTextAttr } from "./schema";
+import { optionalTextAttr } from "./schema";
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for
@@ -30,7 +31,7 @@ const SETTLE_GRACE = 5_000;
 export function sizeAttrs(node: Node, { width, height }: MediaSize, spec?: MediaBlockSpec): Record<string, unknown> {
   if (!("aspectRatio" in node.attrs) || !(width > 0) || !(height > 0)) return {};
   const attrs: Record<string, unknown> = { aspectRatio: Math.round((width / height) * 10000) / 10000 };
-  if (!spec?.naturalWidth && "width" in node.attrs && mediaAttrsOf(node).width === null) attrs.width = Math.round(width);
+  if (!spec?.naturalWidth && "width" in node.attrs && node.attrs.width === null) attrs.width = Math.round(width);
   return attrs;
 }
 
@@ -63,7 +64,7 @@ const nothingSaid = (): Said => ({ progress: new Map(), shapes: new Map(), faile
  */
 interface Batch {
   tr: Transaction;
-  effects: Effect<unknown>[];
+  effects: StateEffect<unknown>[];
   replaced: { pos: number; attrs: Record<string, unknown> }[];
 }
 

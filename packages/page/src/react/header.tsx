@@ -2,7 +2,7 @@ import { createContext, forwardRef, type KeyboardEvent, type ReactNode, type Ref
 import { Part, type PartProps } from "@editor-components/react";
 import { mergeProps, useMove, useObjectRef } from "react-aria";
 import type { UsePageHeader } from "./use-page-header";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);

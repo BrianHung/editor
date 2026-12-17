@@ -10,20 +10,20 @@ import {
   createState,
   defineMarks,
   defineMode,
+  defineNodes,
+  deleteBackward,
+  dispatchTransaction,
+  enter,
+  type Extension,
   indent,
   modeOf,
   outdent,
-  setMode,
-  deleteBackward,
-  enter,
-  defineNodes,
-  definePlugin,
-  dispatchTransaction,
-  type Extension,
   parseContent,
+  plugins,
+  redo,
+  setMode,
   toggleMark,
   undo,
-  redo,
   union,
 } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
@@ -103,7 +103,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(extension(), defineYjsSync(doc.getXmlFragment("pm")), definePlugin(yUndoPlugin()), defineYjsPositions()), start);
+      const { view, destroy } = viewOf(union(extension(), defineYjsSync(doc.getXmlFragment("pm")), plugins.of(yUndoPlugin()), defineYjsPositions()), start);
       return {
         view,
         undo: undoCommand,
@@ -141,7 +141,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
       const stop = doc.subscribeLocalUpdates((update) => void out.push(update));
       // No block ids: the ids a Loro undo's append gives back stay in the editor (loro-prosemirror
       // writes nothing while it undoes, and a later write would be a new undo step, ending the redo).
-      const { view, destroy } = viewOf(union(extension(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))), start);
+      const { view, destroy } = viewOf(union(extension(), defineLoroSync({ doc }), plugins.of(LoroUndoPlugin({ doc }))), start);
       return {
         view,
         undo: (state, dispatch) => loroUndo(state, dispatch ?? (() => {})),

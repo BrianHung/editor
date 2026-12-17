@@ -1,4 +1,3 @@
-import { imageAttrsOf } from "#internal";
 import { setMediaAttrs } from "@editor-components/media";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
@@ -10,7 +9,7 @@ const IMAGE = ["image"] as const;
 /** The alt text of the image at `pos`, or null when there is none there. */
 function altAt(state: EditorState, pos: number | null): string | null {
   const node = pos === null ? null : state.doc.nodeAt(pos);
-  return node ? imageAttrsOf(node).alt : null;
+  return node ? node.attrs.alt : null;
 }
 
 /** The image a toolbar is for, and what can be done to it: the media toolbar, with alt text. */

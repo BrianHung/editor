@@ -2,7 +2,7 @@
 import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, defineNodes, defineNodeViews, getHTML, union } from "@editor-components/core";
+import { createState, defineNodes, getHTML, nodeViews, union } from "@editor-components/core";
 import { defineBlockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
 
 const nodes = defineNodes({
@@ -16,7 +16,7 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   const extension = union(
     nodes,
     defineBlockWidth({ type: "box", widths: ["wide"] }),
-    defineNodeViews({
+    nodeViews.of({
       box: () => {
         const dom = document.createElement("div");
         return { dom, contentDOM: dom };

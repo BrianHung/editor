@@ -1,16 +1,5 @@
-import {
-  definePlugin,
-  facets,
-  historyTransactions,
-  isEditable,
-  isRemoteTransaction,
-  redo,
-  setUndoGroup,
-  skipsHistory,
-  undo,
-  undoGroupOf,
-  union,
-} from "@editor-components/core";
+import { dispatchFilters, isEditable, isRemoteTransaction, plugins, redo, undo, union } from "@editor-components/core";
+import { historyTransactions, setUndoGroup, skipsHistory, undoGroupOf } from "@editor-components/core/internal";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history, isHistoryTransaction as isHistoryStep, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
@@ -108,7 +97,7 @@ const lastEdit = new PluginKey<LastEdit>("lastEdit");
  */
 const placeEdits = (group: UndoGrouping, delay: number) =>
   union(
-    definePlugin(
+    plugins.of(
       new Plugin({
         key: lastEdit,
         state: {
@@ -117,7 +106,7 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
         },
       }),
     ),
-    facets.dispatchFilters.of((tr, state) => {
+    dispatchFilters.of((tr, state) => {
       const last = lastEdit.getState(state);
       if (!last || !placed(tr, state)) return tr;
       const place = group({ tr, state, previous: last.tr, delay });
@@ -134,7 +123,7 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
  */
 export function defineHistory({ depth = 200, newGroupDelay = 500, group = undoGrouping.nearby }: HistoryOptions = {}) {
   return union(
-    definePlugin(history({ depth, newGroupDelay })),
+    plugins.of(history({ depth, newGroupDelay })),
     historyTransactions.of(isHistoryStep),
     undo.handler((state, dispatch) => isEditable(state) && historyUndo(state, dispatch)),
     redo.handler((state, dispatch) => isEditable(state) && historyRedo(state, dispatch)),

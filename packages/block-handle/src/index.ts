@@ -1,23 +1,17 @@
 import {
-  skipHistory,
   addEffects,
-  changedMapping,
   defineCommand,
-  defineEffect,
-  definePlugin,
-  type Effect,
-  effectsIn,
   isDOMElement,
-  isDOMNode,
   isRemoteTransaction,
-  mapPos,
-  pluginViewOf,
+  plugins,
   Priority,
+  StateEffect,
   transactionListeners,
   type TransactionUpdate,
   union,
   ViewPlugin,
 } from "@editor-components/core";
+import { changedMapping, effectsIn, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -35,8 +29,8 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 /** The block handle's state, or null in an editor without `defineBlockHandle`. */
 export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const setMenu = defineEffect<BlockHandleState["menu"]>();
-const setDragging = defineEffect<boolean>();
+const setMenu = StateEffect.define<BlockHandleState["menu"]>();
+const setDragging = StateEffect.define<boolean>();
 
 function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
   let { menu, dragging } = value;
@@ -48,7 +42,7 @@ function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
 }
 
 /** A transaction of the handle's alone, outside the history. */
-const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
+const handleTr = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
 
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>
@@ -76,7 +70,7 @@ export const closeBlockMenu: Command = (state, dispatch) => {
 
 /** Hide the handle until the pointer moves over a block again. */
 export function hideBlockHandle(view: EditorView): void {
-  pluginViewOf(view, handles)?.hover.set(null);
+  handles.get(view)?.hover.set(null);
 }
 
 /**
@@ -123,7 +117,7 @@ class Hover implements BlockHover {
  * makes no transaction. Another peer's edit moves it; typing and `hideBlockHandle` clear it. Null
  * in an editor without `defineBlockHandle`.
  */
-export const blockHoverOf = (view: EditorView): BlockHover | null => pluginViewOf(view, handles)?.hover ?? null;
+export const blockHoverOf = (view: EditorView): BlockHover | null => handles.get(view)?.hover ?? null;
 
 /** Whether an event is a drag's, from any window. */
 const isDragEvent = (event: Event): event is DragEvent => "dataTransfer" in event;
@@ -338,7 +332,7 @@ const plugin = new Plugin<BlockHandleState>({
   view: handles.view,
 });
 
-const followEdits = (update: TransactionUpdate) => pluginViewOf(update.view, handles)?.followEdits(update);
+const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.followEdits(update);
 
 /**
  * The handle beside the block under the pointer (`blockHoverOf(view)`, outside the state) and its
@@ -347,5 +341,5 @@ const followEdits = (update: TransactionUpdate) => pluginViewOf(update.view, han
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function defineBlockHandle() {
-  return union(definePlugin(plugin), transactionListeners.of(followEdits), openBlockMenu.keymap);
+  return union(plugins.of(plugin), transactionListeners.of(followEdits), openBlockMenu.keymap);
 }

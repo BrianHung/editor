@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { createState, defineNodes, editorError, isEditorError, logWarning } from "../src";
+import { createState, defineNodes, isEditorError } from "../src";
+import { editorError, logWarning } from "../src/internal";
 
 test("an error the packages throw carries its code, and keeps its standard class", () => {
   const thrown = (() => {

@@ -1,6 +1,6 @@
 import type { Node } from "prosemirror-model";
 import { createContext, useContext } from "react";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 /** A code block, as its header and preview read it. */
 export interface UseCodeBlock {

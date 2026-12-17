@@ -4,20 +4,20 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   addEffects,
   addTransactionListener,
+  Compartment,
   createState,
-  defineCompartment,
-  defineEffect,
   defineNodes,
-  definePlugin,
   dispatchTransaction,
   effectValues,
   type Extension,
   onEffect,
-  remoteEffect,
+  plugins,
+  StateEffect,
   transactionListeners,
   type TransactionUpdate,
   union,
 } from "../src";
+import { remoteEffect } from "../src/internal";
 import { recordTransactions } from "../src/binding";
 
 const nodes = defineNodes({
@@ -26,7 +26,7 @@ const nodes = defineNodes({
   text: {},
 });
 
-const ping = defineEffect<string>();
+const ping = StateEffect.define<string>();
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -135,7 +135,7 @@ test("a transaction a plugin appends is heard with the one it follows, after it"
       trs.some((tr) => tr.docChanged && !tr.getMeta("appended")) ? state.tr.insertText("?").setMeta("appended", true) : null,
   });
   const v = mount(
-    definePlugin(appender),
+    plugins.of(appender),
     transactionListeners.of(({ transactions }) => order.push(...transactions.map((tr) => (tr.getMeta("appended") ? "appended" : "typed")))),
   );
   v.dispatch(v.state.tr.insertText("!"));
@@ -145,11 +145,11 @@ test("a transaction a plugin appends is heard with the one it follows, after it"
 
 test("a reconfigured view keeps hearing each transaction once, those dispatched with the change included", () => {
   const heard = vi.fn();
-  const slot = defineCompartment();
+  const slot = new Compartment();
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  v.updateState(slot.reconfigure(pingedState, definePlugin(new Plugin({}))));
+  v.updateState(slot.reconfigure(pingedState, plugins.of(new Plugin({}))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });

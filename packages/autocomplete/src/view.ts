@@ -1,4 +1,5 @@
-import { addEffects, editorError, type Filled, skipHistory } from "@editor-components/core";
+import { addEffects, type Filled } from "@editor-components/core";
+import { editorError, skipHistory } from "@editor-components/core/internal";
 import type { EditorState, PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { Announcer } from "./announce";

@@ -3,7 +3,7 @@ import { Part, type PartProps, type RenderProp, useEditorView } from "@editor-co
 import { createContext, forwardRef, type ReactNode, useContext, useRef } from "react";
 import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 

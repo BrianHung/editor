@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, changedRanges, defineEffect, effectOf, effectValues, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, effectValues, isRemoteTransaction, StateEffect } from "@editor-components/core";
+import { changedRanges, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside, rowAt } from "./commands";
@@ -20,10 +21,10 @@ export interface ColumnWidthsPreview {
   widths: readonly number[];
 }
 
-const setDrop = defineEffect<ColumnDrop | null>({ set: true });
-const setPreview = defineEffect<ColumnWidthsPreview | null>({ set: true });
+const setDrop = StateEffect.define<ColumnDrop | null>();
+const setPreview = StateEffect.define<ColumnWidthsPreview | null>();
 /** On the transaction that repaired every row. */
-const repaired = defineEffect<null>();
+const repaired = StateEffect.define<null>();
 
 export const columnsKey = new PluginKey<ColumnsState>("columns");
 
@@ -131,9 +132,9 @@ export function columnsPlugin() {
           // A peer repairs only its own edits, but two edits that meet can leave a row to repair.
           if (isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
         }
-        const dropped = effectOf(tr, setDrop);
+        const dropped = effectValues(tr, setDrop).at(-1);
         if (dropped !== undefined) drop = dropped;
-        const previewed = effectOf(tr, setPreview);
+        const previewed = effectValues(tr, setPreview).at(-1);
         if (previewed !== undefined) preview = previewed;
         if (effectValues(tr, repaired).length > 0) stale = false;
         return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };

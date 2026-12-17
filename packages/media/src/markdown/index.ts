@@ -1,4 +1,4 @@
-import { isSafeMediaSrc, mediaAttrsOf, parseMediaAlign, parseMediaWidth } from "@editor-components/media";
+import { isSafeMediaSrc, parseMediaAlign, parseMediaWidth } from "@editor-components/media";
 import {
   container,
   defineMarkdown,
@@ -12,20 +12,19 @@ import {
   writeContainer,
 } from "@editor-components/markdown";
 import { type Node, Schema } from "prosemirror-model";
-import { fileAttrsOf, inlineImageAttrsOf, videoAttrsOf } from "#internal";
 
 /** A link destination as Markdown writes it: in angle brackets when it has spaces or parentheses. */
 const destination = (src: string) => (/[\s()<>]/.test(src) ? `<${src.replace(/[<>]/g, encodeURIComponent)}>` : src);
 
 /** `![alt](src "title")`. */
 function imageMarkdown(state: MarkdownSerializerState, node: Node): string {
-  const { src, alt, title } = inlineImageAttrsOf(node);
+  const { src, alt, title } = node.attrs;
   return `![${state.esc(alt ?? "")}](${destination(src)}${title ? ` "${title.replace(/[\\"]/g, "\\$&")}"` : ""})`;
 }
 
 /** Whether an image block is written as a figure: it has a caption, a width or an alignment. */
 const isFigure = (node: Node) => {
-  const { width, align } = mediaAttrsOf(node);
+  const { width, align } = node.attrs;
   return node.content.size > 0 || width !== null || align !== "center";
 };
 
@@ -96,7 +95,7 @@ export const defineMediaMarkdown = () =>
     containers: { image: isFigure, video: true, file: true },
     nodes: {
       image: (state, node) => {
-        const { width, align } = mediaAttrsOf(node);
+        const { width, align } = node.attrs;
         if (!isFigure(node)) {
           state.write(imageMarkdown(state, node));
           state.closeBlock(node);
@@ -115,11 +114,11 @@ export const defineMediaMarkdown = () =>
         state.text(imageMarkdown(state, node), false);
       },
       video: (state, node) => {
-        const { src, poster, title, width, align } = videoAttrsOf(node);
+        const { src, poster, title, width, align } = node.attrs;
         writeContainer(state, node, "video", { src, poster, title, width, align: alignOf(align) }, (inner) => inner.renderInline(node));
       },
       file: (state, node) => {
-        const { src, name, size, mimeType } = fileAttrsOf(node);
+        const { src, name, size, mimeType } = node.attrs;
         writeContainer(state, node, "file", { src, name, size, mimeType });
       },
     },
