@@ -380,8 +380,7 @@
         "@editor-components/math",
         "@editor-components/react",
         "@editor-components/toolbar",
-        "prosemirror-view",
-        "react-aria"
+        "prosemirror-view"
       ],
       "registryDependencies": ["@editor/init", "utils", "@editor/block-types", "@editor/editor-tooltip", "@editor/editor-icons"],
       "files": [
@@ -425,8 +424,7 @@
         "@editor-components/react",
         "@editor-components/toolbar",
         "prosemirror-state",
-        "prosemirror-view",
-        "react-aria"
+        "prosemirror-view"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -495,7 +493,7 @@
       "type": "registry:ui",
       "title": "Media Controls",
       "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On Base UI.",
-      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons"],
       "files": [
         {
@@ -719,16 +717,7 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
-      "dependencies": [
-        "@base-ui/react",
-        "@editor-components/extensions",
-        "@editor-components/find",
-        "@editor-components/react",
-        "@editor-components/toolbar",
-        "react-aria",
-        "react-stately",
-        "@react-aria/live-announcer"
-      ],
+      "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
       "files": [
         {
@@ -756,7 +745,7 @@
       "type": "registry:ui",
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
-      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
       "registryDependencies": ["@editor/init", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons"],
       "files": [
         {
@@ -770,7 +759,7 @@
       "type": "registry:ui",
       "title": "Link Preview",
       "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view"],
       "registryDependencies": ["@editor/init", "utils"],
       "files": [
         {
@@ -804,8 +793,7 @@
         "@editor-components/link-popover",
         "@editor-components/react",
         "prosemirror-state",
-        "prosemirror-view",
-        "react-aria"
+        "prosemirror-view"
       ],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
       "files": [
@@ -834,7 +822,7 @@
       "type": "registry:ui",
       "title": "Page Header",
       "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
-      "dependencies": ["@base-ui/react", "@editor-components/page", "@editor-components/react", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/page", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "@editor/editor-menu", "@editor/emoji-picker", "@editor/media-controls"],
       "files": [
         {
