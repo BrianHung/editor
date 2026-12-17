@@ -28,7 +28,7 @@ import {
   toggleMark,
   union,
 } from "../src";
-import { isAllowedDocChange } from "../src/internal";
+import { isAllowedDocChange } from "../src";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {

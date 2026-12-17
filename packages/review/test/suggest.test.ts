@@ -1,4 +1,4 @@
-import { allowDocChange, defineMode, deleteBackward, type EditorMode, setMode, undo, union } from "@editor-components/core";
+import { allowDocChange, bookkeeping, defineMode, deleteBackward, type EditorMode, setMode, union, undo } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { BlockSelection, defineBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -293,11 +293,18 @@ test("a suggestion reaches the other peer as it is, and another peer's edit reac
   expect(bo.state.doc.textContent).toBe("Oh, Hello!");
 });
 
-test("a change the app makes on its own (allowDocChange) goes in as it is, not as a suggestion", () => {
+test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
+  const { view } = suggesting("<p>Hello world</p>");
+  view.dispatch(bookkeeping(view.state.tr.insertText("!", 12)));
+  expect(view.state.doc.textContent).toBe("Hello world!");
+  expect(changesOf(view.state)).toEqual([]);
+});
+
+test("an edit only let past the mode (allowDocChange) is still recorded as a suggestion", () => {
   const { view } = suggesting("<p>Hello world</p>");
   view.dispatch(allowDocChange(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
-  expect(changesOf(view.state)).toEqual([]);
+  expect(changesOf(view.state)).toHaveLength(1);
 });
 
 test("proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept", () => {
@@ -579,7 +586,7 @@ test("a list item's paragraph after a struck one can't be turned into a heading,
     schema.nodes.paragraph!.create(null, schema.text("gone"), [deleted]),
     schema.nodes.paragraph!.create(null, schema.text("new"), [inserted]),
   ]);
-  view.dispatch(allowDocChange(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
+  view.dispatch(bookkeeping(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
   const suggested = view.state.doc;
   select(10);
   view.dispatch(view.state.tr.setBlockType(10, 10, schema.nodes.heading!, { level: 1 }));
@@ -597,7 +604,7 @@ test("a paste over the second half of a line Return parted, with a block suggest
     schema.nodes.paragraph!.create(null, schema.text("mid"), inserted("mid")),
     paragraph(schema.text("\u200B", inserted("break")), schema.text("quote")),
   ]);
-  view.dispatch(allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
+  view.dispatch(bookkeeping(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
   select(start(view, "quote") + 1, start(view, "quote") + 6);
   paste(view, "<p>x</p><p>y</p>");
   setMode("edit")(view.state, view.dispatch);

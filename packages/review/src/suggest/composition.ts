@@ -2,6 +2,7 @@
 import { allowDocChange, modeOf } from "@editor-components/core";
 import { imeCompositionOf, skipHistory } from "@editor-components/core/internal";
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
+import { closeHistory } from "prosemirror-history";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Mapping, ReplaceStep, type Step } from "prosemirror-transform";
 import { type Node, Slice } from "prosemirror-model";
@@ -9,6 +10,13 @@ import { asProposal } from "./record";
 
 /** Whether ProseMirror dispatched `tr` for text an IME is composing. */
 export const isComposed = (tr: Transaction) => imeCompositionOf(tr) !== null;
+
+/**
+ * `tr`, which an IME composed, let through as typed. The composition is an undo step of its own,
+ * apart from the edits before it and after it: its record takes back what it composed and maps over
+ * whatever a peer did meanwhile, and only within one step does an undo map that back exactly.
+ */
+export const composedAsTyped = (tr: Transaction, state: EditorState): Transaction => allowDocChange(composingKey.getState(state) ? tr : closeHistory(tr));
 
 /** A step made since a composition began: the document it applies to, and whether the IME made it. */
 interface Made {
@@ -119,6 +127,7 @@ export const compositionPlugin = () =>
           const value = composingKey.getState(view.state);
           if (view.isDestroyed || view.composing || !value) return;
           view.dispatch(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null));
+          view.dispatch(closeHistory(view.state.tr));
         });
       },
     }),

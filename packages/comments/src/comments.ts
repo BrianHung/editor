@@ -5,7 +5,7 @@ import { type Command, type EditorState, Plugin, PluginKey, type Transaction } f
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { anchorsOf, type CommentAnchor, type CommentRange, checkAnchor, comment, mapAnchor } from "./anchor";
 import { emptyJournal, forget, type Journal, recall, record } from "./journal";
-import { type Cuts, foundAgain, mapComments, without } from "./mapping";
+import { foundAgain, mapComments } from "./mapping";
 
 /** What `commentsOf` returns. */
 export interface CommentsState {
@@ -17,8 +17,6 @@ export interface CommentsState {
 
 interface PluginState extends CommentsState {
   decorations: DecorationSet;
-  /** Content deleted from under each comment's ends, so undo can put the ends back with it. */
-  cuts: ReadonlyMap<string, Cuts>;
   /** The anchors at each document this peer's edits went through, for undo and redo to put back. */
   journal: Journal;
 }
@@ -103,8 +101,8 @@ export interface CommentsOptions {
 }
 
 /** What `tr`'s effects make of the comments, in order: `sequence(addComment(a), addComment(b))` adds both. `told` says whether any did. */
-function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "cuts" | "journal" | "active">) {
-  let { comments, cuts, journal, active } = held;
+function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "journal" | "active">) {
+  let { comments, journal, active } = held;
   let told = false;
   for (const effect of effectsIn(tr)) {
     if (effect.is(setEffect)) {
@@ -117,26 +115,22 @@ function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments"
       });
       if (!moved.length && same(loaded, comments)) continue;
       comments = loaded;
-      // An anchor loaded where it already was keeps its cuts, and undo keeps what it knows of it; a
-      // moved, new or removed one has neither.
-      cuts = new Map([...cuts].filter(([id]) => !moved.includes(id)));
+      // An anchor loaded where it already was keeps what undo knows of it; a moved, new or removed one doesn't.
       for (const id of moved) journal = forget(journal, id);
     } else if (effect.is(addEffect)) {
       const added = comment(effect.value);
       comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
-      cuts = without(cuts, added.id);
       journal = forget(journal, added.id);
     } else if (effect.is(removeEffect)) {
       const removed = effect.value;
       comments = comments.filter((c) => c.id !== removed);
-      cuts = without(cuts, removed);
       journal = forget(journal, removed);
     } else if (effect.is(activeEffect)) {
       active = effect.value;
     } else continue;
     told = true;
   }
-  return { comments, cuts, journal, active, told };
+  return { comments, journal, active, told };
 }
 
 /**
@@ -149,11 +143,11 @@ export function commentsPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, cuts: new Map(), journal: emptyJournal }),
+      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, journal: emptyJournal }),
       apply(tr, prev, _old, state) {
         const history = isUndoRedo(tr, state);
-        const mapped = tr.docChanged ? mapComments(tr, history, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
-        let { comments, cuts, restored } = mapped;
+        let comments = tr.docChanged ? mapComments(tr, prev.comments) : prev.comments;
+        let restored = false;
         // A binding's change, another peer's or its own undo: it found the ends again where it can.
         if (tr.docChanged) {
           // Found again elsewhere, or orphaned: the mapped highlight is no longer where the anchor is.
@@ -170,13 +164,13 @@ export function commentsPlugin(): Plugin<PluginState> {
             restored = true;
           }
         } else journal = record(journal, tr, state, prev.comments, comments);
-        const effects = applyCommentEffects(tr, { comments, cuts, journal, active: prev.active });
-        ({ comments, cuts, journal } = effects);
+        const effects = applyCommentEffects(tr, { comments, journal, active: prev.active });
+        ({ comments, journal } = effects);
         const { told } = effects;
         const active = effects.active && comments.some((c) => c.id === effects.active) ? effects.active : null;
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged
-            ? { ...prev, cuts, journal, decorations: prev.decorations.map(changedMapping(tr), tr.doc) }
+            ? { ...prev, journal, decorations: prev.decorations.map(changedMapping(tr), tr.doc) }
             : journal === prev.journal
               ? prev
               : { ...prev, journal };
@@ -187,7 +181,7 @@ export function commentsPlugin(): Plugin<PluginState> {
           !told && tr.docChanged && !restored && !wroteAtInnerEdge(tr, prev.comments)
             ? prev.decorations.map(changedMapping(tr), tr.doc)
             : decorate(state.doc, comments, active);
-        return { comments, active, decorations, cuts, journal };
+        return { comments, active, decorations, journal };
       },
     },
     props: {

@@ -2,6 +2,7 @@ import { createDedentListCommand, createIndentListCommand, isListNode } from "pr
 import type { Node } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { isFolded } from "../toggle-list/fold";
+import { keepingPlainItems, unwrapBare } from "./plain";
 
 /** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
 export const withFlatList =
@@ -57,11 +58,11 @@ function strictTo(state: EditorState): { strict: true; to?: number } {
  * Nest the selected items one level deeper, under the item before them (Tab). Strict, as a page of
  * blocks has it: an item is never more than one level under the line above.
  */
-export const indentList: Command = withFlatList((state, dispatch, view) => createIndentListCommand(strictTo(state))(state, dispatch, view));
+export const indentList: Command = withFlatList(keepingPlainItems((state, dispatch, view) => createIndentListCommand(strictTo(state))(state, dispatch, view)));
 const dedent: Command = (state, dispatch, view) => createDedentListCommand(strictTo(state))(state, dispatch, view);
 /**
  * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
- * its list by Backspace, or by Enter when empty.
+ * its list by Backspace, or by Enter when empty. A plain item left with only its line is that line.
  */
 export const outdentList: Command = withFlatList((state, dispatch, view) => {
   const { $from } = state.selection;
@@ -71,7 +72,7 @@ export const outdentList: Command = withFlatList((state, dispatch, view) => {
   if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
   const split = splitOut(state);
   if (split) {
-    dispatch?.(split.scrollIntoView());
+    dispatch?.(unwrapBare(split).scrollIntoView());
     return true;
   }
   // prosemirror-flat-list's dedent throws on some items holding a code figure ("Content does not
@@ -82,6 +83,6 @@ export const outdentList: Command = withFlatList((state, dispatch, view) => {
   } catch {
     return false;
   }
-  if (tr) dispatch?.(tr);
+  if (tr) dispatch?.(unwrapBare(tr));
   return true;
 });

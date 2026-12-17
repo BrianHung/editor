@@ -1,6 +1,8 @@
 import {
   addEffects,
   allowDocChange,
+  bookkeeping,
+  directEdit,
   defineEffect,
   defineFacet,
   type Effect,
@@ -228,12 +230,6 @@ export const setAttrs = (tr: Transaction, pos: number, attrs: Record<string, unk
   return tr;
 };
 
-/**
- * A write an upload makes on its own (its shape, its source going in, its marker coming off): never
- * the person's, so no mode refuses it and none records it as a suggestion, and undo skips it.
- */
-export const bookkeeping = (tr: Transaction) => skipHistory(allowDocChange(tr));
-
 /** What the uploads have said since the last flush, to write in one transaction for every upload. */
 interface Said {
   progress: Map<string, number>;
@@ -422,8 +418,8 @@ export class Uploads {
     const { view } = this;
     if (effects.length) view.dispatch(addEffects(tr.docChanged ? bookkeeping(tr) : skipHistory(tr), ...effects));
     if (!replaced.length) return;
-    // The person's own step, in history, but no mode they switched to while it ran refuses it.
-    const next = allowDocChange(view.state.tr);
+    // The person's own step, in history, but no mode they switched to while it ran refuses it or records it.
+    const next = directEdit(allowDocChange(view.state.tr));
     for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
     view.dispatch(next);
   }

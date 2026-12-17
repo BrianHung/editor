@@ -18,6 +18,8 @@ const PIECES = [
   "a",
   "bc",
   " ",
+  "it ",
+  " and ",
   "  ",
   "*",
   "**",
@@ -41,7 +43,7 @@ const PIECES = [
   "é",
 ];
 const MARKS = ["strong", "em", "strike", "code", "underline", "link", "subscript", "superscript"].filter((name) => schema.marks[name]);
-const KINDS = ["text", "text", "text", "text", "math", "break"];
+const KINDS = ["text", "text", "text", "text", "run", "run", "math", "break"];
 
 function generate(seed: number): Action[] {
   const next = random(seed);
@@ -64,6 +66,17 @@ function inline(schema: Schema, actions: Action[]): Node[] {
     const text = [pick(PIECES, a), pick(PIECES, b), pick(PIECES, c)].slice(0, 1 + Math.floor(d * 3)).join("");
     if (kind === "break") return [schema.nodes.hard_break!.create()];
     if (kind === "math") return [schema.nodes.math_inline!.create(null, schema.text(text))];
+    // One mark over three pieces, each with marks of its own that end inside it: emphasis ending
+    // inside a strike, before whitespace and a link.
+    if (kind === "run") {
+      const outer = marksOf(d);
+      return [a, b, c].map((at) =>
+        schema.text(
+          pick(PIECES, at)!,
+          marksOf((at * 3.7) % 1).reduce((set, mark) => mark.addToSet(set), outer),
+        ),
+      );
+    }
     return [schema.text(text, marksOf(d))];
   });
 }

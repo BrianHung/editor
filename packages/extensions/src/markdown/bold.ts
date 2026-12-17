@@ -1,12 +1,12 @@
 import { defineMarkdown, htmlElement } from "@editor-components/markdown";
-import { emphasisWriter } from "./defaults";
+import { delimiterWriter } from "./defaults";
 
 const element = htmlElement("html_strong", (tag) => tag === "strong" || tag === "b");
 
-/** Bold as `**`, `__` or `<strong>`, whichever reads back where it opens (`emphasisWriter`). */
+/** Bold as `**`, `__` or `<strong>`, whichever reads back where it opens (`delimiterWriter`). */
 export const defineBoldMarkdown = () =>
   defineMarkdown({
-    marks: { strong: emphasisWriter("strong", { stars: "**", underscores: "__", element: "strong" }) },
+    marks: { strong: delimiterWriter({ delimiter: "**", underscores: "__", element: "strong" }) },
     tokens: { strong: { mark: "strong" }, html_strong: { mark: "strong" } },
     plugins: [element],
   });

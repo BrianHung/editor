@@ -87,4 +87,6 @@ export { ViewPlugin } from "./view";
 export { isInCode } from "./content";
 export { type DiagnosticCode, type EditorDiagnostic, type EditorError, isEditorError } from "./diagnostic";
 export { attrsReader, type AttrsOf } from "./attrs";
-export { allowDocChange } from "./transaction";
+export { allowDocChange, bookkeeping, directEdit, isAllowedDocChange, isDirectEdit } from "./transaction";
+export { keepsBlockMarks } from "./node-marks";
+export type { DiagnosticCodes } from "./diagnostic-codes";

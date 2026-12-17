@@ -1,5 +1,5 @@
-import { addEffects, allowDocChange, defineEffect, effectValues, facetValue, isRemoteTransaction, ViewPlugin } from "@editor-components/core";
-import { changedMapping, changedRanges, mapPos, skipHistory } from "@editor-components/core/internal";
+import { addEffects, bookkeeping, defineEffect, effectValues, facetValue, isRemoteTransaction, ViewPlugin } from "@editor-components/core";
+import { changedMapping, changedRanges, mapPos } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
@@ -93,8 +93,8 @@ const lookupViews = ViewPlugin.define((): PluginView => {
         // Null when the lookup failed: the card stays as it was.
         const settle = (meta: BookmarkMetadata | null) => {
           if (view.isDestroyed) return;
-          // The editor's own write, not the person's: every mode lets it through, and undo skips it.
-          const tr = skipHistory(allowDocChange(view.state.tr));
+          // The editor's own write, not the person's.
+          const tr = bookkeeping(view.state.tr);
           if (meta) fill(tr, url, meta);
           view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
         };

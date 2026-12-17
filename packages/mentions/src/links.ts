@@ -1,5 +1,5 @@
-import { allowDocChange, definePlugin, type Extension, isRemoteTransaction, transactionListener, union, ViewPlugin } from "@editor-components/core";
-import { changedRanges, skipHistory } from "@editor-components/core/internal";
+import { bookkeeping, definePlugin, type Extension, isRemoteTransaction, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import { isSafeURL } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
@@ -82,8 +82,8 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: title || url, icon: title ? iconOf(meta?.icon) : null });
     }
   });
-  // The page's title isn't the reader's edit: no mode refuses it, as a bookmark's card isn't refused.
-  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
+  // The page's title isn't the reader's edit, as a bookmark's card isn't.
+  if (tr.docChanged) view.dispatch(bookkeeping(tr));
 }
 
 /** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */

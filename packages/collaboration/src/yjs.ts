@@ -1,9 +1,11 @@
 import { definePlugin, type Extension, facetValue, union } from "@editor-components/core";
 import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
+import { nodeMarksAsAttrs } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import {
   absolutePositionToRelativePosition,
+  type ProsemirrorBinding,
   relativePositionToAbsolutePosition,
   yCursorPlugin,
   ySyncPlugin,
@@ -21,16 +23,49 @@ import { presencePlugin } from "./presence";
 /** What y-prosemirror's `ySyncPlugin` takes besides the fragment. */
 export type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
 
+const guarded = new WeakSet<ProsemirrorBinding>();
+
+/**
+ * y-prosemirror puts a node selection back after another peer's change where the node was, and
+ * throws where that peer deleted it and no node follows: the change is then never drawn, and the
+ * editor parts from its document. Such a change is drawn again with the selection put back as text
+ * there (docs/upstream/y-prosemirror-node-selection.md). Its view goes before the binding's, which
+ * starts listening to the fragment with the drawing as it is then.
+ */
+const nodeSelectionGuard = new Plugin({
+  view(view) {
+    const binding: ProsemirrorBinding | undefined = ySyncPluginKey.getState(view.state)?.binding;
+    if (binding && !guarded.has(binding)) {
+      guarded.add(binding);
+      const draw: (...args: unknown[]) => void = binding._observeFunction;
+      binding._observeFunction = (...args: unknown[]) => {
+        const selection = binding.beforeTransactionSelection;
+        try {
+          draw(...args);
+        } catch (error) {
+          if (selection?.type !== "node") throw error;
+          binding.beforeTransactionSelection = { ...selection, type: "text" };
+          draw(...args);
+        }
+      };
+    }
+    return {};
+  },
+});
+
 /**
  * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
  * theirs (`isRemoteTransaction`). An undo or redo of this editor's own undo manager
  * (`yUndoPlugin`), which it applies as it applies a peer's change, is this editor's
  * (`isUndoRedo`); another editor's on the same `Y.Doc` is a peer's. What other plugins
- * append to either goes to the fragment too (`writeAppended`).
+ * append to either goes to the fragment too (`writeAppended`). y-prosemirror writes a node's
+ * attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`), and a node
+ * selection another peer's change took the node from is kept as text (`nodeSelectionGuard`).
  */
 export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
   return union(
-    definePlugin(ySyncPlugin(fragment, options)),
+    nodeMarksAsAttrs(),
+    definePlugin([nodeSelectionGuard, ySyncPlugin(fragment, options)]),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
     definePlugin(
       writeAppended(
