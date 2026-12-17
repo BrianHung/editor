@@ -498,7 +498,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `code-block/outside-block` | Error | useCodeBlock must be inside a code block's header or preview. |
 | `code-highlights/line-out-of-range` | RangeError | Line <line> is past the block's <…> lines. |
 | `code-highlights/unknown-language` | Error | No @pierre/highlights language "<name>" |
-| `collaboration/missing-cursors` | Error | useCollaborators needs defineCollaborationCursors(), or a binding's cursors (yjsCursors), in the editor's extension. |
+| `collaboration/missing-cursors` | Error | useCollaborators needs collaborationCursors(), or a binding's cursors (yjsCursors), in the editor's extension. |
 | `collaboration/not-in-schema` | RangeError | "<name>" isn't in the editor's schema. |
 | `columns/no-block` | RangeError | No block at <at> to place beside |
 | `comments/no-item` | RangeError | No item at <i> |
@@ -507,23 +507,22 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `composer/no-attachment` | Error | Composer.Attachment: give it an attachment, or put it inside Composer.Attachments. |
 | `composer/no-attachments` | warning | useComposer().addFiles: the box takes no files. Make its extension with composer({ attachments: true }). |
 | `composer/outside-attachment` | Error | useAttachment: call it inside a Composer.Attachment. |
-| `core/cant-reconfigure` | Error | "<name>" can't be reconfigured: this state wasn't made from an extension (createState or resolveExtension). |
-| `core/cant-swap` | Error | "<name>" can't be swapped in a transaction: it would change plugins, keys, rules, nodes or views. Reconfigure the state: compartment.reconfigure(state, extension). |
-| `core/no-doc-node` | Error | No `doc` node: add doc() from @editor-components/extensions, or a `doc` in defineNodes(). |
+| `core/config-conflict` | Error | Config merge conflict for field "<key>". |
+| `core/duplicate-name` | RangeError | Two different values for "<name>" in <facet>: give each name once. |
+| `core/no-doc-node` | Error | No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of(). |
 | `core/no-dom` | Error | <what> needs a DOM. On the server, pass the document as JSON instead. |
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
-| `core/no-text-node` | Error | No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes(). |
+| `core/no-text-node` | Error | No `text` node: add doc() from @editor-components/extensions, or a `text` in nodeSpecs.of(). |
 | `core/no-transaction-log` | Error | addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions. |
 | `core/not-an-extension` | TypeError | Not an extension: make one with facet.of() or union(). |
 | `core/not-in-schema` | Error | "<what>" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension. |
 | `embed/no-block` | RangeError | No block at <pos> to make into <name> |
 | `extensions/invalid-block-width` | RangeError | A <type> can't be <…> wide |
-| `extensions/no-markdown-writer` | RangeError | prosemirror-markdown has no writer for the node "<name>" |
 | `extensions/not-in-schema` | RangeError | The node "<name>" isn't in this editor's schema: add the extension that defines it to the editor's own extension. |
 | `find/outside-root` | Error | <Find.<part>> must be inside <Find.Root>. |
 | `link-popover/missing-extension` | Error | useLinkPopover needs linkPopover() in the editor's extension. |
 | `link-popover/outside-root` | Error | <LinkPopover.<part>> must be inside <LinkPopover.Root>. |
-| `markdown/no-rules` | Error | This editor has no Markdown rules. Add each package's define*Markdown() to its extension. |
+| `markdown/no-rules` | Error | This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRules.of`. |
 | `math/no-equation` | RangeError | No equation at <pos>. |
 | `media/invalid-align` | RangeError | Unknown media alignment: <…> |
 | `media/invalid-aspect-ratio` | RangeError | Unknown media aspect ratio: <…> |
@@ -539,12 +538,12 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/extension-changed` | warning | Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another. |
 | `react/extension-under-provider` | Error | Under <Editor.Provider>, the view's owner makes its plugins: put the extension in its state rather than adding it with useExtension. |
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or <Editor.Provider>. |
-| `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn by defineNodeComponents(). |
+| `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
 | `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
 | `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
-| `toc/component-with-filter` | Error | defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents. |
+| `toc/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
 | `toolbar/missing-extension` | Error | useBubbleMenu needs bubbleMenu() in the editor's extension. |
 <!-- diagnostics:end -->
 

@@ -146,7 +146,13 @@ for (const file of files) {
       }
     }
     // Extension<…> → Extension
-    if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && node.typeName.text === "Extension" && node.typeArguments && imported.has("Extension")) {
+    if (
+      ts.isTypeReferenceNode(node) &&
+      ts.isIdentifier(node.typeName) &&
+      node.typeName.text === "Extension" &&
+      node.typeArguments &&
+      imported.has("Extension")
+    ) {
       edits.push({ start: node.typeName.getEnd(), end: node.getEnd(), text: "" });
       return;
     }
@@ -173,11 +179,13 @@ for (const file of files) {
     .join("\n");
   const anchor = coreImports[0] ?? pmCommand?.decl;
   if (!anchor) continue;
-  coreImports.forEach((d, i) => edits.push({ start: d.getStart(sf), end: d.getEnd(), text: i === 0 ? decls : "" }));
+  for (const [i, d] of coreImports.entries()) edits.push({ start: d.getStart(sf), end: d.getEnd(), text: i === 0 ? decls : "" });
   if (pmCommand && !isCoreFile) {
     const named = pmCommand.decl.importClause?.namedBindings as ts.NamedImports;
     const rest = named.elements.filter((e) => e !== pmCommand?.spec);
-    const restText = rest.length ? `import ${pmCommand.decl.importClause?.isTypeOnly ? "type " : ""}{ ${rest.map((e) => e.getText(sf)).join(", ")} } from "prosemirror-state";` : "";
+    const restText = rest.length
+      ? `import ${pmCommand.decl.importClause?.isTypeOnly ? "type " : ""}{ ${rest.map((e) => e.getText(sf)).join(", ")} } from "prosemirror-state";`
+      : "";
     edits.push({ start: pmCommand.decl.getStart(sf), end: pmCommand.decl.getEnd(), text: coreImports.length ? restText : `${restText}\n${decls}` });
   }
   edits.sort((a, b) => b.start - a.start);

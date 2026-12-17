@@ -43,7 +43,6 @@ export interface DiagnosticCodes {
   "core/not-in-schema": "core";
   "embed/no-block": "embed";
   "extensions/invalid-block-width": "extensions";
-  "extensions/no-markdown-writer": "extensions";
   "extensions/not-in-schema": "extensions";
   "find/outside-root": "find";
   "link-popover/missing-extension": "link-popover";

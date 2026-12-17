@@ -63,5 +63,5 @@ export {
 } from "./commands";
 
 export { type AttrsOf, attrsReader } from "./attrs";
-export { type DiagnosticCode, type EditorDiagnostic, type EditorError } from "./diagnostic";
+export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic";
 export type { DiagnosticCodes } from "./diagnostic-codes";

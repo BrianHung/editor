@@ -132,24 +132,15 @@ export function page({
   const toggleTrigger = quote.trigger === ">" ? null : ">";
   return union(
     // basicSetup's features, in its order, with the page's options.
-    doc(),
-    paragraph(),
-    heading(),
+    union(doc(), paragraph(), heading()),
     lists === "flat" ? flatList({ toggleTrigger }) : union(list(), collapsibleList({ trigger: toggleTrigger }), checklist()),
     collapsibleHeading(),
     blockquote(quote),
     // A new code block starts in the language picked last, as Notion's do. Line numbers show where a
     // style sets --editor-code-line-numbers-display.
     codeBlock({ defaultLanguage: lastCodeLanguage, ...codeBlockOptions, header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
-    horizontalRule(),
-    hardBreak(),
-    bold(),
-    italic(),
-    underline(),
-    strike(),
-    code(),
-    subscript(),
-    superscript(),
+    union(horizontalRule(), hardBreak()),
+    union(bold(), italic(), underline(), strike(), code(), subscript(), superscript()),
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
     color({ paste: matchPalette(palette), blocks: ["paragraph", "heading"] }),
     link(),
@@ -158,13 +149,7 @@ export function page({
     selectionSync(),
     // Tab nests a block in the one above it, a toggle, quote or list, as Notion's does.
     blockKeys({ tabNests: true, ...blockKeysOptions }),
-    blockActions(),
-    inactiveSelection(),
-    compositionSpan(),
-    gapCursor(),
-    dropIndicator(),
-    clickBelow(),
-    baseKeymap(),
+    union(blockActions(), inactiveSelection(), compositionSpan(), gapCursor(), dropIndicator(), clickBelow(), baseKeymap()),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     pageAttrs(),
     callout(),
@@ -199,15 +184,18 @@ export function page({
     blockIds(idsOnEveryBlock ? {} : { types: isHeading }),
     tableOfContents(),
     tableOfContentsBlock(),
-    // The title shows its own placeholder, and a table's cells, as in Notion, none.
-    placeholder({
-      text: (block, state) => {
-        if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
-        return block.type === "heading" ? `Heading ${headingAttrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? placeholderText);
-      },
-    }),
+    pagePlaceholder(placeholderText),
   );
 }
+
+/** `text` in an empty paragraph; the title shows its own, a table's cells, as in Notion, none. */
+const pagePlaceholder = (text: string) =>
+  placeholder({
+    text: (block, state) => {
+      if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
+      return block.type === "heading" ? `Heading ${headingAttrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? text);
+    },
+  });
 
 const ITEM_PLACEHOLDERS: Record<string, string> = {
   bullet: "List",

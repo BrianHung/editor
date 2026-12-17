@@ -15,7 +15,7 @@
     {
       "file": "packages/block-selection/src/index.ts",
       "name": "blockSelection",
-      "lines": 89,
+      "lines": 82,
       "why": "The extension's keymap and plugins in one union: each binding is a line, the behaviour lives in commands.ts and marquee.ts."
     }
   ],
