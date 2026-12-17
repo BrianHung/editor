@@ -500,7 +500,7 @@ purpose.
 | core | `wrapIn` | removed | `toggleWrap` is the command; prosemirror-commands' `wrapIn` for the rest. |
 | core | `AttrType` | not exported | An implementation type of `AttrsOf`. |
 | core | `effectsIn`, `changedMapping`, `changedRanges`, `mapPos`, `mapPosOrNull`, `historyTransactions`, `isUndoRedo`, `imeCompositionOf`, `setUndoGroup`, `skipHistory`, `skipsHistory`, `undoGroupOf`, `remoteEffect`, `remoteTransactions`, `positionFinder`, `positionFinderOf`, `keptPositions`, `KeptPosition`, `isComposing`, `watchCompositions`, `isDOMNode`, `addAttrs`, `leafText`, `pasteOneLine`, `textSlice`, `randomId`, `editorError`, `EditorErrorOptions`, `logWarning` | `@editor-components/core/internal` | Shared between the packages, not by apps. Core's root entry has 76 runtime exports (96 before), the built-in facets among them. |
-| core | `Extension<never, never>` | `Extension` | The names default to none. |
+| core | `Extension` written with `never` for its node and mark names | `Extension` | The names default to none. |
 | media | `upload.ts`, `uploads.ts`, `uploader.ts`, `state.ts`, `presence.ts`, `placeholder.ts` | `upload.ts` | One feature, one module. |
 | (repo) | `check-length`: 400-line file budget | 1200-line smell check | A module is as long as its feature is cohesive, as prosemirror-view's `input.ts`. |
 ### Audit 29: Markdown writer, diagnostic codes
@@ -514,6 +514,47 @@ purpose.
 | core | Block suggestions were node marks, which y-prosemirror and loro-prosemirror don't write | `nodeMarksAsAttrs()` and `withNodeMarks(doc)` in `core/binding`: a binding writes each node's marks to an attribute and puts them back from it; `keepsBlockMarks` (facet, true by default) says whether a replica keeps marks on blocks | Another peer got a suggested block's old and new versions as plain content (audit 29 N1). Yjs and Loro carry them; Automerge says false. |
 | review | Any edit could be recorded as blocks replaced | Where `keepsBlockMarks` is false, a record that marks a block is refused, with `review/block-marks-not-kept` | Automerge's replica can't hold such a suggestion, so it isn't made. |
 | collaboration | `automergeSync` drew each peer's change from its patches alone | The drawing is checked against the replica and what differs replaced from it | @automerge/prosemirror draws changes that arrive together wrong, or throws (audit 29 N7; docs/upstream/automerge-prosemirror-batches.md). |
+
+### Rename pass: features are nouns, primitives `X.define`
+
+The names in [naming.md](./naming.md), applied by `scripts/rename/apply.ts` (its README says how)
+and finished by hand where a rename needed a design change. A feature is a bare noun returning an
+`Extension`, as CodeMirror's `history()` and Wordgard's `heading()`; `define` is left to the
+primitives, which are made by a static `define` on their type; everything an extension holds goes
+in through a facet's `of`. The table's first row stands for the 100-odd mechanical renames; every
+other row is a change that isn't one.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| (all) | `define<Feature>(options?)`: `defineHeading`, `defineBold`, `defineTable`, `defineMentions`, `defineYjsSync`, `defineMarkdownPaste`, … | `<feature>(options?)`: `heading`, `bold`, `table`, `mentions`, `yjsSync`, `markdownPaste`, … | A feature is a noun, and the call says it is configured here (naming R1, R2). Six characters off the word people type most, and `define` again marks a new identity. |
+| extensions | `defineToggleHeading`, `defineToggleList` | `collapsibleHeading`, `collapsibleList` | `toggleHeading` and `toggleList` are commands (R3). The node names stay, as they are stored in documents. |
+| autocomplete | `defineAutocomplete` | `autocompletion` | `autocomplete` reads as a verb; CodeMirror's noun form (R3). |
+| core | `defineFacet`, `defineEffect`, `defineCompartment`, `defineCommand` | `Facet.define`, `Effect.define`, `Compartment.define`, `Command.define` | Every primitive is made one way, by a static `define` on its type, as CodeMirror's `Facet.define` (R6, R7). |
+| core | `NamedCommand`, `CommandOptions` | `Command.Named`, `Command.Options` | The type and its namespace share the name (R8). `Command` is ProseMirror's `Command` type and our value, so no file imports it from `prosemirror-state` (R9). |
+| core | `sequence`, `keysOf(state, command)` | `Command.sequence`, `Command.keysOf(state, command)` | Members of `Command`, where autocomplete finds them. |
+| core | `addEffects(tr, …)`, `effectValues(tr, type)` | `Effect.add(tr, …)`, `Effect.valuesOf(tr, type)` | Members of `Effect`. |
+| core | `withPriority(extension, Priority.high)`, `Priority`; `defineCommand({ priority })`; react's `useKeymap(keys, { priority })` | `Prec.high(extension)` (`highest`, `default`, `low`, `lowest`); `Command.define({ prec })`; `useKeymap(keys, { prec })` | CodeMirror's `Prec`: the wrapper reads in place, and there is one word for it. |
+| core | `defineKeymap`, `definePlugin`, `defineInputRule`, `defineNodeAttr`, `defineNodeViews`, `defineDispatchFilter` | `keymap.of`, `plugins.of`, `inputRule.of`, `nodeAttr.of`, `nodeViews.of`, `dispatchFilter.of` | Everything an extension is made of goes in through a facet's `of`; a facet is named for one input (R12). |
+| core | `defineNodes(specs)`, `defineMarks(specs)`, `SpecMap`; react's `defineNodeComponents`, `defineMarkComponents` | `nodeSpecs.of({ name: spec })`, `markSpecs.of(…)`; core's `nodeComponents.of`, `markComponents.of` | Record facets keyed by name (R12). A name given at a higher precedence replaces the one below it (`Prec.high(nodeSpecs.of({ doc }))`); two values for a name at one precedence throw a `RangeError` (`core/duplicate-name`). |
+| core | `defineBlockMarks`, `blockMarks` | `blockMarks.of`, in `core/internal` | Only the sibling packages add to it. |
+| core | `defineMode({ mode })`; `allowDocChange(tr)`, `directEdit(tr)`, `bookkeeping(tr)` | `mode({ mode })`; `mode.allowDocChange(tr)`, `mode.directEdit(tr)`, `mode.bookkeeping(tr)` | What a transaction says to the mode's guard is a member of the mode. `isAllowedDocChange` and `isDirectEdit` are read by the packages only, in `core/internal`. |
+| core | `compartment.swap(extension)`, `compartment.reconfigure(state, extension)` | `compartment.reconfigure(extension)`, a command; `settle(state)` in `core/binding` | One way to change a compartment, as CodeMirror's `reconfigure` effect: dispatched like any command. Facet values change as it applies; plugins, keys and views once the view's dispatch settles the state (`dispatchTransaction` and `Editor.Root` do, a view whose state you keep calls `settle`). |
+| core | `combineConfig(inputs, defaults)`: an option from the first input that sets it | `combineConfig(inputs, defaults, combine?)`: two inputs setting an option differently throw (`core/config-conflict`) unless `combine` merges them | A conflict settled by the order of inputs was silent: which extension won depended on where it sat in a union. |
+| core | `Extension<Nodes, Marks>`, `NodesOf`, `MarksOf` | `Extension` | An extension is opaque, as CodeMirror's: one type, with no node or mark names in it, so no signature carries them. |
+| core | 81 runtime exports in the root entry | 45 | The root is the primitives, the built-in facets, a state and its mode, and the commands every editor has. |
+| core | `dispatchTransaction`, `filterDispatch`, `addTransactionListener`, `resolveExtension`, `isRemoteTransaction` (root) | `@editor-components/core/binding`, with `settle` | For code that binds a view to a state or a replica, not for features. |
+| core | `insertParagraph`, `InsertParagraphOptions`, `isInCode`, `isDOMElement`, `isEditorError`, `keepsBlockMarks` (root) | `@editor-components/core/internal` | Shared between the packages, not by apps. |
+| core | `ariaKeyShortcuts`, `isComposingKey` (root) | `@editor-components/react` | What a React field and a key hint use. |
+| extensions | `defineText` | removed; `doc()` brings the `text` node | A schema can't exist without `text`, so a separate feature was a call nobody may forget (R20). |
+| extensions, code-block, columns, embed, math, media, mentions, page, table, toc | `define<Feature>Markdown()` from each `/markdown` entry, `defineExtensionsMarkdown()`, `CodeBlockMarkdownOptions`, `ColorMarkdownOptions`, `MentionsMarkdownOptions` | removed: each feature brings its rules, and has them as a member, `heading.markdown`, or a function of the options it reads, `codeBlock.markdown({ captions })`, `color.markdown({ highlight })`, `mentions.markdown({ kinds })`. The `/markdown` entries are gone. | A companion call that people must remember beside the feature was the bug (R16). The rules are plain data, so a feature entry still never loads markdown-it (`check-markdown-free`). |
+| markdown | `defineMarkdown(rule)`; `markdownRules` and the writer helpers in the root entry | `markdownRules.of(rule)`; the facet, the rule types and the writer helpers in `@editor-components/markdown/rules` | An entry with no markdown-it or prosemirror-markdown in it, which features import (R16). |
+| code-block, math, media, mentions, embed, toc, table (`/react`) | `defineCodeBlockViews()`, `defineMathViews()`, `defineImageViews()`, `defineVideoViews()`, `defineFileViews()`, `defineMentionViews()`, `defineDateMentionViews()`, `defineEmbedViews()`, `defineTableOfContentsViews()` beside the root feature | the same-named feature from `/react` (`codeBlock`, `math`, `image`, `video`, `file`, `mentions`, `dateMentions`, `embed`, `tableOfContents`, `table`), the root feature plus its views; the views alone are a member, `codeBlock.views(options)`, `math.views` | One import draws the feature (R16). The root entry still never imports React. |
+| basic | `defineBasicExtension(options)`, `BasicExtension`, `BasicExtensionOptions` | `basicSetup()`, no options | A bundle with options is a second, worse API for every feature in it. As CodeMirror's `basicSetup`, copy it to customize (R18). |
+| autocomplete, composer, embed, extensions | `completionSources`, `sendRules`, `embedProviders`, `blockTypes`, `pasteLinkChoices` | `completionSource`, `sendRule`, `embedProvider`, `blockType`, `pasteLinkChoice` | A facet is named for one input (R12). |
+| media | `defineUploadPresence(presence)` | `uploadPresence.of(presence)`, the facet exported | `uploadPresence` was already the facet; it keeps the name (R20). |
+| emoji | `defineEmojiCompletions(options)`; `emojiCompletions`, the internal `CompletionSource` maker | `emojiCompletions(options)`, the extension; `emojiCompletionSource(options)`, still internal | The extension keeps the noun; the maker is named for what it returns (R20). |
+| collaboration | `defineCollaborationCursors(options)`; `collaborationCursors`, the internal plugin maker with the adapters' options | `collaborationCursors(options)`, one feature, with `collaborators` and `idleAfter`; the adapters' activity goes through an internal `cursorsWith` | One cursors feature, which `yjsCursors`, `loroCursors` and `automergeCursors` use over their binding (R20). |
+| (repo) | `defineBasicExtension({ lists: "flat" })` in tests | `flatListSetup()` from `@editor-components/test-utils` | A copy of the array with `flatList()`, as an app makes; not published. |
 
 ## Kept
 
