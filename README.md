@@ -69,7 +69,7 @@ Every package is documented at [editor-components.brianhung.me](https://editor-c
 | Package | Description |
 |---|---|
 | [`@editor-components/react`](packages/react/README.md) | React parts and hooks, and the CSS |
-| [`@editor-components/core`](packages/core/README.md) | Extensions, `union`, `resolveExtension`, `createState`, and helpers over a state or view |
+| [`@editor-components/core`](packages/core/README.md) | Facets, `union`, `Prec`, compartments, `createState`, named commands, and helpers over a state or view; `/binding` for a view of your own |
 | [`@editor-components/extensions`](packages/extensions/README.md) | Nodes, marks, keys and input rules, one extension per feature |
 | [`@editor-components/basic`](packages/basic/README.md) | `basicSetup()`: the extensions with code blocks, in one |
 | [`@editor-components/autocomplete`](packages/autocomplete/README.md) | Completions from sources that answer now or later, with a headless list |

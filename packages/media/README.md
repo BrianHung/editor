@@ -13,19 +13,17 @@ npm install @editor-components/media
 ```tsx
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { file, image, mediaUpload, video } from "@editor-components/media";
-import { defineFileViews, defineImageViews, defineVideoViews } from "@editor-components/media/react";
+import { mediaUpload } from "@editor-components/media";
+import { file, image, video } from "@editor-components/media/react";
 
 const extension = union(
   basicSetup(),
+  // Each from `/react`: the root entry's feature, drawn with React.
   image(),
   video(),
   file(),
-  defineImageViews(),
-  defineVideoViews(),
-  defineFileViews(),
   // Where every pasted, dropped or chosen file goes.
-  mediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
+  mediaUpload(async (blob, { onProgress, signal }) => ({ src: await myStorage.put(blob, { onProgress, signal }) })),
 );
 ```
 
@@ -44,7 +42,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | ⌘⌥M | From the block to its caption, and from the caption back to the block |
 | Escape | Closes the picker |
 
-The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest)`.
+The keys are a keymap at `Prec.high`, so one above it rebinds them: `Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }))`.
 
 ## Nodes
 
@@ -74,11 +72,11 @@ Every captioned media block has:
 
 `mediaUpload(upload)` sets where every media block's files go: pasted, dropped, or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it goes, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, wins over it. Without either, files become `data:` URLs.
 
-A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. Nothing is written while it runs: progress stays on this peer, every upload's in one transaction a frame. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step. Those writes are the upload's, not the person's (`bookkeeping`): every mode lets them through, and the suggest mode makes them rather than suggest them.
+A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. Nothing is written while it runs: progress stays on this peer, every upload's in one transaction a frame. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step. Those writes are the upload's, not the person's (`mode.bookkeeping`): every mode lets them through, and the suggest mode makes them rather than suggest them.
 
 ### Presence: who is still uploading
 
-Whether an upload is still going isn't in the document. It is presence, like a cursor: it ends when its peer does. `defineUploadPresence({ publish, read, subscribe })` connects it to the binding's (a Yjs or Loro awareness, automerge-repo's `Presence`):
+Whether an upload is still going isn't in the document. It is presence, like a cursor: it ends when its peer does. `uploadPresence.of({ publish, read, subscribe })` connects it to the binding's (a Yjs or Loro awareness, automerge-repo's `Presence`):
 
 | Member | Does |
 |---|---|
@@ -91,9 +89,9 @@ A block another peer marks is `uploading` or `failed` as that peer's presence sa
 With Yjs, the uploads go in a field of the awareness; y-protocols drops a client's state when it disconnects or goes 30 seconds without a heartbeat:
 
 ```ts
-import { defineUploadPresence, type UploadPresenceEntry } from "@editor-components/media";
+import { uploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 
-defineUploadPresence({
+uploadPresence.of({
   publish: (uploads) => awareness.setLocalStateField("uploads", uploads),
   read: () =>
     provider.wsconnected
@@ -113,7 +111,7 @@ const presence = new Presence<{ uploads?: UploadPresenceEntry[] }>({ handle });
 presence.start({ initialState: { uploads: [] } });
 const events = ["update", "snapshot", "goodbye", "pruning"] as const;
 
-defineUploadPresence({
+uploadPresence.of({
   publish: (uploads) => presence.broadcast("uploads", [...uploads]),
   read: () => (repo.peers.length ? Object.values(presence.getPeerStates().value).flatMap(({ value }) => value.uploads ?? []) : null),
   subscribe(changed) {
@@ -123,7 +121,7 @@ defineUploadPresence({
 });
 ```
 
-Without `defineUploadPresence`, the editor takes itself as the only one writing: a block marked as uploading that it isn't uploading itself, left by a page closed or reloaded mid-upload, shows "Upload didn't finish" with Remove. A collaborative editor wants presence, or each peer sees the others' uploads that way.
+Without an `uploadPresence`, the editor takes itself as the only one writing: a block marked as uploading that it isn't uploading itself, left by a page closed or reloaded mid-upload, shows "Upload didn't finish" with Remove. A collaborative editor wants presence, or each peer sees the others' uploads that way.
 
 | Event | Result |
 |---|---|
@@ -138,15 +136,15 @@ Without `defineUploadPresence`, the editor takes itself as the only one writing:
 
 `useMediaBlock()` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
 
-Files pasted and dropped come in through `defineFilePasteHandler` and `defineFileDropHandler` (`@editor-components/extensions/files`), at high priority. A handler of your own above them sees the files first.
+Files pasted and dropped come in through `defineFilePasteHandler` and `defineFileDropHandler` (`@editor-components/extensions/files`), at high precedence. A handler of your own above them sees the files first.
 
 ## A media block of your own
 
 ```ts
-import { defineNodes, union } from "@editor-components/core";
+import { nodeSpecs, union } from "@editor-components/core";
 import { mediaBlock, mediaAttrs, uploadAttrs } from "@editor-components/media";
 
-const audio = {
+const audioSpec = {
   group: "block",
   content: "inline*",
   attrs: { src: { default: "" }, ...mediaAttrs, ...uploadAttrs },
@@ -155,7 +153,7 @@ const audio = {
 
 export const audio = () =>
   union(
-    defineNodes({ audio }),
+    nodeSpecs.of({ audio: audioSpec }),
     mediaBlock({
       name: "audio",
       accept: (file) => file.type.startsWith("audio/"),
@@ -210,7 +208,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 ## React
 
-`@editor-components/media/react` draws each kind with `defineImageViews()`, `defineVideoViews()` and `defineFileViews()`. Each takes `{ component }` for a view of your own.
+`@editor-components/media/react` has `image()`, `video()` and `file()` drawn with React: the root entry's features with their views (`image.views()`, `video.views()`, `file.views()` alone). Each takes `{ component }` for a view of your own.
 
 The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `Resize`, `Shield`, `Placeholder`, `Status` and `Caption`, over `useMediaBlock()`, which reads the block the part is in. They have no style of their own. The root has these attributes:
 
@@ -229,7 +227,7 @@ Resize handles are focusable separators. The arrow keys move one ten pixels a pr
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineMediaMarkdown()` from `@editor-components/media/markdown`: an image is `![alt](src "title")`, in a `:::figure{width align}` container with its caption when it has one; videos and files are containers, `:::video{src}` and `:::file{src name}`. Aspect ratios and uploads in progress are left out.
+With [`@editor-components/markdown`](../markdown/README.md), `image()`, `video()` and `file()` bring their Markdown rules (`image.markdown` and the others): an image is `![alt](src "title")`, in a `:::figure{width align}` container with its caption when it has one; videos and files are containers, `:::video{src}` and `:::file{src name}`. Aspect ratios and uploads in progress are left out.
 
 ## License
 

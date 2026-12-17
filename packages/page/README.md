@@ -120,7 +120,7 @@ Let the editor's element span the page (the scroller), not the text column, so t
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `definePageMarkdown()` from `@editor-components/page/markdown`: the title and each setting that isn't its default are front matter: `title`, `icon`, `cover`, `fullWidth`. Markdown read without a `title` takes a first `# heading` as the title.
+With [`@editor-components/markdown`](../markdown/README.md), `pageTitle()` and `pageAttrs()` bring their Markdown rules (`pageTitle.markdown`, `pageAttrs.markdown`): the title and each setting that isn't its default are front matter: `title`, `icon`, `cover`, `fullWidth`. Markdown read without a `title` takes a first `# heading` as the title.
 
 ## License
 

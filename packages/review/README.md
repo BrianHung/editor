@@ -140,7 +140,7 @@ const extension = union(basicSetup(), suggestions());
 |---|---|
 | Typed content | An `insertion` mark (`<ins data-id>`) |
 | Content deleted within a block | Kept, with a `deletion` mark (`<del data-id>`) |
-| Any other edit (a paste, Enter, a join, a list, a mark, a heading's level) | The blocks it changed, kept with a `deletion` mark, then the blocks it made, with an `insertion` mark: node marks, which every node holding blocks allows (`blockMarks`) |
+| Any other edit (a paste, Enter, a join, a list, a mark, a heading's level) | The blocks it changed, kept with a `deletion` mark, then the blocks it made, with an `insertion` mark: node marks, which every node holding blocks allows |
 
 The marks are in the document, so every peer sees the suggestions (`yjsSync` and `loroSync` carry the marks on blocks as an attribute; under `automergeSync`, which keeps none, an edit recorded as one is refused, as the collaboration README says); typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`dispatchFilter`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `suggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 

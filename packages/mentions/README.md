@@ -14,8 +14,8 @@ npm install @editor-components/mentions
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { mentions, insertMention } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { insertMention } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions/react";
 
 const people: CompletionSource = (ctx) => {
   const at = ctx.trigger("@", { spaced: true });
@@ -34,7 +34,6 @@ const extension = union(
   basicSetup(),
   autocompletion({ sources: [people] }),
   mentions({ resolvePage: (title) => findPage(title) }),
-  defineMentionViews(),
 );
 ```
 
@@ -71,17 +70,15 @@ In HTML it is `<span data-node="mention" data-kind="person" data-id="u1">@<span 
 
 ## Dates
 
-Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, formatting and picker. Add `dateMentions()` beside `mentions()`, and in React `defineDateMentionViews()` in place of `defineMentionViews()`:
+Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, formatting and picker. Add `dateMentions()` beside `mentions()`; in React, both from `/react`, whose `dateMentions()` draws every mention in place of `mentions()`' views:
 
 ```ts
-import { mentions } from "@editor-components/mentions";
-import { dateMentions } from "@editor-components/mentions/dates";
-import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { dateMentions, mentions } from "@editor-components/mentions/react";
 
-const extension = union(basicSetup(), mentions(), dateMentions({ locale: "fr-FR" }), defineDateMentionViews());
+const extension = union(basicSetup(), mentions(), dateMentions({ locale: "fr-FR" }));
 ```
 
-Everything in this section but `useDatePicker()`, `DateMentionView` and `defineDateMentionViews()` (from `/react`) is imported from `/dates`. Without it, a date mention in a document is still a `mention`, and reads and shows as its label, written out.
+Everything in this section but `useDatePicker()` and `DateMentionView` (from `/react`) is imported from `/dates`; `dateMentions()` is in both, without and with its views. Without it, a date mention in a document is still a `mention`, and reads and shows as its label, written out.
 
 A date mention is a `mention` with `kind: "date"` and its date in `attrs.date`, as ISO 8601. It is one of two kinds, and never ambiguous:
 
@@ -132,11 +129,11 @@ For an editor not built with `@editor-components/core`, `mentionSpec({ kinds, se
 
 ## React
 
-`defineMentionViews()` draws each mention with `MentionView`: a `[data-node=mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, `data-status` when set, `data-selected` while it is the selected node, and `data-loading` while a mention of a web page waits for its title. Inside it, the prefix is `[data-slot=mention-prefix]`, the icon `[data-slot=mention-icon]` (an emoji, or an `<img>` for a URL), the identifier `[data-slot=mention-identifier]` and the label `[data-slot=mention-label]`. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens that `@editor-components/mentions/styles.css` reads. A date mention shows its label, written out; with dates, `defineDateMentionViews()` draws every mention with `DateMentionView`, which is `MentionView` with dates relative to today (see Dates). Add it in place of `defineMentionViews()`.
+`mentions()` from `/react` draws each mention with `MentionView` (`mentions.views` alone): a `[data-node=mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, `data-status` when set, `data-selected` while it is the selected node, and `data-loading` while a mention of a web page waits for its title. Inside it, the prefix is `[data-slot=mention-prefix]`, the icon `[data-slot=mention-icon]` (an emoji, or an `<img>` for a URL), the identifier `[data-slot=mention-identifier]` and the label `[data-slot=mention-label]`. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens that `@editor-components/mentions/styles.css` reads. A date mention shows its label, written out; with dates, `dateMentions()` from `/react` draws every mention with `DateMentionView`, which is `MentionView` with dates relative to today (see Dates).
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineMentionsMarkdown()` from `@editor-components/mentions/markdown`: a mention is the HTML it writes, `<span data-node="mention" data-id="u1" data-kind="person" data-label="Ada">@Ada</span>`, so it reads back pointing at the same thing. Pass the `kinds` you gave `mentions`.
+With [`@editor-components/markdown`](../markdown/README.md), `mentions()` brings its Markdown rules (`mentions.markdown({ kinds })`): a mention is the HTML it writes, `<span data-node="mention" data-id="u1" data-kind="person" data-label="Ada">@Ada</span>`, so it reads back pointing at the same thing. Pass the `kinds` you gave `mentions`.
 
 ## License
 

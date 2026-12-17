@@ -33,7 +33,7 @@ const extension = union(basicSetup(), autocompletion({ sources: [blocks, people]
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
-Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys, announce })` adds sources and sets the options.
+Sources are a facet, so any extension can add one: `completionSource.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys, announce })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -73,7 +73,7 @@ One query per source is in flight at a time. While it is, the last options stay 
 | → ← | `openSubmenu`, `closeSubmenu` | With `submenuKeys`: open the highlighted option's submenu, and go back from one |
 | ⌃Space | `start` | Ask the sources where the cursor is |
 
-The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.keys(["Mod-Enter"])`, or take it off with `bind([])`, and its key goes on to the editor; `keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
+The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.keys(["Mod-Enter"])`, or take it off with `.keys([])`, and its key goes on to the editor; `Command.keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
 
 A list laid out as a grid, such as emoji twelve to a row, says how many options a row holds (`Autocomplete.List`'s `columns`, or `setCompletionList(id, { columns: 12 })`), and the keys above move through it: ↑ ↓ a row, stopping at the edges, ← → an option. It is then a `grid`, as the APG's grid popup of a combobox: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
 

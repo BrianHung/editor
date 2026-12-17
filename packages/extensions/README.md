@@ -20,18 +20,17 @@ import { history } from "@editor-components/extensions/history";
 import { link } from "@editor-components/extensions/link";
 import { list } from "@editor-components/extensions/list";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 
-const extension = union(doc(), defineText(), paragraph(), list(), bold(), link(), history());
+const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 
 toggleBold(view.state, view.dispatch);
 ```
 
 Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`toggleBold`); one that does is a creator that returns one (`setHeading({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
 
-The marks' and lists' toggles are named commands with their keys: `toggleStrike.keys(["Mod-Shift-x"])` moves one, and `keysOf(state, toggleBold)` names its keys for a tooltip, so the tooltip names the key the editor has. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
+The marks' and lists' toggles are named commands with their keys: `toggleStrike.keys(["Mod-Shift-x"])` moves one, and `Command.keysOf(state, toggleBold)` names its keys for a tooltip, so the tooltip names the key the editor has. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
 
-Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `paragraph()` and `list()`. A to-do is a `checklist_item` block of its own. `basicSetup({ lists: "flat" })` uses flat lists instead: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)).
+Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `paragraph()` and `list()`. A to-do is a `checklist_item` block of its own. `flatList()` is the other model: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)). For it in place of `basicSetup()`'s lists, copy `basicSetup()`'s features and put `flatList()` where `list()`, `collapsibleList()` and `checklist()` are.
 
 | Extension | What it adds |
 |---|---|
@@ -68,9 +67,9 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `invisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `typography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
-Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
+Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature brings its own Markdown rules, also a member of it (`heading.markdown`, `color.markdown({ highlight })`), with no markdown-it loaded.
 
-`basicSetup({ blockquote: { trigger: ">" } })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
+`blockquote({ trigger: ">" })` gives `> ` to quotes, as Markdown does; `basicSetup()` has `blockquote({ trigger: '"' })`, so there `" ` makes a quote and `> ` a toggle list. Copy its features to change that.
 
 ### Typography
 
@@ -127,10 +126,10 @@ A web address typed and followed by a space, `https://…`, `http://…` or `www
 Pasted over selected text, a web address links the text. Pasted over no selection it goes in as a link, and, as in Notion, a menu under it offers what else it can be: a mention of its page, the link as it is, a bookmark or an embed. Each of those is a choice another extension adds to the `pasteLinkChoice` facet, so the menu offers only what the editor has: `mentions({ resolveLink })` adds Mention, and `embed()` adds Bookmark, and Embed where a provider takes the link, both only for a link alone on its line. With no choice added, a pasted link is plain text.
 
 ```ts
-import { pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
+import { pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 
 // A choice of your own: `command` says whether it applies (without dispatch) and makes it.
-const quote = pasteLinkChoices.of({
+const quote = pasteLinkChoice.of({
   kind: "quote",
   command: (link) => (state, dispatch) => {
     dispatch?.(state.tr.insertText(`“${link.url}”`, link.from, link.to));
@@ -188,7 +187,7 @@ A pasted `<mark>` gets `color`'s `highlight` background, the one ⌘⇧H toggles
 The kinds of block an editor offers are a facet, `blockType`, that each extension adds its own to: `heading()` adds a heading of each level it offers, `table()` a table, `columns()` two to five columns. A `/` menu, a block's "Turn into" and a toolbar's block menu all read `blockTypesOf(state)`, so adding an extension adds its blocks to every menu, and removing one takes them out.
 
 ```ts
-import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/extensions/block-types";
+import { blockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 
 blockTypesOf(state).map((type) => type.id); // ["text", "heading-1", …, "bulleted-list", "quote", "table"]
 blockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
@@ -197,7 +196,7 @@ blockTypeOf(state)?.id;                      // "bulleted-list": the kind the se
 blockTypesOf(state).map(({ node, attrs }) => [node, attrs]); // [["paragraph"], ["heading", { level: 1 }], …, ["bullet_list"]]
 
 // A block of your own, offered by every menu.
-blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node: "chart", insert: insertChart() });
+blockType.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node: "chart", insert: insertChart() });
 ```
 
 | Field | What it is |
@@ -247,9 +246,9 @@ const quotes = pastedBlockParsers.of({
 });
 ```
 
-`pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-priority parser of a source's kind is the one used.
+`pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-precedence parser of a source's kind is the one used.
 
-A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. On a paste, the first reader by priority whose type is on the clipboard and that reads it wins.
+A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. On a paste, the first reader by precedence whose type is on the clipboard and that reads it wins.
 
 ```ts
 import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
@@ -273,7 +272,7 @@ const wiki = pasteSourceReaders.of({
 
 ### Files pasted and dropped
 
-`defineFilePasteHandler(handler)` and `defineFileDropHandler(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest priority first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:
+`defineFilePasteHandler(handler)` and `defineFileDropHandler(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest precedence first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:
 
 ```ts
 import { union } from "@editor-components/core";

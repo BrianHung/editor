@@ -47,7 +47,7 @@ Commands: `insertColumns(count)`, `wrapInColumns(count)`, `placeBeside({ from, t
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineColumnsMarkdown()` from `@editor-components/columns/markdown`: a row of columns is a container of containers: `::::columns`, then `:::column{width="0.5"}` and its blocks for each column.
+With [`@editor-components/markdown`](../markdown/README.md), `columns()` brings its Markdown rules (`columns.markdown`): a row of columns is a container of containers: `::::columns`, then `:::column{width="0.5"}` and its blocks for each column.
 
 ## License
 

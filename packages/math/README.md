@@ -19,13 +19,12 @@ KaTeX comes with it, and is imported with the first equation drawn, in a chunk o
 ```tsx
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { math } from "@editor-components/math";
-import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
+import { MathEditor, math, useMathEditor } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";
 import { Editor } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 
-const extension = union(basicSetup(), math(), defineMathViews());
+const extension = union(basicSetup(), math());
 
 function EquationPopover() {
   const { open, anchor, close } = useMathEditor();
@@ -59,10 +58,10 @@ export function Page() {
 - `"popover"` (the default): in a field anchored to the equation, the equation previewing as you type. The `/react` entry's `MathEditor` parts go in a popover of your own, as above.
 - `"in-place"`: in the line itself. The source stands where the equation was while the cursor is in it, and a block equation previews under its source. No popover is needed.
 
-`math({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no "Inline equation" in `/` menus. It is for a host whose documents can't hold an inline node with text of its own (a CRDT that stores a line as text with marks). Dollars in a line stay text, pasted inline math comes in as its TeX, and with the Markdown rules `$x^2$` reads back as that text, dollars and all. The equations are one feature with one editing state, so it is an option of `math` rather than a second extension; `defineMathViews()` draws whichever nodes the schema has.
+`math({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no "Inline equation" in `/` menus. It is for a host whose documents can't hold an inline node with text of its own (a CRDT that stores a line as text with marks). Dollars in a line stay text, pasted inline math comes in as its TeX, and with the Markdown rules `$x^2$` reads back as that text, dollars and all. The equations are one feature with one editing state, so it is an option of `math` rather than a second extension; its views (`math.views`) draw whichever nodes the schema has.
 
 ```ts
-const extension = union(basicSetup(), math({ inline: false }), defineMathViews());
+const extension = union(basicSetup(), math({ inline: false }));
 ```
 
 | Input | Result |
@@ -94,11 +93,11 @@ Commands: `insertMathInline`, `insertMathBlock`, `openMathAt(pos, { select })` (
 
 `@editor-components/math` has no React. The open equation has a node decoration with `data-editing` set to its mode, so any node view can show it.
 
-The `/react` entry adds the KaTeX views, the popover's parts (`MathEditor.Input`, `.ErrorMessage`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-node=math_inline]` and `[data-node=math_block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source. Inside, `[data-slot=math-render]` is the rendered equation, with KaTeX's MathML for screen readers, and `[data-slot=math-source]` the source, shown only while edited in place. With nothing to render an equation holds a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
+The `/react` entry has `math()` with the KaTeX views (`math.views` alone), the popover's parts (`MathEditor.Input`, `.ErrorMessage`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-node=math_inline]` and `[data-node=math_block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source. Inside, `[data-slot=math-render]` is the rendered equation, with KaTeX's MathML for screen readers, and `[data-slot=math-source]` the source, shown only while edited in place. With nothing to render an equation holds a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineMathMarkdown()` from `@editor-components/math/markdown`: equations are TeX between dollars, as GitHub writes them: `$x^2$` in a line, `$$` above and below a block. A `$` in text is escaped.
+With [`@editor-components/markdown`](../markdown/README.md), `math()` brings its Markdown rules (`math.markdown`): equations are TeX between dollars, as GitHub writes them: `$x^2$` in a line, `$$` above and below a block. A `$` in text is escaped.
 
 ## License
 

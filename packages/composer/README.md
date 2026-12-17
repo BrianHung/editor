@@ -92,15 +92,15 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 
 ### Keys
 
-Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `stopReply` (Escape, `onStop`, while a reply streams), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray, by the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener`). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit or stops a reply.
+Every key runs a named command, bound at high precedence: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `stopReply` (Escape, `onStop`, while a reply streams), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray, by the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener`). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit or stops a reply.
 
 The Send button runs `sendMessage` too, so every send goes through one command. What a key means besides sending is a key handler (`sendMessage.keyHandler`), which the button never runs.
 
-A rule about whether a message may go is one of the `sendRule` facet's, added with `sendRules.of(rule)`: `rule(state)` gives the reason it can't, or null. A rule only answers. Anything that asks whether the box can send (`canSend`, the Send button drawing itself) asks it, many times and without sending, so it must not act; the box tells `onRefused(reason)` once, when a send (the key, the Send button, `useComposer().send()`) is refused. This is ProseMirror's rule for commands, that one called without `dispatch` only answers, made into the API: a handler on `sendMessage` is a command, and a toast in one would show whenever something asks. While a rule refuses, `canSend` is false, `useComposer().refusal` is its reason, and `Composer.Root` and `Composer.Send` have `data-refused`; Send stays enabled, so pressing it says why.
+A rule about whether a message may go is one of the `sendRule` facet's, added with `sendRule.of(rule)`: `rule(state)` gives the reason it can't, or null. A rule only answers. Anything that asks whether the box can send (`canSend`, the Send button drawing itself) asks it, many times and without sending, so it must not act; the box tells `onRefused(reason)` once, when a send (the key, the Send button, `useComposer().send()`) is refused. This is ProseMirror's rule for commands, that one called without `dispatch` only answers, made into the API: a handler on `sendMessage` is a command, and a toast in one would show whenever something asks. While a rule refuses, `canSend` is false, `useComposer().refusal` is its reason, and `Composer.Root` and `Composer.Send` have `data-refused`; Send stays enabled, so pressing it says why.
 
 ```tsx
 // Over 4,000 characters, nothing sends: say so when someone tries.
-const extension = union(composer(), sendRules.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
+const extension = union(composer(), sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
 <Composer.Root onSend={send} onRefused={(reason) => toast(reason)}>…</Composer.Root>;
 ```
 
@@ -121,7 +121,7 @@ The familiar boxes, from these parts:
 
 | A box like | Its keys |
 |---|---|
-| Claude, a Notion comment | none: the defaults; Claude's swallows ⌘B and ⌘I, so neither a command nor the browser bolds: `withPriority(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high)` |
+| Claude, a Notion comment | none: the defaults; Claude's swallows ⌘B and ⌘I, so neither a command nor the browser bolds: `Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }))` |
 | ChatGPT | `recallOnArrows()`, and ⌘E swallowed (`"Mod-e": () => true`) |
 | Slack | `continueListOnSend()`, `editLastOnArrowUp()` |
 | A Linear comment | `sendOnModEnter()`, `newLineOnEnter()` |
@@ -130,17 +130,17 @@ Tab indents a list item or a line of code and otherwise moves focus. Which block
 
 ```tsx
 import { composer, newLine, newLineOnEnter, sendMessage, sendOnModEnter } from "@editor-components/composer";
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, Prec, union } from "@editor-components/core";
 import { useKeymap } from "@editor-components/react";
 
 // ⌘Enter sends, Enter starts a line.
 union(composer(), sendOnModEnter(), newLineOnEnter(), message());
-// Alt+Enter sends too: a bind above the behavior's wins.
-union(composer(), sendOnModEnter(), newLineOnEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high), message());
+// Alt+Enter sends too: keys above the behavior's win.
+union(composer(), sendOnModEnter(), newLineOnEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])), message());
 // Shift+Enter does nothing special: take the command off its keys.
-union(composer(), withPriority(newLine.keys([]), Priority.high), message());
+union(composer(), Prec.high(newLine.keys([])), message());
 // Tab always moves focus: a null key reaches no keymap below it.
-union(composer(), withPriority(keymap.of({ Tab: null }), Priority.highest), message());
+union(composer(), Prec.highest(keymap.of({ Tab: null })), message());
 
 // An app's model picker on ⌘M, while it is mounted.
 function ModelSelect() {
@@ -150,11 +150,11 @@ function ModelSelect() {
 }
 ```
 
-Who gets a key is priority: a menu's keys are `highest`, so an open `@` menu's Enter picks rather than sends; the box's commands are `high`; `useKeymap` is `default` unless given `{ priority }`, so give it `Priority.highest` to take Enter from the box. Underneath, each is a plain ProseMirror keymap.
+Who gets a key is precedence: a menu's keys are `Prec.highest`, so an open `@` menu's Enter picks rather than sends; the box's commands are `Prec.high`; `useKeymap` is `Prec.default` unless given `{ prec }`, so give it `{ prec: Prec.highest }` to take Enter from the box. Underneath, each is a plain ProseMirror keymap.
 
 ### Menus
 
-The box knows no menu and no trigger: which menus there are, and what opens them (`/`, `@`, `:`, `#`, or `+`), are the editor's completion sources (`@editor-components/autocomplete`'s `completionSource`, or `autocompletion({ sources })`). An open menu binds Enter and Escape at a higher priority, so it takes Enter before the composer sends. A button opens one as typing its trigger would, with `openCompletionWith("/")`.
+The box knows no menu and no trigger: which menus there are, and what opens them (`/`, `@`, `:`, `#`, or `+`), are the editor's completion sources (`@editor-components/autocomplete`'s `completionSource`, or `autocompletion({ sources })`). An open menu binds Enter and Escape at a higher precedence, so it takes Enter before the composer sends. A button opens one as typing its trigger would, with `openCompletionWith("/")`.
 
 `menuAnchor` says what they open against: `"caret"` (the default), `"box"` (the whole box, at its edge, as Slack's and Claude's open above it), or an element or virtual anchor of the app's. A menu of your own reads it from `useComposer()` and gives it to its positioner, calling both hooks every render: `const { menuAnchor } = useComposer(); const { anchor } = useAutocomplete();` … `anchor={menuAnchor ?? anchor}`. Or wrap the menu in `<MenuPlacement anchor={menuAnchor}>`, as `MessageComposer` does.
 
@@ -166,7 +166,7 @@ The placeholder is the text's `aria-placeholder` and, by default, `data-placehol
 
 Without React: `composer({ attachments: true })`, `connectComposer(view, { onSend, onRefused, upload })` for what the box calls (`Composer.Root` does this from its props), `addAttachments(files)`, `convertAttachmentToText(id)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(view)` is a store in the composer's plugin view to subscribe to (`get(id)`, `subscribe(listener)`), null in an editor without a composer.
 
-How the box is shown is the `composerConfig` facet: `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and swap it (`settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit. `Composer.Root`'s `editing`, `placeholder` and `streaming` props win over both, swapped in the same way, so they work under `Editor.Provider` too; `composerOf(state)` reads what the box is shown as.
+How the box is shown is the `composerConfig` facet: `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and reconfigure it (`settings.reconfigure(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit. `Composer.Root`'s `editing`, `placeholder` and `streaming` props win over both, set in the same way, so they work under `Editor.Provider` too; `composerOf(state)` reads what the box is shown as.
 
 ### On a phone
 

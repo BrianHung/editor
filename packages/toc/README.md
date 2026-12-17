@@ -14,10 +14,9 @@ npm install @editor-components/toc @editor-components/block-ids
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
-import { tableOfContents } from "@editor-components/toc";
-import { defineTableOfContentsViews } from "@editor-components/toc/react";
+import { tableOfContents } from "@editor-components/toc/react";
 
-const extension = union(basicSetup(), blockIds(), tableOfContents(), defineTableOfContentsViews());
+const extension = union(basicSetup(), blockIds(), tableOfContents());
 ```
 
 `blockIds()` gives each heading a stable `id`. Without it, headings are still listed, with an `id` of `null`.
@@ -42,7 +41,7 @@ A heading is `heading`, or any node with a `level` attribute in the `heading` gr
 
 `table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents` puts one in place of an empty line, and `setTableOfContentsColor("blue", pos?)` gives it, or the selected one, a text color: a palette's name or a CSS color, as `color` resolves them. In HTML it is `<nav data-node="table_of_contents">`. Its spec, `tableOfContentsSpec`, is exported for a schema of your own.
 
-`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`. `defineTableOfContentsViews({ filter })` lists only the headings a filter keeps: `(heading) => heading.level > 1` leaves out a page's title. Build a view of your own with `useTableOfContents({ filter })`, and draw the block with it: `defineTableOfContentsViews({ component })`.
+`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`. `tableOfContents({ filter })` from `/react` (or `tableOfContents.views({ filter })` beside the root one) lists only the headings a filter keeps: `(heading) => heading.level > 1` leaves out a page's title. Build a view of your own with `useTableOfContents({ filter })`, and draw the block with it: `tableOfContents({ component })` from `/react`.
 
 ## Styles
 
@@ -81,7 +80,7 @@ const active = useActiveHeading({ headings: list }); // the last heading above a
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineTableOfContentsMarkdown()` from `@editor-components/toc/markdown`: a table of contents is an empty container, `:::toc` and `:::`, with its color.
+With [`@editor-components/markdown`](../markdown/README.md), `tableOfContents()` brings its Markdown rules (`tableOfContents.markdown`): a table of contents is an empty container, `:::toc` and `:::`, with its color.
 
 ## License
 

@@ -12,14 +12,13 @@ npm install @editor-components/embed
 
 ```tsx
 import { union } from "@editor-components/core";
-import { embed } from "@editor-components/embed";
-import { defineEmbedViews } from "@editor-components/embed/react";
+import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 // Copied in from the registry: npx shadcn@latest add @editor/embed-provider-youtube
 import { youtube } from "@/components/ui/embed-provider-youtube";
 
-const extension = union(basicSetup(), embed({ providers: [youtube] }), defineEmbedViews());
+const extension = union(basicSetup(), embed({ providers: [youtube] }));
 
 export function Page() {
   return (
@@ -47,11 +46,11 @@ Commands: `insertEmbed(url)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)
 
 `embed` stores only its link and its box: `url` (the link as given), `width` (CSS pixels, a percentage of the column, or `null` for the column's width), `aspectRatio` (its provider's shape when it goes in, for a frame that keeps one), `height` (for a frame with a fixed height), `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`); see `@editor-components/media`. What the frame loads, its provider and its sandbox are worked out from the link each time it is drawn. `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed of its address.
 
-Without `defineEmbedViews()` the nodes render as their HTML. It takes `{ component, bookmark }` for views of your own. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-node=embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and `data-slot="media-block"` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/embed/styles.css` styles them, with `@editor-components/media/styles.css`, from the `--editor-media-*`, `--editor-embed-*` and `--editor-bookmark-*` tokens. A bookmark is `data-loading` only while your `fetchBookmark` looks it up; with no title it shows its host. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
+`embed()` from `@editor-components/embed/react` is the root `embed()` with React views; from the root entry, the nodes render as their HTML. `embed({ component, bookmark })` there (or `embed.views({ component, bookmark })` beside the root one) takes views of your own. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-node=embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and `data-slot="media-block"` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/embed/styles.css` styles them, with `@editor-components/media/styles.css`, from the `--editor-media-*`, `--editor-embed-*` and `--editor-bookmark-*` tokens. A bookmark is `data-loading` only while your `fetchBookmark` looks it up; with no title it shows its host. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
 
 ## Providers
 
-A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }` for one it takes, or `null`. Pass yours in `embed({ providers })`, in the order they're tried (the first that matches wins), or add one from elsewhere with `embedProviders.of(provider)`.
+A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }` for one it takes, or `null`. Pass yours in `embed({ providers })`, in the order they're tried (the first that matches wins), or add one from elsewhere with `embedProvider.of(provider)`.
 
 ```ts
 import { embed, type EmbedProvider } from "@editor-components/embed";
@@ -91,7 +90,7 @@ Every frame is built from the link by a provider you chose, each time it is draw
 - `referrerpolicy="strict-origin-when-cross-origin"` sends a provider only your origin, never the page's path.
 - `loading="lazy"` loads a frame only when it comes near the screen.
 
-The schema's own `toDOM` writes an embed's link and box, with no frame, since a node alone can't know which providers an editor has. Saved HTML that frames what the editor's providers make of each link, as its views do, comes from `embedSerializer(base, providers)`, which extends a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProviders)) })`. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
+The schema's own `toDOM` writes an embed's link and box, with no frame, since a node alone can't know which providers an editor has. Saved HTML that frames what the editor's providers make of each link, as its views do, comes from `embedSerializer(base, providers)`, which extends a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
 
 ## Bookmarks
 
@@ -110,7 +109,7 @@ The embed package makes no network requests of its own. `fetchBookmark` is asked
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineEmbedMarkdown()` from `@editor-components/embed/markdown`: embeds and bookmarks are containers with their link and caption: `:::embed{url width height}`, `:::bookmark{url title}`. An embed's aspect ratio is left out.
+With [`@editor-components/markdown`](../markdown/README.md), `embed()` brings its Markdown rules (`embed.markdown`): embeds and bookmarks are containers with their link and caption: `:::embed{url width height}`, `:::bookmark{url title}`. An embed's aspect ratio is left out.
 
 ## License
 

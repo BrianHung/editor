@@ -12,16 +12,14 @@ npm install @editor-components/message @editor-components/core @editor-component
 
 ## Usage
 
-Make the message's extension once, outside the component: the composer's nodes and marks, the node views you want drawn (`defineCodeBlockViews()` for a header with Copy), and, for Markdown, each package's rules. Every message drawn with the same extension value shares one schema and one Markdown parser.
+Make the message's extension once, outside the component: the composer's nodes and marks, and the node views you want drawn (`codeBlock.views()` for a header with Copy). Each feature brings its own Markdown rules. Every message drawn with the same extension value shares one schema and one Markdown parser.
 
 ```tsx
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineCodeBlockViews } from "@editor-components/code-block/react";
+import { codeBlock } from "@editor-components/code-block/react";
 import { union } from "@editor-components/core";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { Message } from "@editor-components/message/react";
 
-const view = union(messageSchema, defineCodeBlockViews(), defineExtensionsMarkdown(), defineCodeBlockMarkdown());
+const view = union(messageSchema, codeBlock.views());
 
 function Conversation({ turns }: { turns: Turn[] }) {
   return turns.map((turn) => (

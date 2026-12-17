@@ -38,7 +38,7 @@ const extension = union(basicSetup(), characterCount({ maxCharacters: 280 }));
 A change that would take the document past a limit doesn't happen: typing stops at it, and a paste that would go past it is turned down whole. Some changes go through all the same:
 
 - A change that adds nothing to a count already over its limit, so a document loaded that way can be edited down.
-- Another peer's change (`isRemoteTransaction` in `@editor-components/core`). Refusing it would leave this copy of the document different from the others.
+- Another peer's change (`isRemoteTransaction` in `@editor-components/core/binding`). Refusing it would leave this copy of the document different from the others.
 - Text being composed with an input method, as Chinese, Japanese and Korean are typed. Refusing it would break the composition. A composition that ends past the limit stays, and the next change can only shorten the text.
 
 `characterCountOf(state)` returns the counts of the document and the selection, and the limits: `{ characters, words, selection, maxCharacters, maxWords }`, with `selection` null when nothing is selected and a limit null when there is none.

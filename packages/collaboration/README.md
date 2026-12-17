@@ -12,11 +12,11 @@ npm install @editor-components/collaboration
 
 Each adapter's libraries are optional peer dependencies: install the ones for your binding.
 
-Each adapter's `define…Sync` is its binding's sync plugin, with the transactions that bring in another peer's edit known as theirs: `isRemoteTransaction(tr, state)` from `@editor-components/core` says so, the same for every binding, and the packages that write in response to an edit (block ids, comments, the suggest mode) leave those alone.
+Each adapter's `…Sync()` (`yjsSync`, `loroSync`, `automergeSync`) is its binding's sync plugin, with the transactions that bring in another peer's edit known as theirs: `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` says so, the same for every binding, and the packages that write in response to an edit (block ids, comments, the suggest mode) leave those alone.
 
-An undo or redo of this editor's own undo manager (Yjs's `yUndoPlugin`, Loro's `LoroUndoPlugin`) is this editor's edit, not another peer's, though the binding applies it the same way: `isRemoteTransaction` is false for it and core's `isUndoRedo(tr, state)` true, as for prosemirror-history's undo. So comments report the anchors an undo puts back, and the suggest mode takes back what it suggested rather than suggesting the undo. Another editor's undo on the same document (a split view, a preview beside the editor) is that editor's, so it arrives here as a peer's change. An undo the binding has applied to the shared document is let through in every mode: an app's own Undo button left enabled in `"comment"` or `"view"` mode keeps the editor in step with the document. Automerge has no undo manager: its undo is the editor's history (`history`), which runs only in a mode that edits.
+An undo or redo of this editor's own undo manager (Yjs's `yUndoPlugin`, Loro's `LoroUndoPlugin`) is this editor's edit, not another peer's, though the binding applies it the same way: `isRemoteTransaction` is false for it and core's `isUndoRedo(tr, state)` (in `@editor-components/core/internal`, which the packages share) true, as for prosemirror-history's undo. So comments report the anchors an undo puts back, and the suggest mode takes back what it suggested rather than suggesting the undo. Another editor's undo on the same document (a split view, a preview beside the editor) is that editor's, so it arrives here as a peer's change. An undo the binding has applied to the shared document is let through in every mode: an app's own Undo button left enabled in `"comment"` or `"view"` mode keeps the editor in step with the document. Automerge has no undo manager: its undo is the editor's history (`history`), which runs only in a mode that edits.
 
-Marks on nodes other than text (a block suggested for deletion, a bold mention) are a part of a node that y-prosemirror and loro-prosemirror don't write. `yjsSync` and `loroSync` write each node's marks to an attribute as well (`nodeMarksAsAttrs` from `@editor-components/core/binding`), and put them back from it when they draw another peer's change, so a block suggestion reaches every peer as a suggestion. A document read from the replica outside an editor gets them back with `withNodeMarks(doc)`. Automerge's blocks carry attributes only as the adapter maps them, and the nodes around them none: `automergeSync` says it keeps no marks on blocks (core's `keepsBlockMarks`), and the suggest mode refuses an edit it would record as one (a Turn into, a paste over blocks), with a `review/block-marks-not-kept` warning; typing and an inserted break are still suggested.
+Marks on nodes other than text (a block suggested for deletion, a bold mention) are a part of a node that y-prosemirror and loro-prosemirror don't write. `yjsSync` and `loroSync` write each node's marks to an attribute as well (`nodeMarksAsAttrs` from `@editor-components/core/binding`), and put them back from it when they draw another peer's change, so a block suggestion reaches every peer as a suggestion. A document read from the replica outside an editor gets them back with `withNodeMarks(doc)`. Automerge's blocks carry attributes only as the adapter maps them, and the nodes around them none: `automergeSync` says it keeps no marks on blocks (the `keepsBlockMarks` facet in `@editor-components/core/internal`), and the suggest mode refuses an edit it would record as one (a Turn into, a paste over blocks), with a `review/block-marks-not-kept` warning; typing and an inserted break are still suggested.
 
 The binding's options are its library's own types (`YjsSyncOptions` is y-prosemirror's `ySyncPlugin` options, `loroSync` takes loro-prosemirror's `LoroSyncPluginProps`), so a major of y-prosemirror or loro-prosemirror (a minor, while it is 0.x) that this package moves to is a major of this package (docs/releasing.md, "What a version promises").
 
@@ -79,16 +79,16 @@ const extension = union(
 
 It reads the `user` and `cursor` channels of each peer's state, and writes this editor's `cursor` while it has focus (`null` once it loses it). `presence` may be anything with `Presence`'s `broadcast`, `getLocalState`, `getPeerStates`, `on` and `off`.
 
-Loro and Automerge have no counterpart to `yjsPositions`: the positions other packages keep are found again by mapping another peer's change (core's `changedMapping`), which beside a repeated character can only guess, and an undo that puts deleted text back doesn't put them back inside it.
+Loro and Automerge have no counterpart to `yjsPositions`: the positions other packages keep are found again by mapping another peer's change (`changedMapping` in `@editor-components/core/internal`), which beside a repeated character can only guess, and an undo that puts deleted text back doesn't put them back inside it.
 
 ## Positions of your own
 
 With another binding, or your own presence, give the core people with positions in the current document:
 
 ```ts
-import { defineCollaborationCursors, setCollaborators } from "@editor-components/collaboration";
+import { collaborationCursors, setCollaborators } from "@editor-components/collaboration";
 
-const extension = union(basicSetup(), defineCollaborationCursors());
+const extension = union(basicSetup(), collaborationCursors());
 
 setCollaborators([
   { id: "ada", name: "Ada", color: "#2383e2", anchor: 12, head: 12 },
@@ -112,7 +112,7 @@ function Avatars() {
 
 ## Options
 
-Every `define*` takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. Default 3000. Each editor keeps its own timers, cleared when it is destroyed. Each adapter counts typing too, though typing at a caret leaves the binding's cursor where it was: Yjs and Loro by who wrote what arrives, Automerge by sending the cursor again after each edit.
+Every cursors feature (`yjsCursors`, `loroCursors`, `automergeCursors`, `collaborationCursors`) takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. Default 3000. Each editor keeps its own timers, cleared when it is destroyed. Each adapter counts typing too, though typing at a caret leaves the binding's cursor where it was: Yjs and Loro by who wrote what arrives, Automerge by sending the cursor again after each edit.
 
 ## Styling
 

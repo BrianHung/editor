@@ -10,18 +10,15 @@ npm install @editor-components/markdown prosemirror-markdown
 
 ## Usage
 
-Add the Markdown rules of each package you use. They come from each package's `/markdown` entry:
+Each feature brings its own Markdown rules, so there is nothing to add for them:
 
 ```ts
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { table } from "@editor-components/table";
-import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { markdownOf } from "@editor-components/markdown";
 
-const extension = union(basicSetup(), table(), defineExtensionsMarkdown(), defineCodeBlockMarkdown(), defineTableMarkdown());
+const extension = union(basicSetup(), table());
 const state = createState(extension);
 
 const markdown = markdownOf(state);
@@ -29,20 +26,22 @@ const text = markdown.serialize(state.doc);
 const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 ```
 
-`markdownOf(state)` is the editor's `Markdown`, built once for its configuration from the rules its extension added (the `markdownRules` facet). It is prosemirror-markdown's own pieces, made the way prosemirror-markdown makes its default ones: `markdown.serializer` is a `MarkdownSerializer` of the rules' node and mark writers, and `markdown.parser` a `MarkdownParser` of their token specs. `new Markdown(schema, rules)` builds one from rules you hold, with no editor. A rule for a node the schema doesn't have is skipped, so `defineExtensionsMarkdown()` can go beside any set of extensions.
+`markdownOf(state)` is the editor's `Markdown`, built once for its configuration from the rules its extension added (the `markdownRules` facet). It is prosemirror-markdown's own pieces, made the way prosemirror-markdown makes its default ones: `markdown.serializer` is a `MarkdownSerializer` of the rules' node and mark writers, and `markdown.parser` a `MarkdownParser` of their token specs. `new Markdown(schema, rules)` builds one from rules you hold, with no editor. A rule for a node the schema doesn't have is skipped.
 
-| Entry | Rules for |
+A feature's rules are a member of it, for a schema of your own that wants them without the feature: a value where they take no options (`heading.markdown`, `table.markdown`, `image.markdown`), and a function of the feature's options where they read some (`codeBlock.markdown({ captions })`, `color.markdown({ highlight })`, `mentions.markdown({ kinds })`). They and the `markdownRules` facet load no markdown-it: the facet and the syntax helpers are in `@editor-components/markdown/rules`, and only `markdownOf` (this package's root entry) loads markdown-it.
+
+| Feature | Its Markdown |
 |---|---|
-| `@editor-components/extensions/markdown` | `defineExtensionsMarkdown()`: every node and mark in extensions. Each also has its own: `defineListMarkdown()`, `defineCalloutMarkdown()`… |
-| `@editor-components/code-block/markdown` | `defineCodeBlockMarkdown()`: code blocks and Mermaid |
-| `@editor-components/math/markdown` | `defineMathMarkdown()` |
-| `@editor-components/table/markdown` | `defineTableMarkdown()` |
-| `@editor-components/media/markdown` | `defineMediaMarkdown()`: images, videos and files |
-| `@editor-components/embed/markdown` | `defineEmbedMarkdown()`: embeds and bookmarks |
-| `@editor-components/mentions/markdown` | `defineMentionsMarkdown({ kinds? })` |
-| `@editor-components/columns/markdown` | `defineColumnsMarkdown()` |
-| `@editor-components/toc/markdown` | `defineTableOfContentsMarkdown()` |
-| `@editor-components/page/markdown` | `definePageMarkdown()`: the title and settings, as front matter |
+| Every node and mark in `@editor-components/extensions` | GitHub's syntax where it has some; callouts and toggles as containers, underline and colors as HTML |
+| `codeBlock()` | A fence with its language; Mermaid's is ```` ```mermaid ```` |
+| `math()` | `$x^2$` and `$$` blocks |
+| `table()` | GitHub's tables |
+| `image()`, `video()`, `file()` | Images, videos and files |
+| `embed()` | Embeds and bookmarks |
+| `mentions({ kinds? })` | Each mention as the HTML it writes |
+| `columns()` | Containers of containers |
+| `tableOfContents()` | An empty container |
+| `pageTitle()`, `pageAttrs()` | The title and settings, as front matter |
 
 ## Reading and writing
 
@@ -110,10 +109,10 @@ union(extension, markdownPaste(), markdownCopy());
 
 ## A rule of your own
 
-A rule maps node and mark names to prosemirror-markdown's serializers, and markdown-it's token names to its parse specs. `markdownRules.of(rule)` adds one, and the first rule for a name wins, so a higher-priority rule replaces a package's.
+A rule maps node and mark names to prosemirror-markdown's serializers, and markdown-it's token names to its parse specs. `markdownRules.of(rule)` adds one, and the first rule for a name wins, so a higher-precedence rule (`Prec.high(markdownRules.of(rule))`) replaces a package's.
 
 ```ts
-import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 markdownRules.of({
   containers: { spoiler: true },
@@ -137,7 +136,7 @@ markdownRules.of({
 | `escapeAfter` | A first character of text written as a reference right after a node, by node name: `{ math_inline: /\d/ }`, as an equation's closing `$` doesn't close before a digit |
 | `frontMatter` | `write(doc)` returns keys for the front matter; `read(doc, data)` applies them, `data` being its top-level `key: value` lines |
 
-The syntax helpers the packages use are exported:
+The syntax helpers the packages use are exported from `@editor-components/markdown/rules`:
 
 - `container(name)` reads `:::name{attrs}` as `container_<name>_open` and `_close`; rules asking for one name share it, by markdown-it's rule names.
 - `leafContainer(name, { caption? })` does the same for a block whose content is a caption, or an atom.
