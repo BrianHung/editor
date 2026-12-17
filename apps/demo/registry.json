@@ -57,28 +57,12 @@
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
-      "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
+      "description": "The editor's menus on your shadcn dropdown-menu: its root, trigger, groups and submenus, with a popup that portals into the editor and rows in the editor's look, each with an icon, description and a command's keys. The + menu of a message box, a toolbar's Turn into.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "@editor/editor-tooltip"],
+      "registryDependencies": ["@editor/init", "utils", "dropdown-menu", "@editor/editor-icons", "@editor/editor-tooltip"],
       "files": [
         {
           "path": "registry/editor-menu.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/editor-menu-items.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/editor-submenu.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/editor-menu-surface.ts",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/editor-menu-focus.ts",
           "type": "registry:ui"
         }
       ]

@@ -33,10 +33,9 @@ const FORMAT_LABELS: Record<DateFormat, string> = {
 
 const LOCAL = "local";
 
-/** Every time zone the runtime knows, by name, and the reader's own first. Made once, on first use. */
-let zones: Record<string, string> | undefined;
+/** Every time zone the runtime knows, by name, and the reader's own first. */
 const timeZones = (): Record<string, string> =>
-  (zones ??= Object.fromEntries([[LOCAL, "Local time"], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]));
+  Object.fromEntries([[LOCAL, "Local time"], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]);
 
 const field = "flex h-7 items-center gap-2 rounded-md border border-editor-menu-border px-2 text-sm";
 const control =
@@ -284,6 +283,7 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
 function DateOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: boolean; ranged: boolean }) {
   const { value, change, partProps } = picker;
   const formats = useMemo(() => Object.fromEntries(dateFormats.map((format) => [format, FORMAT_LABELS[format]])), []);
+  const zones = useMemo(() => (timed ? timeZones() : {}), [timed]);
   return (
     <div className="-mx-1 flex flex-col border-editor-menu-border border-t pt-1.5">
       <ToggleRow label="End date" checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
@@ -299,7 +299,7 @@ function DateOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: 
         <SelectRow
           label="Time zone"
           value={value?.timeZone ?? LOCAL}
-          items={timeZones()}
+          items={zones}
           partProps={partProps}
           onValueChange={(timeZone) => change({ timeZone: timeZone === LOCAL ? null : timeZone })}
         />

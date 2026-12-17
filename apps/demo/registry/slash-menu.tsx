@@ -295,13 +295,13 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
  */
 export function slashActions({ palette = defaultPalette }: { palette?: Palette | undefined } = {}): CompletionSource<BlockCompletion> {
   const kinds = [
-    { kind: "text", swatch: (color: string) => ({ color }), set: setColor },
-    { kind: "background", swatch: (background: string) => ({ background }), set: setBackground },
+    { kind: "color", id: "text", swatch: (color: string) => ({ color }), set: setColor },
+    { kind: "background", id: "background", swatch: (background: string) => ({ background }), set: setBackground },
   ] as const;
   const rows: BlockCompletion[] = filtered([
-    ...kinds.flatMap(({ kind, swatch, set }) =>
+    ...kinds.flatMap(({ kind, id, swatch, set }) =>
       Object.keys(palette).map((color) => ({
-        id: `${kind}-${color}`,
+        id: `${id}-${color}`,
         label: colorName({ kind, color }, palette),
         icon: <ColorSwatch {...swatch(color)} />,
         apply: runBlock((state, dispatch) => {

@@ -6,7 +6,7 @@ import { toggleItalic } from "@editor-components/extensions/italic";
 import { toggleStrike } from "@editor-components/extensions/strike";
 import { toggleUnderline } from "@editor-components/extensions/underline";
 import { editLink } from "@editor-components/link-popover";
-import { paletteLabel, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
+import { type PickedColor, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
 import { toggleSubscript } from "@editor-components/extensions/subscript";
 import { toggleSuperscript } from "@editor-components/extensions/superscript";
 import { insertMathInline } from "@editor-components/math";
@@ -16,7 +16,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
-import { colorName, type PickedColor, rememberColor, useRecentColors, useSelectionColors } from "@/components/ui/color-menu";
+import { colorName, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import {
   EditorMenu,
@@ -194,15 +194,15 @@ function ColorButton() {
   const partProps = useBubblePart();
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
-  const recent = useRecentColors();
+  const recent = useEditorState(recentColorsOf);
   const focus = useMenuFocus();
   if (!has) return null;
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
   };
   const pick = (color: PickedColor) => {
-    rememberColor(color);
-    run(color.kind === "text" ? setColor(color.color) : setBackground(color.color));
+    run(rememberColor(color));
+    run(color.kind === "color" ? setColor(color.color) : setBackground(color.color));
   };
   const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
   return (
@@ -237,14 +237,18 @@ function ColorButton() {
                   className={cell}
                   onClick={() => pick(color)}
                 >
-                  {color.kind === "text" ? <SwatchFace text={color.color ?? DEFAULT} /> : <SwatchFace background={color.color ?? DEFAULT} />}
+                  {color.kind === "color" ? <SwatchFace text={color.color ?? DEFAULT} /> : <SwatchFace background={color.color ?? DEFAULT} />}
                 </Menu.Item>
               ))}
             </div>
           </SwatchGroup>
         )}
         <SwatchGroup label="Text color">
-          <EditorMenuRadioGroup className={grid} value={text ?? DEFAULT} onValueChange={(v: string) => pick({ kind: "text", color: v === DEFAULT ? null : v })}>
+          <EditorMenuRadioGroup
+            className={grid}
+            value={text ?? DEFAULT}
+            onValueChange={(v: string) => pick({ kind: "color", color: v === DEFAULT ? null : v })}
+          >
             <Swatch value={DEFAULT} label="Default" text={DEFAULT} />
             {NAMES.map((c) => (
               <Swatch key={c} value={c} label={name(c)} text={c} />

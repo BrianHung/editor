@@ -2,19 +2,20 @@
 
 import { Priority, withPriority } from "@editor-components/core";
 import {
+  applyLastColor,
   backgroundOf,
   colorOf,
   type Palette,
+  type PickedColor,
   paletteLabel,
   resolveColor,
   setBackground,
   setColor,
-  toggleBackground,
   toggleHighlight,
 } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
-import { useSyncExternalStore } from "react";
 import {
   EditorMenu,
   EditorMenuContent,
@@ -27,6 +28,7 @@ import {
   EditorMenuTrigger,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
+import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 
@@ -66,47 +68,12 @@ export function ColorSwatch({
   );
 }
 
-/** A color picked for text or for a background. */
-export interface PickedColor {
-  kind: "text" | "background";
-  /** A palette's name or a CSS color, or null for the default. */
-  color: string | null;
-}
-
-let recent: PickedColor[] = [];
-const listeners = new Set<() => void>();
-
-/** Note a pick, for "Last used" lists: most recent first, each color once, five at most. */
-export function rememberColor(picked: PickedColor) {
-  recent = [picked, ...recent.filter((p) => p.kind !== picked.kind || p.color !== picked.color)].slice(0, 5);
-  for (const listener of listeners) listener();
-}
-
-/** The colors picked lately, most recent first, as `rememberColor` noted them. */
-export function useRecentColors(): PickedColor[] {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => recent,
-    () => recent,
-  );
-}
-
-/** Color the selection with the color picked last (`rememberColor`); before any pick, toggle a yellow background. */
-export const applyLastColor: Command = (state, dispatch) => {
-  const last = recent[0];
-  if (!last) return toggleBackground("yellow")(state, dispatch);
-  return (last.kind === "text" ? setColor : setBackground)(last.color)(state, dispatch);
-};
-
 /** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last, ahead of `defineColor`'s background. */
-export const defineLastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor), Priority.high);
+export const defineLastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor()), Priority.high);
 
 /** A picked color's name: "Red text", "Default background". */
 export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>
-  `${color ? labelOf(palette, color) : "Default"} ${kind === "text" ? "text" : "background"}`;
+  `${color ? labelOf(palette, color) : "Default"} ${kind === "color" ? "text" : "background"}`;
 
 export interface ColorItemsProps {
   /** The colors to offer, in order. Default `palette` from color-palette. */
@@ -120,7 +87,7 @@ export interface ColorItemsProps {
   /** Called with the background picked: a palette's name, or null for the default. */
   onBackground: (color: string | null) => void;
   /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`defineLastColorKey`). */
-  recent?: PickedColor[] | undefined;
+  recent?: readonly PickedColor[] | undefined;
 }
 
 const DEFAULT = "default";
@@ -143,8 +110,8 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
                 key={`${picked.kind}-${picked.color}`}
                 closeOnClick
                 command={toggleHighlight}
-                icon={picked.kind === "text" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
-                onClick={() => (picked.kind === "text" ? onText : onBackground)(picked.color)}
+                icon={picked.kind === "color" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
+                onClick={() => (picked.kind === "color" ? onText : onBackground)(picked.color)}
               >
                 {colorName(picked, palette)}
               </EditorMenuItem>
@@ -216,10 +183,15 @@ export function ColorMenu({ palette = defaultPalette, className, partProps }: Co
   const current = [text && labelOf(palette, text), background && `${labelOf(palette, background)} background`].filter(Boolean).join(", ");
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
-      <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} title="Color" className={className}>
+      <Toolbar.Button
+        render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
+        aria-label={current ? `Color: ${current}` : "Color"}
+        title="Color"
+        className={className}
+      >
         <ColorSwatch color={text} background={background} letter />
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
-      </EditorMenuTrigger>
+      </Toolbar.Button>
       <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />
       </EditorMenuContent>

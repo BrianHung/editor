@@ -958,6 +958,7 @@ const groups = [
     { name: "--editor-toolbar-button-duration", value: "150ms", doc: "How fast the hover and pressed fills come and go." },
     { name: "--editor-toolbar-active-hover", fallback: "--editor-toolbar-hover" },
     { name: "--editor-toolbar-hover-foreground", fallback: "--editor-toolbar-foreground" },
+    { name: "--editor-toolbar-font-weight", doc: "The weight of a button's words. Without it, the toolbar's own." },
   ]),
   group("How the toolbar over a selection appears", [
     { name: "--editor-toolbar-delay", value: "0ms" },

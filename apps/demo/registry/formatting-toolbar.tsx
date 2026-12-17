@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/toolbar-buttons";
 import { BlockMenu, BubblePartProvider, useBubblePart } from "@/components/ui/toolbar-menus";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export { commandOf, useRunnable } from "@/components/ui/block-types";
 export {
@@ -92,6 +93,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
   const fold = collapsible && (
     <EditorTooltip label={open ? "Hide formatting" : "Show formatting"}>
       <Toolbar.Button
+        render={<Button variant="ghost" />}
         aria-label={open ? "Hide formatting" : "Show formatting"}
         aria-expanded={open}
         data-slot="formatting-toggle"
@@ -276,6 +278,7 @@ function CommentButton({ onComment }: { onComment: (view: EditorView) => void })
   return (
     <EditorTooltip label="Comment" command={commentOnSelection}>
       <Toolbar.Button
+        render={<Button variant="ghost" />}
         aria-label="Comment"
         className={toolbarButton}
         // The host's callback is what it does, so it isn't judged as an edit the comment mode refuses.

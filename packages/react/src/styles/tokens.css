@@ -1076,6 +1076,8 @@
     --editor-toolbar-button-duration: 150ms;
     /* --editor-toolbar-active-hover (unset; falls back to --editor-toolbar-hover). */
     /* --editor-toolbar-hover-foreground (unset; falls back to --editor-toolbar-foreground). */
+    /* --editor-toolbar-font-weight (unset): The weight of a button's words. Without it, the
+       toolbar's own. */
 
     /* # How the toolbar over a selection appears */
     --editor-toolbar-delay: 0ms;

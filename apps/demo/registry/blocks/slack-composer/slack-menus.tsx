@@ -44,78 +44,87 @@ interface SlackOption extends MenuCompletion {
 
 /**
  * The workspace's members and channels, loaded from the server once, as Slack loads them when it
- * starts. Until they come, a list waits on them; after, it answers at once.
+ * starts: `load()` begins it. Until they come, a list waits on them; after, it answers at once.
  */
-let directory: Promise<void> | null = null;
-let loaded = false;
-export function loadDirectory(ms = 120): Promise<void> {
-  directory ??= new Promise((resolve) =>
-    setTimeout(() => {
-      loaded = true;
-      resolve();
-    }, ms),
-  );
-  return directory;
-}
+export class Directory {
+  private loading: Promise<void> | null = null;
+  private loaded = false;
 
-/** `value` now if the directory is loaded, else once it is (and not at all once the query has moved on). */
-function fromDirectory<T>(context: CompletionContext, value: () => T): T | Promise<T | null> {
-  if (loaded) return value();
-  return loadDirectory().then(() => (context.aborted ? null : value()));
+  constructor(private readonly ms = 120) {}
+
+  load(): Promise<void> {
+    this.loading ??= new Promise((resolve) =>
+      setTimeout(() => {
+        this.loaded = true;
+        resolve();
+      }, this.ms),
+    );
+    return this.loading;
+  }
+
+  /** `value` now if it is loaded, else once it is (and not at all once the query has moved on). */
+  read<T>(context: CompletionContext, value: () => T): T | Promise<T | null> {
+    if (this.loaded) return value();
+    return this.load().then(() => (context.aborted ? null : value()));
+  }
 }
 
 /**
  * `@`: the workspace's members, fetched once when the menu opens, then filtered as you type (a full
  * name may hold a space), and `@channel`, `@everyone`, `@here`.
  */
-const membersSource: CompletionSource<SlackOption> = (context) => {
-  const at = context.trigger("@", { spaced: true });
-  if (!at) return null;
-  return fromDirectory(
-    context,
-    (): CompletionResult<SlackOption> => ({
-      from: at.from,
-      queryFrom: at.queryFrom,
-      validFor: /^\S*( \S*)?$/,
-      options: [
-        ...MEMBERS.map(
-          (member): SlackOption => ({
-            kind: "person",
-            member,
-            label: member.name,
-            detail: member.detail,
-            // People before the notify-everyone mentions, among equal matches.
-            boost: 1,
-            apply: applyMention({ id: member.id, kind: "person", label: member.name }),
-          }),
-        ),
-        ...BROADCASTS.map(
-          (b): SlackOption => ({
-            kind: "broadcast",
-            description: b.description,
-            label: b.id,
-            apply: applyMention({ id: b.id, kind: "broadcast", label: b.id }),
-          }),
-        ),
-      ],
-    }),
-  );
-};
+const membersSource =
+  (directory: Directory): CompletionSource<SlackOption> =>
+  (context) => {
+    const at = context.trigger("@", { spaced: true });
+    if (!at) return null;
+    return directory.read(
+      context,
+      (): CompletionResult<SlackOption> => ({
+        from: at.from,
+        queryFrom: at.queryFrom,
+        validFor: /^\S*( \S*)?$/,
+        options: [
+          ...MEMBERS.map(
+            (member): SlackOption => ({
+              kind: "person",
+              member,
+              label: member.name,
+              detail: member.detail,
+              // People before the notify-everyone mentions, among equal matches.
+              boost: 1,
+              apply: applyMention({ id: member.id, kind: "person", label: member.name }),
+            }),
+          ),
+          ...BROADCASTS.map(
+            (b): SlackOption => ({
+              kind: "broadcast",
+              description: b.description,
+              label: b.id,
+              apply: applyMention({ id: b.id, kind: "broadcast", label: b.id }),
+            }),
+          ),
+        ],
+      }),
+    );
+  };
 
 /** `#`: the workspace's channels; a pick is a channel mention, `#general`. */
-const channelsSource: CompletionSource<SlackOption> = (context) => {
-  const at = context.trigger("#");
-  if (!at) return null;
-  return fromDirectory(
-    context,
-    (): CompletionResult<SlackOption> => ({
-      from: at.from,
-      queryFrom: at.queryFrom,
-      validFor: /^[\w-]*$/,
-      options: CHANNELS.map((name): SlackOption => ({ kind: "channel", label: name, apply: applyMention({ id: name, kind: "channel", label: name }) })),
-    }),
-  );
-};
+const channelsSource =
+  (directory: Directory): CompletionSource<SlackOption> =>
+  (context) => {
+    const at = context.trigger("#");
+    if (!at) return null;
+    return directory.read(
+      context,
+      (): CompletionResult<SlackOption> => ({
+        from: at.from,
+        queryFrom: at.queryFrom,
+        validFor: /^[\w-]*$/,
+        options: CHANNELS.map((name): SlackOption => ({ kind: "channel", label: name, apply: applyMention({ id: name, kind: "channel", label: name }) })),
+      }),
+    );
+  };
 
 interface Shortcut {
   name: string;
@@ -274,4 +283,9 @@ export function SlackMenus() {
  * The lists as one source: only one trigger is ever open, and the autocomplete asks only the
  * first of several pending sources in a transaction (each a source of its own would leave `#` unasked).
  */
-export const slackSource: CompletionSource<SlackOption> = (context) => membersSource(context) ?? channelsSource(context) ?? shortcutsSource(context);
+/** `@`, `#` and `/`, the first two from `directory`. */
+export const slackSource = (directory: Directory): CompletionSource<SlackOption> => {
+  const members = membersSource(directory);
+  const channels = channelsSource(directory);
+  return (context) => members(context) ?? channels(context) ?? shortcutsSource(context);
+};

@@ -78,17 +78,14 @@ const storage = () => {
   }
 };
 
-let last: string | null = null;
-
 /**
  * The language picked last, from a code block's menu, kept across visits, for the next block to
  * start in; JavaScript before any: `defineCodeBlock({ defaultLanguage: lastCodeLanguage })`.
  */
-export const lastCodeLanguage = () => (last ??= storage()?.getItem(storageKey) ?? firstLanguage);
+export const lastCodeLanguage = () => storage()?.getItem(storageKey) ?? firstLanguage;
 
 /** Note a language picked, for `lastCodeLanguage`. */
 export function rememberCodeLanguage(language: string) {
-  last = language;
   try {
     storage()?.setItem(storageKey, language);
   } catch {}

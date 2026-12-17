@@ -49,7 +49,7 @@ import { blobUpload } from "@/components/sample-data";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { StylePortal } from "@/components/ui/style-portal";
-import { loadDirectory, SlackMenus, slackSource } from "./slack-menus";
+import { Directory, SlackMenus, slackSource } from "./slack-menus";
 import "./slack-composer.css";
 
 /**
@@ -57,7 +57,7 @@ import "./slack-composer.css";
  * message; ⌘⇧U links, ⌘⇧X strikes, ⌘⇧C is code), `@` and `#` lists that load the members and
  * channels, and `/` for its shortcuts. Made once for each box.
  */
-export function slackMessage() {
+export function slackMessage(directory = new Directory()) {
   return union(
     defineComposer({ attachments: true }),
     sendOnEnter(),
@@ -68,7 +68,7 @@ export function slackMessage() {
     toggleStrike.bind(["Mod-Shift-x"]),
     toggleCode.bind(["Mod-Shift-c"]),
     setCodeBlock.bind(["Mod-Alt-Shift-c"]),
-    defineAutocomplete({ sources: [slackSource] }),
+    defineAutocomplete({ sources: [slackSource(directory)] }),
     // `:smi` offers smile, smirk, smiley: Slack lists the shortest shortcode first.
     defineEmojiCompletions({ rank: "shortest" }),
     // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
@@ -121,10 +121,11 @@ export interface SlackComposerProps {
 export function SlackComposer({ placeholder = "Message #general", onSend, onEditLast, children }: SlackComposerProps) {
   const [text, setText] = useState<HTMLElement | null>(null);
   // The members and channels start loading with the box, as Slack's do with the app.
+  const [directory] = useState(() => new Directory());
   useEffect(() => {
-    loadDirectory();
-  }, []);
-  const [extension] = useState(slackMessage);
+    directory.load();
+  }, [directory]);
+  const [extension] = useState(() => slackMessage(directory));
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
   // trigger: their left edge 17px left of its glyph.
   return (

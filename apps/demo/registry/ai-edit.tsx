@@ -13,6 +13,7 @@ import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, use
 import { defineMessageView, Message } from "@/components/message";
 import { toolbarButton } from "@/components/ui/formatting-toolbar";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 /** The edits offered on a selection before anything is typed. */
 export const aiEdits = ["Improve writing", "Fix spelling & grammar", "Make shorter", "Make longer", "Simplify language"];
@@ -189,7 +190,7 @@ function Trigger({ className }: { className?: string | undefined }) {
     [open],
   );
   return (
-    <Toolbar.Button className={cn(toolbarButton, "px-2 font-medium", className)} command={command}>
+    <Toolbar.Button render={<Button variant="ghost" />} className={cn(toolbarButton, "px-2 font-medium", className)} command={command}>
       Ask AI
     </Toolbar.Button>
   );

@@ -1,9 +1,11 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { ariaKeyShortcuts as bindingsAria, keysOf, type NamedCommand } from "@editor-components/core";
 import { shallowEqual, useEditorState, usePortalContainer } from "@editor-components/react";
 import { createContext, type ReactElement, type ReactNode, useContext, useMemo, useState } from "react";
+import { Kbd } from "@/components/ui/kbd";
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -125,7 +127,7 @@ function Hint({ label, keys, aria, side, className, children }: Omit<EditorToolt
   const tokens = useTokens(trigger);
   const [open, setOpen] = useState(false);
   return (
-    <Tooltip.Root
+    <Tooltip
       open={open}
       onOpenChange={(next, details) => {
         // Shown for focus from the keys, not for the focus a click gives.
@@ -138,10 +140,10 @@ function Hint({ label, keys, aria, side, className, children }: Omit<EditorToolt
         setOpen(next);
       }}
     >
-      <Tooltip.Trigger ref={setTrigger} delay={tokens.delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
-      <Tooltip.Portal container={container}>
-        <Tooltip.Positioner side={side ?? tokens.side} sideOffset={tokens.gap} className="z-50">
-          <Tooltip.Popup
+      <TooltipTrigger ref={setTrigger} delay={tokens.delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
+      <TooltipPrimitive.Portal container={container}>
+        <TooltipPrimitive.Positioner side={side ?? tokens.side} sideOffset={tokens.gap} className="z-50">
+          <TooltipPrimitive.Popup
             data-slot="editor-tooltip"
             className={cn(
               "flex max-w-xs [flex-direction:var(--editor-tooltip-direction)] items-center gap-(--editor-tooltip-gap) whitespace-pre-line rounded-(--editor-tooltip-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-border) bg-(--editor-tooltip-background) px-(--editor-tooltip-padding-x) py-(--editor-tooltip-padding-y) text-center [font-weight:var(--editor-tooltip-font-weight)] font-editor text-[var(--editor-tooltip-muted,var(--editor-tooltip-foreground))] text-(length:--editor-tooltip-font-size) leading-(--editor-tooltip-line-height) [box-shadow:var(--editor-tooltip-shadow)]",
@@ -152,24 +154,24 @@ function Hint({ label, keys, aria, side, className, children }: Omit<EditorToolt
             )}
           >
             {/* A square turned 45°, its centre 2px inside the edge, as shadcn's. */}
-            <Tooltip.Arrow className="size-(--editor-tooltip-arrow-size) rotate-45 rounded-[2px] bg-(--editor-tooltip-background) [display:var(--editor-tooltip-arrow-display)] data-[side=bottom]:-top-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=left]:-right-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=right]:-left-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=top]:-bottom-[calc(var(--editor-tooltip-arrow-size)*0.3)]" />
+            <TooltipPrimitive.Arrow className="size-(--editor-tooltip-arrow-size) rotate-45 rounded-[2px] bg-(--editor-tooltip-background) [display:var(--editor-tooltip-arrow-display)] data-[side=bottom]:-top-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=left]:-right-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=right]:-left-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=top]:-bottom-[calc(var(--editor-tooltip-arrow-size)*0.3)]" />
             <span>{label}</span>
             {keys && (
               <span data-slot="editor-tooltip-keys" className="flex gap-(--editor-tooltip-key-gap)">
                 {keys.map((key, i) => (
-                  <kbd
+                  <Kbd
                     // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                     key={i}
-                    className="flex h-(--editor-tooltip-key-height) [font-weight:var(--editor-tooltip-key-font-weight,inherit)] min-w-(--editor-tooltip-key-height) items-center justify-center rounded-(--editor-tooltip-key-radius) bg-(--editor-tooltip-key-background) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-key-border) px-(--editor-tooltip-key-padding) font-editor text-[var(--editor-tooltip-key-foreground,var(--editor-tooltip-muted,var(--editor-tooltip-foreground)))]"
+                    className="h-(--editor-tooltip-key-height) w-auto min-w-(--editor-tooltip-key-height) rounded-(--editor-tooltip-key-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-key-border) bg-(--editor-tooltip-key-background) px-(--editor-tooltip-key-padding) font-(--editor-tooltip-key-font-weight) font-editor text-[length:inherit] text-[color:var(--editor-tooltip-key-foreground,var(--editor-tooltip-muted,var(--editor-tooltip-foreground)))]"
                   >
                     {key}
-                  </kbd>
+                  </Kbd>
                 ))}
               </span>
             )}
-          </Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+          </TooltipPrimitive.Popup>
+        </TooltipPrimitive.Positioner>
+      </TooltipPrimitive.Portal>
+    </Tooltip>
   );
 }

@@ -2,7 +2,7 @@
 
 import { modeOf, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
-import { type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
+import { type Palette, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { useState } from "react";
 import {
@@ -16,7 +16,7 @@ import {
   useBlockMenu,
 } from "@/components/ui/block-menu-state";
 import { type BlockChoice, commandOf, useRunnable } from "@/components/ui/block-types";
-import { ColorItems, rememberColor, useRecentColors } from "@/components/ui/color-menu";
+import { ColorItems } from "@/components/ui/color-menu";
 import {
   EditorMenuCheckboxItem,
   EditorMenuContent,
@@ -85,7 +85,7 @@ export function TurnIntoSubmenu({ block, kinds, current }: { block: BlockRange }
 export function ColorSubmenu({ block, current, palette }: { block: BlockRange; current: BlockKinds["current"]; palette?: Palette | undefined }) {
   const { query, submenuProps } = useBlockMenu();
   const schema = useEditorState((state) => state.schema);
-  const recentColors = useRecentColors();
+  const recentColors = useEditorState(recentColorsOf);
   const run = useRun();
   const searching = query.trim() !== "";
   if (!schema.marks.color) return null;
@@ -96,11 +96,11 @@ export function ColorSubmenu({ block, current, palette }: { block: BlockRange; c
       background={current.background}
       recent={searching ? undefined : recentColors}
       onText={(color) => {
-        rememberColor({ kind: "text", color });
+        run(rememberColor({ kind: "color", color }));
         run(current.whole ? sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
       }}
       onBackground={(color) => {
-        rememberColor({ kind: "background", color });
+        run(rememberColor({ kind: "background", color }));
         run(current.whole ? sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }));
       }}
     />

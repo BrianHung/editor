@@ -11,6 +11,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { Button } from "@/components/ui/button";
 
 const MODES: { mode: EditorMode; label: string }[] = [
   { mode: "edit", label: "Editing" },
@@ -26,7 +27,7 @@ let next = 0;
 /** The toolbar's Comment: anchors a comment to the selected text. The only button in the comment mode. */
 function CommentButton() {
   return (
-    <Toolbar.Button aria-label="Comment" className={toolbarButton} command={addComment(`comment-${++next}`)} keepsDocument>
+    <Toolbar.Button render={<Button variant="ghost" />} aria-label="Comment" className={toolbarButton} command={addComment(`comment-${++next}`)} keepsDocument>
       Comment
     </Toolbar.Button>
   );

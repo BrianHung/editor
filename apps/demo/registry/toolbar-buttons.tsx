@@ -15,7 +15,9 @@ import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ComponentRef, forwardRef, useMemo } from "react";
+import { type ComponentProps, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { commandOf, currentChoice, listTypes, useBlockChoices } from "@/components/ui/block-types";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
@@ -37,9 +39,12 @@ const MARKS: MarkType[] = [
   { mark: "code", label: "Code", icon: EditorIcons.code, command: toggleCode },
 ];
 
-/** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
+/**
+ * A toolbar button's look over your shadcn `Button variant="ghost"`: sized, rounded and colored by the
+ * --editor-toolbar-* tokens, its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
+ */
 export const toolbarButton =
-  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:editor-focus-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background)] data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
+  "h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) gap-0.5 rounded-(--editor-toolbar-button-radius) border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-toolbar-foreground transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-[color:var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] dark:hover:bg-editor-toolbar-hover aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-toolbar-foreground aria-disabled:opacity-40 data-active:bg-(--editor-toolbar-active-background) data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
 
 /** A toolbar button's icon, sized by --editor-toolbar-icon-size. */
 export const toolbarIcon = "size-(--editor-toolbar-icon-size)";
@@ -47,16 +52,10 @@ export const toolbarIcon = "size-(--editor-toolbar-icon-size)";
 /** A menu a toolbar button opens, as wide as --editor-toolbar-menu-width and at least --editor-toolbar-menu-min-width. */
 export const toolbarMenu = "w-[var(--editor-toolbar-menu-width,auto)] min-w-[var(--editor-toolbar-menu-min-width,11rem)]";
 
-/** A line between groups of toolbar buttons. */
-const separatorClass = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
-
-/** A line between groups of buttons, in the toolbar's border color: `Toolbar.Separator`, styled. */
-export const ToolbarSeparator = forwardRef<ComponentRef<typeof Toolbar.Separator>, ComponentProps<typeof Toolbar.Separator>>(function ToolbarSeparator(
-  { className, ...props },
-  ref,
-) {
-  return <Toolbar.Separator ref={ref} className={cn(separatorClass, className)} {...props} />;
-});
+/** A line between groups of buttons: `Toolbar.Separator` drawn as your shadcn `Separator`, in the toolbar's border color. */
+export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof Toolbar.Separator>) {
+  return <Toolbar.Separator render={<Separator orientation="vertical" />} className={cn("mx-0.5 my-1 bg-editor-toolbar-border", className)} {...props} />;
+}
 
 /** The marks the toolbar knows, of those asked for, in that order. Give them a style's words with `restyle`. */
 export const markTypes = (names: readonly string[]): MarkType[] => names.flatMap((name) => MARKS.filter((m) => m.mark === name));
@@ -71,7 +70,7 @@ export const useMarks = (names: string[]) => {
 export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] | undefined }) {
   return useMarks(marks).map((m) => (
     <EditorTooltip key={m.mark} label={m.label} command={m.command}>
-      <Toolbar.Mark mark={m.mark} aria-label={m.label} className={toolbarButton}>
+      <Toolbar.Mark mark={m.mark} aria-label={m.label} render={<Button variant="ghost" />} className={toolbarButton}>
         <m.icon className={toolbarIcon} />
       </Toolbar.Mark>
     </EditorTooltip>
@@ -110,7 +109,7 @@ export function BlockTypeButton({ id, label }: BlockTypeButtonProps) {
   const Icon = choice.icon;
   return (
     <EditorTooltip label={label ?? choice.label} command={BLOCK_COMMANDS[id]}>
-      <Toolbar.Button aria-label={choice.label} className={toolbarButton} active={on} command={command ?? (() => false)}>
+      <Toolbar.Button aria-label={choice.label} render={<Button variant="ghost" />} className={toolbarButton} active={on} command={command ?? (() => false)}>
         {Icon ? <Icon className={toolbarIcon} /> : choice.label}
       </Toolbar.Button>
     </EditorTooltip>
@@ -132,6 +131,7 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
     <EditorTooltip label="Link" command={editLink}>
       <Toolbar.Button
         aria-label="Link"
+        render={<Button variant="ghost" />}
         className={toolbarButton}
         active={linked}
         command={(state) => !state.selection.empty}
@@ -154,7 +154,7 @@ export function QuoteButton({ label = "Quote" }: { label?: string | undefined })
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={toggleBlockquote}>
-      <Toolbar.Button aria-label={label} className={toolbarButton} active={quoted} command={toggleBlockquote}>
+      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} active={quoted} command={toggleBlockquote}>
         <EditorIcons.quote className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>
@@ -167,7 +167,7 @@ export function CodeBlockButton({ label = "Code block" }: { label?: string | und
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={setCodeBlock}>
-      <Toolbar.Block node="code_block" aria-label={label} className={toolbarButton}>
+      <Toolbar.Block node="code_block" aria-label={label} render={<Button variant="ghost" />} className={toolbarButton}>
         <EditorIcons.codeBlock className={toolbarIcon} />
       </Toolbar.Block>
     </EditorTooltip>
@@ -180,7 +180,7 @@ export function HighlightButton({ label = "Highlight" }: { label?: string | unde
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={toggleHighlight}>
-      <Toolbar.Button aria-label={label} className={toolbarButton} command={toggleHighlight}>
+      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} command={toggleHighlight}>
         <EditorIcons.highlight className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>
@@ -191,7 +191,7 @@ export function HighlightButton({ label = "Highlight" }: { label?: string | unde
 export function ClearFormattingButton({ label = "Clear formatting" }: { label?: string | undefined }) {
   return (
     <EditorTooltip label={label}>
-      <Toolbar.Button aria-label={label} className={toolbarButton} command={clearFormatting}>
+      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} command={clearFormatting}>
         <EditorIcons.clearFormatting className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>
@@ -204,7 +204,7 @@ export function EquationButton({ label = "Equation" }: { label?: string | undefi
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={insertMathInline}>
-      <Toolbar.Button aria-label={label} className={toolbarButton} command={insertMathInline}>
+      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} command={insertMathInline}>
         <EditorIcons.mathInline className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>

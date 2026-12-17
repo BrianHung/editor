@@ -3,6 +3,7 @@ import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
 import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { Button } from "@/components/ui/button";
 
 const extension = defineBasicExtension();
 
@@ -23,7 +24,7 @@ export function ToolbarWithOwnButton() {
           <ToolbarSeparator />
           <ListButtons />
           <ToolbarSeparator />
-          <Toolbar.Button aria-label="Capitals" command={uppercase} className={toolbarButton}>
+          <Toolbar.Button render={<Button variant="ghost" />} aria-label="Capitals" command={uppercase} className={toolbarButton}>
             Aa
           </Toolbar.Button>
         </FormattingToolbar>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEditorState, useEditorView } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import { type BlockChoice, type BlockLooks, commandOf, currentChoice, useBlockChoices, useRunnable } from "@/components/ui/block-types";
 import {
   EditorMenu,
@@ -86,17 +88,20 @@ export function BlockMenu({
   const focus = useMenuFocus({ escapeTo });
   if (!items.length) return null;
   const button = (
-    <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} className={className} openOnHover={openOnHover}>
+    <Toolbar.Button
+      render={<EditorMenuTrigger openOnHover={openOnHover} render={<Button variant="ghost" />} />}
+      aria-label={current ? `${label}: ${current.label}` : label}
+      className={className}
+    >
       {trigger(current)}
       {chevron}
-    </EditorMenuTrigger>
+    </Toolbar.Button>
   );
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       {tooltip ? <EditorTooltip label={label}>{button}</EditorTooltip> : button}
       <EditorMenuContent
         {...partProps}
-        data-slot="toolbar-menu"
         data-menu="toolbar"
         aria-label={label}
         side={side}
@@ -149,13 +154,12 @@ export function ToolbarMenu({ label = "More", trigger, children }: { label?: str
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       <EditorTooltip label={label}>
-        <EditorMenuTrigger aria-label={label} className={toolbarButton}>
+        <Toolbar.Button render={<EditorMenuTrigger render={<Button variant="ghost" />} />} aria-label={label} className={toolbarButton}>
           {trigger ?? <EditorIcons.more className={toolbarIcon} />}
-        </EditorMenuTrigger>
+        </Toolbar.Button>
       </EditorTooltip>
       <EditorMenuContent
         {...partProps}
-        data-slot="toolbar-menu"
         data-menu="toolbar"
         aria-label={label}
         className={toolbarMenu}

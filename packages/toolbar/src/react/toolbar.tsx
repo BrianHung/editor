@@ -54,8 +54,11 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group(props
 export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
   /** Disabled whatever the command says; `false` never enables one that doesn't apply. */
   disabled?: boolean | undefined;
-  /** What it does: any ProseMirror command. Disabled when it wouldn't apply. */
-  command: Command;
+  /**
+   * What it does: any ProseMirror command, disabled when it wouldn't apply. Without one it is only
+   * one of the toolbar's controls, for what it renders: a menu's trigger.
+   */
+  command?: Command | undefined;
   /** Whether it shows as on (`aria-pressed`, `data-active`). Leave unset for a plain button. */
   active?: boolean | undefined;
   /**
@@ -85,7 +88,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const inToolbar = useContext(InToolbar);
   // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
   const runs = useEditorState(
-    useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && (enabled ?? command)(state), [command, enabled, keepsDocument]),
+    useCallback((state: EditorState) => !command || ((keepsDocument || isEditable(state)) && (enabled ?? command)(state)), [command, enabled, keepsDocument]),
   );
   const disabled = !!off || !runs;
   const own = {
@@ -96,10 +99,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     ...props,
     "aria-disabled": disabled || undefined,
     "data-disabled": disabled || undefined,
-    onMouseDown: keepFocus(onMouseDown),
+    onMouseDown: command ? keepFocus(onMouseDown) : onMouseDown,
     onClick(e: MouseEvent<HTMLButtonElement>) {
       onClick?.(e);
-      if (!view || view.isDestroyed || disabled || e.defaultPrevented) return;
+      if (!command || !view || view.isDestroyed || disabled || e.defaultPrevented) return;
       command(view.state, view.dispatch, view);
       view.focus();
     },

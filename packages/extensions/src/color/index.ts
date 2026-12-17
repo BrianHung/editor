@@ -4,10 +4,11 @@
  * value into what CSS draws, and a palette, if the app has one, gives each name its light and dark.
  */
 
-import { defineMarks, defineNodeAttr, union } from "@editor-components/core";
+import { defineMarks, defineNodeAttr, definePlugin, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
+import { recentColors } from "./recent";
 import { attrOf, colorAttrs, colorAttrsOf, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
 
 export {
@@ -22,6 +23,7 @@ export {
 } from "./commands";
 export { type Palette, type PaletteEntry, type PaletteValue, paletteCSS, paletteLabel } from "./palette";
 export { matchPalette, type PastedColor } from "./paste";
+export { applyLastColor, type PickedColor, recentColorsOf, rememberColor } from "./recent";
 export { type ColorAttrs, colorAttrsOf, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
 export { colorSerializer } from "./serializer";
 
@@ -44,7 +46,8 @@ export interface ColorOptions {
 
 /**
  * Text and background colors: a `color` mark with `color` and `background` attributes, each a
- * palette's name or a CSS color, and the same attributes on `blocks`.
+ * palette's name or a CSS color, and the same attributes on `blocks`; and the colors picked lately
+ * (`rememberColor`, `recentColorsOf`).
  */
 export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
@@ -93,5 +96,6 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
     }),
     nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
     toggleHighlight.handler(toggleBackground(highlight)),
+    definePlugin(recentColors),
   );
 }

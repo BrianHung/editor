@@ -57,6 +57,7 @@
     "katex": "^0.16.22",
     "loro-crdt": "^1.20.0",
     "loro-prosemirror": "^0.4.4",
+    "lucide-react": "^1.91.0",
     "mermaid": "^12.4.1",
     "prosemirror-dropcursor": "^1.8.4",
     "prosemirror-model": "^1.25.13",
