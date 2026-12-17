@@ -40,6 +40,7 @@ export default defineConfig([
   {
     entry: Object.fromEntries(entries.map((name) => [name, `${types}/${name}.d.ts`])),
     format: ["esm"],
-    dts: { only: true },
+    // Its features' imports of each other resolve to their declarations, not their sources.
+    dts: { only: true, compilerOptions: { paths: { "@editor-components/extensions/*": [`./${types}/*/index.d.ts`] } } },
   },
 ]);
