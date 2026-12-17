@@ -20,7 +20,7 @@ test("a bookmark lookup under way survives its embed extension being reconfigure
   insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);
   // A host re-rendering with `embed({ fetchBookmark })` again (say, a `paste` option changed).
-  view.updateState(slot.reconfigure(view.state, embed({ fetchBookmark, paste: "link" })));
+  slot.reconfigure(embed({ fetchBookmark, paste: "link" }))(view.state, view.dispatch);
   await flush();
   // Either the first lookup goes on, or the reconfigured plugin asks again: the card must fill in.
   const live = lookups.filter((l) => !l.signal.aborted);

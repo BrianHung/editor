@@ -538,13 +538,7 @@ test("a submenu open when the sources change goes with the list, so Escape isn't
   await settle();
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
-  view.updateState(
-    more.reconfigure(
-      view.state,
-      completionSource.of(() => null),
-    ),
-  );
-  view.dispatch(view.state.tr);
+  more.reconfigure(completionSource.of(() => null))(view.state, view.dispatch);
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
@@ -560,18 +554,12 @@ test("sources are matched by identity: one swapped for another closes the list a
   type("/");
   await settle();
   // Configured again with the same source: the list stays.
-  view.updateState(swapped.reconfigure(view.state, completionSource.of(source)));
+  swapped.reconfigure(completionSource.of(source))(view.state, view.dispatch);
   expect(labels(view.state)).toEqual(["Model"]);
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
   // Another source in its place, the count the same.
-  view.updateState(
-    swapped.reconfigure(
-      view.state,
-      completionSource.of(() => null),
-    ),
-  );
-  view.dispatch(view.state.tr);
+  swapped.reconfigure(completionSource.of(() => null))(view.state, view.dispatch);
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
@@ -583,16 +571,12 @@ test("a source moved while its query is in flight takes its answer where it now 
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
-  view.updateState(
-    slot.reconfigure(
-      view.state,
-      union(
-        completionSource.of(() => null),
-        completionSource.of(people.source),
-      ),
+  slot.reconfigure(
+    union(
+      completionSource.of(() => null),
+      completionSource.of(people.source),
     ),
-  );
-  view.dispatch(view.state.tr);
+  )(view.state, view.dispatch);
   people.answer(0, ["Ada"]);
   await settle();
   expect(labels(view.state)).toEqual(["Ada"]);
@@ -605,19 +589,16 @@ test("a source is asked from the state's own list, even when the configuration c
   const slot = Compartment.define();
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
-  // Reconfigured with no transaction, before the view asks: the state still lists only the first source.
-  view.updateState(
-    slot.reconfigure(
-      view.state,
-      union(
-        completionSource.of(() => {
-          other++;
-          return null;
-        }),
-        completionSource.of(people.source),
-      ),
+  // Reconfigured before the view asks for what was typed: only the source that was there is asked.
+  slot.reconfigure(
+    union(
+      completionSource.of(() => {
+        other++;
+        return null;
+      }),
+      completionSource.of(people.source),
     ),
-  );
+  )(view.state, view.dispatch);
   await settle();
   expect(other).toBe(0);
   expect(people.asked).toEqual([""]);

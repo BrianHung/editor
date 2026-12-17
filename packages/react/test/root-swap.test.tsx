@@ -23,11 +23,10 @@ function Menu() {
   return null;
 }
 
-// The conventions: one that can only dispatch swaps a compartment's facet values in a transaction
-// (`compartment.swap`); composer's docs show an app doing it on `view.dispatch`. Under Editor.Root,
-// the next `useExtension` (a menu opening) resolves the tree with only the Root's own compartment
-// contents, so the swap is silently undone.
-test("a compartment swapped in a transaction under Editor.Root keeps its value when a part adds an extension", async () => {
+// A compartment is reconfigured in a transaction (`compartment.reconfigure`), on `view.dispatch`.
+// Under Editor.Root, the next `useExtension` (a menu opening) resolves the tree again, which must
+// start from what the transaction put in the compartment, not only the Root's own contents.
+test("a compartment reconfigured in a transaction under Editor.Root keeps its value when a part adds an extension", async () => {
   const tree = (menu: boolean) => (
     <Editor.Root extension={extension} defaultContent="<p>hi</p>">
       <Probe />
@@ -37,7 +36,7 @@ test("a compartment swapped in a transaction under Editor.Root keeps its value w
   );
   const { rerender } = render(tree(false));
   await act(async () => {});
-  await act(async () => void slot.swap(label.of("swapped"))(view.state, view.dispatch));
+  await act(async () => void slot.reconfigure(label.of("swapped"))(view.state, view.dispatch));
   expect(facetValue(view.state, label)).toBe("swapped");
   rerender(tree(true));
   await act(async () => {});
