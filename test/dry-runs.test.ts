@@ -9,7 +9,7 @@ import * as columns from "@editor-components/columns";
 import * as comments from "@editor-components/comments";
 import * as composer from "@editor-components/composer";
 import * as core from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core/internal";
+import { filterDispatch } from "@editor-components/core";
 import * as embed from "@editor-components/embed";
 import * as emoji from "@editor-components/emoji";
 import * as blockActions from "@editor-components/extensions/block-actions";

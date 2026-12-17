@@ -36,7 +36,15 @@ export {
 } from "./builtins";
 export { defineInputRule } from "./input-rules";
 export { addEffects, defineEffect, Effect, type EffectSpec, EffectType, effectValues } from "./effect";
-export { addTransactionListener, dispatchTransaction, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./dispatch";
+export {
+  addTransactionListener,
+  dispatchTransaction,
+  filterDispatch,
+  onEffect,
+  type TransactionListener,
+  type TransactionUpdate,
+  transactionListeners,
+} from "./dispatch";
 export { allowDocChange, type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
 export { type CreateStateOptions, createState, setContent } from "./state";

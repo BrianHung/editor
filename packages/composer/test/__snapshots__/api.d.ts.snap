@@ -79,7 +79,7 @@ declare function connectComposer(view: EditorView, handlers: ComposerHandlers): 
 interface PasteAsAttachmentOptions {
     minLength?: number | undefined;
 }
-declare function definePasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension<never, never>;
+declare function definePasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
 declare const sendMessage: _editor_components_core.NamedCommand;
 declare const newLine: _editor_components_core.NamedCommand;
 declare const cancelEdit: _editor_components_core.NamedCommand;
@@ -88,15 +88,15 @@ declare const editLastMessage: _editor_components_core.NamedCommand;
 declare const recallPreviousMessage: _editor_components_core.NamedCommand;
 declare const recallNextMessage: _editor_components_core.NamedCommand;
 declare const focusAttachments: _editor_components_core.NamedCommand;
-declare const sendOnEnter: () => Extension<never, never>;
-declare const sendOnModEnter: () => Extension<never, never>;
-declare const newLineOnShiftEnter: () => Extension<never, never>;
-declare const newLineOnEnter: () => Extension<never, never>;
-declare const cancelOnEscape: () => Extension<never, never>;
-declare const recallOnArrows: () => Extension<never, never>;
-declare const editLastOnArrowUp: () => Extension<never, never>;
-declare const continueListOnSend: () => Extension<never, never>;
-declare function defineComposer({ attachments, placeholderDecoration, editing, placeholder, streaming, }?: ComposerOptions): Extension<never, never>;
+declare const sendOnEnter: () => Extension;
+declare const sendOnModEnter: () => Extension;
+declare const newLineOnShiftEnter: () => Extension;
+declare const newLineOnEnter: () => Extension;
+declare const cancelOnEscape: () => Extension;
+declare const recallOnArrows: () => Extension;
+declare const editLastOnArrowUp: () => Extension;
+declare const continueListOnSend: () => Extension;
+declare function defineComposer({ attachments, placeholderDecoration, editing, placeholder, streaming }?: ComposerOptions): Extension;
 export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composerConfig, composerOf, connectComposer, continueListOnSend, convertAttachmentToText, defineComposer, definePasteAsAttachment, editLastMessage, editLastOnArrowUp, focusAttachments, isComposerEmpty, isSending, newLine, newLineOnEnter, newLineOnShiftEnter, recallNextMessage, recallOnArrows, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, sendRules, stopReply, trayFocusRequested, uploadProgressOf };
 
 // ./react

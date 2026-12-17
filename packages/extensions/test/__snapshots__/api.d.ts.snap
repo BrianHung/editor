@@ -88,7 +88,7 @@ interface BlockWidthOptions {
     type: string;
     widths?: readonly BlockWidth[] | undefined;
 }
-declare function defineBlockWidth({ type, widths }: BlockWidthOptions): Extension<never, never>;
+declare function defineBlockWidth({ type, widths }: BlockWidthOptions): Extension;
 declare const setBlockWidth: (width: BlockWidth | null, pos?: number) => Command;
 export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth };
 
@@ -276,7 +276,7 @@ declare module "@editor-components/extensions/clipboard" {
         };
     }
 }
-declare function defineNotionPaste(): Extension<never, never>;
+declare function defineNotionPaste(): Extension;
 export { type NotionBlock, type NotionBlockContext, defineNotionPaste };
 
 // ./code
@@ -375,8 +375,8 @@ interface FileDropOptions {
     pos: number;
 }
 type FileHandler<Options> = (options: Options) => boolean;
-declare const defineFilePasteHandler: (handler: FileHandler<FilePasteOptions>) => Extension<never, never>;
-declare const defineFileDropHandler: (handler: FileHandler<FileDropOptions>) => Extension<never, never>;
+declare const defineFilePasteHandler: (handler: FileHandler<FilePasteOptions>) => Extension;
+declare const defineFileDropHandler: (handler: FileHandler<FileDropOptions>) => Extension;
 declare function formatFileSize(bytes: number | null | undefined): string;
 export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFileDropHandler, defineFilePasteHandler, formatFileSize };
 

@@ -4,7 +4,6 @@
 export { blockMarks, dispatchFilters, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins } from "./builtins";
 export { inputRules } from "./input-rules";
 export { effectsIn } from "./effect";
-export { filterDispatch } from "./dispatch";
 export { isAllowedDocChange } from "./mode";
 export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
 export { historyTransactions, imeCompositionOf, isUndoRedo, setUndoGroup, skipHistory, skipsHistory, undoGroupOf } from "./history";

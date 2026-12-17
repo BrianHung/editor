@@ -99,7 +99,7 @@ const withSave = union(defineBasicExtension(), mine);
 
 ### Facets
 
-A **facet** is an extension point that any package can define and any extension can add to. Nodes, marks, plugins and keymaps are themselves facets (`facets.nodes`, `facets.plugins` …). `facetValue(state, facet)` reads what was added, combined, highest priority first:
+A **facet** is an extension point that any package can define and any extension can add to. Nodes and marks are themselves facets (`nodeSpecs`, `markSpecs`), and a new one is `Facet.define()`. `facetValue(state, facet)` reads what was added, combined, highest priority first:
 
 ```ts
 import { defineFacet, facetValue, union } from "@editor-components/core";

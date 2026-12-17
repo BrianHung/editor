@@ -31,7 +31,7 @@ interface MarkdownRule {
     frontMatter?: FrontMatterRule | undefined;
 }
 declare const markdownRules: _editor_components_core.Facet<MarkdownRule, readonly MarkdownRule[]>;
-declare const defineMarkdown: (rule: MarkdownRule) => Extension<never, never>;
+declare const defineMarkdown: (rule: MarkdownRule) => Extension;
 declare class Markdown {
     readonly schema: Schema;
     readonly serializer: MarkdownSerializer;
