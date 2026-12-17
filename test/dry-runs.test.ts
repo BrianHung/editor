@@ -357,6 +357,7 @@ const creatorsOn = ({
   removeMediaAt: () => [media.removeMediaAt(imagePos)],
   resizeTable: () => [table.resizeTable(tablePos, { row: 1, column: 1 }), table.resizeTable(tablePos, { row: -1, column: -1 })],
   retryAttachment: () => [composer.retryAttachment(attachmentId)],
+  rememberColor: () => [color.rememberColor({ kind: "background", color: "red" })],
   scrollToHeading: () => [toc.scrollToHeading("Title")],
   selectBlockAt: () => [blockActions.selectBlockAt(headingPos)],
   selectChange: () => [review.selectChange(suggestionId)],
