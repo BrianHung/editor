@@ -3,6 +3,6 @@
  * React, or your own). A plain `EditorView` with core's `dispatchTransaction` needs neither.
  */
 
-export { recordTransactions } from "./listen";
+export { recordTransactions } from "./dispatch";
 export { carryOver, copyMeta, rebaseTransaction } from "./transaction";
 export { readMutations } from "./view-internals";

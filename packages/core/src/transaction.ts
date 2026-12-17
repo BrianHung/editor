@@ -1,7 +1,7 @@
 import type { Command, EditorState, Selection, Transaction } from "prosemirror-state";
 import { Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
-import { type Effect, effectsIn, mapEffects, setEffects } from "./effect";
+import { effectsIn, setEffects, StateEffect } from "./effect";
 import { allowDocChange, isAllowedDocChange } from "./mode";
 import { skipHistory, skipsHistory } from "./history";
 
@@ -35,8 +35,8 @@ export function carryOver(from: Transaction, to: Transaction, selection: Selecti
  * effects, and its meta when it is a command's own, but `addToHistory`, which is the whole
  * sequence's (`sequence`).
  */
-function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect<unknown>[], own: boolean): Transaction {
-  const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
+function extendWith(tr: Transaction, next: Transaction, effects: readonly StateEffect<unknown>[], own: boolean): Transaction {
+  const carried = [...StateEffect.mapEffects(effectsIn(tr), next.mapping), ...effects];
   for (const step of next.steps) tr.step(step);
   if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
@@ -71,7 +71,7 @@ export function rebaseTransaction(tr: Transaction, applied: readonly Transaction
   if (tr.scrolledIntoView) next.scrollIntoView();
   next.setTime(tr.time);
   copyMeta(tr, next);
-  return setEffects(next, mapEffects(effectsIn(tr), mapping));
+  return setEffects(next, StateEffect.mapEffects(effectsIn(tr), mapping));
 }
 
 /**

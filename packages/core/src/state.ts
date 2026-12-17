@@ -1,7 +1,7 @@
 import type { Node, Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection } from "prosemirror-state";
 import { type Content, parseContent } from "./content";
-import type { Extension } from "./extension";
+import type { Extension } from "./facet";
 import { resolveExtension } from "./resolve";
 import { editorError } from "./diagnostic";
 

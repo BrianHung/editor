@@ -1,9 +1,8 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { definePlugin } from "./builtins";
-import { defineCompartment } from "./compartment";
-import { type Extension, Priority, union, withPriority } from "./extension";
-import { addEffects, defineEffect, effectValues } from "./effect";
-import { defineFacet, facets, facetValue } from "./facet";
+import { dispatchFilters, plugins } from "./builtins";
+import { Compartment } from "./compartment";
+import { addEffects, effectValues, StateEffect } from "./effect";
+import { type Extension, Facet, facetValue, Priority, union, withPriority } from "./facet";
 import { isUndoRedo } from "./history";
 import { isRemoteTransaction } from "./remote";
 
@@ -14,7 +13,7 @@ import { isRemoteTransaction } from "./remote";
 export type EditorMode = "edit" | "suggest" | "comment" | "view";
 
 /** Lets a local change through in any mode. */
-const allowed = defineEffect<true>();
+const allowed = StateEffect.define<true>();
 
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
@@ -62,14 +61,14 @@ const guard = new Plugin({
 });
 
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
-const modeFacet = defineFacet<EditorMode, EditorMode>({
+const modeFacet = Facet.define<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  enables: union(definePlugin(guard), withPriority(facets.dispatchFilters.of(unrecorded), Priority.lowest)),
+  enables: union(plugins.of(guard), withPriority(dispatchFilters.of(unrecorded), Priority.lowest)),
   name: "mode",
 });
 
 /** Holds the mode, so `setMode` swaps it while the editor runs. */
-const modeCompartment = defineCompartment("mode");
+const modeCompartment = new Compartment("mode");
 
 export interface ModeOptions {
   /** What the person may do. Default `"edit"`. */
@@ -77,7 +76,7 @@ export interface ModeOptions {
 }
 
 /** The editor's mode, `"edit"` by default, which `setMode` switches while it runs. */
-export function defineMode({ mode = "edit" }: ModeOptions = {}): Extension<never, never> {
+export function defineMode({ mode = "edit" }: ModeOptions = {}): Extension {
   return modeCompartment.of(modeFacet.of(mode));
 }
 

@@ -1,4 +1,4 @@
-import type { Transaction } from "prosemirror-state";
+import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 // The prosemirror-view internals the editor drives, in one place, each checked before it is used: a
@@ -74,3 +74,15 @@ export function restartClickCount(view: EditorView): void {
   const click = isRecord(input) ? input.lastClick : null;
   if (isRecord(click) && typeof click.time === "number") click.time = 0;
 }
+
+/** The plugin that makes a press the browser counts as a first click one to prosemirror-view too. */
+export const clickCount = new Plugin({
+  props: {
+    handleDOMEvents: {
+      mousedown(view, event) {
+        if (event.detail === 1) restartClickCount(view);
+        return false;
+      },
+    },
+  },
+});

@@ -1,11 +1,6 @@
 import type { EditorState, Plugin, PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
-/*
- * A plugin's view that lasts as long as its editor has the plugin, and that commands and hooks reach
- * from the editor's view: CodeMirror's `ViewPlugin` and `view.plugin(p)`.
- */
-
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
   readonly value: V;
@@ -14,19 +9,12 @@ interface Live<V> {
 }
 
 /**
- * The per-editor part of a plugin: `new Plugin({ view: completions.view })`, in the state's plugins
- * or the view's own (`new EditorView(place, { plugins })`). Its instance lives while the editor has
- * the plugin: made when first asked for, kept through a reconfigure, as CodeMirror keeps a plugin's,
- * and destroyed once the editor or the plugin is gone.
- *
- * Unlike CodeMirror's, it isn't an extension itself: its `view` goes in a ProseMirror `Plugin`,
- * which holds the rest of what the plugin does (its state, props and key).
- *
- * `destroy` is called a microtask after the editor stops holding the plugin, not at once:
- * prosemirror-view destroys every plugin view both on `view.destroy()` and on any change to the
- * state's plugins, and makes them again in the second case only, and at the time of the call the two
- * can't be told apart.
+ * A plugin's view that lives as long as its editor has the plugin, and that code holding the view
+ * reaches with `get`, as CodeMirror's `ViewPlugin`: `new Plugin({ view: completions.view })`.
  */
+// prosemirror-view destroys plugin views on any change to the state's plugins as well as on
+// `view.destroy()`, and can't tell the two apart, so the instance is destroyed a microtask later,
+// once it is clear the editor no longer has the plugin.
 export class ViewPlugin<V extends PluginView> {
   /** Each editor's instance; null once it went with its editor, until the editor makes the plugin's view again. */
   private readonly live = new WeakMap<EditorView, Live<V> | null>();
@@ -65,13 +53,10 @@ export class ViewPlugin<V extends PluginView> {
     };
   };
 
-  /**
-   * @internal The instance in `view`, made now if the plugin's view isn't yet (a React part's layout
-   * effect runs before it); null where the editor hasn't the plugin, or once the editor is
-   * destroyed. Not by `isDestroyed` alone: react-prosemirror's view says so before it mounts, and
-   * between a StrictMode unmount and the remount that reuses it.
-   */
-  instanceIn(view: EditorView): V | null {
+  /** The instance in `view`, made now if need be; null where the editor hasn't the plugin or is destroyed. */
+  // Not by `isDestroyed` alone: react-prosemirror's view says so before it mounts, and between a
+  // StrictMode unmount and the remount that reuses it.
+  get(view: EditorView): V | null {
     const live = this.live.get(view);
     if (live === null || !this.isIn(view)) return null;
     return (live ?? this.make(view)).value;
@@ -94,9 +79,4 @@ export class ViewPlugin<V extends PluginView> {
     this.live.set(view, live);
     return live;
   }
-}
-
-/** `plugin`'s instance in `view`, or null where the editor hasn't the plugin or is destroyed: CodeMirror's `view.plugin(p)`. */
-export function pluginViewOf<V extends PluginView>(view: EditorView, plugin: ViewPlugin<V>): V | null {
-  return plugin.instanceIn(view);
 }

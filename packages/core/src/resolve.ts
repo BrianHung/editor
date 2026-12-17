@@ -1,37 +1,34 @@
-import { inputRules, type InputRule } from "prosemirror-inputrules";
+import { type InputRule, inputRules as inputRulesPlugin } from "prosemirror-inputrules";
 import type { Schema } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { clickCount } from "./clicks";
+import * as builtin from "./builtins";
+import type { MarkComponent, NodeComponent } from "./builtins";
+import type { Compartment } from "./compartment";
 import { composingKeymap } from "./composing";
-import {
-  type AnyFacet,
-  type CompartmentRef,
-  type Extension,
-  type ExtensionContext,
-  type MarksOf,
-  type NodesOf,
-  nodeOf,
-  type Part,
-  Priority,
-} from "./extension";
-import { transactionLog } from "./listen";
-import { addEffects, defineEffect, effectValues } from "./effect";
+import { transactionLog } from "./dispatch";
+import { addEffects, effectValues, StateEffect } from "./effect";
 import {
   type Built,
   byFacet,
   configuration,
   contentsOf,
+  type Extension,
+  type ExtensionContext,
   type Facet,
-  facets,
   isInput,
   locate,
-  type MarkComponent,
-  type NodeComponent,
+  type MarksOf,
+  type NodesOf,
+  nodeOf,
   outputOf,
+  type Part,
+  Priority,
   sameItems,
   type Swapped,
 } from "./facet";
+import { inputRules } from "./input-rules";
+import { clickCount } from "./view-internals";
 import { mac } from "./platform";
 import { assertIn, schemaOf } from "./schema";
 import { skipHistory } from "./history";
@@ -40,7 +37,7 @@ import { skipHistory } from "./history";
  * Every part in an extension tree, highest priority first, each once, where it is highest. A
  * compartment holds what `contents` gives it.
  */
-export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentRef, Extension> = new Map()): Part[] {
+export function flatten(extension: Extension, contents: ReadonlyMap<Compartment, Extension> = new Map()): Part[] {
   const out: { part: Part; priority: Priority; order: number }[] = [];
   const walk = (ext: Extension, inherited: Priority) => {
     const node = nodeOf(ext);
@@ -57,7 +54,7 @@ export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentR
     .map((x) => x.part);
 }
 
-/** A UI framework's components that draw nodes and marks, by type name (`facets.nodeComponents`). */
+/** A UI framework's components that draw nodes and marks, by type name (`nodeComponents`). */
 export interface Components {
   nodes: Readonly<Record<string, NodeComponent>>;
   marks: Readonly<Record<string, MarkComponent>>;
@@ -76,7 +73,7 @@ export interface ResolveExtensionOptions {
   /** The schema to use, which must hold the tree's nodes and marks. Made from them by default. */
   schema?: Schema | undefined;
   /** What each compartment holds, where it isn't what the tree gives it. */
-  compartments?: ReadonlyMap<CompartmentRef, Extension> | undefined;
+  compartments?: ReadonlyMap<Compartment, Extension> | undefined;
   /** A state of the editor being reconfigured, whose plugins are reused where their parts are unchanged. */
   state?: EditorState | undefined;
 }
@@ -111,7 +108,7 @@ interface KeymapMade {
 /** What a part made, with the inputs of the facets it read while making it. */
 interface PartMade<T> {
   out: readonly T[];
-  read: ReadonlyMap<AnyFacet, readonly Part[]>;
+  read: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>;
 }
 
 const MODIFIERS: Record<string, string> = {
@@ -141,7 +138,7 @@ const sameRecord = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string
   sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
 const sameMap = <K, V>(a: ReadonlyMap<K, V>, b: ReadonlyMap<K, V>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
 const NONE: Readonly<Record<string, never>> = Object.freeze({});
-const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
+const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
 
 /**
  * The schema and plugins an extension tree makes, for `EditorState.create`. Given a `schema`, the
@@ -176,27 +173,26 @@ export function resolveExtension<E extends Extension>(
   // Keys a keymap bound to `null`, which no lower keymap gets.
   const unbound = new Set<string>();
   for (const part of parts) {
-    if (isInput(part, facets.plugins)) {
+    if (isInput(part, builtin.plugins)) {
       const source = part.value;
       plugins.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (isInput(part, facets.keymaps)) {
+    } else if (isInput(part, builtin.keymap)) {
       const source = part.value;
       const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? source(ctx) : source]);
       const keymap = resolveKeymap(bindings, old?.keymaps.get(part), unbound, commandKeys);
       keymaps.set(part, keymap);
       plugins.push(keymap.plugin);
-    } else if (isInput(part, facets.inputRules)) {
+    } else if (isInput(part, inputRules)) {
       if (rulesAt < 0) rulesAt = plugins.length;
       const source = part.value;
       rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (isInput(part, facets.nodeViews)) {
+    } else if (isInput(part, builtin.nodeViews)) {
       // A node has one view: the highest of its views and components.
-      const { name, view } = part.value;
-      if (!(name in nodeComponents)) views[name] ??= view;
-    } else if (isInput(part, facets.nodeComponents)) {
+      for (const [name, view] of Object.entries(part.value)) if (!(name in nodeComponents)) views[name] ??= view;
+    } else if (isInput(part, builtin.nodeComponents)) {
       const { name, component } = part.value;
       if (!(name in views)) nodeComponents[name] ??= component;
-    } else if (isInput(part, facets.markComponents)) {
+    } else if (isInput(part, builtin.markComponents)) {
       markComponents[part.value.name] ??= part.value.component;
     }
   }
@@ -226,17 +222,17 @@ export function resolveExtension<E extends Extension>(
  * `facetValue` to hand back), the context that reads them, and `once`, which makes a part again only
  * when the inputs of a facet it read changed (a compartment's `reconfigure`).
  */
-function partMaker(schema: Schema, groups: ReadonlyMap<AnyFacet, readonly Part[]>) {
+function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>) {
   // Each facet's value, for plugins to read as they are made, and for `facetValue` to hand back.
-  const values = new Map<AnyFacet, unknown>();
+  const values = new Map<Facet<unknown, unknown>, unknown>();
   for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
   // The facets read by the part being made, so it is made again when their inputs change (a
   // compartment's `reconfigure`), and handed back as it was otherwise.
-  let reading: Map<AnyFacet, readonly Part[]> | null = null;
+  let reading: Map<Facet<unknown, unknown>, readonly Part[]> | null = null;
   const ctx: ExtensionContext = {
     schema,
     facet: <I, O>(facet: Facet<I, O>): O => {
-      const f: AnyFacet = facet;
+      const f: Facet<unknown, unknown> = facet;
       reading?.set(f, groups.get(f) ?? []);
       return values.has(f) ? outputOf(facet, values.get(f)) : facet.default;
     },
@@ -244,7 +240,7 @@ function partMaker(schema: Schema, groups: ReadonlyMap<AnyFacet, readonly Part[]
   /** What `part` makes: what it made last time while the facets it read are unchanged, recorded in `into`. */
   const once = <T>(had: PartMade<T> | undefined, into: Map<Part, PartMade<T>>, part: Part, make: () => T[]): readonly T[] => {
     if (!had || ![...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) {
-      const read = new Map<AnyFacet, readonly Part[]>();
+      const read = new Map<Facet<unknown, unknown>, readonly Part[]>();
       reading = read;
       try {
         had = { out: make(), read };
@@ -274,7 +270,7 @@ function resolveKeymap(bindings: Bindings, had: KeymapMade | undefined, unbound:
 /** The one input-rules plugin, the one it was while the rules are the same. */
 function resolveRules(had: Made["rulesPlugin"], rules: readonly InputRule[]): Made["rulesPlugin"] {
   if (!rules.length) return null;
-  return had && sameItems(had.from, rules) ? had : { from: rules, plugin: inputRules({ rules }) };
+  return had && sameItems(had.from, rules) ? had : { from: rules, plugin: inputRulesPlugin({ rules }) };
 }
 
 /** The one node-views plugin, the one it was while the views are the same. */
@@ -298,10 +294,10 @@ function resolveComponents(
  * `given` with the swaps made in `state`'s configuration and those before it (`compartment.swap`),
  * so an owner that reconfigures doesn't undo them, but for the compartments `given` reconfigures.
  */
-function withSwaps(state: EditorState, given: ReadonlyMap<CompartmentRef, Extension>): ReadonlyMap<CompartmentRef, Extension> {
+function withSwaps(state: EditorState, given: ReadonlyMap<Compartment, Extension>): ReadonlyMap<Compartment, Extension> {
   const built = locate(state);
   if (!built) return given;
-  let out: Map<CompartmentRef, Extension> | null = null;
+  let out: Map<Compartment, Extension> | null = null;
   for (const [compartment, extension] of contentsOf(state))
     if (extension !== built.given.get(compartment) && given.get(compartment) === built.given.get(compartment))
       (out ??= new Map(given)).set(compartment, extension);
@@ -323,22 +319,37 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
   });
 }
 
+/** The facets whose inputs only a new configuration applies. */
+const builtinFacets: readonly Facet<never, unknown>[] = [
+  builtin.nodeSpecs,
+  builtin.markSpecs,
+  builtin.nodeAttrs,
+  builtin.blockMarks,
+  builtin.dispatchFilters,
+  builtin.plugins,
+  builtin.keymap,
+  inputRules,
+  builtin.nodeViews,
+  builtin.nodeComponents,
+  builtin.markComponents,
+];
+
 /** A compartment given other contents by a transaction: `compartment.swap`. */
-export const swapped = defineEffect<{ compartment: CompartmentRef; extension: Extension }>();
+const swapped = StateEffect.define<{ compartment: Compartment; extension: Extension }>();
 
 /**
  * The facet values `built`'s tree has with `contents` in its compartments, or null when the change
  * reaches past facet values (plugins, keys, rules, nodes, views) or changes a facet a part read as
  * it was made, which only a new configuration makes.
  */
-export function swappedValues(built: Built, contents: ReadonlyMap<CompartmentRef, Extension>): Swapped | null {
+export function swappedValues(built: Built, contents: ReadonlyMap<Compartment, Extension>): Swapped | null {
   const groups = byFacet(flatten(built.root, contents));
   const before = byFacet(built.made.parts);
-  for (const facet of Object.values(facets)) if (!sameItems(groups.get(facet) ?? [], before.get(facet) ?? [])) return null;
+  for (const facet of builtinFacets) if (!sameItems(groups.get(facet) ?? [], before.get(facet) ?? [])) return null;
   // A part made from a facet's value (`ctx.facet`) would keep the old one: only a new configuration makes it again.
   for (const made of [built.made.plugins, built.made.rules, built.made.bindings])
     for (const { read } of made.values()) for (const [facet, inputs] of read) if (!sameItems(inputs, groups.get(facet) ?? [])) return null;
-  const values = new Map<AnyFacet, unknown>();
+  const values = new Map<Facet<unknown, unknown>, unknown>();
   for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
   return { built, contents, values };
 }
@@ -352,5 +363,5 @@ function applySwaps(built: Built, tr: Transaction, value: Swapped | null): Swapp
 }
 
 /** Add the effect that swaps what `compartment` holds for `extension`. Returns `tr`. */
-export const addSwap = (tr: Transaction, compartment: CompartmentRef, extension: Extension): Transaction =>
+export const addSwap = (tr: Transaction, compartment: Compartment, extension: Extension): Transaction =>
   skipHistory(addEffects(tr, swapped.of({ compartment, extension })));

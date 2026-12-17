@@ -2,17 +2,12 @@ import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark,
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { defineKeymap } from "./builtins";
-import { type Extension, Priority, union, withPriority } from "./extension";
-import { defineFacet, type Facet, facetValue, locate } from "./facet";
+import { keymap as keymapFacet } from "./builtins";
+import { type Extension, Facet, facetValue, locate, Priority, union, withPriority } from "./facet";
 import { mac } from "./platform";
 
 // Commands over node and mark types. Each also takes a type's name, looked up in the state's
 // schema, and doesn't apply where the schema has no such type.
-
-/** A state, or a view holding one. */
-export type StateLike = EditorState | { readonly state: EditorState };
-const stateOf = (from: StateLike): EditorState => ("state" in from ? from.state : from);
 
 const nodeType = (schema: Schema, type: NodeType | string): NodeType | undefined => (typeof type === "string" ? schema.nodes[type] : type);
 const markType = (schema: Schema, type: MarkType | string): MarkType | undefined => (typeof type === "string" ? schema.marks[type] : type);
@@ -37,14 +32,6 @@ export const setBlockType =
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
     return !!node && pmSetBlockType(node, attrs)(state, dispatch);
-  };
-
-/** prosemirror-commands' `wrapIn`, for a node type or its name. */
-export const wrapIn =
-  (type: NodeType | string, attrs?: Attrs | null): Command =>
-  (state, dispatch) => {
-    const node = nodeType(state.schema, type);
-    return !!node && pmWrapIn(node, attrs)(state, dispatch);
   };
 
 /** The schema's plain block: `paragraph`, or its first textblock that isn't code. */
@@ -184,8 +171,7 @@ const around = (state: EditorState, test: (node: Node) => boolean) => {
 };
 
 /** Whether the selection is inside a node of `type`. */
-function isInside(source: StateLike, type: NodeType | string): boolean {
-  const state = stateOf(source);
+function isInside(state: EditorState, type: NodeType | string): boolean {
   const node = nodeType(state.schema, type);
   return !!node && around(state, (n) => n.type === node);
 }
@@ -194,8 +180,7 @@ function isInside(source: StateLike, type: NodeType | string): boolean {
  * Whether a mark or node type is active: a mark in the selection, every selected textblock of a
  * textblock type, or a selected or enclosing node of any other.
  */
-export function isActive(source: StateLike, type: NodeType | MarkType | string, attrs?: Attrs): boolean {
-  const state = stateOf(source);
+export function isActive(state: EditorState, type: NodeType | MarkType | string, attrs?: Attrs): boolean {
   const mark = typeof type === "string" ? state.schema.marks[type] : type instanceof MarkType ? type : undefined;
   if (mark) return isMarkActive(state, mark, attrs);
   const node = typeof type === "string" ? state.schema.nodes[type] : type instanceof NodeType ? type : undefined;
@@ -216,15 +201,15 @@ export interface NamedCommand extends Command {
   /** The handlers, highest priority first. */
   readonly handlers: Facet<Command>;
   /** An extension that adds a handler, a command that acts only when given `dispatch`. */
-  handler(handler: Command): Extension<never, never>;
+  handler(handler: Command): Extension;
   /** The key handlers, highest priority first. */
   readonly keyHandlers: Facet<Command>;
   /** An extension that adds a handler asked only when one of the command's keys is pressed. */
-  keyHandler(handler: Command): Extension<never, never>;
+  keyHandler(handler: Command): Extension;
   /** The extension binding the command's keys at its key priority. A handler adds it when the command has default keys. */
-  readonly keymap: Extension<never, never>;
+  readonly keymap: Extension;
   /** An extension binding the command to `keys` in place of its defaults. The highest `bind` wins. */
-  bind(keys: readonly string[]): Extension<never, never>;
+  bind(keys: readonly string[]): Extension;
 }
 
 /** Options for `defineCommand`. */
@@ -246,8 +231,8 @@ const boundKeys = new WeakMap<Command, (state: EditorState) => readonly string[]
  * The keys bound to a named command in a state, as ProseMirror names them (`Mod-k`): none that a
  * higher keymap took away with `null`.
  */
-export function keysOf(source: StateLike, command: NamedCommand): readonly string[] {
-  return boundKeys.get(command)?.(stateOf(source)) ?? [];
+export function keysOf(state: EditorState, command: NamedCommand): readonly string[] {
+  return boundKeys.get(command)?.(state) ?? [];
 }
 
 const ARIA_MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
@@ -273,9 +258,9 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     return fallback ? fallback(state, dispatch, view) : false;
   };
   // Which keys: the highest `bind`'s, else the defaults.
-  const bound = defineFacet<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
+  const bound = Facet.define<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
   // Whether its keys are bound at all: its keymap is in the editor.
-  const keyed = defineFacet<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
+  const keyed = Facet.define<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
   // A key runs the key handlers, then the command itself; both read their handlers from the state at the key press.
   const pressed: Command = (state, dispatch, view) => {
     for (const handler of facetValue(state, keyHandlers)) if (handler(state, dispatch, view)) return true;
@@ -283,7 +268,7 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
   };
   const keymap = union(
     withPriority(
-      defineKeymap((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed]))),
+      keymapFacet.of((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed]))),
       priority,
     ),
     keyed.of(true),
@@ -293,8 +278,8 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     const kept = locate(state)?.made.commandKeys.get(pressed);
     return facetValue(state, bound).filter((key) => kept?.has(key));
   });
-  const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
-  const keyHandlers = defineFacet<Command>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
+  const handlers = Facet.define<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
+  const keyHandlers = Facet.define<Command>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
   Object.defineProperty(command, "name", { value: name });
   return Object.assign(command, {
     handlers,

@@ -1,60 +1,35 @@
-export { type Extension, type ExtensionContext, type MarksOf, type NodesOf, type PluginSource, Priority, union, withPriority } from "./extension";
 export {
-  defineKeymap,
-  type KeyBindings,
+  Compartment,
+} from "./compartment";
+export { combineConfig, type Extension, type ExtensionContext, Facet, type FacetConfig, facetValue, type MarksOf, type NodesOf, Priority, union, withPriority } from "./facet";
+export {
+  blockMarks,
+  type ComponentTypes,
   defineMarks,
-  defineNodeAttr,
   defineNodes,
-  defineNodeViews,
-  definePlugin,
+  dispatchFilters,
+  type KeyBindings,
+  keymap,
+  type MarkComponent,
+  markComponents,
   type NodeAttrSpec,
-  type NodeAttrTarget,
+  nodeAttrs,
+  type NodeComponent,
+  nodeComponents,
+  nodeViews,
+  type PluginSource,
+  plugins,
   type SpecMap,
 } from "./builtins";
-export { defineInputRule } from "./input-rules";
-export { type Compartment, defineCompartment } from "./compartment";
-export {
-  addEffects,
-  defineEffect,
-  type Effect,
-  type EffectSpec,
-  type EffectType,
-  effectOf,
-  effectsIn,
-  effectValues,
-  type SetEffectType,
-} from "./effect";
-export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
-export { allowDocChange, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
-export {
-  type CombinedConfig,
-  type ComponentTypes,
-  combineConfig,
-  defineFacet,
-  type Facet,
-  type FacetConfig,
-  type Filled,
-  facets,
-  facetValue,
-  type MarkComponent,
-  type NodeComponent,
-} from "./facet";
+export { inputRules } from "./input-rules";
+export { addEffects, effectValues, StateEffect, type StateEffectSpec, StateEffectType } from "./effect";
+export { addTransactionListener, dispatchTransaction, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./dispatch";
+export { allowDocChange, type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
 export { type CreateStateOptions, createState, setContent } from "./state";
-export { dispatchTransaction, filterDispatch } from "./dispatch";
+export { resolveExtension, type ResolveExtensionOptions, type ResolvedExtension, type Components } from "./resolve";
 export { sequence } from "./transaction";
-export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
-export { historyTransactions, imeCompositionOf, isUndoRedo, setUndoGroup, skipHistory, skipsHistory, undoGroupOf } from "./history";
-export {
-  positionFinders,
-  isRemoteTransaction,
-  type KeptPosition,
-  keptPositions,
-  remoteEffect,
-  positionFinderOf,
-  remoteTransactions,
-} from "./remote";
-export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
+export { isRemoteTransaction } from "./remote";
 export {
   ariaKeyShortcuts,
   clearFormatting,
@@ -72,19 +47,14 @@ export {
   type NamedCommand,
   outdent,
   redo,
-  type StateLike,
   setBlockType,
   toggleBlockType,
   toggleMark,
   toggleWrap,
   undo,
-  wrapIn,
 } from "./commands";
-export { isComposing, isComposingKey, watchCompositions } from "./composing";
-export { isDOMElement, isDOMNode } from "./dom";
-export { addAttrs } from "./schema";
-export { pluginViewOf, ViewPlugin } from "./plugin-view";
-export { isInCode, leafText, pasteOneLine, textSlice } from "./text";
-export { randomId } from "./id";
-export { type AttrsOf, type AttrType, attrsReader } from "./attrs";
-export { type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorErrorOptions, editorError, isEditorError, logWarning } from "./diagnostic";
+export { isComposingKey } from "./composing";
+export { isDOMElement } from "./dom";
+export { ViewPlugin } from "./plugin-view";
+export { isInCode } from "./text";
+export { type DiagnosticCode, type EditorDiagnostic, type EditorError, isEditorError } from "./diagnostic";

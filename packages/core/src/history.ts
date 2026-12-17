@@ -1,5 +1,5 @@
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import { defineFacet, facetValue } from "./facet";
+import { Facet, facetValue } from "./facet";
 
 // What an undo history reads from a transaction. The view numbers an IME's compositions from 1 in
 // the `composition` meta, and prosemirror-history merges the edits that share a value of it. An undo
@@ -12,7 +12,7 @@ import { defineFacet, facetValue } from "./facet";
  * Tests that tell undo and redo apart from other edits: prosemirror-history's (`defineHistory` adds
  * it) and a collaboration binding's own undo manager's (`defineYjsSync`, `defineLoroSync`).
  */
-export const historyTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "historyTransactions" });
+export const historyTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "historyTransactions" });
 
 /**
  * Whether `tr` undoes or redoes an edit made in this editor, by any history it has
