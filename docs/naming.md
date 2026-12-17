@@ -311,6 +311,13 @@ of attributes) and ProseMirror's `nodeViews` prop (a record keyed by node name) 
 | `transactionListener` | one listener | `transactionListener.of(fn)` |
 | `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `dispatchFilter`, `positionFinder`, `sendRule`, `pasteLinkChoice` | one of each | `completionSource.of(people)` |
 
+The record facets (`nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents`) are keyed by name
+across inputs, and precedence settles a name given twice: a name given at a higher precedence
+replaces the one below it, so `Prec.high(nodeSpecs.of({ doc }))` swaps the document node, and two
+different values for one name at one precedence throw a `RangeError` (`core/duplicate-name`). The
+same object given twice is kept once. This refines "keyed by name": the rename pass found no
+caller that wanted a merge.
+
 **R13. Never `Node.define`, `NodeSpec.of`, `Mark.define` or `Plugin.of`.**
 *Because:* `Node`, `NodeSpec`, `Mark`, `MarkSpec`, `Plugin` and `Schema` are prosemirror-model's and
 prosemirror-state's own exports. A value of ours with the same name would collide in every file
@@ -348,6 +355,16 @@ beside `defineHeading()`) is the bug class this removes.
   its views. That replaces `union(defineCodeBlock(), defineCodeBlockViews())`. The root entry
   still never imports React.
 
+As built, the feature includes its rules, so `heading()` alone reads and writes Markdown;
+`heading.markdown` is the member for taking the rules without the rest. A member is a value when
+the rules don't depend on the feature's options (`heading.markdown`, `bold.markdown`), and a
+function of the options it reads when they do (`codeBlock.markdown({ captions })`,
+`color.markdown({ highlight })`, `mentions.markdown({ kinds })`). The facet and the writer helpers
+moved to `@editor-components/markdown/rules`, an entry with no markdown-it or prosemirror-markdown
+in it (`scripts/check-markdown-free.mjs` checks that every feature entry bundles without them).
+`defineExtensionsMarkdown` is gone: each feature brings its own. In `/react`, the views are a member
+too (`codeBlock.views(options)`, `math.views`), for an app that adds the root feature itself.
+
 **R17. A preset is named for its behaviour, never for a product.**
 *Because:* CodeMirror's `emacsStyleKeymap`, `basicSetup` and `minimalSetup`, and Wordgard's
 `fullSchema()`. Neither ships a product's preset.
@@ -363,6 +380,12 @@ second, worse API for every feature it holds.
 *Ours:* `basicSetup()` replaces `defineBasicExtension(options)`. Choices it takes today (`lists`,
 `blockquote`, the opt-ins) become editing the array, which the registry already invites. This
 refines the current options-taking bundle.
+
+As built, `basicSetup()` takes no options, and its doc comment and README say to copy it.
+`BasicExtensionOptions` and the `lists: "flat"` choice are gone. The repo's own tests that want
+flat lists use `flatListSetup()` from `@editor-components/test-utils`: a copy of the
+array with `flatList()`, which is the move the README asks of an app. It is not a published
+bundle; a second setup in `basic` would bring back the choice R18 removes.
 
 ### Typed attrs and collisions
 
@@ -388,6 +411,9 @@ more specific name, and a bare noun that is also an upstream export wraps that e
 | `toggleHeading`, `toggleList` | the commands of the same names | `collapsibleHeading()` and `collapsibleList()` (R3). |
 | `gapCursor`, `dropCursor` | `prosemirror-gapcursor`'s `gapCursor()`, `prosemirror-dropcursor` | `gapCursor()` wraps it. Ours is `dropIndicator()`, so no clash. |
 | `Command` | `prosemirror-state`'s `Command` type | Merge (R9). |
+| `uploadPresence` | media's facet of the uploader's presence | The facet keeps the name and is exported. `defineUploadPresence(presence)` becomes `uploadPresence.of(presence)` (R12), with no wrapper, as `fileDropHandler.of`. |
+| `emojiCompletions` | emoji's maker of the `:` `CompletionSource` | The extension takes the noun: `emojiCompletions(options)` adds the source and turns completions on. The maker is named for what it returns, `emojiCompletionSource(options)`, and stays in emoji's `#internal`, for its React hook. |
+| `collaborationCursors` | collaboration's own `collaborationCursors`, a plugin maker with the adapters' options | One feature: `collaborationCursors(options)` is the public extension, with only `collaborators` and `idleAfter`. An adapter passes its shared activity through `cursorsWith`, which stays internal, so `yjsCursors()`, `loroCursors()` and `automergeCursors()` are that one feature over their binding. |
 
 ### Commands
 
