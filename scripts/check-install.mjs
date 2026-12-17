@@ -252,7 +252,8 @@ try {
         "components.json": JSON.stringify(
           {
             $schema: "https://ui.shadcn.com/schema.json",
-            style: "new-york",
+            // The registry composes shadcn/ui's Base UI parts (Button, Dropdown Menu, Popover…).
+            style: "base-nova",
             rsc: false,
             tsx: true,
             tailwind: { config: "", css: "src/index.css", baseColor: "neutral", cssVariables: true, prefix: "" },
@@ -303,6 +304,7 @@ try {
     return found;
   }
 
+  const pinned = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
   const shadcnIn = (dir, args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
 
   const checks = {
@@ -324,7 +326,6 @@ try {
       const fixture = join(root, "scripts/third-party");
       const names = ["core", "basic", "extensions", "media", "embed", "autocomplete"].map((name) => `@editor-components/${name}`);
       const used = Object.fromEntries(Object.entries(tarballs).filter(([pkg]) => ourPackages(names).has(pkg)));
-      const pinned = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
       const dir = scaffold(
         "third-party",
         {
@@ -346,15 +347,28 @@ try {
     components() {
       const items = new Map(json(join(registry, "registry.json")).items.map((item) => [item.name, item]));
       const needed = new Set();
+      // shadcn/ui's own components (a bare name) come as the demo has them, which are shadcn's base-nova.
+      const shadcn = new Set();
       const visit = (name) => {
-        if (name === "utils" || needed.has(name)) return;
+        if (needed.has(name)) return;
         if (!items.has(name)) throw new Error(`no registry item ${name}`);
         needed.add(name);
-        for (const dep of items.get(name).registryDependencies ?? []) visit(dep.replace(/^@editor\//, ""));
+        for (const dep of items.get(name).registryDependencies ?? []) {
+          if (dep.startsWith("@editor/")) visit(dep.slice("@editor/".length));
+          else if (dep !== "utils") shadcn.add(dep);
+        }
       };
       visit("page-editor");
-      const components = {};
-      const dependencies = { clsx: "^2.1.1", "tailwind-merge": "^3.0.0", tailwindcss: "^4.0.0", "@tailwindcss/vite": "^4.0.0" };
+      const components = Object.fromEntries(
+        [...shadcn].map((name) => [`src/components/ui/${name}.tsx`, readFileSync(join(root, `apps/demo/src/components/ui/${name}.tsx`), "utf8")]),
+      );
+      const dependencies = {
+        clsx: "^2.1.1",
+        "tailwind-merge": "^3.0.0",
+        tailwindcss: "^4.0.0",
+        "@tailwindcss/vite": "^4.0.0",
+        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, pinned(name)])),
+      };
       for (const name of needed) {
         const item = json(join(registry, `${name}.json`));
         for (const dep of item.dependencies ?? []) Object.assign(dependencies, Object.fromEntries([spec(dep)]));

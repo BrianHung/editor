@@ -469,6 +469,7 @@ for `anchor`.
 | registry | `embed-provider-*`, `embed-providers` typed `registry:ui` | `registry:lib`, imported as `@/lib/<name>` | They are data, not components. |
 | registry | `rememberColor`, `useRecentColors`, `applyLastColor` in `color-menu` (module state) | from `@editor-components/extensions/color`; `useEditorState(recentColorsOf)` | No hidden module state. |
 | registry | `toolbarButton` a whole button's classes; `ToolbarSeparator` a styled `div` | `toolbarButton` the toolbar's look over `render={<Button variant="ghost" />}`; `ToolbarSeparator` renders the user's `Separator` | Build on the user's primitives. |
+| registry | any shadcn/ui style | shadcn/ui on Base UI (`base-*` styles, `init --base base`), whose parts the items compose | `EditorMenu` is the user's Dropdown Menu, with the editor's own positioner inside it; Radix's can't hold Base UI's. |
 | registry | items on `forwardRef`, run on React 18 | function components taking `ref` as a prop, as shadcn/ui's are; React 19 | They compose the user's shadcn parts, which need React 19 already. The packages' parts keep `forwardRef` and React 18, which `test-react18` checks. |
 | registry | `loadDirectory()` and `slackSource` in `slack-composer` (module state) | `new Directory()`, `slackSource(directory)`, `slackMessage(directory)` | Each box loads its own directory. |
 

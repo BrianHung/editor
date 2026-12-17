@@ -9,11 +9,11 @@ import * as api from "@/docs/api";
 
 ## Requirements
 
-React 19 for the styled components, as shadcn/ui's own need; the headless parts also run on React 18. The styled components use Tailwind CSS v4 and shadcn/ui's conventions: its color variables, such as `--primary`, and `cn` from `@/lib/utils`. The headless parts need neither.
+React 19 for the styled components, as shadcn/ui's own need; the headless parts also run on React 18. The styled components are built on your shadcn/ui components, on Base UI (`npx shadcn@latest init --base base`): its Button, Dropdown Menu, Popover, Tooltip and the rest, its color variables, such as `--primary`, and `cn` from `@/lib/utils`, with Tailwind CSS v4. The headless parts need none of it.
 
 ## Components
 
-Each component is a shadcn/ui registry item. The CLI copies its source into your project (the page editor and the composers into `components`, the parts they use into `components/ui`) and installs the packages it uses. Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for each framework (Next.js, Vite, React Router and more).
+Each component is a shadcn/ui registry item. The CLI copies its source into your project (the page editor and the composers into `components`, the parts they use into `components/ui`) and installs the packages it uses. It adds the shadcn/ui components an item builds on (`button`, `dropdown-menu`…) the same way, so a Button you restyled is the toolbar's too. Run `npx shadcn@latest init --base base` first if your project doesn't use shadcn/ui yet; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for each framework (Next.js, Vite, React Router and more).
 
 Name the registry in `components.json` once, as the namespace `@editor`:
 
