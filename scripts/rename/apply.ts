@@ -688,7 +688,12 @@ function scopeOf(decl: ts.Node): ts.Node {
 }
 
 /** A name for a local a feature now shadows: from where it is imported, its type, or what it holds. */
+const chosen = new Map<string, string>();
 function localName(checker: ts.TypeChecker, decl: ts.Declaration, name: string, used: Set<string>): string {
+  // Every local of one name in a file takes one new name: they were in separate scopes, and still are.
+  const key = `${decl.getSourceFile().fileName}:${name}`;
+  const again = chosen.get(key);
+  if (again) return again;
   let base: string;
   const value = ts.isVariableDeclaration(decl) ? decl.initializer : undefined;
   if (ts.isImportSpecifier(decl) || ts.isImportClause(decl) || ts.isNamespaceImport(decl)) {
@@ -711,6 +716,7 @@ function localName(checker: ts.TypeChecker, decl: ts.Declaration, name: string, 
   let candidate = used.has(base) ? `${name}Value` : base;
   for (let i = 2; used.has(candidate); i++) candidate = `${base}${i}`;
   used.add(candidate);
+  chosen.set(key, candidate);
   return candidate;
 }
 
