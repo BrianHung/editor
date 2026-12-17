@@ -50,8 +50,9 @@
       "name": "block-types",
       "type": "registry:ui",
       "title": "Block Types",
-      "description": "How the editor's block types look (blockTypes from @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
+      "description": "How the editor's block types look (the blockType facet of @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
       "dependencies": [
+        "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4"
@@ -257,7 +258,7 @@
       "name": "emoji-menu",
       "type": "registry:ui",
       "title": "Emoji Menu",
-      "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs defineEmoji.",
+      "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs emoji.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.1",
         "@editor-components/emoji@1.0.0-alpha.1",
@@ -305,7 +306,7 @@
       "name": "color-palette",
       "type": "registry:ui",
       "title": "Color Palette",
-      "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables defineColor's names resolve to. Edit it, or bring your own.",
+      "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables color's names resolve to. Edit it, or bring your own.",
       "dependencies": [
         "@editor-components/extensions@1.0.0-alpha.1"
       ],
@@ -323,7 +324,7 @@
       "name": "color-menu",
       "type": "registry:ui",
       "title": "Color Menu",
-      "description": "A palette's text colors and backgrounds, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
+      "description": "A palette's text colors and backgrounds, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs color.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
@@ -550,7 +551,7 @@
       "name": "math-editor",
       "type": "registry:ui",
       "title": "Math Editor",
-      "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs defineMath and defineMathViews.",
+      "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs math from @editor-components/math/react.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/math@1.0.0-alpha.1",
@@ -598,7 +599,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
-      "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs defineMentions, and defineDateMentions and defineDateMentionViews from @editor-components/mentions/dates and /react.",
+      "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions from @editor-components/mentions/dates and /react.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/mentions@1.0.0-alpha.1",
@@ -650,7 +651,7 @@
       "name": "image-controls",
       "type": "registry:ui",
       "title": "Image Controls",
-      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews from @editor-components/media.",
+      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs image from @editor-components/media/react.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/media@1.0.0-alpha.1",
@@ -678,7 +679,7 @@
       "name": "video-controls",
       "type": "registry:ui",
       "title": "Video Controls",
-      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews from @editor-components/media.",
+      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video from @editor-components/media/react.",
       "dependencies": [
         "@editor-components/media@1.0.0-alpha.1"
       ],
@@ -697,7 +698,7 @@
       "name": "file-block",
       "type": "registry:ui",
       "title": "File Block",
-      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile from @editor-components/media.",
+      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs file from @editor-components/media.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/media@1.0.0-alpha.1",
@@ -724,7 +725,7 @@
       "name": "embed-provider-youtube",
       "type": "registry:lib",
       "title": "Embed Provider: YouTube",
-      "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -742,7 +743,7 @@
       "name": "embed-provider-vimeo",
       "type": "registry:lib",
       "title": "Embed Provider: Vimeo",
-      "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -760,7 +761,7 @@
       "name": "embed-provider-loom",
       "type": "registry:lib",
       "title": "Embed Provider: Loom",
-      "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -778,7 +779,7 @@
       "name": "embed-provider-figma",
       "type": "registry:lib",
       "title": "Embed Provider: Figma",
-      "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -796,7 +797,7 @@
       "name": "embed-provider-codepen",
       "type": "registry:lib",
       "title": "Embed Provider: CodePen",
-      "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -814,7 +815,7 @@
       "name": "embed-provider-google-maps",
       "type": "registry:lib",
       "title": "Embed Provider: Google Maps",
-      "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -832,7 +833,7 @@
       "name": "embed-provider-spotify",
       "type": "registry:lib",
       "title": "Embed Provider: Spotify",
-      "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -850,7 +851,7 @@
       "name": "embed-provider-x",
       "type": "registry:lib",
       "title": "Embed Provider: X",
-      "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -868,7 +869,7 @@
       "name": "embed-providers",
       "type": "registry:lib",
       "title": "Embed Providers",
-      "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
+      "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for embed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
       "dependencies": [
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -894,7 +895,7 @@
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
-      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs defineEmbed and defineEmbedViews.",
+      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs embed from @editor-components/embed/react.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/embed@1.0.0-alpha.1",
@@ -916,7 +917,7 @@
       "name": "paste-menu",
       "type": "registry:ui",
       "title": "Paste Menu",
-      "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
+      "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (mentions with resolveLink, embed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
@@ -940,7 +941,7 @@
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
-      "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs defineFind.",
+      "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs find.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/extensions@1.0.0-alpha.1",
@@ -967,7 +968,7 @@
       "name": "code-language-menu",
       "type": "registry:ui",
       "title": "Code Language Menu",
-      "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs defineCodeBlockViews.",
+      "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs codeBlock from @editor-components/code-block/react.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/code-block@1.0.0-alpha.1",
@@ -991,7 +992,7 @@
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table Controls",
-      "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
+      "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs table.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/react@1.0.0-alpha.1",
@@ -1058,7 +1059,7 @@
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
-      "description": "The link at the cursor in a popover, on your Button and Input: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
+      "description": "The link at the cursor in a popover, on your Button and Input: open, copy, edit or remove it; ⌘K edits. Needs link; adds linkPopover.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/core@1.0.0-alpha.1",
@@ -1086,7 +1087,7 @@
       "name": "diagram-viewer",
       "type": "registry:ui",
       "title": "Diagram Viewer",
-      "description": "Expand and Download for a diagram's code block: the diagram over the page in your Dialog, zoomed by a click or the bar near the bottom (your Buttons in a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
+      "description": "Expand and Download for a diagram's code block: the diagram over the page in your Dialog, zoomed by a click or the bar near the bottom (your Buttons in a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs mermaid and MermaidPreview.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/mermaid@1.0.0-alpha.1",
@@ -1141,7 +1142,6 @@
       "title": "Page Editor",
       "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block, ready-made or from its parts (Root, Content, Controls) with a header, a title or menus of your own.",
       "dependencies": [
-        "@editor-components/basic@1.0.0-alpha.1",
         "@editor-components/code-block@1.0.0-alpha.1",
         "@editor-components/code-highlights@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
@@ -1293,7 +1293,7 @@
       "name": "message",
       "type": "registry:block",
       "title": "Message",
-      "description": "A message shown, not edited: a document or Markdown, finished or streaming token by token, with the composer's schema and node views (mentions, code blocks with Copy). Plain, or in a bubble. defineMessageView() is defineMessage() with its Markdown and code block views.",
+      "description": "A message shown, not edited: a document or Markdown, finished or streaming token by token, with the composer's schema and node views (mentions, code blocks with Copy). Plain, or in a bubble. messageView() is message() with its Markdown and code block views.",
       "dependencies": [
         "@editor-components/code-block@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
@@ -1388,6 +1388,7 @@
       "dependencies": [
         "@ai-sdk/react@^4.0.201",
         "@base-ui/react@^1.9.0",
+        "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/markdown@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
@@ -1414,7 +1415,7 @@
       "name": "column-controls",
       "type": "registry:ui",
       "title": "Column Controls",
-      "description": "The handle between two columns: a line down the gap that drags to share the row between them. Needs defineColumns.",
+      "description": "The handle between two columns: a line down the gap that drags to share the row between them. Needs columns.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/columns@1.0.0-alpha.1",
@@ -1436,7 +1437,7 @@
       "name": "table-of-contents",
       "type": "registry:ui",
       "title": "Table of Contents",
-      "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
+      "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs tableOfContents.",
       "dependencies": [
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
@@ -1457,7 +1458,7 @@
       "name": "page-outline",
       "type": "registry:ui",
       "title": "Page Outline",
-      "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs defineTableOfContents.",
+      "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs tableOfContents.",
       "dependencies": [
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/toc@1.0.0-alpha.1"
@@ -1514,7 +1515,7 @@
       "name": "mention-chip",
       "type": "registry:ui",
       "title": "Mention Chip",
-      "description": "Mentions drawn as an app's chips: each kind's own icon and label in the mention's slots, every other kind as it was. Data in, by kind: `defineMentionChips({ kinds: { issue: { icon } } })`.",
+      "description": "Mentions drawn as an app's chips: each kind's own icon and label in the mention's slots, every other kind as it was. Data in, by kind: `mentionChips({ kinds: { issue: { icon } } })`.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/mentions@1.0.0-alpha.1",

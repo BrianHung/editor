@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "color-palette",
   "title": "Color Palette",
-  "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables defineColor's names resolve to. Edit it, or bring your own.",
+  "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables color's names resolve to. Edit it, or bring your own.",
   "dependencies": [
     "@editor-components/extensions@1.0.0-alpha.1"
   ],

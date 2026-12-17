@@ -43,8 +43,8 @@
       "name": "block-types",
       "type": "registry:ui",
       "title": "Block Types",
-      "description": "How the editor's block types look (blockTypes from @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react", "prosemirror-state"],
+      "description": "How the editor's block types look (the blockType facet of @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
+      "dependencies": ["@editor-components/core", "@editor-components/extensions", "@editor-components/react", "prosemirror-state"],
       "registryDependencies": ["@editor/init", "@editor/editor-icons"],
       "files": [
         {
@@ -438,7 +438,7 @@
       "name": "math-editor",
       "type": "registry:ui",
       "title": "Math Editor",
-      "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs math and defineMathViews.",
+      "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs math from @editor-components/math/react.",
       "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "textarea"],
       "css": {
@@ -469,7 +469,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
-      "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions and defineDateMentionViews from @editor-components/mentions/dates and /react.",
+      "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions from @editor-components/mentions/dates and /react.",
       "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-calendar", "@editor/editor-icons"],
       "files": [
@@ -497,7 +497,7 @@
       "name": "image-controls",
       "type": "registry:ui",
       "title": "Image Controls",
-      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs image and defineImageViews from @editor-components/media.",
+      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs image from @editor-components/media/react.",
       "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react"],
       "registryDependencies": [
         "@editor/init",
@@ -521,7 +521,7 @@
       "name": "video-controls",
       "type": "registry:ui",
       "title": "Video Controls",
-      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video and defineVideoViews from @editor-components/media.",
+      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video from @editor-components/media/react.",
       "dependencies": ["@editor-components/media"],
       "registryDependencies": ["@editor/init", "@editor/media-controls"],
       "files": [
@@ -685,7 +685,7 @@
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
-      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs embed and defineEmbedViews.",
+      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs embed from @editor-components/embed/react.",
       "dependencies": ["@editor-components/core", "@editor-components/embed", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "@editor/media-controls", "@editor/editor-icons"],
       "files": [
@@ -727,7 +727,7 @@
       "name": "code-language-menu",
       "type": "registry:ui",
       "title": "Code Language Menu",
-      "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs defineCodeBlockViews.",
+      "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs codeBlock from @editor-components/code-block/react.",
       "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons", "@editor/editor-tooltip"],
       "files": [
@@ -1056,6 +1056,7 @@
       "dependencies": [
         "@ai-sdk/react",
         "@base-ui/react",
+        "@editor-components/core",
         "@editor-components/markdown",
         "@editor-components/react",
         "@editor-components/toolbar",
