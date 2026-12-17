@@ -56,12 +56,11 @@ export function readMutations(view: EditorView, mutations: readonly MutationReco
   }
   if (!hasDOMReader(view)) return null;
   const { domObserver, domSel } = view;
-  swapped(view, "dispatch", hold, () =>
-    swapped(domSel, "sync", () => {}, () => {
-      domObserver.queue.push(...mutations);
-      domObserver.flush();
-    }),
-  );
+  const flush = () => {
+    domObserver.queue.push(...mutations);
+    domObserver.flush();
+  };
+  swapped(view, "dispatch", hold, () => swapped(domSel, "sync", () => {}, flush));
   return held;
 }
 
