@@ -1,5 +1,5 @@
 import { useRender } from "@base-ui/react/use-render";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import {
   attachmentsOf,
   type ComposerHandlers,

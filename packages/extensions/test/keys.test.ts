@@ -28,12 +28,12 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 }
 
 test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still defineColor's", () => {
-  const moved = mount(union(defineBasicExtension({ color: { highlight: "green" } }), toggleHighlight.bind(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
+  const moved = mount(union(defineBasicExtension({ color: { highlight: "green" } }), toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-Shift-h")).toBe(false);
   expect(press(moved, "Mod-Alt-h")).toBe(true);
   expect(backgroundOf(moved.state)).toBe("green");
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), toggleHighlight.bind([])), "<p>hello</p>", 1, 6);
+  const off = mount(union(defineBasicExtension(), toggleHighlight.keys([])), "<p>hello</p>", 1, 6);
   expect(press(off, "Mod-Shift-h")).toBe(false);
   expect(backgroundOf(off.state)).toBe(null);
 });

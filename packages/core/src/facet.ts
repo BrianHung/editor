@@ -1,24 +1,145 @@
-import type { InputRule } from "prosemirror-inputrules";
-import type { MarkSpec, NodeSpec } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import type { NodeViewConstructor } from "prosemirror-view";
-import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
-import type { Made } from "./resolve";
-import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionContext, leaf, makeExtension, type Part, type PluginSource } from "./extension";
+import type { Schema } from "prosemirror-model";
+import { editorError } from "./diagnostic";
+import type { Compartment, ConfigurationOutput } from "./config";
 
-/**
- * Options with every one set, as a facet's `combine` gives them back once it fills in the defaults:
- * `Required`, without the `undefined` an option may be passed as.
- */
+// The configuration system, as CodeMirror's: extensions are trees of facet inputs, resolved into one
+// value per facet, with compartments that can be swapped while the editor runs.
+
+/** Extension priorities: a higher one's plugins, keys and nodes come first. */
+export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
+/** One of `Priority`'s levels. */
+export type Priority = (typeof Priority)[keyof typeof Priority];
+
+/** What a plugin or rule is made with: the editor's schema and its facets' values. */
+export interface ExtensionContext {
+  schema: Schema;
+  facet<I, O>(facet: Facet<I, O>): O;
+}
+
+declare const names: unique symbol;
+
+/** A piece of an editor's configuration: facet inputs, or a union of extensions. Its type names the nodes and marks it defines. */
+export interface Extension<Nodes extends string = never, Marks extends string = never> {
+  // Method parameters are bivariant: an extension of any names is an `Extension`, and the names are still inferred.
+  readonly [names]?: { names(nodes: Nodes, marks: Marks): void };
+}
+
+/** The node names an extension defines: `NodesOf<typeof page>`. */
+export type NodesOf<E> = E extends { readonly [names]?: { names(nodes: infer N extends string, marks: string): void } } ? N : never;
+/** The mark names an extension defines. */
+export type MarksOf<E> = E extends { readonly [names]?: { names(nodes: string, marks: infer M extends string): void } } ? M : never;
+
+/** An input to a facet, the unit an extension is made of. */
+export interface Part {
+  readonly facet: Facet<unknown, unknown>;
+  readonly value: unknown;
+}
+
+/** An extension's contents, kept in a WeakMap so its type stays opaque. */
+export interface ExtensionTree {
+  readonly parts: readonly Part[] | null;
+  readonly children: readonly Extension[] | null;
+  readonly priority: Priority | undefined;
+  /** Set on `compartment.of(…)`: its children are what the compartment holds now. */
+  readonly compartment?: Compartment | undefined;
+}
+
+const contents = new WeakMap<Extension, ExtensionTree>();
+
+/** An opaque extension holding `tree`. Core's own plumbing: no entry point exports it. */
+export function makeExtension<Nodes extends string = never, Marks extends string = never>(tree: ExtensionTree): Extension<Nodes, Marks> {
+  const extension: Extension<Nodes, Marks> = Object.freeze({});
+  contents.set(extension, tree);
+  return extension;
+}
+
+/** The tree `extension` holds; throws for anything else. Core's own plumbing, like `makeExtension`. */
+export function treeOf(extension: Extension): ExtensionTree {
+  const tree = contents.get(extension);
+  if (!tree) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of() or union().", { kind: TypeError });
+  return tree;
+}
+
+/** Several extensions as one. Their order is kept inside each priority. */
+export function union<const E extends readonly Extension[]>(...extensions: E): Extension<NodesOf<E[number]>, MarksOf<E[number]>> {
+  return makeExtension({ parts: null, children: extensions, priority: undefined });
+}
+
+/** `extension` at another priority, for the parts in it that set none of their own. */
+export function withPriority<E extends Extension>(extension: E, priority: Priority): Extension<NodesOf<E>, MarksOf<E>> {
+  return makeExtension({ ...treeOf(extension), priority });
+}
+
+/** Options for `Facet.define`. */
+export interface FacetConfig<I, O> {
+  /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */
+  combine?(inputs: readonly I[]): O;
+  /** An extension added, once, to any editor that has an input to this facet. */
+  enables?: Extension | undefined;
+  /** Shown in errors in place of an anonymous facet. */
+  name?: string | undefined;
+}
+
+let facetCount = 0;
+
+/** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facetValue`. */
+export class Facet<I, O = readonly I[]> {
+  private fallback: { value: O } | undefined;
+
+  private constructor(
+    /** @internal */
+    readonly name: string,
+    private readonly config: FacetConfig<I, O>,
+  ) {}
+
+  /** @internal The facet's value from its inputs. */
+  combine(inputs: readonly I[]): O {
+    return this.config.combine ? this.config.combine(inputs) : inputsAsOutput<I, O>(inputs);
+  }
+
+  /** @internal The value when nothing adds to the facet. */
+  get default(): O {
+    this.fallback ??= { value: this.combine([]) };
+    return this.fallback.value;
+  }
+
+  /** Define a new facet: `const completionSources = Facet.define<CompletionSource>()`. */
+  static define<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
+    return new Facet(config.name ?? `facet${++facetCount}`, config);
+  }
+
+  /** An extension that adds `value` to the facet. */
+  of(value: I): Extension {
+    const input = makeExtension({ parts: [{ facet: this, value }], children: null, priority: undefined });
+    const { enables } = this.config;
+    return enables ? makeExtension({ parts: null, children: [input, enables], priority: undefined }) : input;
+  }
+}
+
+/** `Facet.define`. */
+export const defineFacet = <I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> => Facet.define(config);
+
+// Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
+const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;
+
+/** A value `facet`'s `combine` made, as its output type. */
+export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value as O;
+
+/** Whether a part is an input to `facet`. */
+export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
+
+/** Options with every one set, as a facet's `combine` gives them back. */
 export type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
 
 /** What `combineConfig` gives back: each option set, or else its default. */
-export type CombinedConfig<Options, Defaults> = { [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never) };
+export type CombinedConfig<Options, Defaults> = {
+  [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
+};
 
 /**
  * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
- * from the first input (the highest priority) that sets it, else from `defaults`, which names every
- * option. `combine: (inputs) => combineConfig(inputs, { limit: 20, placeholder: null })`.
+ * from the first input that sets it, else from `defaults`.
  */
 export function combineConfig<Options extends object, const Defaults extends { readonly [K in keyof Options]-?: unknown }>(
   inputs: readonly Options[],
@@ -35,89 +156,12 @@ export function combineConfig<Options extends object, const Defaults extends { r
   return combined as CombinedConfig<Options, Defaults>;
 }
 
-/** How a facet's inputs become its value. */
-export interface FacetConfig<I, O> {
-  /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */
-  combine?: ((inputs: readonly I[]) => O) | undefined;
-  /** An extension added, once, to any editor that has an input to this facet. */
-  enables?: Extension | undefined;
-  /** Shown in errors and dev tools in place of an anonymous facet. */
-  name?: string | undefined;
-}
-
-declare const types: unique symbol;
-
-/**
- * An extension point, as CodeMirror's facets: inputs from extensions, combined into one value per
- * configuration, read with `facetValue(state, facet)` or, while plugins are made, `ctx.facet(facet)`.
- */
-export interface Facet<I, O = readonly I[]> {
-  /** An extension that adds `value` to the facet. */
-  of(value: I): Extension<never, never>;
-  /** Types only: what goes in and what comes out. */
-  readonly [types]?: { input: I; output: O };
-  /** @internal */
-  readonly name: string;
-  /** @internal Inputs as one value; `combine([])` is the default. */
-  combine(inputs: readonly I[]): O;
-  /** @internal The value when nothing adds to the facet. */
-  readonly default: O;
-  /** @internal What it adds to any editor that has an input to it. */
-  readonly enables: Extension | undefined;
-}
-
 /** Two lists of the same items, in the same order. */
 export const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-let count = 0;
-
-// Without `combine`, `O` is its default, the array of inputs, which a type parameter's default can't promise.
-const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;
-
-/** A value a facet's `combine` made, as that facet's output: a map that holds many facets' values can't keep each one's type. */
-export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value as O;
-
-/** A new facet: `const completionSources = defineFacet<CompletionSource>()`. */
-export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
-  const combine = config.combine ?? inputsAsOutput<I, O>;
-  let fallback: { value: O } | undefined;
-  const facet: Facet<I, O> = {
-    name: config.name ?? `facet${++count}`,
-    enables: config.enables,
-    combine,
-    get default() {
-      fallback ??= { value: combine([]) };
-      return fallback.value;
-    },
-    of: (value) => {
-      const input = leaf({ facet, value });
-      return config.enables ? makeExtension({ parts: null, children: [input, config.enables], priority: undefined }) : input;
-    },
-  };
-  return facet;
-}
-
-/** One configuration: its facets' values, and what it was resolved from. */
-export interface Built {
-  /** The plugin that marks a state as made from this configuration. */
-  plugin: Plugin;
-  values: Map<AnyFacet, unknown>;
-  /** What it was resolved from, for `compartment.reconfigure`: the whole tree, what each compartment holds, and the plugins it made. */
-  root: Extension;
-  contents: ReadonlyMap<CompartmentRef, Extension>;
-  /** The contents its owner gave (`resolveExtension`'s `compartments`); the rest of `contents` are swaps carried over. */
-  given: ReadonlyMap<CompartmentRef, Extension>;
-  plugins: readonly Plugin[];
-  /** What this configuration made, which the editor's next configuration reuses. */
-  made: Made;
-}
-
-/** Whether a part is an input to `facet`, and so holds a value of its input type. */
-export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
-
 /** Facet inputs grouped by facet, in the order given. */
-export function byFacet(parts: readonly Part[]): Map<AnyFacet, Part[]> {
-  const out = new Map<AnyFacet, Part[]>();
+export function byFacet(parts: readonly Part[]): Map<Facet<unknown, unknown>, Part[]> {
+  const out = new Map<Facet<unknown, unknown>, Part[]>();
   for (const part of parts) {
     const list = out.get(part.facet);
     if (list) list.push(part);
@@ -126,21 +170,43 @@ export function byFacet(parts: readonly Part[]): Map<AnyFacet, Part[]> {
   return out;
 }
 
+/** One configuration: its facets' values, and what it was resolved from. */
+export interface Built {
+  /** The plugin that marks a state as made from this configuration. */
+  plugin: Plugin;
+  values: Map<Facet<unknown, unknown>, unknown>;
+  root: Extension;
+  /** What each compartment holds, swaps carried over included. */
+  contents: ReadonlyMap<Compartment, Extension>;
+  /** The contents its owner gave (`resolveExtension`'s `compartments`). */
+  given: ReadonlyMap<Compartment, Extension>;
+  plugins: readonly Plugin[];
+  /** What this configuration made, which the editor's next configuration reuses. */
+  made: ConfigurationOutput;
+}
+
+/** What transactions swapped into a configuration's compartments, and the facet values that gives. */
+export interface Swapped {
+  built: Built;
+  contents: ReadonlyMap<Compartment, Extension>;
+  values: Map<Facet<unknown, unknown>, unknown>;
+}
+
+const swappedKey = new PluginKey<Swapped | null>("swapped");
 const builtOf = new WeakMap<Plugin, Built>();
 
 /**
- * A configuration, marked by a plugin of its own that every state made from it holds. A new
- * configuration gets a new plugin, so `state.reconfigure` never mistakes it for the old one.
+ * A configuration, marked by a plugin of its own that every state made from it holds. A
+ * new configuration gets a new plugin, so `state.reconfigure` never mistakes it for the old one.
  */
 export function configuration(
-  values: Map<AnyFacet, unknown>,
+  values: Map<Facet<unknown, unknown>, unknown>,
   root: Extension,
-  contents: ReadonlyMap<CompartmentRef, Extension>,
-  given: ReadonlyMap<CompartmentRef, Extension>,
-  made: Made,
+  contents: ReadonlyMap<Compartment, Extension>,
+  given: ReadonlyMap<Compartment, Extension>,
+  made: ConfigurationOutput,
   swap: (built: Built, tr: Transaction, swapped: Swapped | null) => Swapped | null,
 ): Built {
-  // Its state is what transactions swapped into the configuration's compartments (`compartment.swap`).
   // `state.reconfigure` hands a new configuration's plugin the old one's state, by key: start afresh.
   const plugin = new Plugin<Swapped | null>({
     key: swappedKey,
@@ -151,9 +217,10 @@ export function configuration(
   return built;
 }
 
-/** The configuration of a state, found once per `state.plugins` (which every state of a configuration shares). */
+/** The configuration of each list of plugins, which every state of a configuration shares. */
 const located = new WeakMap<readonly Plugin[], Built | null>();
 
+/** The configuration `state` was made from. */
 export function locate(state: EditorState): Built | null {
   let built = located.get(state.plugins);
   if (built === undefined) {
@@ -170,69 +237,24 @@ export function locate(state: EditorState): Built | null {
   return built;
 }
 
-/**
- * What transactions have put in a configuration's compartments since it was made
- * (`compartment.swap`), and the facet values that gives. A new configuration starts from these
- * contents, with none of its own.
- */
-export interface Swapped {
-  built: Built;
-  contents: ReadonlyMap<CompartmentRef, Extension>;
-  values: Map<AnyFacet, unknown>;
-}
-
-export const swappedKey = new PluginKey<Swapped | null>("swapped");
-
-/** The swaps made in a state's configuration, or null when there are none. */
 function swappedIn(state: EditorState): Swapped | null {
   const swapped = swappedKey.getState(state);
   return swapped && swapped.built === locate(state) ? swapped : null;
 }
 
-const noContents: ReadonlyMap<CompartmentRef, Extension> = new Map();
+const noContents: ReadonlyMap<Compartment, Extension> = new Map();
 
-/** What each compartment of a state's configuration holds where it isn't what the tree gives it, swaps included. */
-export const contentsOf = (state: EditorState): ReadonlyMap<CompartmentRef, Extension> => swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
+/** What each compartment of `state`'s configuration holds, swaps included. */
+export const contentsOf = (state: EditorState): ReadonlyMap<Compartment, Extension> => swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
 
-/** A facet's value in a state: CodeMirror's `state.facet(f)`. */
+/** A facet's value in `state`, as CodeMirror's `state.facet(f)`. */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   const values = (swappedIn(state) ?? locate(state))?.values;
   return values?.has(facet) ? outputOf(facet, values.get(facet)) : facet.default;
 }
 
-/** The component types a UI framework's package declares, by declaration merging, for `NodeComponent` and `MarkComponent`. */
-// biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
-export interface ComponentTypes {}
-/** What draws a node, as the framework declares it in `ComponentTypes`. */
-export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unknown;
-/** What draws a mark, as the framework declares it in `ComponentTypes`. */
-export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
+/** Keys and their commands. A key bound to `null` is taken from every lower keymap. */
+export type KeyBindings = Readonly<Record<string, Command | null>>;
 
-/** The built-in facets, whose inputs make the schema, the plugins and the node views. */
-export const facets = {
-  /** Node types by name. The first (highest) of a name is the one in the schema; `doc` is the top node. */
-  nodes: defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" }),
-  /** Mark types by name. The first (highest) of a name wins. */
-  marks: defineFacet<{ name: string; spec: MarkSpec }>({ name: "marks" }),
-  /** Attributes added to node types defined elsewhere. */
-  nodeAttrs: defineFacet<{ type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }>({ name: "nodeAttrs" }),
-  /** Marks, by name, that every node holding blocks allows on them as node marks. */
-  blockMarks: defineFacet<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" }),
-  /** Filters that replace or drop a dispatched transaction before it applies, in priority order. */
-  dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilters" }),
-  /** ProseMirror plugins, highest priority first. */
-  plugins: defineFacet<PluginSource>({ name: "plugins" }),
-  /** Keymaps, highest priority first. A key bound to `null` is left out of every lower one. */
-  keymaps: defineFacet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => Readonly<Record<string, Command | null>>)>({ name: "keymaps" }),
-  /** Input rules, gathered into the editor's one input-rules plugin. */
-  inputRules: defineFacet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({ name: "inputRules" }),
-  /**
-   * Node views by node name. A node has one view: the first (highest) of its views and its
-   * components (`nodeComponents`), so a component draws a node only above every view of it.
-   */
-  nodeViews: defineFacet<{ name: string; view: NodeViewConstructor }>({ name: "nodeViews" }),
-  /** A UI framework's components that draw nodes, by node name. Ranked with `nodeViews`. */
-  nodeComponents: defineFacet<{ name: string; component: NodeComponent }>({ name: "nodeComponents" }),
-  /** A UI framework's components that draw marks, by mark name. */
-  markComponents: defineFacet<{ name: string; component: MarkComponent }>({ name: "markComponents" }),
-};
+/** Keymaps, highest priority first: `keymap.of({ "Mod-b": toggleMark("bold") })`. */
+export const keymap = defineFacet<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });

@@ -99,7 +99,7 @@ const withSave = union(defineBasicExtension(), mine);
 
 ### Facets
 
-A **facet** is an extension point that any package can define and any extension can add to. Nodes, marks, plugins and keymaps are themselves facets (`facets.nodes`, `facets.plugins` …). `facetValue(state, facet)` reads what was added, combined, highest priority first:
+A **facet** is an extension point that any package can define and any extension can add to. Nodes and marks are themselves facets (`nodeSpecs`, `markSpecs`), and a new one is `Facet.define()`. `facetValue(state, facet)` reads what was added, combined, highest priority first:
 
 ```ts
 import { defineFacet, facetValue, union } from "@editor-components/core";
@@ -132,12 +132,12 @@ Plugins in both configurations keep their state. In React, `useCompartment(compa
 A transaction can carry typed **effects** to a plugin's state, in place of an untyped `setMeta`. An effect no state keeps is an **event**, which listeners hear once the view has applied it:
 
 ```ts
-import { addEffects, defineEffect, onEffect, transactionListeners, union } from "@editor-components/core";
+import { addEffects, defineEffect, onEffect, transactionListener, union } from "@editor-components/core";
 
 const cancelled = defineEffect<null>();
 const listening = union(
   onEffect(cancelled, () => console.log("cancelled")),
-  transactionListeners.of(({ startState, state }) => {
+  transactionListener.of(({ startState, state }) => {
     if (state.doc !== startState.doc) save(state.doc.toJSON());
   }),
 );

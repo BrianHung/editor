@@ -1,4 +1,4 @@
-import { changedRanges } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { stateOf, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";

@@ -1,4 +1,5 @@
-import { skipHistory, defineKeymap, deleteBackward, indent, outdent, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, deleteBackward, indent, outdent, Priority, union, withPriority } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { Fragment, type Node } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";

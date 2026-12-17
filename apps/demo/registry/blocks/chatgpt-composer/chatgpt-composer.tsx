@@ -4,7 +4,7 @@ import { Composer as ComposerPrimitive } from "@editor-components/composer/react
 import { indentCodeLines, leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
+import { defineKeymap, indent, Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
@@ -116,7 +116,7 @@ function useChatGPTMessage() {
       newLineOnShiftEnter(),
       recallOnArrows(),
       withPriority(defineKeymap({ "Mod-e": () => true }), Priority.high),
-      editLink.bind([]),
+      editLink.keys([]),
       defineTable({ resizable: false, stickyHeader: false }),
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },

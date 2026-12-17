@@ -1,39 +1,36 @@
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
-import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
+import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs } from "./config";
 import { isDOMElement } from "./dom";
-import type { AnyFacet, Part } from "./extension";
-import { type Facet, facets, isInput } from "./facet";
+import { type Facet, isInput, type Part } from "./facet";
 import { editorError } from "./diagnostic";
 
-type NodeAttr = { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec };
-
 /** The inputs to a facet, in priority order. */
-const valuesOf = <I>(groups: Map<AnyFacet, Part[]>, facet: Facet<I, unknown>): I[] =>
+const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>
   (groups.get(facet) ?? []).flatMap((part) => (isInput(part, facet) ? [part.value] : []));
 
 /** A running editor's schema can't grow: say so, rather than quietly leave a node out. */
-export function assertIn(schema: Schema, groups: Map<AnyFacet, Part[]>) {
+export function assertIn(schema: Schema, groups: Map<Facet<unknown, unknown>, Part[]>) {
   const fail = (what: string) => {
     throw editorError(
       "core/not-in-schema",
       `"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
     );
   };
-  for (const { name } of valuesOf(groups, facets.nodes)) if (!schema.nodes[name]) fail(name);
-  for (const { name } of valuesOf(groups, facets.marks)) if (!schema.marks[name]) fail(name);
-  for (const { type, attr } of valuesOf(groups, facets.nodeAttrs)) {
+  for (const { name } of valuesOf(groups, nodeSpecs)) if (!schema.nodes[name]) fail(name);
+  for (const { name } of valuesOf(groups, markSpecs)) if (!schema.marks[name]) fail(name);
+  for (const { type, attr } of valuesOf(groups, nodeAttr)) {
     if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
     if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
   }
 }
 
 /** The schema the nodes, marks and node attributes in `groups` make. */
-export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
+export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
   // The first (highest) definition of a name wins, so an app can replace an extension's node.
-  for (const { name, spec } of valuesOf(groups, facets.nodes)) if (!nodes.has(name)) nodes.set(name, spec);
-  for (const { name, spec } of valuesOf(groups, facets.marks)) if (!marks.has(name)) marks.set(name, spec);
+  for (const { name, spec } of valuesOf(groups, nodeSpecs)) if (!nodes.has(name)) nodes.set(name, spec);
+  for (const { name, spec } of valuesOf(groups, markSpecs)) if (!marks.has(name)) marks.set(name, spec);
   // Code marks rank last, as prosemirror-schema-basic's `code` does, so they are always innermost:
   // HTML and Markdown write other marks around code, never inside it, where they would be its text.
   for (const [name, spec] of [...marks].filter(([, spec]) => spec.code)) {
@@ -41,14 +38,14 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
     marks.set(name, spec);
   }
   excludeOnlyPresent(marks);
-  const attrs = valuesOf(groups, facets.nodeAttrs);
+  const attrs = valuesOf(groups, nodeAttr);
   if (!nodes.has("doc"))
     throw editorError("core/no-doc-node", "No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
   if (!nodes.has("text"))
     throw editorError("core/no-text-node", "No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
-  const applies = (a: NodeAttr, name: string, spec: NodeSpec) => {
+  const applies = (a: NodeAttrSpec, name: string, spec: NodeSpec) => {
     if (typeof a.type !== "function") return a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
     const type = probe?.nodes[name];
     return !!type && a.type(type);
@@ -57,14 +54,14 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
     const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
   }
-  const blockMarks = [...new Set(valuesOf<readonly string[]>(groups, facets.blockMarks).flat())];
-  if (blockMarks.length) {
+  const marked = [...new Set(valuesOf<readonly string[]>(groups, blockMarks).flat())];
+  if (marked.length) {
     // Which nodes hold blocks is known once the content expressions are read: ask a schema without them.
     const plain = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
     for (const [name, spec] of nodes) {
       const type = plain.nodes[name];
       if (!type || type.isLeaf || type.inlineContent || spec.marks === "_") continue;
-      nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...blockMarks])].join(" ") });
+      nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...marked])].join(" ") });
     }
   }
   return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
@@ -86,14 +83,14 @@ function excludeOnlyPresent(marks: Map<string, MarkSpec>) {
 }
 
 /** A node spec with extra attributes, read in its parse rules and written by its toDOM. */
-function withAttrs(spec: NodeSpec, extra: { attr: string; spec: NodeAttrSpec }[]): NodeSpec {
+function withAttrs(spec: NodeSpec, extra: NodeAttrSpec[]): NodeSpec {
   const attrs = { ...spec.attrs };
-  for (const { attr, spec: a } of extra) attrs[attr] = { default: a.default ?? null, ...(a.validate ? { validate: a.validate } : {}) };
+  for (const a of extra) attrs[a.attr] = { default: a.default ?? null, ...(a.validate ? { validate: a.validate } : {}) };
   const read = (dom: HTMLElement) => {
     const out: Record<string, unknown> = {};
-    for (const { attr, spec: a } of extra) {
+    for (const a of extra) {
       const value = a.parseDOM ? a.parseDOM(dom) : typeof a.toDOM === "string" ? dom.getAttribute(a.toDOM) : undefined;
-      if (value !== undefined && value !== null) out[attr] = value;
+      if (value !== undefined && value !== null) out[a.attr] = value;
     }
     return out;
   };
@@ -112,8 +109,8 @@ function withAttrs(spec: NodeSpec, extra: { attr: string; spec: NodeAttrSpec }[]
     ? (node: Node): DOMOutputSpec => {
         const out = own(node);
         const written: Record<string, string> = {};
-        for (const { attr, spec: a } of extra) {
-          const value = node.attrs[attr];
+        for (const a of extra) {
+          const value = node.attrs[a.attr];
           if (value === null || value === undefined || !a.toDOM) continue;
           if (typeof a.toDOM === "string") written[a.toDOM] = String(value);
           else for (const [k, v] of Object.entries(a.toDOM(value) ?? {})) written[k] = joinAttr(k, written[k], v);

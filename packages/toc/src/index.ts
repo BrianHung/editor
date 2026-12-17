@@ -1,15 +1,5 @@
-import {
-  attrsReader,
-  addEffects,
-  changedMapping,
-  changedRanges,
-  defineEffect,
-  defineNodes,
-  definePlugin,
-  effectOf,
-  union,
-  isDOMElement,
-} from "@editor-components/core";
+import { addEffects, attrsReader, defineEffect, defineNodes, definePlugin, effectValues, isDOMElement, union } from "@editor-components/core";
+import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
@@ -168,7 +158,7 @@ const targetKey = new PluginKey<Target | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
-const setTarget = defineEffect<Target>({ set: true });
+const setTarget = defineEffect<Target>();
 
 const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -185,7 +175,7 @@ const targetPlugin = new Plugin<Target | null>({
   state: {
     init: () => null,
     apply(tr, prev) {
-      const set = effectOf(tr, setTarget);
+      const set = effectValues(tr, setTarget).at(-1);
       if (set !== undefined) return set;
       return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
     },

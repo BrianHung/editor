@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, defineCommand, defineEffect, isInCode, mapPos, Priority } from "@editor-components/core";
+import { addEffects, defineCommand, defineEffect, isInCode, Priority } from "@editor-components/core";
+import { mapPos, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, PluginKey, Selection } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
@@ -73,7 +74,7 @@ export function summaryAt(state: EditorState) {
 
 /**
  * Fold or unfold the toggle whose summary holds the cursor. ⌘Enter; move it with
- * `toggleFold.bind(keys)`.
+ * `toggleFold.keys(keys)`.
  */
 export const toggleFold = defineCommand({
   name: "toggleFold",

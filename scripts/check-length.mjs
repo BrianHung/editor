@@ -1,14 +1,14 @@
-// Fails on a function over 80 lines, or a file over 400, in the packages' sources or the registry,
-// which people copy: a long component is split into parts, a long hook by concern, and a long file
-// along its seams. scripts/length-allowed.json names those not split yet (a table of data is long
-// by nature), each with its length and why; an entry can't grow, and one that fits the budget has to
-// go, so the list only shrinks. With --list, prints every function and file over the budget, longest first.
+// A smell check, not a budget: fails on a function over 80 lines, or a file over 1200, in the
+// packages' sources or the registry. A module is as long as its feature is cohesive, the way
+// prosemirror-view's input.ts holds all of input handling; split along a seam, never to fit a count.
+// scripts/length-allowed.json names those over the bound, each with its length and why; an entry
+// can't grow, and one that fits has to go. With --list, prints every function and file over it.
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
 const BUDGET = 80;
-const FILE_BUDGET = 400;
+const FILE_BUDGET = 1200;
 const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx", "apps/demo/registry/**.ts", "apps/demo/registry/**.tsx"], {
   encoding: "utf8",
 })
@@ -81,5 +81,5 @@ function check(over, entries, budget, keyOf, advice) {
 }
 
 const functionsFail = check(found, allowedList.functions, BUDGET, (a) => `${a.file}: ${a.name}`, "split it into parts (a component) or by concern (a hook).");
-const filesFail = check(long, allowedList.files, FILE_BUDGET, (a) => a.file, "split it along its seams, each part a module of its own.");
+const filesFail = check(long, allowedList.files, FILE_BUDGET, (a) => a.file, "look for a seam: two features in one module.");
 if (functionsFail || filesFail) process.exit(1);

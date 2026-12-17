@@ -96,14 +96,14 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
     return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
   });
 
-/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `toggleBulletList.bind(keys)`. */
+/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `toggleBulletList.keys(keys)`. */
 export const toggleBulletList = defineCommand({
   name: "toggleBulletList",
   keys: ["Mod-Shift-8"],
   priority: Priority.default,
   fallback: toggleList("bullet_list"),
 });
-/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one: ⌘⇧7. Move it with `toggleOrderedList.bind(keys)`. */
+/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one: ⌘⇧7. Move it with `toggleOrderedList.keys(keys)`. */
 export const toggleOrderedList = defineCommand({
   name: "toggleOrderedList",
   keys: ["Mod-Shift-7"],

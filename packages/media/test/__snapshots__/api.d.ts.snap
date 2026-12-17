@@ -4,6 +4,17 @@ import { Extension } from "@editor-components/core";
 import { EditorState, Command, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { Node } from "prosemirror-model";
+type UploadPresenceStatus = "uploading" | "failed";
+interface UploadPresenceEntry {
+    id: string;
+    status: UploadPresenceStatus;
+}
+interface UploadPresence {
+    publish(uploads: readonly UploadPresenceEntry[]): void;
+    read(): Iterable<UploadPresenceEntry> | null;
+    subscribe(changed: () => void): () => void;
+}
+declare const defineUploadPresence: (presence: UploadPresence) => Extension;
 interface MediaUploadProgress {
     loaded: number;
     total: number;
@@ -15,7 +26,13 @@ interface MediaUploadOptions {
 type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{
     src: string;
 }>;
-declare const defineMediaUpload: (upload: MediaUpload) => Extension<never, never>;
+declare const defineMediaUpload: (upload: MediaUpload) => Extension;
+declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
+    pos?: number | undefined;
+    attrs?: Record<string, unknown> | undefined;
+}): Promise<boolean>;
+declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
+declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
 interface MediaMeasureOptions {
     ownerDocument: Document;
     signal: AbortSignal;
@@ -39,7 +56,7 @@ interface MediaBlockSpec {
 }
 type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 declare const isSafeMediaSrc: (src: string, kind?: string) => boolean;
-declare const defineMediaBlock: (spec: MediaBlockSpec) => Extension<never, never>;
+declare const defineMediaBlock: (spec: MediaBlockSpec) => Extension;
 interface FileAttrs {
     src: string;
     name: string;
@@ -137,23 +154,6 @@ interface SetMediaLinkOptions {
 }
 declare const setMediaLink: (url: string, { attrs, pos }?: SetMediaLinkOptions) => Command;
 declare function pasteMediaURL(view: EditorView, url: string): boolean;
-type UploadPresenceStatus = "uploading" | "failed";
-interface UploadPresenceEntry {
-    id: string;
-    status: UploadPresenceStatus;
-}
-interface UploadPresence {
-    publish(uploads: readonly UploadPresenceEntry[]): void;
-    read(): Iterable<UploadPresenceEntry> | null;
-    subscribe(changed: () => void): () => void;
-}
-declare const defineUploadPresence: (presence: UploadPresence) => Extension<never, never>;
-declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
-    pos?: number | undefined;
-    attrs?: Record<string, unknown> | undefined;
-}): Promise<boolean>;
-declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
-declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
 export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
 
 // ./react

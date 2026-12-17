@@ -1,20 +1,17 @@
 import {
-  skipHistory,
-  skipsHistory,
   addEffects,
-  changedMapping,
   defineCommand,
   defineEffect,
   defineFacet,
   definePlugin,
   type Facet,
   facetValue,
-  type Effect,
-  effectsIn,
   isRemoteTransaction,
   Priority,
+  type Effect,
   union,
 } from "@editor-components/core";
+import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
@@ -143,7 +140,7 @@ const linkPopoverPlugin = (atCursor: boolean) =>
 
 /**
  * Open the link editor for the link at the cursor or the selected text (`openLinkEditor`): ⌘K.
- * Move it with `editLink.bind(keys)`, or take it off with `editLink.bind([])`.
+ * Move it with `editLink.keys(keys)`, or take it off with `editLink.keys([])`.
  */
 export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], priority: Priority.default, fallback: openLinkEditor });
 

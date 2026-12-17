@@ -1,5 +1,12 @@
-import { defineMarkdown } from "@editor-components/markdown";
+import { defineMarkdown, htmlElement } from "@editor-components/markdown";
+import { delimiterWriter } from "./defaults";
 
-/** Strikethrough as GitHub's `~~`. */
+const element = htmlElement("html_s", (tag) => /^(s|del|strike)$/.test(tag));
+
+/** Strikethrough as GitHub's `~~`, or `<s>` where that wouldn't read back (`delimiterWriter`). */
 export const defineStrikeMarkdown = () =>
-  defineMarkdown({ marks: { strike: { open: "~~", close: "~~", mixable: true, expelEnclosingWhitespace: true } }, tokens: { s: { mark: "strike" } } });
+  defineMarkdown({
+    marks: { strike: delimiterWriter({ delimiter: "~~", element: "s" }) },
+    tokens: { s: { mark: "strike" }, html_s: { mark: "strike" } },
+    plugins: [element],
+  });

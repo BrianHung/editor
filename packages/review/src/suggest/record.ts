@@ -1,11 +1,12 @@
 // Recording an edit as suggestions.
-import { addEffects, allowDocChange, defineEffect, defineFacet, facetValue, randomId } from "@editor-components/core";
+import { addEffects, allowDocChange, defineEffect, defineFacet, facetValue, keepsBlockMarks } from "@editor-components/core";
+import { changedRanges, logWarning, randomId } from "@editor-components/core/internal";
 import { carryOver, copyMeta } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, type Step } from "prosemirror-transform";
-import { BREAK, isInStruck, suggestionAttrsOf } from "./marks";
+import { BREAK, isInStruck, isSuggestionKind, suggestionAttrsOf } from "./marks";
 import { replacingBlocks } from "./replace-blocks";
 import { changedChildren, padded, settle } from "./settle";
 import { refusal, shaped, struckChanged } from "./shape";
@@ -174,17 +175,44 @@ function rangesOf(steps: readonly (AddMarkStep | RemoveMarkStep)[]): (AddMarkSte
  *    it can fail to be), else the blocks the edit changed recorded as replaced (`replacingBlocks`),
  *    which is exact by construction. Either way rejecting gives back the document before the edit,
  *    and accepting gives what accepting the edit as made would.
- * 4. Finished (`finished`): no step that changes nothing, and marked as a record.
+ * 4. Finished (`finished`): no step that changes nothing, and marked as a record. A record that
+ *    marks blocks, where the replica keeps no marks on them (`keepsBlockMarks`), is refused.
  */
 export function asProposal(edit: Transaction, state: EditorState): Transaction {
   const tr = shaped(edit, state);
   const refused = refusal(tr, state);
   if (refused) return refused;
+  const record = recorded(tr, state);
+  return marksBlocks(record) && !facetValue(state, keepsBlockMarks) ? unkept(state) : record;
+}
+
+/** The library's record of `tr` where it is exact, else its blocks recorded as replaced. */
+function recorded(tr: Transaction, state: EditorState): Transaction {
   const generateId = facetValue(state, suggestionIds);
   const library = libraryRecord(tr, state, generateId);
   if (library instanceof Error) return replaced(tr, state, generateId, "threw", library);
   const reason = inexactness(library, tr, state);
   return reason ? replaced(tr, state, generateId, reason) : finished(placing(library, tr), state);
+}
+
+/** Whether `record` leaves a block it changed marked as a suggestion. */
+function marksBlocks(record: Transaction): boolean {
+  let marked = false;
+  for (const { from, to } of changedRanges([record]))
+    record.doc.nodesBetween(from, to, (node) => {
+      marked ||= !node.isInline && node.marks.some((mark) => isSuggestionKind(mark.type.name));
+      return !marked;
+    });
+  return marked;
+}
+
+/** In place of a record the replica couldn't hold: nothing, with a warning saying why. */
+function unkept(state: EditorState): Transaction {
+  logWarning(
+    "review/block-marks-not-kept",
+    "This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing.",
+  );
+  return state.tr;
 }
 
 /** `tr` recorded as the blocks it changed replaced, carrying why (`blocksReplaced`). */

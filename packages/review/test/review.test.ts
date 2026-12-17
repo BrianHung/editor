@@ -1,4 +1,4 @@
-import { createState, defineMode, defineNodeAttr, parseContent, sequence, union, redo, undo } from "@editor-components/core";
+import { createState, defineMode, defineNodeAttr, parseContent, redo, sequence, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";

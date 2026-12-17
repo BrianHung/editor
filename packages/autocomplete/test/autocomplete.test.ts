@@ -1,4 +1,5 @@
-import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, remoteEffect, sequence, setMode, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, sequence, setMode, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -10,10 +11,10 @@ import {
   closeCompletion,
   type Completion,
   type CompletionContext,
-  type CompletionResult,
-  completionKeys,
-  type CompletionSource,
   CompletionContext as Context,
+  completionKeys,
+  type CompletionResult,
+  type CompletionSource,
   completionSources,
   defineAutocomplete,
   matchLabel,
@@ -653,7 +654,7 @@ test("openCompletionWith(trigger) types the trigger, after a space past a word, 
 
 test("the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list", async () => {
   current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), completionKeys.pick.bind(["Mod-Enter"]), completionKeys.next.bind([])),
+    union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), completionKeys.pick.keys(["Mod-Enter"]), completionKeys.next.keys([])),
   );
   const { view, type, press } = current;
   type("/h");

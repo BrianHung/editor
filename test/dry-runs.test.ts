@@ -9,6 +9,7 @@ import * as columns from "@editor-components/columns";
 import * as comments from "@editor-components/comments";
 import * as composer from "@editor-components/composer";
 import * as core from "@editor-components/core";
+import { filterDispatch } from "@editor-components/core";
 import * as embed from "@editor-components/embed";
 import * as emoji from "@editor-components/emoji";
 import * as blockActions from "@editor-components/extensions/block-actions";
@@ -216,7 +217,7 @@ function pageOf(name: string, extension: core.Extension) {
   // Through the dispatch filters, as a view dispatches, which record the suggestion.
   const run = (command: Command) =>
     command(state, (tr) => {
-      const filtered = core.filterDispatch(state, tr);
+      const filtered = filterDispatch(state, tr);
       if (filtered) state = state.apply(filtered);
     });
   run(comments.addComment("comment", { from: 1, to: 6 }));
@@ -411,7 +412,6 @@ const creatorsOn = ({
     blockTypes.turnInto(heading.setHeading({ level: 2 })),
     blockTypes.turnInto(flatList.toggleList({ kind: "bullet" }), { into: "list", children: true }),
   ],
-  wrapIn: () => [core.wrapIn("blockquote")],
   wrapInColumns: () => [columns.wrapInColumns(2)],
 });
 

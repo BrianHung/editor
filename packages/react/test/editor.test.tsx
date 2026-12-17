@@ -3,20 +3,20 @@ import {
   createState,
   defineCommand,
   defineCompartment,
+  defineDispatchFilter,
   defineEffect,
   defineFacet,
   defineKeymap,
   type EditorMode,
-  effectOf,
-  facets,
+  effectValues,
   facetValue,
   isActive,
   Priority,
-  remoteEffect,
+  undo,
   union,
   withPriority,
-  undo,
 } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { closeHistory } from "prosemirror-history";
 import { defineDoc } from "@editor-components/extensions/doc";
@@ -505,15 +505,19 @@ test("two transactions made before React drew the first both land, in order: the
 });
 
 test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
-  const typed = defineEffect<string>({ set: true });
-  const marked = defineEffect<number>({ set: true, map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = defineEffect<string>();
+  const marked = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root
       extension={extension}
       defaultContent="<p>hello world</p>"
       onStateChange={(_state, transactions) =>
-        seen.push(transactions.slice(0, 1).flatMap((tr) => [effectOf(tr, typed), effectOf(tr, marked), tr.getMeta("addToHistory"), tr.getMeta("other")]))
+        seen.push(
+          transactions
+            .slice(0, 1)
+            .flatMap((tr) => [effectValues(tr, typed).at(-1), effectValues(tr, marked).at(-1), tr.getMeta("addToHistory"), tr.getMeta("other")]),
+        )
       }
     >
       <Probe />
@@ -585,7 +589,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   const states: EditorState[] = [];
   const dropping = union(
     extension,
-    facets.dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+    defineDispatchFilter((tr) => (tr.getMeta("drop") ? null : tr)),
   );
   render(
     <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>

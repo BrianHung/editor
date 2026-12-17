@@ -1,4 +1,5 @@
-import { addEffects, createState, dispatchTransaction, type Extension, remoteEffect, sequence, union } from "@editor-components/core";
+import { addEffects, createState, dispatchTransaction, type Extension, sequence, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -35,12 +36,12 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 }
 
 test("openBlockMenu moves with bind, and bind([]) takes ⌘/ off", () => {
-  const moved = mount(union(defineBasicExtension(), defineBlockHandle(), openBlockMenu.bind(["Mod-j"])), "<p>one</p>", 2);
+  const moved = mount(union(defineBasicExtension(), defineBlockHandle(), openBlockMenu.keys(["Mod-j"])), "<p>one</p>", 2);
   expect(press(moved, "Mod-/")).toBe(false);
   expect(press(moved, "Mod-j")).toBe(true);
   expect(blockHandleOf(moved.state)?.menu).toBe("keyboard");
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), defineBlockHandle(), openBlockMenu.bind([])), "<p>one</p>", 2);
+  const off = mount(union(defineBasicExtension(), defineBlockHandle(), openBlockMenu.keys([])), "<p>one</p>", 2);
   expect(press(off, "Mod-/")).toBe(false);
   expect(blockHandleOf(off.state)?.menu).toBeFalsy();
 });

@@ -1,4 +1,5 @@
-import { addEffects, defineMode, type EditorMode, type Extension, remoteEffect, setMode, union } from "@editor-components/core";
+import { addEffects, defineMode, type EditorMode, type Extension, setMode, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
@@ -6,8 +7,8 @@ import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { mediaUploadAt } from "../src/placeholder";
-import { uploadFailed, uploadProgress, uploadRetried } from "../src/state";
+import { mediaUploadAt } from "../src/upload";
+import { uploadFailed, uploadProgress, uploadRetried } from "../src/upload";
 import {
   defineFile,
   defineImage,

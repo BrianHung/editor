@@ -1,6 +1,6 @@
 import type { Node } from "prosemirror-model";
 import type { HighlightedToken, TextEdit } from "./options";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 /* Text, lines and tokens: the pure helpers the plugin draws with. */
 

@@ -1,4 +1,4 @@
-import { defineMode, union, undo } from "@editor-components/core";
+import { defineMode, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineSuggestions } from "@editor-components/review";
 import { collabPeers, setup } from "@editor-components/test-utils";

@@ -1,4 +1,4 @@
-import { addAttrs } from "@editor-components/core";
+import { addAttrs } from "@editor-components/core/internal";
 import { DOMSerializer, type Schema } from "prosemirror-model";
 import type { Palette } from "./palette";
 import { colorAttrsOf, colorDOMAttrs, type ColorResolver, isCSSColor, KINDS } from "./resolve";

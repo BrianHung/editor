@@ -3,9 +3,10 @@
 Not filed; filing needs the user's yes. For `@automerge/prosemirror`, against 0.2.0.
 `test/fuzz/automerge-marks.test.ts` reproduces it as a `test.fails` with only `@automerge/automerge`,
 `@automerge/prosemirror`, `prosemirror-history` and `prosemirror-commands` (the collaboration fuzz's
-SEED=104 at FUZZ_RUNS=200, shrunk to 13 actions), so it turns red when a release fixes it. Until
-then the fuzz toggles no marks among three Automerge peers (`markPeers: 2` in `test/fuzz/collab.ts`);
-two peers, and Yjs and Loro with three, keep them.
+SEED=104 at FUZZ_RUNS=200, shrunk to 13 actions), so it turns red when a release fixes it.
+`defineAutomergeSync` now checks each peer's change it draws against the replica and replaces what
+differs (`automerge-prosemirror-batches.md`), so the fuzz toggles marks among three Automerge peers
+too.
 
 ---
 

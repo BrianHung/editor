@@ -10,11 +10,11 @@ import { definePage, PageEditor } from "@/components/page-editor";
 // `bind` in the extension, in place of its default keys.
 const extension = union(
   definePage(),
-  editLink.bind(["Mod-Shift-k"]),
-  openBlockMenu.bind(["Mod-j"]),
-  insertMathInline.bind(["Mod-Shift-m"]),
-  toggleHighlight.bind(["Mod-Alt-h"]),
-  focusToolbar.bind(["Mod-Shift-y"]),
+  editLink.keys(["Mod-Shift-k"]),
+  openBlockMenu.keys(["Mod-j"]),
+  insertMathInline.keys(["Mod-Shift-m"]),
+  toggleHighlight.keys(["Mod-Alt-h"]),
+  focusToolbar.keys(["Mod-Shift-y"]),
 );
 
 export function ReboundKeysDemo() {

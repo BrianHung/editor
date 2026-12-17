@@ -1,5 +1,6 @@
 import { addComment, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
-import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, skipHistory, union } from "@editor-components/core";
+import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineFocusMode } from "@editor-components/extensions/focus-mode";
 import { defineInvisibleCharacters } from "@editor-components/extensions/invisible-characters";
@@ -243,8 +244,8 @@ function trimLineEnd(out: Json[]) {
 /**
  * `node` without what its Markdown can't keep, as the Markdown package's README lists it: empty
  * paragraphs (where the content can do without them), empty equations in a line, whitespace at
- * the end of a line, a break at the end of a block, emphasis holding emphasis at a letter, and
- * suggestions, whose text is written as it is.
+ * the end of a line, a break at the end of a block, emphasis holding emphasis at a letter, a plain
+ * item's list around a line with nothing under it, and suggestions, whose text is written as it is.
  */
 const SUGGESTIONS = new Set(["insertion", "deletion", "modification"]);
 
@@ -270,6 +271,8 @@ export function asMarkdownKeeps(node: Node): Node {
       return { ...child, marks: (child.marks ?? []).filter((mark) => !DELIMITED.has(mark.type)) };
     });
     while (content.at(-1)?.type === "hard_break") content = content.slice(0, -1);
+    // A plain item with nothing under its line, which is written as that line.
+    content = content.flatMap((child) => (child.type === "list" && child.attrs?.kind === "plain" && child.content?.length === 1 ? child.content : [child]));
     // Empty paragraphs, but one the content needs.
     const type = schema.nodes[json.type];
     const without = content.filter((child) => !isEmpty(child));
@@ -355,12 +358,16 @@ function release(view: EditorView) {
   if (guard) view.dom.ownerDocument.removeEventListener("selectionchange", guard);
 }
 
-/** Where `doc` has a plain item with nothing under it. */
-export const barePlainItems = (doc: Node) => positionsOf(doc, (node) => node.type.name === "list" && node.attrs.kind === "plain" && node.childCount < 2);
+/** How many plain items in `doc` have nothing under them. */
+const barePlainItems = (doc: Node) => positionsOf(doc, (node) => node.type.name === "list" && node.attrs.kind === "plain" && node.childCount < 2).length;
 
-/** Throws on a plain item with nothing under it, which an edit that leaves one takes away. */
-export function checkPlainItems(doc: Node) {
-  for (const pos of barePlainItems(doc)) throw new Error(`the plain item at ${pos} has nothing under it: ${doc.nodeAt(pos)}`);
+/**
+ * Throws when Tab or Shift+Tab left a plain item with nothing under it: the list's commands lift its
+ * line out. Other edits (a range deleted over its body, a paste, a merge) may leave one, which is
+ * valid, drawn and written as its line.
+ */
+function checkPlainItems(before: Node, after: Node) {
+  if (barePlainItems(after) > barePlainItems(before)) throw new Error(`Tab or Shift+Tab left a plain item with nothing under it:\n${after}`);
 }
 
 /**
@@ -389,7 +396,7 @@ function checkStep(before: EditorState, after: EditorState, action: Action) {
   checkValid(after);
   checkComments(after);
   checkIds(after.doc);
-  checkPlainItems(after.doc);
+  if (indents(action)) checkPlainItems(before.doc, after.doc);
   checkRoundTrips(after);
   // What isn't an edit adds no undo step: an appended transaction doesn't reach the history unless it means to.
   if (NOT_EDITS.has(action.kind) && undoDepth(after) > undoDepth(before))
@@ -451,6 +458,14 @@ export function press(view: EditorView, combo: string) {
 
 type Editor = ReturnType<typeof setup>;
 
+const BOUNDARY_KEYS = ["Enter", "Backspace", "Delete", "Tab", "Shift-Tab"];
+
+/** Whether `action` presses Tab or Shift+Tab, as `act` reads it. */
+function indents({ kind, at: [a = 0, , c = 0] }: Action) {
+  const key = kind === "key" ? pick(KEYS, a) : kind === "boundary" ? pick(BOUNDARY_KEYS, c) : null;
+  return key === "Tab" || key === "Shift-Tab";
+}
+
 function act(editor: Editor, { kind, at }: Action) {
   const { view } = editor;
   const state = view.state;
@@ -468,7 +483,7 @@ function act(editor: Editor, { kind, at }: Action) {
       const pos = pick(blocks, a)!;
       const node = state.doc.nodeAt(pos)!;
       view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, b < 0.5 ? pos + 1 : pos + node.nodeSize - 1)));
-      return press(editor.view, pick(["Enter", "Backspace", "Delete", "Tab", "Shift-Tab"], c)!);
+      return press(editor.view, pick(BOUNDARY_KEYS, c)!);
     }
     case "turn": {
       const type = pick(

@@ -1,5 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
-import { editorError, isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import {
   type Attachment as AttachmentValue,
   convertAttachmentToText,

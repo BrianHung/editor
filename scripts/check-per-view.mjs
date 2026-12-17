@@ -2,7 +2,7 @@
 // - a module's `let`, its `Map` or `Set`, or an array or object it changes, read inside a plugin:
 //   an argument of `definePlugin(…)` or of `new Plugin(…)`.
 // - a map or set keyed by an `EditorView`, in a module or a closure: an editor's own state is its
-//   plugin view's (core's `ViewPlugin`, reached with `pluginViewOf`). One keyed by a state (a cache
+//   plugin view's (core's `ViewPlugin`, reached with `plugin.get(view)`). One keyed by a state (a cache
 //   of what a state works out) or a window (what a page shares) is allowed.
 // - the global `document` or `window`, which aren't a view's own in an iframe: use
 //   `view.dom.ownerDocument` and its `defaultView`. `typeof document` guards are allowed.
@@ -139,9 +139,9 @@ for (const file of files) {
       report(node, name, `\`instanceof ${name}\` is false for one of another window: check \`nodeType\` (core's \`isDOMElement\`, \`isDOMNode\`).`);
     }
     if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && COLLECTIONS.test(node.expression.text) && byView(node.typeArguments?.[0]))
-      report(node, node.expression.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");
+      report(node, node.expression.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `plugin.get(view)`).");
     if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && COLLECTIONS.test(node.typeName.text) && byView(node.typeArguments?.[0]))
-      report(node, node.typeName.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");
+      report(node, node.typeName.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `plugin.get(view)`).");
     if (ts.isNewExpression(node) && (isDOM(node.expression) || isGlobalDOM(node.expression))) {
       const name = node.expression.getText(source);
       report(node, name, `the global \`${name}\`: take it from the view's window (\`view.dom.ownerDocument.defaultView\`).`);

@@ -1,4 +1,4 @@
-import { definePlugin, pluginViewOf, ViewPlugin } from "@editor-components/core";
+import { definePlugin, ViewPlugin } from "@editor-components/core";
 import type { Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
@@ -70,7 +70,7 @@ class DropIndicator implements PluginView {
   }
 }
 
-const indicators = new ViewPlugin((view) => new DropIndicator(view));
+const indicators = ViewPlugin.define((view) => new DropIndicator(view));
 
 /**
  * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
@@ -82,7 +82,7 @@ export function defineDropIndicator() {
       view: indicators.view,
       props: {
         handleDrop(view, event, slice, moved) {
-          const indicator = pluginViewOf(view, indicators)?.plugin;
+          const indicator = indicators.get(view)?.plugin;
           return indicator?.props.handleDrop?.call(indicator, view, event, slice, moved) ?? false;
         },
       },

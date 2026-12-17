@@ -1,13 +1,5 @@
-import {
-  createState,
-  definePlugin,
-  dispatchTransaction,
-  isUndoRedo,
-  isRemoteTransaction,
-  parseContent,
-  transactionListeners,
-  union,
-} from "@editor-components/core";
+import { createState, definePlugin, dispatchTransaction, isRemoteTransaction, parseContent, transactionListener, union } from "@editor-components/core";
+import { isUndoRedo } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { addComment, type CommentRange, defineComments } from "@editor-components/comments";
@@ -44,7 +36,7 @@ test("Yjs's undo of this person's own delete is this person's edit: onChange rep
         defineYjsSync(doc.getXmlFragment("pm")),
         definePlugin(yUndoPlugin()),
         defineYjsPositions(),
-        transactionListeners.of(({ transactions, state }) => {
+        transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions)
             if (tr.docChanged) {
               remote.push(isRemoteTransaction(tr, state));

@@ -12,12 +12,12 @@ import {
   defineNodes,
   definePlugin,
   facetValue,
-  facets,
   Priority,
   resolveExtension,
   union,
   withPriority,
 } from "../src";
+import { keymap } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -40,10 +40,10 @@ describe("facets", () => {
       return new Plugin({});
     });
     const items = defineFacet<string>({ enables: plugin });
-    const { plugins } = resolveExtension(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
+    const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
     expect(made).toBe(1);
     // That plugin, the click count, the transaction log and the configuration's own.
-    expect(plugins).toHaveLength(4);
+    expect(resolved.plugins).toHaveLength(4);
   });
 
   test("state.reconfigure gives a new configuration fresh values", () => {
@@ -65,7 +65,7 @@ describe("reading facets while plugins are made", () => {
   test("a plugin reads them while it is made", () => {
     let bound: string[] = [];
     const help = definePlugin((ctx) => {
-      bound = ctx.facet(facets.keymaps).flatMap((k) => Object.keys(k));
+      bound = ctx.facet(keymap).flatMap((k) => Object.keys(k));
       return [];
     });
     resolveExtension(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));

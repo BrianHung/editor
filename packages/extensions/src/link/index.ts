@@ -1,4 +1,4 @@
-import { attrsReader, defineInputRule, defineMarks, definePlugin, isInCode, isDOMElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { attrsReader, defineInputRule, defineMarks, definePlugin, isDOMElement, isInCode, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -143,7 +143,7 @@ class Press implements PluginView {
   }
 }
 
-const presses = new ViewPlugin((view) => new Press(view));
+const presses = ViewPlugin.define((view) => new Press(view));
 
 /**
  * Where the text can't be edited (the `"comment"` and `"view"` modes), a click on a link opens it in
@@ -160,7 +160,7 @@ const openOnClick = () =>
           const link = event.target.closest("a[href]");
           const href = link?.getAttribute("href");
           if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
-          const from = pluginViewOf(view, presses)?.at;
+          const from = presses.get(view)?.at;
           if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
           event.preventDefault();
           view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");

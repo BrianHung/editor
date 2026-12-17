@@ -217,7 +217,7 @@ interface OpenState extends MarkdownSerializerState {
  * `MarkdownSerializerState`, which prosemirror-markdown exports, with the constructor and the
  * fields its types leave out: the serializer makes one per document this way.
  */
-const SerializerState = MarkdownSerializerState as unknown as new (
+export const SerializerState = MarkdownSerializerState as unknown as new (
   nodes: OpenState["nodes"],
   marks: OpenState["marks"],
   options: MarkdownSerializerState["options"],
@@ -226,11 +226,17 @@ const SerializerState = MarkdownSerializerState as unknown as new (
 /** `state`, with its writers (see `OpenState`). */
 const open = (state: MarkdownSerializerState): OpenState => state as OpenState;
 
+/** The node and mark writers `state` writes with. */
+export const writersOf = (state: MarkdownSerializerState): Pick<OpenState, "nodes" | "marks"> => open(state);
+
 /** Whether what is written next in a textblock starts a line of the output, with no delimiter or text before it there. */
 export function startsLine(state: MarkdownSerializerState): boolean {
   const inline = open(state).inlineContext;
   return !inline || (inline.text ? inline.text.endsWith("\n") : inline.start);
 }
+
+/** The Markdown written so far in the textblock being written, "" outside one. */
+export const writtenBefore = (state: MarkdownSerializerState): string => open(state).inlineContext?.text ?? "";
 
 /**
  * The mark delimiters closed right before what is written next in a textblock, as written (`**`,

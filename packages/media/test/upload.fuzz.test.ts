@@ -1,5 +1,6 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { addEffects, defineCompartment, defineMode, definePlugin, type EditorMode, remoteEffect, setMode, undo, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, definePlugin, type EditorMode, setMode, undo, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { type Node, Slice } from "prosemirror-model";
@@ -14,11 +15,11 @@ import {
   replaceMedia,
   retryMediaUpload,
   setMediaLink,
+  uploadMedia,
   type UploadPresence,
   type UploadPresenceEntry,
-  uploadMedia,
 } from "../src";
-import { mediaUploadAt } from "../src/placeholder";
+import { mediaUploadAt } from "../src/upload";
 import { uploadsOf } from "../src/plugin";
 
 // Uploads into media blocks, whatever happens meanwhile. New uploads, replacements, copies pasted

@@ -1,5 +1,6 @@
 import { closeHistory } from "prosemirror-history";
-import { skipHistory, addEffects, isEditable, isInCode, randomId, textSlice } from "@editor-components/core";
+import { addEffects, isEditable, isInCode } from "@editor-components/core";
+import { randomId, skipHistory, textSlice } from "@editor-components/core/internal";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { handlersOf } from "./handlers";

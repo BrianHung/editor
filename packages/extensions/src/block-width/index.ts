@@ -1,17 +1,8 @@
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import {
-  changedMapping,
-  changedRanges,
-  defineFacet,
-  defineNodeAttr,
-  definePlugin,
-  editorError,
-  type Extension,
-  type Facet,
-  union,
-} from "@editor-components/core";
+import { defineFacet, defineNodeAttr, definePlugin, type Extension, type Facet, union } from "@editor-components/core";
+import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
@@ -93,7 +84,7 @@ export interface BlockWidthOptions {
  * `null` (the column), `"wide"` or `"full"`, written and read as `data-layout`. Each package declares
  * its own blocks' widths; `setBlockWidth` changes one.
  */
-export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension<never, never> {
+export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
   return union(
     widthTypes.of({ type, widths }),
     defineNodeAttr({

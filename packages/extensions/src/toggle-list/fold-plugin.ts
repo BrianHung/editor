@@ -1,7 +1,5 @@
 import {
   ariaKeyShortcuts,
-  changedMapping,
-  changedRanges,
   definePlugin,
   deleteBackward,
   deleteForward,
@@ -9,11 +7,11 @@ import {
   enter,
   insertParagraph,
   keysOf,
-  mapPos,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
+import { changedMapping, changedRanges, mapPos } from "@editor-components/core/internal";
 import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
 import { Plugin, type Transaction } from "prosemirror-state";

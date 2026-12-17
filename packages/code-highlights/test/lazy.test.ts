@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { addEffects, createState, definePlugin, type Effect, effectsIn, union } from "@editor-components/core";
+import { addEffects, createState, definePlugin, type Effect, union } from "@editor-components/core";
+import { effectsIn } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";

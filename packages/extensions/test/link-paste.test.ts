@@ -1,4 +1,5 @@
-import { addEffects, remoteEffect, union } from "@editor-components/core";
+import { addEffects, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";

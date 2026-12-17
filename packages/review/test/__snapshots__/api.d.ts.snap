@@ -19,7 +19,7 @@ declare const selectChange: (id: string) => Command;
 declare const goToChange: (direction: 1 | -1) => Command;
 declare const undoAcceptChange: Command;
 declare const redoAcceptChange: Command;
-declare function defineReview(): Extension<never, never>;
+declare function defineReview(): Extension;
 declare function showReview(before: Content): Command;
 declare const hideReview: Command;
 declare const blocksReplacedReasons: {

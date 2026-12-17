@@ -1,16 +1,5 @@
-import {
-  skipHistory,
-  addEffects,
-  ariaKeyShortcuts,
-  changedMapping,
-  defineCommand,
-  defineEffect,
-  definePlugin,
-  effectOf,
-  keysOf,
-  Priority,
-  union,
-} from "@editor-components/core";
+import { addEffects, ariaKeyShortcuts, defineCommand, defineEffect, definePlugin, effectValues, keysOf, Priority, union } from "@editor-components/core";
+import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
 /** What `bubbleMenuOf` reads. */
@@ -23,7 +12,7 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = defineEffect<BubbleMenuState>({ set: true });
+const setState = defineEffect<BubbleMenuState>();
 
 /**
  * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
@@ -58,7 +47,7 @@ export const closeBubbleMenu: Command = (state, dispatch) => {
 
 /**
  * Move focus from the text into the toolbar over the selection: Alt+F10, as in
- * most editors. Move it with `focusToolbar.bind(keys)`, or take it off with `focusToolbar.bind([])`.
+ * most editors. Move it with `focusToolbar.keys(keys)`, or take it off with `focusToolbar.keys([])`.
  */
 export const focusToolbar = defineCommand({ name: "focusToolbar", keys: ["Alt-F10"], priority: Priority.high, fallback: focusBubbleMenu });
 
@@ -81,7 +70,7 @@ export function defineBubbleMenu() {
         state: {
           init: () => ({ dismissed: null }),
           apply: (tr, value) => {
-            const set = effectOf(tr, setState);
+            const set = effectValues(tr, setState).at(-1);
             if (set) return set;
             if (!value.dismissed) return value;
             const dismissed = tr.docChanged ? value.dismissed.map(changedMapping(tr)) : value.dismissed;

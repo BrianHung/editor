@@ -53,4 +53,4 @@ export interface MarkdownRule {
 export const markdownRules = defineFacet<MarkdownRule>({ name: "markdownRules" });
 
 /** An extension that adds a Markdown rule: `defineMarkdown({ nodes: { callout: … }, tokens: { … } })`. */
-export const defineMarkdown = (rule: MarkdownRule): Extension<never, never> => markdownRules.of(rule);
+export const defineMarkdown = (rule: MarkdownRule): Extension => markdownRules.of(rule);

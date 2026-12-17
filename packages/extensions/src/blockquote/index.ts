@@ -1,4 +1,4 @@
-import { defineCommand, defineInputRule, defineNodes, enter, isInCode, insertParagraph, isActive, Priority, toggleWrap, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineNodes, enter, insertParagraph, isActive, isInCode, Priority, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
@@ -16,7 +16,7 @@ export interface BlockquoteOptions {
   enter?: "continue" | "leave" | undefined;
 }
 
-/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.bind(keys)`. */
+/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.keys(keys)`. */
 export const toggleBlockquote = defineCommand({
   name: "toggleBlockquote",
   keys: ["Mod-Shift-9"],

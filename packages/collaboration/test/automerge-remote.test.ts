@@ -1,7 +1,7 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { addComment, defineComments } from "@editor-components/comments";
-import { createState, defineMarks, defineNodes, dispatchTransaction, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
+import { createState, defineMarks, defineNodes, dispatchTransaction, isRemoteTransaction, transactionListener, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { type AutomergePresence, defineAutomergeCursors, defineAutomergeSync } from "../src/automerge";
@@ -57,7 +57,7 @@ test("with defineAutomergeSync, another peer's Automerge change is known as remo
     defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
     defineAutomergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
     defineComments({ onChange: (comments) => void reported.push(comments) }),
-    transactionListeners.of(({ transactions, state }) => {
+    transactionListener.of(({ transactions, state }) => {
       for (const tr of transactions) if (tr.docChanged) remoteSeen.push(isRemoteTransaction(tr, state));
     }),
   );

@@ -1,4 +1,4 @@
-import { editorError, isDOMNode } from "@editor-components/core";
+import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { bubbleMenuOf, toolbarFocusRequested } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

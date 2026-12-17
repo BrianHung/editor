@@ -1,14 +1,5 @@
-import {
-  combineConfig,
-  defineCompartment,
-  defineEffect,
-  defineFacet,
-  facetValue,
-  type Filled,
-  getText,
-  isEditable,
-  skipHistory,
-} from "@editor-components/core";
+import { combineConfig, defineCompartment, defineEffect, defineFacet, facetValue, type Filled, getText, isEditable } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";

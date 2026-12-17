@@ -80,9 +80,9 @@ The same parts build each kind of box:
 
 Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
 
-## Moving a command: `command.bind(keys)`
+## Moving a command: `command.keys(keys)`
 
-`command.bind(keys)` binds a named command to other keys in place of its defaults. The highest `bind` wins, so put yours above the behavior it replaces:
+`command.keys(keys)` binds a named command to other keys in place of its defaults. The highest `keys` wins, so put yours above the behavior it replaces:
 
 ```ts
 import { sendMessage, sendOnModEnter } from "@editor-components/composer";
@@ -90,7 +90,7 @@ import { Priority, union, withPriority } from "@editor-components/core";
 import { defineMessage } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
-union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
+union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
 ```
 
 `bind([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
@@ -100,7 +100,7 @@ import { newLine } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defineMessage } from "@/components/message-composer";
 
-union(withPriority(newLine.bind([]), Priority.high), defineMessage());
+union(withPriority(newLine.keys([]), Priority.high), defineMessage());
 ```
 
 ### Every package's own shortcut
@@ -115,7 +115,7 @@ import { defineLinkPopover, editLink } from "@editor-components/link-popover";
 import { defineBubbleMenu, focusToolbar } from "@editor-components/toolbar";
 
 // ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
-union(defineLinkPopover(), editLink.bind(["Mod-Shift-k"]), defineBubbleMenu(), focusToolbar.bind([]));
+union(defineLinkPopover(), editLink.keys(["Mod-Shift-k"]), defineBubbleMenu(), focusToolbar.keys([]));
 ```
 
 `keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
@@ -147,7 +147,7 @@ import { defineComposer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
-union(defineComposer(), completionKeys.pick.bind(["Tab"]));
+union(defineComposer(), completionKeys.pick.keys(["Tab"]));
 ```
 
 ## Keys for a component you own

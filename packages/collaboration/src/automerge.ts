@@ -3,21 +3,19 @@ import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@auto
 import {
   addEffects,
   definePlugin,
-  editorError,
   type Extension,
-  facets,
   isRemoteTransaction,
-  pluginViewOf,
+  keepsBlockMarks,
   Priority,
-  remoteEffect,
-  skipsHistory,
-  transactionListeners,
+  transactionListener,
   union,
   ViewPlugin,
   withPriority,
+  dispatchFilter,
 } from "@editor-components/core";
-import type { Node, Schema } from "prosemirror-model";
-import { Plugin, type PluginView } from "prosemirror-state";
+import { editorError, remoteEffect, skipsHistory } from "@editor-components/core/internal";
+import { Fragment, type Node, type Schema } from "prosemirror-model";
+import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, DEFAULT_IDLE_AFTER, identify } from "./caret";
@@ -193,14 +191,7 @@ const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
  * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
  * on the `cursor` channel while it has focus.
  */
-export function defineAutomergeCursors({
-  handle,
-  path,
-  adapter,
-  presence,
-  user,
-  idleAfter = DEFAULT_IDLE_AFTER,
-}: AutomergeCursorsOptions): Extension<never, never> {
+export function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const text: Text = { handle, path, adapter };
 
@@ -223,13 +214,13 @@ export function defineAutomergeCursors({
     },
   );
 
-  const publishers = new ViewPlugin((view) => new CursorPublisher(view, text, presence));
+  const publishers = ViewPlugin.define((view) => new CursorPublisher(view, text, presence));
   const publish = new Plugin({ view: publishers.view });
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.
-  const published = transactionListeners.of(({ view, transactions, startState, state }) => {
+  const published = transactionListener.of(({ view, transactions, startState, state }) => {
     const typed = transactions.some((tr) => tr.docChanged && !skipsHistory(tr) && !isRemoteTransaction(tr, state));
-    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) pluginViewOf(view, publishers)?.publish(typed);
+    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
   return union(collaborationCursors({ activity }), definePlugin([listen, publish]), published);
@@ -266,28 +257,60 @@ function withSchema(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
 }
 
 /**
+ * `tr`, the binding's drawing of another peer's change, made to show `held`, the document its
+ * replica holds after the change: the top-level blocks between the first and last that differ are
+ * replaced with the replica's. Where the drawing was right, as it nearly always is, nothing.
+ */
+function showing(tr: Transaction, held: Node): Transaction {
+  const [shown, wanted] = [tr.doc.content, held.content];
+  let start = 0;
+  while (start < shown.childCount && start < wanted.childCount && shown.child(start).eq(wanted.child(start))) start++;
+  if (start === shown.childCount && start === wanted.childCount) return tr;
+  let [end, endWanted] = [shown.childCount, wanted.childCount];
+  while (end > start && endWanted > start && shown.child(end - 1).eq(wanted.child(endWanted - 1))) end--, endWanted--;
+  let [from, to] = [0, 0];
+  shown.forEach((child, offset, index) => {
+    if (index < start) from = offset + child.nodeSize;
+    if (index < end) to = offset + child.nodeSize;
+  });
+  return tr.replaceWith(from, Math.max(from, to), Fragment.from(wanted.content.slice(start, endWanted)));
+}
+
+/**
  * @automerge/prosemirror's `syncPlugin` for this editor, with what it brings in from other peers
  * known as theirs (`isRemoteTransaction`). The plugin marks nothing on the transactions it
  * dispatches, so it is given the handle through one that notes when it is applying another peer's
  * change, and the first transaction dispatched meanwhile, the change, is marked `remoteEffect`.
  * What plugins append to it, or a plugin view dispatches in answer, is this editor's own. Automerge
  * has no undo manager of its own: undo is the editor's history (`defineHistory`). Made once per
- * schema, so a reconfigure keeps it.
+ * schema, so a reconfigure keeps it. Its blocks carry attributes only as the adapter maps them, and
+ * the nodes around them none, so it keeps no marks on blocks (`keepsBlockMarks`): a suggestion
+ * recorded as blocks replaced is refused.
+ *
+ * The plugin draws a peer's change from Automerge's patches, which for several changes arriving
+ * together (a sync message's, or ones held back until what they follow came) it can draw wrong, or
+ * throw on (docs/upstream/automerge-prosemirror-batches.md). So the change it dispatches is made to
+ * show what the replica holds (`showing`), and one it threw on is drawn from that alone.
  */
-export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension<never, never> {
-  // Whether the binding is applying another peer's change and has yet to dispatch it.
-  let applying = false;
+export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
+  // The peer's change the binding is applying, until it dispatches it.
+  let applying: { doc: A.Doc<T> } | null = null;
   type Listener = Parameters<DocHandle<T>["on"]>[1];
   const wrapped = new WeakMap<Listener, Listener>();
   const wrap = (listener: Listener): Listener => {
     let marked = wrapped.get(listener);
     if (!marked) {
       marked = (change) => {
-        applying = true;
+        applying = change;
         try {
           listener(change);
+        } catch (error) {
+          // Thrown after the change was dispatched, it isn't the drawing's.
+          if (applying === null) throw error;
+          // Drawn again from no patches: an empty transaction, which the filter below fills.
+          listener({ ...change, patches: [] });
         } finally {
-          applying = false;
+          applying = null;
         }
       };
       wrapped.set(listener, marked);
@@ -300,17 +323,22 @@ export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncO
     on: (event, listener) => handle.on(event, wrap(listener)),
     off: (event, listener) => handle.off(event, wrapped.get(listener) ?? listener),
   };
-  let made: { schema: Schema; plugin: ReturnType<typeof syncPlugin> } | null = null;
+  let made: { schema: Schema; adapter: SchemaAdapter; plugin: ReturnType<typeof syncPlugin> } | null = null;
   return union(
+    keepsBlockMarks.of(false),
     definePlugin(({ schema }) => {
-      if (made?.schema !== schema) made = { schema, plugin: syncPlugin({ adapter: withSchema(adapter, schema), handle: noting, path }) };
+      if (made?.schema !== schema) {
+        const mapped = withSchema(adapter, schema);
+        made = { schema, adapter: mapped, plugin: syncPlugin({ adapter: mapped, handle: noting, path }) };
+      }
       return made.plugin;
     }),
     withPriority(
-      facets.dispatchFilters.of((tr) => {
-        if (!applying) return tr;
-        applying = false;
-        return addEffects(tr, remoteEffect.of(true));
+      dispatchFilter.of((tr) => {
+        if (!applying || !made) return tr;
+        const { doc } = applying;
+        applying = null;
+        return addEffects(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
       }),
       Priority.highest,
     ),

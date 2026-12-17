@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { createState, union, undo } from "@editor-components/core";
+import { createState, undo, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineCallout } from "@editor-components/extensions/callout";
 import type { Node, Schema } from "prosemirror-model";

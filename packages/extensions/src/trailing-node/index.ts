@@ -1,4 +1,5 @@
-import { changedMapping, definePlugin, isRemoteTransaction } from "@editor-components/core";
+import { definePlugin, isRemoteTransaction } from "@editor-components/core";
+import { changedMapping } from "@editor-components/core/internal";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 

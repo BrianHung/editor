@@ -1,12 +1,13 @@
 import { type InputRule, undoInputRule } from "prosemirror-inputrules";
 import { deleteBackward } from "./commands";
-import { type Extension, type ExtensionContext, Priority, union, withPriority } from "./extension";
-import { facets } from "./facet";
+import { defineFacet, type Extension, type ExtensionContext, Priority, withPriority } from "./facet";
 
-/** Backspace right after an input rule takes it back. */
-const undoRuleOnBackspace: Extension<never, never> = withPriority(deleteBackward.handler(undoInputRule), Priority.high);
+/** Input rules, gathered into the editor's one input-rules plugin. Backspace right after a rule undoes it. */
+export const inputRule = defineFacet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({
+  name: "inputRule",
+  enables: withPriority(deleteBackward.handler(undoInputRule), Priority.high),
+});
 
-/** Input rules, in the editor's one input-rules plugin, undone by Backspace: `facets.inputRules.of`. */
-export function defineInputRule(make: InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[])): Extension<never, never> {
-  return union(facets.inputRules.of(make), undoRuleOnBackspace);
-}
+/** Input rules, or a function making them from the editor's context. */
+export const defineInputRule = (rules: InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])): Extension =>
+  inputRule.of(rules);

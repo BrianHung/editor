@@ -1,4 +1,5 @@
-import { deleteBackward, defineKeymap, definePlugin, enter, type Extension, pasteOneLine, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, definePlugin, deleteBackward, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { pasteOneLine } from "@editor-components/core/internal";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
@@ -37,7 +38,7 @@ export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
  * Files pasted or dropped that a media block takes: each uploads into a new block. A copied web
  * image comes with its HTML too: keep its URL (the HTML's) rather than upload a copy.
  */
-const mediaFiles: Extension<never, never> = union(
+const mediaFiles: Extension = union(
   defineFilePasteHandler(({ view, event, files }) => {
     if (event.clipboardData && isCopiedImage(event.clipboardData)) return false;
     const taken = files.filter((file) => specFor(view.state, file));
@@ -55,7 +56,7 @@ const mediaFiles: Extension<never, never> = union(
 const keysIn = (state: EditorState): { enter: Command; backspace: Command } => mediaKeys((node) => isMedia(state, node));
 
 /** What every editor with media blocks has once, whichever blocks it has: the shared plugin, keys and file handlers. */
-const mediaBase: Extension<never, never> =
+const mediaBase: Extension =
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   withPriority(
     union(
@@ -79,4 +80,4 @@ const mediaBase: Extension<never, never> =
  * Make `name` a media block. Added once per node type; the shared plugin and keys come once, with
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
  */
-export const defineMediaBlock = (spec: MediaBlockSpec): Extension<never, never> => union(mediaBlocks.of(spec), mediaBase);
+export const defineMediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlocks.of(spec), mediaBase);

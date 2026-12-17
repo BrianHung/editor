@@ -61,9 +61,9 @@ interface CodeBlockOptions {
     indentUnit?: string | null | undefined;
     captions?: boolean | undefined;
 }
-declare const leaveCodeOnTripleEnter: () => Extension<never, never>;
-declare const leaveCodeOnClosingFence: () => Extension<never, never>;
-declare const leaveCodeOnArrowDown: () => Extension<never, never>;
+declare const leaveCodeOnTripleEnter: () => Extension;
+declare const leaveCodeOnClosingFence: () => Extension;
+declare const leaveCodeOnArrowDown: () => Extension;
 declare function defineCodeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension<"code_block" | "code_figure" | "code_caption", never>;
 export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockAttrsOf, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguageLabel, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, leaveCodeOnArrowDown, leaveCodeOnClosingFence, leaveCodeOnTripleEnter, newlineKeepingIndent, normalizeCodeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 

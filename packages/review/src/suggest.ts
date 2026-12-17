@@ -3,17 +3,18 @@ import {
   type Extension,
   defineMarks,
   definePlugin,
-  facets,
-  isAllowedDocChange,
-  isUndoRedo,
+  isDirectEdit,
   isRemoteTransaction,
   modeOf,
   onEffect,
   union,
+  dispatchFilter,
+  blockMarks,
 } from "@editor-components/core";
+import { isUndoRedo } from "@editor-components/core/internal";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
-import { compositionPlugin, isComposed } from "./suggest/composition";
+import { compositionPlugin, composedAsTyped, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
 import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionIds } from "./suggest/record";
@@ -42,13 +43,14 @@ const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) 
 
 /**
  * What the suggest mode dispatches in place of `tr`: a local edit rewritten as suggestions. An undo
- * or redo goes through as it is, taking back or putting again what was suggested; so does a change
- * the app makes on its own (`allowDocChange`: an upload's address going in), which isn't the person's.
+ * or redo goes through as it is, taking back or putting again what was suggested; so does an edit
+ * that can't be a suggestion (`directEdit`: an upload's address going in, a move to another page).
  */
 const suggest = (tr: Transaction, state: EditorState) => {
-  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isAllowedDocChange(tr)) return tr;
+  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
-  return isUndoRedo(tr, state) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
+  if (isComposed(tr)) return composedAsTyped(tr, state);
+  return isUndoRedo(tr, state) ? allowDocChange(tr) : asProposal(tr, state);
 };
 
 /**
@@ -59,11 +61,11 @@ const suggest = (tr: Transaction, state: EditorState) => {
 export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
     defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
-    facets.blockMarks.of(KINDS),
+    blockMarks.of(KINDS),
     definePlugin(suggestChanges()),
     definePlugin(suggestionsPlugin()),
     definePlugin(compositionPlugin()),
-    facets.dispatchFilters.of(suggest),
+    dispatchFilter.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
     onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
   );
@@ -72,14 +74,14 @@ export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsO
 /**
  * Run `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits
  * what the reader types, not what the app proposes, and a suggestion changes nothing until it is
- * accepted. An edit the command marks `allowDocChange` goes through as it is, as the suggest mode
+ * accepted. An edit the command marks `directEdit` goes through as it is, as the suggest mode
  * lets it. Without `defineSuggestions`, it returns false.
  */
 export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
     if (!state.schema.marks.insertion) return false;
-    return command(state, dispatch && ((tr) => dispatch(tr.docChanged && !isAllowedDocChange(tr) ? asProposal(tr, state) : tr)), view);
+    return command(state, dispatch && ((tr) => dispatch(tr.docChanged && !isDirectEdit(tr) ? asProposal(tr, state) : tr)), view);
   };
 
 // Settling makes a change, which only the `"edit"` mode lets through, so the commands below make

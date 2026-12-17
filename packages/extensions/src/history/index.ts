@@ -1,16 +1,5 @@
-import {
-  definePlugin,
-  facets,
-  historyTransactions,
-  isEditable,
-  isRemoteTransaction,
-  redo,
-  setUndoGroup,
-  skipsHistory,
-  undo,
-  undoGroupOf,
-  union,
-} from "@editor-components/core";
+import { defineDispatchFilter, definePlugin, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
+import { historyTransactions, setUndoGroup, skipsHistory, undoGroupOf } from "@editor-components/core/internal";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history, isHistoryTransaction as isHistoryStep, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
@@ -117,7 +106,7 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
         },
       }),
     ),
-    facets.dispatchFilters.of((tr, state) => {
+    defineDispatchFilter((tr, state) => {
       const last = lastEdit.getState(state);
       if (!last || !placed(tr, state)) return tr;
       const place = group({ tr, state, previous: last.tr, delay });

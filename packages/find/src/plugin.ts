@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, defineEffect, effectOf, isEditable, isRemoteTransaction, transactionListeners } from "@editor-components/core";
+import { addEffects, defineEffect, effectValues, isEditable, isRemoteTransaction, transactionListener } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
@@ -47,7 +48,7 @@ interface PluginState {
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = defineEffect<PluginState>({ set: true });
+const setFind = defineEffect<PluginState>();
 
 const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 
@@ -136,7 +137,7 @@ function reveal(element: Element | null) {
 export function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
-    state: { init: () => initial, apply: (tr, prev) => effectOf(tr, setFind) ?? prev },
+    state: { init: () => initial, apply: (tr, prev) => effectValues(tr, setFind).at(-1) ?? prev },
     props: {
       handleScrollToSelection(view) {
         const match = key.getState(view.state)?.open ? view.dom.querySelector(".ProseMirror-active-search-match") : null;
@@ -149,7 +150,7 @@ export function findPlugin(): Plugin<PluginState> {
 }
 
 /** While the find bar has focus, bring a match this editor selected into view. A peer's edit only maps the selection. */
-export const revealSelectedMatch = transactionListeners.of(({ view, transactions, startState, state }) => {
+export const revealSelectedMatch = transactionListener.of(({ view, transactions, startState, state }) => {
   if (!key.getState(state)?.open || view.hasFocus() || state.selection.eq(startState.selection)) return;
   if (transactions.some((tr) => tr.selectionSet && !isRemoteTransaction(tr, startState))) reveal(view.dom.querySelector(".ProseMirror-active-search-match"));
 });

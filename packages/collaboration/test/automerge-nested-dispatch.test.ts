@@ -7,7 +7,7 @@ import {
   definePlugin,
   dispatchTransaction,
   isRemoteTransaction,
-  transactionListeners,
+  transactionListener,
   union,
 } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
@@ -66,7 +66,7 @@ test("an edit dispatched while another peer's Automerge change is drawn is this 
         defineMarks(marks),
         defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
         definePlugin(answering),
-        transactionListeners.of(({ transactions, state }) => {
+        transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions) if (tr.docChanged) seen.push({ text: tr.doc.textContent, remote: isRemoteTransaction(tr, state) });
         }),
       ),

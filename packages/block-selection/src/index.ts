@@ -1,16 +1,16 @@
 import {
-  changedMapping,
   defineKeymap,
   definePlugin,
   deleteBackward,
   deleteForward,
-  effectOf,
+  effectValues,
   enter,
   isRemoteTransaction,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
+import { changedMapping } from "@editor-components/core/internal";
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -66,7 +66,7 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
         state: {
           init: () => null,
           apply: (tr, before) => {
-            const set = effectOf(tr, setBefore);
+            const set = effectValues(tr, setBefore).at(-1);
             return set !== undefined ? set : before && tr.docChanged ? before.map(changedMapping(tr)) : before;
           },
         },

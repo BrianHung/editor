@@ -1,23 +1,12 @@
-import {
-  skipHistory,
-  addEffects,
-  allowDocChange,
-  changedMapping,
-  changedRanges,
-  effectsIn,
-  facetValue,
-  isRemoteTransaction,
-  pluginViewOf,
-  transactionListeners,
-  ViewPlugin,
-} from "@editor-components/core";
+import { addEffects, bookkeeping, facetValue, isRemoteTransaction, transactionListener, ViewPlugin } from "@editor-components/core";
+import { skipHistory, changedMapping, changedRanges, effectsIn } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./spec";
 import { isCopiedImage, pastedURL, pasteMediaURL } from "./paste";
-import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
+import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./upload";
 import { mediaAttrsOf, optionalTextAttr, textAttr } from "./schema";
 import {
   addUploads,
@@ -32,8 +21,8 @@ import {
   uploadProgress,
   uploadRetried,
   uploadSettled,
-} from "./state";
-import { runUpload, SETTLED, setAttrs, sizeAttrs, Uploads } from "./uploads";
+} from "./upload";
+import { runUpload, SETTLED, setAttrs, sizeAttrs, Uploads } from "./upload";
 
 /** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;
@@ -163,9 +152,9 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
  * A source put in here (a link, pasted HTML) without its shape is measured, here only: an event
  * each transaction that brings one in starts, not a queue in the plugin's state.
  */
-export const measureMedia = transactionListeners.of(({ transactions, state, view }) => {
+export const measureMedia = transactionListener.of(({ transactions, state, view }) => {
   const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-  const media = pluginViewOf(view, mediaViews);
+  const media = mediaViews.get(view);
   if (!ranges.length || !media) return;
   const { measuring, measures } = media;
   blocksIn(state, ranges, (node, _pos, spec) => {
@@ -191,7 +180,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
     if (spec && textAttr(node, spec.source ?? "src") === src && mediaAttrsOf(node).aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
+  if (tr.docChanged) view.dispatch(bookkeeping(tr));
 }
 
 const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undefined, b: ReadonlyMap<string, UploadPresenceStatus>) =>
@@ -293,10 +282,10 @@ class MediaView implements PluginView {
   };
 }
 
-const mediaViews = new ViewPlugin((view) => new MediaView(view));
+const mediaViews = ViewPlugin.define((view) => new MediaView(view));
 
 /** The uploads `view` runs, or null in an editor without media blocks. */
-export const uploadsOf = (view: EditorView): Uploads | null => pluginViewOf(view, mediaViews)?.uploads ?? null;
+export const uploadsOf = (view: EditorView): Uploads | null => mediaViews.get(view)?.uploads ?? null;
 
 /**
  * What a block marked with the upload `id` takes once it is over here: its source, or, where a
@@ -336,7 +325,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         const attrs = settledAttrs(media, optionalTextAttr(node, "upload"));
         if (attrs) setAttrs(tr, pos, attrs);
       });
-      return tr.docChanged ? skipHistory(allowDocChange(tr)) : null;
+      return tr.docChanged ? bookkeeping(tr) : null;
     },
     view: mediaViews.view,
     props: {

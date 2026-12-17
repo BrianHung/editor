@@ -1,4 +1,4 @@
-import { facets, onEffect, setMode, undo, union } from "@editor-components/core";
+import { defineDispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
 import { blocksMovedOut, moveBlocksOut, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { acceptAllChanges, proposeEdit, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
@@ -24,7 +24,7 @@ function page() {
     union(
       pageExtension,
       onEffect(blocksMovedOut, ({ content }) => moved.push(content.content)),
-      facets.dispatchFilters.of((tr) => (refusing.now ? null : tr)),
+      defineDispatchFilter((tr) => (refusing.now ? null : tr)),
     ),
     START,
   );

@@ -15,7 +15,7 @@ export { type CodeToken, cssVariablesTheme } from "./themes";
  * for, stays plain. So it highlights a different set of nodes from code-block's `isCodeBlock`,
  * which is `code_block` alone: it needs no code-block package.
  */
-export function defineCodeHighlights(options: CodeHighlightsOptions): Extension<never, never> {
+export function defineCodeHighlights(options: CodeHighlightsOptions): Extension {
   const loader = new Loader(options);
   return definePlugin(() => codeHighlightsPlugin(loader));
 }

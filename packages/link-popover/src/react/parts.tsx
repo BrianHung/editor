@@ -4,7 +4,7 @@ import { isSafeURL, normalizeHref } from "@editor-components/extensions/link";
 import { defaultAction, fieldKeyDown, useCopy } from "@editor-components/react";
 import { useLinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 const PopoverContext = createContext<UseLinkPopover | null>(null);
 

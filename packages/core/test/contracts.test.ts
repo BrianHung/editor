@@ -12,7 +12,7 @@ import {
   Priority,
   sequence,
   setContent,
-  transactionListeners,
+  transactionListener,
   union,
   withPriority,
 } from "../src";
@@ -61,7 +61,7 @@ test("a key a higher keymap unbinds with Mod- is unbound under the name it has o
 
 test("listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence", () => {
   const heard = vi.fn();
-  const ext = union(nodes, transactionListeners.of(heard));
+  const ext = union(nodes, transactionListener.of(heard));
   view = new EditorView(document.createElement("div"), { state: createState(ext, { content: "<p>a</p>" }), dispatchTransaction });
   view.updateState(createState(ext, { content: "<p>replaced</p>" }));
   expect(heard).toHaveBeenCalledTimes(1);

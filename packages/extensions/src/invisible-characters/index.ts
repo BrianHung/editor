@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, changedMapping, changedRanges, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectValues } from "@editor-components/core";
+import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep, ReplaceStep } from "prosemirror-transform";
@@ -24,11 +25,8 @@ interface InvisibleCharactersState {
 }
 
 const key = new PluginKey<InvisibleCharactersState>("invisible-characters");
-const setVisible = defineEffect<boolean>({ set: true });
-const setRange = defineEffect<Range | null>({
-  set: true,
-  map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) },
-});
+const setVisible = defineEffect<boolean>();
+const setRange = defineEffect<Range | null>({ map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) } });
 
 /**
  * How much of a document is drawn before the editor has measured what is on screen, and the most
@@ -204,8 +202,8 @@ export function defineInvisibleCharacters({ visible = true }: InvisibleCharacter
           return { visible, range, decorations: visible ? DecorationSet.create(doc, decorateIn(doc, range)) : DecorationSet.empty };
         },
         apply(tr, value) {
-          const visible = effectOf(tr, setVisible) ?? value.visible;
-          const moved = effectOf(tr, setRange);
+          const visible = effectValues(tr, setVisible).at(-1) ?? value.visible;
+          const moved = effectValues(tr, setRange).at(-1);
           const range = moved === undefined ? mapRange(value.range, tr) : moved;
           if (!visible) return value.visible || range !== value.range ? { visible, range, decorations: DecorationSet.empty } : value;
           // Shown, or another part on screen: draw it afresh.

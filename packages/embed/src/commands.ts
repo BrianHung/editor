@@ -1,4 +1,5 @@
-import { editorError, facetValue } from "@editor-components/core";
+import { facetValue } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { Attrs, NodeType } from "prosemirror-model";

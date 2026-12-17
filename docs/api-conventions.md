@@ -74,7 +74,7 @@ defineCodeBlock();
 - It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
   `defineBlockIds({ types, generateId }: BlockIdsOptions = {})`.
 - It returns an `Extension`. Combine extensions with `union`, and set their order with
-  `withPriority`. Its return type names the nodes and marks it adds, `Extension<never, never>` for
+  `withPriority`. Its return type names the nodes and marks it adds, `Extension` for
   none, so a union's schema keeps their names; a part it may leave out is `union()` in its place,
   never an array spread. `scripts/check-api.mjs` fails on a bare `Extension` or one with `string`
   names in a snapshot.
@@ -203,11 +203,11 @@ Keys are one model: `defineKeymap(keys)` (prosemirror-keymap's bindings, as a fa
 A key a higher keymap handles never reaches a lower one.
 
 - **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
-  keys, it doesn't write a second send. `command.bind(keys)` binds a named command to other keys in
-  place of its defaults (the highest `bind` wins), and `command.bind([])` takes it off them.
+  keys, it doesn't write a second send. `command.keys(keys)` binds a named command to other keys in
+  place of its defaults (the highest `bind` wins), and `command.keys([])` takes it off them.
 - **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
   `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
-  it with `editLink.bind(["Mod-Shift-k"])` and takes it off with `editLink.bind([])`, the one way to
+  it with `editLink.keys(["Mod-Shift-k"])` and takes it off with `editLink.keys([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
   `keysOf(state, command)`, so it says the key the host chose.
 - **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
@@ -223,7 +223,7 @@ A key a higher keymap handles never reaches a lower one.
   `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is not a `define*`,
   because it adds no feature, only says which key runs one. Compose them with `union`, one per
   command, and override one with a bind above it:
-  `union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+  `union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
   Which blocks and marks a box takes is its schema's (`defineMessage({ blocks })`), not its keys'.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
@@ -255,23 +255,23 @@ A transaction can carry several effects of one kind (`sequence(addComment(a), ad
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
 `for (const value of effectValues(tr, addEffect)) …`. Only a kind
-declared to set one whole value, `defineEffect<T>({ set: true })`, may be read last-wins with
-`effectOf(tr, effect)`; the types refuse `effectOf` on any other, so an effect that adds or changes
+declared to set one whole value, `defineEffect<T>()`, may be read last-wins with
+`effectValues(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
 plugin is the editor's own, so neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view
 needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's
 plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a
-`ViewPlugin`, found with `pluginViewOf(view, plugin)`, as CodeMirror's `view.plugin(p)`:
+`ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`:
 
 ```ts
 class Press implements PluginView {
   at: { x: number; y: number } | null = null;
   // …listens on view.dom, and stops in destroy()
 }
-const presses = new ViewPlugin((view) => new Press(view));
-const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!pluginViewOf(view, presses)?.at } });
+const presses = ViewPlugin.define((view) => new Press(view));
+const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } });
 ```
 
 No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
@@ -297,7 +297,7 @@ onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
 useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 ```
 
-- **One mechanism, after CodeMirror's.** `transactionListeners` is core's one listener facet, as
+- **One mechanism, after CodeMirror's.** `transactionListener` is core's one listener facet, as
   `EditorView.updateListener` is CodeMirror's: each listener gets a `TransactionUpdate`
   (`{ view, transactions, startState, state, gap }`) for every dispatch the view applies, its
   appended transactions included, once each, in order, after the view has drawn it. `onEffect(type,
@@ -319,7 +319,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   dispatches before one draw) is one update with `gap: true` and the two states, never silence.
 - **Effects that hold positions move.** Positions in an effect are in the document its transaction
   makes. An effect kind that holds one has a `map` (`defineEffect({ map })`, CodeMirror's
-  `StateEffect.define({ map })`), so the effect follows its text when the transaction is applied
+  `defineEffect({ map })`), so the effect follows its text when the transaction is applied
   after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
   peer that dispatched it: another peer's edit arrives as a transaction of its own, which that
@@ -514,7 +514,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
 | `core/no-text-node` | Error | No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes(). |
 | `core/no-transaction-log` | Error | addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions. |
-| `core/not-an-extension` | TypeError | Not an extension: make one with a define* function, facet.of() or union(). |
+| `core/not-an-extension` | TypeError | Not an extension: make one with facet.of() or union(). |
 | `core/not-in-schema` | Error | "<what>" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension. |
 | `embed/no-block` | RangeError | No block at <pos> to make into <name> |
 | `extensions/invalid-block-width` | RangeError | A <type> can't be <…> wide |
@@ -541,6 +541,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or <Editor.Provider>. |
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn by defineNodeComponents(). |
 | `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
+| `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
 | `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
 | `toc/component-with-filter` | Error | defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents. |

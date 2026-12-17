@@ -386,7 +386,7 @@ test("codeLanguageLabel and normalizeCodeLanguage are the package's own, for a h
 });
 
 test("the package's keys are named commands, so a host moves or takes off each one", () => {
-  const moved = union(defineBasicExtension(), toggleCodeCaption.bind(["Mod-Shift-m"]), exitCodeBlock.bind([]), setCodeBlock.bind([]));
+  const moved = union(defineBasicExtension(), toggleCodeCaption.keys(["Mod-Shift-m"]), exitCodeBlock.keys([]), setCodeBlock.keys([]));
   const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
   expect(keysOf(view.state, toggleCodeCaption)).toEqual(["Mod-Shift-m"]);
   expect(keysOf(view.state, exitCodeCaption)).toEqual(["Escape"]);

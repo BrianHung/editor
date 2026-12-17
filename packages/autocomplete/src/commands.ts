@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, type Effect, isEditable } from "@editor-components/core";
+import { addEffects, isEditable, type Effect } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import type { Command, EditorState } from "prosemirror-state";
 import { type AutocompleteState, cursor } from "./active";
 import { closeEffect, highlightEffect, key, pickedEffect, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";

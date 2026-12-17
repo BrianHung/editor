@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, deleteBackward, deleteForward, enter, union, withPriority } from "@editor-components/core";
+import { defineKeymap, deleteBackward, deleteForward, enter, Priority, union, withPriority } from "@editor-components/core";
 import { baseKeymap } from "prosemirror-commands";
 
 // Enter, Backspace and Delete are core's named commands, whose fallbacks are these same commands;
@@ -15,5 +15,5 @@ export const defineBaseKeymap = () =>
   union(
     withPriority(defineKeymap(rest), Priority.low),
     enter.keymap,
-    withPriority(union(deleteBackward.bind(keysFor(backspace)), deleteForward.bind(keysFor(del))), Priority.low),
+    withPriority(union(deleteBackward.keys(keysFor(backspace)), deleteForward.keys(keysFor(del))), Priority.low),
   );

@@ -1,14 +1,10 @@
 import {
-  skipsHistory,
   addEffects,
-  changedMapping,
   type Content,
   defineEffect,
   definePlugin,
-  effectsIn,
   effectValues,
   type Extension,
-  isUndoRedo,
   isRemoteTransaction,
   parseContent,
   Priority,
@@ -17,6 +13,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
+import { changedMapping, effectsIn, isUndoRedo, skipsHistory } from "@editor-components/core/internal";
 import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -293,7 +290,7 @@ const redoKey: Command = (state, dispatch, view) => {
  * nothing left. An accept is never taken back ahead of an edit made after
  * it, nor made again ahead of an edit undone before it.
  */
-export function defineReview(): Extension<never, never> {
+export function defineReview(): Extension {
   return union(
     definePlugin(
       new Plugin<Shown | null>({

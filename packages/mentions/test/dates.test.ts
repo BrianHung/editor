@@ -1,4 +1,5 @@
-import { addEffects, getHTML, getText, remoteEffect, union } from "@editor-components/core";
+import { addEffects, getHTML, getText, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
 import { collabPeers, setup } from "@editor-components/test-utils";

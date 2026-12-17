@@ -1,4 +1,6 @@
-import { createState, definePlugin, filterDispatch, parseContent, remoteTransactions, union } from "@editor-components/core";
+import { createState, definePlugin, parseContent, union } from "@editor-components/core";
+import { remoteTransactions } from "@editor-components/core/internal";
+import { filterDispatch } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { addComment, commentsOf, defineComments } from "@editor-components/comments";
 import { prosemirrorToYXmlFragment, undo, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";

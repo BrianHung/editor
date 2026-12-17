@@ -97,7 +97,7 @@ reason they stay.
 | toc | `tableOfContents` | `tableOfContentsSpec` | Every exported node spec is `<node>Spec`. |
 | code-block | `codeBlock`, `codeFigure`, `codeCaption` | `codeBlockSpec`, `codeFigureSpec`, `codeCaptionSpec` | Spec naming; a bare noun read as a value or a command. |
 | code-block/react | `CodeBlockLanguageButton`, `CodeBlockCopyButton`, `CodeBlockWrapButton`, `CodeBlockHeader` | `CodeBlock.LanguageButton`, `CodeBlock.CopyButton`, `CodeBlock.WrapButton`, `CodeBlock.Header` (`CodeBlock.ButtonProps`) | Parts sit in their feature's namespace. |
-| code-block | ⌘⌥C, ⌘Enter, ⌘⌥M, the caption's Escape (a plain keymap) | named commands `setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption` | A host rebinds a feature's shortcut with `.bind()`. |
+| code-block | ⌘⌥C, ⌘Enter, ⌘⌥M, the caption's Escape (a plain keymap) | named commands `setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption` | A host rebinds a feature's shortcut with `.keys()`. |
 | code-block | `codeLanguageMenuOf` | `#internal` | Only its own `/react` reads it. |
 | embed | `embed`, `bookmark` | `embedSpec`, `bookmarkSpec` | Spec naming; `embed` shadowed the natural local name. |
 | embed | `embedAttrsOf`, `bookmarkAttrsOf` | `#internal` | No outside caller. |
@@ -145,10 +145,10 @@ reason they stay.
 | react | `Editor.Root`'s private `root-mode` compartment | the `mode` prop runs `setMode` | A controlled prop is a client of the command that sets the same value: two writers to one compartment let a part's `setMode` shadow the prop for good. |
 | table | `actOnTableLine(pos, line, action)` (`#internal`) | removed | The four commands (`insertTableLine`, `duplicateTableLine`, `clearTableLine`, `deleteTableLine`) are the only path; the string-switched dispatcher was kept for tests. |
 | table/react | (none) | `TableControlsLabels` | Added after the freeze review: every package with English UI text has a `<Feature>Labels` context; the grips' names and the "+" bars'. |
-| extensions/checklist | `toggleChecked: Command` | `toggleChecked: NamedCommand` (⌘Enter) | Added after the freeze review: a feature's own shortcut is a named command, so a host moves it with `.bind(keys)`; a `NamedCommand` is still a `Command`. The editable's `aria-keyshortcuts` says its keys on a to-do's line. |
+| extensions/checklist | `toggleChecked: Command` | `toggleChecked: NamedCommand` (⌘Enter) | Added after the freeze review: a feature's own shortcut is a named command, so a host moves it with `.keys(keys)`; a `NamedCommand` is still a `Command`. The editable's `aria-keyshortcuts` says its keys on a to-do's line. |
 | extensions/toggle-list | (none) | `toggleFoldAtCursor` (⌘Enter) | Added after the freeze review: the fold's ⌘Enter as a named command; the arrow's `aria-keyshortcuts` reads its keys (`keysOf`). |
 | core | (none) | `ariaKeyShortcuts(keys)` | Keys as ProseMirror names them, written as `aria-keyshortcuts` reads them; the toolbar, the fold's arrow and to-dos say the keys `keysOf` gives. |
-| core | `NamedCommand.keymap: Extension` | `keymap: Extension<never, never>` | It binds keys and adds no nodes or marks, so an extension that includes it keeps its own node and mark types (`defineChecklist`, `defineMath`, `defineBasicExtension`). |
+| core | `NamedCommand.keymap: Extension` | `keymap: Extension` | It binds keys and adds no nodes or marks, so an extension that includes it keeps its own node and mark types (`defineChecklist`, `defineMath`, `defineBasicExtension`). |
 | react | (none) | `CloseOptions` (`{ focus?: boolean }`) | Added after audit 20: one options type for every hook's `close`. It lives in react, not core, because only hooks close a popover and give the view focus back. |
 | react | `DocRange` (not exported) | exported | `rectOf` and `rangeAnchor` take one; a caller can name the type of an argument. |
 | find/react | `UseFind.close(options?: { focus?: boolean })` | `close(options?: CloseOptions)` | The shared type in place of an inline one. |
@@ -189,8 +189,8 @@ and a setter takes `pos` optional and last. `check-commands.mjs` holds the rule.
 | emoji/react | `UseEmojiMenu extends UseEmojiSuggestionsReturnValue` | `UseEmojiMenu` declared here, with `EmojiMenuAnchor` | Another package's type change would otherwise break this one's API. The shape is the same, so emoji-components' menus still draw it. |
 | autocomplete | `completionOptionId` (`#internal`) | exported | A list drawn its own way (emoji's menu) names its options with the ids the text's `aria-activedescendant` uses, including submenus'. |
 | basic | `defineBasicExtension(options?): Extension<…both lists…>` | overloads on `lists`, `BasicExtension<Lists>` | The type names only the nodes of the lists the editor has. |
-| review | `defineReview(): Extension`, `defineSuggestions(): Extension` | `Extension<never, never>`, `Extension<never, "insertion" \| "deletion" \| "modification">` | Return types name what the extension adds, so a union's schema types stay exact. |
-| block-ids | `defineBlockIds(): Extension` | `Extension<never, never>` | Same. |
+| review | `defineReview(): Extension`, `defineSuggestions(): Extension` | `Extension`, `Extension<never, "insertion" \| "deletion" \| "modification">` | Return types name what the extension adds, so a union's schema types stay exact. |
+| block-ids | `defineBlockIds(): Extension` | `Extension` | Same. |
 | comments | `commentsAt(): CommentRange[]` | `readonly CommentRange[]` | Every reader returns readonly. |
 | composer | `stopReply: Command` | `stopReply` named command, on Escape | Escape stops a streaming reply, rebindable as every key is. |
 | composer/react | `RootProps.placeholder?: string` | `string \| null` | Null shows none, over `defineComposer`'s, as `composerConfig` takes it. |
@@ -211,7 +211,7 @@ in the third pass.
 | core | (none) | `historyTransactions`, `isHistoryTransaction(tr, state)` | Beside `remoteTransactions` and `isRemoteTransaction`: an undo or redo by any history the editor has. `defineHistory` adds prosemirror-history's, each binding its own undo manager's. The packages that record edits (comments, the suggest mode, review, the character limit, math) read it rather than prosemirror-history's. |
 | collaboration | `isRemoteTransaction` true for Yjs's and Loro's own undo | false, and `isHistoryTransaction` true | A behavioural contract, settled before the freeze. y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`, `origin: "undo"`) both class a binding's undo as local; it takes back this editor's own edit, so comments report the anchors it puts back and the suggest mode takes back its suggestion. Automerge has no undo manager: its undo is the editor's history. |
 | collaboration | `defineAutomergeSync`'s remote test: everything dispatched while a peer's change is applied | the change itself (`remoteEffect`) | What a plugin view dispatches in answer to a peer's change is this editor's own. |
-| collaboration, autocomplete, composer, code-highlights | `defineYjsSync`, `defineYjsCursors`, `defineYjsPositions`, `defineLoroSync`, `defineLoroCursors`, `defineAutomergeSync`, `defineAutomergeCursors`, `collaborationCursors`, `defineAutocomplete`, `definePasteAsAttachment`, `defineComposer`, `defineCodeHighlights`: `Extension` | `Extension<never, never>` | They add no nodes or marks; a bare `Extension` widened a union's schema names to `string`. |
+| collaboration, autocomplete, composer, code-highlights | `defineYjsSync`, `defineYjsCursors`, `defineYjsPositions`, `defineLoroSync`, `defineLoroCursors`, `defineAutomergeSync`, `defineAutomergeCursors`, `collaborationCursors`, `defineAutocomplete`, `definePasteAsAttachment`, `defineComposer`, `defineCodeHighlights`: `Extension` | `Extension` | They add no nodes or marks; a bare `Extension` widened a union's schema names to `string`. |
 
 ### Fifth pass (audit 23): the last
 
@@ -224,8 +224,8 @@ styling surface included, is in `docs/releasing.md` ("What a version promises").
 |---|---|---|---|
 | media | `setMediaLink(url, attrs?, pos?)` | `setMediaLink(url, { attrs, pos }?)`, `SetMediaLinkOptions` | No positional optional after another, as `setMediaAttrs(attrs, { pos, name })`. `check-commands.mjs` now fails on any creator with two optional parameters in a row. |
 | code-highlights | `CodeHighlighter`'s members, `CodeLexer` and `CodeTheme` as `@pierre/highlights@0.6` types | the package's own: `CodeHighlighter` (`LiveTokenizer`, `codeToTokens`, `isSupportedLanguage`, `isRegisteredLanguage`), `CodeLexer` (`name`, `aliases`, `wasm`), `CodeTheme` (`name`, `appearance`, `style`, `cssVariables`) | A 0.x peer's next minor would otherwise be a breaking change here. The module, its languages and themes are assignable to them as they are; `tsc` on this package, not apps, is where a Pierre change shows. The package freezes at 1.0 with the rest. |
-| composer | `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `recallOnArrows`, `editLastOnArrowUp`, `continueListOnSend`: `() => Extension` | `() => Extension<never, never>` | A bare `Extension` widened a union's node and mark names to `string`. |
-| collaboration | `defineCollaborationCursors: (options?) => Extension` | `Extension<never, never>` | Same. |
+| composer | `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `recallOnArrows`, `editLastOnArrowUp`, `continueListOnSend`: `() => Extension` | `() => Extension` | A bare `Extension` widened a union's node and mark names to `string`. |
+| collaboration | `defineCollaborationCursors: (options?) => Extension` | `Extension` | Same. |
 | mentions | `defineMentions(options?): Extension<string, string>` | `Extension<"mention", never>` | Same; its optional parts were spread from arrays, which lost the tuple. `check-api.mjs` now fails on any exported function in a snapshot that returns a bare `Extension` or one with `string` names. |
 | react | `Root.onStateChange(state, tr)`, the dispatched transaction only | `onStateChange(state, transactions)`, the dispatched one first, then those plugins appended | As `EditorState.applyTransaction` returns them: an app reading `docChanged` or `steps` sees a block id or a trailing paragraph too. |
 | core | (none) | `isComposingKey(event)` | What a text field of its own asks before it acts on Enter: `isComposing`, keyCode 229, and Safari's first key within 500ms after `compositionend`, as prosemirror-view decides for its text. `isComposing(view, event)` reads the first two beside `view.composing`. Find, the link field and the equation field use it; `docs/api-conventions.md` ("Keys") makes it the rule. |
@@ -243,7 +243,7 @@ styling surface included, is in `docs/releasing.md` ("What a version promises").
 | extensions/toggle-list | (none) | `data-empty` on `[data-slot=toggle-button]` | A toggle with nothing inside, for a style to draw its arrow fainter. |
 | extensions/code | `excludes: "_"` | `excludes: "code link color"` | Inline code keeps bold, italic, underline and strike, as Notion's does. |
 | core | (none) | a mark's `excludes` names only marks and groups the editor has | A mark can exclude one an editor may leave out (`link`, `color`) without the schema throwing. |
-| extensions | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSuperscript`, `toggleSubscript`, `toggleBulletList`, `toggleOrderedList`, `toggleBlockquote` as `Command`s | named commands (`NamedCommand`), with their keys | A host moves one with `.bind(keys)`, and a tooltip or menu reads its keys with `keysOf`, so a label can never name a key the editor doesn't bind. |
+| extensions | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSuperscript`, `toggleSubscript`, `toggleBulletList`, `toggleOrderedList`, `toggleBlockquote` as `Command`s | named commands (`NamedCommand`), with their keys | A host moves one with `.keys(keys)`, and a tooltip or menu reads its keys with `keysOf`, so a label can never name a key the editor doesn't bind. |
 | extensions | (none) | `defineBold({ delimiters })`, `defineItalic({ delimiters })`, `BoldOptions`, `ItalicOptions` | What typed around text makes the mark: `*bold*` and `_italic_`, as chat apps write them, beside Markdown's `**bold**` and `*italic*`. |
 | registry | (none) | `defineMessage({ inlineSyntax: "markdown" \| "chat" })` | A message box picks its typed formatting by behaviour; `"chat"` is `*bold*` and `_italic_`. |
 | registry | `QuoteButton`, `CodeBlockButton`, `EquationButton`, `ClearFormattingButton`, `BlockTypeButton` `title` ("Quote ⌘⇧9"); `MarkType.keys` | `label`; `MarkType.command` | The tooltip's keys come from the command's binding (`EditorTooltip`'s `command`, `useShortcut`), never a string beside it. |
@@ -284,7 +284,7 @@ hand-written form outside core.
 | media, embed, mentions, columns | `mediaAttrsOf`, `imageAttrsOf`, `videoAttrsOf`, `fileAttrsOf`, `embedAttrsOf`, `bookmarkAttrsOf`, `mentionAttrsOf`, `columnWidthOf` coerced each attribute | readers from the specs; `mediaAttrs` and `uploadAttrs` are typed `as const`, with assertion validators | One way to read a node's attributes; the per-package coercers go. `mentionAttrsOf` returns `Required<MentionAttrs>`. |
 | code-block, extensions, toc, block-ids | (none) | `codeBlockAttrsOf`, `headingAttrsOf`, `orderedListAttrsOf`, `flatListAttrsOf`, `checklistAttrsOf`, `calloutAttrsOf`, `linkAttrsOf`, `colorAttrsOf`, `tableOfContentsAttrsOf`, `blockIdOf` | Each node or mark type's reader, for code outside its package (the registry's block menu and page editor). |
 | extensions/flat-list | `data-list-collapsed` read from pasted HTML and written to copied HTML | neither | Folding is the editor's own state, not the attribute; before launch there is no document that needs it. |
-| react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.bind(["Mod-u"])`) kept its replay. |
+| react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.keys(["Mod-u"])`) kept its replay. |
 | code-block | `CodeBlockOptions.leaveOnTripleEnter`, `leaveOnArrowDown`, `leaveOnClosingFence` | `leaveCodeOnTripleEnter()`, `leaveCodeOnArrowDown()`, `leaveCodeOnClosingFence()`, extensions beside `defineCodeBlock()` | Each option only added one binding inside; as extensions they compose like the composer's key behaviours. `check-api.mjs` fails an options interface with more than three boolean fields. |
 | extensions/typography | `TypographyOptions` of ten booleans (`quotes`, `guillemets`…) | `rules?: readonly TypographyRule[]`, `defaultTypographyRules` | One list of named groups in place of a bundle of booleans: `[...defaultTypographyRules, "guillemets"]` adds one. |
 | extensions/clipboard | Notion's paste wrote math, mention, to-do, toggle, callout and code markup itself | `pastedBlockParsers`, `pastedInlineParsers` facets (`PastedBlockParser`, `PastedInlineParser`, `PastedBlockContext`, `PastedBlock`); checklist, flat lists, toggle lists, callouts, code-block, math and mentions each read their own kinds | A node of a package can take part in Notion's paste, and a renamed one can't silently break it. A placeholder no reader takes is its text (an equation's TeX, a date's day), as before where the schema had no such node. |
@@ -472,6 +472,48 @@ for `anchor`.
 | registry | any shadcn/ui style | shadcn/ui on Base UI (`base-*` styles, `init --base base`), whose parts the items compose | `EditorMenu` is the user's Dropdown Menu, with the editor's own positioner inside it; Radix's can't hold Base UI's. |
 | registry | items on `forwardRef`, run on React 18 | function components taking `ref` as a prop, as shadcn/ui's are; React 19 | They compose the user's shadcn parts, which need React 19 already. The packages' parts keep `forwardRef` and React 18, which `test-react18` checks. |
 | registry | `loadDirectory()` and `slackSource` in `slack-composer` (module state) | `new Directory()`, `slackSource(directory)`, `slackMessage(directory)` | Each box loads its own directory. |
+
+### Marijn round: primitives as CodeMirror's, internals behind `/internal`
+
+The API has two layers. On top are the features, each a function returning an `Extension`, and the
+presets (`sendOnEnter()`). Under them are the primitives, spelled as CodeMirror spells them:
+`Facet.define()`, `Effect.define()`, `Compartment.define()`, and a facet's `.of(value)` for every
+built-in extension point (`plugins.of`, `keymap.of`, `inputRule.of`, `nodeSpecs.of`, `markSpecs.of`). The friendly layer (`definePlugin`, `defineKeymap` and the presets) sits on those `.of` calls. `defineFacet`, `defineEffect`,
+`defineCommand` and `defineCompartment` remain for now; the naming pass removes them. Helpers that
+only the sibling packages share moved to `@editor-components/core/internal`, which is not API.
+`attrsReader` and `AttrsOf` stay: they give typed reads of a node's attributes without a cast, on
+purpose.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `Effect`, `EffectType` interfaces; `SetEffectType` and `set: true` | `Effect`, `EffectType` classes, `Effect.define(spec)` | CodeMirror's `StateEffect`/`StateEffectType`: a type and its values, nothing else. A last-wins read is `effectValues(tr, type).at(-1)`. |
+| core | `effectOf(tr, type)` | `effectValues(tr, type).at(-1)` | One reader of an effect's values. |
+| core | the `facets` object: `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `dispatchFilter`, `blockMarks`, `facets.nodeAttrs`, `facets.nodes`, `facets.marks`, `facets.nodeComponents`, `facets.markComponents` | the facets themselves, exported: `plugins`, `keymap`, `inputRule`, `nodeViews`, `dispatchFilter`, `blockMarks`, `nodeAttr`, `nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents` | Every contribution is `facet.of(...)`, as in CodeMirror; a facet is named for one input (naming R12). `definePlugin` and the other `define*` helpers are the friendly layer on top, until the naming pass. |
+| core | `transactionListeners`, `positionFinders` | `transactionListener`, `positionFinder` | Named for one input (R12). |
+| core | `command.bind(keys)` | `command.keys(keys)` | A command is a function; `.bind` hid `Function.prototype.bind` (naming R10). |
+| core | `new Compartment()` | `Compartment.define(name)` | Every primitive is `X.define`, named for debugging (naming R6). |
+| core | `new ViewPlugin(create)` | `ViewPlugin.define(create)` | CodeMirror's `ViewPlugin.define`; the constructor is private. |
+| core | 28 modules (median 67 lines) | 14: `facet`, `config` (built-in facets, compartments, resolving), `transaction` (effects and the annotations every plugin reads: remote, history, allowed), `view`, `dom`, `content`, `commands`, `schema`, `changes`, `mode` … | One module per concept, as CodeMirror's `state` package. |
+| core | `NodeAttrTarget` | `NodeAttrSpec`'s `type` and `attr` | One flat spec. |
+| core | `pluginViewOf(view, plugin)` | `plugin.get(view)` | A view plugin finds its own instance, as CodeMirror's `view.plugin(p)`. |
+| core | `StateLike` | `EditorState` | `isActive`, `keysOf` and `isInside` take the state. |
+| core | `wrapIn` | removed | `toggleWrap` is the command; prosemirror-commands' `wrapIn` for the rest. |
+| core | `AttrType` | not exported | An implementation type of `AttrsOf`. |
+| core | `effectsIn`, `changedMapping`, `changedRanges`, `mapPos`, `mapPosOrNull`, `historyTransactions`, `isUndoRedo`, `imeCompositionOf`, `setUndoGroup`, `skipHistory`, `skipsHistory`, `undoGroupOf`, `remoteEffect`, `remoteTransactions`, `positionFinders`, `positionFinderOf`, `keptPositions`, `KeptPosition`, `isComposing`, `watchCompositions`, `isDOMNode`, `addAttrs`, `leafText`, `pasteOneLine`, `textSlice`, `randomId`, `editorError`, `EditorErrorOptions`, `logWarning` | `@editor-components/core/internal` | Shared between the packages, not by apps. Core's root entry has 76 runtime exports (96 before), the built-in facets among them. |
+| core | `Extension<never, never>` | `Extension` | The names default to none. |
+| media | `upload.ts`, `uploads.ts`, `uploader.ts`, `state.ts`, `presence.ts`, `placeholder.ts` | `upload.ts` | One feature, one module. |
+| (repo) | `check-length`: 400-line file budget | 1200-line smell check | A module is as long as its feature is cohesive, as prosemirror-view's `input.ts`. |
+### Audit 29: Markdown writer, diagnostic codes
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| markdown | Whitespace moved out of a mark's run in the document; the writer could still part a run (`*~~it~~* ~~and~~`) and drop the mark from the whitespace between | Whitespace moved out of exactly the marks the writer's delimiters stand against, to a fixed point, before writing and after reading; `delimiterFlanks(state, mark, parent, index)` and type `Flank` tell a mark writer what its delimiters will stand between | Markdown written from a document reads back to it by construction: the page and inline fuzzes run 1000 seeds with no failing one. |
+| extensions | `em` and `strong` chose `*`, `_` or the element by joins alone; `strike` was always `~~` | One `delimiterWriter` for all three, using a delimiter only where CommonMark reads it one way (else `<em>`, `<strong>`, `<s>`); `<s>`, `<del>` and `<strike>` read as strikethrough | A delimiter between a word and punctuation opened nothing (`5*~~it~~*`). |
+| core | `DiagnosticCode` was `` `${string}/${string}` `` | `DiagnosticCode = keyof DiagnosticCodes`; `DiagnosticCodes` (code → package) is written by `check-diagnostics --write` and augmentable | A code autocompletes, and a misspelt one doesn't compile; a third party adds its own as it adds `PasteSources`. |
+| core | `allowDocChange` meant both "past the mode's guard" and "never a suggestion" | `allowDocChange(tr)` only lets a change past the guard; `directEdit(tr)`/`isDirectEdit(tr)` keep an edit from being a suggestion (the suggest mode and `proposeEdit` read it); `bookkeeping(tr)` is both and `skipHistory` | A third party letting a write past the `"comment"` mode silently bypassed suggestions and `proposeEdit` (audit 29 N6). Media, embeds and link titles use `bookkeeping`; Move to is a `directEdit`. |
+| core | Block suggestions were node marks, which y-prosemirror and loro-prosemirror don't write | `nodeMarksAsAttrs()` and `withNodeMarks(doc)` in `core/binding`: a binding writes each node's marks to an attribute and puts them back from it; `keepsBlockMarks` (facet, true by default) says whether a replica keeps marks on blocks | Another peer got a suggested block's old and new versions as plain content (audit 29 N1). Yjs and Loro carry them; Automerge says false. |
+| review | Any edit could be recorded as blocks replaced | Where `keepsBlockMarks` is false, a record that marks a block is refused, with `review/block-marks-not-kept` | Automerge's replica can't hold such a suggestion, so it isn't made. |
+| collaboration | `defineAutomergeSync` drew each peer's change from its patches alone | The drawing is checked against the replica and what differs replaced from it | @automerge/prosemirror draws changes that arrive together wrong, or throws (audit 29 N7; docs/upstream/automerge-prosemirror-batches.md). |
 
 ## Kept
 

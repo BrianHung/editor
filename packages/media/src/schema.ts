@@ -1,4 +1,5 @@
-import { attrsReader, editorError } from "@editor-components/core";
+import { attrsReader } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import type { AttributeSpec, Node } from "prosemirror-model";
 
 /**

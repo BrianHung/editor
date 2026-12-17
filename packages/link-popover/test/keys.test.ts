@@ -28,13 +28,13 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 }
 
 test("editLink moves with bind, and bind([]) takes ⌘K off", () => {
-  const moved = mount(union(defineBasicExtension(), defineLinkPopover(), editLink.bind(["Mod-Shift-k"])), "<p>hello</p>", 1, 6);
+  const moved = mount(union(defineBasicExtension(), defineLinkPopover(), editLink.keys(["Mod-Shift-k"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-k")).toBe(false);
   expect(isLinkEditorOpen(moved.state)).toBe(false);
   expect(press(moved, "Mod-Shift-k")).toBe(true);
   expect(isLinkEditorOpen(moved.state)).toBe(true);
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), defineLinkPopover(), editLink.bind([])), "<p>hello</p>", 1, 6);
+  const off = mount(union(defineBasicExtension(), defineLinkPopover(), editLink.keys([])), "<p>hello</p>", 1, 6);
   expect(press(off, "Mod-k")).toBe(false);
   expect(isLinkEditorOpen(off.state)).toBe(false);
 });

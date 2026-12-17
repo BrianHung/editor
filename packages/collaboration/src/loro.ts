@@ -1,5 +1,7 @@
 import { definePlugin, type Extension, union } from "@editor-components/core";
-import type { PeerID } from "loro-crdt";
+import { skipsHistory } from "@editor-components/core/internal";
+import { nodeMarksAsAttrs } from "@editor-components/core/binding";
+import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
 import {
   type CursorEphemeralStore,
   LoroEphemeralCursorPlugin,
@@ -8,20 +10,81 @@ import {
   loroSyncPluginKey,
   loroUndoPluginKey,
 } from "loro-prosemirror";
+import { Plugin, type Transaction } from "prosemirror-state";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { bindingTransactions } from "./history";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
+/** The origin this editor's writes kept out of the undo history (`skipHistory`) are committed to Loro under. */
+const SKIPPED_ORIGIN = "editor-components:skip-history";
+
+/** Whether `tr` is a write loro-prosemirror makes to Loro: it appends one after any change to the document. */
+const writes = (tr: Transaction) => tr.getMeta(loroSyncPluginKey)?.type === "doc-changed";
+
+/**
+ * Loro's undo manager records every commit not excluded by its origin, and loro-prosemirror commits
+ * each write under one origin of its own, so `addToHistory: false` would mean nothing to it: an
+ * undo would take back an upload's source, or bring back blocks moved to another page while the
+ * host keeps them. So the document the plugin writes through commits a write under
+ * `SKIPPED_ORIGIN` when every change in it skipped the history, or was the binding's own drawing
+ * (another peer's change), and the undo manager of the editor's `LoroUndoPlugin` excludes that
+ * origin.
+ */
+function historyAware<D extends LoroDoc>(doc: D) {
+  let skipping = true;
+  let committing: string | undefined;
+  const commit: D["commit"] = (options) => doc.commit(committing && options ? { ...options, origin: committing } : options);
+  const written = new Proxy(doc, {
+    get(target, key) {
+      if (key === "commit") return commit;
+      const value: unknown = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const excluded = new WeakSet<UndoManager>();
+  // Before loro-prosemirror's plugin, so its state sees each change before that plugin writes it.
+  const plugin = new Plugin({
+    state: {
+      init: () => null,
+      apply(tr) {
+        if (writes(tr)) {
+          committing = skipping ? SKIPPED_ORIGIN : undefined;
+          skipping = true;
+        } else if (tr.docChanged) {
+          skipping &&= skipsHistory(tr) || tr.getMeta(loroSyncPluginKey) !== undefined;
+        }
+        return null;
+      },
+    },
+    view(view) {
+      const exclude = () => {
+        const manager = loroUndoPluginKey.getState(view.state)?.undoManager;
+        if (manager && !excluded.has(manager)) {
+          excluded.add(manager);
+          manager.addExcludeOriginPrefix(SKIPPED_ORIGIN);
+        }
+      };
+      exclude();
+      return { update: exclude };
+    },
+  });
+  return { doc: written, plugin };
+}
+
 /**
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
  * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
- * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's.
+ * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's. A change kept
+ * out of the history (`skipHistory`) is kept out of that undo manager's too. loro-prosemirror
+ * writes a node's attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`).
  */
-export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
+export function defineLoroSync(options: LoroSyncPluginProps): Extension {
+  const { doc, plugin } = historyAware(options.doc);
   return union(
-    definePlugin(LoroSyncPlugin(options)),
+    nodeMarksAsAttrs(),
+    definePlugin([plugin, LoroSyncPlugin({ ...options, doc })]),
     bindingTransactions(
       (tr) => {
         const type = tr.getMeta(loroSyncPluginKey)?.type;
@@ -49,7 +112,7 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
  * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
-export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension<never, never> {
+export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
   // which the presence below remembers.

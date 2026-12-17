@@ -1,4 +1,4 @@
-import { type Extension, Priority, defineInputRule, defineNodes, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
+import { defineInputRule, defineNodes, definePlugin, deleteBackward, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
 import { defineLinkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";

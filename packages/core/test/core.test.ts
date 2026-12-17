@@ -7,10 +7,9 @@ import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
   addEffects,
-  changedMapping,
-  changedRanges,
   type Content,
   createState,
+  defineDispatchFilter,
   defineEffect,
   defineInputRule,
   defineKeymap,
@@ -20,29 +19,25 @@ import {
   defineNodeViews,
   definePlugin,
   deleteBackward,
-  effectOf,
   effectValues,
   type Extension,
-  facets,
   facetValue,
-  filterDispatch,
   getText,
   isActive,
   isRemoteTransaction,
   Priority,
-  randomId,
-  remoteEffect,
-  remoteTransactions,
   resolveExtension,
   sequence,
   setBlockType,
-  textSlice,
   toggleMark,
   union,
   withPriority,
 } from "../src";
-import { mapEffects } from "../src/effect";
+import { filterDispatch } from "../src";
+import { nodeComponents } from "../src";
+import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
 import { rebaseTransaction } from "../src/binding";
+import { mapEffects } from "../src/transaction";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });
@@ -127,7 +122,7 @@ describe("priority", () => {
 
   test("a node's view and its component are one rank: the higher draws it", () => {
     const view = defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) });
-    const component = facets.nodeComponents.of({ name: "heading", component: "heading component" });
+    const component = nodeComponents.of({ name: "heading", component: "heading component" });
     const drawn = (ext: Extension) => {
       const { plugins, components } = resolveExtension(union(basics(), ext));
       const views = plugins.flatMap((p) => Object.keys(p.props.nodeViews ?? {}));
@@ -146,9 +141,9 @@ describe("commands", () => {
     const view = mount(basics(), start);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, start.tag.a ?? 0, start.tag.b)));
     expect(toggleMark("bold")(view.state)).toBe(true); // can it? (no dispatch)
-    expect(isActive(view, "bold")).toBe(false);
+    expect(isActive(view.state, "bold")).toBe(false);
     expect(toggleMark("bold")(view.state, view.dispatch)).toBe(true);
-    expect(isActive(view, "bold")).toBe(true);
+    expect(isActive(view.state, "bold")).toBe(true);
     expect(setBlockType("heading", { level: 2 })(view.state, view.dispatch)).toBe(true);
     expect(view.state.doc.toString()).toBe('doc(heading(bold("hello")))');
     view.destroy();
@@ -367,29 +362,29 @@ describe("resolving again", () => {
   const rule = () => defineInputRule(new InputRule(/->$/, "→"));
 
   test("hands back a state's plugins, the input rules' and node views' included, and makes another editor its own", () => {
-    const plugins: Plugin[] = [];
-    const made = definePlugin(() => plugins[plugins.push(new Plugin({})) - 1] ?? []);
+    const each: Plugin[] = [];
+    const made = definePlugin(() => each[each.push(new Plugin({})) - 1] ?? []);
     const ext = union(basics(), made, rule(), defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) }));
     const state = createState(ext);
     const again = resolveExtension(ext, { schema: state.schema, state }).plugins;
     expect(again.every((p, i) => p === state.plugins[i])).toBe(true);
     const other = createState(ext, { schema: state.schema });
-    expect(plugins).toHaveLength(2);
-    expect(state.plugins).toContain(plugins[0]);
-    expect(other.plugins).toContain(plugins[1]);
+    expect(each).toHaveLength(2);
+    expect(state.plugins).toContain(each[0]);
+    expect(other.plugins).toContain(each[1]);
   });
 
   test("of plugins with one key, the first is kept, so a later extension can override an earlier one's options", () => {
     const key = new PluginKey("one");
     const a = new Plugin({ key });
     const b = new Plugin({ key });
-    const { plugins } = resolveExtension(union(basics(), definePlugin(a), definePlugin(b), definePlugin(new Plugin({ key: new PluginKey("one") }))));
-    expect(plugins).toContain(a);
-    expect(plugins).not.toContain(b);
+    const resolved = resolveExtension(union(basics(), definePlugin(a), definePlugin(b), definePlugin(new Plugin({ key: new PluginKey("one") }))));
+    expect(resolved.plugins).toContain(a);
+    expect(resolved.plugins).not.toContain(b);
     // A key made apart is another key, however it is named. The others are the transaction log's
     // and the configuration's own.
-    expect(plugins.filter((p) => p.spec.key)).toHaveLength(4);
-    expect(() => EditorState.create({ schema: resolveExtension(basics()).schema, plugins })).not.toThrow();
+    expect(resolved.plugins.filter((p) => p.spec.key)).toHaveLength(4);
+    expect(() => EditorState.create({ schema: resolveExtension(basics()).schema, plugins: resolved.plugins })).not.toThrow();
   });
 
   test("against a running editor's schema, a node or mark it lacks is refused, not left out", () => {
@@ -435,20 +430,16 @@ test("textSlice makes a paragraph a line, blank lines kept, open to join the tex
 });
 
 test("effects: typed values a transaction carries, read back by their kind, in order", () => {
-  const open = defineEffect<number>({ set: true });
-  const close = defineEffect<null>({ set: true });
+  const open = defineEffect<number>();
+  const close = defineEffect<null>();
   const state = createState(basics());
   const tr = addEffects(state.tr, open.of(1), close.of(null));
   addEffects(tr, open.of(2));
   expect(effectValues(tr, open)).toEqual([1, 2]);
-  expect(effectOf(tr, open)).toBe(2);
-  expect(effectOf(tr, close)).toBeNull();
+  expect(effectValues(tr, open).at(-1)).toBe(2);
+  expect(effectValues(tr, close).at(-1)).toBeNull();
   expect(effectValues(tr, close).length > 0).toBe(true);
   expect(effectValues(state.tr, close).length > 0).toBe(false);
-  // Only a kind that sets one value is read last-wins; one that adds is read in order.
-  const add = defineEffect<number>();
-  // @ts-expect-error: `effectOf` takes only a kind declared `set`.
-  effectOf(tr, add);
   expect(effectValues(state.tr, open)).toEqual([]);
 });
 
@@ -458,10 +449,10 @@ test("a dispatch filter replaces a transaction, or drops it by returning null, a
     union(
       basics(),
       withPriority(
-        facets.dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+        defineDispatchFilter((tr) => (tr.getMeta("drop") ? null : tr)),
         Priority.high,
       ),
-      facets.dispatchFilters.of((tr) => {
+      defineDispatchFilter((tr) => {
         later.push(tr.getMeta("name"));
         return tr.setMeta("seen", true);
       }),

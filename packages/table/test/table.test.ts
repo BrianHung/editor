@@ -1,4 +1,4 @@
-import { type Extension, createState, defineNodeAttr, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { createState, defineNodeAttr, defineNodes, definePlugin, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";

@@ -1,4 +1,4 @@
-import { defineNodes, deleteBackward, deleteForward, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, definePlugin, deleteBackward, deleteForward, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 

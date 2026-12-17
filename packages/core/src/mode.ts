@@ -1,20 +1,15 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { definePlugin } from "./builtins";
-import { defineCompartment } from "./compartment";
-import { type Extension, Priority, union, withPriority } from "./extension";
-import { addEffects, defineEffect, effectValues } from "./effect";
-import { defineFacet, facets, facetValue } from "./facet";
-import { isUndoRedo } from "./history";
-import { isRemoteTransaction } from "./remote";
+import { dispatchFilter, plugins } from "./config";
+import { defineCompartment } from "./config";
+import { defineFacet, type Extension, facetValue, Priority, union, withPriority } from "./facet";
+import { isUndoRedo } from "./transaction";
+import { isAllowedDocChange, isRemoteTransaction } from "./transaction";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on
  * it, or `"view"` it.
  */
 export type EditorMode = "edit" | "suggest" | "comment" | "view";
-
-/** Lets a local change through in any mode. */
-const allowed = defineEffect<true>();
 
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
@@ -41,14 +36,6 @@ function allows(state: EditorState, tr: Transaction): boolean {
 const unrecorded = (tr: Transaction, state: EditorState): Transaction | null =>
   modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) && !isUndoRedo(tr, state) ? null : tr;
 
-/** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
-export function allowDocChange(tr: Transaction): Transaction {
-  return addEffects(tr, allowed.of(true));
-}
-
-/** Whether `tr` is marked with `allowDocChange`. */
-export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
-
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
 const guard = new Plugin({
   filterTransaction: (tr, state) => allows(state, tr),
@@ -64,7 +51,7 @@ const guard = new Plugin({
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
 const modeFacet = defineFacet<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  enables: union(definePlugin(guard), withPriority(facets.dispatchFilters.of(unrecorded), Priority.lowest)),
+  enables: union(plugins.of(guard), withPriority(dispatchFilter.of(unrecorded), Priority.lowest)),
   name: "mode",
 });
 
@@ -77,7 +64,7 @@ export interface ModeOptions {
 }
 
 /** The editor's mode, `"edit"` by default, which `setMode` switches while it runs. */
-export function defineMode({ mode = "edit" }: ModeOptions = {}): Extension<never, never> {
+export function defineMode({ mode = "edit" }: ModeOptions = {}): Extension {
   return modeCompartment.of(modeFacet.of(mode));
 }
 

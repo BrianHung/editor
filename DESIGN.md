@@ -25,7 +25,7 @@ CSS tokens for the style, and components you copy into your project and own.
      `EditorState`.
    - A mode (`defineMode`: edit, suggest, comment or view) in a compartment, enforced by one
      `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
-   - Effects (`defineEffect`) and listeners (`transactionListeners`) as CodeMirror has them. An
+   - Effects (`defineEffect`) and listeners (`transactionListener`) as CodeMirror has them. An
      effect that holds a position has a `map`, as `StateEffect.define({ map })` does, so it moves
      when its transaction is applied after other changes. Listeners hear what a view applied, which
      the view records where it dispatches (`dispatchTransaction`, `recordTransactions`), so a plugin's
@@ -179,7 +179,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
   made from the extension, so what changes per editor lives in plugin state or the plugin's view,
   never a module or a closure. A plugin view that a command, a listener or a hook reaches is a
-  `ViewPlugin`, and `pluginViewOf(view, plugin)` reaches it, as CodeMirror's `view.plugin(p)` does.
+  `ViewPlugin`, and `plugin.get(view)` reaches it, as CodeMirror's `view.plugin(p)` does.
   A map keyed by a state (a cache of what it works out) or by a window (a drag over the page) is not
   an editor's, and is allowed. DOM comes from the view's own document, and a node is told by
   `nodeType` (core's `isDOMElement`, `isDOMNode`), as prosemirror-view does, since `instanceof Element` is

@@ -5,7 +5,7 @@ import { defaultAction, keepFocus } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import { useTableControlsLabels } from "./labels";
 import type { UseTableControls } from "./use-table-controls";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 const Context = createContext<UseTableControls | null>(null);
 

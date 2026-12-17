@@ -1,14 +1,5 @@
-import {
-  addEffects,
-  changedMapping,
-  defineEffect,
-  effectOf,
-  type Filled,
-  isComposing,
-  isRemoteTransaction,
-  mapPosOrNull,
-  skipHistory,
-} from "@editor-components/core";
+import { addEffects, defineEffect, effectValues, type Filled, isRemoteTransaction } from "@editor-components/core";
+import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -21,7 +12,7 @@ export interface DatePicker extends Filled<DateValue> {
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
-const setOpen = defineEffect<number | null>({ set: true, map: mapPosOrNull });
+const setOpen = defineEffect<number | null>({ map: mapPosOrNull });
 
 const key = new PluginKey<number | null>("date-picker");
 
@@ -217,7 +208,7 @@ export const datePickerPlugin = () =>
     state: {
       init: () => null,
       apply(tr, pos, _old, state) {
-        const set = effectOf(tr, setOpen);
+        const set = effectValues(tr, setOpen).at(-1);
         if (set !== undefined) return set;
         if (pos == null || (!tr.docChanged && !tr.selectionSet)) return pos;
         const at = tr.docChanged ? follow(pos, tr) : pos;

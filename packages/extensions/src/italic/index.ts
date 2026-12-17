@@ -2,7 +2,7 @@ import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, unio
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
-/** Toggle italic on the selection: ⌘I. Move it with `toggleItalic.bind(keys)`. */
+/** Toggle italic on the selection: ⌘I. Move it with `toggleItalic.keys(keys)`. */
 export const toggleItalic = defineCommand({ name: "toggleItalic", keys: ["Mod-i"], priority: Priority.default, fallback: toggleMark("em") });
 
 /** Options for `defineItalic`. */

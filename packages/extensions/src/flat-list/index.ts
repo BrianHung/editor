@@ -30,7 +30,7 @@ import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTas
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
-import { splitPlainLine, unwrapBarePlainItems } from "./plain";
+import { keepingPlainItems, splitPlainLine } from "./plain";
 
 export { flatListAttrsOf } from "./attrs";
 
@@ -143,11 +143,10 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
     definePlugin(createListEventPlugin()),
     defineFolding(labels),
-    definePlugin(unwrapBarePlainItems),
     enter.handler(splitPlainLine),
-    enter.handler(createSplitListCommand({ strict: true })),
-    deleteBackward.handler(joinListUp),
-    deleteBackward.handler(joinAfterList(isListNode)),
+    enter.handler(keepingPlainItems(createSplitListCommand({ strict: true }))),
+    deleteBackward.handler(keepingPlainItems(joinListUp)),
+    deleteBackward.handler(keepingPlainItems(joinAfterList(isListNode))),
     indent.handler(indentList),
     outdent.handler(outdentList),
     defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),

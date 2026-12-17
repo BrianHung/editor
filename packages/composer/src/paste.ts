@@ -1,4 +1,5 @@
-import { definePlugin, type Extension, isEditable, leafText, Priority, withPriority } from "@editor-components/core";
+import { definePlugin, type Extension, isEditable, Priority, withPriority } from "@editor-components/core";
+import { leafText } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
 import { attachText, pastedFile } from "./commands";
 import { handlersOf } from "./handlers";
@@ -19,7 +20,7 @@ export interface PasteAsAttachmentOptions {
  * measured, and attached, as the text it becomes. Needs `defineComposer({ attachments: true })`; how the chip looks is the tray's
  * (`data-pasted`, `AttachmentLines`, `AttachmentEdit`).
  */
-export function definePasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension<never, never> {
+export function definePasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension {
   // Before the text's own paste handling (Markdown, code from an editor, at high priority), which would
   // take it inline, whatever order the extensions come in.
   return withPriority(

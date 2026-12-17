@@ -1,4 +1,5 @@
-import { defineCommand, facetValue, isComposing, type NamedCommand, Priority } from "@editor-components/core";
+import { defineCommand, facetValue, type NamedCommand, Priority } from "@editor-components/core";
+import { isComposing } from "@editor-components/core/internal";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { acceptCompletion, closeCompletion, closeCompletionSubmenu, moveCompletionHighlight, openCompletion, openCompletionSubmenu } from "./commands";

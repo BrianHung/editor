@@ -1,4 +1,5 @@
-import { createState, definePlugin, filterDispatch, parseContent, union } from "@editor-components/core";
+import { createState, definePlugin, parseContent, union } from "@editor-components/core";
+import { filterDispatch } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, ySyncPlugin } from "y-prosemirror";

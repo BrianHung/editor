@@ -1,4 +1,5 @@
-import { editorError, indent, isDOMNode, Priority, withPriority } from "@editor-components/core";
+import { indent, Priority, withPriority } from "@editor-components/core";
+import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";

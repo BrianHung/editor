@@ -29,7 +29,7 @@ export const math: string[][] = [
   ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
   ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
   ["Backspace right after either", "The text back, as typed"],
-  ["⌘⌥E", "The selected text as an inline equation (`insertMathInline`, which `insertMathInline.bind(keys)` moves). Not with `{ inline: false }`"],
+  ["⌘⌥E", "The selected text as an inline equation (`insertMathInline`, which `insertMathInline.keys(keys)` moves). Not with `{ inline: false }`"],
   ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
 ];
 
@@ -66,7 +66,7 @@ export const extensionParts: [string, string][] = [
   ["definePlugin", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
   ["defineKeymap", "Key bindings; higher priorities run first."],
   ["defineInputRule", "Input rules, such as Markdown shortcuts."],
-  ["defineNodeViews({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
+  ["nodeViews.of({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
 ];
 
 export const extensionPoints: [string, string][] = [
@@ -85,12 +85,12 @@ export const extensionPoints: [string, string][] = [
     "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`.",
   ],
   [
-    "ViewPlugin, pluginViewOf(view, plugin)",
+    "ViewPlugin, plugin.get(view)",
     "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
   ],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
-    "facets.dispatchFilters",
+    "dispatchFilters",
     "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them.",
   ],
   [
@@ -99,7 +99,7 @@ export const extensionPoints: [string, string][] = [
   ],
   [
     "defineEffect<T>({ map, set })",
-    "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads.",
+    "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `defineEffect({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads.",
   ],
 ];
 
@@ -1007,8 +1007,10 @@ export const modeApi: string[][] = [
   ["`defineMode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
   ["`setMode(mode)`", "The command that switches to another mode."],
   ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
-  ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
-  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `facets.dispatchFilters`."],
+  ["`allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
+  ["`directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as it is."],
+  ["`bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
+  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`ModeLabels`", "Each mode's `aria-description`: a context taking any of the modes' words, English for the rest."],
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],

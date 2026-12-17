@@ -73,8 +73,8 @@ declare module "@editor-components/core" {
 }
 type NodeProps = NodeViewComponentProps["nodeProps"];
 declare function useNodeProps(): NodeProps;
-declare function defineNodeComponents(components: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Extension<never, never>;
-declare function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension<never, never>;
+declare function defineNodeComponents(components: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Extension;
+declare function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension;
 interface VirtualAnchor {
     getBoundingClientRect: () => DOMRect;
     contextElement?: Element | undefined;

@@ -4,14 +4,13 @@ import {
   type DiagnosticCode,
   type EditorMode,
   type Extension,
-  changedMapping,
-  filterDispatch,
-  logWarning,
   parseContent,
   resolveExtension,
   setMode,
   union,
 } from "@editor-components/core";
+import { changedMapping, logWarning } from "@editor-components/core/internal";
+import { filterDispatch } from "@editor-components/core";
 import { recordTransactions, rebaseTransaction } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Plugin, type Transaction } from "prosemirror-state";

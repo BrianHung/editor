@@ -81,7 +81,7 @@ proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
 
 A review of the changes since an earlier version (`defineReview`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
 
-The edit is rewritten before it is applied, in a dispatch filter (`facets.dispatchFilters`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `defineSuggestions`, the suggest mode changes nothing.
+The edit is rewritten before it is applied, in a dispatch filter (`dispatchFilter`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `defineSuggestions`, the suggest mode changes nothing.
 
 ## API Reference
 

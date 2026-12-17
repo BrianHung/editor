@@ -1,5 +1,6 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenuAtPointer } from "@editor-components/block-handle";
-import { editorError, isDOMElement, isDOMNode, sequence } from "@editor-components/core";
+import { isDOMElement, sequence } from "@editor-components/core";
+import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type BlockRange, blockRangeAt, blockRangeOf, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";

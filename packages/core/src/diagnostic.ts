@@ -1,8 +1,11 @@
+import type { DiagnosticCodes } from "./diagnostic-codes";
+
 /**
  * What a diagnostic is called, `<package>/<what>` in kebab-case: `"core/not-in-schema"`,
- * `"comments/range-outside-doc"`. Each is listed in docs/api-conventions.md's table.
+ * `"comments/range-outside-doc"`. One of `DiagnosticCodes`, which another package adds to; each is
+ * listed in docs/api-conventions.md's table.
  */
-export type DiagnosticCode = `${string}/${string}`;
+export type DiagnosticCode = keyof DiagnosticCodes;
 
 /** A diagnostic: a code that a test or a log can switch on, and words for a person. */
 export interface EditorDiagnostic {

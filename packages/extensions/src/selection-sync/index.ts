@@ -1,4 +1,5 @@
-import { skipHistory, definePlugin, Priority, withPriority } from "@editor-components/core";
+import { definePlugin, Priority, withPriority } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 

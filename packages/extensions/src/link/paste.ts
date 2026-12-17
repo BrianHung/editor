@@ -1,11 +1,9 @@
 import {
-  skipHistory,
   addEffects,
-  changedMapping,
   defineEffect,
   defineFacet,
   definePlugin,
-  effectOf,
+  effectValues,
   facetValue,
   isEditable,
   isInCode,
@@ -13,6 +11,7 @@ import {
   Priority,
   withPriority,
 } from "@editor-components/core";
+import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { closeHistory } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { canMarkAt } from "../utils/marks";
@@ -37,7 +36,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = defineEffect<PastedLink>({ set: true });
+const pasted = defineEffect<PastedLink>();
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
@@ -52,7 +51,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
   state: {
     init: () => null,
     apply(tr, link, _old, state) {
-      const set = effectOf(tr, pasted);
+      const set = effectValues(tr, pasted).at(-1);
       if (set) return set;
       if (!link || !(tr.docChanged || tr.selectionSet)) return link;
       if (!isRemoteTransaction(tr, state)) return null;

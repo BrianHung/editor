@@ -1,60 +1,63 @@
-export { type Extension, type ExtensionContext, type MarksOf, type NodesOf, type PluginSource, Priority, union, withPriority } from "./extension";
+export { type KeyBindings, keymap } from "./facet";
+export { Compartment, defineCompartment } from "./config";
 export {
+  type CombinedConfig,
+  combineConfig,
+  type Extension,
+  type ExtensionContext,
+  defineFacet,
+  Facet,
+  type FacetConfig,
+  facetValue,
+  type Filled,
+  type MarksOf,
+  type NodesOf,
+  Priority,
+  union,
+  withPriority,
+} from "./facet";
+export {
+  type ComponentTypes,
+  defineBlockMarks,
+  defineDispatchFilter,
   defineKeymap,
-  type KeyBindings,
   defineMarks,
   defineNodeAttr,
   defineNodes,
   defineNodeViews,
   definePlugin,
-  type NodeAttrSpec,
-  type NodeAttrTarget,
-  type SpecMap,
-} from "./builtins";
-export { defineInputRule } from "./input-rules";
-export { type Compartment, defineCompartment } from "./compartment";
-export {
-  addEffects,
-  defineEffect,
-  type Effect,
-  type EffectSpec,
-  type EffectType,
-  effectOf,
-  effectsIn,
-  effectValues,
-  type SetEffectType,
-} from "./effect";
-export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
-export { allowDocChange, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
-export {
-  type CombinedConfig,
-  type ComponentTypes,
-  combineConfig,
-  defineFacet,
-  type Facet,
-  type FacetConfig,
-  type Filled,
-  facets,
-  facetValue,
+  blockMarks,
+  dispatchFilter,
+  markComponents,
+  markSpecs,
+  nodeAttr,
+  nodeComponents,
+  nodeSpecs,
+  nodeViews,
+  plugins,
   type MarkComponent,
+  type NodeAttrSpec,
   type NodeComponent,
-} from "./facet";
-export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
-export { type CreateStateOptions, createState, setContent } from "./state";
-export { dispatchTransaction, filterDispatch } from "./dispatch";
-export { sequence } from "./transaction";
-export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
-export { historyTransactions, imeCompositionOf, isUndoRedo, setUndoGroup, skipHistory, skipsHistory, undoGroupOf } from "./history";
+  type PluginSource,
+  type SpecMap,
+} from "./config";
+export { defineInputRule, inputRule } from "./input-rules";
+export { addEffects, defineEffect, Effect, type EffectSpec, EffectType, effectValues } from "./transaction";
 export {
-  positionFinders,
-  isRemoteTransaction,
-  type KeptPosition,
-  keptPositions,
-  remoteEffect,
-  positionFinderOf,
-  remoteTransactions,
-} from "./remote";
-export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
+  addTransactionListener,
+  dispatchTransaction,
+  filterDispatch,
+  onEffect,
+  type TransactionListener,
+  type TransactionUpdate,
+  transactionListener,
+} from "./view";
+export { type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
+export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
+export { type CreateStateOptions, createState, setContent } from "./content";
+export { resolveExtension, type ResolveExtensionOptions, type ResolvedExtension, type Components } from "./config";
+export { sequence } from "./transaction";
+export { isRemoteTransaction } from "./transaction";
 export {
   ariaKeyShortcuts,
   clearFormatting,
@@ -72,19 +75,18 @@ export {
   type NamedCommand,
   outdent,
   redo,
-  type StateLike,
   setBlockType,
   toggleBlockType,
   toggleMark,
   toggleWrap,
   undo,
-  wrapIn,
 } from "./commands";
-export { isComposing, isComposingKey, watchCompositions } from "./composing";
-export { isDOMElement, isDOMNode } from "./dom";
-export { addAttrs } from "./schema";
-export { pluginViewOf, ViewPlugin } from "./plugin-view";
-export { isInCode, leafText, pasteOneLine, textSlice } from "./text";
-export { randomId } from "./id";
-export { type AttrsOf, type AttrType, attrsReader } from "./attrs";
-export { type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorErrorOptions, editorError, isEditorError, logWarning } from "./diagnostic";
+export { isComposingKey } from "./dom";
+export { isDOMElement } from "./dom";
+export { ViewPlugin } from "./view";
+export { isInCode } from "./content";
+export { type DiagnosticCode, type EditorDiagnostic, type EditorError, isEditorError } from "./diagnostic";
+export { attrsReader, type AttrsOf } from "./attrs";
+export { allowDocChange, bookkeeping, directEdit, isAllowedDocChange, isDirectEdit } from "./transaction";
+export { keepsBlockMarks } from "./node-marks";
+export type { DiagnosticCodes } from "./diagnostic-codes";

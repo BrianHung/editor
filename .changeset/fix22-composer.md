@@ -2,4 +2,4 @@
 "@editor-components/composer": patch
 ---
 
-`defineComposer` and `definePasteAsAttachment` return `Extension<never, never>`.
+`defineComposer` and `definePasteAsAttachment` return `Extension`.

@@ -1,15 +1,5 @@
-import {
-  skipHistory,
-  allowDocChange,
-  changedRanges,
-  definePlugin,
-  type Extension,
-  isRemoteTransaction,
-  pluginViewOf,
-  transactionListeners,
-  union,
-  ViewPlugin,
-} from "@editor-components/core";
+import { bookkeeping, definePlugin, type Extension, isRemoteTransaction, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import { isSafeURL } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
@@ -92,8 +82,8 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: title || url, icon: title ? iconOf(meta?.icon) : null });
     }
   });
-  // The page's title isn't the reader's edit: no mode refuses it, as a bookmark's card isn't refused.
-  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
+  // The page's title isn't the reader's edit, as a bookmark's card isn't.
+  if (tr.docChanged) view.dispatch(bookkeeping(tr));
 }
 
 /** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */
@@ -134,15 +124,15 @@ class Lookups implements PluginView {
  * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
  * counted or dropped however many mentions a paste brings.
  */
-export function defineLinkLookups(resolveLink: ResolveLink): Extension<never, never> {
-  const lookups = new ViewPlugin((view) => new Lookups(view, resolveLink));
+export function defineLinkLookups(resolveLink: ResolveLink): Extension {
+  const lookups = ViewPlugin.define((view) => new Lookups(view, resolveLink));
   return union(
     definePlugin(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
-    transactionListeners.of(({ view, transactions, state, gap }) => {
+    transactionListener.of(({ view, transactions, state, gap }) => {
       const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-      if (ranges.length) pluginViewOf(view, lookups)?.look(waiting(state.doc, ranges));
+      if (ranges.length) lookups.get(view)?.look(waiting(state.doc, ranges));
     }),
   );
 }

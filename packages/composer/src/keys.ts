@@ -52,33 +52,33 @@ export const focusAttachments = defineCommand({ name: "focusAttachments", keys: 
  */
 
 /** Enter sends, and ⌘Enter (Ctrl+Enter) too. The default. */
-export const sendOnEnter = (): Extension<never, never> => sendMessage.bind(["Enter", "Mod-Enter"]);
+export const sendOnEnter = (): Extension => sendMessage.keys(["Enter", "Mod-Enter"]);
 
 /** ⌘Enter (Ctrl+Enter) sends, and Enter is the text's: pair it with `newLineOnEnter()`. */
-export const sendOnModEnter = (): Extension<never, never> => sendMessage.bind(["Mod-Enter"]);
+export const sendOnModEnter = (): Extension => sendMessage.keys(["Mod-Enter"]);
 
 /** Shift+Enter starts a line: the next list item, a line in code, else a new paragraph. The default. */
-export const newLineOnShiftEnter = (): Extension<never, never> => newLine.bind(["Shift-Enter"]);
+export const newLineOnShiftEnter = (): Extension => newLine.keys(["Shift-Enter"]);
 
 /** Enter starts a line, and Shift+Enter too, for a box that sends on ⌘Enter (`sendOnModEnter()`). */
-export const newLineOnEnter = (): Extension<never, never> => newLine.bind(["Enter", "Shift-Enter"]);
+export const newLineOnEnter = (): Extension => newLine.keys(["Enter", "Shift-Enter"]);
 
 /** Escape leaves an edit without saving (`onCancel`), and is the editor's own otherwise. The default. */
-export const cancelOnEscape = (): Extension<never, never> => cancelEdit.bind(["Escape"]);
+export const cancelOnEscape = (): Extension => cancelEdit.keys(["Escape"]);
 
 /**
  * ↑ in an empty box brings back the last message sent from it, and again, on its first line, the
  * one before; ↓ on its last line goes forward, to an empty box after the newest. A message recalled
  * and changed is a draft, whose arrows move the caret.
  */
-export const recallOnArrows = (): Extension<never, never> => union(recallPreviousMessage.bind(["ArrowUp"]), recallNextMessage.bind(["ArrowDown"]));
+export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(["ArrowUp"]), recallNextMessage.keys(["ArrowDown"]));
 
 /** ↑ in an empty box opens your last message to edit (`onEditLast`); with text, or without `onEditLast`, it moves the caret. */
-export const editLastOnArrowUp = (): Extension<never, never> => editLastMessage.bind(["ArrowUp"]);
+export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
 /**
  * In a list, the keys that send and start a line both start the next item, and on an empty item
  * leave the whole list; out of a list, they send and start a line as ever. The Send button still
  * sends: it is the send key's only (`sendMessage.keyHandler`).
  */
-export const continueListOnSend = (): Extension<never, never> => union(sendMessage.keyHandler(continueOrLeaveList), newLine.handler(continueOrLeaveList));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler(continueOrLeaveList), newLine.handler(continueOrLeaveList));

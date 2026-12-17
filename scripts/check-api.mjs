@@ -13,9 +13,9 @@ import { fileURLToPath } from "node:url";
 import { booleanBundles, camelCaseValues, productNames } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
-// What an exported function returns, right after its parameters: `Extension` alone, or with a
-// `string` name. A method (a compartment's `get`) may hold any extension.
-const WIDE_EXTENSION = /^\s*declare (?:function|const)\b.*(?:=>|\)\s*:)\s*(?:[\w$]+\.)?Extension(?:(?!<)\b|<[^>]*\bstring\b)/;
+// What an exported function returns, right after its parameters: an `Extension` with a `string`
+// name, which has lost its names. A bare `Extension` adds none.
+const WIDE_EXTENSION = /^\s*declare (?:function|const)\b.*(?:=>|\)\s*:)\s*(?:[\w$]+\.)?Extension<[^>]*\bstring\b/;
 
 const MAX_BOOLEANS = 3;
 
@@ -44,7 +44,7 @@ for (const dir of readdirSync(root)) {
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
 if (wide.length)
   console.error(
-    `Functions returning an Extension without its node and mark names; give the return type, \`Extension<never, never>\` for one that adds none:\n  ${wide.join("\n  ")}`,
+    `Functions returning an Extension without its node and mark names; give the return type its names (a bare \`Extension\` adds none):\n  ${wide.join("\n  ")}`,
   );
 if (bundles.length)
   console.error(

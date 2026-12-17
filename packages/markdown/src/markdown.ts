@@ -1,14 +1,15 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { editorError, facetValue } from "@editor-components/core";
+import { facetValue } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 import MarkdownIt from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
-import { type Fragment, type Mark, type Node, type Schema, Slice } from "prosemirror-model";
+import { type Fragment, type Node, type Schema, Slice } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { frontMatterOf, readFrontMatter } from "./front-matter";
 import { inSchema, restoreExcludedMarks, taskItems, unknownTokens } from "./parse";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
-import { escapes, expelWhitespace, textWriter } from "./serialize";
+import { escapes, textWriter, whitespaceExpeller } from "./serialize";
 
 /**
  * What a parsed document's text read as: its content, less the nodes the schema puts before any
@@ -34,8 +35,8 @@ export class Markdown {
   /** Reads documents, by the rules' `tokens`, over markdown-it with the rules' `plugins`. */
   readonly parser: MarkdownParser;
   private readonly frontMatter: readonly FrontMatterRule[];
-  /** Whether a mark's writer moves whitespace at its ends out of it. */
-  private readonly expels: (mark: Mark) => boolean;
+  /** The document with whitespace out of the marks the writer would move it out of: what it writes, and reads. */
+  private readonly expel: (doc: Node) => Node;
 
   constructor(
     readonly schema: Schema,
@@ -71,7 +72,7 @@ export class Markdown {
     this.parser = new MarkdownParser(schema, md, tokens);
     restoreExcludedMarks(this.parser, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
-    this.expels = (mark) => !!marks[mark.type.name]?.expelEnclosingWhitespace;
+    this.expel = whitespaceExpeller(this.serializer);
   }
 
   /** `doc` as Markdown, front matter first when a rule writes some. */
@@ -79,7 +80,7 @@ export class Markdown {
     const data: Record<string, unknown> = Object.assign({}, ...this.frontMatter.map((r) => r.write?.(doc) ?? {}));
     const keys = Object.entries(data).filter(([, value]) => value !== undefined);
     const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
-    const body = this.serializer.serialize(expelWhitespace(doc, this.expels), { tightLists: true });
+    const body = this.serializer.serialize(this.expel(doc), { tightLists: true });
     return head + body + (body ? "\n" : "");
   }
 
@@ -94,7 +95,7 @@ export class Markdown {
     let doc = this.parser.parse(head ? text.slice(head.end) : text, { schema: this.schema });
     const data = readFrontMatter(head?.yaml ?? "");
     for (const rule of this.frontMatter) if (rule.read) doc = rule.read(doc, data);
-    return doc;
+    return this.expel(doc);
   }
 }
 

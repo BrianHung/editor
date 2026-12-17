@@ -1,4 +1,4 @@
-import { defineInputRule, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
+import { defineInputRule, defineNodes, definePlugin, enter, isActive, isDOMElement, setBlockType, union } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";

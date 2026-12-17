@@ -1,7 +1,7 @@
 import { type Collaborator, collaboratorsOf } from "@editor-components/collaboration";
 import { useEditorState } from "@editor-components/react";
 import { samePeople } from "#internal";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 const sameList = (a: readonly Collaborator[] | null, b: readonly Collaborator[] | null) => a === b || (!!a && !!b && samePeople(a, b));
 

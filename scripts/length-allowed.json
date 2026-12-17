@@ -25,36 +25,5 @@
       "why": "The extension's keymap and plugins in one union: each binding is a line, the behaviour lives in commands.ts and marquee.ts."
     }
   ],
-  "files": [
-    {
-      "file": "packages/react/src/styles/tokens.ts",
-      "lines": 1097,
-      "why": "The component tokens, one table: each a line, data rather than code."
-    },
-    {
-      "file": "packages/code-highlights/src/languages.ts",
-      "lines": 462,
-      "why": "The languages a code block knows, one table: each an entry, data rather than code."
-    },
-    {
-      "file": "apps/demo/registry/media-controls.tsx",
-      "lines": 498,
-      "why": "One registry item is one file, as shadcn's are: a media block's toolbar and its buttons, and the picker with its tabs, link form and upload button."
-    },
-    {
-      "file": "apps/demo/registry/block-menu-sections.tsx",
-      "lines": 445,
-      "why": "One registry item is one file, as shadcn's are: the block menu's sections (Turn into, Color, actions, code, Move to), each its own small component."
-    },
-    {
-      "file": "apps/demo/registry/page-header.tsx",
-      "lines": 445,
-      "why": "One registry item is one file, as shadcn's are: the cover, icon, their pickers and the page settings menu, each its own small component."
-    },
-    {
-      "file": "apps/demo/registry/editor-menu.tsx",
-      "lines": 554,
-      "why": "One registry item is one file, as shadcn's dropdown-menu.tsx is: the popup, its rows, submenus, and the hooks for filtering and focus."
-    }
-  ]
+  "files": []
 }

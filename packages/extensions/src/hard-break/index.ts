@@ -1,4 +1,5 @@
-import { changedRanges, defineKeymap, defineNodes, definePlugin, isRemoteTransaction, union } from "@editor-components/core";
+import { defineKeymap, defineNodes, definePlugin, isRemoteTransaction, union } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core/internal";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import { type Command, Plugin, TextSelection, type Transaction } from "prosemirror-state";
 

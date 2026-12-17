@@ -136,9 +136,9 @@ import { useKeymap } from "@editor-components/react";
 // ⌘Enter sends, Enter starts a line.
 union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
 // Alt+Enter sends too: a bind above the behavior's wins.
-union(defineComposer(), sendOnModEnter(), newLineOnEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
+union(defineComposer(), sendOnModEnter(), newLineOnEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
 // Shift+Enter does nothing special: take the command off its keys.
-union(defineComposer(), withPriority(newLine.bind([]), Priority.high), defineMessage());
+union(defineComposer(), withPriority(newLine.keys([]), Priority.high), defineMessage());
 // Tab always moves focus: a null key reaches no keymap below it.
 union(defineComposer(), withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
 

@@ -1,6 +1,5 @@
-import { defineNodes, union } from "@editor-components/core";
+import { defineNodes, getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { getHTML } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
 import { codePreviewOf, defineMermaid, renderMermaid, setCodePreview, zoomDiagram } from "../src";

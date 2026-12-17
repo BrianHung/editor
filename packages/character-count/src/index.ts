@@ -1,14 +1,5 @@
-import {
-  defineFacet,
-  definePlugin,
-  type Extension,
-  type Facet,
-  facetValue,
-  imeCompositionOf,
-  isUndoRedo,
-  isRemoteTransaction,
-  leafText,
-} from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { imeCompositionOf, isUndoRedo, leafText } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 
@@ -172,6 +163,6 @@ export function characterCountOf(state: EditorState): CharacterCountState {
  * `characterCountOf` and `useCharacterCount` report. Counting needs no extension:
  * `countText(state.doc)`.
  */
-export function defineCharacterCount(options: CharacterCountOptions = {}): Extension<never, never> {
+export function defineCharacterCount(options: CharacterCountOptions = {}): Extension {
   return limitsFacet.of(options);
 }

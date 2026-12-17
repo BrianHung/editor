@@ -4,7 +4,7 @@ import { defaultAction, keepFocus, useEditorView } from "@editor-components/reac
 import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
 import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
-import { editorError } from "@editor-components/core";
+import { editorError } from "@editor-components/core/internal";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 

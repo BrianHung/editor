@@ -1,7 +1,7 @@
 import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { history, undo } from "prosemirror-history";
-import { keymap } from "prosemirror-keymap";
+import { keymap as keymapPlugin } from "prosemirror-keymap";
 import { Schema } from "prosemirror-model";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { type Command, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
@@ -11,17 +11,16 @@ import { describe, expect, test } from "vitest";
 import {
   addEffects,
   createState,
-  dispatchTransaction,
   defineEffect,
   defineKeymap,
   defineMarks,
   defineMode,
   defineNodes,
   definePlugin,
+  dispatchTransaction,
   getHTML,
   getText,
   isActive,
-  isAllowedDocChange,
   onEffect,
   resolveExtension,
   sequence,
@@ -29,6 +28,7 @@ import {
   toggleMark,
   union,
 } from "../src";
+import { isAllowedDocChange } from "../src";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {
@@ -37,7 +37,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
         defineNodes(nodes),
         defineNodes(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         defineMarks(marks),
-        definePlugin([history(), dropCursor(), gapCursor(), tableEditing(), keymap({ "Mod-z": undo })]),
+        definePlugin([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
       ),
       { content: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>" },
     );
@@ -99,8 +99,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
   test("sequence runs commands in order as one undo step; if one doesn't apply, none do", () => {
     const view = make();
     expect(sequence(toggleMark("strong"), toggleMark("em"))(view.state, view.dispatch)).toBe(true);
-    expect(isActive(view, "strong") && isActive(view, "em")).toBe(true);
-    expect(isActive(view, view.state.schema.marks.strong!)).toBe(true);
+    expect(isActive(view.state, "strong") && isActive(view.state, "em")).toBe(true);
+    expect(isActive(view.state, view.state.schema.marks.strong!)).toBe(true);
     undo(view.state, view.dispatch);
     expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
     expect(sequence(toggleMark("strong"), () => false, toggleMark("em"))(view.state, view.dispatch)).toBe(false);
@@ -188,14 +188,14 @@ describe("helpers: sequence, isActive, content in and out", () => {
     const view = make();
     setContent("<blockquote><h2>t</h2></blockquote>")(view.state, view.dispatch);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-    expect(isActive(view, "heading", { level: 2 })).toBe(true);
+    expect(isActive(view.state, "heading", { level: 2 })).toBe(true);
     expect(isActive(view.state, "heading", { level: 1 })).toBe(false);
-    expect(isActive(view, "blockquote")).toBe(true);
-    expect(isActive(view, view.state.schema.nodes.heading!, { level: 2 })).toBe(true);
-    expect(isActive(view, "nope")).toBe(false);
+    expect(isActive(view.state, "blockquote")).toBe(true);
+    expect(isActive(view.state, view.state.schema.nodes.heading!, { level: 2 })).toBe(true);
+    expect(isActive(view.state, "nope")).toBe(false);
     setContent("<p>a</p><hr><p>b</p>")(view.state, view.dispatch);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
-    expect(isActive(view, "horizontal_rule")).toBe(true);
+    expect(isActive(view.state, "horizontal_rule")).toBe(true);
     view.destroy();
   });
 

@@ -1,4 +1,5 @@
-import { isComposingKey, watchCompositions } from "@editor-components/core";
+import { isComposingKey } from "@editor-components/core";
+import { watchCompositions } from "@editor-components/core/internal";
 
 /** A key event as a field's handler gets it. */
 export interface FieldKeyEvent {

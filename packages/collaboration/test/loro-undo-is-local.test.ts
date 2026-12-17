@@ -1,4 +1,5 @@
-import { createState, definePlugin, dispatchTransaction, isUndoRedo, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
+import { createState, definePlugin, dispatchTransaction, isRemoteTransaction, transactionListener, union } from "@editor-components/core";
+import { isUndoRedo } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, undo } from "loro-prosemirror";
@@ -24,7 +25,7 @@ test("Loro's undo of this person's own typing is this person's edit, not another
         defineBasicExtension(),
         defineLoroSync({ doc }),
         definePlugin(LoroUndoPlugin({ doc })),
-        transactionListeners.of(({ transactions, state }) => {
+        transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions)
             if (tr.docChanged) {
               remote.push(isRemoteTransaction(tr, state));

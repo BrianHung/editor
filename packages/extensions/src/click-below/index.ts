@@ -1,4 +1,5 @@
-import { skipHistory, definePlugin, insertParagraph, isDOMElement, Priority, withPriority } from "@editor-components/core";
+import { definePlugin, insertParagraph, isDOMElement, Priority, withPriority } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 

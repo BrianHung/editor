@@ -1,4 +1,5 @@
-import { addEffects, createState, getHTML, getText, remoteEffect, union } from "@editor-components/core";
+import { addEffects, createState, getHTML, getText, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";

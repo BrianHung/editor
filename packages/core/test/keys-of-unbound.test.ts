@@ -4,7 +4,7 @@ import { ariaKeyShortcuts, createState, defineCommand, defineKeymap, defineNodes
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
-// A higher keymap's `null` takes the key from every lower keymap (facets.keymaps), so the command no
+// A higher keymap's `null` takes the key from every lower keymap (keymap), so the command no
 // longer runs on it, and `keysOf` doesn't name it: no `aria-keyshortcuts` filled from it (toolbar, a
 // fold's arrow, a to-do's line) announces a key that does nothing.
 test("keysOf leaves out a key a higher keymap unbound with null", () => {

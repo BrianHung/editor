@@ -1,4 +1,5 @@
-import { addEffects, allowDocChange, defineCommand, defineEffect, insertParagraph, modeOf, Priority, skipHistory, union } from "@editor-components/core";
+import { addEffects, defineCommand, defineEffect, directEdit, insertParagraph, modeOf, Priority, union } from "@editor-components/core";
+import { skipHistory } from "@editor-components/core/internal";
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
@@ -192,8 +193,8 @@ export const blocksMovedOut = defineEffect<MovedBlocks>();
  * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
  * heard as `blocksMovedOut` once the transaction is applied. Only in the `"edit"` mode: a move
  * can't be a suggestion, as rejecting its deletion would leave the blocks in both places, so it is
- * marked `allowDocChange` for `proposeEdit` to let through too. Kept out of the undo history for
- * the same reason: undo would copy the blocks back while the host keeps them.
+ * a `directEdit`, which `proposeEdit` lets through too. Kept out of the undo history for the same
+ * reason: undo would copy the blocks back while the host keeps them.
  */
 export const moveBlocksOut =
   (to: string): Command =>
@@ -201,7 +202,7 @@ export const moveBlocksOut =
     const range = blockRangeOf(state);
     if (!range || modeOf(state) !== "edit") return false;
     const content = state.doc.slice(range.from, range.to);
-    const moving = (tr: Transaction) => addEffects(allowDocChange(skipHistory(tr)), blocksMovedOut.of({ to, content }));
+    const moving = (tr: Transaction) => addEffects(directEdit(skipHistory(tr)), blocksMovedOut.of({ to, content }));
     return deleteBlock(state, dispatch && ((tr) => dispatch(moving(tr))), view);
   };
 
@@ -263,7 +264,7 @@ export const selectBlockAt =
 /**
  * Move the selected blocks above the block before them, keeping the selection on them (⌘⇧↑, ⌥⇧↑).
  * Doesn't apply at the start of their container, but in a flat list's item, where they move out
- * to the item's own level, above it. A named command: move its keys with `moveBlockUp.bind(keys)`.
+ * to the item's own level, above it. A named command: move its keys with `moveBlockUp.keys(keys)`.
  */
 export const moveBlockUp = defineCommand({
   name: "moveBlockUp",
@@ -286,7 +287,7 @@ export const duplicateBlock = defineCommand({ name: "duplicateBlock", keys: ["Mo
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
  * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
- * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.bind(["Mod-Shift-d"])`.
+ * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.keys(["Mod-Shift-d"])`.
  */
 export function defineBlockActions() {
   return union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap);

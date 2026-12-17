@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, defineNodes, union, withPriority } from "@editor-components/core";
+import { defineKeymap, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs } from "../block-types";
 import { textBlockType } from "../utils/text-block";
 import type { Command } from "prosemirror-state";

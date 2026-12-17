@@ -5,11 +5,11 @@ import {
   definePlugin,
   indent,
   insertParagraph,
+  isDOMElement,
   outdent,
   Priority,
   union,
   withPriority,
-  isDOMElement,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";

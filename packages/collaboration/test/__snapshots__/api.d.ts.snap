@@ -14,7 +14,7 @@ interface CollaborationCursorsOptions {
     collaborators?: readonly Collaborator[] | undefined;
     idleAfter?: number | undefined;
 }
-declare const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension<never, never>;
+declare const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension;
 declare function setCollaborators(collaborators: readonly Collaborator[]): Command;
 declare function collaboratorsOf(state: EditorState): readonly Collaborator[] | null;
 export { type CollaborationCursorsOptions, type Collaborator, type CollaboratorIdentity, collaboratorsOf, defineCollaborationCursors, setCollaborators };
@@ -25,7 +25,7 @@ import { ySyncPlugin } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
-declare function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension<never, never>;
+declare function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension;
 interface YjsCursorsOptions {
     awareness: Awareness;
     user?: {
@@ -34,14 +34,14 @@ interface YjsCursorsOptions {
     } | undefined;
     idleAfter?: number | undefined;
 }
-declare function defineYjsCursors({ awareness, user, idleAfter }: YjsCursorsOptions): Extension<never, never>;
-declare function defineYjsPositions(): Extension<never, never>;
+declare function defineYjsCursors({ awareness, user, idleAfter }: YjsCursorsOptions): Extension;
+declare function defineYjsPositions(): Extension;
 export { type YjsCursorsOptions, type YjsSyncOptions, defineYjsCursors, defineYjsPositions, defineYjsSync };
 
 // ./loro
 import { Extension } from "@editor-components/core";
 import { CursorEphemeralStore, LoroSyncPluginProps } from "loro-prosemirror";
-declare function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never>;
+declare function defineLoroSync(options: LoroSyncPluginProps): Extension;
 interface LoroCursorsOptions {
     store: CursorEphemeralStore;
     user?: {
@@ -50,7 +50,7 @@ interface LoroCursorsOptions {
     } | undefined;
     idleAfter?: number | undefined;
 }
-declare function defineLoroCursors({ store, user, idleAfter }: LoroCursorsOptions): Extension<never, never>;
+declare function defineLoroCursors({ store, user, idleAfter }: LoroCursorsOptions): Extension;
 export { type LoroCursorsOptions, defineLoroCursors, defineLoroSync };
 
 // ./automerge
@@ -100,13 +100,13 @@ interface AutomergeCursorsOptions {
     } | undefined;
     idleAfter?: number | undefined;
 }
-declare function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter, }: AutomergeCursorsOptions): Extension<never, never>;
+declare function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter }: AutomergeCursorsOptions): Extension;
 interface AutomergeSyncOptions<T = unknown> {
     handle: DocHandle<T>;
     path: A.Prop[];
     adapter: SchemaAdapter;
 }
-declare function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension<never, never>;
+declare function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension;
 export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type AutomergeDocHandle, type AutomergePresence, type AutomergePresenceEvent, type AutomergeSyncOptions, defineAutomergeCursors, defineAutomergeSync };
 
 // ./react

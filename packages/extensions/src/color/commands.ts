@@ -141,6 +141,6 @@ export function blockColorOf(state: EditorState): ColorAttrs {
 
 /**
  * Toggle a background on the selection, `defineColor`'s `highlight` (`toggleBackground(highlight)`):
- * ⌘⇧H. Move it with `toggleHighlight.bind(keys)`, or take it off with `toggleHighlight.bind([])`.
+ * ⌘⇧H. Move it with `toggleHighlight.keys(keys)`, or take it off with `toggleHighlight.keys([])`.
  */
 export const toggleHighlight = defineCommand({ name: "toggleHighlight", keys: ["Mod-Shift-h"], priority: Priority.default });

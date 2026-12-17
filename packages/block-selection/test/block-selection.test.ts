@@ -1,4 +1,5 @@
-import { addEffects, createState, defineEffect, effectValues, remoteEffect, union } from "@editor-components/core";
+import { addEffects, createState, defineEffect, effectValues, union } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { defineColor, setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";

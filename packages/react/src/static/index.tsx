@@ -1,4 +1,5 @@
-import { skipHistory, addEffects, createState, type Extension, parseContent, remoteEffect, resolveExtension } from "@editor-components/core";
+import { addEffects, createState, type Extension, parseContent, resolveExtension } from "@editor-components/core";
+import { remoteEffect, skipHistory } from "@editor-components/core/internal";
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";

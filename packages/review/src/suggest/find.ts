@@ -1,5 +1,5 @@
 // The suggestions in a document, kept as it changes.
-import { changedMapping, changedRanges } from "@editor-components/core";
+import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { isSuggestionKind, type SuggestionKind, suggestionAttrsOf } from "./marks";

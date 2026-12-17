@@ -77,7 +77,7 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 </Editor.Root>;
 ```
 
-Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
+Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.keys(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
 
 ## Anatomy
 
@@ -123,7 +123,7 @@ import { openLink } from "@/components/ui/link-popover";
 </BubbleToolbar>
 ```
 
-A button's tooltip reads its keys from the editor: each mark's `command` is a named command, and `EditorTooltip command={toggleStrike}` shows whatever `toggleStrike.bind(["Mod-Shift-x"])` bound, so a label can't name a key that does nothing. Wrap a toolbar in `KeyNames.Provider value={{ Shift: "Shift", Enter: "Return" }}` to spell keys out. The rest go in `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s:
+A button's tooltip reads its keys from the editor: each mark's `command` is a named command, and `EditorTooltip command={toggleStrike}` shows whatever `toggleStrike.keys(["Mod-Shift-x"])` bound, so a label can't name a key that does nothing. Wrap a toolbar in `KeyNames.Provider value={{ Shift: "Shift", Enter: "Return" }}` to spell keys out. The rest go in `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s:
 
 ```tsx
 import { BlockItem, BubbleToolbar, LinkButton, MarkButtons, MarkItem, ToolbarMenu } from "@/components/ui/formatting-toolbar";

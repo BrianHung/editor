@@ -7,12 +7,12 @@ import {
   deleteBackward,
   enter,
   type Extension,
-  remoteEffect,
   setBlockType,
   toggleMark,
   undo,
   union,
 } from "@editor-components/core";
+import { remoteEffect } from "@editor-components/core/internal";
 import { acceptAllChanges, blocksReplacedReasons, changesOf, defineSuggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -231,7 +231,8 @@ async function execute(actions: Action[]) {
 }
 
 fuzz("suggest mode: no edit lands outside a suggestion, settling agrees with the edit, a peer's steps are never sent back, and undo takes it all back", {
-  runs: 150,
+  runs: 400,
   generate,
   execute,
+  timeout: 180_000,
 });

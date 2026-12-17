@@ -2,7 +2,7 @@ import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, unio
 import { markRule } from "../utils/rules";
 import { markType } from "../utils/schema";
 
-/** Toggle inline code on the selection: ⌘E. Move it with `toggleCode.bind(keys)`. */
+/** Toggle inline code on the selection: ⌘E. Move it with `toggleCode.keys(keys)`. */
 export const toggleCode = defineCommand({ name: "toggleCode", keys: ["Mod-e"], priority: Priority.default, fallback: toggleMark("code") });
 
 /**

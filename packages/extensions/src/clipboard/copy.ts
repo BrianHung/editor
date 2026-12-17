@@ -1,4 +1,4 @@
-import { leafText } from "@editor-components/core";
+import { leafText } from "@editor-components/core/internal";
 import { DOMSerializer, type Fragment, type Node, type ResolvedPos, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
 import { checkboxInput } from "../utils/task";
