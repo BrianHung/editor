@@ -68,8 +68,8 @@ export function ColorSwatch({
   );
 }
 
-/** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last, ahead of `defineColor`'s background. */
-export const defineLastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor()), Priority.high);
+/** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last; before any, `defineColor`'s background. */
+export const defineLastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor), Priority.high);
 
 /** A picked color's name: "Red text", "Default background". */
 export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>

@@ -1,9 +1,9 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { createState, deleteBackward, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
-import { NodeSelection } from "prosemirror-state";
+import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { blockColorOf, setBackground, setBlockColor, setColor } from "../src/color";
+import { applyLastColor, blockColorOf, colorOf, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
 import { defineTextAlign, setTextAlign } from "../src/text-align";
 import { setToggleHeading } from "../src/toggle-heading";
@@ -134,4 +134,22 @@ describe("setColor and setBackground", () => {
 test("a pasted <mark> is defineColor's highlight", () => {
   const state = createState(defineBasicExtension({ color: { highlight: "green" } }), { content: "<p><mark>hi</mark></p>" });
   expect(state.doc.firstChild?.firstChild?.marks[0]?.attrs).toEqual({ color: null, background: "green" });
+});
+
+test("recent colors are each editor's own, and ⌘⇧H's last-color command applies the latest", () => {
+  const [one, two] = [0, 1].map(() => createState(extension, { content: "<p>hi</p>" }));
+  if (!one || !two) throw new Error("No states");
+  let state = one;
+  const run = (command: Command) => command(state, (tr) => (state = state.apply(tr)));
+  run(rememberColor({ kind: "background", color: "red" }));
+  run(rememberColor({ kind: "color", color: "blue" }));
+  expect(recentColorsOf(state)).toEqual([
+    { kind: "color", color: "blue" },
+    { kind: "background", color: "red" },
+  ]);
+  expect(recentColorsOf(two)).toEqual([]);
+  expect(applyLastColor(two)).toBe(false);
+  state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 1, 3)));
+  run(applyLastColor);
+  expect(colorOf(state)).toBe("blue");
 });

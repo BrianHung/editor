@@ -188,6 +188,22 @@ function SwatchGroup({ label, children }: { label: string; children: ReactNode }
 
 const grid = "grid grid-cols-[repeat(5,30px)] gap-1";
 
+/** "Recently used": the colors picked last, once there are any. */
+function RecentSwatches({ recent, onPick }: { recent: readonly PickedColor[]; onPick: (color: PickedColor) => void }) {
+  if (!recent.length) return null;
+  return (
+    <SwatchGroup label="Recently used">
+      <div className={grid}>
+        {recent.map((color) => (
+          <Menu.Item key={`${color.kind}-${color.color}`} closeOnClick aria-label={colorName(color, palette)} className={cell} onClick={() => onPick(color)}>
+            {color.kind === "color" ? <SwatchFace text={color.color ?? DEFAULT} /> : <SwatchFace background={color.color ?? DEFAULT} />}
+          </Menu.Item>
+        ))}
+      </div>
+    </SwatchGroup>
+  );
+}
+
 /** "Text color": the selection's color as an `A` in a box, opening "Recently used" (once a color is), then text colors and backgrounds. */
 function ColorButton() {
   const view = useEditorView();
@@ -226,23 +242,7 @@ function ColorButton() {
         initialFocus={focus.initialFocus}
         finalFocus={focus.finalFocus}
       >
-        {!!recent.length && (
-          <SwatchGroup label="Recently used">
-            <div className={grid}>
-              {recent.map((color) => (
-                <Menu.Item
-                  key={`${color.kind}-${color.color}`}
-                  closeOnClick
-                  aria-label={colorName(color, palette)}
-                  className={cell}
-                  onClick={() => pick(color)}
-                >
-                  {color.kind === "color" ? <SwatchFace text={color.color ?? DEFAULT} /> : <SwatchFace background={color.color ?? DEFAULT} />}
-                </Menu.Item>
-              ))}
-            </div>
-          </SwatchGroup>
-        )}
+        <RecentSwatches recent={recent} onPick={pick} />
         <SwatchGroup label="Text color">
           <EditorMenuRadioGroup
             className={grid}

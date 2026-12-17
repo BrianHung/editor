@@ -25,7 +25,7 @@ import { CommentThreads, type Threads } from "@/components/comment-threads";
 import { commentOnBlock, definePage, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
-import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu";
+import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu-sections";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";

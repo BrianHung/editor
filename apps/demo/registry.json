@@ -73,7 +73,7 @@
       "title": "Editor Tooltip",
       "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: Base UI's Tooltip, its delay, side and look from the --editor-tooltip-* tokens.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "registryDependencies": ["@editor/init", "utils", "kbd", "tooltip"],
       "files": [
         {
           "path": "registry/editor-tooltip.tsx",
@@ -241,8 +241,15 @@
       "type": "registry:ui",
       "title": "Color Menu",
       "description": "A palette's text colors and backgrounds, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
-      "dependencies": ["@editor-components/core", "@editor-components/extensions", "@editor-components/react", "prosemirror-state", "prosemirror-view"],
-      "registryDependencies": ["@editor/init", "@editor/color-palette", "@editor/editor-menu", "@editor/editor-icons"],
+      "dependencies": [
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/react",
+        "prosemirror-state",
+        "prosemirror-view",
+        "@editor-components/toolbar"
+      ],
+      "registryDependencies": ["@editor/init", "@editor/color-palette", "@editor/editor-menu", "@editor/editor-icons", "button"],
       "files": [
         {
           "path": "registry/color-menu.tsx",
@@ -364,7 +371,7 @@
         "@editor-components/toolbar",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/block-types", "@editor/editor-tooltip", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/block-types", "@editor/editor-tooltip", "@editor/editor-icons", "button", "separator"],
       "files": [
         {
           "path": "registry/toolbar-buttons.tsx",
@@ -377,7 +384,7 @@
       "type": "registry:ui",
       "title": "Toolbar Menus",
       "description": "A formatting toolbar's buttons that open a Base UI menu: BlockMenu (the block types, or some, as Turn into or List) and ToolbarMenu for what doesn't fit (MarkItem, BlockItem), with BubblePartProvider and useBubblePart to keep a bubble toolbar open while focus is in one.",
-      "dependencies": ["@editor-components/react"],
+      "dependencies": ["@editor-components/react", "@editor-components/toolbar"],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -385,7 +392,8 @@
         "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
-        "@editor/toolbar-buttons"
+        "@editor/toolbar-buttons",
+        "button"
       ],
       "files": [
         {
@@ -416,7 +424,8 @@
         "@editor/editor-tooltip",
         "@editor/editor-icons",
         "@editor/toolbar-buttons",
-        "@editor/toolbar-menus"
+        "@editor/toolbar-menus",
+        "button"
       ],
       "files": [
         {

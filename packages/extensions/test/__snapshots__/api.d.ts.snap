@@ -337,6 +337,13 @@ declare const toggleBackground: (value: string) => Command;
 declare const setBlockColor: (attrs: Partial<ColorAttrs>) => Command;
 declare function blockColorOf(state: EditorState): ColorAttrs;
 declare const toggleHighlight: _editor_components_core.NamedCommand;
+interface PickedColor {
+    kind: ColorKind;
+    color: string | null;
+}
+declare const recentColorsOf: (state: EditorState) => readonly PickedColor[];
+declare const rememberColor: (picked: PickedColor) => Command;
+declare const applyLastColor: Command;
 declare function colorSerializer(schema: Schema, colors: ColorResolver | {
     palette: Palette;
     scheme: "light" | "dark";
@@ -348,7 +355,7 @@ interface ColorOptions {
     highlight?: string | undefined;
 }
 declare function defineColor({ resolve, paste, blocks, highlight }?: ColorOptions): _editor_components_core.Extension<never, "color">;
-export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, backgroundOf, blockColorOf, colorAttrsOf, colorOf, colorSerializer, defineColor, matchPalette, paletteCSS, paletteLabel, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
+export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, type PickedColor, applyLastColor, backgroundOf, blockColorOf, colorAttrsOf, colorOf, colorSerializer, defineColor, matchPalette, paletteCSS, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
 
 // ./doc
 import * as _editor_components_core from "@editor-components/core";

@@ -1,5 +1,6 @@
+import { skipHistory } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { setBackground, setColor, toggleBackground } from "./commands";
+import { setBackground, setColor } from "./commands";
 import type { ColorKind } from "./resolve";
 
 /** A color picked for text or for a background; null is the default. */
@@ -30,15 +31,12 @@ export const recentColorsOf = (state: EditorState): readonly PickedColor[] => re
 export const rememberColor =
   (picked: PickedColor): Command =>
   (state, dispatch) => {
-    dispatch?.(state.tr.setMeta(recentKey, picked).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(state.tr.setMeta(recentKey, picked)));
     return true;
   };
 
-/** Color the selection with the color picked last; before any pick, toggle the background `highlight`. */
-export const applyLastColor =
-  (highlight = "yellow"): Command =>
-  (state, dispatch) => {
-    const last = recentColorsOf(state)[0];
-    if (!last) return toggleBackground(highlight)(state, dispatch);
-    return (last.kind === "color" ? setColor : setBackground)(last.color)(state, dispatch);
-  };
+/** Color the selection with the color picked last; fails before any pick, so ⌘⇧H's own background applies. */
+export const applyLastColor: Command = (state, dispatch) => {
+  const last = recentColorsOf(state)[0];
+  return !!last && (last.kind === "color" ? setColor : setBackground)(last.color)(state, dispatch);
+};

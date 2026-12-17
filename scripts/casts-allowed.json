@@ -80,7 +80,7 @@
     "why": "`List`'s render prop: the options are the sources' own completions, whose type the app names, as `useAutocomplete<C>()` does (`optionsAs`)."
   },
   {
-    "file": "apps/demo/registry/media-picker.tsx",
+    "file": "apps/demo/registry/media-controls.tsx",
     "code": "{ focusVisible: false } as FocusOptions",
     "why": "`focusTab`: TypeScript's DOM types (5.9) don't have `focusVisible` yet; browsers take it."
   }
