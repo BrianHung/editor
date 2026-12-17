@@ -761,6 +761,7 @@ export const findKeys: string[][] = [
   ["Return, Shift+Return", "The next or previous match, in the find field"],
   ["⌘G, Shift+⌘G", "The next or previous match"],
   ["Return, ⌘Return", "Replaces the current match, or every match, in the replace field"],
+  ["F6", "Moves focus from the text to the open find bar, or back, as between a page's landmarks"],
   ["Escape", "Closes find, selects the current match and returns focus to the text"],
 ];
 

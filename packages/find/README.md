@@ -59,6 +59,7 @@ Show the bar while `find.open` is true, in a popover or anywhere else. Its field
 | Return, ⇧Return | Find field | Goes to the next or previous match. |
 | ⌘G, ⇧⌘G | Text or find bar | Goes to the next or previous match. |
 | Return, ⌘Return | Replace field | Replaces the current match, or every match. |
+| F6 | Text or open find bar | Moves focus to the find field, or from the bar back to the text, as between a page's landmarks. |
 | Escape | Text or find bar | Closes find, leaving the current match selected, and returns focus to the text. |
 
 The current match is the selection: next and previous select a match, wrapping around, and it scrolls into view.

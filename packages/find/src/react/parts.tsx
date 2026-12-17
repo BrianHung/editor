@@ -80,12 +80,14 @@ const visuallyHidden = {
 
 /**
  * A find bar: a search landmark holding the replacement text and announcing the count, with
- * `data-open`, `data-empty` and `data-invalid`.
+ * `data-open`, `data-empty` and `data-invalid`. F6 moves focus between the text and the open bar,
+ * as between a page's landmarks; Escape closes it and gives the text focus back.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value: find, children, onKeyDown, render, ...props }, ref) {
   const labels = useFindLabels();
   const context = useMemo(() => ({ find }), [find]);
-  // ⌘F in the text, with find already open, takes focus back to the field.
+  // ⌘F in the text, with find already open, takes focus back to the field; F6 does too, without
+  // opening it, as it moves between a page's landmarks.
   const field = find.inputRef;
   useExtension(
     useMemo(
@@ -94,6 +96,11 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
           defineKeymap({
             "Mod-f": (state, dispatch) => {
               if (!openFind(state, dispatch)) return false;
+              if (dispatch) focusField(field.current);
+              return true;
+            },
+            F6: (_state, dispatch) => {
+              if (!field.current) return false;
               if (dispatch) focusField(field.current);
               return true;
             },
@@ -113,7 +120,13 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
   }, [count]);
 
   const view = useEditorView();
-  const handle = keyHandler({ Escape: () => find.close(), "Mod-g": find.next, "Shift-Mod-g": find.previous, "Mod-f": find.show });
+  const handle = keyHandler({
+    Escape: () => find.close(),
+    F6: () => view?.focus(),
+    "Mod-g": find.next,
+    "Shift-Mod-g": find.previous,
+    "Mod-f": find.show,
+  });
   const element = useRender({
     render,
     ref,

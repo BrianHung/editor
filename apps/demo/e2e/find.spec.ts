@@ -29,6 +29,32 @@ test("⌘F finds in the page: Enter and ⌘G step through, Replace changes one, 
   await expect(text).toBeFocused();
 });
 
+test("F6 moves focus between the text and the open find bar, as between landmarks; Escape there closes it and the text has focus again", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  // Closed, F6 is not the find bar's.
+  await page.keyboard.press("F6");
+  await expect(page.getByRole("search", { name: "Find" })).toHaveCount(0);
+
+  await page.keyboard.press("ControlOrMeta+f");
+  await page.keyboard.type("the");
+  const find = page.getByRole("searchbox", { name: "Find" });
+  await text.locator(":scope > p").first().click();
+  await expect(text).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(find).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(text).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(find).toBeFocused();
+  await expect(find).toHaveValue("the");
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("search", { name: "Find" })).toHaveCount(0);
+  await expect(text).toBeFocused();
+});
+
 test("Notion's find bar sits 16px in from the frame's top right; ⌘G from the text brings each match into view below it, with no toolbar over it", async ({
   page,
 }) => {
