@@ -9,7 +9,7 @@ import type { FileAttrs } from "./file";
 import type { ImageAttrs } from "./image";
 import type { MediaAlign, MediaAttrs } from "./schema";
 import type { VideoAttrs } from "./video";
-import { mediaPickerOf, setMediaPicker } from "./state";
+import { mediaPickerOf, setMediaPicker } from "./upload";
 
 /**
  * Where a block goes for a point: in place of an empty line (kept below it, for the next words), or

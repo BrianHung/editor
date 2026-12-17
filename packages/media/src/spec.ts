@@ -3,7 +3,7 @@ import type { Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { textAttr } from "./schema";
-import type { MediaUpload } from "./uploader";
+import type { MediaUpload } from "./upload";
 
 /** What `MediaBlockSpec.measure` is given besides the source. */
 export interface MediaMeasureOptions {

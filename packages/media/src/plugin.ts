@@ -6,7 +6,7 @@ import { type EditorState, NodeSelection, Plugin, type PluginView, type Transact
 import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./spec";
 import { isCopiedImage, pastedURL, pasteMediaURL } from "./paste";
-import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
+import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./upload";
 import { mediaAttrsOf, optionalTextAttr, textAttr } from "./schema";
 import {
   addUploads,
@@ -21,8 +21,8 @@ import {
   uploadProgress,
   uploadRetried,
   uploadSettled,
-} from "./state";
-import { runUpload, SETTLED, setAttrs, sizeAttrs, Uploads } from "./uploads";
+} from "./upload";
+import { runUpload, SETTLED, setAttrs, sizeAttrs, Uploads } from "./upload";
 
 /** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;

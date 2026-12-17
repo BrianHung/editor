@@ -19,7 +19,7 @@ import {
   type UploadPresence,
   type UploadPresenceEntry,
 } from "../src";
-import { mediaUploadAt } from "../src/placeholder";
+import { mediaUploadAt } from "../src/upload";
 import { uploadsOf } from "../src/plugin";
 
 // Uploads into media blocks, whatever happens meanwhile. New uploads, replacements, copies pasted

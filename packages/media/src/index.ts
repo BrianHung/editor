@@ -41,7 +41,7 @@ export {
   parseMediaWidth,
   uploadAttrs,
 } from "./schema";
-export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./presence";
+export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./upload";
 export { replaceMedia, retryMediaUpload, uploadMedia } from "./upload";
-export { defineMediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./uploader";
+export { defineMediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./upload";
 export { defineVideo, type VideoAttrs } from "./video";

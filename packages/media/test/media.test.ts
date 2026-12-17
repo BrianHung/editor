@@ -17,7 +17,7 @@ import {
   uploadMedia,
 } from "../src";
 import { mediaPickerOf } from "#internal";
-import { mediaUploadAt } from "../src/placeholder";
+import { mediaUploadAt } from "../src/upload";
 
 let current: ReturnType<typeof setup> | undefined;
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));

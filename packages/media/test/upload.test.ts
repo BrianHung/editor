@@ -7,8 +7,8 @@ import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { mediaUploadAt } from "../src/placeholder";
-import { uploadFailed, uploadProgress, uploadRetried } from "../src/state";
+import { mediaUploadAt } from "../src/upload";
+import { uploadFailed, uploadProgress, uploadRetried } from "../src/upload";
 import {
   defineFile,
   defineImage,
