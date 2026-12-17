@@ -511,7 +511,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
 | `core/no-text-node` | Error | No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes(). |
 | `core/no-transaction-log` | Error | addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions. |
-| `core/not-an-extension` | TypeError | Not an extension: make one with a define* function, facet.of() or union(). |
+| `core/not-an-extension` | TypeError | Not an extension: make one with facet.of(), a define* function or union(). |
 | `core/not-in-schema` | Error | "<what>" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension. |
 | `embed/no-block` | RangeError | No block at <pos> to make into <name> |
 | `extensions/invalid-block-width` | RangeError | A <type> can't be <…> wide |
