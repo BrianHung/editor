@@ -9,7 +9,7 @@ import { type MarkdownRules, markdownTable, mdxPage, pageMarkdown, robotsTxt, si
 import * as api from "../src/docs/api.ts";
 import { DOC_FOR_ITEM } from "../src/docs/items.ts";
 import { partsData } from "../src/docs/parts-data.ts";
-import { registryInstall, registryNeeds } from "../src/docs/registry.ts";
+import { registryInstall, registryNeeds, registryShadcn } from "../src/docs/registry.ts";
 import { preRelease } from "../src/docs/release.ts";
 
 const SITE = "https://editor-components.brianhung.me";
@@ -66,7 +66,13 @@ const rules: MarkdownRules = {
         .join("\n\n"),
     RegistryNeeds: ({ items = "" }) => {
       const needs = registryNeeds(items);
-      return needs.length ? `Add the items it needs the same way: ${needs.map((n) => `[\`${n}\`](${SITE}/docs/${DOC_FOR_ITEM[n] ?? n}/)`).join(", ")}.` : "";
+      const shadcn = registryShadcn(items);
+      return [
+        needs.length ? `Add the items it needs the same way: ${needs.map((n) => `[\`${n}\`](${SITE}/docs/${DOC_FOR_ITEM[n] ?? n}/)`).join(", ")}.` : "",
+        shadcn.length ? `It builds on your shadcn/ui components: \`npx shadcn@latest add ${shadcn.join(" ")}\`.` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
     },
   },
 };

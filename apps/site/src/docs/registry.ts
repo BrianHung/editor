@@ -5,24 +5,32 @@ import registry from "../../../demo/public/r/registry.json" with { type: "json" 
 type Item = { name: string; dependencies?: string[]; registryDependencies?: string[] };
 
 const items = new Map<string, Item>((registry.items as Item[]).map((item) => [item.name, item]));
-const nameOf = (dep: string) => dep.replace(/^@editor\//, "");
+// Ours are `@editor/<name>`; a bare name (`button`, `utils`) is shadcn/ui's own.
+const ours = (dep: string) => dep.startsWith("@editor/");
 
-/** `names` and every registry item they need, in the order they are reached. */
-export function registryItems(names: string[]): string[] {
+/** `names` and every registry item they need, in the order they are reached; and the shadcn/ui components they use. */
+function walk(names: string[]) {
   const seen = new Set<string>();
+  const shadcn = new Set<string>();
   const visit = (name: string) => {
     const item = items.get(name);
-    if (!item) {
-      if (name === "utils") return;
-      throw new Error(`No registry item "${name}"`);
-    }
+    if (!item) throw new Error(`No registry item "${name}"`);
     if (seen.has(name)) return;
     seen.add(name);
-    for (const dep of item.registryDependencies ?? []) visit(nameOf(dep));
+    for (const dep of item.registryDependencies ?? []) {
+      if (ours(dep)) visit(dep.slice("@editor/".length));
+      else if (dep !== "utils") shadcn.add(dep);
+    }
   };
   for (const name of names) visit(name);
-  return [...seen];
+  return { items: [...seen], shadcn: [...shadcn].sort() };
 }
+
+/** `names` and every registry item they need, in the order they are reached. */
+export const registryItems = (names: string[]): string[] => walk(names).items;
+
+/** The shadcn/ui components `list` (a comma-separated list of items) and what it needs compose. */
+export const registryShadcn = (list: string): string[] => walk(list.split(",").map((s) => s.trim())).shadcn;
 
 /** The npm packages `names` and the items they need install, pinned as the registry pins them. */
 export function registryPackages(names: string[]): string[] {
