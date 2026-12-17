@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { pageAttrs, pageTitle, setPageAttrs } from "../src";
 
 const extension = union(basicSetup(), pageAttrs(), pageTitle());
-const builders = tagged(extension);
+const builders = tagged<"strong">(extension);
 const { doc, p, br, strong } = builders;
 const title = (builders as unknown as Record<string, Builder | undefined>).title;
 if (!title) throw new Error("No title in the schema");

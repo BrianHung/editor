@@ -9,7 +9,7 @@ import { textAlign, setTextAlign } from "../src/text-align";
 import { setToggleHeading } from "../src/toggle-heading";
 
 const extension = union(basicSetup({ color: { blocks: ["paragraph", "heading"] } }), textAlign());
-const builders = tagged(extension);
+const builders = tagged<"toggle_heading" | "color" | "code">(extension);
 const { doc, p, h1, h2, ul, li, pre } = builders;
 const toggle: Builder =
   builders.toggle_heading ??

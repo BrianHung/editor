@@ -11,7 +11,7 @@ import { liftAtLineStart } from "../src/utils/lift";
 import { indentListItem, outdentListItem } from "../src/utils/list";
 
 const extension = basicSetup();
-const builders = tagged(extension);
+const builders = tagged<"toggle_list">(extension);
 const { doc, p, h1, ul, ol, li, pre } = builders;
 const toggles: Builder =
   builders.toggle_list ??

@@ -12,7 +12,7 @@ import { setParagraph } from "../src/paragraph";
 import { setToggleHeading } from "../src/toggle-heading";
 
 const extension = union(basicSetup(), callout());
-const builders = tagged(extension);
+const builders = tagged<"callout" | "checklist_item" | "code_block" | "toggle_list" | "toggle_heading" | "heading">(extension);
 const { doc, p, h1, h2, ul, ol, li, quote, hr } = builders;
 /** A builder the schema has. */
 const has = (builder: Builder | undefined): Builder => {
@@ -332,7 +332,7 @@ describe("turnInto", () => {
 
 describe("turnInto keeps an item at its level and its block's id", () => {
   const flat = union(basicSetup({ lists: "flat" }), callout());
-  const f = tagged(flat);
+  const f = tagged<"list" | "blockquote" | "code_figure" | "code_caption" | "code_block" | "heading" | "toggle_heading">(flat);
   const list = has(f.list);
   const flatQuote = has(f.blockquote);
   const bullet = (...content: Tagged[]) => list({ kind: "bullet" }, ...content);

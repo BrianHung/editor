@@ -5,7 +5,7 @@ import { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, se
 
 // The basic set has code blocks, from this package.
 const extension = basicSetup();
-const builders = tagged(extension);
+const builders = tagged<"code_figure" | "code_caption">(extension);
 const { doc, p, pre, br } = builders;
 const { code_figure: figure, code_caption: caption } = builders;
 
