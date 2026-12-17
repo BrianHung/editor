@@ -32,8 +32,8 @@ export interface DiagnosticCodes {
   "composer/no-attachment": "composer";
   "composer/no-attachments": "composer";
   "composer/outside-attachment": "composer";
-  "core/cant-reconfigure": "core";
-  "core/cant-swap": "core";
+  "core/config-conflict": "core";
+  "core/duplicate-name": "core";
   "core/no-doc-node": "core";
   "core/no-dom": "core";
   "core/no-empty-doc": "core";

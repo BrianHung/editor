@@ -1,9 +1,9 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { dispatchFilter, plugins } from "./config";
 import { Compartment } from "./config";
-import { Facet, type Extension, facetValue, Priority, union, withPriority } from "./facet";
+import { Facet, type Extension, facetValue, Prec, union } from "./facet";
 import { isUndoRedo } from "./transaction";
-import { isAllowedDocChange, isRemoteTransaction } from "./transaction";
+import { allowDocChange, bookkeeping, directEdit, isAllowedDocChange, isRemoteTransaction } from "./transaction";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on
@@ -51,11 +51,11 @@ const guard = new Plugin({
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
 const modeFacet = Facet.define<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  enables: union(plugins.of(guard), withPriority(dispatchFilter.of(unrecorded), Priority.lowest)),
+  enables: union(plugins.of(guard), Prec.lowest(dispatchFilter.of(unrecorded))),
   name: "mode",
 });
 
-/** Holds the mode, so `setMode` swaps it while the editor runs. */
+/** Holds the mode, so `setMode` reconfigures it while the editor runs. */
 const modeCompartment = Compartment.define("mode");
 
 export interface ModeOptions {
@@ -72,7 +72,7 @@ export function mode({ mode: editorMode = "edit" }: ModeOptions = {}): Extension
 export const setMode =
   (mode: EditorMode): Command =>
   (state, dispatch) =>
-    modeOf(state) !== mode && modeCompartment.swap(modeFacet.of(mode))(state, dispatch);
+    modeOf(state) !== mode && modeCompartment.reconfigure(modeFacet.of(mode))(state, dispatch);
 
 /** The mode of `state`: `"edit"` unless `mode` says otherwise. */
 export function modeOf(state: EditorState): EditorMode {
@@ -81,3 +81,8 @@ export function modeOf(state: EditorState): EditorMode {
 
 /** Whether the person can change the document in `state`'s mode, directly or as suggestions. */
 export const isEditable = (state: EditorState): boolean => canEditIn(modeOf(state));
+
+// What a transaction says to the mode's guard: `mode.allowDocChange(tr)`.
+mode.allowDocChange = allowDocChange;
+mode.directEdit = directEdit;
+mode.bookkeeping = bookkeeping;

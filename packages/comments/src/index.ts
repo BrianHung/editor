@@ -1,5 +1,6 @@
 import { plugins, union } from "@editor-components/core";
 import { keptPositions } from "@editor-components/core/internal";
+
 import { type CommentsOptions, commentsListener, commentsPlugin, keptEnds } from "./comments";
 
 export type { CommentAnchor, CommentRange } from "./anchor";

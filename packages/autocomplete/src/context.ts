@@ -1,4 +1,4 @@
-import { isInCode } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 

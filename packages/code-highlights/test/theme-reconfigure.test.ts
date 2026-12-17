@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, Compartment, union } from "@editor-components/core";
+import { Compartment, createState, union } from "@editor-components/core";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";

@@ -1,5 +1,6 @@
-import { createState, mode, dispatchTransaction, sequence, union } from "@editor-components/core";
-import { type Command, TextSelection } from "prosemirror-state";
+import { Command, createState, mode, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { TextSelection } from "prosemirror-state";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "prosemirror-history";
@@ -225,14 +226,14 @@ test("in the comment mode a comment is added, replied to and resolved while the 
 
 test("every effect in a transaction is read, in order: two comments added in one sequence are both kept", () => {
   const run = setup();
-  run(sequence(addComment("a", { from: 1, to: 6 }), addComment("b", { from: 7, to: 12 }), setActiveComment("b")));
+  run(Command.sequence(addComment("a", { from: 1, to: 6 }), addComment("b", { from: 7, to: 12 }), setActiveComment("b")));
   expect(ranges()).toEqual([
     { id: "a", from: 1, to: 6, orphaned: false },
     { id: "b", from: 7, to: 12, orphaned: false },
   ]);
   expect(commentsOf(view.state).active).toBe("b");
   // Added and removed in one: the order decides.
-  run(sequence(addComment("c", { from: 2, to: 4 }), removeComment("a")));
+  run(Command.sequence(addComment("c", { from: 2, to: 4 }), removeComment("a")));
   expect(ranges().map((c) => c.id)).toEqual(["b", "c"]);
 });
 

@@ -1,6 +1,7 @@
-import { defineCommand, inputRule, defineNodes, enter, insertParagraph, isActive, isInCode, Priority, toggleWrap, union } from "@editor-components/core";
+import { Command, enter, inputRule, isActive, nodeSpecs, Prec, toggleWrap, union } from "@editor-components/core";
+import { insertParagraph, isInCode } from "@editor-components/core/internal";
 import { blockType, turnInto } from "../block-types";
-import type { Command } from "prosemirror-state";
+
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 
@@ -17,10 +18,10 @@ export interface BlockquoteOptions {
 }
 
 /** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.keys(keys)`. */
-export const toggleBlockquote = defineCommand({
+export const toggleBlockquote = Command.define({
   name: "toggleBlockquote",
   keys: ["Mod-Shift-9"],
-  priority: Priority.default,
+  prec: Prec.default,
   fallback: toggleWrap("blockquote"),
 });
 
@@ -42,7 +43,7 @@ export const leaveQuote: Command = (state, dispatch) => {
 export function blockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}) {
   return union(
     onEnter === "leave" ? enter.handler(leaveQuote) : union(),
-    defineNodes({
+    nodeSpecs.of({
       blockquote: {
         content: "block+",
         group: "block",

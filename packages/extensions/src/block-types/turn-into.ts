@@ -1,6 +1,6 @@
-import { sequence } from "@editor-components/core";
+import { Command } from "@editor-components/core";
 import type { Attrs, Node } from "prosemirror-model";
-import { AllSelection, type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { AllSelection, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget, Mapping } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { sharedAttrs } from "../utils/schema";
@@ -55,7 +55,7 @@ export interface TurnIntoOptions {
 /** The transaction `commands` make run in turn (`sequence`), not dispatched; null when one fails. */
 function made(state: EditorState, view: EditorView | undefined, ...commands: Command[]): Transaction | null {
   let tr: Transaction | null = null;
-  sequence(...commands)(state, (t) => void (tr = t), view);
+  Command.sequence(...commands)(state, (t) => void (tr = t), view);
   return tr;
 }
 
@@ -83,7 +83,7 @@ function overSpans(state: EditorState, view: EditorView | undefined, spans: read
           }),
         view,
       );
-  return made(state, view, ...spans.map(({ span, run }) => sequence(select(span), tracked(run))));
+  return made(state, view, ...spans.map(({ span, run }) => Command.sequence(select(span), tracked(run))));
 }
 
 /**

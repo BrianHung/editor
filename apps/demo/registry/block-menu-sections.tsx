@@ -2,7 +2,8 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { addTransactionListener, effectValues, modeOf, sequence } from "@editor-components/core";
+import { Command, Effect, modeOf } from "@editor-components/core";
+import { addTransactionListener } from "@editor-components/core/binding";
 import {
   type BlockRange,
   blocksMovedOut,
@@ -15,7 +16,7 @@ import {
 import { type Palette, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useLatest } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+
 import { type ReactNode, useEffect, useState } from "react";
 import {
   type BlockMenuKeysOptions,
@@ -236,7 +237,7 @@ export function useMoveTo(moveTo: MoveToOptions | undefined) {
       view
         ? addTransactionListener(view, ({ transactions }) => {
             for (const tr of transactions)
-              for (const { to, content } of effectValues(tr, blocksMovedOut)) {
+              for (const { to, content } of Effect.valuesOf(tr, blocksMovedOut)) {
                 const destination = latest.current?.destinations.find((d) => d.id === to);
                 if (destination) latest.current?.onMove(destination, content);
               }
@@ -334,11 +335,11 @@ export function ColorSubmenu({ block, current, palette }: { block: BlockRange; c
       recent={searching ? undefined : recentColors}
       onText={(color) => {
         run(rememberColor({ kind: "color", color }));
-        run(current.whole ? sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
+        run(current.whole ? Command.sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
       }}
       onBackground={(color) => {
         run(rememberColor({ kind: "background", color }));
-        run(current.whole ? sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }));
+        run(current.whole ? Command.sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }));
       }}
     />
   );

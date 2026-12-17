@@ -2,10 +2,10 @@
 import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, defineNodes, nodeViews, getHTML, union } from "@editor-components/core";
+import { createState, getHTML, nodeSpecs, nodeViews, union } from "@editor-components/core";
 import { blockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
 
-const nodes = defineNodes({
+const nodes = nodeSpecs.of({
   doc: { content: "block+" },
   paragraph: { group: "block", content: "text*", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
   box: { group: "block", content: "paragraph+", toDOM: () => ["section", 0], parseDOM: [{ tag: "section" }] },

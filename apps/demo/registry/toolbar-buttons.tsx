@@ -1,6 +1,6 @@
 "use client";
 
-import { clearFormatting, isActive, type NamedCommand } from "@editor-components/core";
+import { clearFormatting, type Command, isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { toggleBold } from "@editor-components/extensions/bold";
@@ -28,7 +28,7 @@ export interface MarkType {
   mark: string;
   label: string;
   icon: EditorIcon;
-  command: NamedCommand;
+  command: Command.Named;
 }
 
 const MARKS: MarkType[] = [
@@ -87,7 +87,7 @@ export interface BlockTypeButtonProps {
 }
 
 /** The named commands that make block types, by id, whose keys a block type's button names. */
-const BLOCK_COMMANDS: Readonly<Record<string, NamedCommand>> = {
+const BLOCK_COMMANDS: Readonly<Record<string, Command.Named>> = {
   "bulleted-list": toggleBulletList,
   "numbered-list": toggleOrderedList,
   quote: toggleBlockquote,

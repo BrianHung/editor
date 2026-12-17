@@ -1,4 +1,5 @@
-import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
+import { nodeComponents } from "@editor-components/core";
+import { type NodeViewComponentProps } from "@editor-components/react";
 import type { ComponentType } from "react";
 import { BookmarkView, EmbedView } from "./view";
 
@@ -15,5 +16,5 @@ export interface EmbedViewsOptions {
 
 /** Embeds and bookmarks drawn with React, by `EmbedView` and `BookmarkView` or views of your own. */
 export function defineEmbedViews({ component = EmbedView, bookmark = BookmarkView }: EmbedViewsOptions = {}) {
-  return defineNodeComponents({ embed: component, bookmark });
+  return nodeComponents.of({ embed: component, bookmark });
 }

@@ -1,5 +1,6 @@
-import { addEffects, union } from "@editor-components/core";
+import { Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
@@ -24,6 +25,6 @@ test("another peer's typing doesn't scroll the page back to the current match", 
   const scroll = vi.fn();
   Element.prototype.scrollIntoView = scroll;
   // A peer types in the first paragraph, which maps the selection (the match) along.
-  view.dispatch(addEffects(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
   expect(scroll).not.toHaveBeenCalled();
 });

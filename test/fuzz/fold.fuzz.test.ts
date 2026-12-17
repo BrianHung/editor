@@ -1,11 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { deleteBackward, deleteForward, enter, indent, outdent, undo } from "@editor-components/core";
+import { type Command, deleteBackward, deleteForward, enter, indent, outdent, undo } from "@editor-components/core";
 import { moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { closeHistory, undoDepth } from "prosemirror-history";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "./kit";
 import { checkValid, difference } from "./page";

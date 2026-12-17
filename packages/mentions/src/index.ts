@@ -1,4 +1,4 @@
-import { inputRule, defineNodes, plugins, deleteBackward, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { deleteBackward, type Extension, inputRule, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { pasteLinkChoice } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
 import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
@@ -49,18 +49,12 @@ export interface MentionsOptions {
  * mention of its page, from the paste menu. Dates, their picker and their words are
  * `dateMentions()` from `@editor-components/mentions/dates`, so an app without them doesn't load them.
  */
-export function mentions({
-  kinds = defaultMentionKinds,
-  resolvePage,
-  resolveLink,
-  backspace = "delete",
-  selectable = true,
-}: MentionsOptions = {}): Extension<"mention", never> {
+export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink, backspace = "delete", selectable = true }: MentionsOptions = {}): Extension {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: unmentionBackward }[backspace];
   return union(
-    defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
+    nodeSpecs.of({ mention: mentionSpec({ kinds, selectable }) }),
     resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
-    withPriority(deleteBackward.handler(press), Priority.high),
+    Prec.high(deleteBackward.handler(press)),
     plugins.of(openLinkMentions()),
     resolveLink ? union(pasteLinkChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
   );

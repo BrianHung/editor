@@ -1,4 +1,4 @@
-import { addEffects } from "@editor-components/core";
+import { Effect } from "@editor-components/core";
 import { type EmojiStore, unifiedToNative } from "@emoji-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorState } from "prosemirror-state";
@@ -25,7 +25,7 @@ export const emojiShortcodeRule = (store: (state: EditorState) => EmojiStore | n
       if (!emojis || !record || record.imageUrl) return null;
       const unified = emojis.withSkinTone(record.unified);
       // The rule fires on the closing colon, which isn't in the document yet; `end` is where it would go.
-      return addEffects(state.tr.insertText(unifiedToNative(unified), start, end), typedEmoji.of(unified));
+      return Effect.add(state.tr.insertText(unifiedToNative(unified), start, end), typedEmoji.of(unified));
     },
     { inCodeMark: false },
   );

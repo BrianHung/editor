@@ -13,7 +13,7 @@ const {
   table: tableValue,
   table_row: tr,
   table_cell: td,
-} = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
+} = tagged<"table" | "table_row" | "table_cell">(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 /** The text of each selected cell, or null when cells aren't selected. */
 const selectedCells = (state: EditorState) => {

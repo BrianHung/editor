@@ -1,5 +1,6 @@
 import { Effect, type Filled } from "@editor-components/core";
 import { changedMapping, effectsIn } from "@editor-components/core/internal";
+
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import type { AutocompleteOptions } from "./config";

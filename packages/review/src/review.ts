@@ -1,22 +1,10 @@
-import {
-  addEffects,
-  type Content,
-  Effect,
-  plugins,
-  effectValues,
-  type Extension,
-  isRemoteTransaction,
-  parseContent,
-  Priority,
-  redo,
-  undo,
-  union,
-  withPriority,
-} from "@editor-components/core";
+import { type Command, type Content, Effect, type Extension, parseContent, plugins, Prec, redo, undo, union } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isUndoRedo, skipsHistory } from "@editor-components/core/internal";
+
 import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { diffRegion, type IndexedChange, type ReviewChange } from "./diff";
 import { decorate, decorateAll } from "./draw";
@@ -180,7 +168,7 @@ function afterEffects(review: Review | null, tr: Transaction): { review: Review 
 function currentAfter(review: Review, chosen: string | null | undefined, tr: Transaction, state: EditorState): Pick<Review, "current" | "chosen"> {
   let current = chosen === undefined ? review.current : chosen;
   let wasChosen = chosen === undefined ? review.chosen : chosen !== null;
-  if (chosen === undefined && effectValues(tr, setBase).length === 0 && tr.selectionSet && !isRemoteTransaction(tr, state)) {
+  if (chosen === undefined && Effect.valuesOf(tr, setBase).length === 0 && tr.selectionSet && !isRemoteTransaction(tr, state)) {
     current = review.changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
     wasChosen = false;
   }
@@ -192,8 +180,8 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
  * the review is new or its base moved.
  */
 function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  const moving = effectValues(tr, moveBase).length > 0;
-  const kept = prev && effectValues(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
+  const moving = Effect.valuesOf(tr, moveBase).length > 0;
+  const kept = prev && Effect.valuesOf(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
   // An accept with an edit (`acceptAllChanges` making suggestions) doesn't follow the accept before.
   const start = prev && moving && tr.docChanged ? keptAfter(prev, tr, state) : prev;
   const { review, chosen } = afterEffects(kept?.review ?? start, tr);
@@ -248,14 +236,14 @@ function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Sh
  */
 export const undoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.done.length) return false;
-  dispatch?.(closeHistory(addEffects(state.tr, placed(state, "undo"))));
+  dispatch?.(closeHistory(Effect.add(state.tr, placed(state, "undo"))));
   return true;
 };
 
 /** Accept again what `undoAcceptChange` took back, until an edit is made. */
 export const redoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.undone.length) return false;
-  dispatch?.(closeHistory(addEffects(state.tr, placed(state, "redo"))));
+  dispatch?.(closeHistory(Effect.add(state.tr, placed(state, "redo"))));
   return true;
 };
 
@@ -300,7 +288,7 @@ export function review(): Extension {
       }),
     ),
     // Asked before the history's own handler.
-    withPriority(union(undo.handler(undoKey), redo.handler(redoKey)), Priority.high),
+    Prec.high(union(undo.handler(undoKey), redo.handler(redoKey))),
   );
 }
 
@@ -308,7 +296,7 @@ export function review(): Extension {
 export function showReview(before: Content): Command {
   return (state, dispatch) => {
     if (!key.get(state)) return false;
-    dispatch?.(addEffects(state.tr, setBase.of(parseContent(state.schema, before))));
+    dispatch?.(Effect.add(state.tr, setBase.of(parseContent(state.schema, before))));
     return true;
   };
 }
@@ -316,7 +304,7 @@ export function showReview(before: Content): Command {
 /** Stop showing the review. The document stays as it is. */
 export const hideReview: Command = (state, dispatch) => {
   if (!reviewOf(state)) return false;
-  dispatch?.(addEffects(state.tr, setBase.of(null)));
+  dispatch?.(Effect.add(state.tr, setBase.of(null)));
   return true;
 };
 
@@ -324,4 +312,4 @@ export const hideReview: Command = (state, dispatch) => {
 export const reviewBaseOf = (state: EditorState): Node | null => reviewOf(state)?.base ?? null;
 
 /** `tr`, making the review's change of `id` the current one. */
-export const withCurrent = (tr: Transaction, id: string): Transaction => addEffects(tr, setCurrent.of(id));
+export const withCurrent = (tr: Transaction, id: string): Transaction => Effect.add(tr, setCurrent.of(id));

@@ -1,7 +1,7 @@
-import { addEffects } from "@editor-components/core";
+import { type Command, Effect } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import { type Node, Slice } from "prosemirror-model";
-import type { Command, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import {
   addColumn,
   addRow,
@@ -233,7 +233,7 @@ export const resizeTable =
     if (dispatch) {
       const tr = resizeTransaction(state, tablePos, by);
       // Made, it is no longer previewed.
-      if (previewKey.getState(state)) addEffects(tr, setPreview.of(null));
+      if (previewKey.getState(state)) Effect.add(tr, setPreview.of(null));
       dispatch(closeHistory(tr));
     }
     return true;

@@ -1,4 +1,4 @@
-import { attrsReader, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { attrsReader, nodeSpecs, Prec, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
@@ -97,9 +97,9 @@ const linkAttrs = (url: string): Partial<FileAttrs> | null =>
 /** File attachments: `file`, a file on its own line with its name and size, for files no other media block takes. */
 export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
   return union(
-    defineNodes({ file: fileNode }),
+    nodeSpecs.of({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
-    withPriority(mediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs }), Priority.lowest),
+    Prec.lowest(mediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs })),
     blockType.of({
       id: "file",
       title: "File",

@@ -1,4 +1,4 @@
-import { plugins, type Extension } from "@editor-components/core";
+import { type Extension, plugins } from "@editor-components/core";
 import type { CodeHighlightsOptions } from "./options";
 import { codeHighlightsPlugin, Loader } from "./plugin";
 

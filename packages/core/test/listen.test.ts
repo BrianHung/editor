@@ -1,26 +1,13 @@
 import { Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  addEffects,
-  addTransactionListener,
-  createState,
-  Compartment,
-  Effect,
-  defineNodes,
-  plugins,
-  dispatchTransaction,
-  effectValues,
-  type Extension,
-  onEffect,
-  transactionListener,
-  type TransactionUpdate,
-  union,
-} from "../src";
+import { Compartment, createState, Effect, type Extension, nodeSpecs, onEffect, plugins, transactionListener, type TransactionUpdate, union } from "../src";
+import { addTransactionListener, dispatchTransaction } from "../src/binding";
 import { remoteEffect } from "../src/internal";
+
 import { recordTransactions } from "../src/view";
 
-const nodes = defineNodes({
+const nodes = nodeSpecs.of({
   doc: { content: "paragraph+" },
   paragraph: { content: "text*", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
   text: {},
@@ -42,14 +29,14 @@ async function collect() {
   (globalThis as { gc?: () => void }).gc?.();
 }
 
-const pinged = (state: EditorView["state"], value: string) => addEffects(state.tr, ping.of(value));
+const pinged = (state: EditorView["state"], value: string) => Effect.add(state.tr, ping.of(value));
 
 test("onEffect hears each effect once, after the view shows the transaction that carried it", () => {
   const heard: { value: string; shown: boolean }[] = [];
   const v = mount(onEffect(ping, (value, { view, state }) => heard.push({ value, shown: view.state === state })));
   v.dispatch(pinged(v.state, "a"));
   v.dispatch(v.state.tr.insertText("!"));
-  v.dispatch(addEffects(v.state.tr, ping.of("b"), ping.of("c")));
+  v.dispatch(Effect.add(v.state.tr, ping.of("b"), ping.of("c")));
   expect(heard).toEqual([
     { value: "a", shown: true },
     { value: "b", shown: true },
@@ -174,7 +161,7 @@ test("another peer's transaction is heard once where it arrives, without the eff
     transactionListener.of(({ transactions }) => all.push(...transactions)),
   );
   // As a binding dispatches what another peer sent: the steps and `remoteEffect`, not that peer's effects.
-  v.dispatch(addEffects(v.state.tr.insertText("!"), remoteEffect.of(true)));
+  v.dispatch(Effect.add(v.state.tr.insertText("!"), remoteEffect.of(true)));
   expect(all).toHaveLength(1);
   expect(local).not.toHaveBeenCalled();
 });
@@ -204,7 +191,7 @@ test("a listener that throws doesn't keep the others from hearing", async () => 
 test("a controller outside any view listens through its extension: every view made from it is heard, with no view to attach to", () => {
   // As an app's controller does: one set of its own listeners, fed by a facet input in the editor's extension.
   const heard: string[] = [];
-  const controller = { extension: transactionListener.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => effectValues(tr, ping)))) };
+  const controller = { extension: transactionListener.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => Effect.valuesOf(tr, ping)))) };
   const first = mount(controller.extension);
   first.dispatch(pinged(first.state, "one"));
   first.destroy();

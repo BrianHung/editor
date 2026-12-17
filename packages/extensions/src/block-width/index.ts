@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { nodeAttr, plugins, type Extension, Facet, union } from "@editor-components/core";
+import { type Command, type Extension, Facet, nodeAttr, plugins, union } from "@editor-components/core";
 import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
 
 /**

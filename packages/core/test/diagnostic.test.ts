@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { createState, defineNodes, isEditorError } from "../src";
-import { editorError, logWarning } from "../src/internal";
+import { createState, nodeSpecs } from "../src";
+import { editorError, isEditorError, logWarning } from "../src/internal";
 
 // Another package's codes, added as a third party adds its own.
 declare module "../src/diagnostic-codes" {
@@ -12,7 +12,7 @@ declare module "../src/diagnostic-codes" {
 test("an error the packages throw carries its code, and keeps its standard class", () => {
   const thrown = (() => {
     try {
-      createState(defineNodes({ text: {} }));
+      createState(nodeSpecs.of({ text: {} }));
     } catch (error) {
       return error;
     }

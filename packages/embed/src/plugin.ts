@@ -1,9 +1,11 @@
-import { addEffects, bookkeeping, Effect, effectValues, facetValue, isRemoteTransaction, ViewPlugin } from "@editor-components/core";
+import { type Command, Effect, facetValue, mode, ViewPlugin } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, changedRanges, mapPos } from "@editor-components/core/internal";
+
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type PluginView, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type PluginView, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { bookmarkPicture, embedProvider, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import { type BookmarkAttrs, bookmarkAttrsOf, linkedURLOf } from "./schema";
@@ -94,9 +96,9 @@ const lookupViews = ViewPlugin.define((): PluginView => {
         const settle = (meta: BookmarkMetadata | null) => {
           if (view.isDestroyed) return;
           // The editor's own write, not the person's.
-          const tr = bookkeeping(view.state.tr);
+          const tr = mode.bookkeeping(view.state.tr);
           if (meta) fill(tr, url, meta);
-          view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
+          view.dispatch(Effect.add(tr, bookmarkSettled.of(url)));
         };
         fetchBookmark(url, controller.signal).then(
           (meta) => settle(meta ?? {}),
@@ -120,7 +122,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
       init: () => ({ pending: new Set() }),
       apply(tr, lookups, _old, state) {
         let { pending } = lookups;
-        const settled = effectValues(tr, bookmarkSettled);
+        const settled = Effect.valuesOf(tr, bookmarkSettled);
         if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const back = changedMapping(tr).invert();

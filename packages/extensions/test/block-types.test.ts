@@ -1,15 +1,15 @@
-import { type Content, createState, defineNodes, type Extension, union } from "@editor-components/core";
+import { type Content, createState, type Extension, nodeSpecs, union } from "@editor-components/core";
 import { blockTypeOf, blockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { EditorView } from "prosemirror-view";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
 import { basicSetup } from "@editor-components/basic";
 
-const doc = () => defineNodes({ doc: { content: "block+" } });
-const text = () => defineNodes({ text: { group: "inline" } });
-const paragraph = () => defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
+const doc = () => nodeSpecs.of({ doc: { content: "block+" } });
+const text = () => nodeSpecs.of({ text: { group: "inline" } });
+const paragraph = () => nodeSpecs.of({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
 const heading = () =>
-  defineNodes({
+  nodeSpecs.of({
     heading: {
       attrs: { level: { default: 1 } },
       content: "inline*",
@@ -113,7 +113,7 @@ describe("blockTypesOf", () => {
   test("an extension's own paragraph type stands, and a schema without a paragraph gets none", () => {
     const own = { id: "text", title: "Body", group: "text", node: "paragraph", keys: "Mod-Alt-0" };
     expect(blockTypesOf(createState(union(basics(), blockType.of(own))))).toEqual([own]);
-    const noParagraph = union(defineNodes({ doc: { content: "heading+" } }), text(), heading());
+    const noParagraph = union(nodeSpecs.of({ doc: { content: "heading+" } }), text(), heading());
     expect(blockTypesOf(createState(noParagraph))).toEqual([]);
   });
 

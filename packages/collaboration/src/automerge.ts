@@ -1,19 +1,9 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
-import {
-  addEffects,
-  plugins,
-  type Extension,
-  isRemoteTransaction,
-  keepsBlockMarks,
-  Priority,
-  transactionListener,
-  union,
-  ViewPlugin,
-  withPriority,
-  dispatchFilter,
-} from "@editor-components/core";
-import { editorError, remoteEffect, skipsHistory } from "@editor-components/core/internal";
+import { dispatchFilter, Effect, type Extension, plugins, Prec, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { editorError, keepsBlockMarks, remoteEffect, skipsHistory } from "@editor-components/core/internal";
+
 import { Fragment, type Node, type Schema } from "prosemirror-model";
 import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -333,14 +323,13 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
       }
       return made.plugin;
     }),
-    withPriority(
+    Prec.highest(
       dispatchFilter.of((tr) => {
         if (!applying || !made) return tr;
         const { doc } = applying;
         applying = null;
-        return addEffects(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
+        return Effect.add(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
       }),
-      Priority.highest,
     ),
   );
 }

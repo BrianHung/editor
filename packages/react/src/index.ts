@@ -15,8 +15,6 @@ export {
   useMode,
 } from "./hooks";
 export {
-  defineMarkComponents,
-  defineNodeComponents,
   type MarkViewComponentProps,
   type NodeProps,
   type NodeViewComponentProps,

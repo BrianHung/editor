@@ -1,5 +1,6 @@
 import { createState, plugins, union } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core";
+import { filterDispatch } from "@editor-components/core/binding";
+
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc, LoroList, LoroMap, LoroText } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin } from "loro-prosemirror";

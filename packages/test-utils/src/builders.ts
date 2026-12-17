@@ -1,6 +1,6 @@
-import { createState, type Extension } from "@editor-components/core";
+import { type Command, createState, type Extension } from "@editor-components/core";
 import type { Attrs, Node, Schema } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { builders } from "prosemirror-test-builder";
 
 /** A node built with its tags: where each `<name>` in its text was, as prosemirror-test-builder makes it. */
@@ -33,9 +33,10 @@ const SHORT = {
  * child's `<a>`, `<b>` and other tags are positions, read back from the result's `tag`:
  * `const { doc, p } = tagged(extension); doc(p("one<a>"), p("two"))`.
  */
-export function tagged<N extends string, M extends string>(
-  extension: Extension<N, M>,
-): Record<"doc" | Exclude<keyof typeof SHORT, "a">, Builder> & Record<N, Builder> & Record<"a", MarkBuilder> & Record<M, MarkBuilder> & { schema: Schema } {
+export function tagged<const Names extends string = never>(
+  extension: Extension,
+): Record<"doc" | Exclude<keyof typeof SHORT, "a"> | Names, Builder> & Record<"a", MarkBuilder> & { schema: Schema } {
+  // The names are the ones destructured (`const { doc, p, callout } = tagged<"callout">(ext)`): an extension's type doesn't hold its nodes.
   const { schema } = createState(extension);
   const names: Record<string, Attrs> = {};
   const short: [string, Attrs][] = Object.entries(SHORT);
@@ -44,7 +45,7 @@ export function tagged<N extends string, M extends string>(
     if (schema.nodes[type] || schema.marks[type]) names[name] = attrs;
   }
   // prosemirror-test-builder types every name as either kind; the schema says which each is.
-  return builders(schema, names) as unknown as ReturnType<typeof tagged<N, M>>;
+  return builders(schema, names) as unknown as ReturnType<typeof tagged<Names>>;
 }
 
 /**

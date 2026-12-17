@@ -1,8 +1,8 @@
-import { createState, mode, nodeAttr, parseContent, redo, sequence, undo, union } from "@editor-components/core";
+import { Command, createState, mode, nodeAttr, parseContent, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import type { EditorState, Transaction } from "prosemirror-state";
 import { Decoration, type DecorationSet } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -279,7 +279,7 @@ test("typing in a long reviewed document diffs the blocks typed in, not the docu
 test("every effect in a transaction is read, in order: a new base, then a change chosen in it", () => {
   const { view } = (current = setup(extension, "<p>One!</p><p>Two!</p>"));
   const ids = () => changesOf(view.state).map((c) => c.id);
-  sequence(showReview("<p>One</p><p>Two</p>"), goToChange(-1))(view.state, view.dispatch);
+  Command.sequence(showReview("<p>One</p><p>Two</p>"), goToChange(-1))(view.state, view.dispatch);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
   expect(currentChangeOf(view.state)?.id).toBe("changed:1:1");
 });

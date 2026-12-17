@@ -1,7 +1,7 @@
-import { addEffects, createState, Effect, plugins, effectValues, type Extension, union } from "@editor-components/core";
+import { createState, Effect, type Extension, plugins, union } from "@editor-components/core";
+import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
 import { changedMapping, positionFinder, remoteEffect, skipHistory } from "@editor-components/core/internal";
-import { filterDispatch } from "@editor-components/core";
-import { recordTransactions } from "@editor-components/core/binding";
+
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -26,7 +26,7 @@ const wroteAs = Effect.define<Mapping>();
 
 /** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`positionFinder`) finds them. */
 const followSteps = positionFinder.of((tr) => {
-  const mapping = effectValues(tr, wroteAs).at(-1);
+  const mapping = Effect.valuesOf(tr, wroteAs).at(-1);
   // Step by step, as a peer taking the steps themselves maps through them.
   return mapping ? (pos, assoc) => mapping.maps.reduce((at, map) => map.map(at, assoc), pos) : null;
 });
@@ -107,7 +107,7 @@ export function collabPeers(
       // One step from 0 to the end, as y-prosemirror writes another peer's change.
       const before = peer.state;
       const tr = skipHistory(
-        addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remoteEffect.of(true), wroteAs.of(incoming.mapping)),
+        Effect.add(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remoteEffect.of(true), wroteAs.of(incoming.mapping)),
       );
       tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
       const applied = before.applyTransaction(tr);
@@ -127,7 +127,7 @@ export function collabPeers(
     const steps = missed.map((m) => Step.fromJSON(state.schema, m.step));
     // prosemirror-collab marks its own with a key it doesn't export: mark it as a binding does.
     received(
-      addEffects(
+      Effect.add(
         receiveTransaction(
           state,
           steps,

@@ -1,4 +1,4 @@
-import { createState, nodeAttr, defineNodes, plugins, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { createState, type Extension, nodeAttr, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -118,8 +118,8 @@ test("insertTable takes an empty line's place, goes beside a line in a list item
     union(
       basicSetup(),
       table(),
-      withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
-      defineNodes({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
+      Prec.high(nodeSpecs.of({ doc: { content: "title block+" } })),
+      nodeSpecs.of({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
     ),
   );
   titled.view.dispatch(titled.view.state.tr.setSelection(TextSelection.create(titled.view.state.doc, 1)));

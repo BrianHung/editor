@@ -16,8 +16,8 @@ export function assertIn(schema: Schema, groups: Map<Facet<unknown, unknown>, Pa
       `"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
     );
   };
-  for (const { name } of valuesOf(groups, nodeSpecs)) if (!schema.nodes[name]) fail(name);
-  for (const { name } of valuesOf(groups, markSpecs)) if (!schema.marks[name]) fail(name);
+  for (const name of Object.keys(nodeSpecs.combine(valuesOf(groups, nodeSpecs)))) if (!schema.nodes[name]) fail(name);
+  for (const name of Object.keys(markSpecs.combine(valuesOf(groups, markSpecs)))) if (!schema.marks[name]) fail(name);
   for (const { type, attr } of valuesOf(groups, nodeAttr)) {
     if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
     if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
@@ -26,11 +26,9 @@ export function assertIn(schema: Schema, groups: Map<Facet<unknown, unknown>, Pa
 
 /** The schema the nodes, marks and node attributes in `groups` make. */
 export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
-  const nodes = new Map<string, NodeSpec>();
-  const marks = new Map<string, MarkSpec>();
-  // The first (highest) definition of a name wins, so an app can replace an extension's node.
-  for (const { name, spec } of valuesOf(groups, nodeSpecs)) if (!nodes.has(name)) nodes.set(name, spec);
-  for (const { name, spec } of valuesOf(groups, markSpecs)) if (!marks.has(name)) marks.set(name, spec);
+  // In precedence order; a name given twice with two specs throws (`nodeSpecs`' combine).
+  const nodes = new Map<string, NodeSpec>(Object.entries(nodeSpecs.combine(valuesOf(groups, nodeSpecs))));
+  const marks = new Map<string, MarkSpec>(Object.entries(markSpecs.combine(valuesOf(groups, markSpecs))));
   // Code marks rank last, as prosemirror-schema-basic's `code` does, so they are always innermost:
   // HTML and Markdown write other marks around code, never inside it, where they would be its text.
   for (const [name, spec] of [...marks].filter(([, spec]) => spec.code)) {
@@ -39,9 +37,9 @@ export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
   }
   excludeOnlyPresent(marks);
   const attrs = valuesOf(groups, nodeAttr);
-  if (!nodes.has("doc")) throw editorError("core/no-doc-node", "No `doc` node: add doc() from @editor-components/extensions, or a `doc` in defineNodes().");
+  if (!nodes.has("doc")) throw editorError("core/no-doc-node", "No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of().");
   if (!nodes.has("text"))
-    throw editorError("core/no-text-node", "No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
+    throw editorError("core/no-text-node", "No `text` node: add doc() from @editor-components/extensions, or a `text` in nodeSpecs.of().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
   const applies = (a: NodeAttrSpec, name: string, spec: NodeSpec) => {

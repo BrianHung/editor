@@ -1,9 +1,9 @@
-import { dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
+import { type Command, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
 import { blocksMovedOut, moveBlocksOut, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { acceptAllChanges, proposeEdit, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Fragment, Node } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+
 import { expect, test } from "vitest";
 import { pageExtension, START } from "./fuzz/page";
 

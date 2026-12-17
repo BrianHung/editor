@@ -1,4 +1,5 @@
-import { type Content, createState, mode, type EditorMode, type Extension, union } from "@editor-components/core";
+import { nodeViewsOf } from "../components";
+import { type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
@@ -102,7 +103,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
       <ProseMirror
         state={state}
         dispatchTransaction={dispatchTransaction}
-        nodeViewComponents={resolved.components.nodes}
+        nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
         markViewComponents={resolved.components.marks}
       >
         <ViewBridge onView={setView} />

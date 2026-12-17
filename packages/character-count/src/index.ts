@@ -1,5 +1,7 @@
-import { plugins, type Extension, Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { type Extension, Facet, facetValue, plugins } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { imeCompositionOf, isUndoRedo, leafText } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 

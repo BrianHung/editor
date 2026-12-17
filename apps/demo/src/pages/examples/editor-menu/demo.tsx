@@ -2,7 +2,8 @@ import { basicSetup } from "@editor-components/basic";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { toggleItalic } from "@editor-components/extensions/italic";
 import { Editor, useEditorView } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+
+import type { Command } from "@editor-components/core";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import {
   EditorMenu,

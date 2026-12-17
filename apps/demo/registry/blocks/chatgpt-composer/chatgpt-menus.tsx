@@ -1,6 +1,7 @@
 import type { SFIconProps } from "sf-symbols-lib/monochrome";
 import { autocompletion } from "@editor-components/autocomplete";
-import { plugins, isInCode } from "@editor-components/core";
+import { plugins } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";

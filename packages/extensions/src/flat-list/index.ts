@@ -1,4 +1,4 @@
-import { inputRule, keymap, defineNodes, plugins, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { type Command, deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugins, union } from "@editor-components/core";
 import { type BlockType, blockType, turnInto } from "../block-types";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
@@ -19,7 +19,7 @@ import {
 import { joinAfterList } from "../utils/list";
 import { indentList, outdentList, withFlatList } from "./commands";
 import { InputRule } from "prosemirror-inputrules";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
@@ -131,7 +131,7 @@ export function flatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) 
   const checkbox = { checkbox: labels?.checkbox ?? englishCheckbox };
   const spec = createListSpec();
   return union(
-    defineNodes({
+    nodeSpecs.of({
       list: {
         ...spec,
         attrs: flatListAttrs,

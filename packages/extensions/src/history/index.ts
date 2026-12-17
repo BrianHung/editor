@@ -1,5 +1,7 @@
-import { dispatchFilter, plugins, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
+import { dispatchFilter, isEditable, plugins, redo, undo, union } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { historyTransactions, setUndoGroup, skipsHistory, undoGroupOf } from "@editor-components/core/internal";
+
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history as pmHistory, isHistoryTransaction as isHistoryStep, redo as historyRedo, undo as historyUndo } from "prosemirror-history";

@@ -1,4 +1,5 @@
-import { plugins, facetValue, isInCode } from "@editor-components/core";
+import { facetValue, plugins } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { Fragment, type Node, type Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { markdownOf, markdownSlice } from "./markdown";

@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { checkboxInput } from "../utils/task";
 
 /**

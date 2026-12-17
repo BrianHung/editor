@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 
 /** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */

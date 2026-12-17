@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { createState, nodeSpecs, Prec, union } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { columns, insertColumns } from "../src";
@@ -8,8 +8,8 @@ import { columns, insertColumns } from "../src";
 const titled = union(
   basicSetup(),
   columns(),
-  withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
-  defineNodes({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
+  Prec.high(nodeSpecs.of({ doc: { content: "title block+" } })),
+  nodeSpecs.of({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
 );
 
 // insertTable and insertTableOfContents both go in after the title the cursor is in.

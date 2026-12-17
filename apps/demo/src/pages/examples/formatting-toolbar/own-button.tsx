@@ -1,7 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import type { Command } from "prosemirror-state";
+
+import type { Command } from "@editor-components/core";
 import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
 import { Button } from "@/components/ui/button";
 

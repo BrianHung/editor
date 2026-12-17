@@ -4,7 +4,7 @@
  * value into what CSS draws, and a palette, if the app has one, gives each name its light and dark.
  */
 
-import { defineMarks, nodeAttr, plugins, union } from "@editor-components/core";
+import { markSpecs, nodeAttr, plugins, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
@@ -62,7 +62,7 @@ export function color({ resolve = resolveColor, paste = dropPastedColor, blocks 
       parseDOM: (dom) => attrOf(dom, `data-${kind}`),
     });
   return union(
-    defineMarks({
+    markSpecs.of({
       color: {
         attrs: colorAttrs,
         parseDOM: [

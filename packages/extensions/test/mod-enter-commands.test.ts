@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { keysOf, type NamedCommand } from "@editor-components/core";
+import { Command } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import * as checklist from "../src/checklist";
@@ -12,7 +12,7 @@ import * as toggleList from "../src/toggle-list";
 // box hard-code `aria-keyshortcuts="Meta+Enter Control+Enter"` (fold.ts:169, utils/task.ts:84): a host
 // can't move them with `.bind`, and what is announced can't follow.
 
-const isNamed = (value: unknown): value is NamedCommand => typeof value === "function" && "bind" in value && "keymap" in value;
+const isNamed = (value: unknown): value is Command.Named => typeof value === "function" && "bind" in value && "keymap" in value;
 
 test.each([
   ["toggle-list", toggleList, `<ul data-node="toggle_list"><li><p>A</p></li></ul>`],
@@ -20,6 +20,6 @@ test.each([
 ] as const)("%s's ⌘Enter is a named command a host can rebind", (_, module, content) => {
   const ed = setup(basicSetup(), content);
   const named = Object.values(module).filter(isNamed);
-  expect(named.some((command) => keysOf(ed.view.state, command).includes("Mod-Enter"))).toBe(true);
+  expect(named.some((command) => Command.keysOf(ed.view.state, command).includes("Mod-Enter"))).toBe(true);
   ed.destroy();
 });

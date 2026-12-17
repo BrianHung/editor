@@ -1,10 +1,10 @@
 import { Menu } from "@base-ui/react/menu";
 import { blockSelection } from "@editor-components/block-selection";
-import { setBlockType, union } from "@editor-components/core";
+import { type Command, setBlockType, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { Editor, useEditorView } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+
 import { BlockHandle } from "@/components/ui/block-handle";
 import { onBlock, useBlockMenu } from "@/components/ui/block-menu-state";
 import { EditorIcons } from "@/components/ui/editor-icons";

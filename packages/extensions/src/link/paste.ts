@@ -1,19 +1,9 @@
-import {
-  addEffects,
-  Effect,
-  Facet,
-  plugins,
-  effectValues,
-  facetValue,
-  isEditable,
-  isInCode,
-  isRemoteTransaction,
-  Priority,
-  withPriority,
-} from "@editor-components/core";
-import { changedMapping, skipHistory } from "@editor-components/core/internal";
+import { type Command, Effect, Facet, facetValue, isEditable, plugins, Prec } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { changedMapping, isInCode, skipHistory } from "@editor-components/core/internal";
+
 import { closeHistory } from "prosemirror-history";
-import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { canMarkAt } from "../utils/marks";
 import { isSafeURL } from "./url";
 
@@ -51,7 +41,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
   state: {
     init: () => null,
     apply(tr, link, _old, state) {
-      const set = effectValues(tr, pasted).at(-1);
+      const set = Effect.valuesOf(tr, pasted).at(-1);
       if (set) return set;
       if (!link || !(tr.docChanged || tr.selectionSet)) return link;
       if (!isRemoteTransaction(tr, state)) return null;
@@ -74,7 +64,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
       const link: PastedLink = { from, to: from + url.length, url };
       const tr = state.tr.insertText(url, from).addMark(link.from, link.to, type.create({ href: url }));
       tr.setSelection(TextSelection.create(tr.doc, link.to)).setMeta("uiEvent", "paste").scrollIntoView();
-      view.dispatch(addEffects(tr, pasted.of(link)));
+      view.dispatch(Effect.add(tr, pasted.of(link)));
       return true;
     },
   },
@@ -90,7 +80,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
 export const pasteLinkChoice = Facet.define<PasteLinkChoice>({
   name: "pasteLinkChoices",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
-  enables: withPriority(plugins.of(pastedLinks), Priority.low),
+  enables: Prec.low(plugins.of(pastedLinks)),
 });
 
 /** The link just pasted over no selection, until anything else changes; null when there is none. */

@@ -1,10 +1,11 @@
-import { addEffects, isEditable, type Effect } from "@editor-components/core";
+import { type Command, Effect, isEditable } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
-import type { Command, EditorState } from "prosemirror-state";
+
+import type { EditorState } from "prosemirror-state";
 import { type AutocompleteState, cursor } from "./active";
 import { closeEffect, highlightEffect, key, pickedEffect, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
 
-const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(addEffects(state.tr, effect));
+const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(Effect.add(state.tr, effect));
 
 /** Open the list where the cursor is, asking every source: ⌃Space. Applies with `autocompletion`. */
 export const openCompletion: Command = (state, dispatch) => {
@@ -29,7 +30,7 @@ export const openCompletionWith =
       const { $from } = state.selection;
       const before = $from.parent.textBetween(Math.max(0, $from.parentOffset - 1), $from.parentOffset, undefined, "\ufffc");
       const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
-      dispatch(addEffects(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
+      dispatch(Effect.add(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
     }
     return true;
   };
@@ -98,10 +99,10 @@ function pick(index: number | null): Command {
     if (!dispatch) return true;
     const from = result.from;
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
-    const tr = addEffects(state.tr, closeEffect.of(false));
+    const tr = Effect.add(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else if (view) {
-      dispatch(skipHistory(addEffects(tr, pickedEffect.of(true))));
+      dispatch(skipHistory(Effect.add(tr, pickedEffect.of(true))));
       apply(view, completion, from, to);
       // An apply that dispatched nothing (it opened a dialog): the next keystroke is typing again.
       if (key.getState(view.state)?.picked) view.dispatch(skipHistory(view.state.tr));

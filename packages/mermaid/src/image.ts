@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 /** A diagram's size in its own units, from its `viewBox`, or as drawn when it has none. */
 export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
   const box = svg.viewBox?.baseVal;

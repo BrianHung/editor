@@ -1,4 +1,5 @@
-import { plugins, facetValue, isInCode, Priority, union, withPriority } from "@editor-components/core";
+import { facetValue, plugins, Prec, union } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
@@ -91,9 +92,8 @@ export interface ClipboardOptions {
  */
 export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `markdownCopy`, math's) is used instead.
-  const text = withPriority(
+  const text = Prec.lowest(
     plugins.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
-    Priority.lowest,
   );
   const html = plugins.of(
     ({ schema }) =>
@@ -115,7 +115,7 @@ export function clipboard({ colors, plainText = "blocks", tableText = "markdown"
       }),
   );
   // Last of the paste's transforms, so the slice marked is the one `handlePaste` is given.
-  const plain = withPriority(
+  const plain = Prec.lowest(
     plugins.of(
       new Plugin({
         props: {
@@ -126,7 +126,6 @@ export function clipboard({ colors, plainText = "blocks", tableText = "markdown"
         },
       }),
     ),
-    Priority.lowest,
   );
   return union(html, text, plain);
 }

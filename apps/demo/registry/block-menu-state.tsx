@@ -2,12 +2,13 @@
 
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf } from "@editor-components/code-block";
-import { keymap, isDOMElement, modeOf, sequence, setMode } from "@editor-components/core";
+import { Command, keymap, modeOf, setMode } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, useLatest } from "@editor-components/react";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
@@ -68,10 +69,10 @@ export const onBlock =
   (state, dispatch, view) => {
     if (selectedWhole(state, block)) {
       const run = text ? keepBlockSelection(command) : command;
-      return isBlockSelection(state.selection) ? run(state, dispatch, view) : sequence(selectBlocks(block), run)(state, dispatch, view);
+      return isBlockSelection(state.selection) ? run(state, dispatch, view) : Command.sequence(selectBlocks(block), run)(state, dispatch, view);
     }
     const one = block.endIndex - block.startIndex === 1;
-    return sequence(text || !one ? selectText(block) : cursorIn(block), command)(state, dispatch, view);
+    return Command.sequence(text || !one ? selectText(block) : cursorIn(block), command)(state, dispatch, view);
   };
 
 /** What a block's menu is for, from the menu around it: `BlockHandle.Menu` or `BlockActionsButton`. */

@@ -1,7 +1,9 @@
-import { addEffects, effectValues, isRemoteTransaction, Effect, transactionListener, type TransactionUpdate } from "@editor-components/core";
+import { type Command, Effect, transactionListener, type TransactionUpdate } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isUndoRedo, type KeptPosition, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { anchorsOf, type CommentAnchor, type CommentRange, checkAnchor, comment, mapAnchor } from "./anchor";
 import { emptyJournal, forget, type Journal, recall, record } from "./journal";
@@ -205,8 +207,8 @@ export function commentsPlugin(): Plugin<PluginState> {
  * to report. A gap, which can't say whose it was, is reported when the anchors changed.
  */
 function changedHere({ transactions, startState, state }: TransactionUpdate): boolean {
-  if (transactions.some((tr) => effectValues(tr, setEffect).length > 0)) return false;
-  if (transactions.some((tr) => effectValues(tr, addEffect).length > 0 || effectValues(tr, removeEffect).length > 0)) return true;
+  if (transactions.some((tr) => Effect.valuesOf(tr, setEffect).length > 0)) return false;
+  if (transactions.some((tr) => Effect.valuesOf(tr, addEffect).length > 0 || Effect.valuesOf(tr, removeEffect).length > 0)) return true;
   const [root] = transactions;
   return key.getState(state)?.comments !== key.getState(startState)?.comments && !(root && isRemoteTransaction(root, state));
 }
@@ -219,7 +221,7 @@ export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
 
 const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: Effect<T>) => {
   if (!key.getState(state)) return false;
-  dispatch?.(skipHistory(addEffects(state.tr, effect)));
+  dispatch?.(skipHistory(Effect.add(state.tr, effect)));
   return true;
 };
 

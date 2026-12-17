@@ -1,5 +1,6 @@
-import { addEffects, createState, Effect, effectValues, union } from "@editor-components/core";
+import { createState, Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { color, setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";
@@ -173,7 +174,7 @@ test("an action on their text goes out as its own transaction, meta and effects 
   const heading = setHeading({ level: 2 });
   const action = keepBlockSelection((state, dispatch) => {
     seen.push(state.doc.textBetween(state.selection.from, state.selection.to, "|"));
-    return heading(state, dispatch && ((tr) => dispatch(addEffects(tr.setMeta("noted", true), noted.of("turned")))));
+    return heading(state, dispatch && ((tr) => dispatch(Effect.add(tr.setMeta("noted", true), noted.of("turned")))));
   });
   const apply = vi.spyOn(EditorState.prototype, "apply");
   const applyTransaction = vi.spyOn(EditorState.prototype, "applyTransaction");
@@ -188,7 +189,7 @@ test("an action on their text goes out as its own transaction, meta and effects 
   applyTransaction.mockRestore();
   expect(seen).toEqual(["one|two", "one|two"]);
   expect(sent?.getMeta("noted")).toBe(true);
-  expect(sent && effectValues(sent, noted)).toEqual(["turned"]);
+  expect(sent && Effect.valuesOf(sent, noted)).toEqual(["turned"]);
   expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });
@@ -209,7 +210,7 @@ test("a margin drag survives another peer shortening the document under it", () 
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
   view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
   doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
-  view.dispatch(addEffects(view.state.tr.delete(5, view.state.doc.content.size), remoteEffect.of(true)));
+  view.dispatch(Effect.add(view.state.tr.delete(5, view.state.doc.content.size), remoteEffect.of(true)));
   expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
   expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
 });

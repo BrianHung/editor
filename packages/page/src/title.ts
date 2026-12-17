@@ -1,5 +1,5 @@
-import { defineNodes, plugins, deleteBackward, deleteForward, Priority, union, withPriority } from "@editor-components/core";
-import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
+import { type Command, deleteBackward, deleteForward, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
+import { type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Options for `pageTitle`. */
@@ -17,8 +17,8 @@ export interface PageTitleOptions {
 export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
   return union(
     // Above doc(): the first definition of a name wins.
-    withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
-    defineNodes({
+    Prec.high(nodeSpecs.of({ doc: { content: "title block+" } })),
+    nodeSpecs.of({
       title: {
         content: "text*",
         marks: "",
@@ -29,7 +29,7 @@ export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
         toDOM: () => ["h1", { "data-node": "title" }, 0],
       },
     }),
-    withPriority(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1))), Priority.high),
+    Prec.high(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1)))),
     plugins.of(
       new Plugin({
         props: {

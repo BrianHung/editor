@@ -1,9 +1,10 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenuAtPointer } from "@editor-components/block-handle";
-import { isDOMElement, sequence } from "@editor-components/core";
-import { editorError, isDOMNode } from "@editor-components/core/internal";
+import { Command } from "@editor-components/core";
+import { editorError, isDOMElement, isDOMNode } from "@editor-components/core/internal";
+
 import { type BlockRange, blockRangeAt, blockRangeOf, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
@@ -128,7 +129,7 @@ export function useBlockHandle(): UseBlockHandle {
   const setMenuOpen = useCallback(
     (open: boolean) => {
       if (!view) return;
-      const command = !open ? closeBlockMenu : block ? sequence(selectHandleBlock(block), openBlockMenuAtPointer) : openBlockMenuAtPointer;
+      const command = !open ? closeBlockMenu : block ? Command.sequence(selectHandleBlock(block), openBlockMenuAtPointer) : openBlockMenuAtPointer;
       command(view.state, view.dispatch);
     },
     [view, block],

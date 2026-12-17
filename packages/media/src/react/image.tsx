@@ -1,6 +1,7 @@
+import { nodeComponents } from "@editor-components/core";
 import { imageAttrsOf } from "#internal";
 import { isSafeMediaSrc } from "@editor-components/media";
-import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef, useState } from "react";
 import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
@@ -67,5 +68,5 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
  * `useImagePicker`. Images in a line keep their plain `<img>`.
  */
 export function defineImageViews({ component = ImageView }: MediaViewsOptions = {}) {
-  return defineNodeComponents({ image: component });
+  return nodeComponents.of({ image: component });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-import { ariaKeyShortcuts as bindingsAria, keysOf, type NamedCommand } from "@editor-components/core";
+import { bindingsAria, Command } from "@editor-components/core";
 import { shallowEqual, useEditorState, usePortalContainer } from "@editor-components/react";
 import { createContext, type ReactElement, type ReactNode, useContext, useMemo, useState } from "react";
 import { Kbd } from "@/components/ui/kbd";
@@ -84,9 +84,9 @@ export const keyLabels = (binding: string, names: Readonly<Record<string, string
  * The keys `command` is bound to in the editor, as shown (`["⌘", "B"]`), read from its keymap
  * (`keysOf`), so a hint names the key the editor has, after any `bind`; none while it is unbound.
  */
-export function useShortcut(command: NamedCommand | undefined): { keys: string[]; aria: string } | undefined {
+export function useShortcut(command: Command.Named | undefined): { keys: string[]; aria: string } | undefined {
   const names = useContext(KeyNames);
-  const bindings = useEditorState((state) => (command ? keysOf(state, command) : []), shallowEqual);
+  const bindings = useEditorState((state) => (command ? Command.keysOf(state, command) : []), shallowEqual);
   const first = bindings[0];
   return first === undefined ? undefined : { keys: keyLabels(first, names), aria: bindingsAria(bindings) };
 }
@@ -95,7 +95,7 @@ export interface EditorTooltipProps {
   /** What it says. In a `<b>`, the words to stand out: `<><b>Drag</b> to move</>`. */
   label: ReactNode;
   /** The command the button runs, inside an `Editor.Root`: its keys, read from the editor's keymap, show after the label, and are the button's `aria-keyshortcuts`. */
-  command?: NamedCommand | undefined;
+  command?: Command.Named | undefined;
   /** Keys to show for a button that runs no named command, each in its own box where a style boxes them: `["⌘", "B"]`. */
   keys?: readonly string[] | undefined;
   /** Which side of the trigger it shows on. Unset, the style says (--editor-tooltip-side), or above. */
@@ -117,7 +117,7 @@ export function EditorTooltip({ command, ...props }: EditorTooltipProps) {
   return command ? <CommandTooltip command={command} {...props} /> : <Hint {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />;
 }
 
-function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { command: NamedCommand }) {
+function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { command: Command.Named }) {
   const bound = useShortcut(command);
   return <Hint {...props} keys={bound?.keys ?? keys} aria={bound?.aria ?? (keys && ariaKeyShortcuts(keys))} />;
 }

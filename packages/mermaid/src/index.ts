@@ -1,7 +1,6 @@
 import { codeBlockAttrsOf, targetCodeBlock } from "@editor-components/code-block";
-import { nodeAttr } from "@editor-components/core";
+import { type Command, nodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
 
 export { type DiagramImageOptions, diagramSize, downloadDiagram } from "./image";
 

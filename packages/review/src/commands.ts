@@ -1,7 +1,7 @@
-import { addEffects, modeOf } from "@editor-components/core";
+import { type Command, Effect, modeOf } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { Transform } from "prosemirror-transform";
 import type { ReviewRange } from "./diff";
 import { placed, reviewOf } from "./review";
@@ -31,7 +31,7 @@ export function rejectDiff(id: string): Command {
  * doesn't change, so every mode lets it through, and nothing goes to other peers. The document's
  * history is closed, so an edit after it is undone on its own.
  */
-const acceptInto = (state: EditorState, to: Node) => closeHistory(addEffects(state.tr, placed(state, { to })));
+const acceptInto = (state: EditorState, to: Node) => closeHistory(Effect.add(state.tr, placed(state, { to })));
 
 /** Accept a block's change: take it into the base, so it no longer shows. The document doesn't change. Undo takes it back. */
 export function acceptDiff(id: string): Command {

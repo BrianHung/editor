@@ -1,5 +1,7 @@
-import { addEffects, createState, dispatchTransaction, type Extension, sequence, union } from "@editor-components/core";
+import { Command, createState, Effect, type Extension, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -68,7 +70,7 @@ test("the hovered block is kept outside the state: following the pointer and hid
   expect([hover.get(), transactions]).toEqual([5, 0]);
   expect(blockHoverOf(view)).toBe(hover);
   // Another peer puts a block above it.
-  view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
+  view.dispatch(Effect.add(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
   expect(hover.get()).toBe(11);
   hideBlockHandle(view);
   expect([hover.get(), transactions]).toEqual([null, 1]);
@@ -80,9 +82,9 @@ test("the hovered block is kept outside the state: following the pointer and hid
 test("each of a transaction's effects is read, in order: the menu opened and closed in one sequence is closed", async () => {
   const view = mount(union(basicSetup(), blockHandle()), "<p>one</p><p>two</p>", 2);
   point(view, 6);
-  sequence(openBlockMenuAtPointer, closeBlockMenu, openBlockMenuAtPointer)(view.state, view.dispatch);
+  Command.sequence(openBlockMenuAtPointer, closeBlockMenu, openBlockMenuAtPointer)(view.state, view.dispatch);
   expect(blockHandleOf(view.state)?.menu).toBe("pointer");
-  sequence(closeBlockMenu, openBlockMenuAtPointer, closeBlockMenu)(view.state, view.dispatch);
+  Command.sequence(closeBlockMenu, openBlockMenuAtPointer, closeBlockMenu)(view.state, view.dispatch);
   expect(blockHandleOf(view.state)?.menu).toBe(null);
 });
 

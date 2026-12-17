@@ -1,19 +1,9 @@
-import {
-  addEffects,
-  defineCommand,
-  plugins,
-  isDOMElement,
-  isRemoteTransaction,
-  Priority,
-  Effect,
-  transactionListener,
-  type TransactionUpdate,
-  union,
-  ViewPlugin,
-} from "@editor-components/core";
-import { changedMapping, effectsIn, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
+import { Command, Effect, plugins, Prec, transactionListener, type TransactionUpdate, union, ViewPlugin } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { changedMapping, effectsIn, isDOMElement, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
+
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
-import { type Command, type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /** What `blockHandleOf` reads: what the handle is doing, which only intent (a press, a key) changes. */
@@ -42,7 +32,7 @@ function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
 }
 
 /** A transaction of the handle's alone, outside the history. */
-const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
+const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(Effect.add(state.tr, ...effects));
 
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>
@@ -59,7 +49,7 @@ export const openBlockMenuAtPointer: Command = openMenu("pointer");
  * Open the menu of the block with the cursor, from the text, putting focus back in the text after:
  * ⌘/. Move it with `openBlockMenu.keys(keys)`, or take it off with `openBlockMenu.keys([])`.
  */
-export const openBlockMenu = defineCommand({ name: "openBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openMenu("keyboard") });
+export const openBlockMenu = Command.define({ name: "openBlockMenu", keys: ["Mod-/"], prec: Prec.high, fallback: openMenu("keyboard") });
 
 /** Close the block's menu. */
 export const closeBlockMenu: Command = (state, dispatch) => {

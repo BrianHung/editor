@@ -1,9 +1,10 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { useRender } from "@base-ui/react/use-render";
-import { isActive, isDOMElement, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
+import { type Command, isActive, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { type ComponentProps, createContext, type FocusEvent, forwardRef, type KeyboardEvent, type MouseEvent, useCallback, useContext, useMemo } from "react";
 
 /** Props for `Toolbar.Root`: Base UI's `Toolbar.Root`. */

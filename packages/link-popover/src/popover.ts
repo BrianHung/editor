@@ -1,7 +1,9 @@
-import { addEffects, defineCommand, plugins, Facet, facetValue, isRemoteTransaction, Priority, Effect, union } from "@editor-components/core";
+import { Command, Effect, Facet, facetValue, plugins, Prec, union } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
+
 import { linkAt, setLink } from "@editor-components/extensions/link";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 /** What `linkPopoverOf` reads. */
 export interface LinkPopoverState {
@@ -31,7 +33,7 @@ const setEditing = Effect.define<boolean>();
 const setDismissed = Effect.define<Range | null>();
 
 /** A transaction of the popover's alone, outside the history. */
-const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
+const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(Effect.add(state.tr, ...effects));
 
 /** The link popover's state, or null in an editor without `linkPopover`. */
 export function linkPopoverOf(state: EditorState): LinkPopoverState | null {
@@ -130,7 +132,7 @@ const linkPopoverPlugin = (atCursor: boolean) =>
  * Open the link editor for the link at the cursor or the selected text (`openLinkEditor`): ⌘K.
  * Move it with `editLink.keys(keys)`, or take it off with `editLink.keys([])`.
  */
-export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], priority: Priority.default, fallback: openLinkEditor });
+export const editLink = Command.define({ name: "editLink", keys: ["Mod-k"], prec: Prec.default, fallback: openLinkEditor });
 
 /**
  * The link popover's state: whether the link editor is open (`isLinkEditorOpen`), and whether the

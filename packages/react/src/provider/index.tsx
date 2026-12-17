@@ -1,5 +1,6 @@
 import type { Compartment, Extension } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
+
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useState } from "react";
@@ -25,10 +26,10 @@ const ownerAddsPlugins = () => {
 };
 
 /**
- * `useCompartment` under a view you own: the compartment's facet values swapped in a transaction
- * (`compartment.swap`) as each part asks, latest last, and given back to the one before when a part
- * lets go, or to what the tree held once none is left. Plugins and keys in a compartment are the
- * owner's to reconfigure. Run from the parts' effects, after React commits. When the owner sets a
+ * `useCompartment` under a view you own: the compartment reconfigured in a transaction
+ * (`compartment.reconfigure`) as each part asks, latest last, and given back to the one before when a
+ * part lets go, or to what the tree held once none is left. Plugins and keys in it change once the
+ * owner's dispatch settles the state (`settle`, from `@editor-components/core/binding`). Run from the parts' effects, after React commits. When the owner sets a
  * state of its own (a new one for an empty box), which holds none of the swaps, `restore` swaps the
  * latest ask in again, and takes what that state holds as the tree's.
  */
@@ -39,7 +40,7 @@ function swapper(view: EditorView | null) {
   const live = () => view !== null && !view.isDestroyed;
   const show = (compartment: Compartment) => {
     const extension = latestAsk(asks, compartment) ?? trees.get(compartment);
-    if (view && live() && extension !== undefined) compartment.swap(extension)(view.state, view.dispatch, view);
+    if (view && live() && extension !== undefined) compartment.reconfigure(extension)(view.state, view.dispatch, view);
   };
   const reconfigure = (compartment: Compartment, extension: Extension) => {
     if (!view || !live()) return () => {};

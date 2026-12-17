@@ -1,6 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
-import { addEffects, Compartment, mode, plugins, type EditorMode, setMode, undo, union } from "@editor-components/core";
+import { Compartment, type EditorMode, Effect, mode, plugins, setMode, undo, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { type Node, Slice } from "prosemirror-model";
@@ -241,7 +242,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
   const { view, destroy } = setup(union(basicSetup(), image(), slot.of(defineUploadPresence(first.presence))), "<p></p>");
   await flush();
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
-  view.dispatch(addEffects(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
+  view.dispatch(Effect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   slot.swap(defineUploadPresence(second.presence))(view.state, view.dispatch);
   await flush();

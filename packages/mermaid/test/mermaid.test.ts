@@ -1,4 +1,4 @@
-import { defineNodes, getHTML, union } from "@editor-components/core";
+import { getHTML, nodeSpecs, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
@@ -99,7 +99,7 @@ describe("a Mermaid code block", () => {
   });
 
   test("only a code_block, the node that has a preview, takes one", () => {
-    const snippet = defineNodes({
+    const snippet = nodeSpecs.of({
       snippet: {
         content: "text*",
         group: "block",

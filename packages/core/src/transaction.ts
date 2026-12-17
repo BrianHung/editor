@@ -47,6 +47,16 @@ export class Effect<T> {
   static define<T = null>(spec: EffectSpec<T> = {}): EffectType<T> {
     return new EffectType(spec);
   }
+
+  /** Add effects to `tr`, after those it carries. Returns `tr`. */
+  static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction {
+    return addEffects(tr, ...effects);
+  }
+
+  /** The values of `tr`'s effects of `type`, in order. */
+  static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[] {
+    return effectValues(tr, type);
+  }
 }
 
 /** `effects`, each mapped through `mapping`, without those it deletes. */

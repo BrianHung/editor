@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { isComposingKey } from "@editor-components/core";
+import { isComposingKey } from "@editor-components/core/internal";
 import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, LinkPopoverLabels, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";

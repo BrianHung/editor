@@ -1,5 +1,6 @@
-import { addEffects, union } from "@editor-components/core";
+import { Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -107,7 +108,7 @@ test("another person's edit shows in the open field without moving its cursor", 
   await run(openMathAt(1, { select: "end" }));
   input().setSelectionRange(1, 1);
   // Another peer types before it, in the same equation.
-  await act(async () => void view.dispatch(addEffects(view.state.tr.insertText("x", 2), remoteEffect.of(true))));
+  await act(async () => void view.dispatch(Effect.add(view.state.tr.insertText("x", 2), remoteEffect.of(true))));
   expect(input().value).toBe("xab");
   expect(input().selectionStart).toBe(2);
 });

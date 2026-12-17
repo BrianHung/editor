@@ -1,4 +1,5 @@
-import { createState, dispatchTransaction, type EditorMode, type Extension, union } from "@editor-components/core";
+import { createState, type EditorMode, type Extension, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";

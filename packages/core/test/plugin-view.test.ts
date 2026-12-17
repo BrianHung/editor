@@ -1,9 +1,9 @@
 import { type EditorState, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { createState, defineNodes, plugins, union, ViewPlugin } from "../src";
+import { createState, nodeSpecs, plugins, union, ViewPlugin } from "../src";
 
-const nodes = defineNodes({
+const nodes = nodeSpecs.of({
   doc: { content: "paragraph+" },
   paragraph: { content: "text*", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
   text: {},

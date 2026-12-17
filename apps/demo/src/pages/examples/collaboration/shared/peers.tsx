@@ -1,6 +1,6 @@
 import { Switch } from "@base-ui/react/switch";
 import { useCollaborators } from "@editor-components/collaboration/react";
-import { Compartment, type Content, plugins, type Extension, union } from "@editor-components/core";
+import { Compartment, type Content, type Extension, plugins, union } from "@editor-components/core";
 import { Editor, useCompartment } from "@editor-components/react";
 import { Plugin } from "prosemirror-state";
 import { useMemo, useState } from "react";

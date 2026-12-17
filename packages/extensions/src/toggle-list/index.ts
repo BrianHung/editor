@@ -1,6 +1,6 @@
-import { inputRule, defineNodes, union } from "@editor-components/core";
+import { type Command, inputRule, nodeSpecs, union } from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
-import type { Command } from "prosemirror-state";
+
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { isItemOf, toggleList } from "../utils/list";
 import type { ToggleLabels } from "./fold";
@@ -29,7 +29,7 @@ export interface ToggleListOptions {
  */
 export function collapsibleList({ trigger = ">", labels }: ToggleListOptions = {}) {
   return union(
-    defineNodes({
+    nodeSpecs.of({
       toggle_list: {
         content: "list_item+",
         group: "block",

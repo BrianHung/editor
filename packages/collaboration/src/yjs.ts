@@ -1,6 +1,7 @@
-import { plugins, type Extension, facetValue, union } from "@editor-components/core";
-import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
+import { type Extension, facetValue, plugins, union } from "@editor-components/core";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
+import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import {

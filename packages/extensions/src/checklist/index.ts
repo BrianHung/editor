@@ -1,7 +1,8 @@
-import { inputRule, defineNodes, plugins, enter, isActive, isDOMElement, setBlockType, union } from "@editor-components/core";
+import { type Command, enter, inputRule, isActive, nodeSpecs, plugins, setBlockType, union } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
-import { type Command, Plugin } from "prosemirror-state";
+import { Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
@@ -77,7 +78,7 @@ export interface ChecklistOptions {
 export function checklist({ labels }: ChecklistOptions = {}) {
   const checkbox = labels?.checkbox ?? englishCheckbox;
   return union(
-    defineNodes({
+    nodeSpecs.of({
       checklist_item: {
         attrs: checklistAttrs,
         content: "inline*",

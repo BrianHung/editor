@@ -8,12 +8,12 @@ import {
   matchKeyword,
   matchLabel,
 } from "@editor-components/autocomplete";
-import { sequence, union } from "@editor-components/core";
+import { Command, union } from "@editor-components/core";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
 import { useExtension } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
@@ -91,7 +91,7 @@ const deleteRange =
 
 /** Removes the `/query` and runs the block's command, as one change: one undo takes both back. A command that doesn't apply still clears the query. */
 export const runBlock = (command: Command) => (view: EditorView, _: unknown, from: number, to: number) => {
-  if (!sequence(deleteRange(from, to), command)(view.state, view.dispatch, view)) deleteRange(from, to)(view.state, view.dispatch);
+  if (!Command.sequence(deleteRange(from, to), command)(view.state, view.dispatch, view)) deleteRange(from, to)(view.state, view.dispatch);
 };
 
 /** A block type as a row of the `/` list, under its group: it runs `insert`, or `turnInto`. `completion` overrides any of it (the icon's size, a section of its own). */

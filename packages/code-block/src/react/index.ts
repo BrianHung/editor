@@ -1,4 +1,4 @@
-import { defineNodeComponents } from "@editor-components/react";
+import { nodeComponents } from "@editor-components/core";
 import type { ComponentType } from "react";
 import { CodeCaptionView } from "./caption";
 import { codeBlockView } from "./view";
@@ -29,5 +29,5 @@ export interface CodeBlockViewOptions {
  * `lineNumbers` for a gutter of line numbers.
  */
 export function defineCodeBlockViews({ header, preview, lineNumbers = false }: CodeBlockViewOptions = {}) {
-  return defineNodeComponents({ code_block: codeBlockView(header, preview, lineNumbers), code_caption: CodeCaptionView });
+  return nodeComponents.of({ code_block: codeBlockView(header, preview, lineNumbers), code_caption: CodeCaptionView });
 }

@@ -1,10 +1,11 @@
-import { addEffects, attrsReader, Effect, defineNodes, plugins, effectValues, isDOMElement, union } from "@editor-components/core";
-import { changedMapping, changedRanges } from "@editor-components/core/internal";
+import { attrsReader, type Command, Effect, nodeSpecs, plugins, union } from "@editor-components/core";
+import { changedMapping, changedRanges, isDOMElement } from "@editor-components/core/internal";
+
 import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /**
@@ -175,7 +176,7 @@ const targetPlugin = new Plugin<Target | null>({
   state: {
     init: () => null,
     apply(tr, prev) {
-      const set = effectValues(tr, setTarget).at(-1);
+      const set = Effect.valuesOf(tr, setTarget).at(-1);
       if (set !== undefined) return set;
       return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
     },
@@ -209,7 +210,7 @@ export const scrollToHeading =
     const heading = typeof target === "string" ? headingsOf(state).find((h) => h.id === target) : target;
     const pos = heading ? headingPosOf(state, heading) : null;
     if (pos === null) return false;
-    dispatch?.(addEffects(state.tr.setSelection(Selection.near(state.doc.resolve(pos + 1))), setTarget.of({ pos, behavior })).scrollIntoView());
+    dispatch?.(Effect.add(state.tr.setSelection(Selection.near(state.doc.resolve(pos + 1))), setTarget.of({ pos, behavior })).scrollIntoView());
     return true;
   };
 
@@ -292,7 +293,7 @@ export const setTableOfContentsColor =
  */
 export function tableOfContents() {
   return union(
-    defineNodes({ table_of_contents: tableOfContentsSpec }),
+    nodeSpecs.of({ table_of_contents: tableOfContentsSpec }),
     plugins.of(outlinePlugin),
     plugins.of(targetPlugin),
     blockType.of({

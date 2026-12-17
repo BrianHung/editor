@@ -1,10 +1,10 @@
-import { attrsReader, defineCommand, inputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
+import { attrsReader, Command, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, Prec, union } from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, type AttributeSpec, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { forListItem, holdsItems, indentListItem, isItemOf, joinAfterList, outdentListItem, toggleList } from "../utils/list";
 import { liftAtLineStart } from "../utils/lift";
@@ -97,17 +97,17 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
   });
 
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `toggleBulletList.keys(keys)`. */
-export const toggleBulletList = defineCommand({
+export const toggleBulletList = Command.define({
   name: "toggleBulletList",
   keys: ["Mod-Shift-8"],
-  priority: Priority.default,
+  prec: Prec.default,
   fallback: toggleList("bullet_list"),
 });
 /** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one: ⌘⇧7. Move it with `toggleOrderedList.keys(keys)`. */
-export const toggleOrderedList = defineCommand({
+export const toggleOrderedList = Command.define({
   name: "toggleOrderedList",
   keys: ["Mod-Shift-7"],
-  priority: Priority.default,
+  prec: Prec.default,
   fallback: toggleList("ordered_list"),
 });
 
@@ -138,7 +138,7 @@ export function list() {
     // A list that starts with a to-do is a wrapper, not a list: each to-do is one of its own. `tight`
     // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
     // schema has it.
-    defineNodes({
+    nodeSpecs.of({
       bullet_list: {
         attrs: { tight: { default: true, validate: "boolean" } },
         content: "list_item+",
@@ -147,7 +147,7 @@ export function list() {
         toDOM: () => ["ul", 0],
       },
     }),
-    defineNodes({
+    nodeSpecs.of({
       ordered_list: {
         attrs: orderedListAttrs,
         content: "list_item+",
@@ -168,7 +168,7 @@ export function list() {
         },
       },
     }),
-    defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
+    nodeSpecs.of({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
     enter.handler(continueList),
     deleteBackward.handler(liftWholeItem),
     deleteBackward.handler(liftItemBody),

@@ -4,7 +4,7 @@ import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-component
 import { attachmentsOf, composer, pasteAsAttachment, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { autocompletion } from "@editor-components/autocomplete";
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, Prec, union } from "@editor-components/core";
 import { undoGrouping } from "@editor-components/extensions/history";
 import { markdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
@@ -50,7 +50,7 @@ const pastedOrFile = (attachment: { pasted: boolean }) =>
 const claudeMessage = () =>
   union(
     autocompletion({ sources: [claudeCompletions] }),
-    withPriority(mentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
+    Prec.high(mentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" })),
     claudeMentionChips,
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
@@ -62,7 +62,7 @@ const claudeMessage = () =>
     pasteAsAttachment(),
     sendOnEnter(),
     newLineOnShiftEnter(),
-    withPriority(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
+    Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true })),
     editLink.keys([]),
     message({
       blocks: ["list", "quote", "code"],

@@ -1,4 +1,4 @@
-import { attrsReader, defineNodes, union } from "@editor-components/core";
+import { attrsReader, nodeSpecs, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
@@ -103,7 +103,7 @@ export const videoNode: NodeSpec = {
 /** Videos: `video`, a video file in the browser's own player, with an optional caption, a width and an alignment. */
 export function video({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
-    defineNodes({ video: videoNode }),
+    nodeSpecs.of({ video: videoNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
     blockWidth({ type: "video" }),
     mediaBlock({

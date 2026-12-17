@@ -1,8 +1,9 @@
+import type { Command } from "@editor-components/core";
 import { changedRanges } from "@editor-components/core/internal";
 import { splitBlock } from "prosemirror-commands";
 import { isListNode } from "prosemirror-flat-list";
 import type { Node } from "prosemirror-model";
-import type { Command, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { flatListAttrsOf } from "./attrs";
 

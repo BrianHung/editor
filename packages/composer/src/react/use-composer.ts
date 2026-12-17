@@ -1,5 +1,6 @@
-import { type Content, setContent } from "@editor-components/core";
+import { type Command, type Content, setContent } from "@editor-components/core";
 import { editorError, logWarning } from "@editor-components/core/internal";
+
 import {
   type Attachment,
   addAttachments,
@@ -17,7 +18,7 @@ import {
 } from "@editor-components/composer";
 import { takesFiles } from "#internal";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { createContext, useContext, useMemo } from "react";
 
 /** What `Composer.Root` knows that the editor's state doesn't yet, or at all: its `editing`, and what it measured. */

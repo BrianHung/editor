@@ -2,22 +2,10 @@ import { closeHistory, history, undoDepth } from "prosemirror-history";
 import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  createState,
-  keymap,
-  defineNodes,
-  plugins,
-  dispatchTransaction,
-  insertNode,
-  Priority,
-  sequence,
-  setContent,
-  transactionListener,
-  union,
-  withPriority,
-} from "../src";
+import { Command, createState, insertNode, keymap, nodeSpecs, plugins, Prec, setContent, transactionListener, union } from "../src";
+import { dispatchTransaction } from "../src/binding";
 
-const nodes = defineNodes({
+const nodes = nodeSpecs.of({
   doc: { content: "block+", attrs: { theme: { default: "light" } } },
   paragraph: { content: "text*", group: "block", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
   horizontal_rule: { group: "block", atom: true, toDOM: () => ["hr"], parseDOM: [{ tag: "hr" }] },
@@ -50,7 +38,7 @@ test("setContent replaces the whole document, its own attributes included", () =
 
 test("a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)", () => {
   const lower = vi.fn<Command>(() => true);
-  const state = createState(union(nodes, keymap.of({ "Ctrl-b": lower }), withPriority(keymap.of({ "Mod-b": null }), Priority.high)), {
+  const state = createState(union(nodes, keymap.of({ "Ctrl-b": lower }), Prec.high(keymap.of({ "Mod-b": null }))), {
     content: "<p>a</p>",
   });
   view = new EditorView(document.createElement("div"), { state, dispatchTransaction });
@@ -84,7 +72,7 @@ test("sequence keeps a command's closeHistory, so its change is its own undo ste
   closeAndType("y")(plain, (tr) => (plain = plain.apply(tr)));
   expect(undoDepth(plain)).toBe(2);
   // The same command through sequence should too.
-  run(sequence(closeAndType("y")));
+  run(Command.sequence(closeAndType("y")));
   expect(undoDepth(state)).toBe(2);
 });
 
@@ -98,7 +86,7 @@ test("sequence keeps its edits in the history beside a step out of it (a selecti
     command(state, (tr) => (state = state.apply(tr)));
     return undoDepth(state);
   };
-  expect(depthAfter(sequence(outOfHistory, type))).toBe(1);
-  expect(depthAfter(sequence(type, outOfHistory))).toBe(1);
-  expect(depthAfter(sequence(outOfHistory, typeOutOfHistory))).toBe(0);
+  expect(depthAfter(Command.sequence(outOfHistory, type))).toBe(1);
+  expect(depthAfter(Command.sequence(type, outOfHistory))).toBe(1);
+  expect(depthAfter(Command.sequence(outOfHistory, typeOutOfHistory))).toBe(0);
 });

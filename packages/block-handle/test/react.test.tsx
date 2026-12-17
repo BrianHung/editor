@@ -1,5 +1,6 @@
-import { addEffects, union } from "@editor-components/core";
+import { Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
@@ -90,7 +91,7 @@ test("the handle follows its block through another peer's edit, stays while the 
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
   // Someone else adds a block above it.
   await act(async () => {
-    view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
+    view.dispatch(Effect.add(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
   });
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
   // Off the text and onto the handle keeps it, as does a press leaving the handle; off the handle to elsewhere hides it.

@@ -1,5 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, mode, plugins, dispatchTransaction, type EditorMode, type Extension, parseContent, setMode, union } from "@editor-components/core";
+import { createState, type EditorMode, type Extension, mode, parseContent, plugins, setMode, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, undo as loroUndo } from "loro-prosemirror";
 import { EditorView } from "prosemirror-view";

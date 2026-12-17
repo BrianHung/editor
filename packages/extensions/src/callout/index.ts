@@ -1,7 +1,7 @@
-import { attrsReader, defineNodes, deleteBackward, isActive, toggleWrap, union } from "@editor-components/core";
+import { attrsReader, type Command, deleteBackward, isActive, nodeSpecs, toggleWrap, union } from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
 import type { AttributeSpec } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+
 import { liftAtLineStart } from "../utils/lift";
 
 /** A callout's icon and colour. */
@@ -36,7 +36,7 @@ export const calloutAttrsOf = attrsReader(calloutAttrs);
  */
 export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
   return union(
-    defineNodes({
+    nodeSpecs.of({
       callout: {
         attrs: { icon: { ...calloutAttrs.icon, default: icon }, color: { ...calloutAttrs.color, default: color } },
         content: "block+",

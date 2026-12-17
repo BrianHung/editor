@@ -1,19 +1,19 @@
-import { defineCommand, inputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { Command, inputRule, markSpecs, Prec, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
 /** Toggle strikethrough on the selection: ⌘⇧S or ⌘⇧X. Move it with `toggleStrike.keys(keys)`. */
-export const toggleStrike = defineCommand({
+export const toggleStrike = Command.define({
   name: "toggleStrike",
   keys: ["Mod-Shift-s", "Mod-Shift-x"],
-  priority: Priority.default,
+  prec: Prec.default,
   fallback: toggleMark("strike"),
 });
 
 /** Strikethrough: ⌘⇧S or ⌘⇧X (`toggleStrike`), and `~~text~~` or `~text~` as you type. */
 export function strike() {
   return union(
-    defineMarks({
+    markSpecs.of({
       strike: {
         parseDOM: [
           { tag: "s" },

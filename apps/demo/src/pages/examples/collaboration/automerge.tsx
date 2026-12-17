@@ -2,7 +2,7 @@ import * as A from "@automerge/automerge";
 import { Presence } from "@automerge/automerge-repo/slim";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { automergeCursors, automergeSync } from "@editor-components/collaboration/automerge";
-import { defineMarks, defineNodes, union } from "@editor-components/core";
+import { markSpecs, nodeSpecs, union } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";
 import { useState } from "react";
@@ -120,8 +120,8 @@ function room() {
 function automerge(handle: Replica) {
   const { nodes, marks } = basicSchemaAdapter.schema.spec;
   return union(
-    defineNodes(nodes),
-    defineMarks(marks),
+    nodeSpecs.of(nodes),
+    markSpecs.of(marks),
     history(),
     baseKeymap(),
     automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),

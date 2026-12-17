@@ -1,9 +1,9 @@
 "use client";
 
-import { Facet, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { type Extension, Facet, facetValue, Prec, union, nodeComponents } from "@editor-components/core";
 import { type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
-import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import type { ComponentType, ReactNode, Ref } from "react";
 
 /** How a kind of mention is drawn: its icon, and a label in place of its own, each from its attributes. */
@@ -49,5 +49,5 @@ function MentionChip({ ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTM
  * Over the default mention views, so it goes beside `mentions`.
  */
 export function mentionChips(options: MentionChipsOptions): Extension {
-  return union(chipOptions.of(options), withPriority(defineNodeComponents({ mention: MentionChip }), Priority.high));
+  return union(chipOptions.of(options), Prec.high(nodeComponents.of({ mention: MentionChip })));
 }

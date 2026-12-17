@@ -1,5 +1,6 @@
-import { addEffects, Effect, plugins, effectValues } from "@editor-components/core";
+import { Effect, plugins } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -18,7 +19,7 @@ export function inactiveSelection() {
       key,
       state: {
         init: () => false,
-        apply: (tr, focused) => effectValues(tr, setFocused).at(-1) ?? focused,
+        apply: (tr, focused) => Effect.valuesOf(tr, setFocused).at(-1) ?? focused,
       },
       props: {
         decorations(state) {
@@ -27,12 +28,12 @@ export function inactiveSelection() {
           return DecorationSet.create(state.doc, [Decoration.inline(selection.from, selection.to, { "data-inactive-selection": "" })]);
         },
         handleDOMEvents: {
-          focus: (view) => (view.dispatch(skipHistory(addEffects(view.state.tr, setFocused.of(true)))), false),
-          blur: (view) => (view.dispatch(skipHistory(addEffects(view.state.tr, setFocused.of(false)))), false),
+          focus: (view) => (view.dispatch(skipHistory(Effect.add(view.state.tr, setFocused.of(true)))), false),
+          blur: (view) => (view.dispatch(skipHistory(Effect.add(view.state.tr, setFocused.of(false)))), false),
         },
       },
       view: (view) => {
-        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(skipHistory(addEffects(view.state.tr, setFocused.of(true)))));
+        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(skipHistory(Effect.add(view.state.tr, setFocused.of(true)))));
         return {};
       },
     }),

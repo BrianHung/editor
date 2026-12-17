@@ -1,5 +1,5 @@
 import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
-import { keymap, plugins, parseContent, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, parseContent, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, image, mediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
@@ -121,7 +121,7 @@ function yjs(r: Replica, seed?: string) {
       return undo;
     }),
     yjsCursors({ awareness: r.awareness, user: r.person }),
-    withPriority(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+    Prec.high(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand })),
   );
 }
 

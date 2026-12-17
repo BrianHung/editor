@@ -1,11 +1,11 @@
-import { allowDocChange, bookkeeping, mode, deleteBackward, type EditorMode, setMode, union, undo } from "@editor-components/core";
+import { type Command, deleteBackward, type EditorMode, mode, setMode, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { Fragment, type Node, Slice } from "prosemirror-model";
-import { AllSelection, type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { AllSelection, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -290,14 +290,14 @@ test("a suggestion reaches the other peer as it is, and another peer's edit reac
 
 test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
   const { view } = suggesting("<p>Hello world</p>");
-  view.dispatch(bookkeeping(view.state.tr.insertText("!", 12)));
+  view.dispatch(mode.bookkeeping(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
   expect(changesOf(view.state)).toEqual([]);
 });
 
 test("an edit only let past the mode (allowDocChange) is still recorded as a suggestion", () => {
   const { view } = suggesting("<p>Hello world</p>");
-  view.dispatch(allowDocChange(view.state.tr.insertText("!", 12)));
+  view.dispatch(mode.allowDocChange(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
   expect(changesOf(view.state)).toHaveLength(1);
 });
@@ -391,7 +391,7 @@ test("random edits across blocks in the suggest mode (typing, deletes, marks, sp
       // Accepting gives what the edit made, as the edit mode would have it.
       expect(
         settled(view.state, acceptAllChanges).eq(
-          settled(view.state.apply(allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, tr.doc.content))), acceptAllChanges),
+          settled(view.state.apply(mode.allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, tr.doc.content))), acceptAllChanges),
         ),
         `round ${round}: accepted ${kind} ${a}-${b} on ${before}`,
       ).toBe(true);
@@ -579,7 +579,7 @@ test("a list item's paragraph after a struck one can't be turned into a heading,
     schema.nodes.paragraph!.create(null, schema.text("gone"), [deleted]),
     schema.nodes.paragraph!.create(null, schema.text("new"), [inserted]),
   ]);
-  view.dispatch(bookkeeping(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
+  view.dispatch(mode.bookkeeping(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
   const suggested = view.state.doc;
   select(10);
   view.dispatch(view.state.tr.setBlockType(10, 10, schema.nodes.heading!, { level: 1 }));
@@ -597,7 +597,7 @@ test("a paste over the second half of a line Return parted, with a block suggest
     schema.nodes.paragraph!.create(null, schema.text("mid"), inserted("mid")),
     paragraph(schema.text("\u200B", inserted("break")), schema.text("quote")),
   ]);
-  view.dispatch(bookkeeping(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
+  view.dispatch(mode.bookkeeping(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
   select(start(view, "quote") + 1, start(view, "quote") + 6);
   paste(view, "<p>x</p><p>y</p>");
   setMode("edit")(view.state, view.dispatch);

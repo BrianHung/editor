@@ -1,6 +1,6 @@
 import type { TableAxis } from "@editor-components/table";
 import { tableResizePreviewOf } from "#internal";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { TableMap } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import type { DOMAttributes, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";

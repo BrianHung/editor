@@ -1,4 +1,4 @@
-import { defineNodes, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoice } from "@editor-components/extensions/link";
@@ -44,7 +44,7 @@ export interface EmbedOptions {
  */
 export function embed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
-    defineNodes({ embed: embedSpec, bookmark: bookmarkSpec }),
+    nodeSpecs.of({ embed: embedSpec, bookmark: bookmarkSpec }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
     blockWidth({ type: "embed" }),
     mediaBlock({
@@ -68,11 +68,8 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
         ]
       : []),
     // Last of all: any link the others don't take.
-    ...(generic ? [withPriority(embedProvider.of(genericProvider), Priority.lowest)] : []),
-    withPriority(
-      plugins.of(() => embedPlugins({ fetchBookmark })),
-      Priority.high,
-    ),
+    ...(generic ? [Prec.lowest(embedProvider.of(genericProvider))] : []),
+    Prec.high(plugins.of(() => embedPlugins({ fetchBookmark }))),
     blockType.of({
       id: "embed",
       title: "Embed",

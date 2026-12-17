@@ -1,13 +1,13 @@
-import { createState, defineNodes, union } from "@editor-components/core";
+import { type Command, createState, nodeSpecs, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { captionedBlockAt, captionedBlockKeys } from "../src/caption";
 
 describe("captioned blocks", () => {
   const isFigure = (node: { type: { name: string } }) => node.type.name === "figure";
   const figure = () =>
-    defineNodes({
+    nodeSpecs.of({
       figure: {
         content: "inline*",
         group: "block",

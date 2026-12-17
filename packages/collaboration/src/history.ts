@@ -1,5 +1,6 @@
-import { addEffects, Effect, plugins, type Extension, Priority, union, withPriority, dispatchFilter, effectValues } from "@editor-components/core";
+import { dispatchFilter, Effect, type Extension, plugins, Prec, union } from "@editor-components/core";
 import { historyTransactions, remoteTransactions, skipHistory, skipsHistory } from "@editor-components/core/internal";
+
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 
 /** Marks a binding's drawing of this editor's own undo or redo. */
@@ -19,7 +20,7 @@ const undone = Effect.define<true>();
  * plugin reads it.
  */
 export function bindingTransactions(applied: (tr: Transaction) => boolean, undoing: (state: EditorState) => boolean): Extension {
-  const isUndone = (tr: Transaction) => effectValues(tr, undone).at(-1) === true;
+  const isUndone = (tr: Transaction) => Effect.valuesOf(tr, undone).at(-1) === true;
   const followsRoot = new Plugin({
     state: {
       init: () => null,
@@ -31,12 +32,11 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
     },
   });
   return union(
-    withPriority(
+    Prec.highest(
       union(
-        dispatchFilter.of((tr, state) => (applied(tr) && undoing(state) ? addEffects(tr, undone.of(true)) : tr)),
+        dispatchFilter.of((tr, state) => (applied(tr) && undoing(state) ? Effect.add(tr, undone.of(true)) : tr)),
         plugins.of(followsRoot),
       ),
-      Priority.highest,
     ),
     remoteTransactions.of((tr) => applied(tr) && !isUndone(tr)),
     historyTransactions.of(isUndone),

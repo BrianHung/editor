@@ -1,5 +1,7 @@
-import { createState, plugins, dispatchTransaction, isRemoteTransaction, parseContent, transactionListener, union } from "@editor-components/core";
+import { createState, parseContent, plugins, transactionListener, union } from "@editor-components/core";
+import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
 import { isUndoRedo } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { addComment, type CommentRange, comments } from "@editor-components/comments";

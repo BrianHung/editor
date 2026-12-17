@@ -1,6 +1,6 @@
-import { createState, type Extension, sequence, union } from "@editor-components/core";
+import { Command, createState, type Extension, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { type Command, TextSelection } from "prosemirror-state";
+import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { closeLinkEditor, closeLinkPopover, linkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
@@ -47,9 +47,9 @@ test("each of a transaction's effects is read, in order: the editor opened and c
   const run = (command: Command) => command(current, (tr) => (current = current.apply(tr)));
   run(closeLinkPopover);
   expect(linkPopoverOf(current)).toEqual({ editing: false, dismissed: true });
-  run(sequence(openLinkEditor, closeLinkEditor));
+  run(Command.sequence(openLinkEditor, closeLinkEditor));
   expect(linkPopoverOf(current)).toEqual({ editing: false, dismissed: false });
-  run(sequence(closeLinkPopover, openLinkEditor));
+  run(Command.sequence(closeLinkPopover, openLinkEditor));
   expect(linkPopoverOf(current)).toEqual({ editing: true, dismissed: false });
 });
 

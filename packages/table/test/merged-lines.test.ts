@@ -12,7 +12,10 @@ const {
   table_row: tr,
   table_cell: td,
   table_header: th,
-} = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell" | "table_header", Builder>;
+} = tagged<"table" | "table_row" | "table_cell" | "table_header">(extension) as unknown as Record<
+  "doc" | "p" | "table" | "table_row" | "table_cell" | "table_header",
+  Builder
+>;
 
 test("clearing a row leaves the cells of the next row a rowspan reaches", () =>
   apply(

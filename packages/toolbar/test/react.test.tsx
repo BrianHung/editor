@@ -1,7 +1,7 @@
-import { union } from "@editor-components/core";
+import { type Command, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { AllSelection, type Command, TextSelection } from "prosemirror-state";
+import { AllSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";

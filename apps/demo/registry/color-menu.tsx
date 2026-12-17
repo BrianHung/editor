@@ -1,6 +1,6 @@
 "use client";
 
-import { Priority, withPriority } from "@editor-components/core";
+import { type Command, Prec } from "@editor-components/core";
 import {
   applyLastColor,
   backgroundOf,
@@ -15,7 +15,7 @@ import {
 } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import type { Command } from "prosemirror-state";
+
 import {
   EditorMenu,
   EditorMenuContent,
@@ -69,7 +69,7 @@ export function ColorSwatch({
 }
 
 /** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last; before any, `color`'s background. */
-export const lastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor), Priority.high);
+export const lastColorKey = () => Prec.high(toggleHighlight.handler(applyLastColor));
 
 /** A picked color's name: "Red text", "Default background". */
 export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>

@@ -1,7 +1,8 @@
-import { isInCode } from "@editor-components/core";
+import type { Command } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import type { NodeType, Schema } from "prosemirror-model";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { enterMathIn, mathEditModeOf } from "./editing";
 
 /**

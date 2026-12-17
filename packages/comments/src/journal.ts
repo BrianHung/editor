@@ -1,5 +1,6 @@
-import { isRemoteTransaction } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, isUndoRedo, skipsHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { Mapping, type Step } from "prosemirror-transform";

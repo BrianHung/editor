@@ -1,6 +1,6 @@
-import { addEffects } from "@editor-components/core";
+import { type Command, Effect } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { joinTextblockTo } from "../utils/join";
 import { flipFold, isFolded, isToggleNode, summaryAt } from "./fold";
 
@@ -31,7 +31,7 @@ export const enterAtSummaryEnd: Command = (state, dispatch) => {
       const at = tr.mapping.map(pos + node.nodeSize);
       // The next toggle: another item, or another toggle of a flat list.
       tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
-      addEffects(tr, flipFold.of(at)).setSelection(TextSelection.create(tr.doc, at + 2));
+      Effect.add(tr, flipFold.of(at)).setSelection(TextSelection.create(tr.doc, at + 2));
     }
     dispatch(tr.scrollIntoView());
   }

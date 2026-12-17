@@ -1,6 +1,7 @@
 import { createDedentListCommand, createIndentListCommand, isListNode } from "prosemirror-flat-list";
 import type { Node } from "prosemirror-model";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import type { EditorState, Transaction } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { isFolded } from "../toggle-list/fold";
 import { keepingPlainItems, unwrapBare } from "./plain";
 

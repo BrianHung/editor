@@ -1,4 +1,5 @@
-import { mode, getHTML, parseContent, setMode, union } from "@editor-components/core";
+import { createState, facetValue, getHTML, mode, parseContent, setMode, union } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
@@ -18,7 +19,7 @@ import {
   setEmbedAttrs,
 } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
-import { createState, facetValue, resolveExtension } from "@editor-components/core";
+
 import { setup } from "@editor-components/test-utils";
 
 /** An app's own provider, as the package has none: `https://video.example/v/<id>` plays from `https://player.example/<id>`. */

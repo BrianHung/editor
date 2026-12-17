@@ -1,6 +1,7 @@
 import { closeHistory } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+
+import type { Command } from "@editor-components/core";
 import { TableMap } from "prosemirror-tables";
 import { hasTableHeader, lineSelection, type TableLine } from "./lines";
 import { type TableAxis, tableNodeAt } from "./resize";

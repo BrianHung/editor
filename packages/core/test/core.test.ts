@@ -6,44 +6,39 @@ import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
-  addEffects,
+  Command,
   type Content,
   createState,
+  deleteBackward,
   dispatchFilter,
   Effect,
-  inputRule,
-  keymap,
-  defineMarks,
-  nodeAttr,
-  defineNodes,
-  nodeViews,
-  plugins,
-  deleteBackward,
-  effectValues,
   type Extension,
   facetValue,
   getText,
+  inputRule,
   isActive,
-  isRemoteTransaction,
-  Priority,
-  resolveExtension,
-  sequence,
+  keymap,
+  markSpecs,
+  nodeAttr,
+  nodeComponents,
+  nodeSpecs,
+  nodeViews,
+  plugins,
+  Prec,
   setBlockType,
   toggleMark,
   union,
-  withPriority,
 } from "../src";
-import { filterDispatch } from "../src";
-import { nodeComponents } from "../src";
+import { filterDispatch, isRemoteTransaction, rebaseTransaction, resolveExtension } from "../src/binding";
 import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
-import { rebaseTransaction } from "../src/binding";
+
 import { mapEffects } from "../src/transaction";
 
-const doc = () => defineNodes({ doc: { content: "block+" } });
-const text = () => defineNodes({ text: { group: "inline" } });
-const paragraph = () => defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
+const doc = () => nodeSpecs.of({ doc: { content: "block+" } });
+const text = () => nodeSpecs.of({ text: { group: "inline" } });
+const paragraph = () => nodeSpecs.of({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
 const heading = () =>
-  defineNodes({
+  nodeSpecs.of({
     heading: {
       attrs: { level: { default: 1 } },
       content: "inline*",
@@ -52,7 +47,7 @@ const heading = () =>
       toDOM: (node) => [`h${node.attrs.level}`, 0],
     },
   });
-const bold = () => union(defineMarks({ bold: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] } }), keymap.of({ "Mod-b": toggleMark("bold") }));
+const bold = () => union(markSpecs.of({ bold: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] } }), keymap.of({ "Mod-b": toggleMark("bold") }));
 const basics = () => union(doc(), text(), paragraph(), heading(), bold());
 
 /** prosemirror-test-builder's builders for `basics()`: `b.doc(b.p("he<a>llo"))`, its tags read back from `.tag`. */
@@ -81,12 +76,12 @@ describe("createState", () => {
   });
 
   test("a higher-priority node comes first in its group, so it is the default block", () => {
-    expect(createState(union(doc(), text(), paragraph(), withPriority(heading(), Priority.high))).doc.toString()).toBe("doc(heading)");
+    expect(createState(union(doc(), text(), paragraph(), Prec.high(heading()))).doc.toString()).toBe("doc(heading)");
   });
 
   test("the first definition of a name wins, so an app can replace an extension's node", () => {
-    const mine = defineNodes({ paragraph: { content: "inline*", group: "block", toDOM: () => ["div", { class: "mine" }, 0] } });
-    const { schema } = resolveExtension(union(withPriority(mine, Priority.high), basics()));
+    const mine = nodeSpecs.of({ paragraph: { content: "inline*", group: "block", toDOM: () => ["div", { class: "mine" }, 0] } });
+    const { schema } = resolveExtension(union(Prec.high(mine), basics()));
     expect(schema.nodes.paragraph!.spec.toDOM!(schema.nodes.paragraph!.create())).toEqual(["div", { class: "mine" }, 0]);
   });
 
@@ -108,9 +103,7 @@ describe("createState", () => {
 describe("priority", () => {
   test("a key handled by a higher extension never reaches a lower one", () => {
     const seen: string[] = [];
-    const view = mount(
-      union(basics(), keymap.of({ Enter: () => (seen.push("low"), true) }), withPriority(keymap.of({ Enter: () => (seen.push("high"), true) }), Priority.high)),
-    );
+    const view = mount(union(basics(), keymap.of({ Enter: () => (seen.push("low"), true) }), Prec.high(keymap.of({ Enter: () => (seen.push("high"), true) }))));
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter" })));
     expect(seen).toEqual(["high"]);
     view.destroy();
@@ -126,8 +119,8 @@ describe("priority", () => {
     };
     expect(drawn(union(view, component))).toEqual({ views: ["heading"], components: [] });
     expect(drawn(union(component, view))).toEqual({ views: [], components: ["heading"] });
-    expect(drawn(union(component, withPriority(view, Priority.high)))).toEqual({ views: ["heading"], components: [] });
-    expect(drawn(union(view, withPriority(component, Priority.high)))).toEqual({ views: [], components: ["heading"] });
+    expect(drawn(union(component, Prec.high(view)))).toEqual({ views: ["heading"], components: [] });
+    expect(drawn(union(view, Prec.high(component)))).toEqual({ views: [], components: ["heading"] });
   });
 });
 
@@ -173,7 +166,7 @@ test("changedRanges: a mark added to or taken from text writes that text, though
 });
 
 test("changedRanges: a step with an empty map that changes content, such as undoing a mark put over another of its type, writes where it changed", () => {
-  const link = defineMarks({
+  const link = markSpecs.of({
     link: {
       attrs: { href: {} },
       inclusive: false,
@@ -237,7 +230,7 @@ test("changedMapping: two changes far apart in one whole-document replace are tw
   // After both, by all three letters.
   expect(mapping.map(doc.content.size)).toBe(doc.content.size + 3);
   // Inside a block both changed nodes share, by its content: a nested change is narrowed too.
-  const blockquote = defineNodes({ blockquote: { content: "block+", group: "block", parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0] } });
+  const blockquote = nodeSpecs.of({ blockquote: { content: "block+", group: "block", parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0] } });
   const nested = createState(union(basics(), blockquote), { content: "<blockquote><p>one</p><p>two</p></blockquote><p>three</p>" });
   const quote = nested.doc.child(0);
   const inner = quote.copy(quote.content.replaceChild(1, edit(quote.child(1), "X")));
@@ -253,11 +246,11 @@ test("an effect with a map moves through the steps after it; one whose place is 
   expect(mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
   expect(mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
   // A sequence moves the effects of each command through the steps of the ones after it.
-  const mark: Command = (s, dispatch) => (dispatch?.(addEffects(s.tr, at.of(7))), true);
+  const mark: Command = (s, dispatch) => (dispatch?.(Effect.add(s.tr, at.of(7))), true);
   const type: Command = (s, dispatch) => (dispatch?.(s.tr.insertText("Oh, ", 1)), true);
   let sent: Transaction | undefined;
-  sequence(mark, type)(state, (t) => (sent = t));
-  expect(sent && effectValues(sent, at)).toEqual([11]);
+  Command.sequence(mark, type)(state, (t) => (sent = t));
+  expect(sent && Effect.valuesOf(sent, at)).toEqual([11]);
 });
 
 test("rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused", () => {
@@ -269,10 +262,10 @@ test("rebaseTransaction: steps and effects over what was applied since; its meta
   const at = Effect.define<number>({ map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
   const { state: now, transactions } = state.applyTransaction(typed);
-  const stale = addEffects(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
+  const stale = Effect.add(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
   const rebased = rebaseTransaction(stale, transactions, now);
   expect(rebased && now.apply(rebased).doc.textContent).toBe("Oh, hello big world");
-  expect(rebased && [effectValues(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, true]);
+  expect(rebased && [Effect.valuesOf(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, true]);
   // Not reached by what was applied since.
   expect(rebaseTransaction(stale, [], now)).toBeNull();
   // An undo carries the history it leaves, for the older document: it can't be moved.
@@ -291,7 +284,7 @@ test("isRemoteTransaction: the remote effect, a binding's own mark through remot
     ),
   );
   const tr = () => state.tr.insertText("x", 1);
-  expect(isRemoteTransaction(addEffects(tr(), remoteEffect.of(true)), state)).toBe(true);
+  expect(isRemoteTransaction(Effect.add(tr(), remoteEffect.of(true)), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "peer" }), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "here" }), state)).toBe(false);
   // Only the binding's own key: another plugin of the same name is not it.
@@ -385,7 +378,7 @@ describe("resolving again", () => {
 
   test("against a running editor's schema, a node or mark it lacks is refused, not left out", () => {
     const { schema } = resolveExtension(basics());
-    expect(() => resolveExtension(union(basics(), defineMarks({ italic: {} })), { schema: schema })).toThrow(/"italic" isn't in this editor's schema/);
+    expect(() => resolveExtension(union(basics(), markSpecs.of({ italic: {} })), { schema: schema })).toThrow(/"italic" isn't in this editor's schema/);
     expect(() => resolveExtension(union(basics(), keymap.of({ F2: () => true })), { schema: schema })).not.toThrow();
   });
 });
@@ -399,7 +392,7 @@ test("content from another schema is carried over through its JSON", () => {
 
 test("getText reads a leaf as its leafText, a line break as a newline, and any other leaf as nothing", () => {
   const { schema } = resolveExtension(
-    defineNodes({
+    nodeSpecs.of({
       doc: { content: "paragraph+" },
       paragraph: { content: "inline*", group: "block" },
       text: { group: "inline" },
@@ -418,7 +411,7 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
 
 test("textSlice makes a paragraph a line, blank lines kept, open to join the text around it", () => {
   const { schema } = resolveExtension(
-    defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "inline*", group: "block" }, text: { group: "inline" } }),
+    nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "inline*", group: "block" }, text: { group: "inline" } }),
   );
   const slice = textSlice(schema, "one\r\n\r\n  two\nthree");
   expect(slice.content.toString()).toBe('<paragraph("one"), paragraph, paragraph("  two"), paragraph("three")>');
@@ -429,14 +422,14 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   const open = Effect.define<number>();
   const close = Effect.define<null>();
   const state = createState(basics());
-  const tr = addEffects(state.tr, open.of(1), close.of(null));
-  addEffects(tr, open.of(2));
-  expect(effectValues(tr, open)).toEqual([1, 2]);
-  expect(effectValues(tr, open).at(-1)).toBe(2);
-  expect(effectValues(tr, close).at(-1)).toBeNull();
-  expect(effectValues(tr, close).length > 0).toBe(true);
-  expect(effectValues(state.tr, close).length > 0).toBe(false);
-  expect(effectValues(state.tr, open)).toEqual([]);
+  const tr = Effect.add(state.tr, open.of(1), close.of(null));
+  Effect.add(tr, open.of(2));
+  expect(Effect.valuesOf(tr, open)).toEqual([1, 2]);
+  expect(Effect.valuesOf(tr, open).at(-1)).toBe(2);
+  expect(Effect.valuesOf(tr, close).at(-1)).toBeNull();
+  expect(Effect.valuesOf(tr, close).length > 0).toBe(true);
+  expect(Effect.valuesOf(state.tr, close).length > 0).toBe(false);
+  expect(Effect.valuesOf(state.tr, open)).toEqual([]);
 });
 
 test("a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one", () => {
@@ -444,10 +437,7 @@ test("a dispatch filter replaces a transaction, or drops it by returning null, a
   const state = createState(
     union(
       basics(),
-      withPriority(
-        dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr)),
-        Priority.high,
-      ),
+      Prec.high(dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr))),
       dispatchFilter.of((tr) => {
         later.push(tr.getMeta("name"));
         return tr.setMeta("seen", true);

@@ -1,8 +1,9 @@
-import { inputRule, defineNodes, deleteBackward, isInCode, union } from "@editor-components/core";
+import { type Command, deleteBackward, inputRule, nodeSpecs, union } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { blockType, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
@@ -131,7 +132,7 @@ export interface ToggleHeadingOptions {
  */
 export function collapsibleHeading({ labels }: ToggleHeadingOptions = {}) {
   return union(
-    defineNodes({
+    nodeSpecs.of({
       toggle_heading: {
         content: "heading block*",
         group: "block",

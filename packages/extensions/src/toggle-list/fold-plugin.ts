@@ -1,17 +1,6 @@
-import {
-  ariaKeyShortcuts,
-  plugins,
-  deleteBackward,
-  deleteForward,
-  effectValues,
-  enter,
-  insertParagraph,
-  keysOf,
-  Priority,
-  union,
-  withPriority,
-} from "@editor-components/core";
-import { changedMapping, changedRanges, mapPos } from "@editor-components/core/internal";
+import { Command, deleteBackward, deleteForward, Effect, enter, plugins, Prec, union } from "@editor-components/core";
+import { ariaKeyShortcuts, changedMapping, changedRanges, insertParagraph, mapPos } from "@editor-components/core/internal";
+
 import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
 import { Plugin, type Transaction } from "prosemirror-state";
@@ -37,7 +26,7 @@ function arrow(folded: boolean, empty: boolean, labels: ToggleLabels) {
     // Pressed from the keyboard on its line, as a to-do's box is: focusable, but not a tab stop, as
     // Tab stays in the text.
     button.tabIndex = -1;
-    const keys = keysOf(view.state, toggleFold);
+    const keys = Command.keysOf(view.state, toggleFold);
     if (keys.length) button.setAttribute("aria-keyshortcuts", ariaKeyShortcuts(keys));
     button.addEventListener("mousedown", (event) => {
       if (event.button !== 0) return;
@@ -165,7 +154,7 @@ const foldPlugin = (labels: ToggleLabels) =>
     state: {
       init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set(), labels) }),
       apply(tr, prev) {
-        const flips = effectValues(tr, flipFold);
+        const flips = Effect.valuesOf(tr, flipFold);
         if (!tr.docChanged && !tr.selectionSet && !flips.length) return prev;
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;
@@ -200,7 +189,7 @@ const foldPlugin = (labels: ToggleLabels) =>
 
 /** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins at a toggle's edges, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const folding = (labels: Partial<ToggleLabels> = {}) =>
-  withPriority(
+  Prec.high(
     union(
       plugins.of(foldPlugin({ ...english, ...labels })),
       toggleFold.keymap,
@@ -208,5 +197,4 @@ export const folding = (labels: Partial<ToggleLabels> = {}) =>
       deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
       deleteForward.handler(joinForwardAcrossToggle),
     ),
-    Priority.high,
   );

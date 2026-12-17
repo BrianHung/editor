@@ -1,8 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { type Command, createState, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
-import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import { addComment, commentsOf, comments, setComments } from "../src";

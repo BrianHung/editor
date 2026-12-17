@@ -1,5 +1,5 @@
-import { isDOMElement } from "@editor-components/core";
-import { leafText } from "@editor-components/core/internal";
+import { isDOMElement, leafText } from "@editor-components/core/internal";
+
 import type { Markdown } from "@editor-components/markdown";
 import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, Slice } from "prosemirror-model";
 

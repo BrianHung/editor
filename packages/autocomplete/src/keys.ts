@@ -1,6 +1,7 @@
-import { defineCommand, facetValue, type NamedCommand, Priority } from "@editor-components/core";
+import { Command, facetValue, Prec } from "@editor-components/core";
 import { isComposing } from "@editor-components/core/internal";
-import type { Command, EditorState } from "prosemirror-state";
+
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { acceptCompletion, closeCompletion, closeCompletionSubmenu, moveCompletionHighlight, openCompletion, openCompletionSubmenu } from "./commands";
 import { config } from "./config";
@@ -34,7 +35,7 @@ const withSubmenuKeys =
   (state, dispatch, view) =>
     !!openList(state) && !ownsKeys(state) && facetValue(state, config).submenuKeys && command(state, dispatch, view);
 
-const command = (name: string, keys: readonly string[], fallback: Command): NamedCommand => defineCommand({ name, keys, priority: Priority.highest, fallback });
+const command = (name: string, keys: readonly string[], fallback: Command): Command.Named => Command.define({ name, keys, prec: Prec.highest, fallback });
 
 /**
  * The open list's keys as named commands, bound above the editor's own as CodeMirror's
@@ -66,7 +67,7 @@ export const completionKeys = {
   openSubmenu: command("openCompletionSubmenu", ["ArrowRight"], withSubmenuKeys(openCompletionSubmenu())),
   closeSubmenu: command("closeCompletionSubmenu", ["ArrowLeft"], withSubmenuKeys(closeCompletionSubmenu)),
   keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
-} satisfies Record<string, NamedCommand>;
+} satisfies Record<string, Command.Named>;
 
 /**
  * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until

@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { type Heading, headingsOf, scrollToHeading, type ScrollToHeadingOptions, tableOfContentsAttrsOf } from "@editor-components/toc";
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";

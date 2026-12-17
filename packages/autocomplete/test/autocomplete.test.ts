@@ -1,5 +1,6 @@
-import { addEffects, Compartment, mode, defineNodes, keysOf, sequence, setMode, union } from "@editor-components/core";
+import { Command, Compartment, Effect, mode, nodeSpecs, setMode, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -116,7 +117,7 @@ test("edits that leave the cursor in the query keep the list open: an attribute 
   type("/h");
   await settle();
   view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
-  view.dispatch(addEffects(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.insertText("he", end - 1, end));
   await settle();
@@ -658,8 +659,8 @@ test("the list's keys are named commands: one can be rebound or taken off, and i
   expect(press("ArrowDown")).toBe(false);
   expect(highlighted(view.state)).toBe("Heading 1");
   // Enter and Tab no longer pick; Mod-Enter does, the key the list names for a hint.
-  expect(keysOf(view.state, completionKeys.pick)).toEqual(["Mod-Enter"]);
-  expect(keysOf(view.state, completionKeys.next)).toEqual([]);
+  expect(Command.keysOf(view.state, completionKeys.pick)).toEqual(["Mod-Enter"]);
+  expect(Command.keysOf(view.state, completionKeys.next)).toEqual([]);
   press("Tab");
   expect(text(view)).toBe("/h");
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
@@ -719,13 +720,13 @@ test("a transaction's effects apply in its order: closing then opening opens, tw
   const { view, type, run } = (current = setup(union(basicSetup(), autocompletion({ sources: [source] }))));
   type("/");
   await settle();
-  expect(run(sequence(closeCompletion, openCompletion))).toBe(true);
+  expect(run(Command.sequence(closeCompletion, openCompletion))).toBe(true);
   expect(status(view.state)).toBe("pending");
   await settle();
-  expect(run(sequence(openCompletionSubmenu(0), openCompletionSubmenu(0)))).toBe(true);
+  expect(run(Command.sequence(openCompletionSubmenu(0), openCompletionSubmenu(0)))).toBe(true);
   expect(labels(view.state)).toEqual(["Deepest"]);
   expect(autocompleteOf(view.state)?.path).toEqual([0, 0]);
-  expect(run(sequence(openCompletion, closeCompletion))).toBe(true);
+  expect(run(Command.sequence(openCompletion, closeCompletion))).toBe(true);
   expect(status(view.state)).toBeNull();
 });
 
@@ -763,7 +764,7 @@ test("a trigger at the start of a line after a hard break opens the list", async
 });
 
 test("an inline node's content is no text: a trigger in an equation's source opens nothing", async () => {
-  const equation = defineNodes({ equation: { group: "inline", inline: true, content: "text*", atom: true, toDOM: () => ["span", 0] } });
+  const equation = nodeSpecs.of({ equation: { group: "inline", inline: true, content: "text*", atom: true, toDOM: () => ["span", 0] } });
   const { view, type } = (current = setup(union(basicSetup(), equation, autocompletion({ sources: [slash] }))));
   const { schema } = view.state;
   view.dispatch(view.state.tr.insert(1, schema.node("equation", null, schema.text("x /"))));

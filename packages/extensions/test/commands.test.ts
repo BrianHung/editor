@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, deleteBackward, union } from "@editor-components/core";
+import { type Command, createState, deleteBackward, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
-import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { applyLastColor, blockColorOf, colorOf, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
@@ -49,7 +49,7 @@ describe("setBlockColor", () => {
 
   test("colors the innermost block that takes colors, the one blockColorOf reads", () => {
     const nested = basicSetup({ color: { blocks: ["paragraph", "blockquote"] } });
-    const { doc, p, blockquote } = tagged(nested);
+    const { doc, p, blockquote } = tagged<"blockquote">(nested);
     if (!blockquote) throw new Error("No blockquote in the schema");
     apply(nested, doc(blockquote(p("o<a>ne"))), setBlockColor({ background: "gray" }), doc(blockquote(p({ background: "gray" }, "one"))));
     expect(blockColorOf(stateOf(nested, doc(blockquote(p({ background: "gray" }, "o<a>ne"))))).background).toBe("gray");

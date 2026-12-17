@@ -1,6 +1,7 @@
-import { addEffects, isDOMElement } from "@editor-components/core";
+import { type Command, Effect } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { undoInputRule } from "prosemirror-inputrules";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { closeMath, closeMathTo, isMath, mathEditModeOf, openMathAt, openOf, setOpen } from "./editing";
 
@@ -9,7 +10,7 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
   const node = state.doc.nodeAt(pos);
   if (!isMath(node)) return false;
   if (!dispatch) return true;
-  const tr = addEffects(state.tr, setOpen.of(null));
+  const tr = Effect.add(state.tr, setOpen.of(null));
   const paragraph = state.schema.nodes.paragraph;
   const $pos = state.doc.resolve(pos);
   if (node.isBlock && paragraph && $pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, paragraph)) {

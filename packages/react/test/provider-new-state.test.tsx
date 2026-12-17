@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, Compartment, Facet, facetValue, union } from "@editor-components/core";
+import { Compartment, createState, Facet, facetValue, union } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

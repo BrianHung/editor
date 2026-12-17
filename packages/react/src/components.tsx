@@ -1,6 +1,5 @@
-import { type Extension, union } from "@editor-components/core";
-import { markComponents, nodeComponents } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
+
 import type { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, createContext, forwardRef, useContext } from "react";
 
@@ -21,12 +20,13 @@ const NodeViewContext = createContext<NodeProps | null>(null);
 
 /**
  * The `nodeProps` of the node view a component is in, its node, `getPos` and decorations: what a part of a
- * block (a caption, a toolbar) reads rather than taking `nodeProps`. Throws outside a component drawn by
- * `defineNodeComponents`.
+ * block (a caption, a toolbar) reads rather than taking `nodeProps`. Throws outside a component drawn
+ * through `nodeComponents`. A component must pass its `ref` to its outer element, and
+ * `nodeProps.contentDOMRef` to the element that holds `children` if the node has content.
  */
 export function useNodeProps(): NodeProps {
   const props = useContext(NodeViewContext);
-  if (!props) throw editorError("react/outside-node-view", "useNodeProps() is for a component inside a node view drawn by defineNodeComponents().");
+  if (!props) throw editorError("react/outside-node-view", "useNodeProps() is for a component inside a node view drawn through nodeComponents.of().");
   return props;
 }
 
@@ -48,17 +48,17 @@ function withNodeView(View: ComponentType<NodeViewComponentProps>): ComponentTyp
   return wrapped;
 }
 
-/**
- * Draw node types with React components, through react-prosemirror's node view components:
- * `defineNodeComponents({ image: ImageView })`. A component must pass its `ref` to its outer element,
- * and `nodeProps.contentDOMRef` to the element that holds `children` if the node has content; the
- * parts inside it read them with `useNodeProps()`.
- */
-export function defineNodeComponents(components: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Extension {
-  return union(...Object.entries(components).map(([name, component]) => nodeComponents.of({ name, component: withNodeView(component) })));
-}
+const nodeViewsCache = new WeakMap<Readonly<Record<string, ComponentType<NodeViewComponentProps>>>, Record<string, ComponentType<NodeViewComponentProps>>>();
 
-/** Draw mark types with React components: `defineMarkComponents({ link: LinkView })`. Each must pass its `ref` to the element that holds `children`. */
-export function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension {
-  return union(...Object.entries(components).map(([name, component]) => markComponents.of({ name, component })));
+/**
+ * The node components `nodeComponents.of({ image: ImageView })` gave, each with its node in context
+ * for `useNodeProps`: what `Editor.Root` hands react-prosemirror. The same record while `nodes` is.
+ */
+export function nodeViewsOf(nodes: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Record<string, ComponentType<NodeViewComponentProps>> {
+  let views = nodeViewsCache.get(nodes);
+  if (!views) {
+    views = Object.fromEntries(Object.entries(nodes).map(([name, component]) => [name, withNodeView(component)]));
+    nodeViewsCache.set(nodes, views);
+  }
+  return views;
 }

@@ -1,16 +1,7 @@
-import {
-  keymap,
-  plugins,
-  deleteBackward,
-  deleteForward,
-  effectValues,
-  enter,
-  isRemoteTransaction,
-  Priority,
-  union,
-  withPriority,
-} from "@editor-components/core";
+import { deleteBackward, deleteForward, Effect, enter, keymap, plugins, Prec, union } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping } from "@editor-components/core/internal";
+
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -66,7 +57,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         state: {
           init: () => null,
           apply: (tr, before) => {
-            const set = effectValues(tr, setBefore).at(-1);
+            const set = Effect.valuesOf(tr, setBefore).at(-1);
             return set !== undefined ? set : before && tr.docChanged ? before.map(changedMapping(tr)) : before;
           },
         },
@@ -126,24 +117,17 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         },
       }),
     ),
-    withPriority(
+    Prec.high(
       keymap.of({
         ArrowUp: moveBlockSelection(-1),
         ArrowDown: moveBlockSelection(1),
         "Shift-ArrowUp": extendBlockSelection(-1),
         "Shift-ArrowDown": extendBlockSelection(1),
       }),
-      Priority.high,
     ),
-    withPriority(
-      union(enter.handler(editBlockSelection), deleteBackward.handler(deleteBlockSelection), deleteForward.handler(deleteBlockSelection)),
-      Priority.high,
-    ),
+    Prec.high(union(enter.handler(editBlockSelection), deleteBackward.handler(deleteBlockSelection), deleteForward.handler(deleteBlockSelection))),
     keymap.of({ "Mod-a": selectAllBlocks }),
     // Last, so an open menu, find or an equation takes Escape first.
-    withPriority(
-      keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) }),
-      Priority.low,
-    ),
+    Prec.low(keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) })),
   );
 }

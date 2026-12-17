@@ -3,10 +3,11 @@
 // type), then dispatched once in an editor, failing unless it took effect.
 import { autocompleteOf, closeCompletion, type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
-import { createState, dispatchTransaction, nodeComponents, resolveExtension, union } from "@editor-components/core";
+import { type Command, createState, nodeComponents, union } from "@editor-components/core";
+import { dispatchTransaction, resolveExtension } from "@editor-components/core/binding";
 import { embed, type EmbedProvider, embedProvider, insertEmbed } from "@editor-components/embed";
 import { insertMedia } from "@editor-components/media";
-import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { audio } from "./audio";
 import "./framework";

@@ -1,11 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
 import { codeBlockToParagraph, setCodeCaption, setCodeLanguage } from "@editor-components/code-block";
-import { createState, union } from "@editor-components/core";
+import { type Command, createState, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { collabPeers } from "@editor-components/test-utils";
 import * as highlights from "@pierre/highlights";
 import { redo, undo } from "prosemirror-history";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import { codeHighlights } from "../src";

@@ -1,4 +1,4 @@
-import { createState, type NodesOf } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { expect, expectTypeOf, test } from "vitest";
 import { basicSetup } from "../src";
 

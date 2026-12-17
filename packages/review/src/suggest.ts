@@ -1,19 +1,9 @@
-import {
-  allowDocChange,
-  type Extension,
-  defineMarks,
-  plugins,
-  isDirectEdit,
-  isRemoteTransaction,
-  modeOf,
-  onEffect,
-  union,
-  dispatchFilter,
-  blockMarks,
-} from "@editor-components/core";
-import { isUndoRedo } from "@editor-components/core/internal";
+import { type Command, dispatchFilter, type Extension, markSpecs, mode, modeOf, onEffect, plugins, union } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { blockMarks, isDirectEdit, isUndoRedo } from "@editor-components/core/internal";
+
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import type { EditorState, Transaction } from "prosemirror-state";
 import { compositionPlugin, composedAsTyped, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
@@ -50,7 +40,7 @@ const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
   if (isComposed(tr)) return composedAsTyped(tr, state);
-  return isUndoRedo(tr, state) ? allowDocChange(tr) : asProposal(tr, state);
+  return isUndoRedo(tr, state) ? mode.allowDocChange(tr) : asProposal(tr, state);
 };
 
 /**
@@ -58,9 +48,9 @@ const suggest = (tr: Transaction, state: EditorState) => {
  * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
  * or reject.
  */
-export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
+export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension {
   return union(
-    defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
+    markSpecs.of({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
     blockMarks.of(KINDS),
     plugins.of(suggestChanges()),
     plugins.of(suggestionsPlugin()),

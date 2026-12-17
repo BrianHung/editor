@@ -1,6 +1,7 @@
-import { inputRule, defineNodes, insertNode, isInCode, union } from "@editor-components/core";
+import { type Command, inputRule, insertNode, nodeSpecs, union } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { blockType } from "../block-types";
-import type { Command } from "prosemirror-state";
+
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 
@@ -10,7 +11,7 @@ export const insertHorizontalRule: Command = insertNode("horizontal_rule");
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line. */
 export function horizontalRule() {
   return union(
-    defineNodes({ horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } }),
+    nodeSpecs.of({ horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } }),
     inputRule.of(
       ({ schema }) =>
         new InputRule(/^---$/, (state, _match, start, end) => {

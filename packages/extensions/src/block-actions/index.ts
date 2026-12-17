@@ -1,7 +1,8 @@
-import { addEffects, defineCommand, Effect, directEdit, insertParagraph, modeOf, Priority, union } from "@editor-components/core";
-import { skipHistory } from "@editor-components/core/internal";
+import { Command, Effect, mode, modeOf, Prec, union } from "@editor-components/core";
+import { insertParagraph, skipHistory } from "@editor-components/core/internal";
+
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { holdsItems } from "../utils/list";
 import { hasTitle } from "../utils/titled";
@@ -202,7 +203,7 @@ export const moveBlocksOut =
     const range = blockRangeOf(state);
     if (!range || modeOf(state) !== "edit") return false;
     const content = state.doc.slice(range.from, range.to);
-    const moving = (tr: Transaction) => addEffects(directEdit(skipHistory(tr)), blocksMovedOut.of({ to, content }));
+    const moving = (tr: Transaction) => Effect.add(mode.directEdit(skipHistory(tr)), blocksMovedOut.of({ to, content }));
     return deleteBlock(state, dispatch && ((tr) => dispatch(moving(tr))), view);
   };
 
@@ -266,23 +267,23 @@ export const selectBlockAt =
  * Doesn't apply at the start of their container, but in a flat list's item, where they move out
  * to the item's own level, above it. A named command: move its keys with `moveBlockUp.keys(keys)`.
  */
-export const moveBlockUp = defineCommand({
+export const moveBlockUp = Command.define({
   name: "moveBlockUp",
   keys: ["Mod-Shift-ArrowUp", "Alt-Shift-ArrowUp"],
-  priority: Priority.default,
+  prec: Prec.default,
   fallback: moveBlock(-1),
 });
 
 /** Move the selected blocks below the block after them, as `moveBlockUp` moves them up (⌘⇧↓, ⌥⇧↓). */
-export const moveBlockDown = defineCommand({
+export const moveBlockDown = Command.define({
   name: "moveBlockDown",
   keys: ["Mod-Shift-ArrowDown", "Alt-Shift-ArrowDown"],
-  priority: Priority.default,
+  prec: Prec.default,
   fallback: moveBlock(1),
 });
 
 /** Copy the selected blocks below themselves and select the copy (⌘D). A named command, as `moveBlockUp` is. */
-export const duplicateBlock = defineCommand({ name: "duplicateBlock", keys: ["Mod-d"], priority: Priority.default, fallback: duplicate });
+export const duplicateBlock = Command.define({ name: "duplicateBlock", keys: ["Mod-d"], prec: Prec.default, fallback: duplicate });
 
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the

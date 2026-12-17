@@ -1,7 +1,8 @@
-import { addEffects, Effect, plugins, effectValues } from "@editor-components/core";
+import { type Command, Effect, plugins } from "@editor-components/core";
 import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep, ReplaceStep } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
@@ -45,7 +46,7 @@ export const setInvisibleCharacters =
   (visible: boolean): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(skipHistory(addEffects(state.tr, setVisible.of(visible))));
+    dispatch?.(skipHistory(Effect.add(state.tr, setVisible.of(visible))));
     return true;
   };
 
@@ -161,7 +162,7 @@ function followScreen(view: EditorView) {
     if (seen === undefined) return;
     const { range } = state;
     const size = view.state.doc.content.size;
-    const draw = (range: Range | null) => view.dispatch(skipHistory(addEffects(view.state.tr, setRange.of(range))));
+    const draw = (range: Range | null) => view.dispatch(skipHistory(Effect.add(view.state.tr, setRange.of(range))));
     // A short document, or one with no layout to go by, is drawn whole.
     if (seen === null || size <= FIRST) {
       if (range !== null) draw(null);
@@ -202,8 +203,8 @@ export function invisibleCharacters({ visible = true }: InvisibleCharactersOptio
           return { visible, range, decorations: visible ? DecorationSet.create(doc, decorateIn(doc, range)) : DecorationSet.empty };
         },
         apply(tr, value) {
-          const visible = effectValues(tr, setVisible).at(-1) ?? value.visible;
-          const moved = effectValues(tr, setRange).at(-1);
+          const visible = Effect.valuesOf(tr, setVisible).at(-1) ?? value.visible;
+          const moved = Effect.valuesOf(tr, setRange).at(-1);
           const range = moved === undefined ? mapRange(value.range, tr) : moved;
           if (!visible) return value.visible || range !== value.range ? { visible, range, decorations: DecorationSet.empty } : value;
           // Shown, or another part on screen: draw it afresh.

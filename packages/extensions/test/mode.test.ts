@@ -1,4 +1,4 @@
-import { allowDocChange, createState, mode, type EditorMode, modeOf, setMode, union } from "@editor-components/core";
+import { createState, type EditorMode, mode, modeOf, setMode, union } from "@editor-components/core";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
@@ -104,7 +104,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
   test("a change marked allowDocChange gets through: the app's own, such as loading a newer version", () => {
     const { view, doc } = page(editorMode, "<p>Old</p>");
-    view.dispatch(allowDocChange(view.state.tr.insertText("New ", 1)));
+    view.dispatch(mode.allowDocChange(view.state.tr.insertText("New ", 1)));
     expect(doc()).toBe('doc(paragraph("New Old"))');
   });
 });

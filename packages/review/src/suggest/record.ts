@@ -1,7 +1,8 @@
 // Recording an edit as suggestions.
-import { addEffects, allowDocChange, Effect, Facet, facetValue, keepsBlockMarks } from "@editor-components/core";
-import { changedRanges, logWarning, randomId } from "@editor-components/core/internal";
+import { Effect, Facet, facetValue, mode } from "@editor-components/core";
 import { carryOver, copyMeta } from "@editor-components/core/binding";
+import { changedRanges, keepsBlockMarks, logWarning, randomId } from "@editor-components/core/internal";
+
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -218,7 +219,7 @@ function unkept(state: EditorState): Transaction {
 /** `tr` recorded as the blocks it changed replaced, carrying why (`blocksReplaced`). */
 function replaced(tr: Transaction, state: EditorState, generateId: () => string, reason: BlocksReplacedReason, error?: Error): Transaction {
   const why: ReplacedBlocks = { reason, message: blocksReplacedReasons[reason], ...(error && { error }) };
-  return addEffects(finished(replacingBlocks(tr, state, generateId), state), blocksReplaced.of(why));
+  return Effect.add(finished(replacingBlocks(tr, state, generateId), state), blocksReplaced.of(why));
 }
 
 /**
@@ -264,5 +265,5 @@ function finished(record: Transaction, state: EditorState): Transaction {
     for (const step of record.steps) if (!empty(step)) out.step(step);
     carryOver(record, out, Selection.fromJSON(out.doc, record.selection.toJSON()));
   }
-  return allowDocChange(out.setMeta(suggestChangesKey, { skip: true }));
+  return mode.allowDocChange(out.setMeta(suggestChangesKey, { skip: true }));
 }

@@ -1,4 +1,5 @@
-import { type Command, TextSelection } from "prosemirror-state";
+import { TextSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 
 /**
  * Put an emoji in as text, in place of `range` (a `:` completion's query) if given, else the

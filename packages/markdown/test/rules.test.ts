@@ -1,4 +1,4 @@
-import { createState, defineNodes, facetValue, union } from "@editor-components/core";
+import { createState, facetValue, nodeSpecs, union } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { codeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
@@ -18,7 +18,7 @@ const rulesOf = (state: EditorState) => facetValue(state, markdownRules);
 describe("rules through the facet", () => {
   test("a node of your own adds its Markdown, written and read as a container", () => {
     const spoiler = union(
-      defineNodes({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
+      nodeSpecs.of({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
       markdownRules.of({
         containers: { spoiler: true },
         nodes: {

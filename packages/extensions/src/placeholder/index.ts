@@ -1,4 +1,5 @@
-import { plugins, isInCode } from "@editor-components/core";
+import { plugins } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";

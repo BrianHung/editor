@@ -1,17 +1,7 @@
-import {
-  type Compartment,
-  type Content,
-  type DiagnosticCode,
-  type EditorMode,
-  type Extension,
-  parseContent,
-  resolveExtension,
-  setMode,
-  union,
-} from "@editor-components/core";
+import { type Compartment, type Content, type DiagnosticCode, type EditorMode, type Extension, parseContent, setMode, union } from "@editor-components/core";
+import { filterDispatch, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
 import { changedMapping, logWarning } from "@editor-components/core/internal";
-import { filterDispatch } from "@editor-components/core";
-import { recordTransactions, rebaseTransaction } from "@editor-components/core/binding";
+
 import type { Node } from "prosemirror-model";
 import { EditorState, type Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -58,9 +48,11 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
       // Refused (by the mode, or another filter): nothing happened.
       if (result.state === prev) return;
       if (view) recordTransactions(view, prev, result);
-      update(result.state, result.transactions);
-      latest.current.onStateChange?.(result.state, result.transactions);
-      if (result.state.doc !== prev.doc) latest.current.onDocChange?.(result.state.doc, result.state);
+      // A compartment reconfigured past facet values gets its plugins now.
+      const state = settle(result.state);
+      update(state, result.transactions);
+      latest.current.onStateChange?.(state, result.transactions);
+      if (state.doc !== prev.doc) latest.current.onDocChange?.(state.doc, state);
     },
     [update],
   );

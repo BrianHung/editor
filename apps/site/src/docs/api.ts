@@ -1,3 +1,4 @@
+import { nodeComponents, markComponents } from "@editor-components/core";
 // The docs' tables, shared by the page and its Markdown (scripts/assets.ts).
 
 import type { PropRow } from "@brianhung/docs-ui";
@@ -150,8 +151,8 @@ export const hooks: [string, string][] = [
   ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
   ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
-  ["defineNodeComponents({ name: Component })", "Draws node types with React components."],
-  ["defineMarkComponents({ name: Component })", "Draws mark types with React components."],
+  ["nodeComponents.of({ name: Component })", "Draws node types with React components."],
+  ["markComponents.of({ name: Component })", "Draws mark types with React components."],
   ["useNodeProps()", "Inside a component that `defineNodeComponents` draws: its node, `getPos` and decorations."],
 ];
 

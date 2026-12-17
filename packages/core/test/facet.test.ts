@@ -1,32 +1,16 @@
 import type { Schema } from "prosemirror-model";
 import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
-import {
-  combineConfig,
-  createState,
-  defineCommand,
-  Compartment,
-  Facet,
-  defineMarks,
-  defineNodes,
-  plugins,
-  facetValue,
-  Priority,
-  resolveExtension,
-  union,
-  withPriority,
-} from "../src";
-import { keymap } from "../src";
+import { combineConfig, Command, Compartment, createState, Facet, facetValue, keymap, markSpecs, nodeSpecs, plugins, Prec, union } from "../src";
+import { resolveExtension } from "../src/binding";
 
-const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
+const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
 describe("facets", () => {
   test("inputs combine highest priority first, then in the order given; nothing added gives combine([])", () => {
     const names = Facet.define<string>();
     const first = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "none" });
-    const state = createState(
-      union(base, names.of("a"), withPriority(names.of("b"), Priority.high), names.of("c"), withPriority(union(names.of("d"), first.of("x")), Priority.low)),
-    );
+    const state = createState(union(base, names.of("a"), Prec.high(names.of("b")), names.of("c"), Prec.low(union(names.of("d"), first.of("x")))));
     expect(facetValue(state, names)).toEqual(["b", "a", "c", "d"]);
     expect(facetValue(state, first)).toBe("x");
     expect(facetValue(createState(base), first)).toBe("none");
@@ -39,7 +23,7 @@ describe("facets", () => {
       return new Plugin({});
     });
     const items = Facet.define<string>({ enables: plugin });
-    const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
+    const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), Prec.high(items.of("c"))));
     expect(made).toBe(1);
     // That plugin, the click count, the transaction log and the configuration's own.
     expect(resolved.plugins).toHaveLength(4);
@@ -129,7 +113,7 @@ describe("compartments", () => {
 
 describe("types", () => {
   test("the schema knows the names of its nodes and marks", () => {
-    const { schema } = resolveExtension(union(base, defineMarks({ strong: { toDOM: () => ["strong", 0] } })));
+    const { schema } = resolveExtension(union(base, markSpecs.of({ strong: { toDOM: () => ["strong", 0] } })));
     expectTypeOf(schema).toEqualTypeOf<Schema<"doc" | "paragraph" | "text", "strong">>();
   });
 });
@@ -143,15 +127,8 @@ describe("named commands", () => {
         seen.push(name);
         return applies;
       };
-    const go = defineCommand({ name: "go", fallback: step("fallback", true) });
-    const state = createState(
-      union(
-        base,
-        go.handler(step("default")),
-        withPriority(go.handler(step("high")), Priority.high),
-        withPriority(go.handler(step("lowest")), Priority.lowest),
-      ),
-    );
+    const go = Command.define({ name: "go", fallback: step("fallback", true) });
+    const state = createState(union(base, go.handler(step("default")), Prec.high(go.handler(step("high"))), Prec.lowest(go.handler(step("lowest")))));
     expect(go(state)).toBe(true);
     expect(seen).toEqual(["high", "default", "lowest", "fallback"]);
     seen.length = 0;
@@ -161,7 +138,7 @@ describe("named commands", () => {
   });
 
   test("a handler alone binds the command's keys, once", () => {
-    const go = defineCommand({ name: "go", keys: ["Mod-g"] });
+    const go = Command.define({ name: "go", keys: ["Mod-g"] });
     const { plugins } = resolveExtension(
       union(
         base,

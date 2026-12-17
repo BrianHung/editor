@@ -1,4 +1,5 @@
-import { addTransactionListener, isDOMElement } from "@editor-components/core";
+import { addTransactionListener } from "@editor-components/core/binding";
+import { isDOMElement } from "@editor-components/core/internal";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView } from "@editor-components/react";
 import { type Heading, headingPosOf } from "@editor-components/toc";

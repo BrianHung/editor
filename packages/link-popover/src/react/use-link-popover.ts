@@ -1,5 +1,6 @@
-import { indent, Priority, withPriority } from "@editor-components/core";
+import { indent, Prec } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
+
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
@@ -231,14 +232,13 @@ function useTabIntoPopover(viewing: boolean, popover: RefObject<HTMLElement | nu
   useExtension(
     useMemo(
       () =>
-        withPriority(
+        Prec.highest(
           indent.handler(() => {
             const now = latest.current;
             const first = now.viewing ? now.popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
             first?.focus();
             return !!first;
           }),
-          Priority.highest,
         ),
       [],
     ),

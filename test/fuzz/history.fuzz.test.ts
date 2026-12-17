@@ -1,11 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
 import { characterCountOf, characterCount } from "@editor-components/character-count";
-import { createState, mode, deleteBackward, enter, type Extension, redo, toggleMark, undo, union } from "@editor-components/core";
+import { type Command, createState, deleteBackward, enter, type Extension, mode, redo, toggleMark, undo, union } from "@editor-components/core";
 import { type UndoGrouping, undoGrouping } from "@editor-components/extensions/history";
 import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
-import { type Command, EditorState, TextSelection } from "prosemirror-state";
+import { EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, beforeEach, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "./kit";
 

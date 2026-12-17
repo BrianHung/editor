@@ -1,6 +1,7 @@
-import { createState, plugins, parseContent, union } from "@editor-components/core";
+import { createState, parseContent, plugins, union } from "@editor-components/core";
+import { filterDispatch } from "@editor-components/core/binding";
 import { remoteTransactions } from "@editor-components/core/internal";
-import { filterDispatch } from "@editor-components/core";
+
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection } from "@editor-components/block-selection";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";

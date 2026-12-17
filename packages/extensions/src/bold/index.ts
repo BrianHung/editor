@@ -1,9 +1,9 @@
-import { defineCommand, inputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { Command, inputRule, markSpecs, Prec, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
 /** Toggle bold on the selection: ⌘B. Move it with `toggleBold.keys(keys)`; `keysOf(state, toggleBold)` names its keys. */
-export const toggleBold = defineCommand({ name: "toggleBold", keys: ["Mod-b"], priority: Priority.default, fallback: toggleMark("strong") });
+export const toggleBold = Command.define({ name: "toggleBold", keys: ["Mod-b"], prec: Prec.default, fallback: toggleMark("strong") });
 
 /** Options for `bold`. */
 export interface BoldOptions {
@@ -17,7 +17,7 @@ export interface BoldOptions {
 /** Bold (`strong`): ⌘B (`toggleBold`), and `**text**` as you type. */
 export function bold({ delimiters = ["**"] }: BoldOptions = {}) {
   return union(
-    defineMarks({
+    markSpecs.of({
       strong: {
         parseDOM: [
           { tag: "strong" },

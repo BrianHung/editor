@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";

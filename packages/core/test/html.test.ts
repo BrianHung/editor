@@ -1,17 +1,17 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { createState, defineMarks, defineNodes, getHTML, union } from "../src";
+import { createState, getHTML, markSpecs, nodeSpecs, union } from "../src";
 
 describe("getHTML without a DOM", () => {
   test("writes the document's HTML from its specs, escaped, as the browser would", () => {
     const extension = union(
-      defineNodes({
+      nodeSpecs.of({
         doc: { content: "block+" },
         paragraph: { group: "block", content: "inline*", toDOM: () => ["p", 0] },
         image: { group: "block", attrs: { src: {} }, toDOM: (node) => ["img", { src: node.attrs.src }] },
         text: { group: "inline" },
       }),
-      defineMarks({ strong: { toDOM: () => ["strong", 0] }, link: { attrs: { href: {} }, toDOM: (mark) => ["a", { href: mark.attrs.href }, 0] } }),
+      markSpecs.of({ strong: { toDOM: () => ["strong", 0] }, link: { attrs: { href: {} }, toDOM: (mark) => ["a", { href: mark.attrs.href }, 0] } }),
     );
     const state = createState(extension, {
       content: {

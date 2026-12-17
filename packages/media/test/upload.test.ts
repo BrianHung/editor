@@ -1,5 +1,6 @@
-import { addEffects, mode, type EditorMode, type Extension, setMode, union } from "@editor-components/core";
+import { type EditorMode, Effect, type Extension, mode, setMode, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
@@ -328,7 +329,7 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
   await settled();
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.png");
 
-  const fromBinding = (tr: Transaction) => view.dispatch(addEffects(tr, remoteEffect.of(true)));
+  const fromBinding = (tr: Transaction) => view.dispatch(Effect.add(tr, remoteEffect.of(true)));
   fromBinding(view.state.tr.delete(0, view.state.doc.child(0).nodeSize + view.state.doc.child(1).nodeSize));
   expect(calls[0]!.signal.aborted).toBe(true);
   fromBinding(view.state.tr.insert(0, wentIn));
@@ -535,9 +536,9 @@ test("each of a transaction's effects is read, in order: an upload failed then r
   calls[0]!.fail();
   await first;
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(addEffects(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
+  view.dispatch(Effect.add(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  view.dispatch(addEffects(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
+  view.dispatch(Effect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
 });
 
@@ -568,7 +569,7 @@ test("two progress effects for one upload in one transaction: the later one hold
   await settled();
   expect(calls.length).toBe(1);
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(addEffects(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
+  view.dispatch(Effect.add(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);
 });
 

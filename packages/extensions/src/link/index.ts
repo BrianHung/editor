@@ -1,7 +1,8 @@
-import { attrsReader, inputRule, defineMarks, plugins, isDOMElement, isInCode, union, ViewPlugin } from "@editor-components/core";
+import { attrsReader, type Command, inputRule, markSpecs, plugins, union, ViewPlugin } from "@editor-components/core";
+import { isDOMElement, isInCode } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
+import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { canMark } from "../utils/marks";
 import { withTyped } from "../utils/rules";
@@ -265,7 +266,7 @@ export interface LinkOptions {
  */
 export function link({ autolink = true }: LinkOptions = {}) {
   return union(
-    defineMarks({
+    markSpecs.of({
       link: {
         attrs: linkAttrs,
         inclusive: false,

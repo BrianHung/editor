@@ -1,4 +1,4 @@
-import { type Extension, type MarksOf, type NodesOf, union } from "@editor-components/core";
+import { type Extension, union } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { type BlockKeysOptions, blockKeys } from "@editor-components/extensions/block-keys";
@@ -106,7 +106,7 @@ type Parts<Lists> =
   | (Lists extends "flat" ? ReturnType<typeof flatLists> : ReturnType<typeof nestedLists>);
 
 /** `basicSetup`'s extension: its nodes and marks, with those of the `lists` it was given. */
-export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> = Extension<NodesOf<Parts<Lists>>, MarksOf<Parts<Lists>>>;
+export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> = Extension;
 
 /**
  * The blocks, marks, keys and input rules of a basic editor, with code blocks, block moves, the gap

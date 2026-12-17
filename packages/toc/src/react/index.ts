@@ -1,4 +1,5 @@
-import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
+import { nodeComponents } from "@editor-components/core";
+import { type NodeViewComponentProps } from "@editor-components/react";
 import type { Heading } from "@editor-components/toc";
 import type { ComponentType } from "react";
 import { filteredTableOfContentsView, TableOfContentsView } from "./view";
@@ -24,5 +25,5 @@ export interface TableOfContentsViewsOptions {
 export function defineTableOfContentsViews({ component, filter }: TableOfContentsViewsOptions = {}) {
   if (component && filter)
     throw editorError("toc/component-with-filter", "defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents.");
-  return defineNodeComponents({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
+  return nodeComponents.of({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
 }

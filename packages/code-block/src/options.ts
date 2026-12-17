@@ -1,4 +1,4 @@
-import type { Command } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { codeBlockAttrsOf, targetCodeBlock } from "./schema";
 
 /** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. Fails when they already do. */

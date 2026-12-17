@@ -1,6 +1,7 @@
-import { nodeAttr, plugins, union, ViewPlugin } from "@editor-components/core";
+import { type Command, nodeAttr, plugins, union, ViewPlugin } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
-import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
+
+import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
 

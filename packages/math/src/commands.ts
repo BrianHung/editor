@@ -1,5 +1,6 @@
-import { isInCode } from "@editor-components/core";
-import { type Command, NodeSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
+import { NodeSelection } from "prosemirror-state";
 import { enterMathIn, mathEditModeOf } from "./editing";
 
 /**

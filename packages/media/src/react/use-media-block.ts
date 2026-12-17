@@ -1,5 +1,6 @@
 import type { Filled } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
+
 import {
   closeMediaPicker,
   type MediaAlign,

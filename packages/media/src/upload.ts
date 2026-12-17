@@ -1,5 +1,6 @@
-import { addEffects, allowDocChange, bookkeeping, directEdit, Effect, type Extension, Facet, facetValue, isEditable } from "@editor-components/core";
+import { Effect, type Extension, Facet, facetValue, isEditable, mode } from "@editor-components/core";
 import { editorError, mapPosOrNull, randomId, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -92,7 +93,7 @@ export function blockOfUpload(doc: Node, id: string): number | null {
 export const mediaPickerOf = (state: EditorState): number | null => mediaKey.getState(state)?.picker ?? null;
 
 /** Open the picker of the media block at `pos` in `tr`, or close it with `null`. */
-export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => addEffects(tr, pickerEffect.of(pos));
+export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => Effect.add(tr, pickerEffect.of(pos));
 
 /** Where an upload under way is, as its uploader's presence says. */
 export type UploadPresenceStatus = "uploading" | "failed";
@@ -404,10 +405,10 @@ export class Uploads {
   /** The uploads' own transaction, outside the history; then the replaced sources, as a step of their own. */
   private dispatch({ tr, effects, replaced }: Batch) {
     const { view } = this;
-    if (effects.length) view.dispatch(addEffects(tr.docChanged ? bookkeeping(tr) : skipHistory(tr), ...effects));
+    if (effects.length) view.dispatch(Effect.add(tr.docChanged ? mode.bookkeeping(tr) : skipHistory(tr), ...effects));
     if (!replaced.length) return;
     // The person's own step, in history, but no mode they switched to while it ran refuses it or records it.
-    const next = directEdit(allowDocChange(view.state.tr));
+    const next = mode.directEdit(mode.allowDocChange(view.state.tr));
     for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
     view.dispatch(next);
   }
@@ -645,7 +646,7 @@ export async function uploadMedia(
   for (const [id, file] of taken) uploads.files.set(id, file);
   const outcomes = started.map((upload) => uploads.outcome(upload.id));
   uploads.publish(started);
-  view.dispatch(addEffects(tr, addUploads.of(started)).scrollIntoView());
+  view.dispatch(Effect.add(tr, addUploads.of(started)).scrollIntoView());
   if (!startedIn(view.state, uploads, started)) return false;
   await Promise.all(outcomes);
   return true;
@@ -699,8 +700,8 @@ export function replaceMediaWith(view: EditorView, file: File, pos?: number, att
   const takeOver = { ...fileAttrs, ...marker(upload.id, file.name) };
   const tr = view.state.tr;
   for (const pos of running ? holdersOf(view.state.doc, running) : [block.pos]) setAttrs(tr, pos, takeOver);
-  if (running) addEffects(tr, uploadDone.of({ id: running.id, settle: takeOver }));
-  view.dispatch(addEffects(bookkeeping(tr), addUploads.of([upload])));
+  if (running) Effect.add(tr, uploadDone.of({ id: running.id, settle: takeOver }));
+  view.dispatch(Effect.add(mode.bookkeeping(tr), addUploads.of([upload])));
   return startedIn(view.state, uploads, [upload]) ? outcome : Promise.resolve(false);
 }
 
@@ -713,8 +714,8 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before
-    ? bookkeeping(setAttrs(view.state.tr, block.pos, { ...uploads.fileAttrs(block.spec, failed.id), ...marker(failed.id, failed.name) }))
+    ? mode.bookkeeping(setAttrs(view.state.tr, block.pos, { ...uploads.fileAttrs(block.spec, failed.id), ...marker(failed.id, failed.name) }))
     : view.state.tr;
-  view.dispatch(skipHistory(addEffects(tr, uploadRetried.of(failed.id))));
+  view.dispatch(skipHistory(Effect.add(tr, uploadRetried.of(failed.id))));
   return outcome;
 }

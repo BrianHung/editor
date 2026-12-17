@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { defineNodes, union } from "@editor-components/core";
+import { nodeSpecs, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { autocompleteOf, type CompletionSource, autocompletion, openCompletionWith } from "../src";
@@ -9,7 +9,7 @@ const slash: CompletionSource = (ctx) => {
   return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Heading 1" }, { label: "Quote" }] };
 };
 // An inline atom, as a mention is.
-const chip = defineNodes({
+const chip = nodeSpecs.of({
   chip: { group: "inline", inline: true, atom: true, toDOM: () => ["span", { "data-chip": "" }, "Ada"], parseDOM: [{ tag: "span[data-chip]" }] },
 });
 const settle = () => new Promise((resolve) => setTimeout(resolve));

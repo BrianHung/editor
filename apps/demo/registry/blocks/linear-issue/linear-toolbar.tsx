@@ -1,4 +1,4 @@
-import { keymap, Priority, withPriority } from "@editor-components/core";
+import { keymap, Prec } from "@editor-components/core";
 import { setCodeBlock } from "@editor-components/code-block";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import { setChecklist } from "@editor-components/extensions/checklist";
@@ -11,7 +11,7 @@ import { BlockItem, BlockMenu, BubbleToolbar, HighlightButton, LinkButton, MarkB
 import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
 
 /** Linear's keys, where they differ from the basic set's. Commands the schema lacks do nothing. */
-export const linearKeys = withPriority(
+export const linearKeys = Prec.high(
   keymap.of({
     "Mod-Shift-9": toggleOrderedList,
     "Mod-Shift-7": setChecklist,
@@ -19,7 +19,6 @@ export const linearKeys = withPriority(
     "Mod-Shift-\\": setCodeBlock,
     "Mod-Shift--": insertHorizontalRule,
   }),
-  Priority.high,
 );
 
 /** Text and headings 1 to 3, Linear's, in its words, each in its heading's size, with no icons. */

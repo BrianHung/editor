@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { codePreviewOf } from "@editor-components/mermaid";
 import { useEditorView } from "@editor-components/react";

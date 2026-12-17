@@ -1,7 +1,7 @@
 import { autocompletion, openCompletion } from "@editor-components/autocomplete";
 import { setCodeBlock } from "@editor-components/code-block";
 import { continueListOnSend, composer, editLastOnArrowUp, newLineOnShiftEnter, type SentMessage, sendMessage, sendOnEnter } from "@editor-components/composer";
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, Prec, union } from "@editor-components/core";
 import { defineEmojiCompletions } from "@editor-components/emoji";
 import { toggleCode } from "@editor-components/extensions/code";
 import { heading } from "@editor-components/extensions/heading";
@@ -64,7 +64,7 @@ export function slackMessage(directory = new Directory()) {
     // `:smi` offers smile, smirk, smiley: Slack lists the shortest shortcode first.
     defineEmojiCompletions({ rank: "shortest" }),
     // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
-    withPriority(
+    Prec.high(
       keymap.of({
         Backspace: (state, dispatch, view) => {
           if (!unmentionBackward(state, dispatch)) return false;
@@ -72,7 +72,6 @@ export function slackMessage(directory = new Directory()) {
           return true;
         },
       }),
-      Priority.high,
     ),
     slackText(),
   );

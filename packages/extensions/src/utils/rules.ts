@@ -1,4 +1,4 @@
-import { isInCode } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, MarkType, NodeType } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";

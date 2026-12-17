@@ -1,7 +1,9 @@
-import { addEffects, Effect, effectValues, isEditable, isRemoteTransaction, transactionListener } from "@editor-components/core";
+import { type Command, Effect, isEditable, transactionListener } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { scrollerOf } from "@editor-components/extensions/scroller";
-import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import type { DecorationSet } from "prosemirror-view";
 
@@ -78,7 +80,7 @@ function update(
   const options = { ...prev.options, ...change.options };
   const next: PluginState = { ...prev, ...change, options, error: null };
   if (next.open && options.regex && next.query) next.error = regexError(next.query);
-  const tr = skipHistory(addEffects(state.tr, setFind.of(next)));
+  const tr = skipHistory(Effect.add(state.tr, setFind.of(next)));
   if (!next.open) return setSearchState(tr, nothing);
   const query = searchQuery(next);
   const { from } = state.selection;
@@ -137,7 +139,7 @@ function reveal(element: Element | null) {
 export function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
-    state: { init: () => initial, apply: (tr, prev) => effectValues(tr, setFind).at(-1) ?? prev },
+    state: { init: () => initial, apply: (tr, prev) => Effect.valuesOf(tr, setFind).at(-1) ?? prev },
     props: {
       handleScrollToSelection(view) {
         const match = key.getState(view.state)?.open ? view.dom.querySelector(".ProseMirror-active-search-match") : null;
@@ -231,7 +233,7 @@ export const setFindReplacement =
     if (!find) return false;
     if (dispatch) {
       const next = { ...find, replacement };
-      const tr = skipHistory(addEffects(state.tr, setFind.of(next)));
+      const tr = skipHistory(Effect.add(state.tr, setFind.of(next)));
       const search = getSearchState(state);
       dispatch(find.open && search ? setSearchState(tr, searchQuery(next), search.range) : tr);
     }

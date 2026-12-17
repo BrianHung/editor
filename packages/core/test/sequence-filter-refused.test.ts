@@ -1,9 +1,9 @@
 import { Plugin } from "prosemirror-state";
 import type { Command } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { createState, defineNodes, plugins, sequence, union } from "../src";
+import { Command, createState, nodeSpecs, plugins, union } from "../src";
 
-const nodes = defineNodes({
+const nodes = nodeSpecs.of({
   doc: { content: "block+" },
   paragraph: { content: "text*", group: "block", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
   text: {},
@@ -19,7 +19,7 @@ const insert =
 // refuses the whole sequence, rather than leaving that command's steps out.
 test("sequence applies nothing when a filter refuses one of its commands", () => {
   let state = createState(union(nodes, noX), { content: "<p>ab</p>" });
-  const ran = sequence(insert("x"), insert("y"))(state, (tr) => (state = state.apply(tr)));
+  const ran = Command.sequence(insert("x"), insert("y"))(state, (tr) => (state = state.apply(tr)));
   expect(ran).toBe(false);
   expect(state.doc.textContent).toBe("ab");
 });

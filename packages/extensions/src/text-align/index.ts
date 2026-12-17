@@ -1,6 +1,6 @@
-import { keymap, nodeAttr, union } from "@editor-components/core";
+import { type Command, keymap, nodeAttr, union } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 
 const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
 export type Alignment = (typeof ALIGNMENTS)[number];

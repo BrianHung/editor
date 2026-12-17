@@ -1,5 +1,7 @@
-import { createState, plugins, dispatchTransaction, union } from "@editor-components/core";
+import { createState, plugins, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, redo, undo, updateLoroToPmState } from "loro-prosemirror";

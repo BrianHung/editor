@@ -1,5 +1,6 @@
-import { plugins, Priority, withPriority } from "@editor-components/core";
+import { plugins, Prec } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -37,7 +38,7 @@ function syncSelection(view: EditorView): void {
  * keydown, so this reads the selection there, before every other handler.
  */
 export const selectionSync = () =>
-  withPriority(
+  Prec.highest(
     plugins.of(
       new Plugin({
         props: {
@@ -47,5 +48,4 @@ export const selectionSync = () =>
         },
       }),
     ),
-    Priority.highest,
   );

@@ -1,17 +1,7 @@
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import {
-  addTransactionListener,
-  Compartment,
-  keymap,
-  effectValues,
-  type Extension,
-  Priority,
-  sequence,
-  undo,
-  union,
-  withPriority,
-} from "@editor-components/core";
-import { recordTransactions } from "@editor-components/core/binding";
+import { Command, Compartment, Effect, type Extension, keymap, Prec, undo, union } from "@editor-components/core";
+import { addTransactionListener, recordTransactions } from "@editor-components/core/binding";
+
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { attachText } from "../src/commands";
@@ -498,7 +488,7 @@ test("recallOnArrows leaves ↑ to the tray while it has files, and to the caret
 });
 
 test("a key that does nothing above the box's keymaps is swallowed: neither a command nor the browser's own", () => {
-  const { view, type, press } = box({}, withPriority(keymap.of({ "Mod-b": () => true }), Priority.high));
+  const { view, type, press } = box({}, Prec.high(keymap.of({ "Mod-b": () => true })));
   type("word");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
   expect(press("Mod-b")).toBe(true);
@@ -510,7 +500,7 @@ test("a key that does nothing above the box's keymaps is swallowed: neither a co
 test("a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
   const onSend = sender();
   // ⌘Enter and Alt+Enter send: a bind above sendOnModEnter's wins.
-  const moved = box({ onSend }, sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high));
+  const moved = box({ onSend }, sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])));
   moved.type("a");
   moved.press("Enter");
   expect(moved.view.state.doc.childCount).toBe(2);
@@ -519,14 +509,14 @@ test("a behaviour's key is moved with bind above it, unbound with bind([]), or t
   expect(texts(onSend)).toEqual(["a"]);
   moved.destroy();
   // Shift+Enter is no new line: the hard break below it gets the key.
-  const off = box({}, newLineOnShiftEnter(), withPriority(newLine.keys([]), Priority.high));
+  const off = box({}, newLineOnShiftEnter(), Prec.high(newLine.keys([])));
   off.type("a");
   off.press("Shift-Enter");
   expect(off.view.state.doc.childCount).toBe(1);
   expect(off.view.state.doc.firstChild?.lastChild?.type.name).toBe("hard_break");
   off.destroy();
   // Null takes Enter from everything below: neither send nor a new paragraph.
-  const taken = box({ onSend }, withPriority(keymap.of({ Enter: null }), Priority.highest));
+  const taken = box({ onSend }, Prec.highest(keymap.of({ Enter: null })));
   taken.type("b");
   expect(taken.press("Enter")).toBe(false);
   await settle();
@@ -691,7 +681,7 @@ test("each cancelEdit runs onCancel once, when the view is shown several states 
 test("focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it", async () => {
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => effectValues(tr, trayFocusRequested)).length));
+  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => Effect.valuesOf(tr, trayFocusRequested)).length));
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);
@@ -704,7 +694,7 @@ test("focusAttachments: ← or ↑ from the start of the text, with files, asks 
   type("hi");
   expect(press("ArrowLeft")).toBe(false);
   current?.destroy();
-  const moved = box({ attachments: true }, withPriority(focusAttachments.keys(["Mod-ArrowUp"]), Priority.high));
+  const moved = box({ attachments: true }, Prec.high(focusAttachments.keys(["Mod-ArrowUp"])));
   moved.run(addAttachments([file("a.txt")]));
   await settle();
   expect(moved.press("ArrowLeft")).toBe(false);
@@ -873,11 +863,11 @@ test("a text file attached is read for its text, which the tray's file then hold
 
 test("a transaction's tray effects apply in order: two attaches add both, attaching then removing leaves none", async () => {
   const { view, run } = box({ attachments: true });
-  expect(run(sequence(addAttachments([file("a.txt")]), addAttachments([file("b.txt")])))).toBe(true);
+  expect(run(Command.sequence(addAttachments([file("a.txt")]), addAttachments([file("b.txt")])))).toBe(true);
   // With no upload, each is ready as it goes in.
   expect(statuses(view.state)).toEqual(["a.txt done", "b.txt done"]);
   const [a, b] = attachmentsOf(view.state);
-  expect(run(sequence(removeAttachment(a?.id ?? ""), removeAttachment(b?.id ?? "")))).toBe(true);
+  expect(run(Command.sequence(removeAttachment(a?.id ?? ""), removeAttachment(b?.id ?? "")))).toBe(true);
   expect(attachmentsOf(view.state)).toEqual([]);
   expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toBeNull();
 });

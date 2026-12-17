@@ -1,4 +1,4 @@
-import { type Extension, keysOf, undo, union } from "@editor-components/core";
+import { Command, type Extension, undo, union } from "@editor-components/core";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
@@ -6,7 +6,7 @@ import { basicSetup } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
-import type { Command, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   indentCodeLines,
@@ -385,8 +385,8 @@ test("codeLanguageLabel and normalizeCodeLanguage are the package's own, for a h
 test("the package's keys are named commands, so a host moves or takes off each one", () => {
   const moved = union(basicSetup(), toggleCodeCaption.keys(["Mod-Shift-m"]), exitCodeBlock.keys([]), setCodeBlock.keys([]));
   const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
-  expect(keysOf(view.state, toggleCodeCaption)).toEqual(["Mod-Shift-m"]);
-  expect(keysOf(view.state, exitCodeCaption)).toEqual(["Escape"]);
+  expect(Command.keysOf(view.state, toggleCodeCaption)).toEqual(["Mod-Shift-m"]);
+  expect(Command.keysOf(view.state, exitCodeCaption)).toEqual(["Escape"]);
   select(2);
   press("Mod-Alt-m");
   expect(view.state.doc.toString()).not.toContain("code_caption");
@@ -396,7 +396,7 @@ test("the package's keys are named commands, so a host moves or takes off each o
   expect(view.state.selection.$from.parent.type.name).toBe("code_block");
   press("Mod-Enter");
   expect(doc()).not.toContain("paragraph");
-  expect(keysOf(view.state, setCodeBlock)).toEqual([]);
+  expect(Command.keysOf(view.state, setCodeBlock)).toEqual([]);
 });
 
 test("a language named like an Object member is a language like any other", () => {

@@ -1,5 +1,6 @@
-import { plugins, type Extension, isEditable, Priority, withPriority } from "@editor-components/core";
+import { type Extension, isEditable, plugins, Prec } from "@editor-components/core";
 import { leafText } from "@editor-components/core/internal";
+
 import { Plugin } from "prosemirror-state";
 import { attachText, pastedFile } from "./commands";
 import { handlersOf } from "./handlers";
@@ -23,7 +24,7 @@ export interface PasteAsAttachmentOptions {
 export function pasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension {
   // Before the text's own paste handling (Markdown, code from an editor, at high priority), which would
   // take it inline, whatever order the extensions come in.
-  return withPriority(
+  return Prec.highest(
     plugins.of(
       new Plugin({
         props: {
@@ -41,6 +42,5 @@ export function pasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions
         },
       }),
     ),
-    Priority.highest,
   );
 }

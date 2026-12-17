@@ -1,4 +1,4 @@
-import { inputRule, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { inputRule, plugins, Prec, union } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
 import { emojiShortcodeRule } from "./rules";
 import { emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore } from "./store";
@@ -11,7 +11,7 @@ export type { EmojiKeywords, EmojiMatch, EmojiRank } from "./search";
  * What the React parts swap in while they are mounted: emoji-components' store, under every
  * `emoji`'s own, and `useEmojiCompletions`' options. One value, so two `emoji` hold it once.
  */
-const swapped = withPriority(union(suppliedStore.of(union()), listOptions.of(union())), Priority.lowest);
+const swapped = Prec.lowest(union(suppliedStore.of(union()), listOptions.of(union())));
 
 /** Options for `emoji`. */
 export interface EmojiOptions {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import type { NamedCommand } from "@editor-components/core";
+import type { Command } from "@editor-components/core";
 import { useEditorView, useMergedRef, usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -289,7 +289,7 @@ type EditorMenuItemProps = MenuPrimitive.Item.Props &
     /** At the end: a key, `⌘U` or `["⌘", "U"]`, for an action no named command runs. */
     shortcut?: string | readonly string[] | undefined;
     /** The command the item runs, whose keys in the editor's keymap show in place of `shortcut`. */
-    command?: NamedCommand | undefined;
+    command?: Command.Named | undefined;
   };
 
 /** One action. */
@@ -302,7 +302,7 @@ function EditorMenuItem({ command, shortcut, ...props }: EditorMenuItemProps) {
 }
 
 /** An item whose keys are its command's in the editor, read only inside one. */
-function BoundItem({ command, shortcut, ...props }: Omit<EditorMenuItemProps, "command"> & { command: NamedCommand }) {
+function BoundItem({ command, shortcut, ...props }: Omit<EditorMenuItemProps, "command"> & { command: Command.Named }) {
   const bound = useShortcut(command);
   const keys = bound?.keys ?? shortcut;
   return <Item keys={keys} aria-keyshortcuts={bound?.aria ?? (keys && shortcutAria(keys))} {...props} />;

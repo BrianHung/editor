@@ -1,10 +1,11 @@
 /*
- * `@editor-components/core/binding`: for a view whose state is kept outside it (`Editor.Root`'s, in
- * React, or your own), which a plain `EditorView` with core's `dispatchTransaction` doesn't need,
- * and for a collaboration binding's replica.
+ * `@editor-components/core/binding`: for code that binds a view to a state, a plain `EditorView`
+ * (`dispatchTransaction`) or one whose state is kept outside it (`Editor.Root`'s, in React, or your
+ * own), and for a collaboration binding's replica.
  */
 
-export { recordTransactions } from "./view";
-export { carryOver, copyMeta, rebaseTransaction } from "./transaction";
+export { addTransactionListener, dispatchTransaction, filterDispatch, recordTransactions } from "./view";
+export { resolveExtension, settle } from "./config";
+export { carryOver, copyMeta, isRemoteTransaction, rebaseTransaction } from "./transaction";
 export { readMutations } from "./dom";
 export { nodeMarksAsAttrs, withNodeMarks } from "./node-marks";

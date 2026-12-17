@@ -1,9 +1,9 @@
-import { attrsReader, defineNodes, union } from "@editor-components/core";
+import { attrsReader, type Command, nodeSpecs, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+
 import { mediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { measureImage } from "./measure";
@@ -179,7 +179,7 @@ export const imageInlineNode: NodeSpec = {
  */
 export function image({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
-    defineNodes({ image: imageNode, image_inline: imageInlineNode }),
+    nodeSpecs.of({ image: imageNode, image_inline: imageInlineNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
     blockWidth({ type: "image" }),
     mediaBlock({

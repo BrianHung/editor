@@ -1,5 +1,6 @@
+import { nodeComponents } from "@editor-components/core";
 import { useRender } from "@base-ui/react/use-render";
-import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
 import { Frame, Placeholder, Root } from "./block";
 import { useMediaLabels } from "./labels";
@@ -87,5 +88,5 @@ export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function
  * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Add with `file()`; build the picker from `useFilePicker`.
  */
 export function defineFileViews({ component = FileView }: MediaViewsOptions = {}) {
-  return defineNodeComponents({ file: component });
+  return nodeComponents.of({ file: component });
 }

@@ -1,4 +1,5 @@
-import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
 
 /**

@@ -1,4 +1,5 @@
-import { attrsReader, type Filled, isInCode } from "@editor-components/core";
+import { attrsReader, type Filled } from "@editor-components/core";
+import { isInCode } from "@editor-components/core/internal";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { dataAttr, OPTIONAL } from "./attrs";

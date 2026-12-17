@@ -1,5 +1,6 @@
-import { addEffects, transactionListener, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
+import { Effect, transactionListener, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
+
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -105,7 +106,7 @@ class ComposerView {
     const report = (news: Omit<Parameters<typeof uploaded.of>[0], "id">) => {
       const { view } = this;
       if (view.isDestroyed || !attachmentsOf(view.state).some((a) => a.id === id)) return;
-      view.dispatch(ui(addEffects(view.state.tr, uploaded.of({ id, ...news }))));
+      view.dispatch(ui(Effect.add(view.state.tr, uploaded.of({ id, ...news }))));
     };
     const file = this.files.get(id)?.file;
     if (!file) return report({ status: "failed" });
@@ -168,7 +169,7 @@ class ComposerView {
     const value = key.getState(view.state);
     if (view.isDestroyed || value?.pending !== sent) return;
     const back = failed && !configOf(view.state).editing && !textOf(view.state.doc) && !value.attachments?.length;
-    const tr = ui(addEffects(view.state.tr, settled.of(back ? sent : null)));
+    const tr = ui(Effect.add(view.state.tr, settled.of(back ? sent : null)));
     if (back) tr.replaceWith(0, view.state.doc.content.size, sent.doc.content);
     view.dispatch(tr);
   }

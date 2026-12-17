@@ -12,7 +12,7 @@ const {
   table: tableValue,
   table_row: tr,
   table_cell: td,
-} = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
+} = tagged<"table" | "table_row" | "table_cell">(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 // Every table command (insert, duplicate, clear, delete, move, resize, the header) is its own undo
 // step: right after typing in the header row, ⌘Z takes back the header and leaves the typing.

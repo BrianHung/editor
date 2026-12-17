@@ -1,9 +1,9 @@
-import { mode, type EditorMode, Priority, redo, setMode, undo, union, withPriority } from "@editor-components/core";
+import { type Command, type EditorMode, mode, Prec, redo, setMode, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
 import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
-import type { Command, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import {
   acceptAllChanges,
@@ -252,7 +252,7 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
 });
 
 test("the review doesn't read the history's state: with the history after it, at the lowest priority, ⌘Z still takes back an accept", () => {
-  current = setup(union(review(), mode({ mode: "edit" }), withPriority(basicSetup(), Priority.lowest)), "<p>Hello brave world</p><p>Other</p>");
+  current = setup(union(review(), mode({ mode: "edit" }), Prec.lowest(basicSetup())), "<p>Hello brave world</p><p>Other</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));

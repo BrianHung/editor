@@ -394,7 +394,7 @@ describe("turnInto keeps an item at its level and its block's id", () => {
       ["nested", union(extension, ids)],
       ["flat", union(flat, ids)],
     ] as const) {
-      const { doc, p, h1, quote, checklist_item: todo } = tagged(base);
+      const { doc, p, h1, quote, checklist_item: todo } = tagged<"checklist_item">(base);
       const starts = [doc(p({ id: "x" }, "<a>a")), doc(h1({ id: "x" }, "<a>a")), doc(quote(p({ id: "x" }, "<a>a")))];
       if (todo) starts.push(doc(todo({ id: "x" }, "<a>a")));
       for (const start of starts)

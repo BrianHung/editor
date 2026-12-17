@@ -1,5 +1,5 @@
-import { isDOMElement } from "@editor-components/core";
-import { isDOMNode } from "@editor-components/core/internal";
+import { isDOMElement, isDOMNode } from "@editor-components/core/internal";
+
 import { isLinkEditorOpen, type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";
 import { elementAnchor, rangeAnchor, shallowEqual, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";

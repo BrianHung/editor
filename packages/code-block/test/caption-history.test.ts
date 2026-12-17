@@ -1,7 +1,7 @@
-import { redo, undo } from "@editor-components/core";
+import { type Command, redo, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
-import type { Command, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { setCodeCaption } from "../src";
 

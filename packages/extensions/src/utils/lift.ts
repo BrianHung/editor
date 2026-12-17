@@ -1,5 +1,6 @@
 import { NodeRange, type ResolvedPos } from "prosemirror-model";
-import { type Command, TextSelection } from "prosemirror-state";
+import { TextSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { liftTarget } from "prosemirror-transform";
 
 /**

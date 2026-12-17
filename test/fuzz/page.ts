@@ -1,6 +1,7 @@
 import { addComment, commentsOf, comments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
-import { Compartment, mode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { Compartment, getHTML, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { focusMode } from "@editor-components/extensions/focus-mode";
 import { invisibleCharacters } from "@editor-components/extensions/invisible-characters";

@@ -1,4 +1,4 @@
-import { defineNodes, union } from "@editor-components/core";
+import { nodeSpecs, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -31,7 +31,7 @@ beforeAll(() => {
 });
 
 // A block of your own: an audio clip.
-const audio = defineNodes({
+const audio = nodeSpecs.of({
   audio: {
     group: "block",
     content: "inline*",
@@ -143,7 +143,7 @@ test("naturalWidth: a measured source, linked or uploaded, keeps its shape and n
 });
 
 test("a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it", () => {
-  const card = defineNodes({ card: { group: "block", atom: true, attrs: { url: { default: "" } }, toDOM: () => ["div"] } });
+  const card = nodeSpecs.of({ card: { group: "block", atom: true, attrs: { url: { default: "" } }, toDOM: () => ["div"] } });
   const { view, doc, select } = (current = setup(
     union(
       basicSetup(),

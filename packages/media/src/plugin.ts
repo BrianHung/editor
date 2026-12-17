@@ -1,5 +1,7 @@
-import { addEffects, bookkeeping, facetValue, isRemoteTransaction, transactionListener, ViewPlugin } from "@editor-components/core";
-import { skipHistory, changedMapping, changedRanges, effectsIn } from "@editor-components/core/internal";
+import { Effect, facetValue, mode, transactionListener, ViewPlugin } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { changedMapping, changedRanges, effectsIn, skipHistory } from "@editor-components/core/internal";
+
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
@@ -180,7 +182,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
     if (spec && textAttr(node, spec.source ?? "src") === src && mediaAttrsOf(node).aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(bookkeeping(tr));
+  if (tr.docChanged) view.dispatch(mode.bookkeeping(tr));
 }
 
 const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undefined, b: ReadonlyMap<string, UploadPresenceStatus>) =>
@@ -277,7 +279,7 @@ class MediaView implements PluginView {
       if (!read) return;
       const next = new Map<string, UploadPresenceStatus>();
       for (const { id, status } of read) next.set(id, status);
-      if (!sameUploads(mediaKey.getState(view.state)?.peers, next)) view.dispatch(skipHistory(addEffects(view.state.tr, peerUploads.of(next))));
+      if (!sameUploads(mediaKey.getState(view.state)?.peers, next)) view.dispatch(skipHistory(Effect.add(view.state.tr, peerUploads.of(next))));
     });
   };
 }
@@ -325,7 +327,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         const attrs = settledAttrs(media, optionalTextAttr(node, "upload"));
         if (attrs) setAttrs(tr, pos, attrs);
       });
-      return tr.docChanged ? bookkeeping(tr) : null;
+      return tr.docChanged ? mode.bookkeeping(tr) : null;
     },
     view: mediaViews.view,
     props: {

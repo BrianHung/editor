@@ -6,30 +6,29 @@ import { blockIds } from "@editor-components/block-ids";
 import { automergeSync } from "@editor-components/collaboration/automerge";
 import { loroSync } from "@editor-components/collaboration/loro";
 import { yjsPositions, yjsSync } from "@editor-components/collaboration/yjs";
-import { withNodeMarks } from "@editor-components/core/binding";
 import {
-  bookkeeping,
+  type Command,
   createState,
-  directEdit,
-  defineMarks,
-  mode,
-  defineNodes,
-  plugins,
   deleteBackward,
-  dispatchTransaction,
   enter,
   type Extension,
   indent,
+  markSpecs,
+  mode,
   modeOf,
+  nodeSpecs,
   outdent,
   parseContent,
+  plugins,
   redo,
   setMode,
   toggleMark,
   undo,
   union,
 } from "@editor-components/core";
+import { dispatchTransaction, withNodeMarks } from "@editor-components/core/binding";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";
 import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
@@ -44,7 +43,7 @@ import {
   updateLoroToPmState,
 } from "loro-prosemirror";
 import type { Node, Slice } from "prosemirror-model";
-import { type Command, EditorState, Selection, TextSelection } from "prosemirror-state";
+import { EditorState, Selection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
 import * as Y from "yjs";
@@ -98,7 +97,7 @@ const PENDING = "pending";
 
 /** An inline image, as an upload puts in: Automerge's schema has its own. */
 const defineImages = () =>
-  defineNodes({
+  nodeSpecs.of({
     image: {
       inline: true,
       group: "inline",
@@ -243,7 +242,7 @@ export const automerge: Binding = {
     return Array.from({ length: count }, () => {
       const { handle, receive, take, held } = replica(start);
       const { view, destroy } = viewOf(
-        union(defineNodes(nodes), defineMarks(marks), history(), baseKeymap(), automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter })),
+        union(nodeSpecs.of(nodes), markSpecs.of(marks), history(), baseKeymap(), automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter })),
         content,
       );
       return { view, undo, redo, take, receive: (changes) => receive(changes as A.Change[]), held, destroy };
@@ -449,7 +448,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const from = $block.before(1);
             const to = $block.after(1);
             elsewhere[who]!.push(linesOf(doc.slice(from, to)).join("\n"));
-            view.dispatch(directEdit(skipHistory(view.state.tr.delete(from, to))));
+            view.dispatch(mode.directEdit(skipHistory(view.state.tr.delete(from, to))));
             break;
           }
           case "image": {
@@ -466,7 +465,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const target = images[Math.floor(b * images.length)];
             if (!target) break;
             addresses.add(`u${index}`);
-            view.dispatch(bookkeeping(view.state.tr.setNodeMarkup(target.pos, undefined, { ...target.node.attrs, src: `u${index}` })));
+            view.dispatch(mode.bookkeeping(view.state.tr.setNodeMarkup(target.pos, undefined, { ...target.node.attrs, src: `u${index}` })));
             break;
           }
           case "tag": {
@@ -474,7 +473,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             // move and undo: no undo takes it back, nor shows it twice.
             const { paragraph } = view.state.schema.nodes;
             written.add(`z${index}z`);
-            view.dispatch(bookkeeping(view.state.tr.insert(doc.content.size, paragraph!.create(null, view.state.schema.text(`z${index}z`)))));
+            view.dispatch(mode.bookkeeping(view.state.tr.insert(doc.content.size, paragraph!.create(null, view.state.schema.text(`z${index}z`)))));
             break;
           }
           case "outdent":

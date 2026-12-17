@@ -1,26 +1,26 @@
 import {
-  inputRule,
-  keymap,
-  defineNodes,
-  plugins,
+  type Command,
   deleteBackward,
   enter,
   type Extension,
   indent,
+  inputRule,
   isActive,
-  isInCode,
+  keymap,
+  nodeSpecs,
   outdent,
-  Priority,
+  plugins,
+  Prec,
   union,
-  withPriority,
 } from "@editor-components/core";
-import { pasteOneLine } from "@editor-components/core/internal";
+import { isInCode, pasteOneLine } from "@editor-components/core/internal";
+
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import {
   codeBlockToParagraph,
   exitCodeBlock,
@@ -146,10 +146,10 @@ export interface CodeBlockOptions {
  * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
  * Above the block's own Enter, which would start a third.
  */
-export const leaveCodeOnTripleEnter = (): Extension => withPriority(enter.handler(leaveCodeAfterBlankLines), Priority.high);
+export const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handler(leaveCodeAfterBlankLines));
 
 /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). */
-export const leaveCodeOnClosingFence = (): Extension => withPriority(enter.handler(leaveCodeAfterFence), Priority.high);
+export const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handler(leaveCodeAfterFence));
 
 /** ↓ on the last line of a block that ends the document starts a paragraph after it (`leaveCodeBelow`). */
 export const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });
@@ -169,9 +169,9 @@ export function codeBlock({
 }: CodeBlockOptions = {}) {
   const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   // Named, so a union of this one's names and none keeps them.
-  const captionNodes: Extension<"code_figure" | "code_caption"> = captions ? defineCaptions() : union();
+  const captionNodes: Extension = captions ? defineCaptions() : union();
   return union(
-    defineNodes({ code_block: codeBlockSpec }),
+    nodeSpecs.of({ code_block: codeBlockSpec }),
     blockWidth({ type: "code_block" }),
     captionNodes,
     !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
@@ -192,7 +192,7 @@ export function codeBlock({
         )
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    withPriority(plugins.of(vscodePastePlugin(pasteFromEditor)), Priority.high),
+    Prec.high(plugins.of(vscodePastePlugin(pasteFromEditor))),
     blockType.of({
       id: "code",
       title: "Code",
@@ -212,7 +212,7 @@ export function codeBlock({
 /** A code block's caption: its nodes, and the keys in and around one. */
 function defineCaptions() {
   return union(
-    defineNodes({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
+    nodeSpecs.of({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
     plugins.of(
       new Plugin({
         props: { handlePaste: (view, _event, slice) => view.state.selection.$from.parent.type.name === "code_caption" && pasteOneLine(view, slice) },
@@ -222,7 +222,7 @@ function defineCaptions() {
     enter.handler(leaveCodeCaption),
     deleteBackward.handler(deleteCodeCaptionBackward),
     // Before the code's own ⌘Enter, which would leave the code for a line inside the figure.
-    withPriority(exitCodeBlock.handler(exitCodeFigure), Priority.high),
+    Prec.high(exitCodeBlock.handler(exitCodeFigure)),
     toggleCodeCaption.handler(toggleSelectedCodeCaption),
     exitCodeCaption.handler(leaveCaptionToCode),
   );

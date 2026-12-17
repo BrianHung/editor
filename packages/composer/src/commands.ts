@@ -1,7 +1,8 @@
 import { closeHistory } from "prosemirror-history";
-import { addEffects, isEditable, isInCode } from "@editor-components/core";
-import { randomId, skipHistory, textSlice } from "@editor-components/core/internal";
-import { type Command, type EditorState, Selection } from "prosemirror-state";
+import { type Command, Effect, isEditable } from "@editor-components/core";
+import { isInCode, randomId, skipHistory, textSlice } from "@editor-components/core/internal";
+
+import { type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { handlersOf } from "./handlers";
 import { attachmentFilesOf } from "./view";
@@ -44,7 +45,7 @@ export const send: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || !canSend(state)) return false;
   if (dispatch) {
-    const tr = addEffects(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
+    const tr = Effect.add(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text: the whole of it, as its own
     // step, not with the typing just before.
     dispatch(configOf(state).editing ? ui(tr) : closeHistory(tr).delete(0, state.doc.content.size));
@@ -56,21 +57,21 @@ export const send: Command = (state, dispatch) => {
 export const refuse: Command = (state, dispatch) => {
   const reason = sendRefusalOf(state);
   if (reason === null) return false;
-  dispatch?.(ui(addEffects(state.tr, refused.of(reason))));
+  dispatch?.(ui(Effect.add(state.tr, refused.of(reason))));
   return true;
 };
 
 /** Stop the reply coming in: `onStop`. Applies only while one streams (`composerConfig`'s `streaming`). */
 export const stop: Command = (state, dispatch) => {
   if (!key.getState(state) || !configOf(state).streaming) return false;
-  dispatch?.(ui(addEffects(state.tr, stopped.of(null))));
+  dispatch?.(ui(Effect.add(state.tr, stopped.of(null))));
   return true;
 };
 
 /** Leave the edit without saving: `onCancel`. Applies only while editing. */
 export const cancel: Command = (state, dispatch) => {
   if (!key.getState(state) || !configOf(state).editing) return false;
-  dispatch?.(ui(addEffects(state.tr, cancelled.of(null))));
+  dispatch?.(ui(Effect.add(state.tr, cancelled.of(null))));
   return true;
 };
 
@@ -78,7 +79,7 @@ export const cancel: Command = (state, dispatch) => {
 export const editLast: Command = (state, dispatch, view) => {
   const value = key.getState(state);
   if (!value || !handlersOf(view).onEditLast || configOf(state).editing || value.pending || !isComposerEmpty(state)) return false;
-  dispatch?.(ui(addEffects(state.tr, editingLast.of(null))));
+  dispatch?.(ui(Effect.add(state.tr, editingLast.of(null))));
   return true;
 };
 
@@ -86,7 +87,7 @@ const attach =
   (files: readonly Attaching[]): Command =>
   (state, dispatch) => {
     if (!key.getState(state)?.attachments || !files.length || !isEditable(state)) return false;
-    dispatch?.(ui(addEffects(state.tr, attached.of(files.map((file) => ({ id: randomId(), ...file }))))));
+    dispatch?.(ui(Effect.add(state.tr, attached.of(files.map((file) => ({ id: randomId(), ...file }))))));
     return true;
   };
 
@@ -97,7 +98,7 @@ const recall =
     const sent = index === null ? null : key.getState(state)?.history[index];
     if (dispatch) {
       const tr = sent ? state.tr.replaceWith(0, state.doc.content.size, sent.content) : state.tr.delete(0, state.doc.content.size);
-      dispatch(addEffects(tr.setSelection(Selection.atEnd(tr.doc)), recalling.of(index)).scrollIntoView());
+      dispatch(Effect.add(tr.setSelection(Selection.atEnd(tr.doc)), recalling.of(index)).scrollIntoView());
     }
     return true;
   };
@@ -169,7 +170,7 @@ export const convertAttachmentToText =
       const put = isInCode(state.selection.$from)
         ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
         : state.tr.replaceSelection(textSlice(state.schema, text));
-      const tr = skipHistory(addEffects(put, detached.of(id)));
+      const tr = skipHistory(Effect.add(put, detached.of(id)));
       dispatch(tr.scrollIntoView());
     }
     return true;
@@ -180,7 +181,7 @@ export const removeAttachment =
   (id: string): Command =>
   (state, dispatch) => {
     if (!attachmentsOf(state).some((a) => a.id === id)) return false;
-    dispatch?.(ui(addEffects(state.tr, detached.of(id))));
+    dispatch?.(ui(Effect.add(state.tr, detached.of(id))));
     return true;
   };
 
@@ -189,7 +190,7 @@ export const retryAttachment =
   (id: string): Command =>
   (state, dispatch) => {
     if (!attachmentsOf(state).some((a) => a.id === id && a.status === "failed")) return false;
-    dispatch?.(ui(addEffects(state.tr, uploaded.of({ id, status: "uploading" }))));
+    dispatch?.(ui(Effect.add(state.tr, uploaded.of({ id, status: "uploading" }))));
     return true;
   };
 
@@ -197,6 +198,6 @@ export const retryAttachment =
 export const intoTray: Command = (state, dispatch) => {
   const { selection, doc } = state;
   if (!attachmentsOf(state).length || !selection.empty || selection.from !== Selection.atStart(doc).from) return false;
-  dispatch?.(ui(addEffects(state.tr, trayFocusRequested.of(null))));
+  dispatch?.(ui(Effect.add(state.tr, trayFocusRequested.of(null))));
   return true;
 };

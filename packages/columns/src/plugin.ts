@@ -1,6 +1,8 @@
-import { addEffects, Effect, effectValues, isRemoteTransaction } from "@editor-components/core";
+import { type Command, Effect } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedRanges, skipHistory } from "@editor-components/core/internal";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+
+import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside, rowAt } from "./commands";
 import { type ColumnDrop, findColumnDrop } from "./drop";
@@ -45,7 +47,7 @@ export const previewColumnWidths =
     const row = rowAt(state, pos);
     if (!row || (widths && widths.length !== row.node.childCount)) return false;
     const next = widths && { pos: row.pos, widths };
-    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(skipHistory(addEffects(state.tr, setPreview.of(next))));
+    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(skipHistory(Effect.add(state.tr, setPreview.of(next))));
     return true;
   };
 
@@ -76,7 +78,7 @@ class DropBeside implements PluginView {
 
   private set(drop: ColumnDrop | null) {
     const current = columnDrop(this.view.state);
-    if (current?.pos !== drop?.pos || current?.side !== drop?.side) this.view.dispatch(skipHistory(addEffects(this.view.state.tr, setDrop.of(drop))));
+    if (current?.pos !== drop?.pos || current?.side !== drop?.side) this.view.dispatch(skipHistory(Effect.add(this.view.state.tr, setDrop.of(drop))));
   }
 
   private over = (event: DragEvent) => {
@@ -132,11 +134,11 @@ export function columnsPlugin() {
           // A peer repairs only its own edits, but two edits that meet can leave a row to repair.
           if (isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
         }
-        const dropped = effectValues(tr, setDrop).at(-1);
+        const dropped = Effect.valuesOf(tr, setDrop).at(-1);
         if (dropped !== undefined) drop = dropped;
-        const previewed = effectValues(tr, setPreview).at(-1);
+        const previewed = Effect.valuesOf(tr, setPreview).at(-1);
         if (previewed !== undefined) preview = previewed;
-        if (effectValues(tr, repaired).length > 0) stale = false;
+        if (Effect.valuesOf(tr, repaired).length > 0) stale = false;
         return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
     },
@@ -146,7 +148,7 @@ export function columnsPlugin() {
       if (!transactions.some(local)) return null;
       const stale = columnsKey.getState(state)?.stale;
       const tr = repairRows(state, stale ? null : changedRanges(transactions, local));
-      return tr || stale ? addEffects(tr ?? state.tr, repaired.of(null)) : null;
+      return tr || stale ? Effect.add(tr ?? state.tr, repaired.of(null)) : null;
     },
     view: (view) => new DropBeside(view),
     props: {

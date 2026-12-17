@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { type Content, createState, defineNodes, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { type Content, createState, type Extension, nodeSpecs, Prec, union } from "@editor-components/core";
 import { defineFileDropHandler, defineFilePasteHandler, formatFileSize } from "@editor-components/extensions/files";
 import { Slice } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 
-const doc = () => defineNodes({ doc: { content: "block+" } });
-const text = () => defineNodes({ text: { group: "inline" } });
-const paragraph = () => defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
+const doc = () => nodeSpecs.of({ doc: { content: "block+" } });
+const text = () => nodeSpecs.of({ text: { group: "inline" } });
+const paragraph = () => nodeSpecs.of({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
 const heading = () =>
-  defineNodes({
+  nodeSpecs.of({
     heading: {
       attrs: { level: { default: 1 } },
       content: "inline*",
@@ -34,10 +34,7 @@ describe("file handlers", () => {
       union(
         basics(),
         defineFilePasteHandler(({ files }) => (seen.push(`default ${files[0]!.name}`), true)),
-        withPriority(
-          defineFilePasteHandler(() => (seen.push("high"), false)),
-          Priority.high,
-        ),
+        Prec.high(defineFilePasteHandler(() => (seen.push("high"), false))),
       ),
       "<p>hi</p>",
     );

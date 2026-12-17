@@ -2,15 +2,15 @@ import { TextSelection } from "prosemirror-state";
 import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { clearFormatting, createState, defineMarks, defineNodes, getHTML, union } from "../src";
+import { clearFormatting, createState, getHTML, markSpecs, nodeSpecs, union } from "../src";
 
 const extension = union(
-  defineNodes({
+  nodeSpecs.of({
     doc: { content: "block+" },
     text: { group: "inline" },
     paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] },
   }),
-  defineMarks({
+  markSpecs.of({
     strong: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] },
     em: { parseDOM: [{ tag: "em" }], toDOM: () => ["em", 0] },
     link: {
@@ -22,7 +22,7 @@ const extension = union(
   }),
 );
 
-const { doc, p, strong, em, link } = tagged(extension);
+const { doc, p, strong, em, link } = tagged<"strong" | "em" | "link">(extension);
 
 test("clearFormatting takes the styles off the selection and keeps its links; it needs a selection with some", () => {
   const start = doc(p("<a>", strong("bold ", em("both")), " ", link({ href: "/x" }, strong("link")), " plain<b>"));

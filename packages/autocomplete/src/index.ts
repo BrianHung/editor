@@ -1,4 +1,4 @@
-import { Facet, plugins, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { type Extension, Facet, facetValue, plugins, Prec, union } from "@editor-components/core";
 import { type AutocompleteOptions, config } from "./config";
 import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
@@ -27,12 +27,11 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
-const plugin: Extension = withPriority(
+const plugin: Extension = Prec.highest(
   union(
     plugins.of(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSource), ...facetValue(state, config) }))),
     ...Object.values(completionKeys).map((command) => command.keymap),
   ),
-  Priority.highest,
 );
 
 /**

@@ -1,19 +1,8 @@
-import {
-  keymap,
-  defineNodes,
-  nodeViews,
-  plugins,
-  indent,
-  insertParagraph,
-  isDOMElement,
-  outdent,
-  Priority,
-  union,
-  withPriority,
-} from "@editor-components/core";
+import { type Command, indent, keymap, nodeSpecs, nodeViews, outdent, plugins, Prec, union } from "@editor-components/core";
+import { insertParagraph, isDOMElement } from "@editor-components/core/internal";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, selectionCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
@@ -291,15 +280,15 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
     }
   }
   return union(
-    defineNodes({ table: nodes.table }),
+    nodeSpecs.of({ table: nodes.table }),
     // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
     // start one: rows allow none.
-    defineNodes({ table_row: { ...nodes.table_row, allowGapCursor: false } }),
-    defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
+    nodeSpecs.of({ table_row: { ...nodes.table_row, allowGapCursor: false } }),
+    nodeSpecs.of({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
     resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
-    withPriority(
+    Prec.high(
       union(
         resizable ? plugins.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         // A table selected whole is a block (the block handle selects it so), not all its cells.
@@ -312,7 +301,6 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
         keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
         keymap.of({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
-      Priority.high,
     ),
     blockType.of({
       id: "table",

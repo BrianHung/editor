@@ -1,7 +1,8 @@
-import { addEffects, Effect, plugins, effectValues, type Extension, onEffect, union, ViewPlugin } from "@editor-components/core";
+import { type Command, Effect, type Extension, onEffect, plugins, union, ViewPlugin } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { samePeople } from "./internal";
 import { Activity, type CollaboratorIdentity, createCaret, selectionAttrs } from "./caret";
@@ -130,7 +131,7 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
         return { collaborators, decorations: decorate(doc, collaborators, caret) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
-        const next = effectValues(tr, replaceCollaborators).at(-1);
+        const next = Effect.valuesOf(tr, replaceCollaborators).at(-1);
         if (next) return { collaborators: next.collaborators, decorations: decorate(tr.doc, next.collaborators, caret) };
         if (!tr.docChanged) return prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
@@ -177,7 +178,7 @@ export function setCollaborators(collaborators: readonly Collaborator[]): Comman
       const placed = collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
       if (same(placed, before.collaborators)) return true;
       const moved = movedBetween(before.collaborators, placed);
-      dispatch(skipHistory(addEffects(state.tr, replaceCollaborators.of({ collaborators: placed, moved }))));
+      dispatch(skipHistory(Effect.add(state.tr, replaceCollaborators.of({ collaborators: placed, moved }))));
     }
     return true;
   };

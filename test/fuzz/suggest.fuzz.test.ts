@@ -1,11 +1,25 @@
 import { basicSetup } from "@editor-components/basic";
-import { addEffects, createState, mode, plugins, deleteBackward, enter, type Extension, setBlockType, toggleMark, undo, union } from "@editor-components/core";
+import {
+  type Command,
+  createState,
+  deleteBackward,
+  Effect,
+  enter,
+  type Extension,
+  mode,
+  plugins,
+  setBlockType,
+  toggleMark,
+  undo,
+  union,
+} from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { acceptAllChanges, blocksReplacedReasons, changesOf, suggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
-import { type Command, EditorState, type Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { EditorState, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Step } from "prosemirror-transform";
 import { type Action, fuzz, numbers, pick, random } from "./kit";
 
@@ -96,7 +110,7 @@ async function execute(actions: Action[]) {
       steps.map(({ step }) => Step.fromJSON(state.schema, step.toJSON())),
       steps.map(({ client }) => client),
     );
-    return addEffects(tr, remoteEffect.of(true));
+    return Effect.add(tr, remoteEffect.of(true));
   };
   // The peer hears what this author sent. Rejecting every suggestion leaves no more of its letters
   // than it typed: a step of its own sent back as this author's would bring one in again.

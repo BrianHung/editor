@@ -4,7 +4,7 @@ import { Composer as ComposerPrimitive } from "@editor-components/composer/react
 import { indentCodeLines, leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { keymap, indent, Priority, union, withPriority } from "@editor-components/core";
+import { indent, keymap, Prec, union } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
@@ -95,7 +95,7 @@ function useChatGPTMessage() {
       return true;
     };
     return union(
-      withPriority(keymap.of({ Backspace: dropTool }), Priority.highest),
+      Prec.highest(keymap.of({ Backspace: dropTool })),
       chatGPTMenus({
         onTool: setTool,
         onCommand: (command) => latest.current.run(command),
@@ -104,18 +104,18 @@ function useChatGPTMessage() {
       }),
       chatgptMentionChips,
       // Before the long-paste and link handlers: a lone web address is a chip, not a file or a link.
-      withPriority(pasteLinkAsChip(), Priority.high),
+      Prec.high(pasteLinkAsChip()),
       // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
       // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
       // lists, quotes, code (Tab a tab at the line's start, a closing ``` out) and headings, and tables
       // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
       composer({ attachments: true }),
       pasteAsAttachment({ minLength: 10000 }),
-      withPriority(indent.handler(indentCodeLines("\t")), Priority.high),
+      Prec.high(indent.handler(indentCodeLines("\t"))),
       sendOnEnter(),
       newLineOnShiftEnter(),
       recallOnArrows(),
-      withPriority(keymap.of({ "Mod-e": () => true }), Priority.high),
+      Prec.high(keymap.of({ "Mod-e": () => true })),
       editLink.keys([]),
       table({ resizable: false, stickyHeader: false }),
       message({

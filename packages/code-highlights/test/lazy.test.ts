@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { addEffects, createState, plugins, type Effect, union } from "@editor-components/core";
+import { createState, Effect, plugins, union } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
@@ -157,7 +158,7 @@ test("each of a transaction's effects is read, in order: two languages painted i
   await next();
   await next();
   expect(effects.length).toBe(2);
-  view.updateState(view.state.apply(addEffects(view.state.tr, ...effects)));
+  view.updateState(view.state.apply(Effect.add(view.state.tr, ...effects)));
   const painted = [...view.dom.querySelectorAll("pre")].map((pre) => pre.querySelectorAll("span[data-code-token]").length > 0);
   expect(painted).toEqual([true, true]);
   view.destroy();

@@ -12,7 +12,7 @@ const {
   table: tableValue,
   table_row: tr,
   table_cell: td,
-} = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
+} = tagged<"table" | "table_row" | "table_cell">(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 // Tab in the table's last cell adds a row and moves into its first cell. With cells selected up to
 // the last one, the cursor goes after the cell Tab moves from (`selectionCell`, the later of the two

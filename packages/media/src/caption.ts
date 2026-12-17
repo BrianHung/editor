@@ -1,5 +1,6 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 
 /*

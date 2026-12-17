@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { clearFormatting, type NamedCommand } from "@editor-components/core";
+import { clearFormatting, type Command } from "@editor-components/core";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { toggleCode } from "@editor-components/extensions/code";
 import { toggleItalic } from "@editor-components/extensions/italic";
@@ -12,7 +12,7 @@ import { toggleSuperscript } from "@editor-components/extensions/superscript";
 import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -50,7 +50,7 @@ function Hint({
   children,
 }: {
   label: string;
-  command?: NamedCommand | undefined;
+  command?: Command.Named | undefined;
   side?: "top" | "left" | undefined;
   children: ReactElement;
 }) {
@@ -70,7 +70,7 @@ function Hint({
   );
 }
 
-const MARKS: { mark: string; name: string; hint: string; command: NamedCommand; icon: ReactNode }[] = [
+const MARKS: { mark: string; name: string; hint: string; command: Command.Named; icon: ReactNode }[] = [
   { mark: "strong", name: "Bold", hint: "Bold", command: toggleBold, icon: <EditorIcons.bold className="size-[18px]" /> },
   { mark: "em", name: "Italic", hint: "Italicize", command: toggleItalic, icon: <EditorIcons.italic className="size-[18px]" /> },
   { mark: "underline", name: "Underline", hint: "Underline", command: toggleUnderline, icon: <EditorIcons.underline className="size-[19px]" /> },
@@ -131,7 +131,7 @@ function MoreButton() {
   );
 }
 
-const MORE: { mark: string; name: string; command: NamedCommand }[] = [
+const MORE: { mark: string; name: string; command: Command.Named }[] = [
   { mark: "superscript", name: "Superscript", command: toggleSuperscript },
   { mark: "subscript", name: "Subscript", command: toggleSubscript },
 ];

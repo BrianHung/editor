@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { defineMarks, union } from "@editor-components/core";
+import { markSpecs, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import { splitBlock } from "prosemirror-commands";
 import { undo } from "prosemirror-history";
@@ -51,7 +51,7 @@ test("random edits here and a peer's there, then undo: each comment is back wher
     return Math.floor((seed / 2 ** 31) * n);
   };
   // The mark rides along with the text through the history, as an anchor should: where it is, is where the comment belongs.
-  const marked = union(extension, defineMarks({ ref: { attrs: { id: { default: "" } }, inclusive: false, excludes: "", toDOM: () => ["span", 0] } }));
+  const marked = union(extension, markSpecs.of({ ref: { attrs: { id: { default: "" } }, inclusive: false, excludes: "", toDOM: () => ["span", 0] } }));
   const failures: string[] = [];
   for (let round = 0; round < 300; round++) {
     const { peers, sync } = collabPeers("<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p><p>zz abc</p>", { ada: marked, bob: marked });

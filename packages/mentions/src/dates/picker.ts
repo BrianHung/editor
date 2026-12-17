@@ -1,7 +1,9 @@
-import { addEffects, Effect, effectValues, type Filled, isRemoteTransaction } from "@editor-components/core";
+import { type Command, Effect, type Filled } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { insertMention, type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
@@ -54,14 +56,14 @@ export const openDatePickerAt =
   (pos: number): Command =>
   (state, dispatch) => {
     if (!hasDatePicker(state) || !isDateMention(state.doc.nodeAt(pos))) return false;
-    dispatch?.(skipHistory(addEffects(state.tr, setOpen.of(pos))));
+    dispatch?.(skipHistory(Effect.add(state.tr, setOpen.of(pos))));
     return true;
   };
 
 /** Close the date picker. */
 export const closeDatePicker: Command = (state, dispatch) => {
   if (key.getState(state) == null) return false;
-  dispatch?.(skipHistory(addEffects(state.tr, setOpen.of(null))));
+  dispatch?.(skipHistory(Effect.add(state.tr, setOpen.of(null))));
   return true;
 };
 
@@ -161,7 +163,7 @@ export const insertDateMention =
     const attrs = dateMentionAttrs(date);
     if (!attrs) return false;
     const from = range?.from ?? state.selection.from;
-    return insertMention(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? addEffects(tr, setOpen.of(from)) : tr)));
+    return insertMention(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? Effect.add(tr, setOpen.of(from)) : tr)));
   };
 
 /** Put a mention of today in, with its picker open on it: the `/` menu's "Date". Today when it runs, not when a menu made it. */
@@ -170,7 +172,7 @@ export const insertToday: Command = (state, dispatch) => insertDateMention(toISO
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
 function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number, _event: MouseEvent, direct: boolean): boolean {
   if (!direct || !view.editable || !isDateMention(node)) return false;
-  view.dispatch(skipHistory(addEffects(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos))));
+  view.dispatch(skipHistory(Effect.add(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos))));
   return true;
 }
 
@@ -208,7 +210,7 @@ export const datePickerPlugin = () =>
     state: {
       init: () => null,
       apply(tr, pos, _old, state) {
-        const set = effectValues(tr, setOpen).at(-1);
+        const set = Effect.valuesOf(tr, setOpen).at(-1);
         if (set !== undefined) return set;
         if (pos == null || (!tr.docChanged && !tr.selectionSet)) return pos;
         const at = tr.docChanged ? follow(pos, tr) : pos;

@@ -1,8 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { type Command, createState, union } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
 import { closeHistory, undo } from "prosemirror-history";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { addComment, commentsOf, comments, setComments } from "../src";
 

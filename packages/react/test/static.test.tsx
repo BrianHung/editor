@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { nodeSpecs, Prec, union } from "@editor-components/core";
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test } from "vitest";
@@ -59,7 +59,7 @@ function Wide() {
 
 test("Editor.Static draws a new document whose only change is the document's own attributes, as with its content too", () => {
   // A page's settings are the doc node's attributes.
-  const page = union(withPriority(defineNodes({ doc: { content: "block+", attrs: { wide: { default: false } } } }), Priority.high), basicSetup());
+  const page = union(Prec.high(nodeSpecs.of({ doc: { content: "block+", attrs: { wide: { default: false } } } })), basicSetup());
   const draw = (content: Record<string, unknown>) => (
     <Editor.Static extension={page} content={content}>
       <Wide />

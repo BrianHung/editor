@@ -1,7 +1,8 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { createState, defineMarks, mode, defineNodes, dispatchTransaction, setMode, toggleBlockType, union } from "@editor-components/core";
+import { createState, markSpecs, mode, nodeSpecs, setMode, toggleBlockType, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { changesOf, suggestions } from "@editor-components/review";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -56,8 +57,8 @@ test("Automerge, which keeps no marks on blocks, refuses a suggestion that marks
   const view = new EditorView(document.createElement("div"), {
     state: createState(
       union(
-        defineNodes(nodes),
-        defineMarks(marks),
+        nodeSpecs.of(nodes),
+        markSpecs.of(marks),
         mode({ mode: "suggest" }),
         suggestions(),
         automergeSync({ handle, path: ["text"], adapter: basicSchemaAdapter }),

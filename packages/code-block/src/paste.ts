@@ -1,5 +1,5 @@
-import { isInCode } from "@editor-components/core";
-import { textSlice } from "@editor-components/core/internal";
+import { isInCode, textSlice } from "@editor-components/core/internal";
+
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeCodeLanguage } from "./languages";
 

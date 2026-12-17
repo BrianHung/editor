@@ -47,7 +47,7 @@ const agrees = (node: Node) => JSON.stringify(encoded(node.marks)) === JSON.stri
  * attribute. Either is appended before the binding writes the change, so a node's marks reach the
  * replica in the same write as the node.
  */
-export function nodeMarksAsAttrs(): Extension<never, never> {
+export function nodeMarksAsAttrs(): Extension {
   return union(
     nodeAttr.of({ type: (type) => !type.isText && type !== type.schema.topNodeType, attr: ATTR, default: null }),
     plugins.of(

@@ -1,5 +1,7 @@
-import { plugins, isRemoteTransaction } from "@editor-components/core";
+import { plugins } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping } from "@editor-components/core/internal";
+
 import { Plugin, PluginKey } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 

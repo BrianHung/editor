@@ -1,7 +1,7 @@
 import { Fragment, type Node, type NodeSpec, Slice } from "prosemirror-model";
-import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
-import { defineCommand, Priority } from "@editor-components/core";
+import { Command, Prec } from "@editor-components/core";
 import { targetCodeBlock } from "./schema";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
 
@@ -120,7 +120,7 @@ export const setCodeCaption =
  * between the code and its caption. Move its key with `toggleCodeCaption.keys(keys)`, or take it off
  * with `toggleCodeCaption.keys([])`.
  */
-export const toggleCodeCaption = defineCommand({ name: "toggleCodeCaption", keys: ["Mod-Alt-m"], priority: Priority.high });
+export const toggleCodeCaption = Command.define({ name: "toggleCodeCaption", keys: ["Mod-Alt-m"], prec: Prec.high });
 
 /** What `toggleCodeCaption` runs, for the selection's block. */
 export const toggleSelectedCodeCaption: Command = toggleCaption();
@@ -188,7 +188,7 @@ export const leaveCaptionToCode: Command = (state, dispatch) => {
  * Leave a caption for the end of its code: Escape. Move its key with `exitCodeCaption.keys(keys)`,
  * or take it off with `exitCodeCaption.keys([])`.
  */
-export const exitCodeCaption = defineCommand({ name: "exitCodeCaption", keys: ["Escape"], priority: Priority.high });
+export const exitCodeCaption = Command.define({ name: "exitCodeCaption", keys: ["Escape"], prec: Prec.high });
 
 /** ⌘Enter in code or its caption: a paragraph after the figure, for a code block that has one. */
 export const exitCodeFigure: Command = (state, dispatch) => {

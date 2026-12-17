@@ -1,7 +1,8 @@
-import { addEffects, union } from "@editor-components/core";
+import { Effect, union, nodeComponents } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
-import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorView } from "@editor-components/react";
+import { Editor, type NodeViewComponentProps, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef } from "react";
@@ -32,7 +33,7 @@ function Probe() {
 
 test("MediaBlock.Status draws its `render` element when the upload failed or went stale, as it does while uploading", async () => {
   const { container } = render(
-    <Editor.Root extension={union(basicSetup(), image(), defineNodeComponents({ image: View }))} defaultContent="<p></p>">
+    <Editor.Root extension={union(basicSetup(), image(), nodeComponents.of({ image: View }))} defaultContent="<p></p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -41,7 +42,7 @@ test("MediaBlock.Status draws its `render` element when the upload failed or wen
   // Another peer's upload, with no presence at all: stale.
   act(() => {
     const image = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "photo.png" });
-    view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, image), remoteEffect.of(true)));
+    view.dispatch(Effect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, image), remoteEffect.of(true)));
   });
   const status = container.querySelector("[data-slot=media-status]")!;
   expect(status.getAttribute("data-state")).toBe("stale");

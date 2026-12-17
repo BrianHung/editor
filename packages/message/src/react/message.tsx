@@ -1,6 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
+
 import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
 import { copyOf } from "@editor-components/message";
 import { Editor, useIsomorphicLayoutEffect } from "@editor-components/react";

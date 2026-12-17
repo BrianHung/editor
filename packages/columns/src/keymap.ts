@@ -1,5 +1,6 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
-import { type Command, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { hasTitle } from "@editor-components/extensions/block-types";
 import { removeBlocks } from "./commands";
 

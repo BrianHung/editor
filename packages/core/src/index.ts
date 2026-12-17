@@ -1,4 +1,5 @@
-export { type KeyBindings, keymap } from "./facet";
+// The primitives, as CodeMirror's: extensions made of facet inputs, ordered by precedence, some in
+// compartments that change while the editor runs.
 export { Compartment } from "./config";
 export {
   type CombinedConfig,
@@ -9,63 +10,49 @@ export {
   type FacetConfig,
   facetValue,
   type Filled,
-  type MarksOf,
-  type NodesOf,
-  Priority,
+  Prec,
   union,
-  withPriority,
 } from "./facet";
+export { Effect, type EffectSpec, type EffectType } from "./transaction";
+export { Command } from "./commands";
+export { ViewPlugin } from "./view";
+
+// The built-in facets: what the schema, the plugins, the keys and the views are made from.
+export { type KeyBindings, keymap } from "./facet";
 export {
   type ComponentTypes,
-  defineMarks,
-  defineNodes,
-  blockMarks,
   dispatchFilter,
+  type MarkComponent,
   markComponents,
   markSpecs,
+  type NodeAttrSpec,
   nodeAttr,
+  type NodeComponent,
   nodeComponents,
   nodeSpecs,
   nodeViews,
   plugins,
-  type MarkComponent,
-  type NodeAttrSpec,
-  type NodeComponent,
   type PluginSource,
-  type SpecMap,
+  type Components,
+  type ResolvedExtension,
+  type ResolveExtensionOptions,
 } from "./config";
 export { inputRule } from "./input-rules";
-export { addEffects, Effect, type EffectSpec, EffectType, effectValues } from "./transaction";
+export { onEffect, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
+
+// A state, its content and its mode.
+export { type Content, type CreateStateOptions, createState, getHTML, type GetHTMLOptions, getText, parseContent, setContent } from "./content";
+export { type EditorMode, isEditable, mode, type ModeOptions, modeOf, setMode } from "./mode";
+
+// Commands every editor has: named ones that extensions add handlers to, and commands over types.
 export {
-  addTransactionListener,
-  dispatchTransaction,
-  filterDispatch,
-  onEffect,
-  type TransactionListener,
-  type TransactionUpdate,
-  transactionListener,
-} from "./view";
-export { type EditorMode, mode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
-export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
-export { type CreateStateOptions, createState, setContent } from "./content";
-export { resolveExtension, type ResolveExtensionOptions, type ResolvedExtension, type Components } from "./config";
-export { sequence } from "./transaction";
-export { isRemoteTransaction } from "./transaction";
-export {
-  ariaKeyShortcuts,
   clearFormatting,
-  type CommandOptions,
-  defineCommand,
   deleteBackward,
   deleteForward,
   enter,
   indent,
   insertNode,
-  type InsertParagraphOptions,
-  insertParagraph,
   isActive,
-  keysOf,
-  type NamedCommand,
   outdent,
   redo,
   setBlockType,
@@ -74,12 +61,7 @@ export {
   toggleWrap,
   undo,
 } from "./commands";
-export { isComposingKey } from "./dom";
-export { isDOMElement } from "./dom";
-export { ViewPlugin } from "./view";
-export { isInCode } from "./content";
-export { type DiagnosticCode, type EditorDiagnostic, type EditorError, isEditorError } from "./diagnostic";
-export { attrsReader, type AttrsOf } from "./attrs";
-export { allowDocChange, bookkeeping, directEdit, isAllowedDocChange, isDirectEdit } from "./transaction";
-export { keepsBlockMarks } from "./node-marks";
+
+export { type AttrsOf, attrsReader } from "./attrs";
+export { type DiagnosticCode, type EditorDiagnostic, type EditorError } from "./diagnostic";
 export type { DiagnosticCodes } from "./diagnostic-codes";

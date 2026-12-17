@@ -1,4 +1,4 @@
-import { defineNodeComponents } from "@editor-components/react";
+import { nodeComponents } from "@editor-components/core";
 import { MentionView } from "./view";
 
 export { DateMentionView, defineDateMentionViews } from "./date-view";
@@ -7,5 +7,5 @@ export { MentionView, type MentionViewProps } from "./view";
 
 /** Mentions drawn by `MentionView`. Add with `mentions()`; with dates, `defineDateMentionViews()` draws them. */
 export function defineMentionViews() {
-  return defineNodeComponents({ mention: MentionView });
+  return nodeComponents.of({ mention: MentionView });
 }

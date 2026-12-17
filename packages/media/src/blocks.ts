@@ -1,8 +1,9 @@
-import { keymap, plugins, deleteBackward, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { type Command, deleteBackward, enter, type Extension, keymap, plugins, Prec, union } from "@editor-components/core";
 import { pasteOneLine } from "@editor-components/core/internal";
+
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { isSafeURL } from "@editor-components/extensions/link";
-import { type Command, type EditorState, Plugin } from "prosemirror-state";
+import { type EditorState, Plugin } from "prosemirror-state";
 import { mediaKeys } from "./keymap";
 import { isCopiedImage } from "./paste";
 import { measureMedia, mediaPlugin } from "./plugin";
@@ -58,7 +59,7 @@ const keysIn = (state: EditorState): { enter: Command; backspace: Command } => m
 /** What every editor with media blocks has once, whichever blocks it has: the shared plugin, keys and file handlers. */
 const mediaBase: Extension =
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
-  withPriority(
+  Prec.high(
     union(
       plugins.of(() => mediaPlugin()),
       measureMedia,
@@ -73,7 +74,6 @@ const mediaBase: Extension =
       enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
       deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
     ),
-    Priority.high,
   );
 
 /**

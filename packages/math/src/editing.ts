@@ -1,7 +1,9 @@
-import { addEffects, Effect, effectValues, isRemoteTransaction } from "@editor-components/core";
+import { type Command, Effect } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, editorError, isDOMNode, isUndoRedo, mapPos } from "@editor-components/core/internal";
+
 import type { Node as PMNode } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { sharedEnds } from "./text";
 
@@ -109,7 +111,7 @@ export const mathEditModeOf = (state: EditorState): MathEditMode => {
 export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, edit: MathEditMode): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!isMath(node)) throw editorError("math/no-equation", `No equation at ${pos}.`, { kind: RangeError });
-  if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }), mathOpened.of(pos));
+  if (edit === "popover") return Effect.add(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }), mathOpened.of(pos));
   const from = pos + 1;
   const to = pos + node.nodeSize - 1;
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
@@ -148,7 +150,7 @@ export const closeMathTo =
     const node = open && state.doc.nodeAt(open.pos);
     if (!open || !isMath(node)) return false;
     if (!dispatch) return true;
-    const tr = addEffects(state.tr, setOpen.of(null));
+    const tr = Effect.add(state.tr, setOpen.of(null));
     const { pos } = open;
     let selection: Selection;
     if (exit === "select") selection = NodeSelection.create(tr.doc, pos);
@@ -184,7 +186,7 @@ export const setMathSource =
 /** The open equation after `tr`: as set, or mapped, and closed once it isn't the selected node. */
 function openAfter(edit: MathEditMode, tr: Transaction, value: PluginState, state: EditorState): PluginState {
   if (edit === "in-place") return value;
-  const set = effectValues(tr, setOpen).at(-1);
+  const set = Effect.valuesOf(tr, setOpen).at(-1);
   if (set === null) return value.open ? { ...value, open: null } : value;
   if (set) return { ...value, open: set };
   if (!value.open) return value;

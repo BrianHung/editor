@@ -3,7 +3,8 @@
 import { openCompletionWith } from "@editor-components/autocomplete";
 import { addComment, comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
-import { parseContent, resolveExtension, union } from "@editor-components/core";
+import { parseContent, union } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 import { undoGrouping } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";

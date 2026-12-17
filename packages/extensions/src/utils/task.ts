@@ -1,5 +1,6 @@
-import { ariaKeyShortcuts, defineCommand, plugins, isDOMElement, keysOf, Priority } from "@editor-components/core";
-import { type Command, Plugin } from "prosemirror-state";
+import { Command, plugins, Prec } from "@editor-components/core";
+import { ariaKeyShortcuts, isDOMElement } from "@editor-components/core/internal";
+import { Plugin } from "prosemirror-state";
 import type { TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "./first-line";
 import { flatListAttrsOf } from "../flat-list/attrs";
@@ -75,14 +76,14 @@ const tickAtCursor: Command = (state, dispatch) => {
  * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
  * first line holds the cursor. ⌘Enter; move it with `toggleChecked.keys(keys)`.
  */
-export const toggleChecked = defineCommand({ name: "toggleChecked", keys: ["Mod-Enter"], priority: Priority.default, fallback: tickAtCursor });
+export const toggleChecked = Command.define({ name: "toggleChecked", keys: ["Mod-Enter"], prec: Prec.default, fallback: tickAtCursor });
 
 /** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `toggleChecked` is bound to. */
 export const todoShortcuts = plugins.of(
   new Plugin({
     props: {
       attributes: (state): Record<string, string> => {
-        const keys = state.selection.empty && tickAtCursor(state) ? keysOf(state, toggleChecked) : [];
+        const keys = state.selection.empty && tickAtCursor(state) ? Command.keysOf(state, toggleChecked) : [];
         return keys.length ? { "aria-keyshortcuts": ariaKeyShortcuts(keys) } : {};
       },
     },

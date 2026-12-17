@@ -1,4 +1,4 @@
-import { keymap, deleteBackward, enter, getHTML, Priority, union, withPriority } from "@editor-components/core";
+import { deleteBackward, enter, getHTML, keymap, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -104,7 +104,7 @@ test("Enter and Backspace around a media block are core's enter and deleteBackwa
 });
 
 test("a media block's keys are core keys: an app can unbind or rebind them", () => {
-  current = setup(union(withPriority(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest), basicSetup(), image()), "<p></p>");
+  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption })), basicSetup(), image()), "<p></p>");
   const { view, run, press, select } = current;
   select(1);
   run(insertMedia("image"));

@@ -1,5 +1,5 @@
 import { useRender } from "@base-ui/react/use-render";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core/internal";
 import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
 import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps } from "@editor-components/react";

@@ -1,5 +1,5 @@
 import { blockIds } from "@editor-components/block-ids";
-import { createState, defineNodes, getHTML, undo, union } from "@editor-components/core";
+import { createState, getHTML, nodeSpecs, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -124,7 +124,7 @@ test("typing in a long document reads only the blocks it touched", () => {
 });
 
 test("`heading`, or a node in the heading group with a level, is a heading, including one that holds blocks", () => {
-  const toggle = defineNodes({
+  const toggle = nodeSpecs.of({
     folding_heading: {
       group: "block heading",
       content: "paragraph block*",

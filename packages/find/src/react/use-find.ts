@@ -12,8 +12,8 @@ import {
   setFindReplacement,
 } from "@editor-components/find";
 import { type CloseOptions, elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { isEditable } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
+import { type Command, isEditable } from "@editor-components/core";
+
 import { type RefObject, useCallback, useMemo, useRef } from "react";
 
 /** Find in the nearest `<Editor.Root>`, and what can be done with it; what `Find`'s parts are built from. */

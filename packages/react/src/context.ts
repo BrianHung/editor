@@ -1,5 +1,6 @@
 import type { Compartment, Extension } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
+
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, useContext } from "react";

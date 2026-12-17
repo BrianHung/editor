@@ -2,7 +2,8 @@
 
 import { type BlockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 import { useEditorState } from "@editor-components/react";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 

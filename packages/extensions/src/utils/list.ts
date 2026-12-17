@@ -2,7 +2,8 @@ import { chainCommands } from "prosemirror-commands";
 import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
-import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { joinTextblockTo } from "./join";
 import { sharedAttrs } from "./schema";
 

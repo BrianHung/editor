@@ -1,5 +1,6 @@
-import { type Filled, isDOMElement } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import type { Filled } from "@editor-components/core";
+import { editorError, isDOMElement } from "@editor-components/core/internal";
+
 import {
   closeDatePicker,
   type DateChange,

@@ -1,9 +1,9 @@
 import { history, undoDepth } from "prosemirror-history";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { createState, Compartment, Facet, defineNodes, plugins, facetValue, sequence, union } from "../src";
+import { Command, Compartment, createState, Facet, facetValue, nodeSpecs, plugins, union } from "../src";
 
-const nodes = defineNodes({
+const nodes = nodeSpecs.of({
   doc: { content: "block+" },
   paragraph: { content: "text*", group: "block", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
   text: {},
@@ -66,12 +66,12 @@ describe("sequence", () => {
       }),
     );
     const state = createState(union(nodes, normalizer, plugins.of(history())), { content: "<p>a</p>" });
-    const type: Parameters<typeof sequence>[0] = (s, dispatch) => {
+    const type: Parameters<typeof Command.sequence>[0] = (s, dispatch) => {
       dispatch?.(s.tr.insertText("b", 2));
       return true;
     };
     let next = state;
-    sequence(type)(state, (tr: Transaction) => (next = state.apply(tr)));
+    Command.sequence(type)(state, (tr: Transaction) => (next = state.apply(tr)));
     expect(next.doc.textContent).toBe("ab");
     // The typing is one undo step, as it would be dispatched on its own.
     expect(undoDepth(next)).toBe(1);

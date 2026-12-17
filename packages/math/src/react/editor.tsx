@@ -1,9 +1,9 @@
 import { useRender } from "@base-ui/react/use-render";
-import { deleteBackward, redo, undo } from "@editor-components/core";
+import { type Command, deleteBackward, redo, undo } from "@editor-components/core";
 import { defaultAction, fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import type { Command } from "prosemirror-state";
+
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
 

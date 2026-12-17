@@ -1,7 +1,8 @@
 import { codeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
-import { createState, resolveExtension, union } from "@editor-components/core";
+import { createState, union } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { bold } from "@editor-components/extensions/bold";
 import { code } from "@editor-components/extensions/code";
 import { doc } from "@editor-components/extensions/doc";

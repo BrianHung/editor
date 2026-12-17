@@ -1,9 +1,10 @@
-import { facetValue } from "@editor-components/core";
+import { type Command, facetValue } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
+
 import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { Attrs, NodeType } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import type { PastedLink } from "@editor-components/extensions/link";
 import { isCaptioned } from "./plugin";
 import { embedProvider, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { defineNodes, union } from "@editor-components/core";
+import { nodeSpecs, union } from "@editor-components/core";
 import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -35,7 +35,7 @@ const palette: Palette = {
 };
 
 /** An image block that keeps where its picture is from, standing in for the media package's. */
-const image = defineNodes({
+const image = nodeSpecs.of({
   image: {
     group: "block",
     attrs: { src: { default: "" } },

@@ -1,7 +1,8 @@
-import { keymap, deleteBackward, indent, outdent, Priority, union, withPriority } from "@editor-components/core";
+import { type Command, deleteBackward, indent, keymap, outdent, Prec, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
+
 import { Fragment, type Node } from "prosemirror-model";
-import { type Command, TextSelection } from "prosemirror-state";
+import { TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
 import { hasTitle } from "../utils/titled";
 
@@ -110,8 +111,8 @@ export interface BlockKeysOptions {
 export function blockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}) {
   return union(
     deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
-    tabNests ? withPriority(indent.handler(nestInBlockAbove), Priority.low) : union(),
+    tabNests ? Prec.low(indent.handler(nestInBlockAbove)) : union(),
     keymap.of({ "Mod-a": selectBlockThenAll }),
-    withPriority(union(indent.handler(keepFocus), outdent.handler(keepFocus)), Priority.lowest),
+    Prec.lowest(union(indent.handler(keepFocus), outdent.handler(keepFocus))),
   );
 }

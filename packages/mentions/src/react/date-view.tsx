@@ -1,5 +1,6 @@
+import { nodeComponents } from "@editor-components/core";
 import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, mentionLocaleOf } from "@editor-components/mentions/dates";
-import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { forwardRef } from "react";
 import { useToday } from "./use-today";
 import { MentionView } from "./view";
@@ -52,5 +53,5 @@ export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProp
  * draws it. Add it with `dateMentions()`, in place of `defineMentionViews()`.
  */
 export function defineDateMentionViews() {
-  return defineNodeComponents({ mention: DateMentionView });
+  return nodeComponents.of({ mention: DateMentionView });
 }

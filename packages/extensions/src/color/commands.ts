@@ -1,6 +1,6 @@
-import { defineCommand, Priority } from "@editor-components/core";
+import { Command, Prec } from "@editor-components/core";
 import type { Mark, MarkType, Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/marks";
 import { type ColorAttrs, colorAttrsOf, type ColorKind, KINDS } from "./resolve";
 
@@ -143,4 +143,4 @@ export function blockColorOf(state: EditorState): ColorAttrs {
  * Toggle a background on the selection, `color`'s `highlight` (`toggleBackground(highlight)`):
  * ⌘⇧H. Move it with `toggleHighlight.keys(keys)`, or take it off with `toggleHighlight.keys([])`.
  */
-export const toggleHighlight = defineCommand({ name: "toggleHighlight", keys: ["Mod-Shift-h"], priority: Priority.default });
+export const toggleHighlight = Command.define({ name: "toggleHighlight", keys: ["Mod-Shift-h"], prec: Prec.default });

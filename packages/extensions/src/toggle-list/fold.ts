@@ -1,7 +1,8 @@
-import { addEffects, defineCommand, Effect, isInCode, Priority } from "@editor-components/core";
-import { mapPos, skipHistory } from "@editor-components/core/internal";
+import { Command, Effect, Prec } from "@editor-components/core";
+import { isInCode, mapPos, skipHistory } from "@editor-components/core/internal";
+
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, PluginKey, Selection } from "prosemirror-state";
+import { type EditorState, PluginKey, Selection } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { blockOfFirstLine } from "../utils/first-line";
 import { flatListAttrsOf } from "../flat-list/attrs";
@@ -52,7 +53,7 @@ export const toggleFoldAt =
     const summary = node?.firstChild;
     if (!key.getState(state) || !node || !summary || !isToggleAt(state.doc, pos)) return false;
     if (dispatch) {
-      const tr = skipHistory(addEffects(state.tr, flipFold.of(pos)));
+      const tr = skipHistory(Effect.add(state.tr, flipFold.of(pos)));
       const bodyFrom = pos + 1 + summary.nodeSize;
       const { from, to } = state.selection;
       // To the end of the summary's text, or the summary itself when it holds none (a divider).
@@ -76,10 +77,10 @@ export function summaryAt(state: EditorState) {
  * Fold or unfold the toggle whose summary holds the cursor. ⌘Enter; move it with
  * `toggleFold.keys(keys)`.
  */
-export const toggleFold = defineCommand({
+export const toggleFold = Command.define({
   name: "toggleFold",
   keys: ["Mod-Enter"],
-  priority: Priority.high,
+  prec: Prec.high,
   fallback: (state, dispatch) => {
     const summary = summaryAt(state);
     // In code, ⌘Enter is the code block's own (it leaves the block).

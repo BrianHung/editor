@@ -1,9 +1,9 @@
-import { defineCommand, inputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { Command, inputRule, markSpecs, Prec, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
 /** Toggle italic on the selection: ⌘I. Move it with `toggleItalic.keys(keys)`. */
-export const toggleItalic = defineCommand({ name: "toggleItalic", keys: ["Mod-i"], priority: Priority.default, fallback: toggleMark("em") });
+export const toggleItalic = Command.define({ name: "toggleItalic", keys: ["Mod-i"], prec: Prec.default, fallback: toggleMark("em") });
 
 /** Options for `italic`. */
 export interface ItalicOptions {
@@ -14,7 +14,7 @@ export interface ItalicOptions {
 /** Italic (`em`): ⌘I (`toggleItalic`), and `*text*` or `_text_` as you type. */
 export function italic({ delimiters = ["*", "_"] }: ItalicOptions = {}) {
   return union(
-    defineMarks({
+    markSpecs.of({
       em: {
         parseDOM: [{ tag: "i" }, { tag: "em" }, { style: "font-style=italic" }, { style: "font-style=normal", clearMark: (m) => m.type.name === "em" }],
         toDOM: () => ["em", 0],

@@ -1,7 +1,9 @@
-import { keymap, defineNodes, plugins, isRemoteTransaction, union } from "@editor-components/core";
+import { type Command, keymap, nodeSpecs, plugins, union } from "@editor-components/core";
+import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedRanges } from "@editor-components/core/internal";
+
 import { chainCommands, exitCode } from "prosemirror-commands";
-import { type Command, Plugin, TextSelection, type Transaction } from "prosemirror-state";
+import { Plugin, TextSelection, type Transaction } from "prosemirror-state";
 
 /**
  * A line break inside the block, in place of the selected text (Shift+Enter); over a selected node
@@ -57,7 +59,7 @@ export function hardBreak() {
   const key = chainCommands(exitCode, insertHardBreak);
   return union(
     // It stands for a code block's line breaks when code becomes text, so the lines stay lines.
-    defineNodes({
+    nodeSpecs.of({
       hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
     }),
     keymap.of({ "Shift-Enter": key, "Mod-Enter": key }),

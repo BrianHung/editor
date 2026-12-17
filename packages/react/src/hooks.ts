@@ -1,19 +1,19 @@
 import {
-  addTransactionListener,
+  type Command,
   type Compartment,
-  keymap,
   type EditorMode,
-  effectValues,
+  Effect,
+  type EffectType,
   type Extension,
   isEditable,
   type KeyBindings,
+  keymap,
   modeOf,
-  Priority,
-  type EffectType,
   type TransactionUpdate,
-  withPriority,
+  Prec,
 } from "@editor-components/core";
-import type { Command, EditorState } from "prosemirror-state";
+import { addTransactionListener } from "@editor-components/core/binding";
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
@@ -128,18 +128,18 @@ export function useExtension(extension: Extension | null | undefined): void {
 
 /** Options for `useKeymap`. */
 export interface UseKeymapOptions {
-  /** Where its keys sit among the editor's: default, so above a named command's (low) and below a menu's (highest). */
-  priority?: Priority | undefined;
+  /** Where its keys sit among the editor's: `Prec.default`, so above a named command's (low) and below a menu's (highest). */
+  prec?: ((extension: Extension) => Extension) | undefined;
 }
 
 /**
  * Keys bound while the component is mounted: `useKeymap({ "Mod-m": () => (setOpen(true), true) })`,
- * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(withPriority(keymap.of(keys), priority))`:
+ * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(prec(keymap.of(keys)))`:
  * each key runs the command of the latest render, so `keys` can be a new object every time; the
  * keymap is made again only when a key is added or removed, turns null or stops being null, or the
- * priority changes. `null` unbinds a key below.
+ * precedence changes. `null` unbinds a key below.
  */
-export function useKeymap(keys: KeyBindings, { priority = Priority.default }: UseKeymapOptions = {}): void {
+export function useKeymap(keys: KeyBindings, { prec = Prec.default }: UseKeymapOptions = {}): void {
   const latest = useLatest(keys);
   // What the keymap is made from: the keys bound and the keys unbound, a line each.
   const names = Object.keys(keys);
@@ -149,8 +149,8 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
     const bindings: Record<string, Command | null> = {};
     for (const key of unbound.split("\n")) if (key) bindings[key] = null;
     for (const key of bound.split("\n")) if (key) bindings[key] = (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false;
-    return withPriority(keymap.of(bindings), priority);
-  }, [bound, unbound, priority]);
+    return prec(keymap.of(bindings));
+  }, [bound, unbound, prec]);
   useExtension(extension);
 }
 
@@ -176,7 +176,7 @@ export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, u
     () =>
       view
         ? addTransactionListener(view, (update) => {
-            for (const tr of update.transactions) for (const value of effectValues(tr, type)) latest.current(value, update);
+            for (const tr of update.transactions) for (const value of Effect.valuesOf(tr, type)) latest.current(value, update);
           })
         : undefined,
     [view, type],

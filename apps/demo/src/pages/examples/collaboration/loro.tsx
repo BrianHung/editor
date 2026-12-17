@@ -1,5 +1,5 @@
 import { loroCursors, loroSync } from "@editor-components/collaboration/loro";
-import { keymap, plugins, parseContent, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, parseContent, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo, undo, updateLoroToPmState } from "loro-prosemirror";
@@ -69,7 +69,7 @@ function loro(r: Replica, seed?: string) {
     loroSync({ doc: r.doc }),
     plugins.of(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
     loroCursors({ store: r.cursors, user: r.person }),
-    withPriority(keymap.of({ "Mod-z": undo, "Mod-y": redo, "Mod-Shift-z": redo }), Priority.high),
+    Prec.high(keymap.of({ "Mod-z": undo, "Mod-y": redo, "Mod-Shift-z": redo })),
   );
 }
 

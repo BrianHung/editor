@@ -1,8 +1,8 @@
 import { composer, type SentMessage, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState, union } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core";
-import { recordTransactions } from "@editor-components/core/binding";
+import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
+
 import { Editor } from "@editor-components/react";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Transaction } from "prosemirror-state";

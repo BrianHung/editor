@@ -1,4 +1,4 @@
-import { defineNodes } from "@editor-components/core";
+import { nodeSpecs } from "@editor-components/core";
 
 /** Text, the inline content of every textblock. */
-export const defineText = () => defineNodes({ text: { group: "inline" } });
+export const defineText = () => nodeSpecs.of({ text: { group: "inline" } });

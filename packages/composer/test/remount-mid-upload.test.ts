@@ -1,5 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, dispatchTransaction, union } from "@editor-components/core";
+import { createState, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
 import { addAttachments, attachmentsOf, connectComposer, composer } from "../src";

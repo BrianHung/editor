@@ -1,5 +1,7 @@
-import { addEffects, createState, dispatchTransaction, type Extension, onEffect, union } from "@editor-components/core";
+import { createState, Effect, type Extension, onEffect, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { changedMapping, remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -55,13 +57,13 @@ test("a dismissed toolbar stays away through another peer's edit above the selec
   const v = mount(union(basicSetup(), bubbleMenu()), "<p>one</p><p>hello</p>", 6, 11);
   closeBubbleMenu(v.state, v.dispatch);
   // A remote edit above it, as steps.
-  v.dispatch(addEffects(v.state.tr.insertText("zero ", 1), remoteEffect.of(true)));
+  v.dispatch(Effect.add(v.state.tr.insertText("zero ", 1), remoteEffect.of(true)));
   expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe("hello");
   expect(bubbleMenuOf(v.state)?.dismissed).not.toBe(null);
   // One written over the whole document, as y-prosemirror writes it, the selection kept in the text.
   const before = v.state;
   const first = before.schema.node("paragraph", null, before.schema.text("first"));
-  const all = addEffects(before.tr.replaceWith(0, before.doc.content.size, before.doc.content.addToStart(first)), remoteEffect.of(true));
+  const all = Effect.add(before.tr.replaceWith(0, before.doc.content.size, before.doc.content.addToStart(first)), remoteEffect.of(true));
   all.setSelection(before.selection.map(all.doc, changedMapping(all)));
   v.dispatch(all);
   expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe("hello");

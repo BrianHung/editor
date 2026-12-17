@@ -2,7 +2,7 @@ import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction 
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
-import { dispatchFilter } from "./config";
+import { dispatchFilter, settle } from "./config";
 import { type EffectType, effectValues, historyComposition } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
@@ -251,5 +251,5 @@ export function dispatchTransaction(this: EditorView, tr: Transaction): void {
   if (!filtered) return;
   const applied = state.applyTransaction(filtered);
   recordTransactions(this, state, applied);
-  this.updateState(applied.state);
+  this.updateState(settle(applied.state));
 }

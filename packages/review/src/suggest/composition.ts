@@ -1,6 +1,7 @@
 // What an IME composes in the suggest mode: let through as typed, recorded once the composition ends.
-import { allowDocChange, modeOf } from "@editor-components/core";
+import { mode, modeOf } from "@editor-components/core";
 import { imeCompositionOf, skipHistory } from "@editor-components/core/internal";
+
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { closeHistory } from "prosemirror-history";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
@@ -16,7 +17,7 @@ export const isComposed = (tr: Transaction) => imeCompositionOf(tr) !== null;
  * apart from the edits before it and after it: its record takes back what it composed and maps over
  * whatever a peer did meanwhile, and only within one step does an undo map that back exactly.
  */
-export const composedAsTyped = (tr: Transaction, state: EditorState): Transaction => allowDocChange(composingKey.getState(state) ? tr : closeHistory(tr));
+export const composedAsTyped = (tr: Transaction, state: EditorState): Transaction => mode.allowDocChange(composingKey.getState(state) ? tr : closeHistory(tr));
 
 /** A step made since a composition began: the document it applies to, and whether the IME made it. */
 interface Made {
@@ -80,7 +81,7 @@ function recordComposition(state: EditorState, { steps, last }: Composing): Tran
   // takes back what was composed, and undo has nothing of either to take back.
   if (proposal.docChanged) tr.setMeta("appendedTransaction", last);
   else skipHistory(tr);
-  return allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
+  return mode.allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
 }
 
 /**

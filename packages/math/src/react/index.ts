@@ -1,4 +1,4 @@
-import { defineNodeComponents } from "@editor-components/react";
+import { nodeComponents } from "@editor-components/core";
 import { MathBlockView, MathInlineView } from "./views";
 
 export * as MathEditor from "./editor";
@@ -13,5 +13,5 @@ export { MathBlockView, MathInlineView } from "./views";
  * edit them there (see `useMathEditor`), and KaTeX's stylesheet, `@editor-components/math/katex.css`.
  */
 export function defineMathViews() {
-  return defineNodeComponents({ math_inline: MathInlineView, math_block: MathBlockView });
+  return nodeComponents.of({ math_inline: MathInlineView, math_block: MathBlockView });
 }

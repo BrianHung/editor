@@ -1,11 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { defineNodes, insertNode, union } from "@editor-components/core";
+import { insertNode, nodeSpecs, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor } from "@editor-components/react";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const note = defineNodes({
+const note = nodeSpecs.of({
   note: {
     group: "block",
     content: "inline*",

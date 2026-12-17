@@ -1,11 +1,12 @@
-import { addEffects, getHTML, getText, union } from "@editor-components/core";
+import { type Command, Effect, getHTML, getText, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
+
 import { basicSetup } from "@editor-components/basic";
 import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
-import { type Command, TextSelection } from "prosemirror-state";
+import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   closeDatePicker,
@@ -337,7 +338,7 @@ describe("date mentions", () => {
     const { schema } = view.state;
     const [first, second] = [view.state.doc.child(0), view.state.doc.child(1)];
     const replaceAll = (content: Fragment) =>
-      view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remoteEffect.of(true)));
+      view.dispatch(Effect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remoteEffect.of(true)));
     // "Now " before it.
     replaceAll(Fragment.from([first.copy(Fragment.from(schema.text("Now ")).append(first.content)), second]));
     expect(datePickerOf(view.state)).toMatchObject({ pos: 8, date: "2026-12-09" });

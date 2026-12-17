@@ -1,7 +1,8 @@
 import { blockRangeAt, blockRangeOf, deletionRange, isFixed } from "@editor-components/extensions/block-actions";
 import { isFolded } from "@editor-components/extensions/toggle-list";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import type { Command } from "@editor-components/core";
 import { BlockSelection, isBlockSelection } from "./selection";
 
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */

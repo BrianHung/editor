@@ -1,6 +1,6 @@
-import { sequence } from "@editor-components/core";
+import { Command } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
-import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs } from "./commands";
 import { reviewOf, withCurrent } from "./review";
 import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestions, suggestionsIn } from "./suggest";
@@ -68,7 +68,7 @@ const ifApplies =
  * either does.
  */
 function both(suggestions: Command, diffs: Command): Command {
-  const run = sequence(ifApplies(suggestions), ifApplies(diffs));
+  const run = Command.sequence(ifApplies(suggestions), ifApplies(diffs));
   return (state, dispatch, view) => {
     if (!suggestions(state, undefined, view) && !diffs(state, undefined, view)) return false;
     // The history closed again, as each command closes it: `sequence` keeps no history meta.

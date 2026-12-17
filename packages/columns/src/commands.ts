@@ -1,7 +1,8 @@
 import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { columnWidthOf } from "./schema";
+import type { Command } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 
 /** Which side of a block, or of a column, dropped blocks go. */

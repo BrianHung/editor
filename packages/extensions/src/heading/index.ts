@@ -1,6 +1,6 @@
 import type { AttributeSpec } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
-import { attrsReader, inputRule, keymap, defineNodes, isActive, toggleBlockType, union } from "@editor-components/core";
+
+import { attrsReader, type Command, inputRule, isActive, keymap, nodeSpecs, toggleBlockType, union } from "@editor-components/core";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
@@ -32,7 +32,7 @@ export function heading(options: HeadingOptions = {}) {
   const levels = Math.max(1, Math.min(6, options.levels ?? 4));
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return union(
-    defineNodes({
+    nodeSpecs.of({
       heading: {
         attrs: headingAttrs,
         content: "inline*",

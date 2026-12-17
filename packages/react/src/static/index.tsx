@@ -1,5 +1,8 @@
-import { addEffects, createState, type Extension, parseContent, resolveExtension } from "@editor-components/core";
+import { nodeViewsOf } from "../components";
+import { createState, Effect, type Extension, parseContent } from "@editor-components/core";
+import { resolveExtension } from "@editor-components/core/binding";
 import { remoteEffect, skipHistory } from "@editor-components/core/internal";
+
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -49,7 +52,7 @@ const TRANSLATABLE = { translate: "yes" };
  * writes in reply skips, and kept out of history.
  */
 function replaced(state: EditorState, doc: Node): EditorState {
-  const tr = skipHistory(addEffects(state.tr, remoteEffect.of(true)));
+  const tr = skipHistory(Effect.add(state.tr, remoteEffect.of(true)));
   for (const [name, value] of Object.entries(doc.attrs)) if (state.doc.attrs[name] !== value) tr.setDocAttribute(name, value);
   const start = state.doc.content.findDiffStart(doc.content);
   if (start !== null) {
@@ -100,7 +103,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
         state={state}
         attributes={TRANSLATABLE}
         {...(decorations && { decorations })}
-        nodeViewComponents={resolved.components.nodes}
+        nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
         markViewComponents={resolved.components.marks}
       >
         {children}

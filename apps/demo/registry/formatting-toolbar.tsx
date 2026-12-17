@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { defineCommand, Priority } from "@editor-components/core";
+import { Command, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useExtension, useLatest, useMergedRef, useMode, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
@@ -152,7 +152,7 @@ export interface BubbleToolbarProps {
 const bubbleMenuExtension = bubbleMenu();
 
 /** Comment on the selection, ⌘⇧M: `BubbleToolbar`'s `onComment`. Move it with `commentOnSelection.keys(keys)`. */
-export const commentOnSelection = defineCommand({ name: "commentOnSelection", keys: ["Mod-Shift-m"], priority: Priority.default });
+export const commentOnSelection = Command.define({ name: "commentOnSelection", keys: ["Mod-Shift-m"], prec: Prec.default });
 
 /**
  * A toolbar for selected text, in a Base UI popover after the selection: "Turn into", the marks, a link, color,

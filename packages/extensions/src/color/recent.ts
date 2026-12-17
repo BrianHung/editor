@@ -1,5 +1,6 @@
+import type { Command } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
-import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { setBackground, setColor } from "./commands";
 import type { ColorKind } from "./resolve";
 

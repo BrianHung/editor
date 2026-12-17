@@ -1,4 +1,4 @@
-import { plugins, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
+import { type Extension, onEffect, plugins, Prec, union } from "@editor-components/core";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
@@ -86,12 +86,11 @@ export function composer({
     attachments ? focusAttachments.keymap : union(),
     placeholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
-    withPriority(
+    Prec.high(
       union(
         defineFilePasteHandler(({ files, view }) => takeFiles(files, view)),
         defineFileDropHandler(({ files, view }) => takeFiles(files, view)),
       ),
-      Priority.high,
     ),
   );
 }

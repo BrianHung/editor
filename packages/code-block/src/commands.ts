@@ -1,6 +1,7 @@
-import { defineCommand, insertParagraph, Priority, sequence } from "@editor-components/core";
+import { Command, Prec } from "@editor-components/core";
+import { insertParagraph } from "@editor-components/core/internal";
 import { setBlockTypeKeepingAttrs } from "@editor-components/extensions/block-types";
-import type { Command, EditorState } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { Fragment, type ResolvedPos, Slice } from "prosemirror-model";
 import { Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
@@ -14,7 +15,7 @@ const INDENT = "  ";
  * Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`.
  * Move its key with `setCodeBlock.keys(keys)`, or take it off with `setCodeBlock.keys([])`.
  */
-export const setCodeBlock = defineCommand({ name: "setCodeBlock", keys: ["Mod-Alt-c"], priority: Priority.default });
+export const setCodeBlock = Command.define({ name: "setCodeBlock", keys: ["Mod-Alt-c"], prec: Prec.default });
 
 /** What `setCodeBlock` runs: `codeBlock` adds it as its handler. */
 export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
@@ -23,7 +24,7 @@ export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
  * Leave the code for a paragraph after it (after its figure, from a caption): ⌘Enter, ProseMirror's
  * `exitCode`. Move its key with `exitCodeBlock.keys(keys)`, or take it off with `exitCodeBlock.keys([])`.
  */
-export const exitCodeBlock = defineCommand({ name: "exitCodeBlock", keys: ["Mod-Enter"], priority: Priority.default });
+export const exitCodeBlock = Command.define({ name: "exitCodeBlock", keys: ["Mod-Enter"], prec: Prec.default });
 
 /** Set the language of the code block at `pos`, or the selection's. Fails when it has that language. */
 export const setCodeLanguage =
@@ -135,7 +136,7 @@ const paragraphAfter: Command = (state, dispatch, view) => {
 };
 
 /** Leave the code block from its end, dropping the `count` characters before the cursor, for a paragraph after it. */
-const leaveDropping = (count: number): Command => sequence(dropBefore(count), paragraphAfter);
+const leaveDropping = (count: number): Command => Command.sequence(dropBefore(count), paragraphAfter);
 
 /** The code block the cursor is at the end of, or null. */
 function atCodeEnd(state: EditorState) {
@@ -161,7 +162,7 @@ export const leaveCodeAfterBlankLines: Command = (state, dispatch, view) => {
 export const leaveCodeAfterFence: Command = (state, dispatch, view) => {
   const fence = /(?:^|\n)[ \t]*```$/.exec(atCodeEnd(state)?.textContent ?? "");
   if (!fence) return false;
-  return (fence.index === 0 ? sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
+  return (fence.index === 0 ? Command.sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
 };
 
 /**
