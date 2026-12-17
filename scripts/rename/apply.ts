@@ -61,7 +61,7 @@ function programs(): ts.Program[] {
     const key = JSON.stringify(options);
     const group = groups.get(key) ?? { options, files: new Set() };
     groups.set(key, group);
-    for (const f of parsed.fileNames) if (sources.has(f)) (group.files.add(f), covered.add(f));
+    for (const f of parsed.fileNames) if (sources.has(f)) group.files.add(f), covered.add(f);
   }
   const rest = [...sources].filter((f) => !covered.has(f));
   const base = ts.getParsedCommandLineOfConfigFile(join(root, "tsconfig.base.json"), {}, host);
@@ -162,10 +162,6 @@ function planOf(node: ts.NamedImports | ts.NamedExports): ListPlan {
 }
 const specifierText = (s: ts.ImportSpecifier | ts.ExportSpecifier, name: string) =>
   `${s.isTypeOnly ? "type " : ""}${s.propertyName ? `${name} as ${s.name.text}` : name}`;
-function renameSpecifier(s: ts.ImportSpecifier | ts.ExportSpecifier, to: string) {
-  const plan = planOf(s.parent as ts.NamedImports | ts.NamedExports);
-  plan.elements[(s.parent.elements as ts.NodeArray<ts.Node>).indexOf(s)] = specifierText(s, to);
-}
 function removeSpecifier(s: ts.ImportSpecifier | ts.ExportSpecifier) {
   const plan = planOf(s.parent as ts.NamedImports | ts.NamedExports);
   plan.elements[(s.parent.elements as ts.NodeArray<ts.Node>).indexOf(s)] = null;
@@ -252,7 +248,7 @@ function classDefines(cls: string): boolean {
 }
 /** Whether a facet takes what the helper did: the helper's first parameter is assignable to the facet's `of`. */
 function facetTakes(facet: string, helper: string): boolean | "missing" {
-  const plural = map.entries.find((e) => e.kind === "rename" && e.new === facet && exported.has(e.old))?.old;
+  const plural = map.entries.find((e) => e.kind === "rename" && e.new === facet && e.old !== helper && exported.has(e.old))?.old;
   const facets = exported.get(facet) ?? exported.get(plural ?? "") ?? [];
   if (!facets.length) return "missing";
   const helpers = exported.get(helper) ?? [];
@@ -277,6 +273,35 @@ function facetTakes(facet: string, helper: string): boolean | "missing" {
   });
 }
 
+/** The package a file belongs to: `packages/media`, `apps/demo`, `test`. */
+const packageOf = (file: string) =>
+  rel(file)
+    .split("/")
+    .slice(0, rel(file).startsWith("packages/") || rel(file).startsWith("apps/") ? 2 : 1)
+    .join("/");
+
+/** Imports of `old` whose module doesn't export `name` too (nor a plural this run renames to it). */
+function importsLacking(old: string, name: string): string[] {
+  const plural = map.entries.find((e) => e.kind === "rename" && e.new === name && e.old !== old)?.old;
+  const lacking: string[] = [];
+  const read = new Set<string>();
+  for (const program of all) {
+    const checker = program.getTypeChecker();
+    for (const sf of program.getSourceFiles()) {
+      if (!sources.has(sf.fileName) || read.has(sf.fileName)) continue;
+      read.add(sf.fileName);
+      for (const s of sf.statements) {
+        const bindings = ts.isImportDeclaration(s) ? s.importClause?.namedBindings : undefined;
+        if (!bindings || !ts.isNamedImports(bindings) || !bindings.elements.some((e) => (e.propertyName ?? e.name).text === old)) continue;
+        const module = checker.getSymbolAtLocation((s as ts.ImportDeclaration).moduleSpecifier);
+        const names = module ? checker.getExportsOfModule(module).map((m) => m.name) : [];
+        if (!names.includes(name) && !(plural && names.includes(plural))) lacking.push(lineOf(s));
+      }
+    }
+  }
+  return lacking;
+}
+
 const applies = new Map<string, boolean>();
 for (const e of map.entries) {
   let ok = false;
@@ -287,10 +312,15 @@ for (const e of map.entries) {
       why = "not found";
       // The new name already names another export. When that is a facet taking what the helper took, the helper is
       // its `of` (`defineUploadPresence` is `uploadPresence.of`); otherwise naming.md needs another name.
-      const other = exported.has(e.old) ? (exported.get(e.new) ?? []) : [];
-      if (other.length && facetTakes(e.new, e.old) === true) {
-        Object.assign(e, { kind: "facetOf", facet: e.new, new: `${e.new}.of`, note: `${e.new} is already a facet: the helper is its \`of\`` });
+      const home = (exported.get(e.old) ?? []).map(({ decl }) => packageOf(decl.getSourceFile().fileName));
+      const other = (exported.get(e.new) ?? []).filter(({ decl }) => home.includes(packageOf(decl.getSourceFile().fileName)));
+      const lacking = other.length && facetTakes(e.new, e.old) === true ? importsLacking(e.old, e.new) : [];
+      if (other.length && facetTakes(e.new, e.old) === true && lacking.length) {
+        ok = false;
+        why = `\`${e.new}\` is a facet the helper could be the \`of\` of, but ${lacking.length} imports can't reach it (${lacking[0]}): export it, or name the helper otherwise`;
+      } else if (other.length && facetTakes(e.new, e.old) === true) {
         report.converted.push(`${e.old} → ${e.new}.of: \`${e.new}\` is already a facet (${rel(other[0]?.decl.getSourceFile().fileName ?? "")})`);
+        Object.assign(e, { kind: "facetOf", facet: e.new, new: `${e.new}.of`, note: `${e.new} is already a facet: the helper is its \`of\`` });
       } else if (other.length) {
         ok = false;
         why = `\`${e.new}\` already names another export (${other.map(({ decl }) => lineOf(decl)).join(", ")}): naming.md needs another name`;
@@ -300,12 +330,22 @@ for (const e of map.entries) {
     case "facetOf": {
       const takes = facetTakes(e.facet as string, e.old);
       ok = takes === true;
+      const lacking = ok ? importsLacking(e.old, e.facet as string) : [];
+      if (lacking.length) {
+        ok = false;
+        why = `${lacking.length} imports of ${e.old} can't reach \`${e.facet}\` (${lacking[0]}): export it there`;
+        break;
+      }
       why = takes === "missing" ? `no exported facet \`${e.facet}\` yet (v3-marijn exports it)` : `\`${e.facet}.of\` takes something else than ${e.old} did`;
       break;
     }
     case "define":
       ok = classDefines(e.class as string);
       why = `no exported value \`${e.class}\` with a static \`define\` yet`;
+      if (ok) {
+        const lacking = importsLacking(e.old, e.class as string);
+        if (lacking.length) (ok = false), (why = `${lacking.length} imports of ${e.old} can't reach \`${e.class}\` (${lacking[0]})`);
+      }
       break;
     case "member":
       ok = memberExists(e.feature as string, e.member as string);
@@ -380,7 +420,7 @@ function visitIdentifier(checker: ts.TypeChecker, file: string, id: ts.Identifie
         if (p.propertyName) return (site(p, `aliased import of ${entry.old}: import \`${binding}\` instead`), helpersFullyRewritten.set(entry.old, false));
         const module = checker.getSymbolAtLocation(p.parent.parent.parent.moduleSpecifier);
         const exports = module ? checker.getExportsOfModule(module).map((s) => s.name) : [];
-        const plural = map.entries.find((e) => e.kind === "rename" && e.new === binding)?.old;
+        const plural = map.entries.find((e) => e.kind === "rename" && e.new === binding && e.old !== entry.old)?.old;
         if (!exports.includes(binding) && !(plural && exports.includes(plural)) && !fileBinds(p.getSourceFile(), binding, id)) {
           helpersFullyRewritten.set(entry.old, false);
           return site(p.parent.parent.parent, `\`${binding}\` isn't exported where ${entry.old} came from; import it`);
@@ -423,7 +463,12 @@ function fileBinds(sf: ts.SourceFile, name: string, except?: ts.Node): boolean {
       const c = s.importClause;
       if (c.name?.text === name) return true;
       if (c.namedBindings && ts.isNamespaceImport(c.namedBindings) && c.namedBindings.name.text === name) return true;
-      if (c.namedBindings && ts.isNamedImports(c.namedBindings) && c.namedBindings.elements.some((e) => e.name.text === name && e.name !== except && !e.isTypeOnly && !c.isTypeOnly)) return true;
+      if (
+        c.namedBindings &&
+        ts.isNamedImports(c.namedBindings) &&
+        c.namedBindings.elements.some((e) => e.name.text === name && e.name !== except && !e.isTypeOnly && !c.isTypeOnly)
+      )
+        return true;
     }
     if ((ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s)) && s.name?.text === name) return true;
     if (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && d.name.text === name)) return true;
@@ -571,6 +616,8 @@ for (const program of all) {
 // ---------------------------------------------------------------------------------------------
 // Helpers that go, once nothing points at them
 
+/** Files a helper was deleted from: an import only it used goes too. */
+const pruned = new Set<string>();
 for (const { file, id, entry } of pendingDeletes) {
   if (helpersFullyRewritten.get(entry.old) === false) {
     report.sites.push(`${lineOf(id)}: ${entry.old} kept: some references weren't rewritten`);
@@ -579,6 +626,7 @@ for (const { file, id, entry } of pendingDeletes) {
   let statement: ts.Node = id.parent;
   while (statement.parent && !ts.isSourceFile(statement.parent)) statement = statement.parent;
   edit(file, statement.getFullStart(), statement.getEnd(), "");
+  pruned.add(file);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -617,7 +665,11 @@ function scopeOf(decl: ts.Node): ts.Node {
     const blockScoped = ts.isVariableDeclarationList(list) && list.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const);
     for (let n: ts.Node = list.parent; n; n = n.parent) {
       if (ts.isSourceFile(n) || ts.isFunctionLike(n)) return n;
-      if (blockScoped && (ts.isBlock(n) || ts.isCaseBlock(n) || ts.isModuleBlock(n) || ts.isForStatement(n) || ts.isForOfStatement(n) || ts.isForInStatement(n))) return n;
+      if (
+        blockScoped &&
+        (ts.isBlock(n) || ts.isCaseBlock(n) || ts.isModuleBlock(n) || ts.isForStatement(n) || ts.isForOfStatement(n) || ts.isForInStatement(n))
+      )
+        return n;
     }
   }
   if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) return node.parent;
@@ -679,7 +731,10 @@ for (const program of all) {
       if (renamedLocals.get(raw) === null) return;
       const own = rawDecl.getSourceFile() === sf && !exportedName(rawDecl);
       if (!own) {
-        if (!renamedLocals.has(raw)) report.clashes.push(`${lineOf(node)}: \`${node.text}\` also names ${rawDecl.getSourceFile().isDeclarationFile ? "a global" : `${rel(rawDecl.getSourceFile().fileName)}'s export`}; rename by hand`);
+        if (!renamedLocals.has(raw))
+          report.clashes.push(
+            `${lineOf(node)}: \`${node.text}\` also names ${rawDecl.getSourceFile().isDeclarationFile ? "a global" : `${rel(rawDecl.getSourceFile().fileName)}'s export`}; rename by hand`,
+          );
         renamedLocals.set(raw, null);
         return;
       }
@@ -692,9 +747,11 @@ for (const program of all) {
         report.locals.push(`${lineOf(rawDecl)}: \`${node.text}\` → \`${to}\``);
       }
       const to = renamedLocals.get(raw) as string;
-      if (ts.isImportSpecifier(p) && p.name === node) planOf(p.parent).elements[p.parent.elements.indexOf(p)] = `${p.isTypeOnly ? "type " : ""}${(p.propertyName ?? p.name).getText()} as ${to}`;
+      if (ts.isImportSpecifier(p) && p.name === node)
+        planOf(p.parent).elements[p.parent.elements.indexOf(p)] = `${p.isTypeOnly ? "type " : ""}${(p.propertyName ?? p.name).getText()} as ${to}`;
       else if (ts.isShorthandPropertyAssignment(p)) edit(file, node.getStart(), node.getEnd(), `${node.text}: ${to}`);
-      else if (ts.isBindingElement(p) && p.name === node && !p.propertyName && ts.isObjectBindingPattern(p.parent)) edit(file, node.getStart(), node.getEnd(), `${node.text}: ${to}`);
+      else if (ts.isBindingElement(p) && p.name === node && !p.propertyName && ts.isObjectBindingPattern(p.parent))
+        edit(file, node.getStart(), node.getEnd(), `${node.text}: ${to}`);
       else if (ts.isExportSpecifier(p) && !p.propertyName) edit(file, node.getStart(), node.getEnd(), `${to} as ${node.text}`);
       else edit(file, node.getStart(), node.getEnd(), to);
     });
@@ -748,7 +805,7 @@ function renameComments(file: string, text: string): string {
   const seenComments = new Set<number>();
   const comments = (pos: number) => {
     for (const r of [...(ts.getLeadingCommentRanges(text, pos) ?? []), ...(ts.getTrailingCommentRanges(text, pos) ?? [])])
-      if (!seenComments.has(r.pos)) (seenComments.add(r.pos), ranges.push([r.pos, r.end]));
+      if (!seenComments.has(r.pos)) seenComments.add(r.pos), ranges.push([r.pos, r.end]);
   };
   walk(sf, (node) => {
     comments(node.getFullStart());
@@ -771,13 +828,21 @@ function renameDoc(text: string): string {
   let out = text.replace(/import(\s+type)?\s*\{([^}]*)\}/g, (whole, type: string | undefined, names: string) => {
     const renamed = renameText(names, true);
     if (renamed === names) return whole;
-    const unique = [...new Set(renamed.split(",").map((n) => n.trim()).filter(Boolean))];
+    const unique = [
+      ...new Set(
+        renamed
+          .split(",")
+          .map((n) => n.trim())
+          .filter(Boolean),
+      ),
+    ];
     const multiline = names.includes("\n");
     return `import${type ?? ""} {${multiline ? `\n  ${unique.join(",\n  ")},\n` : ` ${unique.join(", ")} `}}`;
   });
   out = renameText(out, false);
   // A named command's keys: `editLink.bind([...])` is `editLink.keys([...])` (R10).
-  if (methods && (interfaceRenames() || exportedInterfaceHas(methods.type, methods.new))) out = out.replace(/(\b[a-z]\w*)\.bind\((\[)/g, `$1.${methods.new}($2`);
+  if (methods && (interfaceRenames() || exportedInterfaceHas(methods.type, methods.new)))
+    out = out.replace(/(\b[a-z]\w*)\.bind\((\[)/g, `$1.${methods.new}($2`);
   return out;
 }
 function exportedInterfaceHas(type: string, member: string): boolean {
@@ -820,7 +885,9 @@ if (!check && changed.some((f) => /\.(ts|tsx|mts)$/.test(f))) {
   const biome = join(root, "node_modules/.bin/biome");
   if (existsSync(biome)) {
     try {
-      execFileSync(biome, ["format", "--write", ...changed.filter((f) => /\.(ts|tsx|mts)$/.test(f))], { cwd: root, stdio: "ignore" });
+      const ts = changed.filter((f) => /\.(ts|tsx|mts)$/.test(f));
+      if (pruned.size) execFileSync(biome, ["lint", "--write", "--unsafe", "--only=correctness/noUnusedImports", ...pruned], { cwd: root, stdio: "ignore" });
+      execFileSync(biome, ["format", "--write", ...ts], { cwd: root, stdio: "ignore" });
     } catch {
       report.sites.push("biome format failed: run `npm run format`");
     }
@@ -837,7 +904,9 @@ const section = (title: string, lines: string[]) => {
 };
 const appliedEntries = [...report.applied.keys()];
 console.log(`# Rename pass${check ? " (check: nothing written)" : ""}`);
-console.log(`\n${appliedEntries.length} of ${map.entries.length} names rewritten at ${[...report.applied.values()].reduce((a, b) => a + b, 0)} references; ${changed.length} files ${check ? "would change" : "changed"}.`);
+console.log(
+  `\n${appliedEntries.length} of ${map.entries.length} names rewritten at ${[...report.applied.values()].reduce((a, b) => a + b, 0)} references; ${changed.length} files ${check ? "would change" : "changed"}.`,
+);
 section(
   "Not applied, by hand",
   [...report.skipped].map(([old, why]) => `${old} → ${byOld.get(old)?.new || "(removed)"}: ${why}`),

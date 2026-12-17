@@ -66,7 +66,9 @@ for (const line of table.split("\n")) {
 const paragraph = table.slice(table.indexOf("Facets renamed by R12"));
 const prose = paragraph.slice(0, paragraph.indexOf("\n\n") === -1 ? undefined : paragraph.indexOf("\n\n")).replace(/\s+/g, " ");
 const facetRename = (old: string, to: string) =>
-  old.startsWith("facets.") ? entries.push({ kind: "facetsMember", old, new: to }) : entries.push({ kind: "rename", old, new: to, note: "Facet named for one input (R12)" });
+  old.startsWith("facets.")
+    ? entries.push({ kind: "facetsMember", old, new: to })
+    : entries.push({ kind: "rename", old, new: to, note: "Facet named for one input (R12)" });
 for (const m of prose.matchAll(/`([\w.]+)` becomes `(\w+)`/g)) facetRename(m[1] as string, m[2] as string);
 for (const m of prose.matchAll(/`(\w+)` and `(\w+)` become `(\w+)` and `(\w+)`/g)) {
   facetRename(m[1] as string, m[3] as string);
@@ -78,7 +80,8 @@ for (const [old, facet] of [
   ["defineBlockMarks", "blockMarks"],
   ["defineDispatchFilter", "dispatchFilter"],
 ] as const)
-  if (!entries.some((e) => e.old === old)) entries.push({ kind: "facetOf", old, new: `${facet}.of`, facet, note: "Not in naming.md's table: added by v3-marijn" });
+  if (!entries.some((e) => e.old === old))
+    entries.push({ kind: "facetOf", old, new: `${facet}.of`, facet, note: "Not in naming.md's table: added by v3-marijn" });
 
 const seen = new Set<string>();
 for (const e of entries) {

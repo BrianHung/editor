@@ -593,11 +593,7 @@
       "kind": "split",
       "old": "defineMediaMarkdown",
       "new": "image.markdown, video.markdown, file.markdown",
-      "into": [
-        "image",
-        "video",
-        "file"
-      ],
+      "into": ["image", "video", "file"],
       "member": "markdown"
     },
     {
@@ -698,10 +694,7 @@
       "kind": "split",
       "old": "definePageMarkdown",
       "new": "pageAttrs.markdown, pageTitle.markdown",
-      "into": [
-        "pageAttrs",
-        "pageTitle"
-      ],
+      "into": ["pageAttrs", "pageTitle"],
       "member": "markdown"
     },
     {
