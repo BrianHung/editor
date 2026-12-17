@@ -231,7 +231,8 @@ async function execute(actions: Action[]) {
 }
 
 fuzz("suggest mode: no edit lands outside a suggestion, settling agrees with the edit, a peer's steps are never sent back, and undo takes it all back", {
-  runs: 150,
+  runs: 400,
   generate,
   execute,
+  timeout: 180_000,
 });

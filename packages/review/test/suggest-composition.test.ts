@@ -1,5 +1,6 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { defineMode, union } from "@editor-components/core";
+import { defineMode, undo, union } from "@editor-components/core";
+import { defineHistory } from "@editor-components/extensions/history";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { defineSuggestions } from "../src";
@@ -43,4 +44,22 @@ test("what an IME composed is recorded as a suggestion once the composition ends
   await Promise.resolve();
   const composed = view.state.doc.firstChild!.lastChild!;
   expect({ text: composed.text, marks: composed.marks.map((m) => m.type.name) }).toEqual({ text: "你", marks: ["insertion"] });
+});
+
+// A peer's text beside what an IME composed outlives the composition's undo (audit 29 N4): the
+// composition is an undo step of its own, so its record maps back over the peer's edit exactly.
+test("an undo of a composition takes back only what was composed, in a step apart from the typing before it", async () => {
+  current = setup(
+    union(defineBasicExtension(), defineSuggestions({ generateId: () => "s" }), defineMode({ mode: "suggest" }), defineHistory()),
+    "<p>hello</p>",
+  );
+  const { view } = current;
+  view.dispatch(view.state.tr.insertText("!", 6));
+  view.dispatch(view.state.tr.insertText("你", 7).setMeta("composition", 1));
+  await Promise.resolve();
+  expect(view.state.doc.textContent).toBe("hello!你");
+  undo(view.state, view.dispatch, view);
+  expect(view.state.doc.textContent).toBe("hello!");
+  undo(view.state, view.dispatch, view);
+  expect(view.state.doc.textContent).toBe("hello");
 });

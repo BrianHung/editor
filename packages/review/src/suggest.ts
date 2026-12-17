@@ -13,7 +13,7 @@ import {
 } from "@editor-components/core";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
-import { compositionPlugin, isComposed } from "./suggest/composition";
+import { compositionPlugin, composedAsTyped, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
 import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionIds } from "./suggest/record";
@@ -48,7 +48,8 @@ const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) 
 const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
-  return isUndoRedo(tr, state) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
+  if (isComposed(tr)) return composedAsTyped(tr, state);
+  return isUndoRedo(tr, state) ? allowDocChange(tr) : asProposal(tr, state);
 };
 
 /**
