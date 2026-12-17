@@ -112,5 +112,5 @@ export const pasteLinkAs =
       return true;
     }
     const choice = facetValue(state, pasteLinkChoice).find((c) => c.kind === kind);
-    return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(history.isolate(tr, "before"))));
+    return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(history.isolate(tr))));
   };

@@ -197,7 +197,7 @@ test("replacing a file is one undo step", async () => {
   // replacing a block's file is one undo step that gives back the old file, name and address together
   const { upload, calls } = controlled();
   const { view, run } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
-  view.dispatch(history.isolate(view.state.tr, "before"));
+  view.dispatch(history.isolate(view.state.tr));
   const done = replaceMedia(view, pdf(), 0);
   await settled();
   expect(calls).toHaveLength(1);

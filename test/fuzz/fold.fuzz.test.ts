@@ -186,7 +186,7 @@ function execute(lists: Lists) {
         const state = view.state;
         const visible = visibleText(state);
         // Each edit is its own undo step.
-        view.updateState(view.state.apply(history.isolate(view.state.tr, "before")));
+        view.updateState(view.state.apply(history.isolate(view.state.tr)));
         if (action.kind === "undo") {
           const expected = undone.pop();
           undo(view.state, view.dispatch, view);

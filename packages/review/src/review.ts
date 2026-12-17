@@ -236,14 +236,14 @@ function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Sh
  */
 export const undoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.done.length) return false;
-  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "undo")), "before"));
+  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "undo"))));
   return true;
 };
 
 /** Accept again what `undoAcceptChange` took back, until an edit is made. */
 export const redoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.undone.length) return false;
-  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "redo")), "before"));
+  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "redo"))));
   return true;
 };
 

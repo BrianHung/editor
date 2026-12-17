@@ -18,7 +18,7 @@ export const isComposed = (tr: Transaction) => imeCompositionOf(tr) !== null;
  * whatever a peer did meanwhile, and only within one step does an undo map that back exactly.
  */
 export const composedAsTyped = (tr: Transaction, state: EditorState): Transaction =>
-  mode.allowDocChange(composingKey.getState(state) ? tr : history.isolate(tr, "before"));
+  mode.allowDocChange(composingKey.getState(state) ? tr : history.isolate(tr));
 
 /** A step made since a composition began: the document it applies to, and whether the IME made it. */
 interface Made {
@@ -77,9 +77,10 @@ function recordComposition(state: EditorState, { steps }: Composing): Transactio
   const proposal = asProposal(edit, base);
   for (const step of proposal.steps) tr.step(step);
   tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
-  // One undo step with the composition, though a peer's edit came after it. Refused, the record
-  // takes back what was composed, and undo has nothing of either to take back.
-  if (proposal.docChanged) history.join(tr);
+  // In the composition's undo step: prosemirror-history joins it there, as it starts where the
+  // composition ended, through a peer's edit since. Refused, the record takes back what was
+  // composed, and undo has nothing of either to take back.
+  if (proposal.docChanged) history.ungrouped(tr);
   else skipHistory(tr);
   return mode.allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
 }
@@ -127,8 +128,9 @@ export const compositionPlugin = () =>
         queueMicrotask(() => {
           const value = composingKey.getState(view.state);
           if (view.isDestroyed || view.composing || !value) return;
-          // The composition's step is closed after its record, so the next edit starts one.
-          view.dispatch(history.isolate(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null), "after"));
+          view.dispatch(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null));
+          // The composition's step ends with its record: the next edit starts one.
+          view.dispatch(history.isolate(view.state.tr));
         });
       },
     }),

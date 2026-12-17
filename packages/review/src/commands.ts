@@ -21,7 +21,7 @@ export function rejectDiff(id: string): Command {
     const found = diffChangeById(state, id);
     if (!found || !editing(state)) return false;
     const { review, change } = found;
-    dispatch?.(history.isolate(state.tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to)), "before"));
+    dispatch?.(history.isolate(state.tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to))));
     return true;
   };
 }
@@ -31,7 +31,7 @@ export function rejectDiff(id: string): Command {
  * doesn't change, so every mode lets it through, and nothing goes to other peers. The document's
  * history is closed, so an edit after it is undone on its own.
  */
-const acceptInto = (state: EditorState, to: Node) => history.isolate(Effect.add(state.tr, placed(state, { to })), "before");
+const acceptInto = (state: EditorState, to: Node) => history.isolate(Effect.add(state.tr, placed(state, { to })));
 
 /** Accept a block's change: take it into the base, so it no longer shows. The document doesn't change. Undo takes it back. */
 export function acceptDiff(id: string): Command {

@@ -72,7 +72,7 @@ function both(suggestions: Command, diffs: Command): Command {
   return (state, dispatch, view) => {
     if (!suggestions(state, undefined, view) && !diffs(state, undefined, view)) return false;
     // The history closed again, as each command closes it: `sequence` keeps no history meta.
-    return run(state, dispatch && ((tr) => dispatch(history.isolate(tr, "before"))), view);
+    return run(state, dispatch && ((tr) => dispatch(history.isolate(tr))), view);
   };
 }
 

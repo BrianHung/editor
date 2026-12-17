@@ -597,6 +597,242 @@ the feature itself, so an entry exports the feature and its commands. 668 export
 | mentions/dates | `dateMentionAttrs`, `dateFormats`, `isDateFormat`, `dateLabel`, `dayAndTime`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `firstDayOfWeek`, `dateSuggestions` | `dateMentions.attrsFor`, `.formats`, `.isFormat`, `.label`, `.dayAndTime`, `.formatRange`, `.formatLong`, `.fromISO`, `.toISO`, `.firstDayOfWeek`, `.suggestions` | Members of the `/dates` feature. |
 | media | `mediaAttrs`, `mediaAttrsOf`, `mediaFigureAttrs`, `parseMediaAlign`, `parseMediaFigure`, `parseMediaSize`, `parseMediaWidth`, `uploadAttrs`, `isSafeMediaSrc` | `mediaBlock.attrs`, `.attrsOf`, `.figureAttrs`, `.parseAlign`, `.parseFigure`, `.parseSize`, `.parseWidth`, `.uploadAttrs`, `.isSafeSrc` | Members. |
 | page | `pageFonts` | `pageAttrs.fonts` | Member. |
+| extensions | `undoGrouping`; prosemirror-history's `closeHistory`, `undoDepth`, `redoDepth` | `history.grouping`; `history.isolate(tr)` (prosemirror-history's `closeHistory`), `history.ungrouped(tr)`, `history.skip(tr)`, `history.undoDepth(state)`, `history.redoDepth(state)`; `undo`, `redo` from core | Still prosemirror-history underneath, reached through `history`, so no other package imports it. The suggest mode's record of an IME's text is left to prosemirror-history's own grouping (`history.ungrouped`), which joins it to the composition it starts where; only a grouping's `"join"` (`history.grouping.burst`) still sets prosemirror-history's `composition` meta, there being no public way to join edits apart. |
+| core | `setUndoGroup`, `undoGroupOf`, `historyComposition` (internal) | `history`'s own grouping | Grouping is the history's. |
+| extensions/history | a grouping placed a transaction appended to another (the suggest mode's record of a composition) | appended transactions stay in the step of the one they follow | prosemirror-history keeps them together; a `"split"` broke the composition's undo in two. |
+| extensions/clipboard | `handlePaste` read Notion's clipboard type alone, with Notion's parsers, so a source merged into `PasteSources` typed but never ran; `parsersOf(parsers, source)` private | `pasteSourceReaders` (`PasteSourceReader { source, type, toHTML(data, doc, state) }`), Notion's the first `clipboard` adds; `parsersOf(state, source): PasteSourceParsers<Source>` public; the facets typed by indexing a map of sources (`BlockParsers[Source]`), so the published `.d.ts` stays open to a merged source | A source is open at run time as well as in its types: paste dispatches on each reader's clipboard type. `check:install` compiles a source merged through the published entry, and a test pastes one through the view. |
+| review | `onBlocksReplaced` called from inside the suggest mode's dispatch filter, through a facet of listeners of its own (`blocksReplacedListeners`); `ReplacedBlocks.reason` a sentence | `blocksReplaced`, an effect on the recording transaction, heard once it is applied (`onEffect(blocksReplaced, …)`; `onBlocksReplaced` is that listener); `ReplacedBlocks { reason: BlocksReplacedReason, message, error? }`, the codes `"not-invertible"`, `"cursor-in-struck"`, `"cursor-moved"`, `"struck-taken"`, `"settles-differently"`, `"threw"`, their words in `blocksReplacedReasons` | Events are effects heard by `onEffect` (`api-conventions.md`), so a transaction a later filter drops is never reported; a log switches on a code, not on prose. |
+| react (tokens) | `TokenGroup { doc, tokens }`, the group's prose describing (and restating the fallbacks of) tokens of its own and others', many tokens attached to the group before them (`--editor-link` under an error's text, `--editor-border` under suggestions, `--editor-radius` under heading margins); 166 groups | `TokenGroup { heading, tokens }`, `TokenSpec.doc` per token; 93 groups, each token with its part; tokens.css writes each unset token's fallback from the data | `tokens.css` is the public docs. `check-css` now refuses a heading that names a token or speaks of fallbacks, a token's doc that names a token outside its group or its own fallback, and a token no file uses beside any of its group-mates. |
+| link-popover, link-popover/react | `linkEditorHost: Facet<"popover" \| "toolbar">`, the union written out three times; `useLinkPopover().open` true while a toolbar held the field (only the registry's popover checked) | `type LinkEditorHost`; `useLinkPopover().open` is false while a toolbar holds the field | The facet said the popover steps aside; a popover of your own built on the hook now does. |
+| extensions/markdown-marks, emoji | `show: "atCaret"` beside kebab-case values (`edit: "in-place"`, date orders); `rank: EmojiRanking` | `show: "at-caret"`; `rank: EmojiRank` | One casing for string values, kebab-case as `data-*` values are (`api-conventions.md`, "Options and names"), held by `check-api`; a type named for a value of the option. |
+| core | each facet of options listed every option by hand (`inputs.find((input) => input.limit !== undefined)?.limit`), in emoji, composer and autocomplete | `combineConfig(inputs, defaults)`, `CombinedConfig` | CodeMirror's `combineConfig`: a new option is one default, not a new line in every `combine`. |
+| autocomplete/react, registry | the preview beside the highlighted row measured inside the registry's 793-line `autocomplete-menu`; `block-menu` (713) and `formatting-toolbar` (682) one file each | `useCompletionPreview(popup, { open, highlighted, preview })` → `{ preview, top }`, `CompletionPreview`, `UseCompletionPreviewOptions`; registry items `autocomplete-menu-state`, `autocomplete-row`, `menu-placement`, `block-menu-state`, `block-menu-sections`, `toolbar-buttons`, each re-exported from its old item; `commandOf`, `useRunnable` in `block-types` | Headless behaviour in the package; each registry file a part of one concern under ~400 lines, so an app copies what it restyles. |
+
+### Additions (recipes)
+
+No package's API changes. The registry gains the app recreations as blocks, and what they share as items.
+
+| Package | Was | Is | Why |
+| --- | --- | --- | --- |
+| registry | the gallery's scenes, in the demo | `notion-page`, `linear-issue`, `slack-composer`, `chatgpt-composer`, `claude-composer` (`registry:block`, several files each) | Each recreation installs with one `shadcn add`. The gallery renders these same files in a window, so it shows what installs. Product names are only in block names and their files, never in an item that another item imports. |
+| registry | the demo's `StylePortal({ styleId })`, `ld`, `Avatar`, `people`, `useConversation`, `SentFiles`, `SlackLinkDialog`, `PageComments` | `style-portal` (`StylePortal({ style, palette })`, `lightDark`), `user-avatar` (`UserAvatar`), `sample-data` (`people`, `simulateSearch`, `blobUpload`), `chat-thread` (`ChatThread`, `useSimulatedChat`, `SentFiles`), `link-dialog` (`LinkDialog`), `comment-threads` (`CommentThreads`), `guess-language` (`guessLanguage`) | What more than one scene used becomes one item, named for what it does. |
+| demo style (Claude) | `ClaudeComposer` (the box) | `ClaudeBox`; `ClaudeComposer` is the box with the model and mode under it | The block's main component is the whole of what the scene shows under the greeting. |
+
+### Round 10
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/clipboard, code-block, math, mentions | `NotionBlock`, `NotionBlockContext` and `PasteSources.notion` in `/clipboard`; `clipboard` reading Notion's JSON; checklist, flat lists, toggle lists, callouts, code blocks, math and mentions each registering a Notion parser | `/clipboard/notion`: `notionPaste()`, `NotionBlock`, `NotionBlockContext`, and `notion` merged into `PasteSources` from there; `interface PasteSources {}` in `/clipboard`; `pasteSourceReaders: Facet<PasteSourceReader<PasteSource>>` | The main entries name no product (`check-api` fails on one). Notion's format is read in one place, writing each kind as the HTML its node already parses, so no package carries a Notion parser, and an app that never pastes from Notion never loads one. |
+| extensions/flat-list | Shift+Tab on a line in a toggle's or item's body made it an item of the same kind (a toggle with an arrow) to hold the blocks after it | `ListKind` adds `"plain"`: a block with blocks under it and no marker, unwrapped once nothing is under it | The outdented line stays the plain line it was, as Notion keeps it; Markdown writes its blocks side by side. |
+| registry (block-menu, block-handle) | `onSuggestEdits(block)`, a host callback for ⌘⇧⌥X and a Suggest edits row | `suggestEdits`: the row is a switch, and ⌘⇧⌥X too, between editing and suggesting (`setMode`) | Suggesting is a mode the editor already has; the menu switches it rather than ask the host to. |
+| registry (block-menu, block-handle) | Move to only as an item of the host's own in `children` | `moveTo: { destinations, onMove }` and `MoveToSubmenu`: the host's places in a filtered submenu; the block is handed over as a `Slice` and deleted here | Notion's Move to, with no page picker built in. |
+| registry (editor-menu) | A submenu's row opened only on hover, or from the keys | `EditorSubmenu` opens on a click of its row as well | A press before the hover delay, or with a pointer already still on the row, did nothing. |
+
+### Round 11: Move to, recipes' shared parts
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/block-actions | Move to deleted the block inside a command and handed it to the host before the dispatch was known | `moveBlocksOut(to): Command`, `blocksMovedOut: EffectType<MovedBlocks>`, `MovedBlocks { to, content: Slice }`: the delete carries the blocks in an effect, heard once applied; only in the `"edit"` mode, marked `allowDocChange`, kept out of history | A refused dispatch, a rejected suggestion or an undo left the blocks in both places. A move can't be a suggestion, so it isn't one. |
+| review | `proposeEdit` recorded every edit as a suggestion | an edit the command marks `allowDocChange` goes through as it is | As the suggest mode lets the app's own changes through; `proposeEdit(moveBlocksOut(…))` moves rather than strikes. |
+| registry (block-menu, block-handle) | `onMove` called by the menu before the delete | `onMove` heard through `useMoveTo(moveTo)` (in `BlockHandle`), after the move is applied; Move to left out while suggesting; `MoveToSubmenu` takes `destinations` | The host hears of a move the editor made, never of one it refused. |
+| toolbar | `Toolbar.Button` enabled exactly when its command applies | `enabled?: (state) => boolean` | A button that stays on with nothing to do (Notion's Clear format) no longer needs a command that claims it ran. |
+| mentions/react | `MentionView` drew the `icon` attribute only | `MentionView` takes `iconElement` and `labelElement`; `MentionViewProps` | An app's chip is the same slots with its own icon, not a copy of the view. |
+| registry | three apps' own mention chips, two model lists, two tooltip helpers, menu scopes in `editor-menu` | `mention-chip` (`mentionChips({ kinds, fallback })`), `model-menu` (`ModelOption`, `ModelMenuItems`, `ModelList`, `ModelOptionLabel`), `EditorTooltip({ className })` with `[data-slot=editor-tooltip-keys]`, `scoped-tokens` (`scopedTokens`, `useMenuScope`, moved from `editor-menu`) | Recipes pass data to shared parts. Scopes stay inline styles: a menu's name is any a host gives, and CSS can't build a property name from an attribute. |
+
+### Audit 28: diagnostics
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | Errors and warnings in prose only | `editorError(code, message, { kind, cause })`, `isEditorError(error, code?)`, `logWarning(code, message)`; types `DiagnosticCode`, `EditorDiagnostic`, `EditorError`, `EditorErrorOptions` | A test, a log or an error boundary switches on a code, not on words that may change. |
+| all packages | `throw new Error(…)`, `new RangeError(…)`, `console.warn(…)` | the same classes, each with a `code` (`<package>/<what>`, 56 codes, listed in `api-conventions.md`); a warning ends with `[code]`; a completion source's failure is logged as `autocomplete/source-failed` with the source's error as its `cause` | Codes are API; messages aren't. `check-diagnostics` refuses an error or log without one and keeps the table current. |
+
+### Audit 28: Markdown round trip, plain items
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| markdown | Line-start escapes keyed to where a text node starts; a rule couldn't say what may not follow it | `MarkdownRule.escapeAfter` (a node's name to the characters escaped right after it), `closedBefore(state)` (the closing delimiters just written); escapes keyed to where the output line starts; whitespace at a mark's ends moved out before writing | Reads back as it writes by construction: the page fuzz runs 300 seeds and the inline fuzz 500, with no failing seed. |
+| math | An equation with a space or a digit after it written as HTML | always `$…$`, read as pandoc reads it; a digit after it written as a reference | One syntax, which other tools read. |
+| extensions/flat-list | `ListKind` included `"plain"`, so `toggleList({ kind: "plain" })` compiled and did nothing | `ListKind` is the four kinds a command makes; `ItemKind = ListKind \| "plain"` is what an item holds | No command makes a plain item, so none takes one. A bare plain item a merge leaves is tidied by the next edit in it, not on receipt, where every peer's lift would merge into copies of its line. |
+
+### Headless parts on Base UI
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react | `Part`, `PartProps`, `PartTag`, `RenderProp` | removed; parts are built with Base UI's `useRender` and `mergeProps`, their props `useRender.ComponentProps<T>` | One way to take `render`, Base UI's own: its function form gets `(props, state)`, and a part's state is written as `data-*` from one `state` object. |
+| react | (none) | `defaultAction(handler, action)` | The app's handler, then the part's action unless it was prevented: the one shape every button part had written by hand. |
+| composer | `data-empty="true"` and the other root and Send flags | `data-empty=""`, a bare flag | As every other part's state and Base UI's. |
+| toolbar | `Root`, `Group`, `Separator` on React Aria's `useToolbar` and `useSeparator`; `RootProps` with `aria-orientation` | Base UI's `Toolbar.Root`, `Toolbar.Group`, `Toolbar.Separator` (`orientation`, `loopFocus`); `Button` is Base UI's `Toolbar.Button`, `focusableWhenDisabled`, inside a `Root`; `GroupProps` exported | Roving focus that returns to the last button, from the primitives the registry already composes. |
+| find | `Toggle` a React Aria toggle button; the count announced by `@react-aria/live-announcer`; `Root` a `useLandmark` | `Toggle` is Base UI's `Toggle` (`data-pressed` beside `data-selected`); the count is a polite live region in `Root`; `Root` is `role="search"`, and F6 moves focus between the text and the open bar | No React Aria for one toggle and an announcement; a search landmark is native, and F6, which React Aria's landmark gave, is the bar's own key. |
+| link-popover | `Input` on `useTextField`; `Open` on `useLink`; buttons on `useButton`, no `onClick` | plain elements through `useRender`; the buttons take `onClick`, run before their action and able to prevent it | The same handler order as every other part. |
+| page | the cover's drag on React Aria's `useMove` | a pointer-capture drag; ArrowUp and ArrowDown move it, Enter keeps it and Escape puts it back | One gesture, no dependency for it. |
+| table | `mergeProps` from React Aria | Base UI's `mergeProps` | |
+| emoji | prop getters merge as React Aria's `mergeProps` | as Base UI's: both handlers run, the caller's ref kept | |
+| emoji, find, link-popover, page, table, toolbar | peers `react-aria`, `react-stately`, `@react-aria/live-announcer` | peer `@base-ui/react` (optional, as `react` is), as every package with React parts now has | |
+
+### Static tokens
+
+A part's own tokens are plain CSS on the part, which a user can read and edit in their stylesheet,
+not inline styles a registry hook computes at runtime; and the chrome's defaults read shadcn/ui's
+theme variables, so no adapter stylesheet is needed.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react (tokens) | `menuScopedTokens`, `--editor-<name>-menu-*` under any menu's name, `--editor-action-menu-*` | removed: `[data-menu="<name>"] { --editor-menu-* }`, `[data-slot="editor-menu-content"]` for every Base UI menu | A selector the user owns instead of fallback chains built in JavaScript; `isEditorToken` no longer accepts any `*-menu-*` name. |
+| react (tokens) | `composerScopedTokens`, `--editor-composer-h1-size` and the rest of the text's tokens | removed: `[data-slot="message-composer"] { --editor-h1-size }` | The same tokens the page reads, set on the box. |
+| react (tokens) | `commentPopoverScopedTokens`, `--editor-comment-popover-*` | removed: `[data-slot="comment-popover"] { --editor-composer-background }` | Same. |
+| react (tokens) | (read through a scope) | `--editor-color-menu-width`, `--editor-turn-into-menu-width`, `--editor-turn-into-menu-max-height`, `--editor-toolbar-menu-width`, `--editor-language-menu-max-height` | Parts read them by name, so they are declared tokens. |
+| react | `shadcn.css` | removed | The chrome tokens default to shadcn's variables (`var(--popover, light-dark(…))`), so a shadcn app needs no adapter and the `init` item imports one stylesheet fewer. |
+| registry | `scoped-tokens` (`scopedTokens`, `useMenuScope`) | removed | Nothing builds tokens at runtime. |
+
+### Registry on shadcn primitives
+
+The registry's items build on the user's own shadcn/ui parts, declared as `registryDependencies`
+(`button`, `separator`, `input`, `input-group`, `textarea`, `toggle`, `kbd`, `tooltip`, `popover`,
+`dropdown-menu`, `dialog`, `avatar`, `checkbox`), as shadcn's blocks do; a restyled `Button` reaches
+the toolbar. Each `ui` item is one file with `data-slot` on every part, `ref` as a prop and no
+module state. Floating parts the editor anchors (to the selection, the caret, a block) or portals
+into its container keep Base UI's positioner in the item's own file, as shadcn's `combobox` does
+for `anchor`.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| toolbar | `Toolbar.Button`'s `command` required | optional: without one it is only one of the toolbar's controls, for what it renders (`render={<EditorMenuTrigger />}`) | A menu's trigger joins the toolbar's arrow keys through the same part. |
+| extensions/color | (none) | `rememberColor(picked)`, `recentColorsOf(state)`, `applyLastColor`, `PickedColor` (`kind: "color" \| "background"`) | The colors picked lately are each editor's plugin state, not a registry module's, so two editors keep two histories and tests start clean. `applyLastColor` fails before any pick, so ⌘⇧H's own background applies. |
+| react (tokens) | (none) | `--editor-toolbar-font-weight` | A toolbar button over shadcn's `Button` keeps the toolbar's weight rather than `font-medium`. |
+| registry | `editor-menu` in five files (`editor-menu-items`, `editor-submenu`, `editor-menu-surface`, `editor-menu-focus`); `ItemContent`, `OpenSubmenu`, `highlightedMuted`, `scrollFade` exported | one `editor-menu.tsx` on the user's `dropdown-menu` (root, trigger, groups, submenus); `EditorMenuShortcut` and `EditorMenuContentProps` exported, the internals not | One readable file per item, as `dropdown-menu.tsx`. |
+| registry | `calendar` (`components/ui/calendar.tsx`, `Calendar`, `CalendarDayButton`) | `editor-calendar` (`EditorCalendar`, `EditorCalendarDayButton`) | It installed over the user's shadcn `calendar`. |
+| registry | `block-menu-parts`, `block-menu-code`, `block-menu-move-to` files of `block-menu-sections`; `page-header-pickers`, `page-settings-menu` files of `page-header`; `media-picker` a file of `media-controls` | each merged into its item's one file; `block-menu` and `autocomplete-menu` no longer re-export other items' names | One file per item, no item re-exporting another's internals. |
+| registry | `embed-provider-*`, `embed-providers` typed `registry:ui` | `registry:lib`, imported as `@/lib/<name>` | They are data, not components. |
+| registry | `rememberColor`, `useRecentColors`, `applyLastColor` in `color-menu` (module state) | from `@editor-components/extensions/color`; `useEditorState(recentColorsOf)` | No hidden module state. |
+| registry | `toolbarButton` a whole button's classes; `ToolbarSeparator` a styled `div` | `toolbarButton` the toolbar's look over `render={<Button variant="ghost" />}`; `ToolbarSeparator` renders the user's `Separator` | Build on the user's primitives. |
+| registry | any shadcn/ui style | shadcn/ui on Base UI (`base-*` styles, `init --base base`), whose parts the items compose | `EditorMenu` is the user's Dropdown Menu, with the editor's own positioner inside it; Radix's can't hold Base UI's. |
+| registry | items on `forwardRef`, run on React 18 | function components taking `ref` as a prop, as shadcn/ui's are; React 19 | They compose the user's shadcn parts, which need React 19 already. The packages' parts keep `forwardRef` and React 18, which `test-react18` checks. |
+| registry | `loadDirectory()` and `slackSource` in `slack-composer` (module state) | `new Directory()`, `slackSource(directory)`, `slackMessage(directory)` | Each box loads its own directory. |
+
+### Marijn round: primitives as CodeMirror's, internals behind `/internal`
+
+The API has two layers. On top are the features, each a function returning an `Extension`, and the
+presets (`sendOnEnter()`). Under them are the primitives, spelled as CodeMirror spells them:
+`Facet.define()`, `Effect.define()`, `Compartment.define()`, and a facet's `.of(value)` for every
+built-in extension point (`plugins.of`, `keymap.of`, `inputRule.of`, `nodeSpecs.of`, `markSpecs.of`). The friendly layer (`plugins.of`, `keymap.of` and the presets) sits on those `.of` calls. `Facet.define`, `Effect.define`,
+`defineCommand` and `Compartment.define` remain for now; the naming pass removes them. Helpers that
+only the sibling packages share moved to `@editor-components/core/internal`, which is not API.
+`attrsReader` and `AttrsOf` stay: they give typed reads of a node's attributes without a cast, on
+purpose.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `Effect`, `EffectType` interfaces; `SetEffectType` and `set: true` | `Effect`, `EffectType` classes, `Effect.define(spec)` | CodeMirror's `StateEffect`/`StateEffectType`: a type and its values, nothing else. A last-wins read is `effectValues(tr, type).at(-1)`. |
+| core | `effectOf(tr, type)` | `effectValues(tr, type).at(-1)` | One reader of an effect's values. |
+| core | the `facets` object: `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `dispatchFilter`, `blockMarks`, `facets.nodeAttrs`, `facets.nodes`, `facets.marks`, `facets.nodeComponents`, `facets.markComponents` | the facets themselves, exported: `plugins`, `keymap`, `inputRule`, `nodeViews`, `dispatchFilter`, `blockMarks`, `nodeAttr`, `nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents` | Every contribution is `facet.of(...)`, as in CodeMirror; a facet is named for one input (naming R12). `plugins.of` and the other `define*` helpers are the friendly layer on top, until the naming pass. |
+| core | `transactionListener`, `positionFinder` | `transactionListener`, `positionFinder` | Named for one input (R12). |
+| core | `command.bind(keys)` | `command.keys(keys)` | A command is a function; `.bind` hid `Function.prototype.bind` (naming R10). |
+| core | `new Compartment()` | `Compartment.define(name)` | Every primitive is `X.define`, named for debugging (naming R6). |
+| core | `new ViewPlugin(create)` | `ViewPlugin.define(create)` | CodeMirror's `ViewPlugin.define`; the constructor is private. |
+| core | 28 modules (median 67 lines) | 14: `facet`, `config` (built-in facets, compartments, resolving), `transaction` (effects and the annotations every plugin reads: remote, history, allowed), `view`, `dom`, `content`, `commands`, `schema`, `changes`, `mode` … | One module per concept, as CodeMirror's `state` package. |
+| core | `NodeAttrTarget` | `NodeAttrSpec`'s `type` and `attr` | One flat spec. |
+| core | `pluginViewOf(view, plugin)` | `plugin.get(view)` | A view plugin finds its own instance, as CodeMirror's `view.plugin(p)`. |
+| core | `StateLike` | `EditorState` | `isActive`, `keysOf` and `isInside` take the state. |
+| core | `wrapIn` | removed | `toggleWrap` is the command; prosemirror-commands' `wrapIn` for the rest. |
+| core | `AttrType` | not exported | An implementation type of `AttrsOf`. |
+| core | `effectsIn`, `changedMapping`, `changedRanges`, `mapPos`, `mapPosOrNull`, `historyTransactions`, `isUndoRedo`, `imeCompositionOf`, `setUndoGroup`, `skipHistory`, `skipsHistory`, `undoGroupOf`, `remoteEffect`, `remoteTransactions`, `positionFinder`, `positionFinderOf`, `keptPositions`, `KeptPosition`, `isComposing`, `watchCompositions`, `isDOMNode`, `addAttrs`, `leafText`, `pasteOneLine`, `textSlice`, `randomId`, `editorError`, `EditorErrorOptions`, `logWarning` | `@editor-components/core/internal` | Shared between the packages, not by apps. Core's root entry has 76 runtime exports (96 before), the built-in facets among them. |
+| core | `Extension` written with `never` for its node and mark names | `Extension` | The names default to none. |
+| media | `upload.ts`, `uploads.ts`, `uploader.ts`, `state.ts`, `presence.ts`, `placeholder.ts` | `upload.ts` | One feature, one module. |
+| (repo) | `check-length`: 400-line file budget | 1200-line smell check | A module is as long as its feature is cohesive, as prosemirror-view's `input.ts`. |
+### Audit 29: Markdown writer, diagnostic codes
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| markdown | Whitespace moved out of a mark's run in the document; the writer could still part a run (`*~~it~~* ~~and~~`) and drop the mark from the whitespace between | Whitespace moved out of exactly the marks the writer's delimiters stand against, to a fixed point, before writing and after reading; `delimiterFlanks(state, mark, parent, index)` and type `Flank` tell a mark writer what its delimiters will stand between | Markdown written from a document reads back to it by construction: the page and inline fuzzes run 1000 seeds with no failing one. |
+| extensions | `em` and `strong` chose `*`, `_` or the element by joins alone; `strike` was always `~~` | One `delimiterWriter` for all three, using a delimiter only where CommonMark reads it one way (else `<em>`, `<strong>`, `<s>`); `<s>`, `<del>` and `<strike>` read as strikethrough | A delimiter between a word and punctuation opened nothing (`5*~~it~~*`). |
+| core | `DiagnosticCode` was `` `${string}/${string}` `` | `DiagnosticCode = keyof DiagnosticCodes`; `DiagnosticCodes` (code → package) is written by `check-diagnostics --write` and augmentable | A code autocompletes, and a misspelt one doesn't compile; a third party adds its own as it adds `PasteSources`. |
+| core | `allowDocChange` meant both "past the mode's guard" and "never a suggestion" | `allowDocChange(tr)` only lets a change past the guard; `directEdit(tr)`/`isDirectEdit(tr)` keep an edit from being a suggestion (the suggest mode and `proposeEdit` read it); `bookkeeping(tr)` is both and `skipHistory` | A third party letting a write past the `"comment"` mode silently bypassed suggestions and `proposeEdit` (audit 29 N6). Media, embeds and link titles use `bookkeeping`; Move to is a `directEdit`. |
+| core | Block suggestions were node marks, which y-prosemirror and loro-prosemirror don't write | `nodeMarksAsAttrs()` and `withNodeMarks(doc)` in `core/binding`: a binding writes each node's marks to an attribute and puts them back from it; `keepsBlockMarks` (facet, true by default) says whether a replica keeps marks on blocks | Another peer got a suggested block's old and new versions as plain content (audit 29 N1). Yjs and Loro carry them; Automerge says false. |
+| review | Any edit could be recorded as blocks replaced | Where `keepsBlockMarks` is false, a record that marks a block is refused, with `review/block-marks-not-kept` | Automerge's replica can't hold such a suggestion, so it isn't made. |
+| collaboration | `automergeSync` drew each peer's change from its patches alone | The drawing is checked against the replica and what differs replaced from it | @automerge/prosemirror draws changes that arrive together wrong, or throws (audit 29 N7; docs/upstream/automerge-prosemirror-batches.md). |
+
+### Rename pass: features are nouns, primitives `X.define`
+
+The names in [naming.md](./naming.md), applied by `scripts/rename/apply.ts` (its README says how)
+and finished by hand where a rename needed a design change. A feature is a bare noun returning an
+`Extension`, as CodeMirror's `history()` and Wordgard's `heading()`; `define` is left to the
+primitives, which are made by a static `define` on their type; everything an extension holds goes
+in through a facet's `of`. The table's first row stands for the 100-odd mechanical renames; every
+other row is a change that isn't one.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| (all) | `define<Feature>(options?)`: `defineHeading`, `defineBold`, `defineTable`, `defineMentions`, `defineYjsSync`, `defineMarkdownPaste`, … | `<feature>(options?)`: `heading`, `bold`, `table`, `mentions`, `yjsSync`, `markdownPaste`, … | A feature is a noun, and the call says it is configured here (naming R1, R2). Six characters off the word people type most, and `define` again marks a new identity. |
+| extensions | `defineToggleHeading`, `defineToggleList` | `collapsibleHeading`, `collapsibleList` | `toggleHeading` and `toggleList` are commands (R3). The node names stay, as they are stored in documents. |
+| autocomplete | `defineAutocomplete` | `autocompletion` | `autocomplete` reads as a verb; CodeMirror's noun form (R3). |
+| core | `defineFacet`, `defineEffect`, `defineCompartment`, `defineCommand` | `Facet.define`, `Effect.define`, `Compartment.define`, `Command.define` | Every primitive is made one way, by a static `define` on its type, as CodeMirror's `Facet.define` (R6, R7). |
+| core | `NamedCommand`, `CommandOptions` | `Command.Named`, `Command.Options` | The type and its namespace share the name (R8). `Command` is ProseMirror's `Command` type and our value, so no file imports it from `prosemirror-state` (R9). |
+| core | `sequence`, `keysOf(state, command)` | `Command.sequence`, `Command.keysOf(state, command)` | Members of `Command`, where autocomplete finds them. |
+| core | `addEffects(tr, …)`, `effectValues(tr, type)` | `Effect.add(tr, …)`, `Effect.valuesOf(tr, type)` | Members of `Effect`. |
+| core | `withPriority(extension, Priority.high)`, `Priority`; `defineCommand({ priority })`; react's `useKeymap(keys, { priority })` | `Prec.high(extension)` (`highest`, `default`, `low`, `lowest`); `Command.define({ prec })`; `useKeymap(keys, { prec })` | CodeMirror's `Prec`: the wrapper reads in place, and there is one word for it. |
+| core | `defineKeymap`, `definePlugin`, `defineInputRule`, `defineNodeAttr`, `defineNodeViews`, `defineDispatchFilter` | `keymap.of`, `plugins.of`, `inputRule.of`, `nodeAttr.of`, `nodeViews.of`, `dispatchFilter.of` | Everything an extension is made of goes in through a facet's `of`; a facet is named for one input (R12). |
+| core | `defineNodes(specs)`, `defineMarks(specs)`, `SpecMap`; react's `defineNodeComponents`, `defineMarkComponents` | `nodeSpecs.of({ name: spec })`, `markSpecs.of(…)`; core's `nodeComponents.of`, `markComponents.of` | Record facets keyed by name (R12). A name given at a higher precedence replaces the one below it (`Prec.high(nodeSpecs.of({ doc }))`); two values for a name at one precedence throw a `RangeError` (`core/duplicate-name`). |
+| core | `defineBlockMarks`, `blockMarks` | `blockMarks.of`, in `core/internal` | Only the sibling packages add to it. |
+| core | `defineMode({ mode })`; `allowDocChange(tr)`, `directEdit(tr)`, `bookkeeping(tr)` | `mode({ mode })`; `mode.allowDocChange(tr)`, `mode.directEdit(tr)`, `mode.bookkeeping(tr)` | What a transaction says to the mode's guard is a member of the mode. `isAllowedDocChange` and `isDirectEdit` are read by the packages only, in `core/internal`. |
+| core | `compartment.swap(extension)`, `compartment.reconfigure(state, extension)` | `compartment.reconfigure(extension)`, a command; `settle(state)` in `core/binding` | One way to change a compartment, as CodeMirror's `reconfigure` effect: dispatched like any command. Facet values change as it applies; plugins, keys and views once the view's dispatch settles the state (`dispatchTransaction` and `Editor.Root` do, a view whose state you keep calls `settle`). |
+| core | `combineConfig(inputs, defaults)`: an option from the first input that sets it | `combineConfig(inputs, defaults, combine?)`: two inputs setting an option differently throw (`core/config-conflict`) unless `combine` merges them | A conflict settled by the order of inputs was silent: which extension won depended on where it sat in a union. |
+| core | `Extension<Nodes, Marks>`, `NodesOf`, `MarksOf` | `Extension` | An extension is opaque, as CodeMirror's: one type, with no node or mark names in it, so no signature carries them. |
+| core | 81 runtime exports in the root entry | 45 | The root is the primitives, the built-in facets, a state and its mode, and the commands every editor has. |
+| core | `dispatchTransaction`, `filterDispatch`, `addTransactionListener`, `resolveExtension`, `isRemoteTransaction` (root) | `@editor-components/core/binding`, with `settle` | For code that binds a view to a state or a replica, not for features. |
+| core | `insertParagraph`, `InsertParagraphOptions`, `isInCode`, `isDOMElement`, `isEditorError`, `keepsBlockMarks` (root) | `@editor-components/core/internal` | Shared between the packages, not by apps. |
+| core | `ariaKeyShortcuts`, `isComposingKey` (root) | `@editor-components/react` | What a React field and a key hint use. |
+| extensions | `defineText` | removed; `doc()` brings the `text` node | A schema can't exist without `text`, so a separate feature was a call nobody may forget (R20). |
+| extensions, code-block, columns, embed, math, media, mentions, page, table, toc | `define<Feature>Markdown()` from each `/markdown` entry, `defineExtensionsMarkdown()`, `CodeBlockMarkdownOptions`, `ColorMarkdownOptions`, `MentionsMarkdownOptions` | removed: each feature brings its rules, and has them as a member, `heading.markdown`, or a function of the options it reads, `codeBlock.markdown({ captions })`, `color.markdown({ highlight })`, `mentions.markdown({ kinds })`. The `/markdown` entries are gone. | A companion call that people must remember beside the feature was the bug (R16). The rules are plain data, so a feature entry still never loads markdown-it (`check-markdown-free`). |
+| markdown | `defineMarkdown(rule)`; `markdownRules` and the writer helpers in the root entry | `markdownRules.of(rule)`; the facet, the rule types and the writer helpers in `@editor-components/markdown/rules` | An entry with no markdown-it or prosemirror-markdown in it, which features import (R16). |
+| code-block, math, media, mentions, embed, toc, table (`/react`) | `defineCodeBlockViews()`, `defineMathViews()`, `defineImageViews()`, `defineVideoViews()`, `defineFileViews()`, `defineMentionViews()`, `defineDateMentionViews()`, `defineEmbedViews()`, `defineTableOfContentsViews()` beside the root feature | the same-named feature from `/react` (`codeBlock`, `math`, `image`, `video`, `file`, `mentions`, `dateMentions`, `embed`, `tableOfContents`, `table`), the root feature plus its views; the views alone are a member, `codeBlock.views(options)`, `math.views` | One import draws the feature (R16). The root entry still never imports React. |
+| basic | `defineBasicExtension(options)`, `BasicExtension`, `BasicExtensionOptions` | `basicSetup()`, no options | A bundle with options is a second, worse API for every feature in it. As CodeMirror's `basicSetup`, copy it to customize (R18). |
+| autocomplete, composer, embed, extensions | `completionSources`, `sendRules`, `embedProviders`, `blockTypes`, `pasteLinkChoices` | `completionSource`, `sendRule`, `embedProvider`, `blockType`, `pasteLinkChoice` | A facet is named for one input (R12). |
+| media | `defineUploadPresence(presence)` | `uploadPresence.of(presence)`, the facet exported | `uploadPresence` was already the facet; it keeps the name (R20). |
+| extensions | `defineFilePasteHandler(fn)`, `defineFileDropHandler(fn)` | `filePasteHandler.of(fn)`, `fileDropHandler.of(fn)` | The private facets, made singular and exported; the wrappers go (R12, R27). |
+| emoji | `defineEmojiCompletions(options)`; `emojiCompletions`, the internal `CompletionSource` maker | `emojiCompletions(options)`, the extension; `emojiCompletionSource(options)`, still internal | The extension keeps the noun; the maker is named for what it returns (R20). |
+| collaboration | `defineCollaborationCursors(options)`; `collaborationCursors`, the internal plugin maker with the adapters' options | `collaborationCursors(options)`, one feature, with `collaborators` and `idleAfter`; the adapters' activity goes through an internal `cursorsWith` | One cursors feature, which `yjsCursors`, `loroCursors` and `automergeCursors` use over their binding (R20). |
+| (repo) | `defineBasicExtension({ lists: "flat" })` in tests | `flatListSetup()` from `@editor-components/test-utils` | A copy of the array with `flatList()`, as an app makes; not published. |
+
+### Phrases and direction
+
+One way to say a word in another language, as CodeMirror's `EditorState.phrases`: core's `phrases`
+facet, a record of English to the words to show, read by `phrase(state, english, ...insert)` in
+extensions, node views, plugin views and announcements, and by `usePhrase()` in React parts. The
+English at each call site is the key. The ten React-only `*Labels` contexts and every `labels` option
+go: they reached React parts only, so a node view's placeholder or a live region stayed English. And
+which way the text runs is read from the DOM (CodeMirror's `textDirection`), so the arrows, the block
+handle and menus follow `dir="rtl"`.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | (none) | `phrases`, `phrase`, `Phrases`; `textDirection`, `textDirectionAt`, `Direction` | One phrase mechanism on the state (naming R37), and the text's direction from the DOM. |
+| react | `ModeLabels` | `usePhrase()`, `Say`; `useTextDirection()` | A part says its words through the editor's `phrases`, and places itself by its direction. |
+| block-handle, code-block, composer, embed, find, link-popover, math, media, page, table (`/react`) | `BlockHandleLabels`, `CodeBlockLabels`, `ComposerLabels`, `EmbedLabels`, `FindLabels`, `LinkPopoverLabels`, `MathLabels`, `MediaLabels`, `PageHeaderLabels`, `TableControlsLabels` | removed; the same words as phrases | A second translation system that missed the document's own DOM. |
+| toc | `UseTableOfContentsOptions.labels`, `TableOfContentsLabels` | removed | The view says "Table of contents" as a phrase. |
+| extensions | `collapsibleList({ labels })`, `collapsibleHeading(options)`, `ToggleHeadingOptions`, `ToggleLabels`; `checklist({ labels })`, `ChecklistOptions`, `ChecklistLabels` | `collapsibleList({ trigger })`, `collapsibleHeading()`, `checklist()` | "Contents" and "Done" are phrases; a to-do's box is named in `toDOM` and, when translated, by a node view. |
+| extensions | `blockTypesOf(state)`: English titles | the titles and descriptions translated, the English title kept as a keyword | One translation names a block type in every menu. |
+| autocomplete | `announce` option, `CompletionAnnouncements`, `AnnouncedList`, `defaultAnnouncements` | removed; the counts are phrases (`"$1, $2 results"`) | A live region is always on and says the editor's words. |
+| autocomplete | `completionKeys.nextInRow`, `previousInRow`, `openSubmenu`, `closeSubmenu` | `completionKeys.left`, `right` | A command can't know which key ran it, so it is named for its key, as CodeMirror's `cursorCharLeft`, and goes forward or back by the text's direction. |
+| block-selection | (English count) | phrases (`"$1 blocks selected"`) | Announced in the editor's words. |
+| registry | `BlockTypeLabels`; `SlashMenu`'s `labels` | removed; `useBlockTypes()` reads `blockTypesOf` | The phrases name them. |
+
+### Audit rubric 1: parts as members, an owned undo history
+
+A feature's parts are members of the feature, as Wordgard's `heading.keys` and `codeBlock.spec`
+are: what was a top-level `<feature>AttrsOf`, `<feature>Spec` or `<feature>Keys` is reached through
+the feature itself, so an entry exports the feature and its commands. 668 exports became 599.
+
+| Package | Before | After | Why |
+|---|---|---|---|
+| code-block | `codeBlockAttrsOf`, `codeBlockSpec`, `codeCaptionSpec`, `codeFigureSpec`, `leaveCodeOnTripleEnter`, `leaveCodeOnClosingFence`, `leaveCodeOnArrowDown`, `codeLanguages`, `codeLanguageLabel`, `normalizeCodeLanguage`, `targetCodeBlock` | `codeBlock.attrsOf`, `.spec`, `.captionSpec`, `.figureSpec`, `.leaveOnTripleEnter`, `.leaveOnClosingFence`, `.leaveOnArrowDown`, `.languages`, `.languageLabel`, `.normalizeLanguage`, `.target` | Members of the feature. |
+| extensions | `calloutAttrsOf`, `checklistAttrsOf`, `colorAttrsOf`, `colorSerializer`, `flatListAttrsOf`, `headingAttrsOf`, `linkAttrsOf`, `isSafeURL`, `normalizeHref`, `orderedListAttrsOf`, `defaultTypographyRules` | `callout.attrsOf`, `checklist.attrsOf`, `color.attrsOf`, `color.serializer`, `flatList.attrsOf`, `heading.attrsOf`, `link.attrsOf`, `link.isSafeURL`, `link.normalizeHref`, `list.orderedAttrsOf`, `typography.defaultRules` | Members. The palette helpers (`paletteCSS`, `matchPalette`, `resolveColor`) stay top-level: apps name a `color` of their own beside them. |
+| autocomplete | `completionKeys`, `matchLabel`, `matchKeyword`, `completionOptionId` | `autocompletion.keys`, `.matchLabel`, `.matchKeyword`, `.optionId` | Members. |
+| composer | `sendOnEnter`, `sendOnModEnter`, `newLineOnEnter`, `newLineOnShiftEnter`, `cancelOnEscape`, `recallOnArrows`, `editLastOnArrowUp`, `continueListOnSend`, `pasteAsAttachment` | `composer.sendOnEnter()` and the rest | The box's key bindings and behaviours, beside it. |
+| character-count | `countText` | `characterCount.countText` | Member. |
+| embed, math, mentions, toc | `embedSpec`, `bookmarkSpec`, `embedSerializer`, `genericEmbedProvider`, `mathBlockSpec`, `mathInlineSpec`, `mentionAttrsOf`, `mentionSpec`, `defaultMentionKinds`, `tableOfContentsAttrsOf`, `tableOfContentsSpec` | `embed.spec`, `.bookmarkSpec`, `.serializer`, `.genericProvider`, `math.blockSpec`, `.inlineSpec`, `mentions.attrsOf`, `.spec`, `.defaultKinds`, `tableOfContents.attrsOf`, `.spec` | Members. |
+| mentions/dates | `dateMentionAttrs`, `dateFormats`, `isDateFormat`, `dateLabel`, `dayAndTime`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `firstDayOfWeek`, `dateSuggestions` | `dateMentions.attrsFor`, `.formats`, `.isFormat`, `.label`, `.dayAndTime`, `.formatRange`, `.formatLong`, `.fromISO`, `.toISO`, `.firstDayOfWeek`, `.suggestions` | Members of the `/dates` feature. |
+| media | `mediaAttrs`, `mediaAttrsOf`, `mediaFigureAttrs`, `parseMediaAlign`, `parseMediaFigure`, `parseMediaSize`, `parseMediaWidth`, `uploadAttrs`, `isSafeMediaSrc` | `mediaBlock.attrs`, `.attrsOf`, `.figureAttrs`, `.parseAlign`, `.parseFigure`, `.parseSize`, `.parseWidth`, `.uploadAttrs`, `.isSafeSrc` | Members. |
+| page | `pageFonts` | `pageAttrs.fonts` | Member. |
 | extensions | `undoGrouping`; prosemirror-history's `closeHistory`, `undoDepth`, `redoDepth` | `history.grouping`; `history.isolate(tr, side)`, `history.join(tr)`, `history.skip(tr)`, `history.undoDepth(state)`, `history.redoDepth(state)`; `undo`, `redo` from core | `history()` is its own plugin, prosemirror-history's branch underneath (`history/branch.ts`, credited), so a step is grouped by what it asks (`isolate`, `join`) rather than by prosemirror-history's `composition` and `appendedTransaction` metas. prosemirror-history is no longer a peer of any package. |
 | core | `setUndoGroup`, `undoGroupOf`, `historyComposition` (internal) | `history.join`, `history.isolate` | Grouping is the history's. |
 | core | `Effect.define<T>()`, `Effect.define({ map })` | `Effect.define<T>({ name })`, `Effect.define({ name, map })` | A name to debug by, as Wordgard's `Effect.define({ name })`; an effect prints as `Effect:<name>`. |

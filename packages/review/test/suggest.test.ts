@@ -237,7 +237,7 @@ test("random suggestions settled one by one converge", () => {
       if (kind === 0) tr.insertText("ny", a, b);
       else if (kind === 1) {
         view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, tr.doc.resolve(a).start())));
-        deleteBackward(view.state, (made) => view.dispatch(history.isolate(made, "before")));
+        deleteBackward(view.state, (made) => view.dispatch(history.isolate(made)));
         continue;
       } else if (kind === 2) tr.setBlockType(a, b, schema.nodes.heading!, { level: 1 });
       else if (kind === 3) {
@@ -247,7 +247,7 @@ test("random suggestions settled one by one converge", () => {
       } else if (kind === 4 && a < b) tr.removeMark(a, b, schema.marks.strong!);
       else if (kind === 5) tr.split(a);
       else if (kind === 6) tr.setBlockType(a, b, schema.nodes.code_block!);
-      if (tr.docChanged) view.dispatch(history.isolate(tr, "before"));
+      if (tr.docChanged) view.dispatch(history.isolate(tr));
     }
     const suggested = inMode(view.state, "edit");
     const where = `round ${round}: ${html} as ${view.state.doc}`;
@@ -391,7 +391,7 @@ test("random cross-block suggestions record and settle", () => {
       }
       if (!tr.docChanged) continue;
       const before = view.state.doc;
-      view.dispatch(history.isolate(tr, "before"));
+      view.dispatch(history.isolate(tr));
       const { selection } = view.state;
       if (view.state.doc.eq(before) && selection instanceof NodeSelection && selection.node.marks.some((mark) => mark.type.name === "deletion")) {
         refused++;

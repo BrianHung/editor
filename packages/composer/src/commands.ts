@@ -48,7 +48,7 @@ export const send: Command = (state, dispatch) => {
     const tr = Effect.add(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text: the whole of it, as its own
     // step, not with the typing just before.
-    dispatch(configOf(state).editing ? ui(tr) : history.isolate(tr, "before").delete(0, state.doc.content.size));
+    dispatch(configOf(state).editing ? ui(tr) : history.isolate(tr).delete(0, state.doc.content.size));
   }
   return true;
 };

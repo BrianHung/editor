@@ -91,7 +91,7 @@ const lineCommands = {
 test("Tab in the last cell adds a row in one undo step", () => {
   // Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells
   const { view, type, press } = setup(union(basicSetup(), table(), marksCells), grid([["a", "b"]]));
-  view.dispatch(history.isolate(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6)), "before"));
+  view.dispatch(history.isolate(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6))));
   press("Tab");
   type("new");
   expect(cells(view)).toEqual([
@@ -251,7 +251,7 @@ test("resizeTable grows in one step, shrinks only empty lines", () => {
       ["", ""],
     ]),
   );
-  view.dispatch(history.isolate(view.state.tr, "before"));
+  view.dispatch(history.isolate(view.state.tr));
   expect(resizeTable(0, { row: 1, column: 2 })(view.state, view.dispatch)).toBe(true);
   expect(cells(view).map((r) => r.length)).toEqual([4, 4, 4, 4]);
   press("Mod-z");

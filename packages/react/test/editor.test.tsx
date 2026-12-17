@@ -568,7 +568,7 @@ test("a stale Mod-z is dropped with a warning", async () => {
     view.dispatch(view.state.tr.insertText("a", 1));
   });
   await act(async () => {
-    view.dispatch(later(history.isolate(view.state.tr.insertText("x", 2), "before")));
+    view.dispatch(later(history.isolate(view.state.tr.insertText("x", 2))));
     // The undo is made from the state the view still shows, with the history from before "x":
     // rebased, it would put that history back and lose "x" from it.
     fireEvent.keyDown(view.dom, { key: "z", ctrlKey: true });

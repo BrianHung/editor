@@ -13,7 +13,7 @@ const extension = basicSetup();
 function captioned(caption: string) {
   const t = setup(extension, "<p>x</p><pre><code>a\nb</code></pre>");
   t.run(setCodeCaption(caption, 3));
-  t.view.dispatch(history.isolate(t.view.state.tr, "before"));
+  t.view.dispatch(history.isolate(t.view.state.tr));
   t.select(5);
   return t;
 }

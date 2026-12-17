@@ -505,7 +505,6 @@ export { type HeadingOptions, heading, setHeading, toggleHeading };
 // ./history
 import * as _editor_components_core from "@editor-components/core";
 import { Transaction, EditorState } from "prosemirror-state";
-type HistoryIsolation = "before" | "after" | true;
 interface UndoEdit {
     tr: Transaction;
     state: EditorState;
@@ -520,8 +519,8 @@ interface HistoryOptions {
 }
 declare function history({ depth, newGroupDelay, group }?: HistoryOptions): _editor_components_core.Extension;
 declare namespace history {
-    var isolate: (tr: Transaction, side?: HistoryIsolation) => Transaction;
-    var join: (tr: Transaction) => Transaction;
+    var isolate: (tr: Transaction) => Transaction;
+    var ungrouped: (tr: Transaction) => Transaction;
     var skip: (tr: Transaction) => Transaction;
     var undoDepth: (state: EditorState) => number;
     var redoDepth: (state: EditorState) => number;
@@ -532,7 +531,7 @@ declare namespace history {
         readonly word: ({ tr, state }: UndoEdit) => "split" | "nearby";
     };
 }
-export { type HistoryIsolation, type HistoryOptions, type UndoEdit, type UndoGrouping, history };
+export { type HistoryOptions, type UndoEdit, type UndoGrouping, history };
 
 // ./horizontal-rule
 import * as _editor_components_core from "@editor-components/core";

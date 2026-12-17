@@ -19,7 +19,7 @@ const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, 
 
 /** Enter over a selection, as splitBlock does it: one transaction that deletes then splits. */
 const enterOver = (state: EditorState, from: number, to: number, close: boolean) => {
-  const selected = state.apply((close ? history.isolate(state.tr, "before") : state.tr).setSelection(TextSelection.create(state.doc, from, to)));
+  const selected = state.apply((close ? history.isolate(state.tr) : state.tr).setSelection(TextSelection.create(state.doc, from, to)));
   return run(selected, splitBlock);
 };
 
@@ -76,7 +76,7 @@ test("random selection replacements undo and redo the anchors", () => {
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(6))] ?? a;
       const kind = random(2);
       log.push(`${kind ? "type" : "enter"} ${a}-${b}`);
-      const base = close ? history.isolate(state.tr, "before") : state.tr;
+      const base = close ? history.isolate(state.tr) : state.tr;
       state = apply(state, base.setSelection(TextSelection.create(state.doc, a, b)));
       if (kind === 0) state = run(state, splitBlock);
       else state = apply(state, state.tr.insertText("Q"));

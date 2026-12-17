@@ -254,7 +254,7 @@ export const setMediaLink =
         tr = state.tr.setNodeMarkup(at, undefined, { ...node.attrs, ...reset, ...next });
       } else {
         const kept = Object.fromEntries(["width", "align", "layout"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));
-        tr = history.isolate(state.tr, "before").replaceWith(at, at + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
+        tr = history.isolate(state.tr).replaceWith(at, at + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
       }
       dispatch(setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, at)), null).scrollIntoView());
     }

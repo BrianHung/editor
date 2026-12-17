@@ -277,9 +277,9 @@ test("past the history depth an accept still undoes", () => {
   const { run, view } = current;
   const end = () => view.state.doc.content.size - 1;
   run(showReview("<p>Hello world</p><p>Other</p>"));
-  for (let i = 0; i < 230; i++) view.dispatch(history.isolate(view.state.tr.insertText("a", end()), "before"));
+  for (let i = 0; i < 230; i++) view.dispatch(history.isolate(view.state.tr.insertText("a", end())));
   run(acceptChange("changed:0:0"));
-  for (let i = 0; i < 21; i++) view.dispatch(history.isolate(view.state.tr.insertText("b", end()), "before"));
+  for (let i = 0; i < 21; i++) view.dispatch(history.isolate(view.state.tr.insertText("b", end())));
   for (let left = 20; left >= 0; left--) {
     run(undo);
     expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}${"b".repeat(left)}`);
@@ -306,9 +306,9 @@ test("a dropped local edit can't let an accept jump ahead", () => {
     for (let i = 0; i <= index; i++) pos += s.doc.child(i).nodeSize;
     return pos - 1;
   };
-  a!.edit((s) => history.isolate(s.tr.insertText("X", endOf(2)(s)), "before"));
+  a!.edit((s) => history.isolate(s.tr.insertText("X", endOf(2)(s))));
   on(a!, acceptChange("changed:0:0"));
-  a!.edit((s) => history.isolate(s.tr.insertText("Y", endOf(1)(s)), "before"));
+  a!.edit((s) => history.isolate(s.tr.insertText("Y", endOf(1)(s))));
   // b takes out the paragraph X went into: X's step no longer applies, and a's history drops it.
   b!.edit((s) => s.tr.delete(endOf(2)(s) - 6, endOf(2)(s) + 1));
   sync();

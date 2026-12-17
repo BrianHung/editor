@@ -208,7 +208,7 @@ test("a second successful replacement undoes in one step", async () => {
   const finishes: ((src: string) => void)[] = [];
   const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
   const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
-  view.dispatch(history.isolate(view.state.tr, "before"));
+  view.dispatch(history.isolate(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
   void replaceMedia(view, pdf("first.pdf"), 0);
   await vi.advanceTimersByTimeAsync(16);

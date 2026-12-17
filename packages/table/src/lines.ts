@@ -168,7 +168,7 @@ const onLine =
     if (dispatch) {
       const tr = state.tr.setSelection(selection);
       edit(tr, rect);
-      dispatch(history.isolate(tr, "before"));
+      dispatch(history.isolate(tr));
     }
     return true;
   };
@@ -234,7 +234,7 @@ export const resizeTable =
       const tr = resizeTransaction(state, tablePos, by);
       // Made, it is no longer previewed.
       if (previewKey.getState(state)) Effect.add(tr, setPreview.of(null));
-      dispatch(history.isolate(tr, "before"));
+      dispatch(history.isolate(tr));
     }
     return true;
   };
@@ -260,7 +260,7 @@ export const toggleTableHeader =
         const cell = table.nodeAt(pos);
         if (cell) tr.setNodeMarkup(tablePos + 1 + pos, type, cell.attrs);
       }
-      dispatch(history.isolate(tr, "before"));
+      dispatch(history.isolate(tr));
     }
     return true;
   };

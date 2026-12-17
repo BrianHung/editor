@@ -118,7 +118,7 @@ export const moveTableLine =
       const selection = lineSelection(tr.doc, tablePos, { axis, index: moved });
       if (selection) tr.setSelection(selection);
       // Its own undo step, as the line's other actions are, not part of the typing before it.
-      dispatch(history.isolate(tr, "before"));
+      dispatch(history.isolate(tr));
     }
     return true;
   };
