@@ -14,7 +14,7 @@ export class Compartment {
 
   /** Define a compartment, named for debugging. */
   static define(name = `compartment${++compartmentCount}`): Compartment {
-    return Compartment.define(name);
+    return new Compartment(name);
   }
 
   /** The compartment in an extension tree, holding `extension` until it is reconfigured. */
