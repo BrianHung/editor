@@ -1,8 +1,7 @@
+import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
-import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { editorError } from "./diagnostic";
-import type { Compartment } from "./compartment";
-import type { Made } from "./resolve";
+import type { Compartment, Made } from "./config";
 
 // The configuration system, as CodeMirror's: extensions are trees of facet inputs, resolved into one
 // value per facet, with compartments that can be swapped while the editor runs.
@@ -251,3 +250,9 @@ export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   const values = (swappedIn(state) ?? locate(state))?.values;
   return values?.has(facet) ? outputOf(facet, values.get(facet)) : facet.default;
 }
+
+/** Keys and their commands. A key bound to `null` is taken from every lower keymap. */
+export type KeyBindings = Readonly<Record<string, Command | null>>;
+
+/** Keymaps, highest priority first: `keymap.of({ "Mod-b": toggleMark("bold") })`. */
+export const keymap = defineFacet<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });

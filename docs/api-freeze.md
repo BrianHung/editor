@@ -436,6 +436,8 @@ purpose.
 | core | `facets.plugins`, `facets.keymap`, `facets.nodeViews`, `facets.dispatchFilters`, `facets.blockMarks`, `facets.nodeAttrs` | `definePlugin`, `defineKeymap`, `defineNodeViews`, `defineDispatchFilter`, `defineBlockMarks`, `defineNodeAttr`; the facets in `/internal` | One way in per extension point; the facet object was a second. |
 | core | `command.bind(keys)` | `command.keys(keys)` | A command is a function; `.bind` hid `Function.prototype.bind` (naming R10). |
 | core | `new Compartment()` | `Compartment.define(name)` | Every primitive is `X.define`, named for debugging (naming R6). |
+| core | `new ViewPlugin(create)` | `ViewPlugin.define(create)` | CodeMirror's `ViewPlugin.define`; the constructor is private. |
+| core | 28 modules (median 67 lines) | 14: `facet`, `config` (built-in facets, compartments, resolving), `transaction` (effects and the annotations every plugin reads: remote, history, allowed), `view`, `dom`, `content`, `commands`, `schema`, `changes`, `mode` … | One module per concept, as CodeMirror's `state` package. |
 | core | `NodeAttrTarget` | `NodeAttrSpec`'s `type` and `attr` | One flat spec. |
 | core | `pluginViewOf(view, plugin)` | `plugin.get(view)` | A view plugin finds its own instance, as CodeMirror's `view.plugin(p)`. |
 | core | `StateLike` | `EditorState` | `isActive`, `keysOf` and `isInside` take the state. |

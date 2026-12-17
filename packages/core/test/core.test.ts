@@ -37,7 +37,7 @@ import { filterDispatch } from "../src";
 import { nodeComponents } from "../src/internal";
 import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
 import { rebaseTransaction } from "../src/binding";
-import { mapEffects } from "../src/effect";
+import { mapEffects } from "../src/transaction";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });

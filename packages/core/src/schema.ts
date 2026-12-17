@@ -1,5 +1,5 @@
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
-import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttrs, nodeSpecs } from "./builtins";
+import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttrs, nodeSpecs } from "./config";
 import { isDOMElement } from "./dom";
 import { type Facet, isInput, type Part } from "./facet";
 import { editorError } from "./diagnostic";

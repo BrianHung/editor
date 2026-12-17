@@ -18,7 +18,7 @@ import {
   union,
 } from "../src";
 import { remoteEffect } from "../src/internal";
-import { recordTransactions } from "../src/binding";
+import { recordTransactions } from "../src/view";
 
 const nodes = defineNodes({
   doc: { content: "paragraph+" },

@@ -282,7 +282,7 @@ class MediaView implements PluginView {
   };
 }
 
-const mediaViews = new ViewPlugin((view) => new MediaView(view));
+const mediaViews = ViewPlugin.define((view) => new MediaView(view));
 
 /** The uploads `view` runs, or null in an editor without media blocks. */
 export const uploadsOf = (view: EditorView): Uploads | null => mediaViews.get(view)?.uploads ?? null;

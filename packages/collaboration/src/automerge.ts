@@ -213,7 +213,7 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     },
   );
 
-  const publishers = new ViewPlugin((view) => new CursorPublisher(view, text, presence));
+  const publishers = ViewPlugin.define((view) => new CursorPublisher(view, text, presence));
   const publish = new Plugin({ view: publishers.view });
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.

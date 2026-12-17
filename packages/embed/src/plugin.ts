@@ -78,7 +78,7 @@ const fetchers = new WeakMap<Plugin, FetchBookmark>();
  * The lookups, made once for every `defineEmbed`: kept through a reconfigure (a mode change, a
  * menu's keys, a new `defineEmbed` in a compartment), so a lookup under way goes on.
  */
-const lookupViews = new ViewPlugin((): PluginView => {
+const lookupViews = ViewPlugin.define((): PluginView => {
   const controller = new AbortController();
   return {
     update(view, prevState) {

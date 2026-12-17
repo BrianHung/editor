@@ -119,7 +119,7 @@ class Cursors implements PluginView {
 
 /** The cursors plugin, and what tells each editor's carets who moved. */
 export function collaborationCursors({ collaborators: initial = NONE, idleAfter, activity }: CollaborationCursorsPluginOptions = {}): Extension {
-  const cursors = new ViewPlugin((view) => new Cursors(view, activity ?? new Activity(idleAfter)));
+  const cursors = ViewPlugin.define((view) => new Cursors(view, activity ?? new Activity(idleAfter)));
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
     cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
   const plugin = new Plugin<PluginState>({

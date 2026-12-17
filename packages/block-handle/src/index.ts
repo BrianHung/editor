@@ -322,7 +322,7 @@ class HandleView implements PluginView {
 }
 
 // The view's window, or the page's for a document with none, as CodeMirror's `view.win`.
-const handles = new ViewPlugin((view) => new HandleView(view, view.dom.ownerDocument.defaultView ?? globalThis.window));
+const handles = ViewPlugin.define((view) => new HandleView(view, view.dom.ownerDocument.defaultView ?? globalThis.window));
 
 const plugin = new Plugin<BlockHandleState>({
   key,

@@ -1,19 +1,15 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { dispatchFilters, plugins } from "./builtins";
-import { defineCompartment } from "./compartment";
-import { addEffects, defineEffect, effectValues } from "./effect";
+import { dispatchFilters, plugins } from "./config";
+import { defineCompartment } from "./config";
 import { defineFacet, type Extension, facetValue, Priority, union, withPriority } from "./facet";
-import { isUndoRedo } from "./history";
-import { isRemoteTransaction } from "./remote";
+import { isUndoRedo } from "./transaction";
+import { isAllowedDocChange, isRemoteTransaction } from "./transaction";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on
  * it, or `"view"` it.
  */
 export type EditorMode = "edit" | "suggest" | "comment" | "view";
-
-/** Lets a local change through in any mode. */
-const allowed = defineEffect<true>();
 
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
@@ -39,14 +35,6 @@ function allows(state: EditorState, tr: Transaction): boolean {
  */
 const unrecorded = (tr: Transaction, state: EditorState): Transaction | null =>
   modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) && !isUndoRedo(tr, state) ? null : tr;
-
-/** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
-export function allowDocChange(tr: Transaction): Transaction {
-  return addEffects(tr, allowed.of(true));
-}
-
-/** Whether `tr` is marked with `allowDocChange`. */
-export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
 const guard = new Plugin({

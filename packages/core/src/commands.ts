@@ -2,9 +2,9 @@ import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark,
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { keymap as keymapFacet } from "./builtins";
+import { keymap as keymapFacet } from "./facet";
 import { defineFacet, type Extension, type Facet, facetValue, locate, Priority, union, withPriority } from "./facet";
-import { mac } from "./platform";
+import { mac } from "./dom";
 
 // Commands over node and mark types. Each also takes a type's name, looked up in the state's
 // schema, and doesn't apply where the schema has no such type.

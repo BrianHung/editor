@@ -21,7 +21,7 @@ class Counter {
   }
 }
 
-const counter = new ViewPlugin(() => new Counter());
+const counter = ViewPlugin.define(() => new Counter());
 const plugin = new Plugin({ view: counter.view });
 const tick = () => new Promise<void>((resolve) => queueMicrotask(resolve));
 

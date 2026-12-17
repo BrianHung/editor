@@ -269,7 +269,7 @@ class Press implements PluginView {
   at: { x: number; y: number } | null = null;
   // …listens on view.dom, and stops in destroy()
 }
-const presses = new ViewPlugin((view) => new Press(view));
+const presses = ViewPlugin.define((view) => new Press(view));
 const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } });
 ```
 

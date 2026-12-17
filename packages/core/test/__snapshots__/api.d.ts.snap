@@ -1,12 +1,11 @@
 // .
-import { Command, Plugin, Transaction, EditorState, PluginView } from "prosemirror-state";
-import { AttributeSpec, NodeType, MarkSpec, NodeSpec, Schema, Node, DOMSerializer, Fragment, Attrs, MarkType, ResolvedPos } from "prosemirror-model";
+import { EditorState, Command, Plugin, Transaction, PluginView } from "prosemirror-state";
+import { AttributeSpec, NodeType, Schema, MarkSpec, NodeSpec, Node, DOMSerializer, ResolvedPos, Fragment, Attrs, MarkType } from "prosemirror-model";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { InputRule } from "prosemirror-inputrules";
 import { Mappable } from "prosemirror-transform";
 import { toggleMark as toggleMark$1 } from "prosemirror-commands";
 type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
-type KeyBindings = Readonly<Record<string, Command | null>>;
 interface NodeAttrSpec extends AttributeSpec {
     type: string | ((type: NodeType) => boolean);
     attr: string;
@@ -47,6 +46,14 @@ type SpecMap<S> = Record<string, S> | {
 type NamesOf<S> = S extends Record<string, unknown> ? Extract<keyof S, string> : string;
 declare function defineNodes<const S extends SpecMap<NodeSpec>>(specs: S): Extension<NamesOf<S>>;
 declare function defineMarks<const S extends SpecMap<MarkSpec>>(specs: S): Extension<never, NamesOf<S>>;
+declare class Compartment {
+    static define(name?: string): Compartment;
+    of<E extends Extension>(extension: E): Extension<NodesOf<E>, MarksOf<E>>;
+    get(state: EditorState): Extension | undefined;
+    reconfigure(state: EditorState, extension: Extension): EditorState;
+    swap(extension: Extension): Command;
+}
+declare const defineCompartment: (name?: string) => Compartment;
 interface Components {
     nodes: Readonly<Record<string, NodeComponent>>;
     marks: Readonly<Record<string, MarkComponent>>;
@@ -112,14 +119,7 @@ declare function combineConfig<Options extends object, const Defaults extends {
     readonly [K in keyof Options]-?: unknown;
 }>(inputs: readonly Options[], defaults: Defaults): CombinedConfig<Options, Defaults>;
 declare function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O;
-declare class Compartment {
-    static define(name?: string): Compartment;
-    of<E extends Extension>(extension: E): Extension<NodesOf<E>, MarksOf<E>>;
-    get(state: EditorState): Extension | undefined;
-    reconfigure(state: EditorState, extension: Extension): EditorState;
-    swap(extension: Extension): Command;
-}
-declare const defineCompartment: (name?: string) => Compartment;
+type KeyBindings = Readonly<Record<string, Command | null>>;
 declare const defineInputRule: (rules: InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])) => Extension;
 interface EffectSpec<T> {
     map?(value: T, mapping: Mappable): T | undefined;
@@ -137,6 +137,14 @@ declare class Effect<T> {
 declare const defineEffect: <T = null>(spec?: EffectSpec<T>) => EffectType<T>;
 declare function effectValues<T>(tr: Transaction, type: EffectType<T>): T[];
 declare function addEffects(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
+declare function sequence(...commands: Command[]): Command;
+declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
+declare function allowDocChange(tr: Transaction): Transaction;
+declare class ViewPlugin<V extends PluginView> {
+    static define<V extends PluginView>(create: (view: EditorView) => V): ViewPlugin<V>;
+    readonly view: (view: EditorView) => PluginView;
+    get(view: EditorView): V | null;
+}
 interface TransactionUpdate {
     readonly view: EditorView;
     readonly transactions: readonly Transaction[];
@@ -151,7 +159,6 @@ declare function addTransactionListener(view: EditorView, listener: TransactionL
 declare function filterDispatch(state: EditorState, tr: Transaction): Transaction | null;
 declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
 type EditorMode = "edit" | "suggest" | "comment" | "view";
-declare function allowDocChange(tr: Transaction): Transaction;
 interface ModeOptions {
     mode?: EditorMode | undefined;
 }
@@ -159,6 +166,7 @@ declare function defineMode({ mode }?: ModeOptions): Extension;
 declare const setMode: (mode: EditorMode) => Command;
 declare function modeOf(state: EditorState): EditorMode;
 declare const isEditable: (state: EditorState) => boolean;
+declare const isInCode: ($pos: ResolvedPos) => boolean;
 type Content = Node | Record<string, unknown> | string;
 declare function parseContent(schema: Schema, content: Content): Node;
 interface GetHTMLOptions {
@@ -173,8 +181,6 @@ interface CreateStateOptions {
 }
 declare function createState(extension: Extension, { schema: given, content, selection }?: CreateStateOptions): EditorState;
 declare function setContent(content: Content): Command;
-declare function sequence(...commands: Command[]): Command;
-declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
 declare const toggleMark: (type: MarkType | string, attrs?: Attrs | null, options?: Parameters<typeof toggleMark$1>[2]) => Command;
 declare const setBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command;
 declare const toggleBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command;
@@ -212,14 +218,8 @@ declare const undo: NamedCommand;
 declare const redo: NamedCommand;
 declare const indent: NamedCommand;
 declare const outdent: NamedCommand;
-declare const isComposingKey: (event: KeyboardEvent) => boolean;
 declare const isDOMElement: (value: unknown) => value is Element;
-declare class ViewPlugin<V extends PluginView> {
-    constructor(create: (view: EditorView) => V);
-    readonly view: (view: EditorView) => PluginView;
-    get(view: EditorView): V | null;
-}
-declare const isInCode: ($pos: ResolvedPos) => boolean;
+declare const isComposingKey: (event: KeyboardEvent) => boolean;
 type DiagnosticCode = `${string}/${string}`;
 interface EditorDiagnostic {
     readonly code: DiagnosticCode;
@@ -253,21 +253,21 @@ declare function attrsReader<const A extends Readonly<Record<string, AttributeSp
 export { type AttrsOf, type CombinedConfig, type CommandOptions, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SpecMap, type TransactionListener, type TransactionUpdate, ViewPlugin, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, clearFormatting, combineConfig, createState, defineBlockMarks, defineCommand, defineCompartment, defineDispatchFilter, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectValues, enter, facetValue, filterDispatch, getHTML, getText, indent, insertNode, insertParagraph, isActive, isComposingKey, isDOMElement, isEditable, isEditorError, isInCode, isRemoteTransaction, keysOf, markSpecs, modeOf, nodeSpecs, onEffect, outdent, parseContent, redo, resolveExtension, sequence, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority };
 
 // ./binding
-import { EditorState, Transaction, Selection } from "prosemirror-state";
+import { Transaction, Selection, EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
+declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly string[]): Transaction;
+declare function carryOver(from: Transaction, to: Transaction, selection: Selection): Transaction;
+declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
 declare function recordTransactions(view: EditorView, startState: EditorState, applied: {
     state: EditorState;
     transactions: readonly Transaction[];
 }): void;
-declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly string[]): Transaction;
-declare function carryOver(from: Transaction, to: Transaction, selection: Selection): Transaction;
-declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
 declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
 export { carryOver, copyMeta, readMutations, rebaseTransaction, recordTransactions };
 
 // ./internal
 import { Schema, AttributeSpec, NodeType, DOMOutputSpec, Node as Node$1, Slice } from "prosemirror-model";
-import { Transaction, EditorState, Command, Plugin } from "prosemirror-state";
+import { Command, Transaction, EditorState, Plugin } from "prosemirror-state";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { InputRule } from "prosemirror-inputrules";
 import { Mappable, Mapping } from "prosemirror-transform";
@@ -290,10 +290,10 @@ declare class Facet<I, O = readonly I[]> {
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
 }
-type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
 type KeyBindings = Readonly<Record<string, Command | null>>;
-declare const plugins: Facet<PluginSource, readonly PluginSource[]>;
 declare const keymap: Facet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => KeyBindings), readonly (Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => KeyBindings))[]>;
+type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
+declare const plugins: Facet<PluginSource, readonly PluginSource[]>;
 declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
 declare const dispatchFilters: Facet<(tr: Transaction, state: EditorState) => Transaction | null, readonly ((tr: Transaction, state: EditorState) => Transaction | null)[]>;
 declare const blockMarks: Facet<readonly string[], readonly string[]>;
@@ -341,21 +341,6 @@ declare class Effect<T> {
     static define<T = null>(spec?: EffectSpec<T>): EffectType<T>;
 }
 declare function effectsIn(tr: Transaction): readonly Effect<unknown>[];
-declare const isAllowedDocChange: (tr: Transaction) => boolean;
-declare function changedMapping(tr: Transaction): Mapping;
-declare function mapPos(pos: number, mapping: Mappable): number | undefined;
-declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
-declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
-    from: number;
-    to: number;
-}[];
-declare const historyTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
-declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
-declare const skipHistory: (tr: Transaction) => Transaction;
-declare const skipsHistory: (tr: Transaction) => boolean;
-declare function imeCompositionOf(tr: Transaction): number | null;
-declare const setUndoGroup: (tr: Transaction, group: number) => Transaction;
-declare function undoGroupOf(tr: Transaction): number | null;
 declare const remoteEffect: EffectType<true>;
 declare const remoteTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 interface KeptPosition {
@@ -365,14 +350,29 @@ interface KeptPosition {
 declare const keptPositions: Facet<(state: EditorState) => readonly KeptPosition[], readonly ((state: EditorState) => readonly KeptPosition[])[]>;
 declare const positionFinders: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
 declare function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null;
+declare const historyTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
+declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
+declare const skipHistory: (tr: Transaction) => Transaction;
+declare const skipsHistory: (tr: Transaction) => boolean;
+declare function imeCompositionOf(tr: Transaction): number | null;
+declare const setUndoGroup: (tr: Transaction, group: number) => Transaction;
+declare function undoGroupOf(tr: Transaction): number | null;
+declare const isAllowedDocChange: (tr: Transaction) => boolean;
+declare function changedMapping(tr: Transaction): Mapping;
+declare function mapPos(pos: number, mapping: Mappable): number | undefined;
+declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
+declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
+    from: number;
+    to: number;
+}[];
+declare const isDOMNode: (value: unknown) => value is Node;
 declare function watchCompositions(doc: Document): void;
 declare const isComposing: (view: EditorView, event: KeyboardEvent) => boolean;
-declare const isDOMNode: (value: unknown) => value is Node;
 declare function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec;
+declare const randomId: () => string;
 declare const leafText: (leaf: Node$1) => string;
 declare function textSlice(schema: Schema, text: string): Slice;
 declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
-declare const randomId: () => string;
 type DiagnosticCode = `${string}/${string}`;
 interface EditorDiagnostic {
     readonly code: DiagnosticCode;

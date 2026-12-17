@@ -1,37 +1,206 @@
 import { type InputRule, inputRules as inputRulesPlugin } from "prosemirror-inputrules";
-import type { Schema } from "prosemirror-model";
+import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import * as builtin from "./builtins";
-import type { MarkComponent, NodeComponent } from "./builtins";
-import type { Compartment } from "./compartment";
-import { composingKeymap } from "./composing";
-import { transactionLog } from "./dispatch";
-import { addEffects, defineEffect, effectValues } from "./effect";
-import {
-  type Built,
-  byFacet,
-  configuration,
-  contentsOf,
-  type Extension,
-  type ExtensionContext,
-  type Facet,
-  isInput,
-  locate,
-  type MarksOf,
-  nodeOf,
-  type NodesOf,
-  outputOf,
-  type Part,
-  Priority,
-  sameItems,
-  type Swapped,
-} from "./facet";
+import { editorError } from "./diagnostic";
+import { transactionLog } from "./view";
+import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRules } from "./input-rules";
-import { clickCount } from "./view-internals";
-import { mac } from "./platform";
 import { assertIn, schemaOf } from "./schema";
-import { skipHistory } from "./history";
+import { addEffects, defineEffect, effectValues, skipHistory } from "./transaction";
+import {
+  Priority,
+  type ExtensionContext,
+  type Extension,
+  type NodesOf,
+  type MarksOf,
+  type Part,
+  makeExtension,
+  nodeOf,
+  type Facet,
+  defineFacet,
+  outputOf,
+  isInput,
+  sameItems,
+  byFacet,
+  type Built,
+  type Swapped,
+  configuration,
+  locate,
+  contentsOf,
+} from "./facet";
+import { type KeyBindings, keymap } from "./facet";
+// The built-in facets, whose inputs make the schema, the plugins, the keymaps and the node views.
+
+/** Plugins, or a function making them from the editor's context. */
+export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
+
+/** ProseMirror plugins, highest priority first. */
+export const plugins = defineFacet<PluginSource>({ name: "plugins" });
+
+/** Node views by node name, as ProseMirror's `nodeViews` prop. A node's highest view or component draws it. */
+export const nodeViews = defineFacet<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews" });
+
+/** Filters that replace or drop a dispatched transaction before it applies, highest priority first. */
+export const dispatchFilters = defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilters" });
+
+/** Marks, by name, that every node holding blocks allows as node marks. */
+export const blockMarks = defineFacet<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" });
+
+/** An attribute added to node types another extension defines, with how it reads from and writes to the DOM. */
+export interface NodeAttrSpec extends AttributeSpec {
+  /** The node types it goes on: a name, `"*"` for the `block` group, or a test of each type. */
+  type: string | ((type: NodeType) => boolean);
+  /** The attribute's name. */
+  attr: string;
+  /** The DOM attribute it is written as, or a function returning attributes to merge. */
+  toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined) | undefined;
+  /** Read it back from a parsed element. Defaults to the `toDOM` attribute when that is a string. */
+  parseDOM?: ((dom: HTMLElement) => unknown) | undefined;
+}
+
+/** Attributes added to existing node types. */
+export const nodeAttrs = defineFacet<NodeAttrSpec>({ name: "nodeAttrs" });
+
+/** Node types by name. The first (highest) of a name is the one in the schema. */
+export const nodeSpecs = defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" });
+/** Mark types by name. The first (highest) of a name wins. */
+export const markSpecs = defineFacet<{ name: string; spec: MarkSpec }>({ name: "marks" });
+
+/** The component types a UI framework's package declares, by declaration merging. */
+// biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
+export interface ComponentTypes {}
+/** What draws a node, as the framework declares it in `ComponentTypes`. */
+export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unknown;
+/** What draws a mark, as the framework declares it in `ComponentTypes`. */
+export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
+
+/** A UI framework's components that draw nodes, by node name. Ranked with `nodeViews`. */
+export const nodeComponents = defineFacet<{ name: string; component: NodeComponent }>({ name: "nodeComponents" });
+/** A UI framework's components that draw marks, by mark name. */
+export const markComponents = defineFacet<{ name: string; component: MarkComponent }>({ name: "markComponents" });
+
+/** Plugins, or a function making them from the editor's context. */
+export const definePlugin = (plugin: PluginSource): Extension => plugins.of(plugin);
+
+/** A keymap, or a function making one from the editor's context. */
+export const defineKeymap = (keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension => keymap.of(keys);
+
+/** Node views by node name. */
+export const defineNodeViews = (views: Readonly<Record<string, NodeViewConstructor>>): Extension => nodeViews.of(views);
+
+/** An attribute added to existing node types. */
+export const defineNodeAttr = (spec: NodeAttrSpec): Extension => nodeAttrs.of(spec);
+
+/** A filter that replaces or drops each dispatched transaction before it applies. */
+export const defineDispatchFilter = (filter: (tr: Transaction, state: EditorState) => Transaction | null): Extension => dispatchFilters.of(filter);
+
+/** Marks that every node holding blocks allows as node marks. */
+export const defineBlockMarks = (marks: readonly string[]): Extension => blockMarks.of(marks);
+
+/** Specs by name: a record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
+export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
+
+type NamesOf<S> = S extends Record<string, unknown> ? Extract<keyof S, string> : string;
+
+const isOrderedMap = <S>(map: SpecMap<S>): map is { forEach(fn: (name: string, spec: S) => void): void } => typeof map.forEach === "function";
+
+function entriesOf<S>(map: SpecMap<S>): [string, S][] {
+  if (!isOrderedMap(map)) return Object.entries(map);
+  const out: [string, S][] = [];
+  map.forEach((name, spec) => void out.push([name, spec]));
+  return out;
+}
+
+/** One extension of the parts of several. */
+const flat = <Nodes extends string, Marks extends string>(extensions: Extension[]): Extension<Nodes, Marks> =>
+  makeExtension({ parts: extensions.flatMap((e) => nodeOf(e).parts ?? []), children: null, priority: undefined });
+
+/** Node types from a spec map, in its order. */
+export function defineNodes<const S extends SpecMap<NodeSpec>>(specs: S): Extension<NamesOf<S>> {
+  return flat(entriesOf<NodeSpec>(specs).map(([name, spec]) => nodeSpecs.of({ name, spec })));
+}
+
+/** Mark types from a spec map, in its order. */
+export function defineMarks<const S extends SpecMap<MarkSpec>>(specs: S): Extension<never, NamesOf<S>> {
+  return flat(entriesOf<MarkSpec>(specs).map(([name, spec]) => markSpecs.of({ name, spec })));
+}
+
+let compartmentCount = 0;
+
+/** A part of the configuration that can be swapped while the editor runs. It holds plugins, keys, rules and facet values, not nodes or marks. */
+export class Compartment {
+  private constructor(
+    /** @internal */
+    readonly name: string,
+  ) {}
+
+  /** Define a compartment, named for debugging. */
+  static define(name = `compartment${++compartmentCount}`): Compartment {
+    return new Compartment(name);
+  }
+
+  /** The compartment in an extension tree, holding `extension` until it is reconfigured. */
+  of<E extends Extension>(extension: E): Extension<NodesOf<E>, MarksOf<E>> {
+    return makeExtension({ parts: null, children: [extension], priority: undefined, compartment: this });
+  }
+
+  /** What the compartment holds in `state`, or undefined when it isn't in it. */
+  get(state: EditorState): Extension | undefined {
+    const built = locate(state);
+    if (!built) return undefined;
+    const contents = contentsOf(state);
+    if (contents.has(this)) return contents.get(this);
+    let found: Extension | undefined;
+    const walk = (ext: Extension) => {
+      if (found) return;
+      const node = nodeOf(ext);
+      if (node.compartment === this) return void (found = node.children?.[0]);
+      // Into what a compartment holds now, as `flatten` does, so one swapped in is found.
+      const held = node.compartment && contents.get(node.compartment);
+      for (const child of held ? [held] : (node.children ?? [])) walk(child);
+    };
+    walk(built.root);
+    return found;
+  }
+
+  /** `state` with the compartment holding `extension`, plugins in both keeping their state. */
+  reconfigure(state: EditorState, extension: Extension): EditorState {
+    const built = locate(state);
+    if (!built)
+      throw editorError(
+        "core/cant-reconfigure",
+        `"${this.name}" can't be reconfigured: this state wasn't made from an extension (createState or resolveExtension).`,
+      );
+    const contents = new Map(contentsOf(state)).set(this, extension);
+    const { plugins } = resolveExtension(built.root, { schema: state.schema, compartments: contents, state });
+    const outside = state.plugins.filter((p) => !built.plugins.includes(p));
+    return state.reconfigure({ plugins: [...plugins, ...outside] });
+  }
+
+  /**
+   * A command that swaps what the compartment holds in a transaction, for code that can dispatch but
+   * doesn't own the state. Only facet values may change this way; it throws when plugins, keys, rules
+   * or nodes would.
+   */
+  swap(extension: Extension): Command {
+    return (state, dispatch) => {
+      const built = locate(state);
+      const held = this.get(state);
+      if (!built || held === undefined || held === extension) return false;
+      if (!swappedValues(built, new Map(contentsOf(state)).set(this, extension)))
+        throw editorError(
+          "core/cant-swap",
+          `"${this.name}" can't be swapped in a transaction: it would change plugins, keys, rules, nodes or views. Reconfigure the state: compartment.reconfigure(state, extension).`,
+        );
+      dispatch?.(addSwap(state.tr, this, extension));
+      return true;
+    };
+  }
+}
+
+/** `Compartment.define(name)`. */
+export const defineCompartment = (name?: string): Compartment => Compartment.define(name);
 
 /**
  * Every part in an extension tree, highest priority first, each once, where it is highest. A
@@ -155,7 +324,7 @@ export function resolveExtension<E extends Extension>(
   const schema = existing ?? schemaOf(groups);
   if (existing) assertIn(existing, groups);
   const before = (state?.schema === schema && locate(state)) || null;
-  // The same configuration again: its plugins, the one that marks it and all, keep their state.
+  // The same configuration again: its pluginList, the one that marks it and all, keep their state.
   if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, contents))
     return { schema: typed<E>(schema), plugins: [...before.plugins], components: before.made.components };
   const old = before?.made;
@@ -163,45 +332,45 @@ export function resolveExtension<E extends Extension>(
   const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
   const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
   const commandKeys = new Map<Command, Set<string>>();
-  const plugins: Plugin[] = [];
+  const pluginList: Plugin[] = [];
   const rules: InputRule[] = [];
   const views: Record<string, NodeViewConstructor> = {};
-  const nodeComponents: Record<string, NodeComponent> = {};
-  const markComponents: Record<string, MarkComponent> = {};
-  // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
+  const nodeComponentList: Record<string, NodeComponent> = {};
+  const markComponentList: Record<string, MarkComponent> = {};
+  // The one input-rules plugin goes where the highest rule is, so rules keep their place among pluginList.
   let rulesAt = -1;
   // Keys a keymap bound to `null`, which no lower keymap gets.
   const unbound = new Set<string>();
   for (const part of parts) {
-    if (isInput(part, builtin.plugins)) {
+    if (isInput(part, plugins)) {
       const source = part.value;
-      plugins.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (isInput(part, builtin.keymap)) {
+      pluginList.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (isInput(part, keymap)) {
       const source = part.value;
       const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? source(ctx) : source]);
-      const keymap = resolveKeymap(bindings, old?.keymaps.get(part), unbound, commandKeys);
-      keymaps.set(part, keymap);
-      plugins.push(keymap.plugin);
+      const resolved = resolveKeymap(bindings, old?.keymaps.get(part), unbound, commandKeys);
+      keymaps.set(part, resolved);
+      pluginList.push(resolved.plugin);
     } else if (isInput(part, inputRules)) {
-      if (rulesAt < 0) rulesAt = plugins.length;
+      if (rulesAt < 0) rulesAt = pluginList.length;
       const source = part.value;
       rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (isInput(part, builtin.nodeViews)) {
+    } else if (isInput(part, nodeViews)) {
       // A node has one view: the highest of its views and components.
-      for (const [name, view] of Object.entries(part.value)) if (!(name in nodeComponents)) views[name] ??= view;
-    } else if (isInput(part, builtin.nodeComponents)) {
+      for (const [name, view] of Object.entries(part.value)) if (!(name in nodeComponentList)) views[name] ??= view;
+    } else if (isInput(part, nodeComponents)) {
       const { name, component } = part.value;
-      if (!(name in views)) nodeComponents[name] ??= component;
-    } else if (isInput(part, builtin.markComponents)) {
-      markComponents[part.value.name] ??= part.value.component;
+      if (!(name in views)) nodeComponentList[name] ??= component;
+    } else if (isInput(part, markComponents)) {
+      markComponentList[part.value.name] ??= part.value.component;
     }
   }
   const rulesPlugin = resolveRules(old?.rulesPlugin ?? null, rules);
-  if (rulesPlugin) plugins.splice(rulesAt, 0, rulesPlugin.plugin);
+  if (rulesPlugin) pluginList.splice(rulesAt, 0, rulesPlugin.plugin);
   const viewsPlugin = resolveViews(old?.viewsPlugin ?? null, views);
-  if (viewsPlugin) plugins.push(viewsPlugin.plugin);
-  plugins.push(clickCount, transactionLog);
-  const components = resolveComponents(old?.components, nodeComponents, markComponents);
+  if (viewsPlugin) pluginList.push(viewsPlugin.plugin);
+  pluginList.push(clickCount, transactionLog);
+  const components = resolveComponents(old?.components, nodeComponentList, markComponentList);
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
   const built = configuration(
     values,
@@ -211,8 +380,8 @@ export function resolveExtension<E extends Extension>(
     { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components },
     applySwaps,
   );
-  plugins.push(built.plugin);
-  const out = firstOfEachKey(plugins);
+  pluginList.push(built.plugin);
+  const out = firstOfEachKey(pluginList);
   built.plugins = out;
   return { schema: typed<E>(schema), plugins: out, components };
 }
@@ -321,17 +490,17 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
 
 /** The facets whose inputs only a new configuration applies. */
 const builtinFacets: readonly Facet<never, unknown>[] = [
-  builtin.nodeSpecs,
-  builtin.markSpecs,
-  builtin.nodeAttrs,
-  builtin.blockMarks,
-  builtin.dispatchFilters,
-  builtin.plugins,
-  builtin.keymap,
+  nodeSpecs,
+  markSpecs,
+  nodeAttrs,
+  blockMarks,
+  dispatchFilters,
+  plugins,
+  keymap,
   inputRules,
-  builtin.nodeViews,
-  builtin.nodeComponents,
-  builtin.markComponents,
+  nodeViews,
+  nodeComponents,
+  markComponents,
 ];
 
 /** A compartment given other contents by a transaction: `compartment.swap`. */

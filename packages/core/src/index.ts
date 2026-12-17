@@ -1,4 +1,5 @@
-export { Compartment, defineCompartment } from "./compartment";
+export type { KeyBindings } from "./facet";
+export { Compartment, defineCompartment } from "./config";
 export {
   type CombinedConfig,
   combineConfig,
@@ -27,15 +28,14 @@ export {
   definePlugin,
   markSpecs,
   nodeSpecs,
-  type KeyBindings,
   type MarkComponent,
   type NodeAttrSpec,
   type NodeComponent,
   type PluginSource,
   type SpecMap,
-} from "./builtins";
+} from "./config";
 export { defineInputRule } from "./input-rules";
-export { addEffects, defineEffect, Effect, type EffectSpec, EffectType, effectValues } from "./effect";
+export { addEffects, defineEffect, Effect, type EffectSpec, EffectType, effectValues } from "./transaction";
 export {
   addTransactionListener,
   dispatchTransaction,
@@ -44,13 +44,13 @@ export {
   type TransactionListener,
   type TransactionUpdate,
   transactionListeners,
-} from "./dispatch";
-export { allowDocChange, type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
+} from "./view";
+export { type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
-export { type CreateStateOptions, createState, setContent } from "./state";
-export { resolveExtension, type ResolveExtensionOptions, type ResolvedExtension, type Components } from "./resolve";
+export { type CreateStateOptions, createState, setContent } from "./content";
+export { resolveExtension, type ResolveExtensionOptions, type ResolvedExtension, type Components } from "./config";
 export { sequence } from "./transaction";
-export { isRemoteTransaction } from "./remote";
+export { isRemoteTransaction } from "./transaction";
 export {
   ariaKeyShortcuts,
   clearFormatting,
@@ -74,9 +74,10 @@ export {
   toggleWrap,
   undo,
 } from "./commands";
-export { isComposingKey } from "./composing";
+export { isComposingKey } from "./dom";
 export { isDOMElement } from "./dom";
-export { ViewPlugin } from "./plugin-view";
-export { isInCode } from "./text";
+export { ViewPlugin } from "./view";
+export { isInCode } from "./content";
 export { type DiagnosticCode, type EditorDiagnostic, type EditorError, isEditorError } from "./diagnostic";
 export { attrsReader, type AttrsOf } from "./attrs";
+export { allowDocChange } from "./transaction";

@@ -10,7 +10,7 @@ import { CompletionView } from "./view";
 
 /** The plugin, reading its sources and options from each state (from facets). */
 export function autocompletePlugin(read: (state: EditorState) => Filled<AutocompleteOptions>): Plugin<PluginState> {
-  const completions = new ViewPlugin((view) => new CompletionView(view, read));
+  const completions = ViewPlugin.define((view) => new CompletionView(view, read));
   return new Plugin<PluginState>({
     key,
     state: {

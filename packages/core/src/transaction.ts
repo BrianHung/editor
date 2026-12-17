@@ -1,9 +1,88 @@
-import type { Command, EditorState, Selection, Transaction } from "prosemirror-state";
-import { Mapping, StepMap } from "prosemirror-transform";
+import { type Command, type EditorState, PluginKey, type Selection, type Transaction } from "prosemirror-state";
+import { type Mappable, Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
-import { effectsIn, mapEffects, setEffects, type Effect } from "./effect";
-import { allowDocChange, isAllowedDocChange } from "./mode";
-import { skipHistory, skipsHistory } from "./history";
+import { defineFacet, facetValue } from "./facet";
+
+/** How an effect's value moves through a change: undefined when the change deletes it. */
+export interface EffectSpec<T> {
+  map?(value: T, mapping: Mappable): T | undefined;
+}
+
+/** A type of state effect, made with `Effect.define`. */
+export class EffectType<T> {
+  /** @internal */
+  constructor(
+    /** @internal */
+    readonly spec: EffectSpec<T>,
+  ) {}
+
+  /** An effect of this type holding `value`. */
+  of(value: T): Effect<T> {
+    return new Effect(this, value);
+  }
+}
+
+/** A value a transaction carries to the plugins that read it, as CodeMirror's `StateEffect`. */
+export class Effect<T> {
+  /** @internal */
+  constructor(
+    readonly type: EffectType<T>,
+    readonly value: T,
+  ) {}
+
+  /** This effect mapped through `mapping`, or undefined when that deletes it. */
+  map(mapping: Mappable): Effect<T> | undefined {
+    const { spec } = this.type;
+    const mapped = spec.map ? spec.map(this.value, mapping) : this.value;
+    return mapped === undefined ? undefined : mapped === this.value ? this : new Effect(this.type, mapped);
+  }
+
+  /** Whether this effect is of the given type. */
+  is<U>(type: EffectType<U>): this is Effect<U> {
+    const own: unknown = this.type;
+    return own === type;
+  }
+
+  /** Define a new effect type. Without `map`, values are kept as they are through changes. */
+  static define<T = null>(spec: EffectSpec<T> = {}): EffectType<T> {
+    return new EffectType(spec);
+  }
+}
+
+/** `Effect.define`. */
+export const defineEffect = <T = null>(spec: EffectSpec<T> = {}): EffectType<T> => Effect.define(spec);
+
+/** `effects`, each mapped through `mapping`, without those it deletes. */
+export function mapEffects(effects: readonly Effect<unknown>[], mapping: Mappable): Effect<unknown>[] {
+  const result: Effect<unknown>[] = [];
+  for (const effect of effects) {
+    const mapped = effect.map(mapping);
+    if (mapped) result.push(mapped);
+  }
+  return result;
+}
+
+const effectsKey = new PluginKey("effects");
+
+/** The effects `tr` carries, in the order they were added. */
+export function effectsIn(tr: Transaction): readonly Effect<unknown>[] {
+  return tr.getMeta(effectsKey) ?? [];
+}
+
+/** The values of `tr`'s effects of `type`, in order. */
+export function effectValues<T>(tr: Transaction, type: EffectType<T>): T[] {
+  const values: T[] = [];
+  for (const effect of effectsIn(tr)) if (effect.is(type)) values.push(effect.value);
+  return values;
+}
+
+/** Replace the effects `tr` carries. */
+export const setEffects = (tr: Transaction, effects: readonly Effect<unknown>[]): Transaction => tr.setMeta(effectsKey, effects.length ? effects : undefined);
+
+/** Add effects to `tr`, after those it carries. Returns `tr`. */
+export function addEffects(tr: Transaction, ...effects: Effect<unknown>[]): Transaction {
+  return setEffects(tr, [...effectsIn(tr), ...effects]);
+}
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 
@@ -113,3 +192,125 @@ export function sequence(...commands: Command[]): Command {
     return true;
   };
 }
+
+// Another peer's edits, told apart from this editor's own.
+
+/** The effect that marks a transaction as another peer's edit. */
+export const remoteEffect = defineEffect<true>();
+
+/** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
+export const remoteTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "remoteTransactions" });
+
+/** Whether `tr` brings in another peer's edit. `state` is any state of the editor. */
+export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
+  if (effectValues(tr, remoteEffect).length) return true;
+  for (const recognise of facetValue(state, remoteTransactions)) if (recognise(tr)) return true;
+  return false;
+}
+
+/** A position to find again after another peer's change: `assoc` -1 to stay after what is before it, 1 before what is after it. */
+export interface KeptPosition {
+  pos: number;
+  assoc: -1 | 1;
+}
+
+/**
+ * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
+ * ends, say. A binding that can follow them (`positionFinders`) keeps them before the change comes.
+ */
+export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
+
+/**
+ * A binding's way to find positions again after another peer's change, where `changedMapping`,
+ * which diffs a change written as one step over the whole document, can only guess: beside a
+ * repeated character it can't tell which one was typed. Given the change, it answers where a kept
+ * position went, or null for one it doesn't know.
+ */
+export const positionFinders = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
+  name: "positionFinders",
+});
+
+/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinders`). */
+export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
+  for (const find of facetValue(state, positionFinders)) {
+    const found = find(tr, state);
+    if (found) return found;
+  }
+  return null;
+}
+
+// What an undo history reads from a transaction. The view numbers an IME's compositions from 1 in
+// the `composition` meta, and prosemirror-history merges the edits that share a value of it. An undo
+// group is a meta of its own, which only `historyComposition` turns into a `composition` value, below
+// -1 where neither the view nor the history's reset (-1) writes, and only on a transaction no IME
+// made: so a grouping can never make an IME's text look like anyone else's. Only this module reads or
+// sets `composition` (`check-helpers`).
+
+/**
+ * Tests that tell undo and redo apart from other edits: prosemirror-history's (`defineHistory` adds
+ * it) and a collaboration binding's own undo manager's (`defineYjsSync`, `defineLoroSync`).
+ */
+export const historyTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "historyTransactions" });
+
+/**
+ * Whether `tr` undoes or redoes an edit made in this editor, by any history it has
+ * (`historyTransactions`). Such a transaction is this editor's own, never another peer's, even
+ * when a binding applies it as it applies a peer's change. `state` is any state of the editor.
+ */
+export function isUndoRedo(tr: Transaction, state: EditorState): boolean {
+  for (const recognise of facetValue(state, historyTransactions)) if (recognise(tr)) return true;
+  return false;
+}
+
+/**
+ * Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
+ * y-prosemirror's and the bindings' `addToHistory: false`): a selection, a view's bookkeeping, or a
+ * change undo should step over. Returns the transaction.
+ */
+export const skipHistory = (tr: Transaction): Transaction => tr.setMeta("addToHistory", false);
+
+/** Whether `tr` is kept out of the undo history (`skipHistory`). */
+export const skipsHistory = (tr: Transaction): boolean => tr.getMeta("addToHistory") === false;
+
+/**
+ * The IME composition `tr` types text for, by the number the view gives it, or null when an IME
+ * didn't make it. A limit or a review lets such text through until the composition ends.
+ */
+export function imeCompositionOf(tr: Transaction): number | null {
+  const id: unknown = tr.getMeta("composition");
+  return typeof id === "number" && id > 0 ? id : null;
+}
+
+const undoGroupKey = new PluginKey<number>("undoGroup");
+
+/**
+ * Put `tr` in undo group `group` (0 or more): prosemirror-history undoes the edits of one group,
+ * made one after another, together, wherever each is. Returns the transaction.
+ */
+export const setUndoGroup = (tr: Transaction, group: number): Transaction => tr.setMeta(undoGroupKey, group);
+
+/** The undo group `setUndoGroup` put `tr` in, or null. */
+export function undoGroupOf(tr: Transaction): number | null {
+  const group: unknown = tr.getMeta(undoGroupKey);
+  return typeof group === "number" ? group : null;
+}
+
+/**
+ * `tr` with its undo group where prosemirror-history reads it, once every dispatch filter has run.
+ * An IME's text keeps the view's number, which the history merges by on its own.
+ */
+export function historyComposition(tr: Transaction): Transaction {
+  const group = undoGroupOf(tr);
+  return group === null || imeCompositionOf(tr) !== null ? tr : tr.setMeta("composition", -2 - group);
+}
+
+/** Lets a local change through in any mode. */
+const allowed = defineEffect<true>();
+
+/** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
+export function allowDocChange(tr: Transaction): Transaction {
+  return addEffects(tr, allowed.of(true));
+}
+
+/** Whether `tr` is marked with `allowDocChange`. */
+export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;

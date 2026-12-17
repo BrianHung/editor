@@ -70,7 +70,7 @@ class DropIndicator implements PluginView {
   }
 }
 
-const indicators = new ViewPlugin((view) => new DropIndicator(view));
+const indicators = ViewPlugin.define((view) => new DropIndicator(view));
 
 /**
  * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
