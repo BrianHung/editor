@@ -7,7 +7,7 @@ import type { Palette } from "@editor-components/extensions/color";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ComponentRef, forwardRef, type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
@@ -77,12 +77,9 @@ function Root({ extension = page, defaultContent, onDocChange, mode, children }:
 }
 
 /** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted. */
-const Content = forwardRef<ComponentRef<typeof Editor.Content>, ComponentProps<typeof Editor.Content>>(function Content(
-  { className, "aria-label": label = "Page text", ...props },
-  ref,
-) {
-  return <Editor.Content ref={ref} {...props} className={cn(findHighlights, className)} aria-label={label} />;
-});
+function Content({ className, "aria-label": label = "Page text", ...props }: ComponentProps<typeof Editor.Content>) {
+  return <Editor.Content aria-label={label} className={cn(findHighlights, className)} {...props} />;
+}
 
 /** Props for `PageEditor.Controls`. */
 export interface PageEditorControlsProps {
