@@ -1,5 +1,5 @@
 import { defineYjsCursors, defineYjsSync } from "@editor-components/collaboration/yjs";
-import { keymap, parseContent, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, definePlugin, parseContent, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineFile, defineImage, defineMediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
@@ -115,13 +115,13 @@ function yjs(r: Replica, seed?: string) {
     defineUploadPresence(awarenessUploads(r)),
     // Another peer's edits are known as theirs.
     defineYjsSync(r.fragment),
-    plugins.of(({ schema }) => {
+    definePlugin(({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
       undo ??= yUndoPlugin();
       return undo;
     }),
     defineYjsCursors({ awareness: r.awareness, user: r.person }),
-    withPriority(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+    withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
   );
 }
 

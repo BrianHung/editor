@@ -1,4 +1,4 @@
-import { defineNodes, deleteBackward, enter, indent, inputRules, keymap, outdent, plugins, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { type BlockType, blockTypes, turnInto } from "../block-types";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
@@ -141,19 +141,19 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     }),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
-    plugins.of(createListEventPlugin()),
+    definePlugin(createListEventPlugin()),
     defineFolding(labels),
-    plugins.of(unwrapBarePlainItems),
+    definePlugin(unwrapBarePlainItems),
     enter.handler(splitPlainLine),
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
     deleteBackward.handler(joinAfterList(isListNode)),
     indent.handler(indentList),
     outdent.handler(outdentList),
-    keymap.of({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
+    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
     toggleChecked.keymap,
     todoShortcuts,
-    inputRules.of(() => [
+    defineInputRule(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
       listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
         const order = Number(match[1]);

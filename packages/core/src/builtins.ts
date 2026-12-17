@@ -59,6 +59,24 @@ export const nodeComponents = Facet.define<{ name: string; component: NodeCompon
 /** A UI framework's components that draw marks, by mark name. */
 export const markComponents = Facet.define<{ name: string; component: MarkComponent }>({ name: "markComponents" });
 
+/** Plugins, or a function making them from the editor's context. */
+export const definePlugin = (plugin: PluginSource): Extension => plugins.of(plugin);
+
+/** A keymap, or a function making one from the editor's context. */
+export const defineKeymap = (keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension => keymap.of(keys);
+
+/** Node views by node name. */
+export const defineNodeViews = (views: Readonly<Record<string, NodeViewConstructor>>): Extension => nodeViews.of(views);
+
+/** An attribute added to existing node types. */
+export const defineNodeAttr = (spec: NodeAttrSpec): Extension => nodeAttrs.of(spec);
+
+/** A filter that replaces or drops each dispatched transaction before it applies. */
+export const defineDispatchFilter = (filter: (tr: Transaction, state: EditorState) => Transaction | null): Extension => dispatchFilters.of(filter);
+
+/** Marks that every node holding blocks allows as node marks. */
+export const defineBlockMarks = (marks: readonly string[]): Extension => blockMarks.of(marks);
+
 /** Specs by name: a record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
 

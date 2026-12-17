@@ -1,4 +1,4 @@
-import { type Extension, onEffect, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { definePlugin, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
@@ -65,7 +65,7 @@ export function defineComposer({ attachments = false, placeholderDecoration = tr
     // What `Composer.Root` swaps in from its props, ahead of the options here.
     rootSettings.of(union()),
     composerConfig.of({ editing, placeholder, streaming }),
-    plugins.of(composerPlugin(attachments)),
+    definePlugin(composerPlugin(attachments)),
     composerListener,
     // `cancelEdit`, `editLastMessage`, a refused send and `stopReply` are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),

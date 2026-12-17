@@ -1,4 +1,4 @@
-import { addEffects, effectValues, type Extension, onEffect, plugins, StateEffect, union, ViewPlugin } from "@editor-components/core";
+import { addEffects, definePlugin, effectValues, type Extension, onEffect, StateEffect, union, ViewPlugin } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -146,7 +146,7 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
     view: cursors.view,
   });
   return union(
-    plugins.of(plugin),
+    definePlugin(plugin),
     onEffect(replaceCollaborators, ({ moved }, { view }) => {
       const activity = cursors.get(view)?.activity;
       for (const id of moved) activity?.touch(id);

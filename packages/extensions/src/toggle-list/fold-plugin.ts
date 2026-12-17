@@ -1,12 +1,12 @@
 import {
   ariaKeyShortcuts,
+  definePlugin,
   deleteBackward,
   deleteForward,
   effectValues,
   enter,
   insertParagraph,
   keysOf,
-  plugins,
   Priority,
   union,
   withPriority,
@@ -202,7 +202,7 @@ const foldPlugin = (labels: ToggleLabels) =>
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
     union(
-      plugins.of(foldPlugin({ ...english, ...labels })),
+      definePlugin(foldPlugin({ ...english, ...labels })),
       toggleFold.keymap,
       enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
       deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),

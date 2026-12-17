@@ -1,4 +1,4 @@
-import { addEffects, effectValues, plugins, StateEffect } from "@editor-components/core";
+import { addEffects, definePlugin, effectValues, StateEffect } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -13,7 +13,7 @@ const setFocused = StateEffect.define<boolean>();
  * `@editor-components/extensions/styles.css` shades with `--editor-inactive-selection`.
  */
 export function defineInactiveSelection() {
-  return plugins.of(
+  return definePlugin(
     new Plugin<boolean>({
       key,
       state: {

@@ -4,7 +4,7 @@
  * value into what CSS draws, and a palette, if the app has one, gives each name its light and dark.
  */
 
-import { defineMarks, nodeAttrs, union } from "@editor-components/core";
+import { defineMarks, defineNodeAttr, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
@@ -50,7 +50,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
   const nodeTypes = new Set(blocks);
   // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
   const blockAttr = (kind: ColorKind) =>
-    nodeAttrs.of({
+    defineNodeAttr({
       type: (type: NodeType) => nodeTypes.has(type.name),
       attr: kind,
       default: null,

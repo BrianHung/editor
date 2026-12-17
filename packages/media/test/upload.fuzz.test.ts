@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { addEffects, Compartment, defineMode, type EditorMode, plugins, setMode, undo, union } from "@editor-components/core";
+import { addEffects, Compartment, defineMode, definePlugin, type EditorMode, setMode, undo, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
@@ -83,7 +83,7 @@ async function execute(actions: Action[]) {
       calls.push(call);
     });
   let locked = false;
-  const lock = plugins.of(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
+  const lock = definePlugin(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
   const ed = setup(union(defineBasicExtension(), defineImage({ upload }), defineFile({ upload }), defineMode({ mode: "edit" }), lock), PAGE);
   const { view } = ed;
   const errors: string[] = [];

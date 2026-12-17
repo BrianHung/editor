@@ -1,4 +1,4 @@
-import { defineCommand, defineMarks, inputRules, Priority, toggleMark, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
@@ -25,6 +25,6 @@ export function defineStrike() {
       },
     }),
     toggleStrike.keymap,
-    inputRules.of(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
+    defineInputRule(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
   );
 }

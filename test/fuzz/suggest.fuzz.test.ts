@@ -3,10 +3,10 @@ import {
   addEffects,
   createState,
   defineMode,
+  definePlugin,
   deleteBackward,
   enter,
   type Extension,
-  plugins,
   setBlockType,
   toggleMark,
   undo,
@@ -48,7 +48,7 @@ const suggesting = (clientID: string): Extension =>
     defineBasicExtension(),
     defineSuggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
     defineMode({ mode: "suggest" }),
-    plugins.of(() => collab({ clientID })),
+    definePlugin(() => collab({ clientID })),
   );
 
 /** `doc` with every suggestion accepted, or rejected. */
@@ -91,7 +91,7 @@ async function execute(actions: Action[]) {
     union(
       defineBasicExtension(),
       defineSuggestions(),
-      plugins.of(() => collab({ clientID: "b" })),
+      definePlugin(() => collab({ clientID: "b" })),
     ),
     { content },
   );

@@ -13,12 +13,12 @@ npm install @editor-components/core
 ## Usage
 
 ```ts
-import { blockMarks, Compartment, createState, defineMarks, defineNodes, dispatchFilters, dispatchTransaction, effectValues, Facet, inputRules, isActive, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, sequence, StateEffect, StateEffectType, union } from "@editor-components/core";
+import { createState, defineMarks, defineNodes, definePlugin, dispatchTransaction, isActive, sequence, union } from "@editor-components/core";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
-const extension = union(defineNodes(nodes), defineMarks(marks), plugins.of(history()));
+const extension = union(defineNodes(nodes), defineMarks(marks), definePlugin(history()));
 const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view, "strong");
@@ -26,7 +26,7 @@ isActive(view, "strong");
 
 Give a plain view core's `dispatchTransaction`, as above: it runs the extensions' dispatch filters and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
 
-An extension is an opaque value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `nodeAttrs`, `blockMarks`, `plugins`, `dispatchFilters`, `keymap`, `inputRules`, `nodeViews`, `nodeComponents`, `markComponents`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule` and `defineNodeViews` are shorthand for their `of`. Every input rule goes into one prosemirror-inputrules plugin, and `defineInputRule` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high priority) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through `nodeComponents` and `markComponents`, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolveExtension(extension)` returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
+An extension is an opaque value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `facets.nodeAttrs`, `facets.blockMarks`, `facets.plugins`, `facets.dispatchFilters`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.nodeComponents`, `facets.markComponents`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule` and `defineNodeViews` are shorthand for their `of`. Every input rule goes into one prosemirror-inputrules plugin, and `defineInputRule` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high priority) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through `facets.nodeComponents` and `facets.markComponents`, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolveExtension(extension)` returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
 
 An extension's type carries the names of the nodes and marks it defines, so `resolveExtension(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
@@ -38,7 +38,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `transactionListeners`, `onEffect`, `addTransactionListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `dispatchTransaction` | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
-| `filterDispatch` | The transaction a view dispatches in place of another, through `dispatchFilters`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
+| `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `readMutations` (from `@editor-components/core/binding`) | `readMutations(view, mutations)`: the transactions prosemirror-view's own observer makes of DOM mutations, held rather than dispatched, for a binding that draws the DOM itself and must read an edit the browser made without `beforeinput` (`Editor.Root` does). It uses the view's `readDOMChange` where prosemirror-view has one ([proposed upstream](../../docs/upstream/prosemirror-view-read-dom-change.md)), and otherwise its private reader, checked first: null where a release keeps it otherwise. |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf`, `ariaKeyShortcuts` | Commands that extensions add handlers to, with `command.handler(fn)` (or `command.keyHandler(fn)`, for its keys alone), rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to, and `ariaKeyShortcuts(keys)` writes them for `aria-keyshortcuts`. |
@@ -68,7 +68,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 A plugin's state changes by what a transaction carries to it. An effect is a typed value for that, as CodeMirror's `StateEffect` is, in place of a `setMeta` shape that each side has to agree on:
 
 ```ts
-import { addEffects, blockMarks, Compartment, dispatchFilters, effectValues, Facet, inputRules, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, StateEffect, StateEffectType } from "@editor-components/core";
+import { addEffects, effectValues, StateEffect } from "@editor-components/core";
 
 const setOpen = StateEffect.define<boolean>();
 
@@ -94,7 +94,7 @@ const openMenu = StateEffect.define<number>({
 An effect that no plugin state keeps is an event: something that happens because of a transaction, such as a callback running or focus moving. Listen for it rather than counting it in state:
 
 ```ts
-import { addEffects, blockMarks, Compartment, dispatchFilters, effectValues, Facet, inputRules, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, onEffect, plugins, StateEffect, StateEffectType, transactionListeners, union } from "@editor-components/core";
+import { addEffects, onEffect, StateEffect, transactionListeners, union } from "@editor-components/core";
 
 const cancelled = StateEffect.define<null>();
 const extension = union(
@@ -130,7 +130,7 @@ const withController = union(extension, controller.extension);
 
 ## Dispatch filters
 
-`dispatchFilters` is what a view dispatches in place of a transaction, highest priority first: a filter returns the transaction, another in its place (the suggest mode records an edit as a suggestion), or `null` to drop it, and the filters after never see a dropped one. `filterDispatch(state, tr)` runs them; `Editor.Root` and core's `dispatchTransaction` do on every dispatch, and a view whose state you keep yourself does before it applies one:
+`facets.dispatchFilters` is what a view dispatches in place of a transaction, highest priority first: a filter returns the transaction, another in its place (the suggest mode records an edit as a suggestion), or `null` to drop it, and the filters after never see a dropped one. `filterDispatch(state, tr)` runs them; `Editor.Root` and core's `dispatchTransaction` do on every dispatch, and a view whose state you keep yourself does before it applies one:
 
 ```ts
 function dispatch(this: EditorView, tr: Transaction) {
@@ -147,10 +147,10 @@ function dispatch(this: EditorView, tr: Transaction) {
 A facet is an extension point that any package can define. Extensions add inputs to it, and `facetValue(state, facet)` reads them combined, highest priority first:
 
 ```ts
-import { blockMarks, Compartment, dispatchFilters, effectValues, Facet, facetValue, inputRules, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, StateEffect, StateEffectType, union } from "@editor-components/core";
+import { definePlugin, Facet, facetValue, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
-export const toolbarButtons = Facet.define<Button>({ enables: plugins.of(toolbarPlugin) });
+export const toolbarButtons = Facet.define<Button>({ enables: definePlugin(toolbarPlugin) });
 
 // In another package, or an app:
 const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
@@ -164,7 +164,7 @@ const buttons = facetValue(view.state, toolbarButtons);
 A facet's value is known for a configuration: in any state with `facetValue`, and while plugins are made, so a plugin function reads it from its context:
 
 ```ts
-const help = plugins.of((ctx) => helpPlugin(ctx.facet(keymap)));
+const help = definePlugin((ctx) => helpPlugin(ctx.facet(facets.keymaps)));
 ```
 
 The values live in one plugin per configuration, so `state.reconfigure` with a different configuration starts them afresh.
@@ -174,7 +174,7 @@ The values live in one plugin per configuration, so `state.reconfigure` with a d
 A compartment is a part of the configuration that can change while the editor runs:
 
 ```ts
-import { blockMarks, Compartment, dispatchFilters, effectValues, Facet, inputRules, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, StateEffect, StateEffectType, union } from "@editor-components/core";
+import { Compartment, union } from "@editor-components/core";
 
 const spelling = new Compartment();
 const state = createState(union(page, spelling.of(defineSpellcheck())));
@@ -204,7 +204,7 @@ A swap changes facet values only, so a plugin sees it when it reads the facet as
 | `"view"` | Select and copy text, open links, fold toggles | Doesn't change |
 
 ```ts
-import { blockMarks, Compartment, createState, defineMode, dispatchFilters, effectValues, Facet, inputRules, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, setMode, StateEffect, StateEffectType, union } from "@editor-components/core";
+import { createState, defineMode, setMode, union } from "@editor-components/core";
 
 const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
 setMode("comment")(view.state, view.dispatch);
@@ -219,7 +219,7 @@ In `"comment"` and `"view"` the text isn't editable (`contenteditable="false"`) 
 `defineCommand({ name, keys, fallback })` returns a ProseMirror `Command` that extensions add handlers to. Run, it tries each handler in priority order until one applies, then the fallback. Its keys are bound once, at low priority, as soon as an extension adds a handler, so a key and a button run the same chain:
 
 ```ts
-import { blockMarks, Compartment, dispatchFilters, effectValues, enter, Facet, inputRules, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, Priority, StateEffect, StateEffectType, withPriority } from "@editor-components/core";
+import { enter, Priority, withPriority } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
 const quoteKeys = enter.handler(leaveQuote);
@@ -262,11 +262,11 @@ historyTransactions.of(isUndoRedo);
 A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:
 
 ```ts
-import { blockMarks, Compartment, dispatchFilters, effectValues, Facet, inputRules, isRemoteTransaction, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, StateEffect, StateEffectType } from "@editor-components/core";
+import { definePlugin, isRemoteTransaction } from "@editor-components/core";
 import { changedRanges } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
 
-const ids = plugins.of(
+const ids = definePlugin(
   new Plugin({
     appendTransaction(transactions, _old, state) {
       // Only what this peer's own transactions wrote; a remote one's ranges still move them.
@@ -284,7 +284,7 @@ can switch on it rather than on its words. An error is a standard `Error`, `Rang
 `TypeError` with a `code`; a warning ends with `[code]`.
 
 ```ts
-import { blockMarks, Compartment, dispatchFilters, effectValues, Facet, inputRules, isEditorError, keymap, markComponents, nodeAttrs, nodeComponents, nodeViews, plugins, StateEffect, StateEffectType } from "@editor-components/core";
+import { isEditorError } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 
 if (isEditorError(error, "core/cant-swap")) state = compartment.reconfigure(state, extension);

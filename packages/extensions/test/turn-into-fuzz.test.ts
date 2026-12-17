@@ -1,4 +1,4 @@
-import { createState, nodeAttrs, undo, union } from "@editor-components/core";
+import { createState, defineNodeAttr, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { markdownOf } from "@editor-components/markdown";
@@ -122,7 +122,7 @@ function titles(doc: Node, from: number, to: number): string[] {
  * An id on every block, as block-ids keeps one, but without its plugin, which would give back an id
  * a command dropped: the command itself must keep it.
  */
-const ids = nodeAttrs.of({ type: (type) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType, attr: "id", default: null });
+const ids = defineNodeAttr({ type: (type) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType, attr: "id", default: null });
 
 const texts = (doc: Node) => {
   const out: string[] = [];

@@ -30,7 +30,7 @@ The adapters are entries of their own (`/yjs`, `/loro`, `/automerge`), and each 
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineYjsCursors, defineYjsSync } from "@editor-components/collaboration/yjs";
-import { Compartment, keymap, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
@@ -43,9 +43,9 @@ const awareness = new Awareness(ydoc);
 const extension = union(
   defineBasicExtension(),
   defineYjsSync(fragment),
-  plugins.of(yUndoPlugin()),
+  definePlugin(yUndoPlugin()),
   defineYjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
-  withPriority(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+  withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
 );
 ```
 
@@ -63,7 +63,7 @@ const extension = union(
 import { Presence, Repo } from "@automerge/automerge-repo";
 import { basicSchemaAdapter as adapter } from "@automerge/prosemirror";
 import { defineAutomergeCursors, defineAutomergeSync } from "@editor-components/collaboration/automerge";
-import { Compartment, defineMarks, defineNodes, keymap, plugins, union } from "@editor-components/core";
+import { defineMarks, defineNodes, union } from "@editor-components/core";
 
 // Your repo syncs through its network adapter; the text lives at `path` in the document.
 const handle = new Repo().create({ text: "" });
@@ -92,7 +92,7 @@ Its blocks map to a schema it describes, so the editor takes that schema's nodes
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineLoroCursors, defineLoroSync } from "@editor-components/collaboration/loro";
-import { Compartment, keymap, plugins, union } from "@editor-components/core";
+import { definePlugin, union } from "@editor-components/core";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin } from "loro-prosemirror";
 
@@ -102,7 +102,7 @@ const store = new CursorEphemeralStore(doc.peerIdStr);
 const extension = union(
   defineBasicExtension(),
   defineLoroSync({ doc }),
-  plugins.of(LoroUndoPlugin({ doc })),
+  definePlugin(LoroUndoPlugin({ doc })),
   defineLoroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```
@@ -114,7 +114,7 @@ With another binding, give `defineCollaborationCursors` people with positions in
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineCollaborationCursors, setCollaborators } from "@editor-components/collaboration";
-import { Compartment, keymap, plugins, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 
 const extension = union(defineBasicExtension(), defineCollaborationCursors());
 
@@ -138,7 +138,7 @@ A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs
 Each editor's binding is in it from the start; what the switch changes is a compartment holding the connection, a plugin (`definePlugin`) whose view joins the replica to the network and leaves when it is destroyed:
 
 ```tsx
-import { Compartment, type Extension, keymap, plugins, union } from "@editor-components/core";
+import { Compartment, type Extension, union } from "@editor-components/core";
 import { useCompartment } from "@editor-components/react";
 
 // `binding` is one of the above; `connection` is a plugin whose view joins the network.

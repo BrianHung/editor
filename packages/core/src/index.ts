@@ -15,25 +15,23 @@ export {
   withPriority,
 } from "./facet";
 export {
-  blockMarks,
   type ComponentTypes,
+  defineBlockMarks,
+  defineDispatchFilter,
+  defineKeymap,
   defineMarks,
+  defineNodeAttr,
   defineNodes,
-  dispatchFilters,
+  defineNodeViews,
+  definePlugin,
   type KeyBindings,
-  keymap,
   type MarkComponent,
-  markComponents,
   type NodeAttrSpec,
-  nodeAttrs,
   type NodeComponent,
-  nodeComponents,
-  nodeViews,
   type PluginSource,
-  plugins,
   type SpecMap,
 } from "./builtins";
-export { inputRules } from "./input-rules";
+export { defineInputRule } from "./input-rules";
 export { addEffects, effectValues, StateEffect, type StateEffectSpec, StateEffectType } from "./effect";
 export { addTransactionListener, dispatchTransaction, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./dispatch";
 export { allowDocChange, type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";

@@ -1,7 +1,7 @@
 import { type EditorState, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { createState, defineNodes, plugins, union, ViewPlugin } from "../src";
+import { createState, defineNodes, definePlugin, union, ViewPlugin } from "../src";
 
 const nodes = defineNodes({
   doc: { content: "paragraph+" },
@@ -26,7 +26,7 @@ const plugin = new Plugin({ view: counter.view });
 const tick = () => new Promise<void>((resolve) => queueMicrotask(resolve));
 
 function view() {
-  return new EditorView(document.createElement("div"), { state: createState(union(nodes, plugins.of(plugin))) });
+  return new EditorView(document.createElement("div"), { state: createState(union(nodes, definePlugin(plugin))) });
 }
 
 test("each editor has its own instance, reached from its view", () => {
@@ -76,7 +76,7 @@ test("asked for before its plugin's view is made, as a React part's effect asks,
       return {};
     },
   });
-  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, plugins.of([asks, plugin]))) });
+  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, definePlugin([asks, plugin]))) });
   expect(early).toBeInstanceOf(Counter);
   expect(counter.get(v)).toBe(early);
   v.dispatch(v.state.tr.insertText("a"));

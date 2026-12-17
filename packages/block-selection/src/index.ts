@@ -1,11 +1,11 @@
 import {
+  defineKeymap,
+  definePlugin,
   deleteBackward,
   deleteForward,
   effectValues,
   enter,
   isRemoteTransaction,
-  keymap,
-  plugins,
   Priority,
   union,
   withPriority,
@@ -60,7 +60,7 @@ export interface BlockSelectionOptions {
  */
 export function defineBlockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
   return union(
-    plugins.of(
+    definePlugin(
       new Plugin<SelectionBookmark | null>({
         key,
         state: {
@@ -127,7 +127,7 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
       }),
     ),
     withPriority(
-      keymap.of({
+      defineKeymap({
         ArrowUp: moveBlockSelection(-1),
         ArrowDown: moveBlockSelection(1),
         "Shift-ArrowUp": extendBlockSelection(-1),
@@ -139,10 +139,10 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
       union(enter.handler(editBlockSelection), deleteBackward.handler(deleteBlockSelection), deleteForward.handler(deleteBlockSelection)),
       Priority.high,
     ),
-    keymap.of({ "Mod-a": selectAllBlocks }),
+    defineKeymap({ "Mod-a": selectAllBlocks }),
     // Last, so an open menu, find or an equation takes Escape first.
     withPriority(
-      keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) }),
+      defineKeymap({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) }),
       Priority.low,
     ),
   );

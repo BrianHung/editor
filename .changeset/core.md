@@ -21,7 +21,7 @@ New `leafText(leaf)`, a leaf's text as `getText` reads it (its `leafText`, a new
 
 Breaking: a listener's update is one per dispatch, with `transactions` in place of `tr`: write `transactionListeners.of(({ transactions }) => …)`, and `effectsOf` over each. A plain view needs core's `dispatchTransaction` (or `recordTransactions` in its own) for its listeners and `onEffect` to hear anything but gaps.
 
-`defineEffect({ map })` gives an effect that holds positions a way to move, as CodeMirror's `StateEffect.define({ map })`, and is dropped when its place is gone. `sequence` maps each command's effects through the steps of the commands after it. The effects that hold positions (block selection, code block menu, comments, folds, invisible characters, math, media's picker, the date picker, table previews) have one.
+`StateEffect.define({ map })` gives an effect that holds positions a way to move, as CodeMirror's `StateEffect.define({ map })`, and is dropped when its place is gone. `sequence` maps each command's effects through the steps of the commands after it. The effects that hold positions (block selection, code block menu, comments, folds, invisible characters, math, media's picker, the date picker, table previews) have one.
 
 `rebaseTransaction(tr, applied, state)`: a transaction made from a document the editor has moved past, as one on the newest state, its steps mapped over what was applied since as prosemirror-collab's `rebaseSteps` does, its selection and effects with them, and its meta. Null when it carries a plugin's own meta (an undo's history), which is that plugin's state for the older document.
 
@@ -31,14 +31,14 @@ Breaking: `rebaseTransaction` and `recordTransactions` are in `@editor-component
 - Breaking: `setCursor` is no longer exported; nor is mapping a list of effects, which `sequence` does for you.
 - `isActive(state, type, attrs?)` takes a `NodeType` or `MarkType` as well as a name, as the commands do.
 - Breaking: plugins are no longer shared by schema. A plugin factory runs once per editor, and `resolve(extension, { schema, state })` hands back the plugins `state`'s configuration made, as CodeMirror's `Configuration.resolve` reuses the old state's. Reconfiguring a running editor by hand passes its state: `state.reconfigure({ plugins: resolve(more, { schema: state.schema, state }).plugins })`.
-- Breaking: `effectOf(tr, kind)` reads only a kind declared `defineEffect<T>({ set: true })`, a `SetEffectType`, whose each effect sets the whole value. Read any other kind in order with `effectsIn(tr)` or `effectsOf(tr, kind)`, so an effect that adds or changes part of a value never loses one of two in a `sequence`.
+- Breaking: `effectValues(tr, kind).at(-1)` reads only a kind declared `StateEffect.define<T>()`, a `SetEffectType`, whose each effect sets the whole value. Read any other kind in order with `effectsIn(tr)` or `effectsOf(tr, kind)`, so an effect that adds or changes part of a value never loses one of two in a `sequence`.
 - `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) are named commands, run by whichever history the editor has: `defineHistory` (in `@editor-components/extensions/history`) adds prosemirror-history's as their handlers, and a collaboration binding can add its own.
 - A node has one view: the highest of its node views and its framework components (`defineNodeComponents` in `@editor-components/react`) draws it, by priority as any facet's inputs are ranked, and `resolve` leaves the others out.
 - `isDOMElement(value)` and `isDOMNode(value)` tell a DOM node by its `nodeType`, as prosemirror-view does, so a check holds for an editor in an iframe, whose nodes `instanceof Element` calls foreign. Every package uses them.
 
 `addAttrs(spec, attrs)` puts attributes on a `DOMOutputSpec`'s outer element, a style after the one it has: what node attributes and a color serializer write with. Building a schema is its own module, and a reconfiguration builds a new record of what it made, reading the old state's and leaving it as it was.
 
-- `ViewPlugin` and `pluginViewOf(view, plugin)`: a plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`. `new Plugin({ view: plugin.view })`; the instance is kept through a reconfigure, shown the state it missed, and destroyed a microtask after its editor or plugin is gone. Every package keeps an editor's own state in one, where it kept a map by view.
+- `ViewPlugin` and `plugin.get(view)`: a plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`. `new Plugin({ view: plugin.view })`; the instance is kept through a reconfigure, shown the state it missed, and destroyed a microtask after its editor or plugin is gone. Every package keeps an editor's own state in one, where it kept a map by view.
 
 Core's API is frozen for v3's pre-releases: a test snapshots every name and signature in its built declarations, and a change to them needs a changeset marked breaking and an updated snapshot (DESIGN.md, "Core API").
 
@@ -46,10 +46,10 @@ Core's API is frozen for v3's pre-releases: a test snapshots every name and sign
 - Breaking: a facet's `combine`, `default`, `enables` and `name` are internal. A `Facet` shows only `of`.
 - Breaking: `resolve(extension, { schema, compartments, state })` takes the schema in its options: write `resolve(extension, { schema: state.schema, state })` for `resolve(extension, state.schema, { state })`, and `resolve(extension, { schema })` for `resolve(extension, schema)`.
 - Breaking: `isAllowedIn` and `extendWith` are no longer exported. The mode's filter and `sequence` use them; nothing else did.
-- Breaking: `remoteEffect` is a `SetEffectType<true>`: mark another peer's edit with `remoteEffect.of(true)`, as before; `remoteEffect.of(false)` no longer type-checks.
+- Breaking: `remoteEffect` is a `StateEffectType<true>`: mark another peer's edit with `remoteEffect.of(true)`, as before; `remoteEffect.of(false)` no longer type-checks.
 - `definePlugin` takes any `PluginSource`, a readonly array included.
 - `setContent(content)` parses the content only when it dispatches, so asking whether it applies reads nothing.
-- `pluginViewOf(view, plugin)` answers null once the plugin's instance went with its destroyed editor, as CodeMirror's `view.plugin(p)` does, rather than making one nothing would destroy; it finds a plugin given to the view itself (`new EditorView(place, { plugins })`) too. `destroy` runs a microtask after the editor lets the plugin go, which is now documented.
+- `plugin.get(view)` answers null once the plugin's instance went with its destroyed editor, as CodeMirror's `view.plugin(p)` does, rather than making one nothing would destroy; it finds a plugin given to the view itself (`new EditorView(place, { plugins })`) too. `destroy` runs a microtask after the editor lets the plugin go, which is now documented.
 
 - Breaking: `isNode` and `isElement` are `isDOMNode` and `isDOMElement`. In a ProseMirror library a bare `Node` is a document node, and most callers handle both, so the name says which at every call.
 - `sequence`'s doc says what a dry run answers: whether each command applies to the state as it is, not to the state the ones before it would leave. A step that may have nothing left to do returns true either way.

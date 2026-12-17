@@ -6,17 +6,18 @@ import {
   Compartment,
   createState,
   defineCommand,
+  defineKeymap,
   defineMarks,
   defineNodes,
+  definePlugin,
   Facet,
   facetValue,
-  keymap,
-  plugins,
   Priority,
   resolveExtension,
   union,
   withPriority,
 } from "../src";
+import { keymap, } from "../src/internal";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -34,7 +35,7 @@ describe("facets", () => {
 
   test("enables adds its extension once, however many inputs there are", () => {
     let made = 0;
-    const plugin = plugins.of(() => {
+    const plugin = definePlugin(() => {
       made++;
       return new Plugin({});
     });
@@ -63,11 +64,11 @@ describe("facets", () => {
 describe("reading facets while plugins are made", () => {
   test("a plugin reads them while it is made", () => {
     let bound: string[] = [];
-    const help = plugins.of((ctx) => {
+    const help = definePlugin((ctx) => {
       bound = ctx.facet(keymap).flatMap((k) => Object.keys(k));
       return [];
     });
-    resolveExtension(union(base, help, keymap.of({ "Mod-b": () => true }), keymap.of({ "Mod-i": () => true })));
+    resolveExtension(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
     expect(bound).toEqual(["Mod-b", "Mod-i"]);
   });
 });
@@ -109,15 +110,15 @@ describe("compartments", () => {
 
   test("a swap that would change plugins or keys throws: only a reconfiguration makes those", () => {
     const slot = new Compartment();
-    const state = createState(union(base, slot.of(keymap.of({}))));
-    expect(() => slot.swap(keymap.of({ "Mod-b": () => true }))(state)).toThrow(/reconfigure/);
+    const state = createState(union(base, slot.of(defineKeymap({}))));
+    expect(() => slot.swap(defineKeymap({ "Mod-b": () => true }))(state)).toThrow(/reconfigure/);
   });
 
   test("a plugin that read a facet is made again when a compartment changes it", () => {
     const names = Facet.define<string>();
     const slot = new Compartment();
     const seen: (readonly string[])[] = [];
-    const reader = plugins.of((ctx) => {
+    const reader = definePlugin((ctx) => {
       seen.push(ctx.facet(names));
       return [];
     });

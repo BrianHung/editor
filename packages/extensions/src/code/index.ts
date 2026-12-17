@@ -1,4 +1,4 @@
-import { defineCommand, defineMarks, inputRules, Priority, toggleMark, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 import { markType } from "../utils/schema";
 
@@ -13,6 +13,6 @@ export function defineCode() {
   return union(
     defineMarks({ code: { excludes: "code link color", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] } }),
     toggleCode.keymap,
-    inputRules.of(({ schema }) => markRule(/`([^`]+)`$/, markType(schema, "code"))),
+    defineInputRule(({ schema }) => markRule(/`([^`]+)`$/, markType(schema, "code"))),
   );
 }

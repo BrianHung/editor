@@ -3,13 +3,13 @@ import {
   Compartment,
   createState,
   defineCommand,
-  dispatchFilters,
+  defineDispatchFilter,
+  defineKeymap,
   type EditorMode,
   effectValues,
   Facet,
   facetValue,
   isActive,
-  keymap,
   Priority,
   StateEffect,
   undo,
@@ -121,7 +121,7 @@ test("a part outside Root says where it belongs", () => {
 });
 
 const f2Seen: string[] = [];
-const f2 = keymap.of({ F2: () => (f2Seen.push("F2"), true) });
+const f2 = defineKeymap({ F2: () => (f2Seen.push("F2"), true) });
 
 function Menu() {
   useExtension(f2);
@@ -169,7 +169,7 @@ function Shortcut({ label, ran, priority }: { label: string; ran: string[]; prio
 const keymapRan: string[] = [];
 const sendCommand = defineCommand({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
 const menuOpen = { current: false };
-const menuKeys = withPriority(keymap.of({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
+const menuKeys = withPriority(defineKeymap({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
 const keymapExtension = union(defineDoc(), defineParagraph(), defineText(), sendCommand.keymap, menuKeys);
 
 function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
@@ -589,7 +589,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   const states: EditorState[] = [];
   const dropping = union(
     extension,
-    dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+    defineDispatchFilter((tr) => (tr.getMeta("drop") ? null : tr)),
   );
   render(
     <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>

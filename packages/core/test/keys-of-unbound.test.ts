@@ -1,6 +1,6 @@
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { ariaKeyShortcuts, createState, defineCommand, defineNodes, keymap, keysOf, Priority, union, withPriority } from "../src";
+import { ariaKeyShortcuts, createState, defineCommand, defineKeymap, defineNodes, keysOf, Priority, union, withPriority } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -10,7 +10,7 @@ const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content:
 test("keysOf leaves out a key a higher keymap unbound with null", () => {
   let ran = 0;
   const toggle = defineCommand({ name: "toggle", keys: ["Mod-Enter"], fallback: () => (ran++, true) });
-  const state = createState(union(base, toggle.keymap, withPriority(keymap.of({ "Mod-Enter": null }), Priority.highest)));
+  const state = createState(union(base, toggle.keymap, withPriority(defineKeymap({ "Mod-Enter": null }), Priority.highest)));
   const view = new EditorView(document.createElement("div"), { state });
   view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, metaKey: true })));
   view.destroy();

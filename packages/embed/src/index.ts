@@ -1,4 +1,4 @@
-import { defineNodes, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
@@ -70,7 +70,7 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
     // Last of all: any link the others don't take.
     ...(generic ? [withPriority(embedProviders.of(genericProvider), Priority.lowest)] : []),
     withPriority(
-      plugins.of(() => embedPlugins({ fetchBookmark })),
+      definePlugin(() => embedPlugins({ fetchBookmark })),
       Priority.high,
     ),
     blockTypes.of({

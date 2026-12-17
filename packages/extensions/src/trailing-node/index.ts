@@ -1,4 +1,4 @@
-import { isRemoteTransaction, plugins } from "@editor-components/core";
+import { definePlugin, isRemoteTransaction } from "@editor-components/core";
 import { changedMapping } from "@editor-components/core/internal";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
@@ -16,7 +16,7 @@ const key = new PluginKey("trailing-node");
  * block something else.
  */
 export function defineTrailingNode({ node = "paragraph" }: TrailingNodeOptions = {}) {
-  return plugins.of(
+  return definePlugin(
     ({ schema }) =>
       new Plugin({
         key,

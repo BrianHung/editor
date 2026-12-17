@@ -4,7 +4,7 @@ import { Composer as ComposerPrimitive } from "@editor-components/composer/react
 import { indentCodeLines, leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { indent, keymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, indent, Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
@@ -95,7 +95,7 @@ function useChatGPTMessage() {
       return true;
     };
     return union(
-      withPriority(keymap.of({ Backspace: dropTool }), Priority.highest),
+      withPriority(defineKeymap({ Backspace: dropTool }), Priority.highest),
       defineChatGPTMenus({
         onTool: setTool,
         onCommand: (command) => latest.current.run(command),
@@ -115,7 +115,7 @@ function useChatGPTMessage() {
       sendOnEnter(),
       newLineOnShiftEnter(),
       recallOnArrows(),
-      withPriority(keymap.of({ "Mod-e": () => true }), Priority.high),
+      withPriority(defineKeymap({ "Mod-e": () => true }), Priority.high),
       editLink.bind([]),
       defineTable({ resizable: false, stickyHeader: false }),
       defineMessage({

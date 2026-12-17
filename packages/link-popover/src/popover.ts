@@ -1,4 +1,4 @@
-import { addEffects, defineCommand, Facet, facetValue, isRemoteTransaction, plugins, Priority, StateEffect, union } from "@editor-components/core";
+import { addEffects, defineCommand, definePlugin, Facet, facetValue, isRemoteTransaction, Priority, StateEffect, union } from "@editor-components/core";
 import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -139,5 +139,5 @@ export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], prior
  * the card the pointer opens never shows over the popover's own link.
  */
 export function defineLinkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
-  return union(plugins.of(linkPopoverPlugin(atCursor)), editLink.keymap);
+  return union(definePlugin(linkPopoverPlugin(atCursor)), editLink.keymap);
 }

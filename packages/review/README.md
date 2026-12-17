@@ -11,7 +11,7 @@ npm install @editor-components/review
 ## Usage
 
 ```tsx
-import { blockMarks, dispatchFilters, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { defineReview, showReview } from "@editor-components/review";
@@ -128,7 +128,7 @@ An edit diffs again only the top-level blocks it wrote (`changedRanges`), widene
 `defineSuggestions()` records suggestions in the `"suggest"` mode (`defineMode`, or `Editor.Root`'s `mode`), and makes `proposeEdit` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
 
 ```tsx
-import { blockMarks, dispatchFilters, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineSuggestions } from "@editor-components/review";
 
 const extension = union(defineBasicExtension(), defineSuggestions());
@@ -140,9 +140,9 @@ const extension = union(defineBasicExtension(), defineSuggestions());
 |---|---|
 | Typed content | An `insertion` mark (`<ins data-id>`) |
 | Content deleted within a block | Kept, with a `deletion` mark (`<del data-id>`) |
-| Any other edit (a paste, Enter, a join, a list, a mark, a heading's level) | The blocks it changed, kept with a `deletion` mark, then the blocks it made, with an `insertion` mark: node marks, which every node holding blocks allows (`blockMarks`) |
+| Any other edit (a paste, Enter, a join, a list, a mark, a heading's level) | The blocks it changed, kept with a `deletion` mark, then the blocks it made, with an `insertion` mark: node marks, which every node holding blocks allows (`facets.blockMarks`) |
 
-The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
+The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`facets.dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 
 Each edit is recorded first by prosemirror-suggest-changes, as fine-grained as it goes: typed and deleted text, an inserted break, a join, a changed type. Its record is kept when it settles exactly, checked over the blocks the edit touched: rejected, the document is as before; accepted, as the edit made it. What it can't record so (a code block's text, some edits across blocks) is recorded as the blocks it changed replaced: in the deepest node holding them all, the blocks as they were stay, marked deleted, followed by what the edit made of them, marked inserted. Blocks already suggested for insertion are replaced for real, so editing your own suggestion doesn't pile up copies. A block marked deleted is no longer the document's. An edit over all of one (a range deleted, typed or pasted over, Select All and Delete, a mark) leaves it as it is, still its own suggestion, and the rest of the edit is recorded. Any other edit that changes one can't be recorded, as there is nothing there to act on and accepting it would bring the struck text back: typing in it, a join into it (Backspace or Delete beside it), a range that starts or ends inside it, or a Turn into over it is refused, and the block selected to show why. A Turn into of a block after one, that its place couldn't hold once the struck block is settled (a list item's paragraph made a heading, where the item must start with a paragraph), is left out, as the edit mode leaves it out. Accepted, an edit beside a struck block gives the text the edit mode would, in the same order, with the same marks and in blocks of the same types, but they may be parted otherwise, as the struck block stays where it was, its own suggestion, until it is settled. A list keeps its struck items, so text the edit mode would have joined out of the list into the block after stays in the list as its paragraph; and a range across a struck block leaves the blocks on either side of it parted and nested as they were, where the edit mode joins them. A mark's edges may also differ by whitespace, as toggling one leaves the whitespace at a selection's ends unmarked and suggestions part the text there differently. Commands built with `sequence` (Turn into a list, a toggle, a quote) are recorded as their whole edit.
 

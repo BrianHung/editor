@@ -4,7 +4,7 @@ import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-component
 import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { defineAutocomplete } from "@editor-components/autocomplete";
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { undoGrouping } from "@editor-components/extensions/history";
 import { defineMarkdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
@@ -62,7 +62,7 @@ const claudeMessage = () =>
     definePasteAsAttachment(),
     sendOnEnter(),
     newLineOnShiftEnter(),
-    withPriority(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
+    withPriority(defineKeymap({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
     editLink.bind([]),
     defineMessage({
       blocks: ["list", "quote", "code"],

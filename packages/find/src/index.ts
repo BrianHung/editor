@@ -1,4 +1,4 @@
-import { keymap, plugins, union } from "@editor-components/core";
+import { defineKeymap, definePlugin, union } from "@editor-components/core";
 import { findNext, findPrev, search } from "prosemirror-search";
 import { closeFind, findPlugin, openFind, revealSelectedMatch } from "./plugin";
 
@@ -25,8 +25,8 @@ export { findNext, findPrev } from "prosemirror-search";
  */
 export function defineFind() {
   return union(
-    plugins.of(() => [findPlugin(), search()]),
+    definePlugin(() => [findPlugin(), search()]),
     revealSelectedMatch,
-    keymap.of({ "Mod-f": openFind, "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind }),
+    defineKeymap({ "Mod-f": openFind, "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind }),
   );
 }

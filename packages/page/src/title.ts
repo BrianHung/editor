@@ -1,4 +1,4 @@
-import { defineNodes, deleteBackward, deleteForward, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, definePlugin, deleteBackward, deleteForward, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -30,7 +30,7 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
       },
     }),
     withPriority(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1))), Priority.high),
-    plugins.of(
+    definePlugin(
       new Plugin({
         props: {
           decorations: ({ doc }) => {

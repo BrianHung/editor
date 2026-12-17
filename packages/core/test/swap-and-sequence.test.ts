@@ -1,7 +1,7 @@
 import { history, undoDepth } from "prosemirror-history";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { Compartment, createState, defineNodes, Facet, facetValue, plugins, sequence, union } from "../src";
+import { Compartment, createState, defineNodes, definePlugin, Facet, facetValue, sequence, union } from "../src";
 
 const nodes = defineNodes({
   doc: { content: "block+" },
@@ -15,7 +15,7 @@ describe("compartment.swap", () => {
     const slot = new Compartment();
     let seen = -1;
     // A plugin that reads the facet once, as it is made, the way ctx.facet invites.
-    const reader = plugins.of((ctx) => {
+    const reader = definePlugin((ctx) => {
       const value = ctx.facet(limit);
       return new Plugin({ view: () => ((seen = value), {}) });
     });
@@ -55,7 +55,7 @@ describe("compartment.swap", () => {
 describe("sequence", () => {
   test("a normalizer's addToHistory: false on its appended transaction doesn't take the whole command out of undo", () => {
     // A normalizer, as the conventions ask one to be: local only, out of history.
-    const normalizer = plugins.of(
+    const normalizer = definePlugin(
       new Plugin({
         appendTransaction(trs, _old, state) {
           if (!trs.some((tr) => tr.docChanged)) return null;
@@ -65,7 +65,7 @@ describe("sequence", () => {
         },
       }),
     );
-    const state = createState(union(nodes, normalizer, plugins.of(history())), { content: "<p>a</p>" });
+    const state = createState(union(nodes, normalizer, definePlugin(history())), { content: "<p>a</p>" });
     const type: Parameters<typeof sequence>[0] = (s, dispatch) => {
       dispatch?.(s.tr.insertText("b", 2));
       return true;

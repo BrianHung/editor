@@ -1,4 +1,4 @@
-import { defineNodes, keymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs } from "../block-types";
 import { textBlockType } from "../utils/text-block";
 import type { Command } from "prosemirror-state";
@@ -10,7 +10,7 @@ export const setParagraph: Command = setBlockTypeKeepingAttrs("paragraph");
 export function defineParagraph() {
   return union(
     withPriority(defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } }), Priority.highest),
-    keymap.of({ "Mod-Alt-0": setParagraph }),
+    defineKeymap({ "Mod-Alt-0": setParagraph }),
     blockTypes.of({ ...textBlockType, keys: "Mod-Alt-0" }),
   );
 }

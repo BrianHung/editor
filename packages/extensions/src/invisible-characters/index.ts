@@ -1,4 +1,4 @@
-import { addEffects, effectValues, plugins, StateEffect } from "@editor-components/core";
+import { addEffects, definePlugin, effectValues, StateEffect } from "@editor-components/core";
 import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -193,7 +193,7 @@ function followScreen(view: EditorView) {
  * `[data-slot="editor-invisible-character"]` decorations with a `data-kind`.
  */
 export function defineInvisibleCharacters({ visible = true }: InvisibleCharactersOptions = {}) {
-  return plugins.of(
+  return definePlugin(
     new Plugin<InvisibleCharactersState>({
       key,
       state: {

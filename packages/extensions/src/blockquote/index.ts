@@ -1,4 +1,4 @@
-import { defineCommand, defineNodes, enter, inputRules, insertParagraph, isActive, isInCode, Priority, toggleWrap, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineNodes, enter, insertParagraph, isActive, isInCode, Priority, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
@@ -52,7 +52,7 @@ export function defineBlockquote({ trigger = ">", enter: onEnter = "continue" }:
       },
     }),
     toggleBlockquote.keymap,
-    inputRules.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
+    defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
     blockTypes.of({
       id: "quote",
       title: "Quote",

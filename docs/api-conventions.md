@@ -72,7 +72,7 @@ defineCodeBlock();
   names in a snapshot.
 - Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
   is that map, as ProseMirror's own `nodeViews` prop is: `defineNodes({ … })`,
-  `nodeViews.of({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
+  `defineNodeViews({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
 - React node views come from `define<Kind>Views(options?)` in the `/react` entry, always plural, even
   for one node: `defineCodeBlockViews()`, `defineTableOfContentsViews()`. Add them beside the root
   extension: `union(defineMath(), defineMathViews())`.
@@ -113,7 +113,7 @@ as `setBlockType(type, attrs)` is.
 ```ts
 toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
-keymap.of({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
+defineKeymap({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
 acceptChange(id);
 ```
 
@@ -191,7 +191,7 @@ acceptChange(id);
 
 ## Keys
 
-Keys are one model: `keymap.of(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
+Keys are one model: `defineKeymap(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
 A key a higher keymap handles never reaches a lower one.
 
 - **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
@@ -202,10 +202,10 @@ A key a higher keymap handles never reaches a lower one.
   it with `editLink.bind(["Mod-Shift-k"])` and takes it off with `editLink.bind([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
   `keysOf(state, command)`, so it says the key the host chose.
-- **Unbind a key with `null`**: `withPriority(keymap.of({ Tab: null }), Priority.high)` takes Tab
+- **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
   from every keymap below it, so the browser has it (focus moves on). Modifier order doesn't matter.
   A key that should do nothing at all, the browser's own action included (⌘B in a box without
-  bold), is bound to a command that does nothing: `keymap.of({ "Mod-b": () => true })`.
+  bold), is bound to a command that does nothing: `defineKeymap({ "Mod-b": () => true })`.
 - **Priority decides who gets a key first**: an open menu's keys are bound at `highest`, a message
   box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
@@ -220,7 +220,7 @@ A key a higher keymap handles never reaches a lower one.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
 - A component's own shortcut, while it is mounted, is `useKeymap(keys, { priority })` in React:
-  `useExtension(withPriority(keymap.of(keys), priority))` whose commands are the latest render's.
+  `useExtension(withPriority(defineKeymap(keys), priority))` whose commands are the latest render's.
 - **A key that belongs to an IME composition is the IME's.** In the editor's text, keymaps go
   through `composingKeymap` and a `handleKeyDown` asks `isComposing(view, event)`. A text field of
   its own (a link's, an equation's, find's, an app's title) asks `isComposingKey(event)` first, of

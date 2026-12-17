@@ -1,12 +1,12 @@
 import {
   addEffects,
+  definePlugin,
   effectValues,
   Facet,
   facetValue,
   isEditable,
   isInCode,
   isRemoteTransaction,
-  plugins,
   Priority,
   StateEffect,
   withPriority,
@@ -90,7 +90,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
 export const pasteLinkChoices = Facet.define<PasteLinkChoice>({
   name: "pasteLinkChoices",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
-  enables: withPriority(plugins.of(pastedLinks), Priority.low),
+  enables: withPriority(definePlugin(pastedLinks), Priority.low),
 });
 
 /** The link just pasted over no selection, until anything else changes; null when there is none. */

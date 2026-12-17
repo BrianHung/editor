@@ -1,4 +1,4 @@
-import { createState, parseContent, plugins, union } from "@editor-components/core";
+import { createState, definePlugin, parseContent, union } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
@@ -36,7 +36,7 @@ async function peers(content: string) {
     state: createState(
       union(
         defineBasicExtension(),
-        plugins.of(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
+        definePlugin(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
         defineYjsCursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
       ),
     ),

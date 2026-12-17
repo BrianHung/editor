@@ -1,4 +1,4 @@
-import { nodeAttrs, plugins, union, ViewPlugin } from "@editor-components/core";
+import { defineNodeAttr, definePlugin, union, ViewPlugin } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -69,7 +69,7 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
 export function definePageAttrs() {
   return union(
     ...PAGE_ATTR_NAMES.map((attr) =>
-      nodeAttrs.of({
+      defineNodeAttr({
         type: "doc",
         attr,
         default: DEFAULT_PAGE_ATTRS[attr],
@@ -78,8 +78,8 @@ export function definePageAttrs() {
         },
       }),
     ),
-    plugins.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
-    plugins.of(pressKeepsPageStill),
+    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    definePlugin(pressKeepsPageStill),
   );
 }
 

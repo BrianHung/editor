@@ -2,10 +2,10 @@ import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
   addEffects,
-  dispatchFilters,
+  defineDispatchFilter,
+  definePlugin,
   type Extension,
   isRemoteTransaction,
-  plugins,
   Priority,
   transactionListeners,
   union,
@@ -222,7 +222,7 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
-  return union(collaborationCursors({ activity }), plugins.of([listen, publish]), published);
+  return union(collaborationCursors({ activity }), definePlugin([listen, publish]), published);
 }
 
 /** Options for `defineAutomergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */
@@ -292,12 +292,12 @@ export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncO
   };
   let made: { schema: Schema; plugin: ReturnType<typeof syncPlugin> } | null = null;
   return union(
-    plugins.of(({ schema }) => {
+    definePlugin(({ schema }) => {
       if (made?.schema !== schema) made = { schema, plugin: syncPlugin({ adapter: withSchema(adapter, schema), handle: noting, path }) };
       return made.plugin;
     }),
     withPriority(
-      dispatchFilters.of((tr) => {
+      defineDispatchFilter((tr) => {
         if (!applying) return tr;
         applying = false;
         return addEffects(tr, remoteEffect.of(true));

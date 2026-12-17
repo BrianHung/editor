@@ -1,4 +1,4 @@
-import { defineCommand, defineMarks, inputRules, Priority, toggleMark, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
@@ -30,6 +30,6 @@ export function defineBold({ delimiters = ["**"] }: BoldOptions = {}) {
       },
     }),
     toggleBold.keymap,
-    inputRules.of(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
+    defineInputRule(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
   );
 }

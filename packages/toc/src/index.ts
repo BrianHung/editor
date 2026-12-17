@@ -1,4 +1,4 @@
-import { addEffects, attrsReader, defineNodes, effectValues, isDOMElement, plugins, StateEffect, union } from "@editor-components/core";
+import { addEffects, attrsReader, defineNodes, definePlugin, effectValues, isDOMElement, StateEffect, union } from "@editor-components/core";
 import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
@@ -293,8 +293,8 @@ export const setTableOfContentsColor =
 export function defineTableOfContents() {
   return union(
     defineNodes({ table_of_contents: tableOfContentsSpec }),
-    plugins.of(outlinePlugin),
-    plugins.of(targetPlugin),
+    definePlugin(outlinePlugin),
+    definePlugin(targetPlugin),
     blockTypes.of({
       id: "table-of-contents",
       title: "Table of contents",

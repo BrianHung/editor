@@ -1,4 +1,4 @@
-import { addEffects, effectValues, type Extension, isRemoteTransaction, nodeAttrs, plugins, StateEffect, union } from "@editor-components/core";
+import { addEffects, defineNodeAttr, definePlugin, effectValues, type Extension, isRemoteTransaction, StateEffect, union } from "@editor-components/core";
 import { changedMapping, changedRanges, randomId } from "@editor-components/core/internal";
 import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -45,13 +45,13 @@ export function defineBlockIds({ types, generateId = randomId }: BlockIdsOptions
   const names = Array.isArray(types) ? new Set<string>(types) : null;
   const test = typeof types === "function" ? types : names ? (type: NodeType) => names.has(type.name) : isDefaultBlock;
   return union(
-    nodeAttrs.of({
+    defineNodeAttr({
       type: test,
       attr: BLOCK_ID,
       default: null,
       toDOM: "data-block-id",
     }),
-    plugins.of(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
+    definePlugin(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
   );
 }
 

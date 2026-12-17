@@ -1,4 +1,4 @@
-import { type Extension, plugins } from "@editor-components/core";
+import { definePlugin, type Extension } from "@editor-components/core";
 import type { CodeHighlightsOptions } from "./options";
 import { codeHighlightsPlugin, Loader } from "./plugin";
 
@@ -17,5 +17,5 @@ export { type CodeToken, cssVariablesTheme } from "./themes";
  */
 export function defineCodeHighlights(options: CodeHighlightsOptions): Extension {
   const loader = new Loader(options);
-  return plugins.of(() => codeHighlightsPlugin(loader));
+  return definePlugin(() => codeHighlightsPlugin(loader));
 }

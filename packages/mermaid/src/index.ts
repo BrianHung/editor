@@ -1,5 +1,5 @@
 import { codeBlockAttrsOf, targetCodeBlock } from "@editor-components/code-block";
-import { nodeAttrs } from "@editor-components/core";
+import { defineNodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 
@@ -44,7 +44,7 @@ export const setCodePreview =
  * `defineCodeBlockViews({ preview })`.
  */
 export function defineMermaid() {
-  return nodeAttrs.of({
+  return defineNodeAttr({
     type: "code_block",
     attr: "preview",
     default: null,

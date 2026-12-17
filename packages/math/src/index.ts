@@ -1,12 +1,12 @@
 import {
   defineCommand,
+  defineInputRule,
+  defineKeymap,
   defineNodes,
+  definePlugin,
   deleteBackward,
   deleteForward,
   enter,
-  inputRules,
-  keymap,
-  plugins,
   Priority,
   union,
   withPriority,
@@ -68,20 +68,20 @@ export const insertMathInline = defineCommand({ name: "insertMathInline", keys: 
 export function defineMath({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
     defineNodes({ math_block: mathBlockSpec }),
-    inputRules.of(() => [blockMathRule()]),
+    defineInputRule(() => [blockMathRule()]),
     withPriority(deleteBackward.handler(undoMathRule), Priority.highest),
     // Below the history's Backspace, which takes a conversion back first.
     deleteBackward.handler(mathDelete(false)),
     deleteForward.handler(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
-    withPriority(plugins.of(mathClipboardPlugin()), Priority.low),
+    withPriority(definePlugin(mathClipboardPlugin()), Priority.low),
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
     withPriority(enter.handler(mathEnter), Priority.high),
     withPriority(enter.handler(blockMathOnEnter), Priority.high),
     withPriority(
       union(
-        plugins.of(mathEditingPlugin(edit)),
-        keymap.of({
+        definePlugin(mathEditingPlugin(edit)),
+        defineKeymap({
           "Shift-Enter": mathNewline,
           Escape: closeMath,
           "Mod-a": mathSelectAll,
@@ -106,7 +106,7 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
       // The block's text becomes the equation's TeX.
       turnInto: turnInto(setBlockTypeKeepingAttrs("math_block")),
     }),
-    inline ? defineInlineMath() : plugins.of(inlineMathAsTex),
+    inline ? defineInlineMath() : definePlugin(inlineMathAsTex),
   );
 }
 
@@ -132,7 +132,7 @@ const inlineMathAsTex = new Plugin({
 const defineInlineMath = () =>
   union(
     defineNodes({ math_inline: mathInlineSpec }),
-    inputRules.of(({ schema }) => inlineMathRules(schema)),
+    defineInputRule(({ schema }) => inlineMathRules(schema)),
     insertMathInline.keymap,
     blockTypes.of({
       id: "math-inline",

@@ -1,4 +1,4 @@
-import { addEffects, effectValues, plugins, StateEffect } from "@editor-components/core";
+import { addEffects, definePlugin, effectValues, StateEffect } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -33,7 +33,7 @@ export interface FocusModeOptions {
  * `--editor-focus-mode-opacity`. Turn it on and off with `setFocusMode(on)` or `toggleFocusMode`.
  */
 export function defineFocusMode({ enabled = false }: FocusModeOptions = {}) {
-  return plugins.of(
+  return definePlugin(
     new Plugin<boolean>({
       key,
       state: {

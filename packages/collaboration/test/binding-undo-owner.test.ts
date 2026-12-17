@@ -1,5 +1,15 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { createState, defineMode, dispatchTransaction, type EditorMode, type Extension, parseContent, plugins, setMode, union } from "@editor-components/core";
+import {
+  createState,
+  defineMode,
+  definePlugin,
+  dispatchTransaction,
+  type EditorMode,
+  type Extension,
+  parseContent,
+  setMode,
+  union,
+} from "@editor-components/core";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, undo as loroUndo } from "loro-prosemirror";
 import { EditorView } from "prosemirror-view";
@@ -33,7 +43,7 @@ function yjs() {
       .map((p) => (p instanceof Y.XmlElement ? p.toArray().join("") : ""))
       .join("");
   const editor = (mode: EditorMode, undo = false) =>
-    mount(union(defineBasicExtension(), defineMode({ mode }), defineYjsSync(fragment), undo ? plugins.of(yUndoPlugin()) : union()));
+    mount(union(defineBasicExtension(), defineMode({ mode }), defineYjsSync(fragment), undo ? definePlugin(yUndoPlugin()) : union()));
   return { text, editor, undo: (view: EditorView) => yUndo(view.state) };
 }
 
@@ -62,7 +72,7 @@ test.each([
     "Loro",
     async () => {
       const doc: LoroDocType = new LoroDoc();
-      const view = mount(union(defineBasicExtension(), defineMode(), defineLoroSync({ doc }), plugins.of(LoroUndoPlugin({ doc }))));
+      const view = mount(union(defineBasicExtension(), defineMode(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))));
       await settle();
       // What another editor of the document loads.
       const text = () => {

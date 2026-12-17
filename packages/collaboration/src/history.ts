@@ -1,4 +1,4 @@
-import { addEffects, dispatchFilters, effectValues, type Extension, Priority, StateEffect, union, withPriority } from "@editor-components/core";
+import { addEffects, defineDispatchFilter, effectValues, type Extension, Priority, StateEffect, union, withPriority } from "@editor-components/core";
 import { historyTransactions, remoteTransactions } from "@editor-components/core/internal";
 import type { EditorState, Transaction } from "prosemirror-state";
 
@@ -16,7 +16,7 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
   const isUndone = (tr: Transaction) => effectValues(tr, undone).at(-1) === true;
   return union(
     withPriority(
-      dispatchFilters.of((tr, state) => (applied(tr) && undoing(state) ? addEffects(tr, undone.of(true)) : tr)),
+      defineDispatchFilter((tr, state) => (applied(tr) && undoing(state) ? addEffects(tr, undone.of(true)) : tr)),
       Priority.highest,
     ),
     remoteTransactions.of((tr) => applied(tr) && !isUndone(tr)),

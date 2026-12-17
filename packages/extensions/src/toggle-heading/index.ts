@@ -1,4 +1,4 @@
-import { defineNodes, deleteBackward, inputRules, isInCode, union } from "@editor-components/core";
+import { defineInputRule, defineNodes, deleteBackward, isInCode, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
@@ -142,7 +142,7 @@ export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
     }),
     defineFolding(labels),
     deleteBackward.handler(backspaceToHeading),
-    inputRules.of(
+    defineInputRule(
       () =>
         new InputRule(/^>\s$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);

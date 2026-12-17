@@ -1,4 +1,4 @@
-import { inputRules, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { defineInputRule, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
 import { emojiShortcodeRule } from "./rules";
 import { emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore } from "./store";
@@ -36,8 +36,8 @@ export function defineEmoji({ store, lazy }: EmojiOptions = {}) {
   return union(
     emojiConfig.of({ store, lazy }),
     swapped,
-    plugins.of(emojiPlugin),
-    inputRules.of(() => emojiShortcodeRule(emojiStoreOf)),
+    definePlugin(emojiPlugin),
+    defineInputRule(() => emojiShortcodeRule(emojiStoreOf)),
     recordTypedEmoji,
   );
 }

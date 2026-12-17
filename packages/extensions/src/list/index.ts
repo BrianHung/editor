@@ -1,4 +1,4 @@
-import { attrsReader, defineCommand, defineNodes, deleteBackward, enter, indent, inputRules, outdent, Priority, union } from "@editor-components/core";
+import { attrsReader, defineCommand, defineInputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
@@ -177,7 +177,7 @@ export function defineList() {
     outdent.handler(outdentListItem),
     toggleBulletList.keymap,
     toggleOrderedList.keymap,
-    inputRules.of(({ schema }) => [
+    defineInputRule(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
       wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),

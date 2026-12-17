@@ -27,7 +27,7 @@ Outside React, `defineMode` puts it in the extension and the `setMode` command c
 
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
-import { createState, defineMode, dispatchFilters, dispatchTransaction, setMode, union } from "@editor-components/core";
+import { createState, defineMode, dispatchTransaction, setMode, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 
 const place = document.querySelector("#editor");
@@ -66,7 +66,7 @@ A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comm
 `defineSuggestions()` from `@editor-components/review` records each edit in the suggest mode as a suggestion, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes): inserted content is marked `<ins>`, deleted content stays, marked `<del>`, and a change of format is a modification. The marks are in the document, so every peer sees them. Someone editing accepts or rejects them:
 
 ```ts
-import { dispatchFilters, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { setHeading } from "@editor-components/extensions/heading";
 import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges } from "@editor-components/review";
 import { definePage } from "@/components/page-editor";
@@ -81,7 +81,7 @@ proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
 
 A review of the changes since an earlier version (`defineReview`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
 
-The edit is rewritten before it is applied, in a dispatch filter (`dispatchFilters`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `defineSuggestions`, the suggest mode changes nothing.
+The edit is rewritten before it is applied, in a dispatch filter (`facets.dispatchFilters`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `defineSuggestions`, the suggest mode changes nothing.
 
 ## API Reference
 

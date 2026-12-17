@@ -1,4 +1,4 @@
-import { type Extension, facetValue, plugins, union } from "@editor-components/core";
+import { definePlugin, type Extension, facetValue, union } from "@editor-components/core";
 import { keptPositions, positionFinders, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -30,9 +30,9 @@ export type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
  */
 export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
   return union(
-    plugins.of(ySyncPlugin(fragment, options)),
+    definePlugin(ySyncPlugin(fragment, options)),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
-    plugins.of(
+    definePlugin(
       writeAppended(
         (tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true,
         (view) => view.dispatch(skipHistory(view.state.tr)),
@@ -145,7 +145,7 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
     };
   });
 
-  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
+  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
 }
 
 /** The binding's own record, as y-prosemirror keeps it in its plugin state. */
@@ -221,7 +221,7 @@ export function defineYjsPositions(): Extension {
   };
   return union(
     // After the binding's own view, which has written the document to Yjs by then.
-    plugins.of(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
+    definePlugin(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
     positionFinders.of((tr) => {
       const record = kept.get(tr.before);
       if (!record || tr.getMeta(ySyncPluginKey)?.isChangeOrigin !== true) return null;

@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { type Extension, Facet, nodeAttrs, plugins, union } from "@editor-components/core";
+import { defineNodeAttr, definePlugin, type Extension, Facet, union } from "@editor-components/core";
 import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
 
 /**
@@ -25,7 +25,7 @@ const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidt
 type WidthInput = { type: string; widths: readonly BlockWidth[] };
 const widthTypes: Facet<WidthInput> = Facet.define<WidthInput>({
   name: "blockWidths",
-  enables: plugins.of((ctx) => {
+  enables: definePlugin((ctx) => {
     const types = new Set(ctx.facet(widthTypes).map((w) => w.type));
     // The attribute goes on the node view's own element too, whatever draws it: a decoration.
     const decoration = (node: Node, pos: number) => {
@@ -87,7 +87,7 @@ export interface BlockWidthOptions {
 export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
   return union(
     widthTypes.of({ type, widths }),
-    nodeAttrs.of({
+    defineNodeAttr({
       type,
       attr: "layout",
       default: null,

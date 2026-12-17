@@ -1,13 +1,13 @@
 import {
   allowDocChange,
-  blockMarks,
+  defineBlockMarks,
+  defineDispatchFilter,
   defineMarks,
-  dispatchFilters,
+  definePlugin,
   type Extension,
   isRemoteTransaction,
   modeOf,
   onEffect,
-  plugins,
   union,
 } from "@editor-components/core";
 import { isAllowedDocChange, isUndoRedo } from "@editor-components/core/internal";
@@ -59,11 +59,11 @@ const suggest = (tr: Transaction, state: EditorState) => {
 export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
     defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
-    blockMarks.of(KINDS),
-    plugins.of(suggestChanges()),
-    plugins.of(suggestionsPlugin()),
-    plugins.of(compositionPlugin()),
-    dispatchFilters.of(suggest),
+    defineBlockMarks(KINDS),
+    definePlugin(suggestChanges()),
+    definePlugin(suggestionsPlugin()),
+    definePlugin(compositionPlugin()),
+    defineDispatchFilter(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
     onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
   );

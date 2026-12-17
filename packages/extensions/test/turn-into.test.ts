@@ -1,4 +1,4 @@
-import { nodeAttrs, undo, union } from "@editor-components/core";
+import { defineNodeAttr, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
@@ -233,7 +233,7 @@ describe("turnInto", () => {
     ));
 
   test("items turned into another list stay where they are, their list changed around them, so their ids are kept", () => {
-    const withIds = union(extension, nodeAttrs.of({ type: "list_item", attr: "id", default: null, toDOM: "data-id" }));
+    const withIds = union(extension, defineNodeAttr({ type: "list_item", attr: "id", default: null, toDOM: "data-id" }));
     const { doc, p, ul, ol, li } = tagged(withIds);
     const item = (id: string, ...content: Tagged[]) => li({ id }, ...content);
     const turned = apply(
@@ -389,7 +389,7 @@ describe("turnInto keeps an item at its level and its block's id", () => {
   });
 
   test("a block keeps its id through every kind it can become, wrapped in a quote or callout too; lines made one keep the first's", () => {
-    const ids = nodeAttrs.of({ type: (type) => type.isTextblock, attr: "id", default: null });
+    const ids = defineNodeAttr({ type: (type) => type.isTextblock, attr: "id", default: null });
     for (const [name, base] of [
       ["nested", union(extension, ids)],
       ["flat", union(flat, ids)],

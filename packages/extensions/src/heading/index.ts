@@ -1,6 +1,6 @@
 import type { AttributeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
-import { attrsReader, defineNodes, inputRules, isActive, keymap, toggleBlockType, union } from "@editor-components/core";
+import { attrsReader, defineInputRule, defineKeymap, defineNodes, isActive, toggleBlockType, union } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
@@ -42,8 +42,8 @@ export function defineHeading(options: HeadingOptions = {}) {
         toDOM: (node) => [`h${headingAttrsOf(node).level}`, 0],
       },
     }),
-    keymap.of(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
-    inputRules.of(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
+    defineKeymap(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
+    defineInputRule(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
     ...range.map((level) =>
       blockTypes.of({
         id: `heading-${level}`,

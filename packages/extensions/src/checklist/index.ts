@@ -1,4 +1,4 @@
-import { defineNodes, enter, inputRules, isActive, isDOMElement, plugins, setBlockType, union } from "@editor-components/core";
+import { defineInputRule, defineNodes, definePlugin, enter, isActive, isDOMElement, setBlockType, union } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
@@ -105,8 +105,8 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
     enter.handler(continueTodo),
     toggleChecked.keymap,
     todoShortcuts,
-    inputRules.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
-    plugins.of(pressToTick()),
+    defineInputRule(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
+    definePlugin(pressToTick()),
     blockTypes.of({
       ...listTypes.task,
       group: "list",

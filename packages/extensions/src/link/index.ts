@@ -1,4 +1,4 @@
-import { attrsReader, defineMarks, inputRules, isDOMElement, isInCode, plugins, union, ViewPlugin } from "@editor-components/core";
+import { attrsReader, defineInputRule, defineMarks, definePlugin, isDOMElement, isInCode, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -243,7 +243,7 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
 
 /** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
 const linkPastedText = () =>
-  plugins.of(
+  definePlugin(
     ({ schema }) =>
       new Plugin({
         props: {
@@ -284,11 +284,11 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
         },
       },
     }),
-    plugins.of(pasteOverSelection()),
-    plugins.of(openOnClick()),
+    definePlugin(pasteOverSelection()),
+    definePlugin(openOnClick()),
     autolink
       ? union(
-          inputRules.of(({ schema }) => autolinkRule(markType(schema, "link"))),
+          defineInputRule(({ schema }) => autolinkRule(markType(schema, "link"))),
           linkPastedText(),
         )
       : union(),

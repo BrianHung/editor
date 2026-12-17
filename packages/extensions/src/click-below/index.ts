@@ -1,4 +1,4 @@
-import { insertParagraph, isDOMElement, plugins, Priority, withPriority } from "@editor-components/core";
+import { definePlugin, insertParagraph, isDOMElement, Priority, withPriority } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -27,7 +27,7 @@ function isBelowLastBlock(view: EditorView, y: number) {
 export function defineClickBelow({ node = "paragraph" }: ClickBelowOptions = {}) {
   // Before the gap cursor's own click, which would put a gap cursor after a last table or code block.
   return withPriority(
-    plugins.of(
+    definePlugin(
       ({ schema }) =>
         new Plugin({
           key,

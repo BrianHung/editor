@@ -1,4 +1,4 @@
-import { addEffects, ariaKeyShortcuts, defineCommand, effectValues, keysOf, plugins, Priority, StateEffect, union } from "@editor-components/core";
+import { addEffects, ariaKeyShortcuts, defineCommand, definePlugin, effectValues, keysOf, Priority, StateEffect, union } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
@@ -64,7 +64,7 @@ function shortcuts(state: EditorState): Record<string, string> {
  */
 export function defineBubbleMenu() {
   return union(
-    plugins.of(
+    definePlugin(
       new Plugin<BubbleMenuState>({
         key,
         state: {

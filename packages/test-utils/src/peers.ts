@@ -1,4 +1,4 @@
-import { addEffects, createState, effectValues, type Extension, plugins, StateEffect, union } from "@editor-components/core";
+import { addEffects, createState, definePlugin, effectValues, type Extension, StateEffect, union } from "@editor-components/core";
 import { changedMapping, filterDispatch, positionFinders, remoteEffect, skipHistory } from "@editor-components/core/internal";
 import { recordTransactions } from "@editor-components/core/binding";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
@@ -66,7 +66,7 @@ export function collabPeers(
           : extension
         : union(
             extension,
-            plugins.of(() => collab({ clientID: name })),
+            definePlugin(() => collab({ clientID: name })),
           ),
       { content },
     );

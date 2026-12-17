@@ -178,7 +178,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
   made from the extension, so what changes per editor lives in plugin state or the plugin's view,
   never a module or a closure. A plugin view that a command, a listener or a hook reaches is a
-  `ViewPlugin`, and `pluginViewOf(view, plugin)` reaches it, as CodeMirror's `view.plugin(p)` does.
+  `ViewPlugin`, and `plugin.get(view)` reaches it, as CodeMirror's `view.plugin(p)` does.
   A map keyed by a state (a cache of what it works out) or by a window (a drag over the page) is not
   an editor's, and is allowed. DOM comes from the view's own document, and a node is told by
   `nodeType` (core's `isDOMElement`, `isDOMNode`), as prosemirror-view does, since `instanceof Element` is

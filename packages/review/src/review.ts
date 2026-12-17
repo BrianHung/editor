@@ -1,11 +1,11 @@
 import {
   addEffects,
   type Content,
+  definePlugin,
   effectValues,
   type Extension,
   isRemoteTransaction,
   parseContent,
-  plugins,
   Priority,
   redo,
   StateEffect,
@@ -292,7 +292,7 @@ const redoKey: Command = (state, dispatch, view) => {
  */
 export function defineReview(): Extension {
   return union(
-    plugins.of(
+    definePlugin(
       new Plugin<Shown | null>({
         key,
         state: { init: () => null, apply: (tr, prev, _old, state) => shownAfter(prev, tr, state) },

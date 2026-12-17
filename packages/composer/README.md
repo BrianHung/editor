@@ -18,7 +18,7 @@ The composer is a behavior and parts, in any editor. `defineComposer()` goes in 
 import { openCompletion } from "@editor-components/autocomplete";
 import { defineComposer } from "@editor-components/composer";
 import { Composer, useComposer } from "@editor-components/composer/react";
-import { keymap, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { Editor, useCommand } from "@editor-components/react";
 
 /** The box's editor: the composer's behavior, with a tray, and the message's nodes and marks. */
@@ -121,7 +121,7 @@ The familiar boxes, from these parts:
 
 | A box like | Its keys |
 |---|---|
-| Claude, a Notion comment | none: the defaults; Claude's swallows ⌘B and ⌘I, so neither a command nor the browser bolds: `withPriority(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high)` |
+| Claude, a Notion comment | none: the defaults; Claude's swallows ⌘B and ⌘I, so neither a command nor the browser bolds: `withPriority(defineKeymap({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high)` |
 | ChatGPT | `recallOnArrows()`, and ⌘E swallowed (`"Mod-e": () => true`) |
 | Slack | `continueListOnSend()`, `editLastOnArrowUp()` |
 | A Linear comment | `sendOnModEnter()`, `newLineOnEnter()` |
@@ -130,7 +130,7 @@ Tab indents a list item or a line of code and otherwise moves focus. Which block
 
 ```tsx
 import { defineComposer, newLine, newLineOnEnter, sendMessage, sendOnModEnter } from "@editor-components/composer";
-import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { useKeymap } from "@editor-components/react";
 
 // ⌘Enter sends, Enter starts a line.
@@ -140,7 +140,7 @@ union(defineComposer(), sendOnModEnter(), newLineOnEnter(), withPriority(sendMes
 // Shift+Enter does nothing special: take the command off its keys.
 union(defineComposer(), withPriority(newLine.bind([]), Priority.high), defineMessage());
 // Tab always moves focus: a null key reaches no keymap below it.
-union(defineComposer(), withPriority(keymap.of({ Tab: null }), Priority.highest), defineMessage());
+union(defineComposer(), withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
 
 // An app's model picker on ⌘M, while it is mounted.
 function ModelSelect() {

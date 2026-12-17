@@ -16,7 +16,7 @@ A package's root entry is plain TypeScript over ProseMirror and never imports Re
 An extension comes from a function named `define<Feature>`. It takes one optional options object, never positional arguments, and returns an `Extension` you combine with `union`.
 
 ```ts
-import { effectValues, nodeViews, plugins, StateEffect, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineHeading } from "@editor-components/extensions/heading";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
@@ -27,11 +27,11 @@ union(defineHeading({ levels: 4 }), defineMath(), defineMathViews());
 Where what it defines is keyed by node or mark name, the one argument is that map, as ProseMirror's `nodeViews` prop is:
 
 ```ts
-import { effectValues, nodeViews, plugins, StateEffect } from "@editor-components/core";
+import { defineNodeViews } from "@editor-components/core";
 import { ImageView } from "@editor-components/media/react";
 import { defineNodeComponents } from "@editor-components/react";
 
-nodeViews.of({ horizontal_rule: () => ({ dom: document.createElement("hr") }) });
+defineNodeViews({ horizontal_rule: () => ({ dom: document.createElement("hr") }) });
 defineNodeComponents({ image: ImageView });
 ```
 
@@ -71,14 +71,14 @@ A plugin's state changes through effects, made with `StateEffect.define<T>()`, n
 
 ## Per-editor state
 
-A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`plugins.of(() => …)`) is each editor's own; `resolveExtension(extension, { schema, state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a `ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`; no map is keyed by a view. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), and a node is told by `nodeType` (`isDOMElement`, `isDOMNode`), never `instanceof Element` (nor a window's own, `win.Element`), so an editor works in an iframe.
+A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`definePlugin(() => …)`) is each editor's own; `resolveExtension(extension, { schema, state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a `ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`; no map is keyed by a view. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), and a node is told by `nodeType` (`isDOMElement`, `isDOMNode`), never `instanceof Element` (nor a window's own, `win.Element`), so an editor works in an iframe.
 
 ## Events
 
 Something that happens because of a transaction, such as a callback running or focus moving into a toolbar, is an event: an effect that no state keeps, heard by a listener. It is never a counter in plugin state for a hook to compare with the last one it saw.
 
 ```ts
-import { addEffects, effectValues, nodeViews, onEffect, plugins, StateEffect } from "@editor-components/core";
+import { addEffects, onEffect } from "@editor-components/core";
 import { useEffectListener } from "@editor-components/react";
 import { toolbarFocusRequested } from "@editor-components/toolbar";
 
@@ -124,7 +124,7 @@ Parts render no classes. One `data-*` convention covers parts, node views, `toDO
 A button beside the text takes `onMouseDown={keepFocus()}`, which keeps focus and the selection in the text; `useCommand` then runs on them. `keepFocus(onMouseDown)` calls your own handler too.
 
 ```tsx
-import { effectValues, nodeViews, plugins, StateEffect, toggleMark } from "@editor-components/core";
+import { toggleMark } from "@editor-components/core";
 import { keepFocus, useCommand } from "@editor-components/react";
 
 function BoldButton() {
@@ -168,7 +168,7 @@ Options are objects, never positional booleans: `insertTable({ rows: 3, columns:
 Every error the packages throw and every warning they log has a code, `<package>/<what>` in kebab-case, so you can switch on it rather than on its words, which may change in any release. An error is a standard `Error`, `RangeError` or `TypeError` with a `code`, as Node's errors are; a warning ends with its code in brackets.
 
 ```ts
-import { createState, effectValues, type Extension, isEditorError, nodeViews, plugins, StateEffect, union } from "@editor-components/core";
+import { createState, type Extension, isEditorError, union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 
 function stateOf(extension: Extension) {

@@ -1,4 +1,4 @@
-import { type Extension, plugins, union } from "@editor-components/core";
+import { definePlugin, type Extension, union } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
 import {
   type CursorEphemeralStore,
@@ -21,7 +21,7 @@ import { presencePlugin } from "./presence";
  */
 export function defineLoroSync(options: LoroSyncPluginProps): Extension {
   return union(
-    plugins.of(LoroSyncPlugin(options)),
+    definePlugin(LoroSyncPlugin(options)),
     bindingTransactions(
       (tr) => {
         const type = tr.getMeta(loroSyncPluginKey)?.type;
@@ -114,5 +114,5 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     };
   });
 
-  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
+  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
 }

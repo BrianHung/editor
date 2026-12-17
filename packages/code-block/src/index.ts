@@ -1,15 +1,15 @@
 import {
+  defineInputRule,
+  defineKeymap,
   defineNodes,
+  definePlugin,
   deleteBackward,
   enter,
   type Extension,
   indent,
-  inputRules,
   isActive,
   isInCode,
-  keymap,
   outdent,
-  plugins,
   Priority,
   union,
   withPriority,
@@ -152,7 +152,7 @@ export const leaveCodeOnTripleEnter = (): Extension => withPriority(enter.handle
 export const leaveCodeOnClosingFence = (): Extension => withPriority(enter.handler(leaveCodeAfterFence), Priority.high);
 
 /** ↓ on the last line of a block that ends the document starts a paragraph after it (`leaveCodeBelow`). */
-export const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });
+export const leaveCodeOnArrowDown = (): Extension => defineKeymap({ ArrowDown: leaveCodeBelow });
 
 /**
  * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
@@ -179,12 +179,12 @@ export function defineCodeBlock({
     deleteBackward.handler(codeBlockToParagraph),
     setCodeBlock.handler(makeCodeBlock),
     exitCodeBlock.handler(exitCode),
-    plugins.of(languageMenuPlugin()),
+    definePlugin(languageMenuPlugin()),
     fenceOn === "backticks"
-      ? inputRules.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
+      ? defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
       : enter.handler(fenceOnEnter(language, lineAfterFence)),
     fenceOn === "space"
-      ? inputRules.of(
+      ? defineInputRule(
           () =>
             new InputRule(/^```([\w+#.-]*) $/, (state, match, start, end) =>
               fenceToCode(state, start, end, { language: language(match[1] ?? "") }, lineAfterFence),
@@ -192,7 +192,7 @@ export function defineCodeBlock({
         )
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    withPriority(plugins.of(vscodePastePlugin(pasteFromEditor)), Priority.high),
+    withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
     blockTypes.of({
       id: "code",
       title: "Code",
@@ -213,7 +213,7 @@ export function defineCodeBlock({
 function defineCaptions() {
   return union(
     defineNodes({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
-    plugins.of(
+    definePlugin(
       new Plugin({
         props: { handlePaste: (view, _event, slice) => view.state.selection.$from.parent.type.name === "code_caption" && pasteOneLine(view, slice) },
       }),
