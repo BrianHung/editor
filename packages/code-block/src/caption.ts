@@ -117,8 +117,8 @@ export const setCodeCaption =
 
 /**
  * ⌘⌥M. With no caption, start one and go to it. An empty caption is taken away. Otherwise go
- * between the code and its caption. Move its key with `toggleCodeCaption.bind(keys)`, or take it off
- * with `toggleCodeCaption.bind([])`.
+ * between the code and its caption. Move its key with `toggleCodeCaption.keys(keys)`, or take it off
+ * with `toggleCodeCaption.keys([])`.
  */
 export const toggleCodeCaption = defineCommand({ name: "toggleCodeCaption", keys: ["Mod-Alt-m"], priority: Priority.high });
 
@@ -185,8 +185,8 @@ export const leaveCaptionToCode: Command = (state, dispatch) => {
 };
 
 /**
- * Leave a caption for the end of its code: Escape. Move its key with `exitCodeCaption.bind(keys)`,
- * or take it off with `exitCodeCaption.bind([])`.
+ * Leave a caption for the end of its code: Escape. Move its key with `exitCodeCaption.keys(keys)`,
+ * or take it off with `exitCodeCaption.keys([])`.
  */
 export const exitCodeCaption = defineCommand({ name: "exitCodeCaption", keys: ["Escape"], priority: Priority.high });
 

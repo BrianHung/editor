@@ -208,15 +208,15 @@ export interface NamedCommand extends Command {
   keyHandler(handler: Command): Extension;
   /** The extension binding the command's keys at its key priority. A handler adds it when the command has default keys. */
   readonly keymap: Extension;
-  /** An extension binding the command to `keys` in place of its defaults. The highest `bind` wins. */
-  bind(keys: readonly string[]): Extension;
+  /** An extension binding the command to `keys` in place of its defaults. The highest `keys` wins. */
+  keys(keys: readonly string[]): Extension;
 }
 
 /** Options for `defineCommand`. */
 export interface CommandOptions {
   /** Its name, for debugging. */
   name: string;
-  /** Keys bound to the command, once any extension adds a handler or binds it: `["Enter"]`. */
+  /** Keys bound to the command, once any extension adds a handler or rebinds it: `["Enter"]`. */
   keys?: readonly string[] | undefined;
   /** The priority its keys are bound at. Defaults to low. */
   priority?: Priority | undefined;
@@ -257,7 +257,7 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     for (const handler of facetValue(state, handlers)) if (handler(state, dispatch, view)) return true;
     return fallback ? fallback(state, dispatch, view) : false;
   };
-  // Which keys: the highest `bind`'s, else the defaults.
+  // Which keys: the highest `keys`', else the defaults.
   const bound = defineFacet<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
   // Whether its keys are bound at all: its keymap is in the editor.
   const keyed = defineFacet<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
@@ -287,7 +287,7 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     keyHandlers,
     keyHandler: (handler: Command) => keyHandlers.of(handler),
     keymap,
-    bind: (to: readonly string[]) => union(bound.of(to), keymap),
+    keys: (to: readonly string[]) => union(bound.of(to), keymap),
   });
 }
 

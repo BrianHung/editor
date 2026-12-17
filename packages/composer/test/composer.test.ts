@@ -513,7 +513,7 @@ test("a key that does nothing above the box's keymaps is swallowed: neither a co
 test("a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
   const onSend = sender();
   // ⌘Enter and Alt+Enter send: a bind above sendOnModEnter's wins.
-  const moved = box({ onSend }, sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high));
+  const moved = box({ onSend }, sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high));
   moved.type("a");
   moved.press("Enter");
   expect(moved.view.state.doc.childCount).toBe(2);
@@ -522,7 +522,7 @@ test("a behaviour's key is moved with bind above it, unbound with bind([]), or t
   expect(texts(onSend)).toEqual(["a"]);
   moved.destroy();
   // Shift+Enter is no new line: the hard break below it gets the key.
-  const off = box({}, newLineOnShiftEnter(), withPriority(newLine.bind([]), Priority.high));
+  const off = box({}, newLineOnShiftEnter(), withPriority(newLine.keys([]), Priority.high));
   off.type("a");
   off.press("Shift-Enter");
   expect(off.view.state.doc.childCount).toBe(1);
@@ -707,7 +707,7 @@ test("focusAttachments: ← or ↑ from the start of the text, with files, asks 
   type("hi");
   expect(press("ArrowLeft")).toBe(false);
   current?.destroy();
-  const moved = box({ attachments: true }, withPriority(focusAttachments.bind(["Mod-ArrowUp"]), Priority.high));
+  const moved = box({ attachments: true }, withPriority(focusAttachments.keys(["Mod-ArrowUp"]), Priority.high));
   moved.run(addAttachments([file("a.txt")]));
   await settle();
   expect(moved.press("ArrowLeft")).toBe(false);

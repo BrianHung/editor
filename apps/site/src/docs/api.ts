@@ -29,7 +29,7 @@ export const math: string[][] = [
   ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
   ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
   ["Backspace right after either", "The text back, as typed"],
-  ["⌘⌥E", "The selected text as an inline equation (`insertMathInline`, which `insertMathInline.bind(keys)` moves). Not with `{ inline: false }`"],
+  ["⌘⌥E", "The selected text as an inline equation (`insertMathInline`, which `insertMathInline.keys(keys)` moves). Not with `{ inline: false }`"],
   ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
 ];
 

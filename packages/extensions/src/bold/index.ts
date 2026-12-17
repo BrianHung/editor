@@ -2,7 +2,7 @@ import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, unio
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
-/** Toggle bold on the selection: ⌘B. Move it with `toggleBold.bind(keys)`; `keysOf(state, toggleBold)` names its keys. */
+/** Toggle bold on the selection: ⌘B. Move it with `toggleBold.keys(keys)`; `keysOf(state, toggleBold)` names its keys. */
 export const toggleBold = defineCommand({ name: "toggleBold", keys: ["Mod-b"], priority: Priority.default, fallback: toggleMark("strong") });
 
 /** Options for `defineBold`. */

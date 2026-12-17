@@ -15,5 +15,5 @@ export const defineBaseKeymap = () =>
   union(
     withPriority(defineKeymap(rest), Priority.low),
     enter.keymap,
-    withPriority(union(deleteBackward.bind(keysFor(backspace)), deleteForward.bind(keysFor(del))), Priority.low),
+    withPriority(union(deleteBackward.keys(keysFor(backspace)), deleteForward.keys(keysFor(del))), Priority.low),
   );

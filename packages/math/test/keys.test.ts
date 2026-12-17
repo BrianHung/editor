@@ -34,12 +34,12 @@ const hasMath = (v: EditorView) => {
 };
 
 test("insertMathInline moves with bind, and bind([]) takes ⌘⌥E off", () => {
-  const moved = mount(union(defineBasicExtension(), defineMath(), insertMathInline.bind(["Mod-Shift-m"])), "<p>x^2</p>", 1, 4);
+  const moved = mount(union(defineBasicExtension(), defineMath(), insertMathInline.keys(["Mod-Shift-m"])), "<p>x^2</p>", 1, 4);
   expect(press(moved, "Mod-Alt-e")).toBe(false);
   expect(press(moved, "Mod-Shift-m")).toBe(true);
   expect(hasMath(moved)).toBe(true);
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), defineMath(), insertMathInline.bind([])), "<p>x^2</p>", 1, 4);
+  const off = mount(union(defineBasicExtension(), defineMath(), insertMathInline.keys([])), "<p>x^2</p>", 1, 4);
   expect(press(off, "Mod-Alt-e")).toBe(false);
   expect(hasMath(off)).toBe(false);
 });

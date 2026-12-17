@@ -1,6 +1,6 @@
 import { defineCommand, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 
-/** Toggle underline on the selection: ⌘U. Move it with `toggleUnderline.bind(keys)`. */
+/** Toggle underline on the selection: ⌘U. Move it with `toggleUnderline.keys(keys)`. */
 export const toggleUnderline = defineCommand({ name: "toggleUnderline", keys: ["Mod-u"], priority: Priority.default, fallback: toggleMark("underline") });
 
 /** Underline: ⌘U and `toggleUnderline`. */

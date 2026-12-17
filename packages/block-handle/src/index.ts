@@ -58,7 +58,7 @@ export const openBlockMenuAtPointer: Command = openMenu("pointer");
 
 /**
  * Open the menu of the block with the cursor, from the text, putting focus back in the text after:
- * ⌘/. Move it with `openBlockMenu.bind(keys)`, or take it off with `openBlockMenu.bind([])`.
+ * ⌘/. Move it with `openBlockMenu.keys(keys)`, or take it off with `openBlockMenu.keys([])`.
  */
 export const openBlockMenu = defineCommand({ name: "openBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openMenu("keyboard") });
 

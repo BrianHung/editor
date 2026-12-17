@@ -38,14 +38,14 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 const requests = () => requested;
 
 test("focusToolbar moves with bind, and aria-keyshortcuts names the key it is bound to", () => {
-  const moved = mount(union(defineBasicExtension(), defineBubbleMenu(), focusToolbar.bind(["Mod-Shift-y"])), "<p>hello</p>", 1, 6);
+  const moved = mount(union(defineBasicExtension(), defineBubbleMenu(), focusToolbar.keys(["Mod-Shift-y"])), "<p>hello</p>", 1, 6);
   expect(moved.dom.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+Y");
   expect(press(moved, "Alt-F10")).toBe(false);
   expect(press(moved, "Mod-Shift-y")).toBe(true);
   expect(requests()).toBe(1);
   moved.destroy();
   // Unbound, no key moves focus there and the editable names none.
-  const off = mount(union(defineBasicExtension(), defineBubbleMenu(), focusToolbar.bind([])), "<p>hello</p>", 1, 6);
+  const off = mount(union(defineBasicExtension(), defineBubbleMenu(), focusToolbar.keys([])), "<p>hello</p>", 1, 6);
   expect(press(off, "Alt-F10")).toBe(false);
   expect(off.dom.hasAttribute("aria-keyshortcuts")).toBe(false);
   expect(requests()).toBe(0);

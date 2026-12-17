@@ -56,8 +56,8 @@ export interface MathOptions {
 
 /**
  * The selected text in a line as an inline equation's source, or a new empty one open for editing: ⌘⌥E.
- * A toolbar button runs it too, with the same handlers. Move it with `insertMathInline.bind(keys)`,
- * or take it off with `insertMathInline.bind([])`.
+ * A toolbar button runs it too, with the same handlers. Move it with `insertMathInline.keys(keys)`,
+ * or take it off with `insertMathInline.keys([])`.
  */
 export const insertMathInline = defineCommand({ name: "insertMathInline", keys: ["Mod-Alt-e"], priority: Priority.high, fallback: mathInlineFromSelection });
 

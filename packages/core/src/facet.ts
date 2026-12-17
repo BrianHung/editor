@@ -86,8 +86,7 @@ let facetCount = 0;
 export class Facet<I, O = readonly I[]> {
   private fallback: { value: O } | undefined;
 
-  /** @internal */
-  constructor(
+  private constructor(
     /** @internal */
     readonly name: string,
     private readonly config: FacetConfig<I, O>,

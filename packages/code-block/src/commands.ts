@@ -12,7 +12,7 @@ const INDENT = "  ";
 
 /**
  * Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`.
- * Move its key with `setCodeBlock.bind(keys)`, or take it off with `setCodeBlock.bind([])`.
+ * Move its key with `setCodeBlock.keys(keys)`, or take it off with `setCodeBlock.keys([])`.
  */
 export const setCodeBlock = defineCommand({ name: "setCodeBlock", keys: ["Mod-Alt-c"], priority: Priority.default });
 
@@ -21,7 +21,7 @@ export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
 
 /**
  * Leave the code for a paragraph after it (after its figure, from a caption): ⌘Enter, ProseMirror's
- * `exitCode`. Move its key with `exitCodeBlock.bind(keys)`, or take it off with `exitCodeBlock.bind([])`.
+ * `exitCode`. Move its key with `exitCodeBlock.keys(keys)`, or take it off with `exitCodeBlock.keys([])`.
  */
 export const exitCodeBlock = defineCommand({ name: "exitCodeBlock", keys: ["Mod-Enter"], priority: Priority.default });
 

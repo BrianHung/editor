@@ -264,7 +264,7 @@ export const selectBlockAt =
 /**
  * Move the selected blocks above the block before them, keeping the selection on them (⌘⇧↑, ⌥⇧↑).
  * Doesn't apply at the start of their container, but in a flat list's item, where they move out
- * to the item's own level, above it. A named command: move its keys with `moveBlockUp.bind(keys)`.
+ * to the item's own level, above it. A named command: move its keys with `moveBlockUp.keys(keys)`.
  */
 export const moveBlockUp = defineCommand({
   name: "moveBlockUp",
@@ -287,7 +287,7 @@ export const duplicateBlock = defineCommand({ name: "duplicateBlock", keys: ["Mo
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
  * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
- * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.bind(["Mod-Shift-d"])`.
+ * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.keys(["Mod-Shift-d"])`.
  */
 export function defineBlockActions() {
   return union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap);

@@ -97,7 +97,7 @@ reason they stay.
 | toc | `tableOfContents` | `tableOfContentsSpec` | Every exported node spec is `<node>Spec`. |
 | code-block | `codeBlock`, `codeFigure`, `codeCaption` | `codeBlockSpec`, `codeFigureSpec`, `codeCaptionSpec` | Spec naming; a bare noun read as a value or a command. |
 | code-block/react | `CodeBlockLanguageButton`, `CodeBlockCopyButton`, `CodeBlockWrapButton`, `CodeBlockHeader` | `CodeBlock.LanguageButton`, `CodeBlock.CopyButton`, `CodeBlock.WrapButton`, `CodeBlock.Header` (`CodeBlock.ButtonProps`) | Parts sit in their feature's namespace. |
-| code-block | ⌘⌥C, ⌘Enter, ⌘⌥M, the caption's Escape (a plain keymap) | named commands `setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption` | A host rebinds a feature's shortcut with `.bind()`. |
+| code-block | ⌘⌥C, ⌘Enter, ⌘⌥M, the caption's Escape (a plain keymap) | named commands `setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption` | A host rebinds a feature's shortcut with `.keys()`. |
 | code-block | `codeLanguageMenuOf` | `#internal` | Only its own `/react` reads it. |
 | embed | `embed`, `bookmark` | `embedSpec`, `bookmarkSpec` | Spec naming; `embed` shadowed the natural local name. |
 | embed | `embedAttrsOf`, `bookmarkAttrsOf` | `#internal` | No outside caller. |
@@ -145,7 +145,7 @@ reason they stay.
 | react | `Editor.Root`'s private `root-mode` compartment | the `mode` prop runs `setMode` | A controlled prop is a client of the command that sets the same value: two writers to one compartment let a part's `setMode` shadow the prop for good. |
 | table | `actOnTableLine(pos, line, action)` (`#internal`) | removed | The four commands (`insertTableLine`, `duplicateTableLine`, `clearTableLine`, `deleteTableLine`) are the only path; the string-switched dispatcher was kept for tests. |
 | table/react | (none) | `TableControlsLabels` | Added after the freeze review: every package with English UI text has a `<Feature>Labels` context; the grips' names and the "+" bars'. |
-| extensions/checklist | `toggleChecked: Command` | `toggleChecked: NamedCommand` (⌘Enter) | Added after the freeze review: a feature's own shortcut is a named command, so a host moves it with `.bind(keys)`; a `NamedCommand` is still a `Command`. The editable's `aria-keyshortcuts` says its keys on a to-do's line. |
+| extensions/checklist | `toggleChecked: Command` | `toggleChecked: NamedCommand` (⌘Enter) | Added after the freeze review: a feature's own shortcut is a named command, so a host moves it with `.keys(keys)`; a `NamedCommand` is still a `Command`. The editable's `aria-keyshortcuts` says its keys on a to-do's line. |
 | extensions/toggle-list | (none) | `toggleFoldAtCursor` (⌘Enter) | Added after the freeze review: the fold's ⌘Enter as a named command; the arrow's `aria-keyshortcuts` reads its keys (`keysOf`). |
 | core | (none) | `ariaKeyShortcuts(keys)` | Keys as ProseMirror names them, written as `aria-keyshortcuts` reads them; the toolbar, the fold's arrow and to-dos say the keys `keysOf` gives. |
 | core | `NamedCommand.keymap: Extension` | `keymap: Extension` | It binds keys and adds no nodes or marks, so an extension that includes it keeps its own node and mark types (`defineChecklist`, `defineMath`, `defineBasicExtension`). |
@@ -243,7 +243,7 @@ styling surface included, is in `docs/releasing.md` ("What a version promises").
 | extensions/toggle-list | (none) | `data-empty` on `[data-slot=toggle-button]` | A toggle with nothing inside, for a style to draw its arrow fainter. |
 | extensions/code | `excludes: "_"` | `excludes: "code link color"` | Inline code keeps bold, italic, underline and strike, as Notion's does. |
 | core | (none) | a mark's `excludes` names only marks and groups the editor has | A mark can exclude one an editor may leave out (`link`, `color`) without the schema throwing. |
-| extensions | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSuperscript`, `toggleSubscript`, `toggleBulletList`, `toggleOrderedList`, `toggleBlockquote` as `Command`s | named commands (`NamedCommand`), with their keys | A host moves one with `.bind(keys)`, and a tooltip or menu reads its keys with `keysOf`, so a label can never name a key the editor doesn't bind. |
+| extensions | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSuperscript`, `toggleSubscript`, `toggleBulletList`, `toggleOrderedList`, `toggleBlockquote` as `Command`s | named commands (`NamedCommand`), with their keys | A host moves one with `.keys(keys)`, and a tooltip or menu reads its keys with `keysOf`, so a label can never name a key the editor doesn't bind. |
 | extensions | (none) | `defineBold({ delimiters })`, `defineItalic({ delimiters })`, `BoldOptions`, `ItalicOptions` | What typed around text makes the mark: `*bold*` and `_italic_`, as chat apps write them, beside Markdown's `**bold**` and `*italic*`. |
 | registry | (none) | `defineMessage({ inlineSyntax: "markdown" \| "chat" })` | A message box picks its typed formatting by behaviour; `"chat"` is `*bold*` and `_italic_`. |
 | registry | `QuoteButton`, `CodeBlockButton`, `EquationButton`, `ClearFormattingButton`, `BlockTypeButton` `title` ("Quote ⌘⇧9"); `MarkType.keys` | `label`; `MarkType.command` | The tooltip's keys come from the command's binding (`EditorTooltip`'s `command`, `useShortcut`), never a string beside it. |
@@ -284,7 +284,7 @@ hand-written form outside core.
 | media, embed, mentions, columns | `mediaAttrsOf`, `imageAttrsOf`, `videoAttrsOf`, `fileAttrsOf`, `embedAttrsOf`, `bookmarkAttrsOf`, `mentionAttrsOf`, `columnWidthOf` coerced each attribute | readers from the specs; `mediaAttrs` and `uploadAttrs` are typed `as const`, with assertion validators | One way to read a node's attributes; the per-package coercers go. `mentionAttrsOf` returns `Required<MentionAttrs>`. |
 | code-block, extensions, toc, block-ids | (none) | `codeBlockAttrsOf`, `headingAttrsOf`, `orderedListAttrsOf`, `flatListAttrsOf`, `checklistAttrsOf`, `calloutAttrsOf`, `linkAttrsOf`, `colorAttrsOf`, `tableOfContentsAttrsOf`, `blockIdOf` | Each node or mark type's reader, for code outside its package (the registry's block menu and page editor). |
 | extensions/flat-list | `data-list-collapsed` read from pasted HTML and written to copied HTML | neither | Folding is the editor's own state, not the attribute; before launch there is no document that needs it. |
-| react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.bind(["Mod-u"])`) kept its replay. |
+| react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.keys(["Mod-u"])`) kept its replay. |
 | code-block | `CodeBlockOptions.leaveOnTripleEnter`, `leaveOnArrowDown`, `leaveOnClosingFence` | `leaveCodeOnTripleEnter()`, `leaveCodeOnArrowDown()`, `leaveCodeOnClosingFence()`, extensions beside `defineCodeBlock()` | Each option only added one binding inside; as extensions they compose like the composer's key behaviours. `check-api.mjs` fails an options interface with more than three boolean fields. |
 | extensions/typography | `TypographyOptions` of ten booleans (`quotes`, `guillemets`…) | `rules?: readonly TypographyRule[]`, `defaultTypographyRules` | One list of named groups in place of a bundle of booleans: `[...defaultTypographyRules, "guillemets"]` adds one. |
 | extensions/clipboard | Notion's paste wrote math, mention, to-do, toggle, callout and code markup itself | `pastedBlockParsers`, `pastedInlineParsers` facets (`PastedBlockParser`, `PastedInlineParser`, `PastedBlockContext`, `PastedBlock`); checklist, flat lists, toggle lists, callouts, code-block, math and mentions each read their own kinds | A node of a package can take part in Notion's paste, and a renamed one can't silently break it. A placeholder no reader takes is its text (an equation's TeX, a date's day), as before where the schema had no such node. |
@@ -422,7 +422,7 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 
 The API has two layers. On top are the features, each a function returning an `Extension`, and the
 presets (`sendOnEnter()`). Under them are the primitives, spelled as CodeMirror spells them:
-`Facet.define()`, `Effect.define()`, `new Compartment()`, and a facet's `.of(value)` for every
+`Facet.define()`, `Effect.define()`, `Compartment.define()`, and a facet's `.of(value)` for every
 built-in extension point (`nodeSpecs.of`, `markSpecs.of`). `defineFacet`, `defineEffect`,
 `defineCommand` and `defineCompartment` remain for now; the naming pass removes them. Helpers that
 only the sibling packages share moved to `@editor-components/core/internal`, which is not API.
@@ -434,6 +434,8 @@ purpose.
 | core | `Effect`, `EffectType` interfaces; `SetEffectType` and `set: true` | `Effect`, `EffectType` classes, `Effect.define(spec)` | CodeMirror's `StateEffect`/`StateEffectType`: a type and its values, nothing else. A last-wins read is `effectValues(tr, type).at(-1)`. |
 | core | `effectOf(tr, type)` | `effectValues(tr, type).at(-1)` | One reader of an effect's values. |
 | core | `facets.plugins`, `facets.keymap`, `facets.nodeViews`, `facets.dispatchFilters`, `facets.blockMarks`, `facets.nodeAttrs` | `definePlugin`, `defineKeymap`, `defineNodeViews`, `defineDispatchFilter`, `defineBlockMarks`, `defineNodeAttr`; the facets in `/internal` | One way in per extension point; the facet object was a second. |
+| core | `command.bind(keys)` | `command.keys(keys)` | A command is a function; `.bind` hid `Function.prototype.bind` (naming R10). |
+| core | `new Compartment()` | `Compartment.define(name)` | Every primitive is `X.define`, named for debugging (naming R6). |
 | core | `NodeAttrTarget` | `NodeAttrSpec`'s `type` and `attr` | One flat spec. |
 | core | `pluginViewOf(view, plugin)` | `plugin.get(view)` | A view plugin finds its own instance, as CodeMirror's `view.plugin(p)`. |
 | core | `StateLike` | `EditorState` | `isActive`, `keysOf` and `isInside` take the state. |

@@ -72,13 +72,13 @@ describe("keymaps", () => {
     expect(keys(union(withPriority(send.keymap, Priority.default), newLine.keymap))("Enter")).toBe("send");
     view?.destroy();
     // Rebound to ⌘Enter, Enter is the new line's again.
-    const linear = keys(union(send.bind(["Mod-Enter"]), newLine.bind(["Enter", "Shift-Enter"])));
+    const linear = keys(union(send.keys(["Mod-Enter"]), newLine.keys(["Enter", "Shift-Enter"])));
     expect(linear("Mod-Enter")).toBe("send");
     expect(linear("Enter")).toBe("newLine");
     expect(linear("Shift-Enter")).toBe("newLine");
     view?.destroy();
     // The highest bind wins, and [] unbinds.
-    const off = keys(union(send.bind(["Mod-Enter"]), withPriority(send.bind([]), Priority.high)));
+    const off = keys(union(send.keys(["Mod-Enter"]), withPriority(send.keys([]), Priority.high)));
     expect(off("Mod-Enter")).toBeNull();
     expect(off("Enter")).toBeNull();
   });
@@ -90,8 +90,8 @@ describe("keymaps", () => {
     expect(keysOf(state(find.keymap), find)).toEqual(["Mod-f", "F3"]);
     // A handler binds the defaults too.
     expect(keysOf(state(find.handler(named("other"))), find)).toEqual(["Mod-f", "F3"]);
-    expect(keysOf(state(union(find.keymap, find.bind(["Mod-Shift-f"]))), find)).toEqual(["Mod-Shift-f"]);
-    expect(keysOf(state(union(find.keymap, find.bind([]))), find)).toEqual([]);
+    expect(keysOf(state(union(find.keymap, find.keys(["Mod-Shift-f"]))), find)).toEqual(["Mod-Shift-f"]);
+    expect(keysOf(state(union(find.keymap, find.keys([]))), find)).toEqual([]);
   });
 
   test("a command's key priority: one bound high beats a default keymap, one bound low doesn't", () => {

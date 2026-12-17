@@ -73,7 +73,7 @@ const tickAtCursor: Command = (state, dispatch) => {
 
 /**
  * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
- * first line holds the cursor. ⌘Enter; move it with `toggleChecked.bind(keys)`.
+ * first line holds the cursor. ⌘Enter; move it with `toggleChecked.keys(keys)`.
  */
 export const toggleChecked = defineCommand({ name: "toggleChecked", keys: ["Mod-Enter"], priority: Priority.default, fallback: tickAtCursor });
 

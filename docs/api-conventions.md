@@ -202,11 +202,11 @@ Keys are one model: `defineKeymap(keys)` (prosemirror-keymap's bindings, as a fa
 A key a higher keymap handles never reaches a lower one.
 
 - **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
-  keys, it doesn't write a second send. `command.bind(keys)` binds a named command to other keys in
-  place of its defaults (the highest `bind` wins), and `command.bind([])` takes it off them.
+  keys, it doesn't write a second send. `command.keys(keys)` binds a named command to other keys in
+  place of its defaults (the highest `bind` wins), and `command.keys([])` takes it off them.
 - **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
   `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
-  it with `editLink.bind(["Mod-Shift-k"])` and takes it off with `editLink.bind([])`, the one way to
+  it with `editLink.keys(["Mod-Shift-k"])` and takes it off with `editLink.keys([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
   `keysOf(state, command)`, so it says the key the host chose.
 - **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
@@ -222,7 +222,7 @@ A key a higher keymap handles never reaches a lower one.
   `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is not a `define*`,
   because it adds no feature, only says which key runs one. Compose them with `union`, one per
   command, and override one with a bind above it:
-  `union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+  `union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
   Which blocks and marks a box takes is its schema's (`defineMessage({ blocks })`), not its keys'.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.

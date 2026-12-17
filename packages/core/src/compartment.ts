@@ -7,10 +7,15 @@ let compartmentCount = 0;
 
 /** A part of the configuration that can be swapped while the editor runs. It holds plugins, keys, rules and facet values, not nodes or marks. */
 export class Compartment {
-  constructor(
+  private constructor(
     /** @internal */
-    readonly name = `compartment${++compartmentCount}`,
+    readonly name: string,
   ) {}
+
+  /** Define a compartment, named for debugging. */
+  static define(name = `compartment${++compartmentCount}`): Compartment {
+    return Compartment.define(name);
+  }
 
   /** The compartment in an extension tree, holding `extension` until it is reconfigured. */
   of<E extends Extension>(extension: E): Extension<NodesOf<E>, MarksOf<E>> {
@@ -71,5 +76,5 @@ export class Compartment {
   }
 }
 
-/** `new Compartment(name)`. */
-export const defineCompartment = (name?: string): Compartment => new Compartment(name);
+/** `Compartment.define(name)`. */
+export const defineCompartment = (name?: string): Compartment => Compartment.define(name);

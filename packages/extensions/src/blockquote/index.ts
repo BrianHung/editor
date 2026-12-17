@@ -16,7 +16,7 @@ export interface BlockquoteOptions {
   enter?: "continue" | "leave" | undefined;
 }
 
-/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.bind(keys)`. */
+/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.keys(keys)`. */
 export const toggleBlockquote = defineCommand({
   name: "toggleBlockquote",
   keys: ["Mod-Shift-9"],

@@ -654,7 +654,7 @@ test("openCompletionWith(trigger) types the trigger, after a space past a word, 
 
 test("the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list", async () => {
   current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), completionKeys.pick.bind(["Mod-Enter"]), completionKeys.next.bind([])),
+    union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), completionKeys.pick.keys(["Mod-Enter"]), completionKeys.next.keys([])),
   );
   const { view, type, press } = current;
   type("/h");

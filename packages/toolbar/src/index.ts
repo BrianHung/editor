@@ -47,7 +47,7 @@ export const closeBubbleMenu: Command = (state, dispatch) => {
 
 /**
  * Move focus from the text into the toolbar over the selection: Alt+F10, as in
- * most editors. Move it with `focusToolbar.bind(keys)`, or take it off with `focusToolbar.bind([])`.
+ * most editors. Move it with `focusToolbar.keys(keys)`, or take it off with `focusToolbar.keys([])`.
  */
 export const focusToolbar = defineCommand({ name: "focusToolbar", keys: ["Alt-F10"], priority: Priority.high, fallback: focusBubbleMenu });
 

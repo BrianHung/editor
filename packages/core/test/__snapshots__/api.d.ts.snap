@@ -113,7 +113,7 @@ declare function combineConfig<Options extends object, const Defaults extends {
 }>(inputs: readonly Options[], defaults: Defaults): CombinedConfig<Options, Defaults>;
 declare function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O;
 declare class Compartment {
-    constructor(name?: string);
+    static define(name?: string): Compartment;
     of<E extends Extension>(extension: E): Extension<NodesOf<E>, MarksOf<E>>;
     get(state: EditorState): Extension | undefined;
     reconfigure(state: EditorState, extension: Extension): EditorState;
@@ -194,7 +194,7 @@ interface NamedCommand extends Command {
     readonly keyHandlers: Facet<Command>;
     keyHandler(handler: Command): Extension;
     readonly keymap: Extension;
-    bind(keys: readonly string[]): Extension;
+    keys(keys: readonly string[]): Extension;
 }
 interface CommandOptions {
     name: string;

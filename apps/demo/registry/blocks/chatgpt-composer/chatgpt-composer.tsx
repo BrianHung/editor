@@ -116,7 +116,7 @@ function useChatGPTMessage() {
       newLineOnShiftEnter(),
       recallOnArrows(),
       withPriority(defineKeymap({ "Mod-e": () => true }), Priority.high),
-      editLink.bind([]),
+      editLink.keys([]),
       defineTable({ resizable: false, stickyHeader: false }),
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },

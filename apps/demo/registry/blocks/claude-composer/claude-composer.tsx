@@ -63,7 +63,7 @@ const claudeMessage = () =>
     sendOnEnter(),
     newLineOnShiftEnter(),
     withPriority(defineKeymap({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
-    editLink.bind([]),
+    editLink.keys([]),
     defineMessage({
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.

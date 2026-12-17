@@ -2,7 +2,7 @@ import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, unio
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
-/** Toggle strikethrough on the selection: ⌘⇧S or ⌘⇧X. Move it with `toggleStrike.bind(keys)`. */
+/** Toggle strikethrough on the selection: ⌘⇧S or ⌘⇧X. Move it with `toggleStrike.keys(keys)`. */
 export const toggleStrike = defineCommand({
   name: "toggleStrike",
   keys: ["Mod-Shift-s", "Mod-Shift-x"],

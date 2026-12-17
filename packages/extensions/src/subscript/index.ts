@@ -1,6 +1,6 @@
 import { defineCommand, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 
-/** Toggle subscript on the selection, taking superscript off: ⌘,. Move it with `toggleSubscript.bind(keys)`. */
+/** Toggle subscript on the selection, taking superscript off: ⌘,. Move it with `toggleSubscript.keys(keys)`. */
 export const toggleSubscript = defineCommand({ name: "toggleSubscript", keys: ["Mod-,"], priority: Priority.default, fallback: toggleMark("subscript") });
 
 /** Subscript, `<sub>`: ⌘, and `toggleSubscript`. It and superscript exclude each other (their marks share the group `script`). */

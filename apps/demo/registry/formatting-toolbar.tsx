@@ -149,7 +149,7 @@ export interface BubbleToolbarProps {
 
 const bubbleMenu = defineBubbleMenu();
 
-/** Comment on the selection, ⌘⇧M: `BubbleToolbar`'s `onComment`. Move it with `commentOnSelection.bind(keys)`. */
+/** Comment on the selection, ⌘⇧M: `BubbleToolbar`'s `onComment`. Move it with `commentOnSelection.keys(keys)`. */
 export const commentOnSelection = defineCommand({ name: "commentOnSelection", keys: ["Mod-Shift-m"], priority: Priority.default });
 
 /**

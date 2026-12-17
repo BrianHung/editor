@@ -140,7 +140,7 @@ const linkPopoverPlugin = (atCursor: boolean) =>
 
 /**
  * Open the link editor for the link at the cursor or the selected text (`openLinkEditor`): ⌘K.
- * Move it with `editLink.bind(keys)`, or take it off with `editLink.bind([])`.
+ * Move it with `editLink.keys(keys)`, or take it off with `editLink.keys([])`.
  */
 export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], priority: Priority.default, fallback: openLinkEditor });
 

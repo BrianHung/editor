@@ -74,7 +74,7 @@ export function summaryAt(state: EditorState) {
 
 /**
  * Fold or unfold the toggle whose summary holds the cursor. ⌘Enter; move it with
- * `toggleFold.bind(keys)`.
+ * `toggleFold.keys(keys)`.
  */
 export const toggleFold = defineCommand({
   name: "toggleFold",
