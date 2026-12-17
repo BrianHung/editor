@@ -136,7 +136,7 @@ Without an `uploadPresence`, the editor takes itself as the only one writing: a 
 
 `useMediaBlock()` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
 
-Files pasted and dropped come in through `defineFilePasteHandler` and `defineFileDropHandler` (`@editor-components/extensions/files`), at high precedence. A handler of your own above them sees the files first.
+Files pasted and dropped come in through `filePasteHandler` and `fileDropHandler` (`@editor-components/extensions/files`), at high precedence. A handler of your own above them sees the files first.
 
 ## A media block of your own
 

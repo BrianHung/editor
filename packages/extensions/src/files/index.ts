@@ -2,7 +2,7 @@ import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type Extension, Facet, facetValue, plugins } from "@editor-components/core";
 
-/** What a `defineFilePasteHandler` handler is given: the files pasted, and the paste. */
+/** What a `filePasteHandler` is given: the files pasted, and the paste. */
 export interface FilePasteOptions {
   view: EditorView;
   event: ClipboardEvent;
@@ -10,7 +10,7 @@ export interface FilePasteOptions {
   files: File[];
 }
 
-/** What a `defineFileDropHandler` handler is given: the files dropped, the drop, and where it fell. */
+/** What a `fileDropHandler` is given: the files dropped, the drop, and where it fell. */
 export interface FileDropOptions {
   view: EditorView;
   event: DragEvent;
@@ -44,7 +44,7 @@ const filesPlugin: Extension = plugins.of(
         handlePaste(view, event) {
           const files = Array.from(event.clipboardData?.files ?? []);
           if (!files.length || isPictureOfText(view, event.clipboardData)) return false;
-          return facetValue(view.state, filePasteHandlers).some((handle) => handle({ view, event, files }));
+          return facetValue(view.state, filePasteHandler).some((handle) => handle({ view, event, files }));
         },
         handleDrop(view, event, _slice, moved) {
           const files = Array.from(event.dataTransfer?.files ?? []);
@@ -52,37 +52,31 @@ const filesPlugin: Extension = plugins.of(
           // that has a position, and prevents its default when a handler takes it.
           const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
           if (moved || !files.length || !at) return false;
-          return facetValue(view.state, fileDropHandlers).some((handle) => handle({ view, event, files, pos: at.pos }));
+          return facetValue(view.state, fileDropHandler).some((handle) => handle({ view, event, files, pos: at.pos }));
         },
       },
     }),
 );
 
-/** The handlers of pasted files, highest priority first. */
-const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = Facet.define<FileHandler<FilePasteOptions>>({
-  name: "filePasteHandlers",
-  enables: filesPlugin,
-});
-
-/** The handlers of dropped files, highest priority first. */
-const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = Facet.define<FileHandler<FileDropOptions>>({
-  name: "fileDropHandlers",
+/**
+ * Files pasted into the editor come to each handler first, before the clipboard's text or HTML:
+ * `filePasteHandler.of(({ view, files }) => upload(view, files))`. Return true when it took them.
+ * Handlers run highest precedence first, until one does.
+ */
+export const filePasteHandler: Facet<FileHandler<FilePasteOptions>> = Facet.define<FileHandler<FilePasteOptions>>({
+  name: "filePasteHandler",
   enables: filesPlugin,
 });
 
 /**
- * Files pasted into the editor come to `handler` first, before the clipboard's text or HTML:
- * `defineFilePasteHandler(({ view, files }) => upload(view, files))`. Return true when it took them.
- * Handlers run highest priority first, until one does.
+ * Files dropped on the editor from outside it come to each handler, with the position they fell at:
+ * `fileDropHandler.of(({ view, files, pos }) => upload(view, files, pos))`. Return true when it took
+ * them; ProseMirror then prevents the drop's default. Handlers run highest precedence first, until one does.
  */
-export const defineFilePasteHandler = (handler: FileHandler<FilePasteOptions>): Extension => filePasteHandlers.of(handler);
-
-/**
- * Files dropped on the editor from outside it come to `handler`, with the position they fell at:
- * `defineFileDropHandler(({ view, files, pos }) => upload(view, files, pos))`. Return true when it
- * took them; ProseMirror then prevents the drop's default. Handlers run highest priority first, until one does.
- */
-export const defineFileDropHandler = (handler: FileHandler<FileDropOptions>): Extension => fileDropHandlers.of(handler);
+export const fileDropHandler: Facet<FileHandler<FileDropOptions>> = Facet.define<FileHandler<FileDropOptions>>({
+  name: "fileDropHandler",
+  enables: filesPlugin,
+});
 
 /**
  * A size in bytes as people read it: `8 B`, `24.5 KB`, `3 MB`. Powers of 1024, one decimal under

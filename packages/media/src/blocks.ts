@@ -1,7 +1,7 @@
 import { type Command, deleteBackward, enter, type Extension, keymap, plugins, Prec, union } from "@editor-components/core";
 import { pasteOneLine } from "@editor-components/core/internal";
 
-import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
+import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { mediaKeys } from "./keymap";
@@ -40,13 +40,13 @@ export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
  * image comes with its HTML too: keep its URL (the HTML's) rather than upload a copy.
  */
 const mediaFiles: Extension = union(
-  defineFilePasteHandler(({ view, event, files }) => {
+  filePasteHandler.of(({ view, event, files }) => {
     if (event.clipboardData && isCopiedImage(event.clipboardData)) return false;
     const taken = files.filter((file) => specFor(view.state, file));
     if (taken.length) void uploadMedia(view, taken);
     return !!taken.length;
   }),
-  defineFileDropHandler(({ view, files, pos }) => {
+  fileDropHandler.of(({ view, files, pos }) => {
     const taken = files.filter((file) => specFor(view.state, file));
     if (taken.length) void uploadMedia(view, taken, { pos });
     return !!taken.length;

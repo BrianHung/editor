@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { type Content, createState, type Extension, nodeSpecs, Prec, union } from "@editor-components/core";
-import { defineFileDropHandler, defineFilePasteHandler, formatFileSize } from "@editor-components/extensions/files";
+import { fileDropHandler, filePasteHandler, formatFileSize } from "@editor-components/extensions/files";
 import { Slice } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -33,8 +33,8 @@ describe("file handlers", () => {
     const view = mount(
       union(
         basics(),
-        defineFilePasteHandler(({ files }) => (seen.push(`default ${files[0]!.name}`), true)),
-        Prec.high(defineFilePasteHandler(() => (seen.push("high"), false))),
+        filePasteHandler.of(({ files }) => (seen.push(`default ${files[0]!.name}`), true)),
+        Prec.high(filePasteHandler.of(() => (seen.push("high"), false))),
       ),
       "<p>hi</p>",
     );
@@ -51,7 +51,7 @@ describe("file handlers", () => {
     const view = mount(
       union(
         basics(),
-        defineFileDropHandler(({ pos }) => (seen.push(pos), true)),
+        fileDropHandler.of(({ pos }) => (seen.push(pos), true)),
       ),
       "<p>hi</p>",
     );

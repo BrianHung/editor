@@ -391,7 +391,7 @@ export { dropIndicator };
 
 // ./files
 import { EditorView } from "prosemirror-view";
-import { Extension } from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 interface FilePasteOptions {
     view: EditorView;
     event: ClipboardEvent;
@@ -404,10 +404,10 @@ interface FileDropOptions {
     pos: number;
 }
 type FileHandler<Options> = (options: Options) => boolean;
-declare const defineFilePasteHandler: (handler: FileHandler<FilePasteOptions>) => Extension;
-declare const defineFileDropHandler: (handler: FileHandler<FileDropOptions>) => Extension;
+declare const filePasteHandler: Facet<FileHandler<FilePasteOptions>>;
+declare const fileDropHandler: Facet<FileHandler<FileDropOptions>>;
 declare function formatFileSize(bytes: number | null | undefined): string;
-export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFileDropHandler, defineFilePasteHandler, formatFileSize };
+export { type FileDropOptions, type FileHandler, type FilePasteOptions, fileDropHandler, filePasteHandler, formatFileSize };
 
 // ./flat-list
 import * as _editor_components_core from "@editor-components/core";

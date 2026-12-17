@@ -26,7 +26,7 @@ Breaking: a command creator always takes an argument. `continueList` is a `Comma
 Breaking: copied plain text no longer has list markers, quotes or tab-separated table rows of its own: add `defineMarkdownCopy()` from `@editor-components/markdown` for Markdown on the clipboard.
 
 Asked without `dispatch`, leaving an empty list item (`continueOrLeaveList`) only answers, building no state; leaving is one `lift`. The drop indicator keeps its line and prosemirror-drop-indicator's plugin per editor, so a drop lands where its own editor shows it. Glyphs, toggle buttons and other DOM are made in the editor's own document.
-- `/block-types` (`blockTypes`, `blockTypesOf`, `blockTypeOf`, `turnInto`), `/block-width` (`defineBlockWidth`, `setBlockWidth`, `blockWidthOf`), `/files` (`defineFilePasteHandler`, `defineFileDropHandler`, `formatFileSize`) and `/scroller` (`scrollerOf`) hold what several packages share; `/link` exports `isSafeURL`.
+- `/block-types` (`blockTypes`, `blockTypesOf`, `blockTypeOf`, `turnInto`), `/block-width` (`defineBlockWidth`, `setBlockWidth`, `blockWidthOf`), `/files` (`filePasteHandler`, `fileDropHandler`, `formatFileSize`) and `/scroller` (`scrollerOf`) hold what several packages share; `/link` exports `isSafeURL`.
 Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by default, which Markdown reads and writes.
 - Toggle folds in one transaction apply in order: two of one toggle leave it as it was.
 - Dry runs build no transaction: `setBlockColor`, `setTextAlign` and `setToggleHeading` answer from the document, and the list's Enter on an empty item lifts with prosemirror-transform's `liftTarget`, a level at a time, rather than a copy of it. The flat list's `toggleList`, `indentList` and `outdentList` answer false in an editor without `defineFlatList`, where prosemirror-flat-list's throw.
@@ -41,7 +41,7 @@ Pasted HTML is read in the editor's own window.
 
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
 
-Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` and `filePasteHandlers` are no longer exported: the `labels` options already keep English for what they leave out, and `defineFileDropHandler` and `defineFilePasteHandler` add handlers. `indentListItem` and `outdentListItem` are the list's own commands, not aliases.
+Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` and `filePasteHandlers` are no longer exported: the `labels` options already keep English for what they leave out, and `fileDropHandler` and `filePasteHandler` add handlers. `indentListItem` and `outdentListItem` are the list's own commands, not aliases.
 
 `colorSerializer` adds its attributes with core's `addAttrs`.
 
