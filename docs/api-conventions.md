@@ -4,6 +4,11 @@ How the `@editor-components/*` packages name and shape their public API. New API
 rules, and a change that breaks one needs a reason in its pull request. They describe what the
 packages already do.
 
+What things are called (features as bare nouns, `Facet.define`, `nodeSpecs.of`, commands, effects,
+hooks, tokens) is in [naming.md](./naming.md), which wins where the two disagree. Its rename table
+lists every `define*` and its new name. [rubric.md](./rubric.md) is how audits score the code
+against both notes.
+
 ## Entries
 
 - A package's root entry is plain TypeScript over ProseMirror: nodes, marks, plugins, commands and
@@ -55,6 +60,9 @@ packages already do.
   and `check:exports` and `check:pack` on a stylesheet that isn't exported or isn't layered.
 
 ## Extensions: `define*`
+
+> The `define<Feature>` names below are being renamed to bare nouns (`heading()`, `keymap.of`);
+> see [naming.md](./naming.md).
 
 An extension is a value made by a function named `define<Feature>`:
 
