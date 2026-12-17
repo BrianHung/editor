@@ -1,7 +1,7 @@
 import { createState, Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
-import { color, setColor } from "@editor-components/extensions/color";
+import { setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";
 import { toggleBulletList } from "@editor-components/extensions/list";
@@ -154,7 +154,7 @@ test("an action on their text applies to each and leaves them selected", () => {
 
 test("prosemirror-commands' range commands run on selected blocks as they are: a mark over their text, a list around them, still selected", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
-  const { view, run } = page(start, union(extension, color()));
+  const { view, run } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
   expect(run(keepBlockSelection(setColor("red")))).toBe(true);
   expect(view.state.doc.firstChild?.firstChild?.marks.map((m) => m.attrs.color)).toEqual(["red"]);
