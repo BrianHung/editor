@@ -1,4 +1,4 @@
-import { defineNodes, deleteBackward, isActive, toggleWrap, union } from "@editor-components/core";
+import { attrsReader, defineNodes, deleteBackward, isActive, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import type { AttributeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
@@ -26,6 +26,8 @@ export type CalloutOptions = Partial<CalloutAttrs>;
 /** A callout's emoji and the name of its colour; their defaults are `defineCallout`'s options. */
 const calloutAttrs = { icon: { validate: "string" }, color: { validate: "string" } } as const satisfies Record<string, AttributeSpec>;
 
+export const calloutAttrsOf = attrsReader(calloutAttrs);
+
 /**
  * Callouts: blocks in a tinted box with an emoji, and `toggleCallout`. The colour is a name your
  * theme styles (`[data-color=yellow]`). The icon (`[data-slot=callout-icon]`) is decoration, hidden from
@@ -48,7 +50,7 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
           },
         ],
         toDOM: (node) => {
-          const { icon, color } = node.attrs;
+          const { icon, color } = calloutAttrsOf(node);
           return [
             "aside",
             { "data-node": "callout", "data-icon": icon, "data-color": color },

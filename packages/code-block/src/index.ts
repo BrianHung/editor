@@ -50,7 +50,7 @@ import { vscodePastePlugin } from "./paste";
 import { codeBlockSpec } from "./schema";
 
 export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
-export { codeBlockSpec, targetCodeBlock } from "./schema";
+export { codeBlockAttrsOf, codeBlockSpec, targetCodeBlock } from "./schema";
 
 export {
   codeBlockToParagraph,

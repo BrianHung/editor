@@ -70,3 +70,4 @@ export { isDOMElement } from "./dom";
 export { ViewPlugin } from "./plugin-view";
 export { isInCode } from "./text";
 export { type DiagnosticCode, type EditorDiagnostic, type EditorError, isEditorError } from "./diagnostic";
+export { attrsReader, type AttrsOf } from "./attrs";

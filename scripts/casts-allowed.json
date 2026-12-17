@@ -65,6 +65,11 @@
     "why": "`handlersOf`: a `MarkdownParser`'s token handlers, which prosemirror-markdown's types leave out (`@internal`); `restoreExcludedMarks` wraps a mark's so closing it puts back the marks it excluded."
   },
   {
+    "file": "packages/core/src/attrs.ts",
+    "code": "of.attrs as A",
+    "why": "`typedAttrs`: ProseMirror's `Attrs` is `{ [k: string]: any }`; `attrsReader` gives it the type its specs' `validate` and defaults say, the check ProseMirror makes in `node.check()`."
+  },
+  {
     "file": "apps/demo/registry/autocomplete-menu-state.tsx",
     "code": "list as UseAutocomplete<C>",
     "why": "`useAutocompleteMenu<C>`: the menu's context holds the list for any completion type; the app names its sources' type, as `useAutocomplete<C>()` does (`optionsAs`)."
@@ -78,10 +83,5 @@
     "file": "apps/demo/registry/media-picker.tsx",
     "code": "{ focusVisible: false } as FocusOptions",
     "why": "`focusTab`: TypeScript's DOM types (5.9) don't have `focusVisible` yet; browsers take it."
-  },
-  {
-    "file": "apps/demo/registry/mention-chip.tsx",
-    "code": "props.nodeProps.node.attrs as MentionAttrs",
-    "why": "ProseMirror types a node's attrs loosely; the mention node's spec validates them as `MentionAttrs`."
   }
 ]

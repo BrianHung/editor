@@ -6,7 +6,7 @@ import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { bookmarkPicture, embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
-import { type BookmarkAttrs, linkedURLOf } from "./schema";
+import { type BookmarkAttrs, bookmarkAttrsOf, linkedURLOf } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
 export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
@@ -134,7 +134,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
           const urls = new Set(
             changedNodes(tr.doc, changedRanges([tr]), (node) => node.type.name === "bookmark")
               .filter(({ node, pos }) => !sameLink(node, pos))
-              .map(({ node }) => node.attrs)
+              .map(({ node }) => bookmarkAttrsOf(node))
               .filter(({ url, title }) => url && title === null && !pending.has(url))
               .map(({ url }) => url),
           );
@@ -155,7 +155,7 @@ function fill(tr: Transaction, url: string, meta: BookmarkMetadata) {
   // A picture's path, as a page's `og:image` often is, resolved against the bookmark's page.
   const picture = (value: unknown) => (typeof value === "string" ? bookmarkPicture(value, url) : null);
   tr.doc.descendants((node, pos) => {
-    if (node.type.name === "bookmark" && node.attrs.url === url && node.attrs.title === null) {
+    if (node.type.name === "bookmark" && bookmarkAttrsOf(node).url === url && bookmarkAttrsOf(node).title === null) {
       tr.setNodeMarkup(pos, undefined, {
         ...node.attrs,
         title: clean(meta.title) ?? "",

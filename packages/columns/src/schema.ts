@@ -1,9 +1,11 @@
+import { attrsReader } from "@editor-components/core";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 
 const columnAttrs = { width: { default: null, validate: "number|null" } } as const satisfies Record<string, AttributeSpec>;
+const columnAttrsOf = attrsReader(columnAttrs);
 
 /** A column's share of its row, or `null` for an equal share. */
-export const columnWidthOf = (column: Node): number | null => column.attrs.width;
+export const columnWidthOf = (column: Node): number | null => columnAttrsOf(column).width;
 
 /** A width from `data-width`: a share of the row between 0 and 1, or `null` for an equal share. */
 function widthOf(dom: HTMLElement): number | null {

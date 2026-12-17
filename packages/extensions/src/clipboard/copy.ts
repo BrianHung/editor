@@ -2,6 +2,9 @@ import { leafText } from "@editor-components/core/internal";
 import { DOMSerializer, type Fragment, type Node, type ResolvedPos, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
 import { checkboxInput } from "../utils/task";
+import { flatListAttrsOf } from "../flat-list/attrs";
+import { checklistAttrsOf } from "../checklist/attrs";
+import { orderedListAttrsOf } from "../list";
 
 /** To-dos in a row as one `<ul>` of checkbox items, which GitHub, Markdown and Notion read. */
 function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
@@ -133,11 +136,11 @@ function lines(content: Fragment, skipped: Skipped, first = 1): string[] {
   // The number of the next ordered item of a flat list, while a run of them goes on.
   let next = first;
   content.forEach((node) => {
-    const flat = node.type.isInGroup("flatList") ? node.attrs : null;
+    const flat = node.type.isInGroup("flatList") ? flatListAttrsOf(node) : null;
     const ordered = flat?.kind === "ordered";
     if (ordered) next = flat.order ?? next;
     if (node.type.name === "checklist_item") {
-      const marker = box(node.attrs.checked);
+      const marker = box(checklistAttrsOf(node).checked);
       if (node.isTextblock) out.push(marker + node.textBetween(0, node.content.size, "\n", leafText));
       else out.push(...marked(marker, node.content, skipped));
     } else if (node.isTextblock || node.isLeaf) {
@@ -146,7 +149,7 @@ function lines(content: Fragment, skipped: Skipped, first = 1): string[] {
       const marker = ordered ? `${next++}. ` : flat.kind === "task" ? box(flat.checked) : "- ";
       out.push(...marked(marker, node.content, skipped));
     } else if (node.firstChild?.type.name === "list_item") {
-      const start = (node.type.name === "ordered_list" ? node.attrs.order : 1) + (skipped.get(node) ?? 0);
+      const start = (node.type.name === "ordered_list" ? orderedListAttrsOf(node).order : 1) + (skipped.get(node) ?? 0);
       node.forEach((item, _, i) => {
         out.push(...marked(node.type.name === "ordered_list" ? `${start + i}. ` : "- ", item.content, skipped));
       });
@@ -195,7 +198,7 @@ export function clipboardText(slice: Slice, as: PlainText = "blocks", $from?: Re
     const parent = $from.node(aroundDepth);
     for (let i = 0; i < $from.index(aroundDepth); i++) {
       const node = parent.child(i);
-      const flat = node.type.isInGroup("flatList") ? node.attrs : null;
+      const flat = node.type.isInGroup("flatList") ? flatListAttrsOf(node) : null;
       next = flat?.kind === "ordered" ? (flat.order ?? next) + 1 : 1;
     }
   }

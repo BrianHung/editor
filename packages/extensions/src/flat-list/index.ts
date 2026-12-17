@@ -29,8 +29,10 @@ export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
-import { flatListAttrs } from "./attrs";
+import { flatListAttrs, flatListAttrsOf } from "./attrs";
 import { splitPlainLine, unwrapBarePlainItems } from "./plain";
+
+export { flatListAttrsOf } from "./attrs";
 
 /** The kinds of list a command makes: prosemirror-flat-list's own, each with its marker. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
@@ -53,7 +55,7 @@ export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatLis
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 function listKindOf(state: EditorState): ListKind | null {
   const item = blockOfFirstLine(state.selection.$from);
-  const kind = item && isListNode(item) ? item.attrs.kind : null;
+  const kind = item && isListNode(item) ? flatListAttrsOf(item).kind : null;
   return kind && isListKind(kind) ? kind : null;
 }
 
@@ -62,7 +64,7 @@ function listKindOf(state: EditorState): ListKind | null {
  * markers are drawn in CSS, in the same box; a toggle's arrow is its fold's.
  */
 const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
-  node.attrs.kind === "task" ? [["span", checkboxAttrs(node.attrs.checked, labels.checkbox)]] : [];
+  flatListAttrsOf(node).kind === "task" ? [["span", checkboxAttrs(flatListAttrsOf(node).checked, labels.checkbox)]] : [];
 
 /**
  * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
@@ -98,7 +100,7 @@ const parseRules: TagParseRule[] = [
  */
 function attributesOf(node: Node) {
   const attrs = defaultAttributesGetter(node);
-  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": node.attrs.kind };
+  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": flatListAttrsOf(node).kind };
 }
 
 /**

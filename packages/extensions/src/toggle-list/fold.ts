@@ -4,6 +4,7 @@ import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, PluginKey, Selection } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { blockOfFirstLine } from "../utils/first-line";
+import { flatListAttrsOf } from "../flat-list/attrs";
 
 /**
  * What toggle lists, flat lists' toggles and toggle headings share: a toggle is a block whose first child is its
@@ -29,7 +30,7 @@ export const flipFold = StateEffect.define<number>({ map: mapPos });
 export const isToggleNode = (node: Node, parent: Node | null) =>
   (node.type.name === "toggle_heading" ||
     (node.type.name === "list_item" && parent?.type.name === "toggle_list") ||
-    (node.type.name === "list" && node.attrs.kind === "toggle")) &&
+    (node.type.name === "list" && flatListAttrsOf(node).kind === "toggle")) &&
   isSummary(node.firstChild);
 
 const isSummary = (node: Node | null) => !!node && (node.isTextblock || node.isLeaf);

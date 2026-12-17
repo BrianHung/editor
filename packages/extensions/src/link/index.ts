@@ -1,4 +1,4 @@
-import { defineMarks, inputRules, isDOMElement, isInCode, plugins, union, ViewPlugin } from "@editor-components/core";
+import { attrsReader, defineMarks, inputRules, isDOMElement, isInCode, plugins, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -54,6 +54,9 @@ export function linkAt(state: EditorState, range: { from: number; to: number } =
 
 const linkAttrs = { href: { validate: "string" }, title: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
 
+/** A link's `href` and `title`. */
+export const linkAttrsOf = attrsReader(linkAttrs);
+
 /** A block's runs of text carrying one link each. */
 function linkRuns(parent: Node, start: number, type: MarkType): LinkRange[] {
   const runs: LinkRange[] = [];
@@ -63,7 +66,7 @@ function linkRuns(parent: Node, start: number, type: MarkType): LinkRange[] {
     const end = pos + node.nodeSize;
     if (mark) {
       const last = runs.at(-1);
-      const { href } = mark.attrs;
+      const { href } = linkAttrsOf(mark);
       if (last && last.to === pos && last.href === href) last.to = end;
       else runs.push({ from: pos, to: end, href });
     }
@@ -95,7 +98,7 @@ export const setLink =
     if (!type || !range || !isSafeURL(href) || !canMark(state.doc, range.from, range.to, type)) return false;
     if (dispatch) {
       const old = linkAt(state) ? type.isInSet(state.doc.nodeAt(range.from)?.marks ?? []) : undefined;
-      const mark = type.create({ href, title: title === undefined ? (old ? old.attrs.title : null) : title });
+      const mark = type.create({ href, title: title === undefined ? (old ? linkAttrsOf(old).title : null) : title });
       dispatch(state.tr.removeMark(range.from, range.to, type).addMark(range.from, range.to, mark));
     }
     return true;
@@ -276,7 +279,7 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
           },
         ],
         toDOM: (mark) => {
-          const { href, title } = mark.attrs;
+          const { href, title } = linkAttrsOf(mark);
           return ["a", { href: isSafeURL(href) ? href : null, title }, 0];
         },
       },

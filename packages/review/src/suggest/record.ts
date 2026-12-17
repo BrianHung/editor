@@ -6,7 +6,7 @@ import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewith
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, type Step } from "prosemirror-transform";
-import { BREAK, isInStruck } from "./marks";
+import { BREAK, isInStruck, suggestionAttrsOf } from "./marks";
 import { replacingBlocks } from "./replace-blocks";
 import { changedChildren, padded, settle } from "./settle";
 import { refusal, shaped, struckChanged } from "./shape";
@@ -58,8 +58,8 @@ function typesGoBack(doc: Node): boolean {
   let back = true;
   doc.descendants((node) => {
     for (const mark of node.marks)
-      if (mark.type.name === "modification" && mark.attrs.type === "nodeType") {
-        const previous = mark.attrs.previousValue;
+      if (mark.type.name === "modification" && suggestionAttrsOf(mark).type === "nodeType") {
+        const previous = suggestionAttrsOf(mark).previousValue;
         back &&= typeof previous === "string" && !!doc.type.schema.nodes[previous]?.validContent(node.content);
       }
     return back;

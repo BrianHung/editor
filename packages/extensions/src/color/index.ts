@@ -8,7 +8,7 @@ import { defineMarks, nodeAttrs, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
-import { attrOf, colorAttrs, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
+import { attrOf, colorAttrs, colorAttrsOf, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
 
 export {
   backgroundOf,
@@ -22,7 +22,7 @@ export {
 } from "./commands";
 export { type Palette, type PaletteEntry, type PaletteValue, paletteCSS, paletteLabel } from "./palette";
 export { matchPalette, type PastedColor } from "./paste";
-export { type ColorAttrs, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
+export { type ColorAttrs, colorAttrsOf, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
 export { colorSerializer } from "./serializer";
 
 /** Options for `defineColor`. */
@@ -86,7 +86,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
           },
         ],
         toDOM: (mark) => {
-          const colors = mark.attrs;
+          const colors = colorAttrsOf(mark);
           return [colors.background ? "mark" : "span", colorDOMAttrs(colors, resolve), 0];
         },
       },

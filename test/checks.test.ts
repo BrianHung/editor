@@ -65,7 +65,7 @@ test("an attribute read by name fails, as a member, a string key or a destructur
 const a = node.attrs.level;
 const b = node.attrs["level"];
 const { level, id } = node.attrs;
-const typed = node.attrs.level;
+const typed = headingAttrsOf(node).level;
 const probed = node.attrs[name];
 const copied = { ...node.attrs, level: 2 };`;
   expect(attrsReads("fixture.ts", source).map((found) => found.line)).toEqual([2, 3, 4]);

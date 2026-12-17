@@ -3,7 +3,7 @@ import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { insertMention, type MentionAttrs } from "@editor-components/mentions";
+import { insertMention, type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
@@ -18,12 +18,12 @@ const key = new PluginKey<number | null>("date-picker");
 
 /** Whether a node is a mention of a day. */
 export const isDateMention = (node: Node | null | undefined): node is Node =>
-  node?.type.name === "mention" && node.attrs.kind === "date" && node.attrs.date !== null;
+  node?.type.name === "mention" && mentionAttrsOf(node).kind === "date" && mentionAttrsOf(node).date !== null;
 
 /** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
 export function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null {
   if (!isDateMention(node)) return null;
-  const { date, end, timeZone, format } = node.attrs;
+  const { date, end, timeZone, format } = mentionAttrsOf(node);
   return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
 }
 

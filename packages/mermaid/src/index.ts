@@ -1,4 +1,4 @@
-import { targetCodeBlock } from "@editor-components/code-block";
+import { codeBlockAttrsOf, targetCodeBlock } from "@editor-components/code-block";
 import { nodeAttrs } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
@@ -13,7 +13,7 @@ const MODES: readonly CodePreview[] = ["code", "preview", "split"];
 const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mode === value);
 
 /** Whether `node` is a code block in Mermaid: a `code_block`, the node `defineMermaid` gives a `preview`. */
-const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && node.attrs.language === "mermaid";
+const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && codeBlockAttrsOf(node).language === "mermaid";
 
 /** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
 export function codePreviewOf(node: Node | null | undefined): CodePreview | null {

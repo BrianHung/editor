@@ -1,7 +1,7 @@
-import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { attrsReader, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
-import type { AttributeSpec, DOMOutputSpec, NodeSpec } from "prosemirror-model";
+import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { parseUpload, uploadAttrs, uploadDOMAttrs } from "./schema";
@@ -44,6 +44,9 @@ const byteSize = (value: string | null) => {
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 };
 
+/** A file block's attributes, typed. */
+export const fileAttrsOf: (node: Node) => FileAttrs = attrsReader(fileAttrSpecs);
+
 /**
  * A file on its own line: an atom with `src`, `name`, `size` and `mimeType`. In HTML it is
  * `<div data-node="file"><a href download>name</a></div>`, with `data-size` and `data-mime-type` on the
@@ -75,13 +78,13 @@ export const fileNode: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { src, name, size, mimeType } = node.attrs;
+    const { src, name, size, mimeType } = fileAttrsOf(node);
     const attrs: Record<string, string> = { "data-node": "file", ...uploadDOMAttrs(node) };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
     return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
   },
-  leafText: (node) => node.attrs.name,
+  leafText: (node) => fileAttrsOf(node).name,
 };
 
 /** A file's attributes, from the file itself: its name, size and type. */

@@ -13,6 +13,7 @@ export {
   type MentionAttrs,
   type MentionKind,
   type MentionSpecOptions,
+  mentionAttrsOf,
   mentionSpec,
 } from "./schema";
 

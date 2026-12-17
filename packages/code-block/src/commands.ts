@@ -6,7 +6,7 @@ import { Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { normalizeCodeLanguage } from "./languages";
 import { figureAround } from "./caption";
-import { isCodeBlock, targetCodeBlock } from "./schema";
+import { codeBlockAttrsOf, isCodeBlock, targetCodeBlock } from "./schema";
 
 const INDENT = "  ";
 
@@ -31,7 +31,7 @@ export const setCodeLanguage =
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     const normal = normalizeCodeLanguage(language);
-    if (!block || block.node.attrs.language === normal) return false;
+    if (!block || codeBlockAttrsOf(block.node).language === normal) return false;
     dispatch?.(state.tr.setNodeAttribute(block.pos, "language", normal));
     return true;
   };

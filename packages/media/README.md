@@ -206,7 +206,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `insertMedia`) |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`node.attrs` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
+`mediaAttrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
 
 ## React
 

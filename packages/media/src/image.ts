@@ -1,8 +1,8 @@
-import { defineNodes, union } from "@editor-components/core";
+import { attrsReader, defineNodes, union } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
-import type { AttributeSpec, DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
+import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
@@ -28,6 +28,9 @@ const inlineImageAttrs = {
 
 const imageAttrs = { ...inlineImageAttrs, ...mediaAttrs, ...uploadAttrs } as const satisfies Record<string, AttributeSpec>;
 
+/** The attributes an inline image has, and an image block with them: its source, alternative and title. */
+export const inlineImageAttrsOf = attrsReader(inlineImageAttrs);
+
 /** An image's attributes, as they are in its JSON. */
 export interface ImageAttrs extends MediaAttrs {
   /** Where the image is; empty for a block waiting for one. */
@@ -40,6 +43,9 @@ export interface ImageAttrs extends MediaAttrs {
   /** The id of the upload filling it in, while one is under way. */
   upload: string | null;
 }
+
+/** An image block's attributes, typed. */
+export const imageAttrsOf: (node: Node) => ImageAttrs = attrsReader(imageAttrs);
 
 /** A lone URL that names an image by its extension, or a `data:image` URL. */
 const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "jpe?g", "gif", "webp", "avif", "svg", "bmp", "ico"]);
@@ -133,7 +139,7 @@ export const imageNode: NodeSpec = {
     },
   ] satisfies TagParseRule[],
   toDOM: (node): DOMOutputSpec => {
-    const attrs = node.attrs;
+    const attrs = imageAttrsOf(node);
     const { src, alt, title, width, aspectRatio } = attrs;
     const img = {
       ...(isSafeMediaSrc(src, "image") ? { src } : {}),
@@ -158,13 +164,13 @@ export const imageInlineNode: NodeSpec = {
   attrs: inlineImageAttrs,
   parseDOM: [{ tag: "img[src]", getAttrs: (dom) => imgAttrs(dom) }],
   toDOM: (node) => {
-    const { src, alt, title } = node.attrs;
+    const { src, alt, title } = inlineImageAttrsOf(node);
     return [
       "img",
       { "data-node": "image_inline", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
     ];
   },
-  leafText: (node) => node.attrs.alt ?? "",
+  leafText: (node) => inlineImageAttrsOf(node).alt ?? "",
 };
 
 /**

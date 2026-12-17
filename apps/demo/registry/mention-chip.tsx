@@ -1,7 +1,7 @@
 "use client";
 
 import { type Extension, Facet, facetValue, Priority, union, withPriority } from "@editor-components/core";
-import type { MentionAttrs } from "@editor-components/mentions";
+import { type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { type ComponentType, forwardRef, type ReactNode } from "react";
@@ -30,8 +30,8 @@ const chipOptions = Facet.define<MentionChipsOptions, MentionChipsOptions>({
 
 const MentionChip = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MentionChip(props, ref) {
   const { kinds, fallback: Fallback = MentionView } = useEditorState((state) => facetValue(state, chipOptions));
-  const mention = props.nodeProps.node.attrs as MentionAttrs;
-  const kind = kinds[mention.kind ?? "person"];
+  const mention = mentionAttrsOf(props.nodeProps.node);
+  const kind = kinds[mention.kind];
   if (!kind) return <Fallback {...props} ref={ref} />;
   const label = kind.label?.(mention);
   return (

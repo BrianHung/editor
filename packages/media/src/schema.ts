@@ -1,5 +1,6 @@
+import { attrsReader } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
-import type { Attrs, AttributeSpec, Node } from "prosemirror-model";
+import type { AttributeSpec, Node } from "prosemirror-model";
 
 /**
  * Where a media block narrower than its column sits in it: against the side a line starts from,
@@ -17,7 +18,11 @@ const isPercent = (value: unknown): value is `${number}%` => typeof value === "s
 const isPositive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 const isMediaWidth = (value: unknown): value is MediaWidth => value === null || isPositive(value) || isPercent(value);
 
-/* An attribute of a node of any type, which may not have it. */
+/*
+ * An attribute of a node of any type, which may not have it: a media block's source, named by its
+ * spec, or the upload a block of any kind may hold. A node of a known type reads through its
+ * `…AttrsOf` instead.
+ */
 
 /** A string attribute, or `""`. */
 export const textAttr = (node: Node, name: string): string => {
@@ -56,7 +61,7 @@ export interface MediaAttrs {
   aspectRatio: number | null;
 }
 
-/* ProseMirror's `validate` for each. */
+/* ProseMirror's `validate` for each, typed as an assertion, so `attrsReader` reads the type it allows. */
 
 function validWidth(value: unknown): asserts value is MediaWidth {
   if (!isMediaWidth(value)) throw editorError("media/invalid-width", `Unknown media width: ${String(value)}`, { kind: RangeError });
@@ -78,18 +83,23 @@ export const mediaAttrs = {
   aspectRatio: { default: null, validate: validAspectRatio },
 } as const satisfies Record<keyof MediaAttrs, AttributeSpec>;
 
+/** A media block's `width`, `align` and `aspectRatio`. */
+export const mediaAttrsOf: (node: Node) => MediaAttrs = attrsReader(mediaAttrs);
+
 /** `upload` and `uploadName`, what a block keeps of an upload into it, so every peer sees it. */
 export const uploadAttrs = {
   upload: { default: null, validate: "string|null" },
   uploadName: { default: null, validate: "string|null" },
 } as const satisfies Record<"upload" | "uploadName", AttributeSpec>;
 
+const uploadAttrsOf = attrsReader(uploadAttrs);
+
 /**
  * A block's upload as its element's `data-upload` and `data-upload-name`: the clipboard holds HTML,
  * so a copy of a block still uploading reads back as one, and takes the file when it lands.
  */
 export function uploadDOMAttrs(node: Node): Record<string, string> {
-  const { upload, uploadName } = node.attrs;
+  const { upload, uploadName } = uploadAttrsOf(node);
   if (upload === null) return {};
   return uploadName === null ? { "data-upload": upload } : { "data-upload": upload, "data-upload-name": uploadName };
 }
@@ -119,7 +129,7 @@ export function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspe
 }
 
 /** A block's `align` and `aspectRatio` as its figure's `data-align` and `data-aspect-ratio`. */
-export const mediaFigureAttrs = ({ align, aspectRatio }: Attrs): Record<string, string> =>
+export const mediaFigureAttrs = ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">): Record<string, string> =>
   aspectRatio ? { "data-align": align, "data-aspect-ratio": String(aspectRatio) } : { "data-align": align };
 
 /**

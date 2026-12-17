@@ -5,6 +5,7 @@ import { isListNode } from "prosemirror-flat-list";
 import type { Node } from "prosemirror-model";
 import { type Command, Plugin, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
+import { flatListAttrsOf } from "./attrs";
 
 /*
  * A plain item is a block with blocks under it, and no marker: its line is drawn where the blocks
@@ -13,7 +14,7 @@ import { liftTarget } from "prosemirror-transform";
  */
 
 /** Whether `node` is a flat list's plain item. */
-export const isPlainItem = (node: Node | null | undefined): node is Node => !!node && isListNode(node) && node.attrs.kind === "plain";
+export const isPlainItem = (node: Node | null | undefined): node is Node => !!node && isListNode(node) && flatListAttrsOf(node).kind === "plain";
 
 /**
  * A plain item with no blocks under it is only its line, so an edit that leaves one (its last block

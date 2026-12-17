@@ -1,5 +1,5 @@
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
-import { type MentionAttrs, mentionTypeFor } from "./schema";
+import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
 
 /**
  * Put a mention in, followed by a space, in place of `range` (a completion's `@ad`) if given, else
@@ -58,7 +58,7 @@ export const unmentionBackward: Command = (state, dispatch) => {
   if (dispatch) {
     const from = selection.from - before.nodeSize;
     // Less a character, not a UTF-16 unit: an emoji's two halves go together.
-    const text = [...(before.type.spec.leafText?.(before) ?? before.attrs.label)].slice(0, -1).join("");
+    const text = [...(before.type.spec.leafText?.(before) ?? mentionAttrsOf(before).label)].slice(0, -1).join("");
     const tr = state.tr.delete(from, selection.from);
     // With the mention's marks, so a bold one stays bold rather than taking the text before it's.
     if (text) tr.insert(from, state.schema.text(text, before.marks));

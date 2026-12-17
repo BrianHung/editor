@@ -1,8 +1,8 @@
-import { defineNodes, union } from "@editor-components/core";
+import { attrsReader, defineNodes, union } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
-import type { AttributeSpec, DOMOutputSpec, NodeSpec } from "prosemirror-model";
+import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { measureVideo } from "./measure";
@@ -39,6 +39,9 @@ export interface VideoAttrs extends MediaAttrs {
   /** The id of the upload filling it in, while one is under way. */
   upload: string | null;
 }
+
+/** A video block's attributes, typed. */
+export const videoAttrsOf: (node: Node) => VideoAttrs = attrsReader(videoAttrSpecs);
 
 /** A link to a video file, by its extension (`.mp4`, `.webm`, `.mov`…), or a `data:video` URL. */
 const isVideoURL = (text: string): boolean => isFileURL(text, "video", ["mp4", "m4v", "webm", "ogv", "ogg", "mov"]) && isSafeMediaSrc(text, "video");
@@ -86,7 +89,7 @@ export const videoNode: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const attrs = node.attrs;
+    const attrs = videoAttrsOf(node);
     const { src, poster, title, width, aspectRatio } = attrs;
     const video: Record<string, string> = { controls: "", preload: "metadata", playsinline: "" };
     if (isSafeMediaSrc(src, "video")) video.src = src;

@@ -10,6 +10,7 @@ import { defineFolding } from "../toggle-list/fold-plugin";
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";
 import { sharedAttrs } from "../utils/schema";
+import { headingAttrsOf } from "../heading";
 
 /** The toggle heading whose heading holds the cursor, if any. */
 function toggleHeadingAt(state: EditorState) {
@@ -22,7 +23,7 @@ function toggleHeadingAt(state: EditorState) {
 /** Whether the cursor is in a toggle heading's heading (of `level`, when given). */
 export const isToggleHeading = (state: EditorState, level?: number) => {
   const at = toggleHeadingAt(state);
-  return !!at && (level === undefined || at.heading.attrs.level === level);
+  return !!at && (level === undefined || headingAttrsOf(at.heading).level === level);
 };
 
 /** Where a toggle heading of `level` would go at `pos` (`wrapInToggleHeading`), or null where it can't. */
@@ -38,7 +39,7 @@ function toggleHeadingRange(doc: Node, pos: number, level: number, until = pos) 
     for (; end < parent.childCount; end++) {
       const next = parent.child(end);
       const title = next.type === toggle ? next.firstChild : next;
-      if (title?.type === heading && title.attrs.level <= level) break;
+      if (title?.type === heading && headingAttrsOf(title).level <= level) break;
     }
   }
   const $to = doc.resolve(until);
@@ -77,7 +78,7 @@ export const setToggleHeading =
   (state, dispatch) => {
     const at = toggleHeadingAt(state);
     if (at) {
-      if (at.heading.attrs.level === level) return false;
+      if (headingAttrsOf(at.heading).level === level) return false;
       dispatch?.(state.tr.setNodeMarkup(at.pos + 1, null, { ...at.heading.attrs, level }));
       return true;
     }
@@ -147,7 +148,7 @@ export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
           const $start = state.doc.resolve(start);
           if ($start.parent.type.name !== "heading" || toggleHeadingAt(state)) return null;
           const tr = state.tr.delete(start, end);
-          return wrapInToggleHeading(tr, start, $start.parent.attrs.level) ? tr : null;
+          return wrapInToggleHeading(tr, start, headingAttrsOf($start.parent).level) ? tr : null;
         }),
     ),
     ...[1, 2, 3, 4].map((level) =>

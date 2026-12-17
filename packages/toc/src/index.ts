@@ -1,4 +1,4 @@
-import { addEffects, defineNodes, effectValues, isDOMElement, plugins, StateEffect, union } from "@editor-components/core";
+import { addEffects, attrsReader, defineNodes, effectValues, isDOMElement, plugins, StateEffect, union } from "@editor-components/core";
 import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
@@ -221,6 +221,9 @@ export interface TableOfContentsAttrs {
 
 const tocAttrs = { color: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
 
+/** A table of contents' text `color`, a palette's name or a CSS color, or null for the page's. */
+export const tableOfContentsAttrsOf = attrsReader(tocAttrs);
+
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
@@ -234,7 +237,7 @@ export const tableOfContentsSpec: NodeSpec = {
   attrs: tocAttrs,
   parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
-    const { color } = node.attrs;
+    const { color } = tableOfContentsAttrsOf(node);
     const css = color ? resolveColor(color, "color") : undefined;
     return ["nav", { "data-node": "table_of_contents", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
@@ -278,7 +281,7 @@ export const setTableOfContentsColor =
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const node = at < 0 || at > state.doc.content.size ? null : state.doc.nodeAt(at);
-    if (node?.type.name !== "table_of_contents" || node.attrs.color === color) return false;
+    if (node?.type.name !== "table_of_contents" || tableOfContentsAttrsOf(node).color === color) return false;
     dispatch?.(state.tr.setNodeAttribute(at, "color", color));
     return true;
   };

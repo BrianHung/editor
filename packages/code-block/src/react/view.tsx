@@ -1,5 +1,6 @@
 import {
   closeCodeLanguageMenu,
+  codeBlockAttrsOf,
   codeLanguageLabel,
   deleteCodeBlockAt,
   openCodeLanguageMenuAt,
@@ -19,7 +20,7 @@ function useCodeBlockState(): UseCodeBlock {
   const view = useEditorView();
   const editable = useEditable();
   const labels = useCodeBlockLabels();
-  const { language, wrap } = node.attrs;
+  const { language, wrap } = codeBlockAttrsOf(node);
   const captioned = useEditorState((state) => {
     const pos = getPos();
     return pos !== undefined && state.doc.resolve(pos).parent.type.name === "code_figure";

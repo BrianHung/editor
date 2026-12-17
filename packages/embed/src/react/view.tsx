@@ -1,6 +1,6 @@
 import { facetValue } from "@editor-components/core";
 import { embedProviders } from "@editor-components/embed";
-import { embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "#internal";
+import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
 import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState, useSyncExternalStore } from "react";
@@ -89,7 +89,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  */
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
   const labels = useEmbedLabels();
-  const { url, aspectRatio } = nodeProps.node.attrs;
+  const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
   const providers = useEditorState((state) => facetValue(state, embedProviders));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
   // The origin of the editor's own window, which isn't the global one in a frame; unknown (null) on
@@ -136,7 +136,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
  * title, description, icon and picture, or its host alone.
  */
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
-  const { url, title } = nodeProps.node.attrs;
+  const { url, title } = bookmarkAttrsOf(nodeProps.node);
   const loading = useEditorState((state) => title === null && !!url && isBookmarkPending(state, url));
   return (
     <MediaBlock.Root {...props} ref={ref} source="url" fill data-loading={loading ? "" : undefined}>
@@ -150,7 +150,7 @@ export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView
 
 function Card() {
   const block = useMediaBlock();
-  const { url, title, description, image, icon } = block.node.attrs;
+  const { url, title, description, image, icon } = bookmarkAttrsOf(block.node);
   const href = parseEmbedURL(url)?.href;
   const host = href ? new URL(href).hostname.replace(/^www\./, "") : url;
   // Each picture that failed, by address: one for the icon and one for the image, so neither's failure draws the other again.
