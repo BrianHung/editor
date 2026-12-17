@@ -7,7 +7,6 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
-import { defineText } from "../src/text";
 import { link, type PasteLinkChoice, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
 import { basicSetup } from "@editor-components/basic";
 
@@ -143,7 +142,7 @@ describe("web addresses in pasted text", () => {
   });
 
   test("stay text without autolink", () => {
-    const { view, doc: docValue, select } = (current = setup(union(doc(), defineText(), paragraph(), link({ autolink: false })), "<p>a</p>"));
+    const { view, doc: docValue, select } = (current = setup(union(doc(), paragraph(), link({ autolink: false })), "<p>a</p>"));
     select(2);
     pasteEvent(view, " https://example.com/a");
     expect(docValue()).toBe('doc(paragraph("a https://example.com/a"))');

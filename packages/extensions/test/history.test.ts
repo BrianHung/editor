@@ -6,11 +6,10 @@ import { doc } from "../src/doc";
 import { history, undoGrouping } from "../src/history";
 import { link } from "../src/link";
 import { paragraph } from "../src/paragraph";
-import { defineText } from "../src/text";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const editor = (options?: Parameters<typeof history>[0]) => (current = setup(union(doc(), defineText(), paragraph(), history(options))));
+const editor = (options?: Parameters<typeof history>[0]) => (current = setup(union(doc(), paragraph(), history(options))));
 
 test("typing undoes as one step, however many words", () => {
   const { type, run, view } = editor();
@@ -20,7 +19,7 @@ test("typing undoes as one step, however many words", () => {
 });
 
 test('group "word": a space that also marks the word (an autolink) still ends it', () => {
-  const { type, run, view } = (current = setup(union(doc(), defineText(), paragraph(), link(), history({ group: undoGrouping.word }))));
+  const { type, run, view } = (current = setup(union(doc(), paragraph(), link(), history({ group: undoGrouping.word }))));
   type("see https://a.com next");
   run(undo);
   expect(view.state.doc.textContent).toBe("see https://a.com");

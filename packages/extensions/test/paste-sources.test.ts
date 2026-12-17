@@ -12,7 +12,6 @@ import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
-import { defineText } from "../src/text";
 
 // A package adding another editor's format, as one would from outside: it merges a source into
 // `PasteSources` through the public entry, reads its own clipboard type, and its parsers, typed by its
@@ -50,7 +49,6 @@ test("a source of your own is read when its data is pasted, through its own pars
   const { view } = setup(
     union(
       doc(),
-      defineText(),
       paragraph(),
       clipboard(),
       pasteSourceReaders.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),

@@ -76,12 +76,16 @@ const byName =
     return out;
   };
 
-/** Node specs by name: `nodeSpecs.of({ heading: spec })`. A name given twice with two specs throws a `RangeError`. */
+/**
+ * Node specs by name: `nodeSpecs.of({ heading: spec })`, in the schema's order. A name given at a
+ * higher precedence replaces the one at a lower (`Prec.high(nodeSpecs.of({ doc }))`); two different
+ * specs for one name at one precedence throw a `RangeError`.
+ */
 export const nodeSpecs = Facet.define<Readonly<Record<string, NodeSpec>>, Readonly<Record<string, NodeSpec>>>({
   name: "nodeSpecs",
   combine: byName("nodeSpecs"),
 });
-/** Mark specs by name: `markSpecs.of({ strong: spec })`. A name given twice with two specs throws a `RangeError`. */
+/** Mark specs by name: `markSpecs.of({ strong: spec })`. Names replace and conflict as `nodeSpecs`' do. */
 export const markSpecs = Facet.define<Readonly<Record<string, MarkSpec>>, Readonly<Record<string, MarkSpec>>>({
   name: "markSpecs",
   combine: byName("markSpecs"),
@@ -95,7 +99,7 @@ export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unkno
 /** What draws a mark, as the framework declares it in `ComponentTypes`. */
 export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
 
-/** A UI framework's components that draw nodes, by node name: `nodeComponents.of({ image: ImageView })`. Ranked with `nodeViews`. */
+/** A UI framework's components that draw nodes, by node name: `nodeComponents.of({ image: ImageView })`. Ranked with `nodeViews`; names replace and conflict as `nodeSpecs`' do. */
 export const nodeComponents = Facet.define<Readonly<Record<string, NodeComponent>>, Readonly<Record<string, NodeComponent>>>({
   name: "nodeComponents",
   combine: byName("nodeComponents"),
@@ -163,7 +167,9 @@ export class Compartment {
 
 /**
  * Every part in an extension tree, highest precedence first, each once, where it is highest. A
- * compartment holds what `contents` gives it.
+ * compartment holds what `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher
+ * precedence is left out of its records at lower ones, so `Prec.high(nodeSpecs.of({ doc }))`
+ * replaces the `doc` another extension gives; at one precedence, two values for a name throw.
  */
 export function flatten(extension: Extension, contents: ReadonlyMap<Compartment, Extension> = new Map()): Part[] {
   const out: { part: Part; level: number; order: number }[] = [];
@@ -177,10 +183,36 @@ export function flatten(extension: Extension, contents: ReadonlyMap<Compartment,
   // Prec.default's level.
   walk(extension, 2);
   const seen = new Set<Part>();
+  // Each name of a record facet, with the level it is first given at.
+  const names = new Map<Facet<unknown, unknown>, Map<string, number>>();
   return out
     .sort((a, b) => b.level - a.level || a.order - b.order)
     .filter(({ part }) => !seen.has(part) && !!seen.add(part))
-    .map((x) => x.part);
+    .map(({ part, level }) => {
+      if (!byNameFacets.has(part.facet)) return part;
+      const given = names.get(part.facet) ?? new Map<string, number>();
+      names.set(part.facet, given);
+      const record = Object.keys(part.value as Readonly<Record<string, unknown>>);
+      const hidden = record.filter((name) => (given.get(name) ?? level) > level);
+      for (const name of record) if (!given.has(name)) given.set(name, level);
+      return hidden.length ? without(part, hidden) : part;
+    });
+}
+
+/** Parts with some names left out, one per part and names, so a configuration made again finds the same part. */
+const shadowed = new WeakMap<Part, Map<string, Part>>();
+
+function without(part: Part, hidden: readonly string[]): Part {
+  const key = hidden.join("\n");
+  const made = shadowed.get(part) ?? new Map<string, Part>();
+  shadowed.set(part, made);
+  let out = made.get(key);
+  if (!out) {
+    const value = Object.fromEntries(Object.entries(part.value as Readonly<Record<string, unknown>>).filter(([name]) => !hidden.includes(name)));
+    out = { facet: part.facet, value };
+    made.set(key, out);
+  }
+  return out;
 }
 
 /** A UI framework's components that draw nodes and marks, by type name (`nodeComponents`). */
@@ -444,6 +476,9 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
     return true;
   });
 }
+
+/** The record facets whose names a higher precedence takes from a lower one (`flatten`). */
+const byNameFacets: ReadonlySet<Facet<unknown, unknown>> = new Set<Facet<never, unknown>>([nodeSpecs, markSpecs, nodeComponents, markComponents]);
 
 /** The facets whose inputs only a new configuration applies. */
 const builtinFacets: readonly Facet<never, unknown>[] = [

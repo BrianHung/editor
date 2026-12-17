@@ -4,7 +4,6 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { doc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break";
 import { paragraph } from "../src/paragraph";
-import { defineText } from "../src/text";
 import { type TypographyOptions, type TypographyRule, defaultTypographyRules, typography } from "../src/typography";
 import { basicSetup } from "@editor-components/basic";
 
@@ -167,7 +166,7 @@ describe("typography", () => {
   });
 
   test("Backspace takes one back without the history extension", () => {
-    const { type, press, view } = (current = setup(union(doc(), paragraph(), defineText(), typography()), "<p></p>"));
+    const { type, press, view } = (current = setup(union(doc(), paragraph(), typography()), "<p></p>"));
     type("(c)");
     expect(view.state.doc.textContent).toBe("©");
     press("Backspace");

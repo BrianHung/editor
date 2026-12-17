@@ -16,7 +16,6 @@ import { list } from "@editor-components/extensions/list";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { selectionSync } from "@editor-components/extensions/selection-sync";
 import { strike } from "@editor-components/extensions/strike";
-import { defineText } from "@editor-components/extensions/text";
 import { underline } from "@editor-components/extensions/underline";
 import { emoji } from "@editor-components/emoji";
 import { mentions, type MentionsOptions } from "@editor-components/mentions";
@@ -71,7 +70,6 @@ export function message({
   const chat = inlineSyntax === "chat";
   return union(
     doc(),
-    defineText(),
     paragraph(),
     blocks.includes("list") ? list() : union(),
     blocks.includes("quote") ? blockquote() : union(),

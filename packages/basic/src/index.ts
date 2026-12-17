@@ -28,7 +28,6 @@ import { selectionSync } from "@editor-components/extensions/selection-sync";
 import { strike } from "@editor-components/extensions/strike";
 import { subscript } from "@editor-components/extensions/subscript";
 import { superscript } from "@editor-components/extensions/superscript";
-import { defineText } from "@editor-components/extensions/text";
 import { collapsibleHeading } from "@editor-components/extensions/toggle-heading";
 import { collapsibleList } from "@editor-components/extensions/toggle-list";
 import { underline } from "@editor-components/extensions/underline";
@@ -60,7 +59,7 @@ export interface BasicExtensionOptions {
   history?: HistoryOptions | undefined;
 }
 
-const blocksBeforeLists = () => union(doc(), defineText(), paragraph(), heading());
+const blocksBeforeLists = () => union(doc(), paragraph(), heading());
 /** What comes after the lists, in this order, which is the schema's. */
 const rest = ({
   blockquote: blockquoteOption,

@@ -7,7 +7,6 @@ import { undo } from "prosemirror-history";
 import { codeBlock, toggleCodeCaptionAt } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 import { afterEach, expect, test } from "vitest";
 import { CodeBlock, CodeBlockLabels, defineCodeBlockViews, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
 
@@ -159,7 +158,7 @@ test("with lineNumbers, a gutter numbers each line, outside the code, and keeps 
 });
 
 test("the views draw a block in an editor whose code blocks have no captions", async () => {
-  const plain = union(doc(), defineText(), paragraph(), codeBlock({ captions: false }), defineCodeBlockViews());
+  const plain = union(doc(), paragraph(), codeBlock({ captions: false }), defineCodeBlockViews());
   const { container } = render(
     <Editor.Root extension={plain} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>
       <Probe />

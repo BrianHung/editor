@@ -3,7 +3,6 @@ import { dispatchTransaction } from "@editor-components/core/binding";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -645,7 +644,7 @@ test("a schema of the app's own: the box takes any schema with the message's nod
     marks: {},
   });
   render(
-    <Editor.Root extension={union(composer(), doc(), defineText(), paragraph(), history())} schema={schema}>
+    <Editor.Root extension={union(composer(), doc(), paragraph(), history())} schema={schema}>
       <Probe />
       <Parts onSend={onSend} />
     </Editor.Root>,

@@ -1,7 +1,6 @@
 import { Command, type Extension, undo, union } from "@editor-components/core";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 import { basicSetup } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setup } from "@editor-components/test-utils";
@@ -40,14 +39,14 @@ const page = (content?: string) => (current = setup(basicSetup(), content));
 afterEach(() => current?.destroy());
 
 test("``` makes a code block at once, in the default language", () => {
-  const { type, view } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock({ defaultLanguage: "ts" }))));
+  const { type, view } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: "ts" }))));
   type("```");
   expect(view.state.doc.firstChild!.attrs.language).toBe("typescript");
 });
 
 test("Code from a block menu or `/` starts in the default language, read each time", () => {
   let last = "python";
-  const { view, select } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock({ defaultLanguage: () => last })), "<p>x</p><p>y</p>"));
+  const { view, select } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: () => last })), "<p>x</p><p>y</p>"));
   const code = blockTypesOf(view.state).find((type) => type.id === "code")!;
   code.turnInto!(view.state, view.dispatch, view);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");
@@ -71,7 +70,7 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
 });
 
 test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc: docValue } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock(), leaveCodeOnTripleEnter())));
+  const { type, press, doc: docValue } = (current = setup(union(doc(), paragraph(), codeBlock(), leaveCodeOnTripleEnter())));
   type("```a");
   press("Enter");
   press("Enter");
@@ -82,7 +81,7 @@ test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end lea
 
 /** Paragraphs and code blocks, with `options`. */
 const plain = (options?: Parameters<typeof codeBlock>[0], content?: string, ...ways: Extension[]) =>
-  (current = setup(union(doc(), defineText(), paragraph(), codeBlock(options), ...ways), content));
+  (current = setup(union(doc(), paragraph(), codeBlock(options), ...ways), content));
 
 test("with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
   const { type, press, doc } = plain({}, undefined, leaveCodeOnClosingFence());
@@ -185,7 +184,7 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
 });
 
 test("indentCodeLines indents each line the selection touches at its start, the caret's alone too", () => {
-  const { type, doc: docValue, run, select } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock())));
+  const { type, doc: docValue, run, select } = (current = setup(union(doc(), paragraph(), codeBlock())));
   type("```ab");
   select(2);
   expect(run(indentCodeLines("\t"))).toBe(true);
@@ -406,7 +405,7 @@ test("a language named like an Object member is a language like any other", () =
 });
 
 test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code", () => {
-  const plain = union(doc(), defineText(), paragraph(), codeBlock({ captions: false }));
+  const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
   const { view, select, press, doc: docValue, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
   expect(view.state.schema.nodes.code_figure).toBeUndefined();
   expect(view.state.schema.nodes.code_caption).toBeUndefined();

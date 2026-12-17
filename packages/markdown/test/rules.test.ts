@@ -4,7 +4,6 @@ import { codeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 import { basicSetup } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { math } from "@editor-components/math";
@@ -89,7 +88,7 @@ describe("rules through the facet", () => {
 });
 
 test("code blocks without captions read a fence's caption as the code alone, and write none", () => {
-  const plain = union(doc(), defineText(), paragraph(), codeBlock({ captions: false }), defineCodeBlockMarkdown({ captions: false }));
+  const plain = union(doc(), paragraph(), codeBlock({ captions: false }), defineCodeBlockMarkdown({ captions: false }));
   const markdown = markdownFor(plain);
   const docNode = markdown.parse('```ts {caption="Setup"}\nlet x\n```\n');
   expect(docNode.toString()).toBe('doc(code_block("let x"))');

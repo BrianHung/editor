@@ -8,7 +8,6 @@ import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, mov
 import { backgroundOf, colorOf, colorSerializer, color, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
-import { defineText } from "../src/text";
 import { textAlign, setTextAlign } from "../src/text-align";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -207,7 +206,7 @@ describe("colors", () => {
   });
 
   test("blocks given colors keep them beside their other styles", () => {
-    current = setup(union(doc(), defineText(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p>");
+    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p>");
     current.run(setTextAlign("center"));
     current.run(setBlockColor({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
@@ -221,7 +220,7 @@ describe("colors", () => {
 
   test("a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too", () => {
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
-    current = setup(union(doc(), defineText(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
+    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
     current.run(setTextAlign("center"));
     current.run(setBlockColor({ background: "gray" }));
     current.select(4, 5);
@@ -246,7 +245,7 @@ describe("colors", () => {
 
 describe("alignment", () => {
   test("aligns paragraphs and headings, and reads back from HTML", () => {
-    current = setup(union(doc(), defineText(), paragraph(), textAlign()), '<p style="text-align: center">a</p>');
+    current = setup(union(doc(), paragraph(), textAlign()), '<p style="text-align: center">a</p>');
     const { view, run, press } = current;
     expect(view.state.doc.firstChild!.attrs.align).toBe("center");
     press("Mod-Shift-r");

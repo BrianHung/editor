@@ -227,11 +227,6 @@
       "types": "./dist/superscript/index.d.ts",
       "default": "./dist/superscript/index.js"
     },
-    "./text": {
-      "@editor-components/source": "./src/text/index.ts",
-      "types": "./dist/text/index.d.ts",
-      "default": "./dist/text/index.js"
-    },
     "./text-align": {
       "@editor-components/source": "./src/text-align/index.ts",
       "types": "./dist/text-align/index.d.ts",

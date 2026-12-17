@@ -12,7 +12,6 @@ import { link } from "@editor-components/extensions/link";
 import { list } from "@editor-components/extensions/list";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 import { markdownOf } from "@editor-components/markdown";
 import { mentions } from "@editor-components/mentions";
 import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
@@ -28,7 +27,6 @@ afterEach(cleanup);
 /** A chat's message: the composer's nodes and marks, mentions and code blocks drawn by their views, and their Markdown. */
 const extension = union(
   doc(),
-  defineText(),
   paragraph(),
   list(),
   codeBlock(),

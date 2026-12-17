@@ -13,7 +13,6 @@ import { doc } from "../src/doc";
 import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { flatList } from "../src/flat-list";
-import { defineText } from "../src/text";
 import { clipboardText } from "../src/clipboard/copy";
 import { notionPaste } from "../src/clipboard/notion";
 import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
@@ -521,7 +520,7 @@ describe("copied out, lists", () => {
 
 describe("in a message box: no tables, a line per block", () => {
   /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
-  const message = union(doc(), defineText(), paragraph(), list(), bold(), clipboard({ plainText: "lines" }));
+  const message = union(doc(), paragraph(), list(), bold(), clipboard({ plainText: "lines" }));
 
   test("a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused", () => {
     const ed = (current = setup(message, "<p></p>"));
@@ -535,7 +534,7 @@ describe("in a message box: no tables, a line per block", () => {
   });
 
   test('with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart', () => {
-    const ed = (current = setup(union(doc(), defineText(), paragraph(), clipboard({ tableText: "lines" })), "<p></p>"));
+    const ed = (current = setup(union(doc(), paragraph(), clipboard({ tableText: "lines" })), "<p></p>"));
     ed.select(1);
     paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
     expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');
@@ -563,7 +562,7 @@ describe("in a message box: no tables, a line per block", () => {
   });
 
   test("flat lists are copied with their markers too, ordered items counting up from their order", () => {
-    const flat = union(doc(), defineText(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
+    const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
     const ed = (current = setup(
       flat,
       "<ul><li><p>a</p><ul><li><p>sub</p></li></ul></li><li><p>b</p></li></ul><ol><li><p>c</p></li><li><p>d</p></li></ol><p>after</p>",

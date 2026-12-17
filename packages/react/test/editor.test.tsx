@@ -19,7 +19,6 @@ import { toggleBold } from "@editor-components/extensions/bold";
 import { closeHistory } from "prosemirror-history";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { defineText } from "@editor-components/extensions/text";
 import { basicSetup } from "@editor-components/basic";
 import { StrictMode, startTransition, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -167,7 +166,7 @@ const keymapRan: string[] = [];
 const sendCommand = Command.define({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
 const menuOpen = { current: false };
 const menuKeys = Prec.highest(keymap.of({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }));
-const keymapExtension = union(doc(), paragraph(), defineText(), sendCommand.keymap, menuKeys);
+const keymapExtension = union(doc(), paragraph(), sendCommand.keymap, menuKeys);
 
 function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
   return (
@@ -268,7 +267,7 @@ test("a part re-renders only when what it reads changes, not on every keystroke"
   expect(renders).toBe(before + 1);
 });
 
-const other = union(doc(), defineText(), paragraph());
+const other = union(doc(), paragraph());
 function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
   return (
     <Editor.Root extension={ext} defaultContent="<p>hi</p>">
