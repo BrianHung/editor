@@ -10,7 +10,7 @@ import { expect, test } from "vitest";
 // @automerge/prosemirror's syncPlugin, prosemirror-history and toggleMark. A strong mark toggled
 // while two others' typing in its block is in flight leaves the editor drawing the text in another
 // order than its own document holds. The collaboration fuzz's SEED=104, shrunk; it turns red when a
-// release fixes it, and collab.ts's `markPeers` can go.
+// release fixes it. defineAutomergeSync draws such a change from the replica.
 type Text = { text: string };
 const path = ["text"];
 const { schema } = basicSchemaAdapter;

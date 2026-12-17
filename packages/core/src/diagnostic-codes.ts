@@ -66,6 +66,7 @@ export interface DiagnosticCodes {
   "react/outside-editor": "react";
   "react/outside-node-view": "react";
   "react/transaction-dropped": "react";
+  "review/block-marks-not-kept": "review";
   "table/invalid-colwidth": "table";
   "table/outside-root": "table";
   "toc/component-with-filter": "toc";

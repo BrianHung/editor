@@ -6,8 +6,12 @@ import { defineBlockIds } from "@editor-components/block-ids";
 import { defineAutomergeSync } from "@editor-components/collaboration/automerge";
 import { defineLoroSync } from "@editor-components/collaboration/loro";
 import { defineYjsPositions, defineYjsSync } from "@editor-components/collaboration/yjs";
+import { withNodeMarks } from "@editor-components/core/binding";
 import {
+  bookkeeping,
   createState,
+  directEdit,
+  skipHistory,
   defineMarks,
   defineMode,
   indent,
@@ -39,7 +43,7 @@ import {
   undo as loroUndo,
   updateLoroToPmState,
 } from "loro-prosemirror";
-import type { Node } from "prosemirror-model";
+import type { Node, Slice } from "prosemirror-model";
 import { type Command, EditorState, Selection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
@@ -72,8 +76,6 @@ export interface Binding {
   page?: boolean;
   /** Whether peers split, join and format across blocks: false where the binding can't keep up with that. */
   blocks?: boolean;
-  /** The most peers among whom marks stay right; unlimited by default. */
-  markPeers?: number;
   peers(count: number): Peer[];
 }
 
@@ -112,7 +114,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
         receive: (update) => Y.applyUpdate(doc, update as Uint8Array, "remote"),
         // y-prosemirror draws an empty fragment as the document's least content.
         held: () => {
-          const node = yXmlFragmentToProseMirrorRootNode(doc.getXmlFragment("pm"), view.state.schema);
+          const node = withNodeMarks(yXmlFragmentToProseMirrorRootNode(doc.getXmlFragment("pm"), view.state.schema));
           return node.type.createAndFill(node.attrs, node.content) ?? node;
         },
         destroy,
@@ -148,7 +150,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
         redo: (state, dispatch) => loroRedo(state, dispatch ?? (() => {})),
         take: () => out.splice(0),
         receive: (update) => void doc.import(update as Uint8Array),
-        held: () => createNodeFromLoroObj(view.state.schema, doc.getMap(ROOT_DOC_KEY), new Map()),
+        held: () => withNodeMarks(createNodeFromLoroObj(view.state.schema, doc.getMap(ROOT_DOC_KEY), new Map())),
         destroy: () => (stop(), destroy()),
       };
     });
@@ -194,15 +196,11 @@ function replica(start: A.Doc<Text>) {
 
 export const automerge: Binding = {
   name: "Automerge",
-  // @automerge/prosemirror 0.2.0 loses block structure both ways: it draws another peer's delete
-  // from a paragraph into a list item as deleting only the paragraph's part (the replica holds
-  // "Oree", the editor "O" and "Three"), holds a list item split in two paragraphs as one, and
-  // draws a mark across blocks into an invalid list.
+  // @automerge/prosemirror 0.2.0 can't write an edit across blocks: its syncPlugin throws on a delete
+  // from a paragraph into a list item (RangeError: Position out of range), holds a list item split
+  // in two paragraphs as one, and writes a mark across blocks as an invalid list. (What it draws of
+  // another peer's change, defineAutomergeSync checks against the replica.)
   blocks: false,
-  // And among three peers, a mark toggled while two others' typing in its block is in flight is
-  // drawn with the text out of order (docs/upstream/automerge-prosemirror-marks.md, and the
-  // test.fails repro in automerge-marks.test.ts).
-  markPeers: 2,
   peers(count) {
     const { schema } = basicSchemaAdapter;
     const seed = schema.node("doc", null, [
@@ -239,6 +237,8 @@ const KINDS: [string, number][] = [
   ["undo", 4],
   ["redo", 2],
   ["flip", 2],
+  ["move", 2],
+  ["bookkeep", 2],
   ["send", 6],
   ["deliver", 8],
 ];
@@ -266,6 +266,16 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** How many of `letter` the document has. */
 const countOf = (doc: Node, letter: string) => doc.textContent.split(letter).length - 1;
 
+/** How many textblocks `doc` has. */
+function textblocks(doc: Node): number {
+  let count = 0;
+  doc.descendants((node) => void (node.isTextblock && count++));
+  return count;
+}
+
+/** The tags bookkeeping wrote (`z<n>z`, which no peer types) that `content` holds. */
+const tagsIn = (content: Node | Slice) => new Set(content.content.textBetween(0, content.content.size, "\n").match(/z\d+z/g));
+
 /**
  * Runs `actions` on `count` peers joined through `binding`: each edits on its own copy, sends what it
  * made, and messages arrive in any order. Throws when an undo takes away another peer's text, or
@@ -273,6 +283,8 @@ const countOf = (doc: Node, letter: string) => doc.textContent.split(letter).len
  */
 export async function executeCollab(binding: Binding, count: number, actions: Action[]) {
   const peers = binding.peers(count);
+  // The tags each peer moved out of the page, which its undo and redo must never bring back.
+  const movedOut = peers.map(() => new Set<string>());
   // Messages sent and not yet delivered: to whom, and what.
   const network: { to: number; update: unknown }[] = [];
   const send = (from: number) => {
@@ -294,12 +306,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
       const { view } = peer;
       const { doc } = view.state;
       const pos = (n: number) => Selection.near(doc.resolve(Math.floor(n * (doc.content.size + 1)))).from;
-      // A suggestion recorded as its blocks replaced is a mark on their nodes, which y-prosemirror and
-      // loro-prosemirror don't hold (the collaboration README): a suggesting peer only types, which the
-      // suggest mode records as text.
-      const suggesting = !!binding.page && modeOf(view.state) === "suggest";
       const inBlocks = binding.blocks !== false;
-      if (suggesting && !["type", "mode", "send", "deliver", "comment"].includes(kind)) continue;
       try {
         switch (kind) {
           case "type": {
@@ -319,7 +326,6 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             break;
           }
           case "bold": {
-            if (count > (binding.markPeers ?? count)) break;
             let [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
             if (!inBlocks) to = Math.min(to, doc.resolve(from).end());
             view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from!), doc.resolve(to!))));
@@ -330,13 +336,25 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
           case "undo":
           case "redo": {
             const others = LETTERS.slice(0, count).filter((_, i) => i !== who);
-            const before = others.map((letter) => countOf(view.state.doc, letter));
+            const was = view.state.doc;
+            const before = others.map((letter) => countOf(was, letter));
+            const tagged = tagsIn(was);
             (kind === "undo" ? peer.undo : peer.redo)(view.state, view.dispatch, view);
             await settle();
             const after = others.map((letter) => countOf(view.state.doc, letter));
+            const tags = tagsIn(view.state.doc);
             // An undo takes back this peer's own edits: another's text can come back (this peer had deleted it), never go.
             if (kind === "undo" && after.some((n, i) => n < before[i]!))
               throw new Error(`peer ${who}'s undo took away another peer's text: ${others.join(",")} ${before} -> ${after}\n${view.state.doc}`);
+            // Nor bookkeeping, which no history holds, unless it goes with the block it was written in
+            // (Loro undoes a split by taking away the block it made). A redo may: a deletion redone
+            // over the range it took takes what was written there since.
+            const unkept = [...tagged].filter((tag) => !tags.has(tag));
+            if (kind === "undo" && unkept.length && textblocks(view.state.doc) >= textblocks(was))
+              throw new Error(`peer ${who}'s undo took back bookkeeping: ${unkept}\n${view.state.doc}`);
+            // And what this peer moved to another page stays there.
+            const back = [...tags].filter((tag) => movedOut[who]!.has(tag) && !tagged.has(tag));
+            if (back.length) throw new Error(`peer ${who}'s ${kind} brought back blocks it had moved out: ${back}\n${view.state.doc}`);
             break;
           }
           case "flip": {
@@ -350,6 +368,22 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
               throw new Error(
                 `peer ${who}'s redo didn't put back what its undo took: ${JSON.stringify(before)} -> ${JSON.stringify(view.state.doc.textContent)}`,
               );
+            break;
+          }
+          case "move": {
+            // A top-level block moved to another page, as Move to does (`moveBlocksOut`): out of the history, never a suggestion.
+            if (modeOf(view.state) !== "edit" || doc.childCount < 2) break;
+            const $block = doc.resolve(pos(b));
+            const from = $block.before(1);
+            const to = $block.after(1);
+            for (const tag of tagsIn(doc.slice(from, to))) movedOut[who]!.add(tag);
+            view.dispatch(directEdit(skipHistory(view.state.tr.delete(from, to))));
+            break;
+          }
+          case "bookkeep": {
+            // A write the editor makes on its own (an upload's address): every mode lets it in as it is, and no undo takes it back.
+            const at = pos(b);
+            if (doc.resolve(at).parent.inlineContent) view.dispatch(bookkeeping(view.state.tr.insertText(`z${index}z`, at)));
             break;
           }
           case "outdent":

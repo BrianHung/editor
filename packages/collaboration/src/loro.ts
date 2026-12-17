@@ -1,4 +1,5 @@
 import { definePlugin, type Extension, skipsHistory, union } from "@editor-components/core";
+import { nodeMarksAsAttrs } from "@editor-components/core/binding";
 import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
 import {
   type CursorEphemeralStore,
@@ -25,10 +26,9 @@ const writes = (tr: Transaction) => tr.getMeta(loroSyncPluginKey)?.type === "doc
  * each write under one origin of its own, so `addToHistory: false` would mean nothing to it: an
  * undo would take back an upload's source, or bring back blocks moved to another page while the
  * host keeps them. So the document the plugin writes through commits a write under
- * `SKIPPED_ORIGIN` when every change in it skipped the history, and the undo manager of the
- * editor's `LoroUndoPlugin` excludes that origin. A change a plugin appends counts as the one it
- * was appended to, and one appended to what the binding drew (a block id for a peer's new block)
- * isn't this person's to undo.
+ * `SKIPPED_ORIGIN` when every change in it skipped the history, or was the binding's own drawing
+ * (another peer's change), and the undo manager of the editor's `LoroUndoPlugin` excludes that
+ * origin.
  */
 function historyAware<D extends LoroDoc>(doc: D) {
   let skipping = true;
@@ -47,12 +47,11 @@ function historyAware<D extends LoroDoc>(doc: D) {
     state: {
       init: () => null,
       apply(tr) {
-        const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
         if (writes(tr)) {
           committing = skipping ? SKIPPED_ORIGIN : undefined;
           skipping = true;
         } else if (tr.docChanged) {
-          skipping &&= skipsHistory(root) || root.getMeta(loroSyncPluginKey) !== undefined;
+          skipping &&= skipsHistory(tr) || tr.getMeta(loroSyncPluginKey) !== undefined;
         }
         return null;
       },
@@ -77,11 +76,13 @@ function historyAware<D extends LoroDoc>(doc: D) {
  * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
  * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's. A change kept
- * out of the history (`skipHistory`) is kept out of that undo manager's too.
+ * out of the history (`skipHistory`) is kept out of that undo manager's too. loro-prosemirror
+ * writes a node's attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`).
  */
 export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
   const { doc, plugin } = historyAware(options.doc);
   return union(
+    nodeMarksAsAttrs(),
     definePlugin([plugin, LoroSyncPlugin({ ...options, doc })]),
     bindingTransactions(
       (tr) => {

@@ -531,6 +531,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or <Editor.Provider>. |
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn by defineNodeComponents(). |
 | `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
+| `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
 | `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
 | `toc/component-with-filter` | Error | defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents. |

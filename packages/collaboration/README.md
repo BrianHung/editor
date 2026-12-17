@@ -16,6 +16,8 @@ Each adapter's `define…Sync` is its binding's sync plugin, with the transactio
 
 An undo or redo of this editor's own undo manager (Yjs's `yUndoPlugin`, Loro's `LoroUndoPlugin`) is this editor's edit, not another peer's, though the binding applies it the same way: `isRemoteTransaction` is false for it and core's `isUndoRedo(tr, state)` true, as for prosemirror-history's undo. So comments report the anchors an undo puts back, and the suggest mode takes back what it suggested rather than suggesting the undo. Another editor's undo on the same document (a split view, a preview beside the editor) is that editor's, so it arrives here as a peer's change. An undo the binding has applied to the shared document is let through in every mode: an app's own Undo button left enabled in `"comment"` or `"view"` mode keeps the editor in step with the document. Automerge has no undo manager: its undo is the editor's history (`defineHistory`), which runs only in a mode that edits.
 
+Marks on nodes other than text (a block suggested for deletion, a bold mention) are a part of a node that y-prosemirror and loro-prosemirror don't write. `defineYjsSync` and `defineLoroSync` write each node's marks to an attribute as well (`nodeMarksAsAttrs` from `@editor-components/core/binding`), and put them back from it when they draw another peer's change, so a block suggestion reaches every peer as a suggestion. A document read from the replica outside an editor gets them back with `withNodeMarks(doc)`. Automerge's blocks carry attributes only as the adapter maps them, and the nodes around them none: `defineAutomergeSync` says it keeps no marks on blocks (core's `keepsBlockMarks`), and the suggest mode refuses an edit it would record as one (a Turn into, a paste over blocks), with a `review/block-marks-not-kept` warning; typing and an inserted break are still suggested.
+
 The binding's options are its library's own types (`YjsSyncOptions` is y-prosemirror's `ySyncPlugin` options, `defineLoroSync` takes loro-prosemirror's `LoroSyncPluginProps`), so a major of y-prosemirror or loro-prosemirror (a minor, while it is 0.x) that this package moves to is a major of this package (docs/releasing.md, "What a version promises").
 
 ## Yjs
@@ -35,6 +37,8 @@ const extension = union(
 ```
 
 `user` is written to the awareness's `user` field; leave it out if your provider sets it.
+
+y-prosemirror throws where a node selection's node was deleted by another peer, and never draws that change (docs/upstream/y-prosemirror-node-selection.md): `defineYjsSync` draws it again with the selection restored as text.
 
 `defineYjsPositions()`, after `defineYjsSync`, finds the positions other packages keep (a comment's ends, through core's `keptPositions`) again after another peer's change and after Yjs's own undo, through Yjs relative positions. Without it they are found by a diff of the document, which can only guess beside a repeated character, and loses text an undo puts back.
 
@@ -58,7 +62,7 @@ A change kept out of the history (`skipHistory`: an upload's address, a link's t
 
 ## Automerge
 
-`defineAutomergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, its adapter pointed at the editor's own node and mark types. The plugin marks nothing on what it dispatches, so it is handed the handle through one that notes when it applies another peer's change. `defineAutomergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's, with the same handle, path and schema adapter:
+`defineAutomergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, its adapter pointed at the editor's own node and mark types. The plugin marks nothing on what it dispatches, so it is handed the handle through one that notes when it applies another peer's change. It draws several changes that arrive together wrong, or throws on them (docs/upstream/automerge-prosemirror-batches.md), so each peer's change it draws is checked against the document the replica holds, and the blocks that differ replaced with the replica's. `defineAutomergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's, with the same handle, path and schema adapter:
 
 ```ts
 import { Presence } from "@automerge/automerge-repo";

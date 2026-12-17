@@ -307,6 +307,7 @@ declare class ViewPlugin<V extends PluginView> {
     readonly view: (view: EditorView) => PluginView;
 }
 declare function pluginViewOf<V extends PluginView>(view: EditorView, plugin: ViewPlugin<V>): V | null;
+declare const keepsBlockMarks: Facet<boolean, boolean>;
 declare const leafText: (leaf: Node$1) => string;
 declare const isInCode: ($pos: ResolvedPos) => boolean;
 declare function textSlice(schema: Schema, text: string): Slice;
@@ -381,6 +382,7 @@ interface DiagnosticCodes {
     "react/outside-editor": "react";
     "react/outside-node-view": "react";
     "react/transaction-dropped": "react";
+    "review/block-marks-not-kept": "review";
     "table/invalid-colwidth": "table";
     "table/outside-root": "table";
     "toc/component-with-filter": "toc";
@@ -399,11 +401,19 @@ interface EditorErrorOptions {
 declare function editorError(code: DiagnosticCode, message: string, { kind, cause }?: EditorErrorOptions): EditorError;
 declare function isEditorError(error: unknown, code?: DiagnosticCode): error is EditorError;
 declare function logWarning(code: DiagnosticCode, message: string): void;
-export { type AttrType, type AttrsOf, type CombinedConfig, type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorErrorOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, bookkeeping, changedMapping, changedRanges, clearFormatting, combineConfig, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, directEdit, dispatchTransaction, editorError, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, historyTransactions, imeCompositionOf, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditable, isEditorError, isInCode, isRemoteTransaction, isUndoRedo, keptPositions, keysOf, leafText, logWarning, mapPos, mapPosOrNull, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, setUndoGroup, skipHistory, skipsHistory, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, undoGroupOf, union, watchCompositions, withPriority, wrapIn };
+export { type AttrType, type AttrsOf, type CombinedConfig, type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorErrorOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, bookkeeping, changedMapping, changedRanges, clearFormatting, combineConfig, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, directEdit, dispatchTransaction, editorError, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, historyTransactions, imeCompositionOf, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditable, isEditorError, isInCode, isRemoteTransaction, isUndoRedo, keepsBlockMarks, keptPositions, keysOf, leafText, logWarning, mapPos, mapPosOrNull, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, setUndoGroup, skipHistory, skipsHistory, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, undoGroupOf, union, watchCompositions, withPriority, wrapIn };
 
 // ./binding
 import { EditorState, Transaction, Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
+import { Node } from "prosemirror-model";
+declare const names: unique symbol;
+interface Extension<Nodes extends string = string, Marks extends string = string> {
+    readonly [names]?: {
+        nodes: Nodes;
+        marks: Marks;
+    };
+}
 declare function recordTransactions(view: EditorView, startState: EditorState, applied: {
     state: EditorState;
     transactions: readonly Transaction[];
@@ -412,4 +422,6 @@ declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly st
 declare function carryOver(from: Transaction, to: Transaction, selection: Selection): Transaction;
 declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
 declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
-export { carryOver, copyMeta, readMutations, rebaseTransaction, recordTransactions };
+declare function nodeMarksAsAttrs(): Extension<never, never>;
+declare function withNodeMarks(doc: Node): Node;
+export { carryOver, copyMeta, nodeMarksAsAttrs, readMutations, rebaseTransaction, recordTransactions, withNodeMarks };
