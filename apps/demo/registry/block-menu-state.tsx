@@ -3,7 +3,6 @@
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf } from "@editor-components/code-block";
 import { Command, keymap, modeOf, setMode } from "@editor-components/core";
-import { isDOMElement } from "@editor-components/core/internal";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -14,6 +13,9 @@ import type { EditorView } from "prosemirror-view";
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { useMenuFilter, useMenuFocus } from "@/components/ui/editor-menu";
 import { currentChoice, useBlockChoices } from "@/components/ui/block-types";
+
+/** An element, in this window or another's, where `instanceof` would miss it. */
+const isElement = (node: globalThis.Node | null): node is Element => node?.nodeType === 1;
 
 /** A transaction selecting the block's text. */
 const selectedText = (state: EditorState, block: BlockRange) =>
@@ -201,7 +203,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
       const tr = view.state.tr.setSelection(Selection.near(view.state.doc.resolve(found.pos + 1)));
       view.dispatch(tr.scrollIntoView());
       const dom = view.nodeDOM(found.pos);
-      if (isDOMElement(dom)) dom.scrollIntoView({ block: "center" });
+      if (isElement(dom)) dom.scrollIntoView({ block: "center" });
     };
     go();
     window.addEventListener("hashchange", go);

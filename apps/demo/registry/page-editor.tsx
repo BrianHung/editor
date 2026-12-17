@@ -1,6 +1,6 @@
 "use client";
 
-import type { DocContent, EditorMode, Extension } from "@editor-components/core";
+import type { Content as DocContent, EditorMode, Extension } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";

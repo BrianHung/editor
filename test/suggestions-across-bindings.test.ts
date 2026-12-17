@@ -57,8 +57,8 @@ test("Automerge, which keeps no marks on blocks, refuses a suggestion that marks
   const view = new EditorView(document.createElement("div"), {
     state: createState(
       union(
-        nodeSpecs.of(nodes),
-        markSpecs.of(marks),
+        nodeSpecs.of(nodes.toObject()),
+        markSpecs.of(marks.toObject()),
         mode({ mode: "suggest" }),
         suggestions(),
         automergeSync({ handle, path: ["text"], adapter: basicSchemaAdapter }),

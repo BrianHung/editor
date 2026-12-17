@@ -11,6 +11,7 @@ import * as composer from "@editor-components/composer";
 import * as core from "@editor-components/core";
 import type { Command } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core/binding";
+import * as coreInternal from "@editor-components/core/internal";
 import * as embed from "@editor-components/embed";
 import * as emoji from "@editor-components/emoji";
 import * as blockActions from "@editor-components/extensions/block-actions";
@@ -323,7 +324,6 @@ const creatorsOn = ({
   insertTableLine: () => lists.flatMap((line) => [table.insertTableLine(tablePos, line, "before"), table.insertTableLine(tablePos, line, "after")]),
   closeMathTo: () => (["before", "after", "select"] as const).map((exit) => math.closeMathTo(exit)),
   convertEmbed: () => [embed.convertEmbed("bookmark", embedPos), embed.convertEmbed("embed", bookmarkPos)],
-  defineCommand: () => [core.defineCommand({ name: "dryRunCheck" })],
   deleteCodeBlockAt: () => [codeBlock.deleteCodeBlockAt(codePos)],
   moveBlocksOut: () => [blockActions.moveBlocksOut("elsewhere")],
   editMediaCaptionAt: () => [media.editMediaCaptionAt(imagePos)],
@@ -338,7 +338,7 @@ const creatorsOn = ({
   insertMedia: () => [media.insertMedia("image", { src: "https://example.com/a.png" })],
   insertMention: () => [mentions.insertMention({ id: "ada", label: "Ada" })],
   insertNode: () => [core.insertNode("horizontal_rule")],
-  insertParagraph: () => [core.insertParagraph(headingPos)],
+  insertParagraph: () => [coreInternal.insertParagraph(headingPos)],
   insertTable: () => [table.insertTable({ rows: 2, columns: 2 })],
   keepBlockSelection: () => [blockSelection.keepBlockSelection(heading.setHeading({ level: 2 }))],
   moveTableLine: () => (["row", "column"] as const).map((axis) => table.moveTableLine(tablePos, { axis, index: 1 }, 0)),
@@ -364,7 +364,6 @@ const creatorsOn = ({
   selectBlockAt: () => [blockActions.selectBlockAt(headingPos)],
   selectChange: () => [review.selectChange(suggestionId)],
   selectTableLine: () => lists.map((line) => table.selectTableLine(tablePos, line)),
-  sequence: () => [core.sequence(heading.setHeading({ level: 2 }), core.toggleMark("bold"))],
   setActiveComment: () => [comments.setActiveComment(commentId), comments.setActiveComment(null)],
   setBackground: () => [color.setBackground("red"), color.setBackground(null)],
   setBlockColor: () => [color.setBlockColor({ color: "red" })],

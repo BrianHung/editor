@@ -1,7 +1,6 @@
 import type { SFIconProps } from "sf-symbols-lib/monochrome";
 import { autocompletion } from "@editor-components/autocomplete";
 import { plugins } from "@editor-components/core";
-import { isInCode } from "@editor-components/core/internal";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
@@ -200,7 +199,7 @@ export const pasteLinkAsChip = () =>
             const url = event.clipboardData?.getData("text/plain").trim() ?? "";
             const type = schema.nodes.mention;
             const { selection } = view.state;
-            if (!type || !/^https?:\/\/\S+$/i.test(url) || !isSafeURL(url) || isInCode(selection.$from)) return false;
+            if (!type || !/^https?:\/\/\S+$/i.test(url) || !isSafeURL(url) || selection.$from.parent.type.spec.code) return false;
             const tr = view.state.tr.replaceSelectionWith(type.create({ id: url, kind: "link", label: "", url }), false);
             view.dispatch(
               tr

@@ -120,8 +120,8 @@ function room() {
 function automerge(handle: Replica) {
   const { nodes, marks } = basicSchemaAdapter.schema.spec;
   return union(
-    nodeSpecs.of(nodes),
-    markSpecs.of(marks),
+    nodeSpecs.of(nodes.toObject()),
+    markSpecs.of(marks.toObject()),
     history(),
     baseKeymap(),
     automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),

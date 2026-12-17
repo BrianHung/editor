@@ -1,5 +1,4 @@
-import { isComposingKey } from "@editor-components/core/internal";
-import { useEditorView } from "@editor-components/react";
+import { isComposingKey, useEditorView } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";
 import { openLink } from "@/components/ui/link-popover";

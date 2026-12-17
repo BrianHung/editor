@@ -242,7 +242,13 @@ export const automerge: Binding = {
     return Array.from({ length: count }, () => {
       const { handle, receive, take, held } = replica(start);
       const { view, destroy } = viewOf(
-        union(nodeSpecs.of(nodes), markSpecs.of(marks), history(), baseKeymap(), automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter })),
+        union(
+          nodeSpecs.of(nodes.toObject()),
+          markSpecs.of(marks.toObject()),
+          history(),
+          baseKeymap(),
+          automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
+        ),
         content,
       );
       return { view, undo, redo, take, receive: (changes) => receive(changes as A.Change[]), held, destroy };

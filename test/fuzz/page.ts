@@ -532,7 +532,7 @@ function act(editor: Editor, { kind, at }: Action) {
     case "mode":
       return setMode(modeOf(state) === "suggest" ? "edit" : "suggest")(state, view.dispatch);
     case "swap":
-      return view.updateState(extras.reconfigure(state, extras.get(state) === swapped ? union() : swapped));
+      return extras.reconfigure(extras.get(state) === swapped ? union() : swapped)(state, view.dispatch);
     case "comment":
       return comment(editor, a, b, c, d);
     case "around":
