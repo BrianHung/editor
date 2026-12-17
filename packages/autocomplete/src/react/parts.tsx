@@ -1,5 +1,6 @@
+import { useRender } from "@base-ui/react/use-render";
 import { createContext, forwardRef, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
-import { keepFocus, Part, type PartProps, useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react";
+import { defaultAction, keepFocus, useIsomorphicLayoutEffect } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
@@ -38,7 +39,7 @@ export function Root<C extends Completion>({ value, children }: RootProps<C>) {
 }
 
 /** Props for `List`. */
-export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
+export interface ListProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
   /** What a screen reader calls it: "Blocks", "People". A submenu is named by its option's label. */
   "aria-label": string;
   /** How many options a row holds, for a grid: ↑ ↓ move a row and ← → an option. 1, a list, by default. */
@@ -57,44 +58,35 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
   const label = list.parent ? list.parent.completion.label : props["aria-label"];
   useCompletionList({ id, label, columns });
   const grid = (columns ?? 1) > 1;
-  return (
-    <InGrid.Provider value={grid}>
-      <Part render={render}>
-        {/* biome-ignore lint/a11y: a listbox or, with columns, a grid; Biome reads no role from a conditional. */}
-        <div
-          data-slot="autocomplete-list"
-          {...props}
-          ref={ref}
-          aria-label={label}
-          data-submenu={list.parent ? "" : undefined}
-          id={id}
-          role={grid ? "grid" : "listbox"}
-          aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
-          aria-busy={list.pending || undefined}
-          data-pending={list.pending || undefined}
-          onMouseDown={keepFocus(onMouseDown)}
-        >
-          {children}
-        </div>
-      </Part>
-    </InGrid.Provider>
-  );
+  const element = useRender({
+    render,
+    ref,
+    state: { submenu: !!list.parent, pending: list.pending },
+    props: {
+      "data-slot": "autocomplete-list",
+      ...props,
+      "aria-label": label,
+      id,
+      role: grid ? "grid" : "listbox",
+      "aria-owns": list.closeOption ? completionOptionId(id, list, list.options.length) : undefined,
+      "aria-busy": list.pending || undefined,
+      onMouseDown: keepFocus(onMouseDown),
+      children,
+    },
+  });
+  return <InGrid.Provider value={grid}>{element}</InGrid.Provider>;
 });
 
 /** Props for `Row`. */
-export type RowProps = PartProps<"div">;
+export type RowProps = useRender.ComponentProps<"div">;
 
 /** One row of a grid's cells (`List`'s `columns`), the `Item`s ↑ and ↓ move between. */
 export const Row = forwardRef<HTMLDivElement, RowProps>(function Row({ render, ...props }, ref) {
-  return (
-    <Part render={render}>
-      <div data-slot="autocomplete-row" role="row" {...props} ref={ref} />
-    </Part>
-  );
+  return useRender({ render, ref, props: { "data-slot": "autocomplete-row", role: "row", ...props } });
 });
 
 /** Props for `Group`. */
-export type GroupProps = PartProps<"div">;
+export type GroupProps = useRender.ComponentProps<"div">;
 
 /** The group a `GroupLabel` names: the setter of its `aria-labelledby`. */
 const GroupContext = createContext<((id: string | undefined) => void) | null>(null);
@@ -103,18 +95,16 @@ const GroupContext = createContext<((id: string | undefined) => void) | null>(nu
 export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ render, ...props }, ref) {
   const [labelId, setLabelId] = useState<string | undefined>();
   const grid = useContext(InGrid);
-  return (
-    <GroupContext.Provider value={setLabelId}>
-      <Part render={render}>
-        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: a group or, in a grid, a rowgroup; Biome reads no role from a conditional. */}
-        <div data-slot="autocomplete-group" role={grid ? "rowgroup" : "group"} aria-labelledby={labelId} {...props} ref={ref} />
-      </Part>
-    </GroupContext.Provider>
-  );
+  const element = useRender({
+    render,
+    ref,
+    props: { "data-slot": "autocomplete-group", role: grid ? "rowgroup" : "group", "aria-labelledby": labelId, ...props },
+  });
+  return <GroupContext.Provider value={setLabelId}>{element}</GroupContext.Provider>;
 });
 
 /** Props for `GroupLabel`. */
-export type GroupLabelProps = PartProps<"div">;
+export type GroupLabelProps = useRender.ComponentProps<"div">;
 
 /** A section's heading, which names its `Group`. */
 export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function GroupLabel({ render, id: given, ...props }, ref) {
@@ -125,15 +115,11 @@ export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function G
     name?.(id);
     return () => name?.(undefined);
   }, [name, id]);
-  return (
-    <Part render={render}>
-      <div data-slot="autocomplete-group-label" role="presentation" id={id} {...props} ref={ref} />
-    </Part>
-  );
+  return useRender({ render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
 });
 
 /** Props for `Item`. */
-export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
+export interface ItemProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
   /** Its index in the list, from `groups`. */
   index: number;
 }
@@ -149,37 +135,30 @@ export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
 export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index, onMouseMove, onClick, render, ...props }, forwarded) {
   const { list, id } = useList("Item");
   const ref = useRef<HTMLDivElement | null>(null);
-  const refs = useMergedRef(ref, forwarded);
   const highlighted = list.highlighted === index;
   const submenu = !!list.options[index]?.completion.submenu?.length;
   const grid = useContext(InGrid);
   useIsomorphicLayoutEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
   }, [highlighted]);
-  return (
-    <Part render={render}>
-      {/* biome-ignore lint/a11y: an option or, in a grid, a gridcell; Biome reads no role from a conditional. */}
-      <div
-        data-slot="autocomplete-item"
-        {...props}
-        ref={refs}
-        id={completionOptionId(id, list, index)}
-        role={grid ? "gridcell" : "option"}
-        aria-selected={highlighted}
-        aria-haspopup={submenu ? "listbox" : undefined}
-        data-highlighted={highlighted || undefined}
-        onMouseMove={(e) => {
-          onMouseMove?.(e);
-          // A real move, not the list scrolling under a still pointer.
-          if (!e.defaultPrevented && !highlighted && (e.movementX || e.movementY)) list.highlight(index);
-        }}
-        onClick={(e) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) list.accept(index);
-        }}
-      />
-    </Part>
-  );
+  return useRender({
+    render,
+    ref: [ref, forwarded],
+    state: { highlighted },
+    props: {
+      "data-slot": "autocomplete-item",
+      ...props,
+      id: completionOptionId(id, list, index),
+      role: grid ? "gridcell" : "option",
+      "aria-selected": highlighted,
+      "aria-haspopup": submenu ? "listbox" : undefined,
+      onMouseMove: defaultAction(onMouseMove, (e) => {
+        // A real move, not the list scrolling under a still pointer.
+        if (!highlighted && (e.movementX || e.movementY)) list.highlight(index);
+      }),
+      onClick: defaultAction(onClick, () => list.accept(index)),
+    },
+  });
 });
 
 /**
@@ -203,7 +182,7 @@ export const CloseItem = forwardRef<HTMLDivElement, Omit<ItemProps, "index">>(fu
 });
 
 /** Props for `Label`. */
-export interface LabelProps extends PartProps<"span"> {
+export interface LabelProps extends useRender.ComponentProps<"span"> {
   /** The option whose label it shows, as `Autocomplete.List` gives it. */
   option: CompletionOption;
 }
@@ -212,13 +191,16 @@ export interface LabelProps extends PartProps<"span"> {
 export const Label = forwardRef<HTMLSpanElement, LabelProps>(function Label({ option, render, ...props }, ref) {
   const { completion, match } = option;
   const plain = completion.displayLabel !== undefined || !match.length;
-  return (
-    <Part render={render}>
-      <span data-slot="autocomplete-label" {...props} ref={ref}>
-        {plain ? (completion.displayLabel ?? completion.label) : highlighted(completion.label, match)}
-      </span>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "span",
+    props: {
+      "data-slot": "autocomplete-label",
+      ...props,
+      children: plain ? (completion.displayLabel ?? completion.label) : highlighted(completion.label, match),
+    },
+  });
 });
 
 /** `label` with the ranges of `match` marked. */
@@ -239,7 +221,7 @@ function highlighted(label: string, match: CompletionOption["match"]): ReactNode
 }
 
 /** Props for `Status`. */
-export interface StatusProps extends PartProps<"div"> {
+export interface StatusProps extends useRender.ComponentProps<"div"> {
   /** Shown while a source is answering and nothing is listed yet. */
   pending?: ReactNode | undefined;
   /** Shown when nothing matches. */
@@ -255,11 +237,5 @@ export interface StatusProps extends PartProps<"div"> {
 export const Status = forwardRef<HTMLDivElement, StatusProps>(function Status({ pending, empty, render, ...props }, ref) {
   const { list } = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;
-  return (
-    <Part render={render}>
-      <div data-slot="autocomplete-status" data-pending={list.pending || undefined} {...props} ref={ref}>
-        {content}
-      </div>
-    </Part>
-  );
+  return useRender({ render, ref, state: { pending: list.pending }, props: { "data-slot": "autocomplete-status", ...props, children: content } });
 });

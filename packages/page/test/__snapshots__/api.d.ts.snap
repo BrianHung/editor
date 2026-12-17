@@ -24,7 +24,7 @@ export { type PageAttrs, type PageFont, type PageTitleOptions, definePageAttrs, 
 // ./react
 import * as react from "react";
 import { ReactNode } from "react";
-import { PartProps } from "@editor-components/react";
+import { useRender } from "@base-ui/react/use-render";
 import { PageAttrs } from "@editor-components/page";
 interface UsePageAttrs extends PageAttrs {
     set: (attrs: Partial<PageAttrs>) => boolean;
@@ -46,14 +46,14 @@ interface PageHeaderLabels {
     coverPositionValue: (percent: number) => string;
 }
 declare const PageHeaderLabels: react.Context<Partial<PageHeaderLabels>>;
-interface RootProps extends PartProps<"div"> {
+interface RootProps extends useRender.ComponentProps<"div"> {
     value: UsePageHeader;
     children?: ReactNode | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-type CoverProps = Omit<PartProps<"img">, "src">;
+type CoverProps = Omit<useRender.ComponentProps<"img">, "src">;
 declare const Cover: react.ForwardRefExoticComponent<Omit<CoverProps, "ref"> & react.RefAttributes<HTMLImageElement>>;
-type IconProps = PartProps<"span">;
+type IconProps = useRender.ComponentProps<"span">;
 declare const Icon: react.ForwardRefExoticComponent<Omit<IconProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare const parts_Cover: typeof Cover;
 type parts_CoverProps = CoverProps;

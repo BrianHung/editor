@@ -13,16 +13,19 @@ export { type BubbleMenuState, bubbleMenuOf, closeBubbleMenu, defineBubbleMenu, 
 
 // ./react
 import * as react from "react";
-import { RefCallback, KeyboardEvent } from "react";
+import { ComponentProps, RefCallback, KeyboardEvent } from "react";
+import * as _base_ui_react_toolbar from "@base-ui/react/toolbar";
+import { Toolbar } from "@base-ui/react/toolbar";
+import { useRender } from "@base-ui/react/use-render";
 import { Attrs } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
-import { PartProps, VirtualAnchor } from "@editor-components/react";
-interface RootProps extends PartProps<"div"> {
-    "aria-orientation"?: "horizontal" | "vertical" | undefined;
-}
-declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Group: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface ButtonProps extends PartProps<"button"> {
+import { VirtualAnchor } from "@editor-components/react";
+type RootProps = ComponentProps<typeof Toolbar.Root>;
+type GroupProps = ComponentProps<typeof Toolbar.Group>;
+declare const Root: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarRootProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Group: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarGroupProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
+    disabled?: boolean | undefined;
     command: Command;
     active?: boolean | undefined;
     keepsDocument?: boolean | undefined;
@@ -39,15 +42,14 @@ interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
     attrs?: Attrs | undefined;
 }
 declare const Block: react.ForwardRefExoticComponent<Omit<BlockProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-interface SeparatorProps extends PartProps<"div"> {
-    orientation?: "horizontal" | "vertical" | undefined;
-}
-declare const Separator: react.ForwardRefExoticComponent<Omit<SeparatorProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type SeparatorProps = ComponentProps<typeof Toolbar.Separator>;
+declare const Separator: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarSeparatorProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const toolbar_Block: typeof Block;
 type toolbar_BlockProps = BlockProps;
 declare const toolbar_Button: typeof Button;
 type toolbar_ButtonProps = ButtonProps;
 declare const toolbar_Group: typeof Group;
+type toolbar_GroupProps = GroupProps;
 declare const toolbar_Mark: typeof Mark;
 type toolbar_MarkProps = MarkProps;
 declare const toolbar_Root: typeof Root;
@@ -55,7 +57,7 @@ type toolbar_RootProps = RootProps;
 declare const toolbar_Separator: typeof Separator;
 type toolbar_SeparatorProps = SeparatorProps;
 declare namespace toolbar {
-    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
+    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
 }
 interface UseBubbleMenuOptions {
     shouldShow?: ((state: EditorState) => boolean) | undefined;

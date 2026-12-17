@@ -1,65 +1,59 @@
-import { isActive, isEditable, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
+import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
+import { useRender } from "@base-ui/react/use-render";
+import { isActive, isDOMElement, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
+import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";
-import { mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
-import { useEditorState, useEditorView, Part, type PartProps } from "@editor-components/react";
+import { type ComponentProps, createContext, type FocusEvent, forwardRef, type KeyboardEvent, type MouseEvent, useCallback, useContext, useMemo } from "react";
 
-/** Props for `Toolbar.Root` and `Toolbar.Group`. */
-export interface RootProps extends PartProps<"div"> {
-  "aria-orientation"?: "horizontal" | "vertical" | undefined;
-}
+/** Props for `Toolbar.Root`: Base UI's `Toolbar.Root`. */
+export type RootProps = ComponentProps<typeof ToolbarPrimitive.Root>;
 
-/** Whether a key pressed here belongs to a field (a link's URL) rather than to the toolbar. */
+/** Props for `Toolbar.Group`: Base UI's `Toolbar.Group`. */
+export type GroupProps = ComponentProps<typeof ToolbarPrimitive.Group>;
+
+/** Whether the part is inside a `Toolbar.Root`, whose arrows it joins. */
+const InToolbar = createContext(false);
+
+/** Whether a key or focus here belongs to a field (a link's URL, an editor) rather than to the toolbar. */
 const inField = (target: EventTarget) =>
   isDOMElement(target) &&
   (("isContentEditable" in target && target.isContentEditable) || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
 
 /**
- * The toolbar pattern from React Aria's `useToolbar`: `role="toolbar"`, the arrow keys move between
- * its controls, Tab leaves it, and coming back returns to the control last focused. Inside another
- * toolbar it is a `role="group"`. Keys pressed in a field inside it stay with the field.
+ * A row of controls: Base UI's `Toolbar.Root`, so the arrow keys move between its buttons, Tab
+ * leaves it, and coming back returns to the one last focused. Give it an `aria-label`. Keys typed
+ * in a field inside it stay with the field, which keeps its text selection as it takes focus.
  */
-function useRow({ "aria-orientation": orientation = "horizontal", onKeyDownCapture, ...props }: RootProps, forwarded: ForwardedRef<HTMLDivElement>) {
-  const ref = useObjectRef(forwarded);
-  // Of the props, the toolbar reads only its labels; the rest are the element's, merged below.
-  const { "aria-label": label, "aria-labelledby": labelledBy } = props;
-  const labels = { ...(label === undefined ? {} : { "aria-label": label }), ...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy }) };
-  const { toolbarProps } = useToolbar({ ...labels, orientation }, ref);
-  const { onKeyDownCapture: rove, ...rest } = toolbarProps;
-  return {
-    ref,
-    props: mergeProps(props, rest, {
-      onKeyDownCapture: (e: KeyboardEvent<HTMLDivElement>) => {
-        onKeyDownCapture?.(e);
-        if (!e.defaultPrevented && !inField(e.target)) rove?.(e);
-      },
-    }),
-  };
-}
-
-/** A row of controls: React Aria's toolbar. Give it an `aria-label`. */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ render, ...props }, forwarded) {
-  const { ref, props: row } = useRow(props, forwarded);
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ onKeyDown, onFocus, ...props }, ref) {
   return (
-    <Part render={render}>
-      <div data-slot="toolbar" {...row} ref={ref} />
-    </Part>
+    <InToolbar.Provider value>
+      <ToolbarPrimitive.Root
+        data-slot="toolbar"
+        {...props}
+        ref={ref}
+        onKeyDown={(e: KeyboardEvent<HTMLDivElement> & { preventBaseUIHandler: () => void }) => {
+          onKeyDown?.(e);
+          if (inField(e.target)) e.preventBaseUIHandler();
+        }}
+        onFocus={(e: FocusEvent<HTMLDivElement> & { preventBaseUIHandler: () => void }) => {
+          onFocus?.(e);
+          if (inField(e.target)) e.preventBaseUIHandler();
+        }}
+      />
+    </InToolbar.Provider>
   );
 });
 
-/** Controls that belong together, inside a `Root`: `role="group"`, named by its `aria-label`. */
-export const Group = forwardRef<HTMLDivElement, RootProps>(function Group({ render, ...props }, forwarded) {
-  const { ref, props: row } = useRow(props, forwarded);
-  return (
-    <Part render={render}>
-      <div data-slot="toolbar-group" {...row} ref={ref} />
-    </Part>
-  );
+/** Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role="group"`, named by its `aria-label`. */
+export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group(props, ref) {
+  return <ToolbarPrimitive.Group data-slot="toolbar-group" {...props} ref={ref} />;
 });
 
 /** Props for `Toolbar.Button`. */
-export interface ButtonProps extends PartProps<"button"> {
+export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
+  /** Disabled whatever the command says; `false` never enables one that doesn't apply. */
+  disabled?: boolean | undefined;
   /** What it does: any ProseMirror command. Disabled when it wouldn't apply. */
   command: Command;
   /** Whether it shows as on (`aria-pressed`, `data-active`). Leave unset for a plain button. */
@@ -79,43 +73,39 @@ export interface ButtonProps extends PartProps<"button"> {
 /**
  * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
  * the command acts on what is selected. When the command doesn't apply, or the mode can't edit
- * (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is `aria-disabled`, not `disabled`, so
- * the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
+ * (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is disabled but stays focusable
+ * (`aria-disabled`), so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
+ * Inside a `Root` it is Base UI's `Toolbar.Button`; outside one, a plain button.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { command, active, keepsDocument = false, enabled, disabled: off, onMouseDown, onClick, render, ...props },
   ref,
 ) {
   const view = useEditorView();
+  const inToolbar = useContext(InToolbar);
   // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
   const runs = useEditorState(
     useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && (enabled ?? command)(state), [command, enabled, keepsDocument]),
   );
   const disabled = !!off || !runs;
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        data-slot="toolbar-button"
-        aria-pressed={active}
-        data-active={active || undefined}
-        {...props}
-        ref={ref}
-        aria-disabled={disabled || undefined}
-        data-disabled={disabled || undefined}
-        onMouseDown={(e) => {
-          e.preventDefault();
-          onMouseDown?.(e);
-        }}
-        onClick={(e) => {
-          onClick?.(e);
-          if (!view || view.isDestroyed || disabled || e.defaultPrevented) return;
-          command(view.state, view.dispatch, view);
-          view.focus();
-        }}
-      />
-    </Part>
-  );
+  const own = {
+    type: "button" as const,
+    "data-slot": "toolbar-button",
+    "aria-pressed": active,
+    "data-active": active || undefined,
+    ...props,
+    "aria-disabled": disabled || undefined,
+    "data-disabled": disabled || undefined,
+    onMouseDown: keepFocus(onMouseDown),
+    onClick(e: MouseEvent<HTMLButtonElement>) {
+      onClick?.(e);
+      if (!view || view.isDestroyed || disabled || e.defaultPrevented) return;
+      command(view.state, view.dispatch, view);
+      view.focus();
+    },
+  };
+  const plain = useRender({ render, ref, enabled: !inToolbar, defaultTagName: "button", props: own });
+  return plain ?? <ToolbarPrimitive.Button {...own} ref={ref} render={render} disabled={disabled} focusableWhenDisabled />;
 });
 
 /** Props for `Toolbar.Mark`. */
@@ -148,18 +138,10 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
   return <Button {...props} ref={ref} data-block={node} command={command} active={active} />;
 });
 
-/** Props for `Toolbar.Separator`. */
-export interface SeparatorProps extends PartProps<"div"> {
-  /** Which way the line runs; a toolbar's row needs a vertical one. Default `"vertical"`. */
-  orientation?: "horizontal" | "vertical" | undefined;
-}
+/** Props for `Toolbar.Separator`: Base UI's `Toolbar.Separator`. */
+export type SeparatorProps = ComponentProps<typeof ToolbarPrimitive.Separator>;
 
-/** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
-export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator({ orientation = "vertical", render, ...props }, ref) {
-  const { separatorProps } = useSeparator({ orientation, elementType: "div" });
-  return (
-    <Part render={render}>
-      <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} ref={ref} />
-    </Part>
-  );
+/** A line between groups of buttons: Base UI's `Toolbar.Separator`, across the toolbar's direction. */
+export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator(props, ref) {
+  return <ToolbarPrimitive.Separator data-slot="toolbar-separator" {...props} ref={ref} />;
 });

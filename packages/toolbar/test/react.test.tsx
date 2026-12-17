@@ -79,9 +79,9 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
   expect(screen.getByRole("group", { name: "Text" })).toBeTruthy();
   // The arrows move between buttons, across groups; a field keeps its own.
   bold.focus();
-  fireEvent.keyDown(bold, { key: "ArrowRight" });
+  await act(async () => void fireEvent.keyDown(bold, { key: "ArrowRight" }));
   expect(document.activeElement).toBe(h1);
-  fireEvent.keyDown(h1, { key: "ArrowLeft" });
+  await act(async () => void fireEvent.keyDown(h1, { key: "ArrowLeft" }));
   expect(document.activeElement).toBe(bold);
   const url = screen.getByRole("textbox", { name: "URL" });
   url.focus();
@@ -175,7 +175,7 @@ test("a button whose command doesn't apply, or in an editor that can't be edited
   const undo = screen.getByRole("button", { name: "Undo" });
   expect(undo.getAttribute("aria-disabled")).toBe("true");
   undo.focus();
-  fireEvent.keyDown(undo, { key: "ArrowRight" });
+  await act(async () => void fireEvent.keyDown(undo, { key: "ArrowRight" }));
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Bold" }));
   undoable = true;
   await act(async () => {

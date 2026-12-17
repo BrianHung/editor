@@ -39,7 +39,8 @@ export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, ty
 // ./react
 import * as react from "react";
 import { FocusEvent, ReactNode, PointerEvent } from "react";
-import { VirtualAnchor, CloseOptions, PartProps } from "@editor-components/react";
+import { useRender } from "@base-ui/react/use-render";
+import { VirtualAnchor, CloseOptions } from "@editor-components/react";
 import { LinkPreviewTarget } from "@editor-components/link-popover";
 interface UseLinkPopover {
     open: boolean;
@@ -71,13 +72,13 @@ interface RootProps {
     children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
-type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
     enterHref?: (() => string | undefined) | undefined;
 };
 declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
-type OpenProps = Omit<PartProps<"a">, "href">;
+type OpenProps = Omit<useRender.ComponentProps<"a">, "href">;
 declare const Open: react.ForwardRefExoticComponent<Omit<OpenProps, "ref"> & react.RefAttributes<HTMLAnchorElement>>;
-type ButtonProps = Omit<PartProps<"button">, "onClick" | "type">;
+type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
 declare const Edit: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Remove: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Copy: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;

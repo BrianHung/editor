@@ -110,7 +110,7 @@ test("the box's state is on it: empty, multiline once the text has two lines, an
   render(<Box />);
   await commit();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
-  expect(root()?.dataset.empty).toBe("true");
+  expect(root()?.dataset.empty).toBe("");
   expect(state()).toEqual({ isEmpty: true, isMultiline: false, isPending: false, canSend: false });
   expect(screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")).toBe(true);
 
@@ -121,10 +121,10 @@ test("the box's state is on it: empty, multiline once the text has two lines, an
     view.dispatch(view.state.tr.split(view.state.selection.from));
   });
   type("two");
-  expect(root()?.dataset.multiline).toBe("true");
+  expect(root()?.dataset.multiline).toBe("");
   // Back to one line, it stays multiline: a layout that gave it more room shouldn't flip back.
   act(() => view.dispatch(view.state.tr.delete(4, view.state.doc.content.size)));
-  expect(root()?.dataset.multiline).toBe("true");
+  expect(root()?.dataset.multiline).toBe("");
   act(() => view.dispatch(view.state.tr.delete(0, view.state.doc.content.size)));
   expect(root()?.dataset.multiline).toBeUndefined();
 });
@@ -134,9 +134,9 @@ test("a block other than a paragraph, such as code, is multiline on one line: it
   await commit();
   const code = view.state.schema.nodes.code_block!;
   act(() => view.dispatch(view.state.tr.setBlockType(0, view.state.doc.content.size, code)));
-  expect(root()?.dataset.multiline).toBe("true");
+  expect(root()?.dataset.multiline).toBe("");
   type("const a = 1");
-  expect(root()?.dataset.multiline).toBe("true");
+  expect(root()?.dataset.multiline).toBe("");
 });
 
 test("Send sends and empties the box; a promise holds it pending, send off, until it lands", async () => {
@@ -147,7 +147,7 @@ test("Send sends and empties the box; a promise holds it pending, send off, unti
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
   expect(onSend.mock.calls[0]?.[0].text).toBe("hi");
-  expect(root()?.dataset.pending).toBe("true");
+  expect(root()?.dataset.pending).toBe("");
   type("next");
   expect(state().isPending).toBe(true);
   expect(screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")).toBe(true);
@@ -168,8 +168,8 @@ test("a refused message: Send stays enabled with data-refused, and pressing it c
   const button = screen.getByRole("button", { name: "Send" });
   expect(state().canSend).toBe(false);
   expect(button.hasAttribute("disabled")).toBe(false);
-  expect(button.dataset.refused).toBe("true");
-  expect(root()?.dataset.refused).toBe("true");
+  expect(button.dataset.refused).toBe("");
+  expect(root()?.dataset.refused).toBe("");
   // Drawing the box asked whether it can send, many times: nothing was said.
   expect(onRefused).not.toHaveBeenCalled();
   fireEvent.click(button);
@@ -308,7 +308,7 @@ test("editing: it starts with the message, Save keeps it, and Cancel or Escape l
   const onCancel = vi.fn();
   render(<Box editing defaultContent="<p>typo</p>" onSend={onSend} onCancel={onCancel} />);
   await commit();
-  expect(root()?.dataset.editing).toBe("true");
+  expect(root()?.dataset.editing).toBe("");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
   expect(onSend.mock.calls[0]?.[0].text).toBe("typo");
@@ -332,9 +332,9 @@ test("Expand gives the box more room: pressed, data-expanded on the box; emptied
   expect(expand.getAttribute("aria-pressed")).toBe("false");
   // An empty box can be expanded too: it goes back on being emptied, not on being empty.
   act(() => expand.click());
-  expect(root()?.dataset.expanded).toBe("true");
+  expect(root()?.dataset.expanded).toBe("");
   type("one");
-  expect(root()?.dataset.expanded).toBe("true");
+  expect(root()?.dataset.expanded).toBe("");
   expect(screen.getByRole("button", { name: "Expand" }).getAttribute("aria-pressed")).toBe("true");
   act(() => expand.click());
   expect(root()?.dataset.expanded).toBeUndefined();
@@ -359,7 +359,7 @@ test("streaming: Stop is drawn, and stops the reply; nothing sends meanwhile; da
     </Box>,
   );
   await commit();
-  expect(root()?.dataset.streaming).toBe("true");
+  expect(root()?.dataset.streaming).toBe("");
   type("next");
   expect(screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
@@ -543,7 +543,7 @@ test("from the start of the text, ← goes into the tray; Backspace removes the 
 
 test("in an editor whose mode can't edit, the box is disabled and nothing sends", () => {
   render(<Box mode="view" defaultContent="<p>hi</p>" />);
-  expect(root()?.dataset.disabled).toBe("true");
+  expect(root()?.dataset.disabled).toBe("");
   expect(state().canSend).toBe(false);
 });
 
@@ -623,7 +623,7 @@ test("the props are live: a new onSend, placeholder or editing reaches the box w
   expect(view).toBe(mounted);
   expect(screen.getByRole("textbox", { name: "Reply" })).toBeTruthy();
   expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Reply");
-  expect(root()?.dataset.editing).toBe("true");
+  expect(root()?.dataset.editing).toBe("");
   type("hi");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
@@ -700,7 +700,7 @@ test("under Editor.Provider, the box serves a view the app owns: its placeholder
   const { rerender } = render(<OwnedBox onSend={onSend} />);
   await commit();
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Describe the issue");
-  expect(root()?.dataset.empty).toBe("true");
+  expect(root()?.dataset.empty).toBe("");
   type("a bug");
   expect(state().canSend).toBe(true);
   fireEvent.keyDown(view.dom, { key: "Enter" });

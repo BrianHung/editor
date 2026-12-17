@@ -47,10 +47,12 @@ declare function defineTable({ resizable, minColumnWidth, stickyHeader }?: Table
 export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, toggleTableHeader };
 
 // ./react
+import * as _base_ui_react_types from "@base-ui/react/types";
 import * as react from "react";
 import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
 import { TableAxis, TableLine } from "@editor-components/table";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { useRender } from "@base-ui/react/use-render";
+import { VirtualAnchor } from "@editor-components/react";
 import { Command } from "prosemirror-state";
 interface HoveredTable {
     pos: number;
@@ -117,16 +119,16 @@ interface RootProps {
     children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
-interface GripProps extends PartProps<"button"> {
+interface GripProps extends useRender.ComponentProps<"button"> {
     axis: TableAxis;
 }
 declare const Grip: react.ForwardRefExoticComponent<Omit<GripProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-interface AddProps extends PartProps<"button"> {
+interface AddProps extends useRender.ComponentProps<"button"> {
     axis: TableAxis;
 }
 declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const Drop: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Corner: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Drop: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Corner: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const controls_Add: typeof Add;
 type controls_AddProps = AddProps;
 declare const controls_Corner: typeof Corner;

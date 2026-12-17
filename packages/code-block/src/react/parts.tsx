@@ -1,15 +1,11 @@
-import { keepFocus, Part, type PartProps } from "@editor-components/react";
-import { forwardRef, type MouseEvent, type MouseEventHandler } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { defaultAction, keepFocus } from "@editor-components/react";
+import { forwardRef } from "react";
 import { useCodeBlockLabels } from "./labels";
 import { useCodeBlock } from "./use-code-block";
 
 /** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
-export type ButtonProps = Omit<PartProps<"button">, "type">;
-
-const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
-  onClick?.(e);
-  if (!e.defaultPrevented) action();
-};
+export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
 
 /**
  * The block's language (`[data-slot=code-language]`), which opens its language menu: disabled in a
@@ -18,24 +14,23 @@ const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action:
 export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(function LanguageButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
   const labels = useCodeBlockLabels();
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        data-slot="code-language"
-        aria-label={`${labels.language}: ${label}`}
-        aria-haspopup="dialog"
-        aria-expanded={menuOpen}
-        aria-disabled={editable ? undefined : true}
-        {...props}
-        onMouseDown={keepFocus(onMouseDown)}
-        ref={ref}
-        onClick={then(onClick, () => setMenuOpen(!menuOpen))}
-      >
-        {children ?? label}
-      </button>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "code-language",
+      "aria-label": `${labels.language}: ${label}`,
+      "aria-haspopup": "dialog",
+      "aria-expanded": menuOpen,
+      "aria-disabled": editable ? undefined : true,
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => setMenuOpen(!menuOpen)),
+      children: children ?? label,
+    },
+  });
 });
 
 /**
@@ -45,22 +40,21 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
 export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CopyButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { copied, copy } = useCodeBlock();
   const labels = useCodeBlockLabels();
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        data-slot="code-copy"
-        data-copied={copied ? "" : undefined}
-        aria-label={labels.copy}
-        {...props}
-        onMouseDown={keepFocus(onMouseDown)}
-        ref={ref}
-        onClick={then(onClick, copy)}
-      >
-        {children ?? (copied ? <Icon d={CHECK} /> : <Icon d={COPY} />)}
-      </button>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    state: { copied },
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "code-copy",
+      "aria-label": labels.copy,
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => copy()),
+      children: children ?? <Icon d={copied ? CHECK : COPY} />,
+    },
+  });
 });
 
 /**
@@ -70,23 +64,22 @@ export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function Co
 export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function WrapButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { editable, wrap, toggleWrap } = useCodeBlock();
   const labels = useCodeBlockLabels();
-  if (!editable) return null;
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        data-slot="code-wrap"
-        aria-label={labels.wrap}
-        aria-pressed={wrap}
-        {...props}
-        onMouseDown={keepFocus(onMouseDown)}
-        ref={ref}
-        onClick={then(onClick, toggleWrap)}
-      >
-        {children ?? <Icon d={WRAP} />}
-      </button>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    enabled: editable,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "code-wrap",
+      "aria-label": labels.wrap,
+      "aria-pressed": wrap,
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => toggleWrap()),
+      children: children ?? <Icon d={WRAP} />,
+    },
+  });
 });
 
 const COPY =

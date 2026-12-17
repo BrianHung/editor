@@ -133,8 +133,9 @@ export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, t
 // ./react
 import * as react from "react";
 import { MouseEvent, ReactNode } from "react";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { useRender } from "@base-ui/react/use-render";
 import { Completion, CompletionOption, CompletionSection } from "@editor-components/autocomplete";
+import { VirtualAnchor } from "@editor-components/react";
 interface CompletionGroup<C extends Completion = Completion> {
     section: CompletionSection | null;
     options: {
@@ -168,27 +169,27 @@ interface RootProps<C extends Completion = Completion> {
     children?: ReactNode | undefined;
 }
 declare function Root<C extends Completion>({ value, children }: RootProps<C>): react.JSX.Element;
-interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
+interface ListProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
     "aria-label": string;
     columns?: number | undefined;
 }
 declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-type RowProps = PartProps<"div">;
+type RowProps = useRender.ComponentProps<"div">;
 declare const Row: react.ForwardRefExoticComponent<Omit<RowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-type GroupProps = PartProps<"div">;
+type GroupProps = useRender.ComponentProps<"div">;
 declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-type GroupLabelProps = PartProps<"div">;
+type GroupLabelProps = useRender.ComponentProps<"div">;
 declare const GroupLabel: react.ForwardRefExoticComponent<Omit<GroupLabelProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
+interface ItemProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
     index: number;
 }
 declare const Item: react.ForwardRefExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const CloseItem: react.ForwardRefExoticComponent<Omit<Omit<ItemProps, "index">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface LabelProps extends PartProps<"span"> {
+interface LabelProps extends useRender.ComponentProps<"span"> {
     option: CompletionOption;
 }
 declare const Label: react.ForwardRefExoticComponent<Omit<LabelProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-interface StatusProps extends PartProps<"div"> {
+interface StatusProps extends useRender.ComponentProps<"div"> {
     pending?: ReactNode | undefined;
     empty?: ReactNode | undefined;
 }

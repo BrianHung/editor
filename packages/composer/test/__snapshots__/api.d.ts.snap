@@ -100,13 +100,14 @@ declare function defineComposer({ attachments, placeholderDecoration, editing, p
 export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composerConfig, composerOf, connectComposer, continueListOnSend, convertAttachmentToText, defineComposer, definePasteAsAttachment, editLastMessage, editLastOnArrowUp, focusAttachments, isComposerEmpty, isSending, newLine, newLineOnEnter, newLineOnShiftEnter, recallNextMessage, recallOnArrows, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, sendRules, stopReply, trayFocusRequested, uploadProgressOf };
 
 // ./react
+import * as _base_ui_react_types from "@base-ui/react/types";
 import * as react from "react";
 import { ReactNode, ComponentProps } from "react";
+import { useRender } from "@base-ui/react/use-render";
 import { Attachment as Attachment$1, ComposerHandlers } from "@editor-components/composer";
-import * as _editor_components_react from "@editor-components/react";
-import { PartProps, Editor, VirtualAnchor } from "@editor-components/react";
+import { Editor, VirtualAnchor } from "@editor-components/react";
 import { Content as Content$1 } from "@editor-components/core";
-interface AttachmentsProps extends Omit<PartProps<"div">, "children"> {
+interface AttachmentsProps extends Omit<useRender.ComponentProps<"div">, "children"> {
     children?: ((attachment: Attachment$1) => ReactNode) | undefined;
 }
 declare const Attachments: react.ForwardRefExoticComponent<Omit<AttachmentsProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
@@ -122,25 +123,25 @@ interface UseAttachment {
     edit(): void;
 }
 declare function useAttachment(): UseAttachment;
-interface AttachmentProps extends PartProps<"div"> {
+interface AttachmentProps extends useRender.ComponentProps<"div"> {
     attachment?: Attachment$1 | undefined;
 }
 declare const Attachment: react.ForwardRefExoticComponent<Omit<AttachmentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const AttachmentPreview: react.ForwardRefExoticComponent<Omit<react.ClassAttributes<HTMLImageElement> & react.ImgHTMLAttributes<HTMLImageElement> & {
-    render?: _editor_components_react.RenderProp<"img"> | undefined;
+    render?: react.ReactElement<unknown, string | react.JSXElementConstructor<any>> | _base_ui_react_types.ComponentRenderFn<_base_ui_react_types.HTMLProps, {}> | undefined;
 } & {
     children?: ReactNode | undefined;
 }, "ref"> & react.RefAttributes<HTMLImageElement>>;
-declare const AttachmentName: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare const AttachmentSize: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare const AttachmentLines: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare const AttachmentProgress: react.ForwardRefExoticComponent<Omit<PartProps<"progress">, "ref"> & react.RefAttributes<HTMLProgressElement>>;
-declare const AttachmentError: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare const AttachmentRetry: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const AttachmentEdit: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const AttachmentRemove: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AttachmentName: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"span", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentSize: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"span", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentLines: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"span", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentProgress: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"progress", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLProgressElement>>;
+declare const AttachmentError: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"span", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentRetry: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AttachmentEdit: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AttachmentRemove: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
-interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
+interface RootProps extends Omit<useRender.ComponentProps<"div">, "autoFocus">, ComposerHandlers {
     editing?: boolean | undefined;
     streaming?: boolean | undefined;
     placeholder?: string | null | undefined;
@@ -151,14 +152,14 @@ type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
     autoFocus?: boolean | "start" | "end" | undefined;
 };
 declare function Content({ autoFocus, ...props }: ContentProps): react.JSX.Element;
-declare const Header: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Footer: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Start: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const End: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Send: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const Expand: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const Stop: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const Cancel: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Header: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Footer: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Start: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const End: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Send: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Expand: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Stop: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Cancel: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const composer_Attachment: typeof Attachment;
 declare const composer_AttachmentEdit: typeof AttachmentEdit;
 declare const composer_AttachmentError: typeof AttachmentError;

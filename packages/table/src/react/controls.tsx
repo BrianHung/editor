@@ -1,7 +1,8 @@
 import type { TableAxis } from "@editor-components/table";
-import { keepFocus, Part, type PartProps } from "@editor-components/react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { defaultAction, keepFocus } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
-import { mergeProps } from "react-aria";
 import { useTableControlsLabels } from "./labels";
 import type { UseTableControls } from "./use-table-controls";
 import { editorError } from "@editor-components/core";
@@ -31,7 +32,7 @@ export function Root({ value, children }: RootProps) {
 }
 
 /** Props for `TableControls.Grip`. */
-export interface GripProps extends PartProps<"button"> {
+export interface GripProps extends useRender.ComponentProps<"button"> {
   /** Whether it is the hovered row's grip or the hovered column's. */
   axis: TableAxis;
 }
@@ -43,34 +44,36 @@ export interface GripProps extends PartProps<"button"> {
 export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axis, onClick, onMouseDown, render, ...props }, ref) {
   const { hovered: h, menu, setMenuOpen, dragging, moving, getMoveProps } = useControls("Grip");
   const labels = useTableControlsLabels();
-  if (!h || dragging) return null;
-  const line = axis === "row" ? h.row : h.column;
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={menu?.line.axis === axis}
-        aria-label={labels.grip(axis, line.index)}
-        {...mergeProps(props, getMoveProps(axis))}
-        ref={ref}
-        data-slot="table-grip"
-        data-axis={axis}
-        data-active={menu?.line.axis === axis ? "" : undefined}
-        data-dragging={moving?.axis === axis ? "" : undefined}
-        // Clicking keeps the text's focus, so the line it selects shows as selected.
-        onMouseDown={keepFocus(onMouseDown)}
-        onClick={(e) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) setMenuOpen(true, { axis, trigger: e.currentTarget });
-        }}
-      />
-    </Part>
-  );
+  const line = h && (axis === "row" ? h.row : h.column);
+  const active = menu?.line.axis === axis;
+  return useRender({
+    render,
+    ref,
+    enabled: !!line && !dragging,
+    state: { axis, active, dragging: moving?.axis === axis },
+    defaultTagName: "button",
+    props: {
+      // The caller's handlers run before the drag's, as Base UI's mergeProps runs the later props' first.
+      ...mergeProps<"button">(
+        {
+          type: "button",
+          "aria-haspopup": "menu",
+          "aria-expanded": active,
+          "aria-label": line ? labels.grip(axis, line.index) : undefined,
+          ...getMoveProps(axis),
+        },
+        props,
+      ),
+      "data-slot": "table-grip",
+      // Clicking keeps the text's focus, so the line it selects shows as selected.
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, (e) => setMenuOpen(true, { axis, trigger: e.currentTarget })),
+    },
+  });
 });
 
 /** Props for `TableControls.Add`. */
-export interface AddProps extends PartProps<"button"> {
+export interface AddProps extends useRender.ComponentProps<"button"> {
   /** Whether it adds rows under the table (`row`) or columns at its right (`column`). */
   axis: TableAxis;
 }
@@ -83,42 +86,36 @@ export interface AddProps extends PartProps<"button"> {
 export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, onClick, onMouseDown, render, ...props }, ref) {
   const { hovered: h, append, dragging, getDragProps } = useControls("Add");
   const labels = useTableControlsLabels();
-  if (!h) return null;
-  const lastColumn = h.column.index === h.column.count - 1;
-  const near = axis === "column" ? lastColumn : h.row.index === h.row.count - 1 && !lastColumn;
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        aria-label={axis === "row" ? labels.addRow : labels.addColumn}
-        {...mergeProps(props, getDragProps([axis]))}
-        ref={ref}
-        data-slot="table-add"
-        data-axis={axis}
-        data-near={near ? "" : undefined}
-        data-dragging={dragging?.includes(axis) ? "" : undefined}
-        onMouseDown={keepFocus(onMouseDown)}
-        onClick={(e) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) append(axis);
-        }}
-      />
-    </Part>
-  );
+  const lastColumn = !!h && h.column.index === h.column.count - 1;
+  const near = axis === "column" ? lastColumn : !!h && h.row.index === h.row.count - 1 && !lastColumn;
+  return useRender({
+    render,
+    ref,
+    enabled: !!h,
+    state: { axis, near, dragging: !!dragging?.includes(axis) },
+    defaultTagName: "button",
+    props: {
+      ...mergeProps<"button">({ type: "button", "aria-label": axis === "row" ? labels.addRow : labels.addColumn, ...getDragProps([axis]) }, props),
+      "data-slot": "table-add",
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => append(axis)),
+    },
+  });
 });
 
 /**
  * The line between rows (or columns) a grip's drag would drop its line on, while one is dragged. Put it
  * at `controls.moving.anchor`; hidden from assistive technology, as the drag is a pointer's.
  */
-export const Drop = forwardRef<HTMLDivElement, PartProps<"div">>(function Drop({ render, ...props }, ref) {
+export const Drop = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Drop({ render, ...props }, ref) {
   const { moving } = useControls("Drop");
-  if (!moving || moving.to === moving.from) return null;
-  return (
-    <Part render={render}>
-      <div aria-hidden {...props} ref={ref} data-slot="table-drop" data-axis={moving.axis} />
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    enabled: !!moving && moving.to !== moving.from,
+    state: { axis: moving?.axis },
+    props: { "aria-hidden": true, ...props, "data-slot": "table-drop" },
+  });
 });
 
 const BOTH: readonly TableAxis[] = ["row", "column"];
@@ -128,12 +125,13 @@ const BOTH: readonly TableAxis[] = ["row", "column"];
  * remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. Only a pointer's: the
  * keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
  */
-export const Corner = forwardRef<HTMLDivElement, PartProps<"div">>(function Corner({ render, ...props }, ref) {
+export const Corner = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Corner({ render, ...props }, ref) {
   const { hovered, dragging, getDragProps } = useControls("Corner");
-  if (!hovered) return null;
-  return (
-    <Part render={render}>
-      <div aria-hidden {...mergeProps(props, getDragProps(BOTH))} ref={ref} data-slot="table-corner" data-dragging={dragging?.length === 2 ? "" : undefined} />
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    enabled: !!hovered,
+    state: { dragging: dragging?.length === 2 },
+    props: { ...mergeProps<"div">({ "aria-hidden": true, ...getDragProps(BOTH) }, props), "data-slot": "table-corner" },
+  });
 });

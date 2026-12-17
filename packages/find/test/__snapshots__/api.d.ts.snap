@@ -33,9 +33,12 @@ export { type FindMatch, type FindOptions, type FindState, closeFind, defineFind
 
 // ./react
 import * as react from "react";
-import { RefObject, ReactNode } from "react";
+import { RefObject, ReactNode, ComponentProps } from "react";
+import * as _base_ui_react_types from "@base-ui/react/types";
+import { Toggle as Toggle$1 } from "@base-ui/react/toggle";
+import { useRender } from "@base-ui/react/use-render";
 import { FindState, FindOptions } from "@editor-components/find";
-import { VirtualAnchor, CloseOptions, PartProps } from "@editor-components/react";
+import { VirtualAnchor, CloseOptions } from "@editor-components/react";
 interface FindLabels {
     find: string;
     replace: string;
@@ -65,22 +68,22 @@ interface UseFind extends FindState {
     inputRef: RefObject<HTMLInputElement | null>;
 }
 declare function useFind(): UseFind;
-interface RootProps extends PartProps<"div"> {
+interface RootProps extends useRender.ComponentProps<"div"> {
     value: UseFind;
     children?: ReactNode | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
+type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defaultValue" | "onChange">;
 declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
 declare const ReplaceInput: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
-declare const Count: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-type ButtonProps = Omit<PartProps<"button">, "onClick" | "disabled" | "type">;
+declare const Count: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"span", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+type ButtonProps = Omit<useRender.ComponentProps<"button">, "disabled" | "type">;
 declare const Next: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Previous: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Replace: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const ReplaceAll: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Close: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-interface ToggleProps extends ButtonProps {
+interface ToggleProps extends Omit<ComponentProps<typeof Toggle$1>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
     option: keyof FindOptions;
 }
 declare const Toggle: react.ForwardRefExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;

@@ -1,6 +1,7 @@
+import { useRender } from "@base-ui/react/use-render";
 import { addBlock } from "@editor-components/extensions/block-actions";
-import { Part, type PartProps, type RenderProp, useEditorView } from "@editor-components/react";
-import { createContext, forwardRef, type ReactNode, useContext, useRef } from "react";
+import { defaultAction, keepFocus, useEditorView } from "@editor-components/react";
+import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
 import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
 import { editorError } from "@editor-components/core";
@@ -30,17 +31,8 @@ export function Root({ value, children }: RootProps) {
   return <HandleContext.Provider value={value}>{children}</HandleContext.Provider>;
 }
 
-/** A `<button>` with the part's props, or what `render` draws with them. */
-const Button = forwardRef<HTMLButtonElement, PartProps<"button">>(function Button({ render, ...props }, ref) {
-  return (
-    <Part render={render}>
-      <button type="button" {...props} ref={ref} />
-    </Part>
-  );
-});
-
 /** Props for `BlockHandle.Add`. */
-export interface AddProps extends PartProps<"button"> {
+export interface AddProps extends useRender.ComponentProps<"button"> {
   /**
    * Text typed into the new block, as a person would type it: `"/"` opens a slash menu on it.
    * Nothing by default.
@@ -53,41 +45,37 @@ export interface AddProps extends PartProps<"button"> {
  * its kind beside a list item, and puts the cursor in it. A press keeps the text's focus.
  * `data-slot="block-handle-add"`.
  */
-export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insertText, onMouseDown, onClick, ...props }, ref) {
+export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insertText, onMouseDown, onClick, render, ...props }, ref) {
   const handle = useHandle("Add");
   const labels = useBlockHandleLabels();
   const view = useEditorView();
-  return (
-    <Button
-      aria-label={labels.add}
-      data-slot="block-handle-add"
-      {...props}
-      ref={ref}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        onMouseDown?.(e);
-      }}
-      onClick={(e) => {
-        onClick?.(e);
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "aria-label": labels.add,
+      "data-slot": "block-handle-add",
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, (e) => {
         const { block } = handle;
-        if (e.defaultPrevented || !view || !block) return;
+        if (!view || !block) return;
         if (!addBlock(block.from, { above: e.altKey })(view.state, view.dispatch)) return;
         // Typed in a transaction of its own: autocomplete opens a list only on text typed at the cursor.
         if (insertText) view.dispatch(view.state.tr.insertText(insertText));
         view.focus();
-      }}
-    />
-  );
+      }),
+    },
+  });
 });
 
-/** Props for `BlockHandle.Drag`. */
-export interface DragProps extends PartProps<"button"> {
-  /**
-   * What to render instead of a `<button>`, as Base UI's `render`: the trigger of the block's menu
-   * (`<Menu.Trigger />`), so the same button drags and opens it.
-   */
-  render?: RenderProp<"button"> | undefined;
-}
+/**
+ * Props for `BlockHandle.Drag`. Its `render` takes the trigger of the block's menu
+ * (`<Menu.Trigger />`), so the same button drags and opens it.
+ */
+export type DragProps = useRender.ComponentProps<"button">;
 
 /**
  * The ⋮⋮ beside the block: dragging it moves the block, and a click (not the press, which may
@@ -95,33 +83,32 @@ export interface DragProps extends PartProps<"button"> {
  * when the press found it open. `data-slot="block-handle-drag"`, `data-dragging` while a block is
  * dragged.
  */
-export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onMouseDown, onDragStart, onClick, ...props }, ref) {
+export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onMouseDown, onDragStart, onClick, render, ...props }, ref) {
   const handle = useHandle("Drag");
   const labels = useBlockHandleLabels();
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
   const openAtPress = useRef(false);
-  return (
-    <Button
-      aria-label={labels.drag}
-      data-slot="block-handle-drag"
-      data-dragging={handle.dragging || undefined}
-      {...props}
-      ref={ref}
-      draggable
-      onMouseDown={(e) => {
+  return useRender({
+    render,
+    ref,
+    state: { dragging: handle.dragging },
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "aria-label": labels.drag,
+      "data-slot": "block-handle-drag",
+      ...props,
+      draggable: true,
+      onMouseDown(e: MouseEvent<HTMLButtonElement>) {
         openAtPress.current = handle.menuOpen;
         onMouseDown?.(e);
-      }}
-      onDragStart={(e) => {
-        onDragStart?.(e);
-        if (!e.defaultPrevented) handle.dragProps.onDragStart(e);
-      }}
-      onClick={(e) => {
-        onClick?.(e);
+      },
+      onDragStart: defaultAction(onDragStart, handle.dragProps.onDragStart),
+      onClick: defaultAction(onClick, (e) => {
         // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
-        if (e.defaultPrevented || e.detail === 0 || openAtPress.current) return;
+        if (e.detail === 0 || openAtPress.current) return;
         handle.setMenuOpen(true);
-      }}
-    />
-  );
+      }),
+    },
+  });
 });

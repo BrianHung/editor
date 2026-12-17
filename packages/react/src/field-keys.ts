@@ -1,6 +1,6 @@
 import { isComposingKey, watchCompositions } from "@editor-components/core";
 
-/** A key event as a field's handler gets it: React's, or React Aria's, which wraps it. */
+/** A key event as a field's handler gets it. */
 export interface FieldKeyEvent {
   readonly nativeEvent: KeyboardEvent;
   readonly currentTarget: EventTarget & Element;

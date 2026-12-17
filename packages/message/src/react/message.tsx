@@ -1,7 +1,8 @@
+import { useRender } from "@base-ui/react/use-render";
 import { createState, editorError, type Extension, facetValue, parseContent } from "@editor-components/core";
 import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
 import { copyOf } from "@editor-components/message";
-import { Editor, Part, type PartProps, useIsomorphicLayoutEffect } from "@editor-components/react";
+import { Editor, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
@@ -10,7 +11,7 @@ import { type ClipboardEvent, type ComponentProps, forwardRef, useMemo, useRef, 
 import { MessageContext, useMessage } from "./use-message";
 
 /** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
-export interface RootProps extends Omit<PartProps<"div">, "content"> {
+export interface RootProps extends Omit<useRender.ComponentProps<"div">, "content"> {
   /**
    * What the message is drawn with: the composer's nodes and marks (`defineMessage` in the registry),
    * its node views (`defineMentionViews()`, `defineCodeBlockViews()`), and for `markdown` each
@@ -108,15 +109,20 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extens
   const doc = markdown === undefined ? fromContent : read?.doc;
   if (!doc) throw editorError("message/no-content", "Message.Root: give it the message, as `content` or `markdown`.");
   const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
-  return (
-    <Part render={render}>
-      <div ref={ref} data-slot="message" data-streaming={streaming ? "" : undefined} {...props}>
+  return useRender({
+    render,
+    ref,
+    state: { streaming },
+    props: {
+      "data-slot": "message",
+      ...props,
+      children: (
         <Editor.Static extension={extension} schema={schema} content={doc} decorations={streaming ? caretAtEnd : undefined}>
           <MessageContext.Provider value={value}>{children}</MessageContext.Provider>
         </Editor.Static>
-      </div>
-    </Part>
-  );
+      ),
+    },
+  });
 });
 
 /** Props for `Message.Content`: `Editor.Content`'s. */

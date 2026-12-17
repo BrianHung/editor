@@ -1,6 +1,6 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler, useEffect, RefCallback, ReactElement, JSX, ComponentPropsWithRef } from "react";
+import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect, RefCallback } from "react";
 import { EditorMode, Extension, Content as Content$1, Priority, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
@@ -96,6 +96,7 @@ interface UseCopyOptions {
 }
 declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
 declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
+declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) => (event: E) => void;
 interface CloseOptions {
     focus?: boolean | undefined;
 }
@@ -112,22 +113,13 @@ type SetRef<T> = RefCallback<T> | {
     current: T | null;
 } | null | undefined;
 declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
-type PartTag = keyof JSX.IntrinsicElements;
-type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
-type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
-    render?: RenderProp<T> | undefined;
-};
-declare function Part({ render, children }: {
-    render?: ReactElement | ((props: never) => ReactElement) | undefined;
-    children: ReactElement;
-}): ReactElement;
 interface PortalContainerProviderProps {
     container: HTMLElement | null;
     children?: ReactNode | undefined;
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, Part, type PartProps, type PartTag, PortalContainerProvider, type PortalContainerProviderProps, type RenderProp, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePortalContainer };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, defineMarkComponents, defineNodeComponents, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePortalContainer };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

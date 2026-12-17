@@ -1,3 +1,4 @@
+import { mergeProps } from "@base-ui/react/merge-props";
 import { CompletionContext, completionOptionId } from "@editor-components/autocomplete";
 import { type UseAutocomplete, useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView } from "@editor-components/react";
@@ -5,7 +6,6 @@ import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-compon
 import { useEmojiLabels } from "emoji-components";
 import type { EditorState } from "prosemirror-state";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
-import { mergeProps } from "react-aria";
 import { type EmojiCompletion, insertEmoji } from "@editor-components/emoji";
 import { emojiStoreOf } from "#internal";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
@@ -22,8 +22,14 @@ export interface EmojiMenuAnchor {
 const nowhere: EmojiMenuAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
 const noRef = () => {};
 
-/** `props` with `own` over them, as react-aria merges them: where both have a handler or a ref, the caller's runs first. */
-const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O => mergeProps(props ?? {}, own) as P & O;
+/**
+ * `props` with `own` over them, as Base UI merges them: where both have a handler, both run. A ref
+ * isn't merged, so the caller's stays over `own`'s placeholder.
+ */
+const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O => {
+  const merged = mergeProps(props ?? {}, own) as P & O;
+  return props && "ref" in props ? { ...merged, ref: props.ref } : merged;
+};
 
 /** Options for `useEmojiMenu`. */
 export interface UseEmojiMenuOptions {
@@ -196,6 +202,7 @@ function propGetters({
         "aria-expanded": open,
         "aria-controls": open ? id : undefined,
         "aria-activedescendant": open && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined,
+        // The editor is the input: there is no element of ours to attach.
         ref: noRef,
       } as const),
     getListProps: (props) =>

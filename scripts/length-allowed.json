@@ -9,7 +9,7 @@
     {
       "file": "packages/math/src/react/editor.tsx",
       "name": "Field",
-      "lines": 84,
+      "lines": 83,
       "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
     },
     {
@@ -17,12 +17,6 @@
       "name": "definePage",
       "lines": 89,
       "why": "The page's extension list, one entry a line: long because a page has every block, not because it does much."
-    },
-    {
-      "file": "packages/composer/src/react/composer.tsx",
-      "name": "Root",
-      "lines": 81,
-      "why": "The message box's state as data-* attributes and its callbacks wired to the editor; mostly the props it passes through."
     },
     {
       "file": "packages/block-selection/src/index.ts",

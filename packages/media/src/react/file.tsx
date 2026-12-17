@@ -1,4 +1,5 @@
-import { defineNodeComponents, type NodeViewComponentProps, Part, type PartProps } from "@editor-components/react";
+import { useRender } from "@base-ui/react/use-render";
+import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
 import { Frame, Placeholder, Root } from "./block";
 import { useMediaLabels } from "./labels";
@@ -6,7 +7,7 @@ import { type UseFileBlock, useFileBlock } from "./use-file";
 import type { MediaViewsOptions } from "./views";
 
 /** Props for `MediaBlock.FileRow`; its `children` follow the row's link (a menu of your own, say), once there is a file. */
-export type FileRowProps = PartProps<"div">;
+export type FileRowProps = useRender.ComponentProps<"div">;
 
 /**
  * The row of a file block, `[data-slot=file-row]`: its picker's button, its upload's
@@ -14,14 +15,20 @@ export type FileRowProps = PartProps<"div">;
  */
 export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow({ children, render, ...props }, ref) {
   const file = useFileBlock();
-  return (
-    <Part render={render}>
-      <div data-slot="file-row" {...props} ref={ref}>
-        <FileLink file={file} />
-        {file.status !== "empty" && children}
-      </div>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    props: {
+      "data-slot": "file-row",
+      ...props,
+      children: (
+        <>
+          <FileLink file={file} />
+          {file.status !== "empty" && children}
+        </>
+      ),
+    },
+  });
 });
 
 function FileLink({ file }: { file: UseFileBlock }) {

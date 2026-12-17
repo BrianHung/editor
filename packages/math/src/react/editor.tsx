@@ -1,17 +1,8 @@
+import { useRender } from "@base-ui/react/use-render";
 import { deleteBackward, redo, undo } from "@editor-components/core";
-import {
-  fieldKeyDown,
-  keepFocus,
-  Part,
-  type PartProps,
-  useEditorState,
-  useEditorView,
-  useEffectListener,
-  useIsomorphicLayoutEffect,
-  useMergedRef,
-} from "@editor-components/react";
+import { defaultAction, fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
-import { forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
@@ -30,19 +21,20 @@ function editorCommand(e: KeyboardEvent): Command | null {
  * The open equation's TeX source, for a popover of your own: each change is an edit of the
  * document, and Enter, Escape or an arrow past either end closes it.
  */
-export const Input = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Input(props, ref) {
+export const Input = forwardRef<HTMLTextAreaElement, useRender.ComponentProps<"textarea">>(function Input(props, ref) {
   // A new field for each opening, which places its cursor as it mounts.
   const [opened, setOpened] = useState(0);
   useEffectListener(mathOpened, () => setOpened((n) => n + 1));
   return <Field key={opened} {...props} ref={ref} />;
 });
 
-const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Field({ onChange, onKeyDown, placeholder, render, ...props }, forwarded) {
+type FieldProps = useRender.ComponentProps<"textarea">;
+
+const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onChange, onKeyDown, placeholder, render, ...props }, forwarded) {
   const view = useEditorView();
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
   const ref = useRef<HTMLTextAreaElement | null>(null);
-  const refs = useMergedRef(ref, forwarded);
   // Where the cursor lands: the field is made anew for each opening, so this runs as it mounts.
   useEffect(() => {
     const input = ref.current;
@@ -97,63 +89,61 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
       }
     }
   });
-  return (
-    <Part render={render}>
-      <textarea
-        aria-label="Equation (LaTeX)"
-        aria-invalid={error ? true : undefined}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect="off"
-        rows={1}
-        placeholder={placeholder ?? (block ? blockPlaceholder : "E = mc^2")}
-        {...props}
-        ref={refs}
-        data-slot="math-editor-input"
-        defaultValue={latex}
-        onChange={(e) => {
-          onChange?.(e);
-          setLatex(e.target.value);
-        }}
-        onKeyDown={keyDown}
-      />
-    </Part>
-  );
+  return useRender({
+    render,
+    ref: [ref, forwarded],
+    defaultTagName: "textarea",
+    props: {
+      "aria-label": "Equation (LaTeX)",
+      "aria-invalid": error ? true : undefined,
+      spellCheck: false,
+      autoCapitalize: "off",
+      autoComplete: "off",
+      autoCorrect: "off",
+      rows: 1,
+      placeholder: placeholder ?? (block ? blockPlaceholder : "E = mc^2"),
+      ...props,
+      "data-slot": "math-editor-input",
+      defaultValue: latex,
+      onChange(e: ChangeEvent<HTMLTextAreaElement>) {
+        onChange?.(e);
+        setLatex(e.target.value);
+      },
+      onKeyDown: keyDown,
+    },
+  });
 });
 
 /** Closes the equation, as Enter does. */
-export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function Done({ children = "Done", onClick, onMouseDown, render, ...props }, ref) {
+export const Done = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Done(
+  { children = "Done", onClick, onMouseDown, render, ...props },
+  ref,
+) {
   const { close } = useMathEditor();
-  return (
-    <Part render={render}>
-      <button
-        type="button"
-        {...props}
-        ref={ref}
-        data-slot="math-editor-done"
-        // Keep focus in the input, so the click isn't first a blur that closes the popover.
-        onMouseDown={keepFocus(onMouseDown)}
-        onClick={(e) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) close();
-        }}
-      >
-        {children}
-      </button>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      ...props,
+      "data-slot": "math-editor-done",
+      // Keep focus in the input, so the click isn't first a blur that closes the popover.
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => close()),
+      children,
+    },
+  });
 });
 
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
-export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
+export const ErrorMessage = forwardRef<HTMLParagraphElement, useRender.ComponentProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
   const { error } = useMathEditor();
-  if (!error) return null;
-  return (
-    <Part render={render}>
-      <p role="status" {...props} ref={ref} data-slot="math-editor-error">
-        {error}
-      </p>
-    </Part>
-  );
+  return useRender({
+    render,
+    ref,
+    enabled: !!error,
+    defaultTagName: "p",
+    props: { role: "status", ...props, "data-slot": "math-editor-error", children: error },
+  });
 });

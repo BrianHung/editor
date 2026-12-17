@@ -24,8 +24,9 @@ export { type BlockHandleState, type BlockHover, blockHandleOf, blockHoverOf, cl
 // ./react
 import * as react from "react";
 import { MouseEvent, DragEvent, ReactNode } from "react";
-import { VirtualAnchor, PartProps, RenderProp } from "@editor-components/react";
+import { useRender } from "@base-ui/react/use-render";
 import { BlockRange } from "@editor-components/extensions/block-actions";
+import { VirtualAnchor } from "@editor-components/react";
 interface UseBlockHandle {
     open: boolean;
     block: BlockRange | null;
@@ -55,13 +56,11 @@ interface RootProps {
     children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
-interface AddProps extends PartProps<"button"> {
+interface AddProps extends useRender.ComponentProps<"button"> {
     insertText?: string | undefined;
 }
 declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-interface DragProps extends PartProps<"button"> {
-    render?: RenderProp<"button"> | undefined;
-}
+type DragProps = useRender.ComponentProps<"button">;
 declare const Drag: react.ForwardRefExoticComponent<Omit<DragProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const parts_Add: typeof Add;
 type parts_AddProps = AddProps;

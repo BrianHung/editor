@@ -1,6 +1,6 @@
-import { createContext, forwardRef, type KeyboardEvent, type ReactNode, type RefObject, useContext, useMemo } from "react";
-import { Part, type PartProps } from "@editor-components/react";
-import { mergeProps, useMove, useObjectRef } from "react-aria";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { createContext, forwardRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject, useContext, useMemo, useRef } from "react";
 import type { UsePageHeader } from "./use-page-header";
 import { editorError } from "@editor-components/core";
 
@@ -30,7 +30,7 @@ export function usePageHeaderLabels(): PageHeaderLabels {
 }
 
 /** Props for `PageHeader.Root`. */
-export interface RootProps extends PartProps<"div"> {
+export interface RootProps extends useRender.ComponentProps<"div"> {
   /** The header's state, from `usePageHeader()`. */
   value: UsePageHeader;
   /** The cover, the icon and the buttons that add them. */
@@ -50,27 +50,17 @@ function useHeader(part: string): UsePageHeader {
  * just before `Editor.Content`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value, children, render, ...props }, ref) {
-  return (
-    <HeaderContext.Provider value={value}>
-      <Part render={render}>
-        <div
-          data-slot="page-header"
-          data-cover={value.cover ? "" : undefined}
-          data-icon={value.icon ? "" : undefined}
-          data-full-width={value.fullWidth ? "" : undefined}
-          data-repositioning={value.repositioning ? "" : undefined}
-          {...props}
-          ref={ref}
-        >
-          {children}
-        </div>
-      </Part>
-    </HeaderContext.Provider>
-  );
+  const element = useRender({
+    render,
+    ref,
+    state: { cover: !!value.cover, icon: !!value.icon, repositioning: value.repositioning },
+    props: { "data-slot": "page-header", "data-full-width": value.fullWidth ? "" : undefined, ...props, children },
+  });
+  return <HeaderContext.Provider value={value}>{element}</HeaderContext.Provider>;
 });
 
 /** Props for `PageHeader.Cover`. */
-export type CoverProps = Omit<PartProps<"img">, "src">;
+export type CoverProps = Omit<useRender.ComponentProps<"img">, "src">;
 
 /** How far one arrow key moves the cover while repositioning, as a share of what can move. */
 const KEY_STEP = 5;
@@ -80,31 +70,28 @@ const KEY_STEP = 5;
  * repositioning it is a vertical slider: drag it, or press ↑ and ↓, then Enter keeps the position
  * and Escape puts it back.
  */
-export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ style, alt = "", render, ...props }, forwarded) {
+export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ style, alt = "", onKeyDown, render, ...props }, forwarded) {
   const header = useHeader("Cover");
   const labels = usePageHeaderLabels();
-  const img = useObjectRef(forwarded);
-  const { moveProps } = useMove({
-    onMove: ({ deltaY, pointerType }) => {
-      if (pointerType === "keyboard") return header.moveBy(-Math.sign(deltaY) * KEY_STEP);
-      const hidden = hiddenHeight(img);
-      // Dragging the image down shows more of its top.
-      if (hidden > 0) header.moveBy((-deltaY / hidden) * 100);
-    },
+  const img = useRef<HTMLImageElement | null>(null);
+  const drag = useVerticalDrag((deltaY) => {
+    const hidden = hiddenHeight(img);
+    // Dragging the image down shows more of its top.
+    if (hidden > 0) header.moveBy((-deltaY / hidden) * 100);
   });
-  if (!header.cover) return null;
-  const { onKeyDown: moveKeyDown, ...move } = moveProps;
-  // After the app's own handler, which merges first: a key it took is left to it.
   const keyDown = (e: KeyboardEvent<HTMLImageElement>) => {
+    onKeyDown?.(e);
     if (e.defaultPrevented) return;
     if (e.key === "Enter") header.savePosition();
     else if (e.key === "Escape") header.cancelReposition();
-    else return moveKeyDown?.(e);
+    else if (e.key === "ArrowUp") header.moveBy(KEY_STEP);
+    else if (e.key === "ArrowDown") header.moveBy(-KEY_STEP);
+    else return;
     e.preventDefault();
   };
   const slider = header.repositioning
     ? {
-        ...move,
+        ...drag,
         role: "slider",
         tabIndex: 0,
         "aria-label": labels.coverPosition,
@@ -115,19 +102,46 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
         "aria-valuetext": labels.coverPositionValue(Math.round(header.position)),
         onKeyDown: keyDown,
       }
-    : {};
-  return (
-    <Part render={render}>
-      <img
-        {...mergeProps({ "data-slot": "page-cover", draggable: false }, props, slider)}
-        ref={img}
-        src={header.cover}
-        alt={alt}
-        style={{ objectPosition: `center ${header.position}%`, ...style }}
-      />
-    </Part>
-  );
+    : { onKeyDown };
+  return useRender({
+    render,
+    ref: [img, forwarded],
+    enabled: !!header.cover,
+    defaultTagName: "img",
+    props: {
+      "data-slot": "page-cover",
+      draggable: false,
+      ...mergeProps<"img">(props, slider),
+      src: header.cover ?? undefined,
+      alt,
+      style: { objectPosition: `center ${header.position}%`, ...style },
+    },
+  });
 });
+
+/** A drag that follows the pointer up and down, captured so it carries on off the element: each move's `deltaY`, in pixels. */
+function useVerticalDrag(onMove: (deltaY: number) => void) {
+  const last = useRef<number | null>(null);
+  const end = () => {
+    last.current = null;
+  };
+  return {
+    onPointerDown(e: PointerEvent<Element>) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      last.current = e.clientY;
+    },
+    onPointerMove(e: PointerEvent<Element>) {
+      if (last.current === null) return;
+      const deltaY = e.clientY - last.current;
+      last.current = e.clientY;
+      if (deltaY) onMove(deltaY);
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+  };
+}
 
 /** How much of an `object-fit: cover` image is cut off above and below. */
 function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
@@ -137,7 +151,7 @@ function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
 }
 
 /** Props for `PageHeader.Icon`. */
-export type IconProps = PartProps<"span">;
+export type IconProps = useRender.ComponentProps<"span">;
 
 /**
  * The page's icon, an emoji or an image (`data-image`); nothing without one. It and its children are
@@ -145,14 +159,23 @@ export type IconProps = PartProps<"span">;
  */
 export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon({ children, render, ...props }, ref) {
   const { icon } = useHeader("Icon");
-  if (!icon) return null;
-  const image = isImageIcon(icon);
-  return (
-    <Part render={render}>
-      <span aria-hidden data-slot="page-icon" data-image={image ? "" : undefined} {...props} ref={ref}>
-        {image ? <img src={icon} alt="" draggable={false} /> : icon}
-        {children}
-      </span>
-    </Part>
-  );
+  const image = !!icon && isImageIcon(icon);
+  return useRender({
+    render,
+    ref,
+    enabled: !!icon,
+    state: { image },
+    defaultTagName: "span",
+    props: {
+      "aria-hidden": true,
+      "data-slot": "page-icon",
+      ...props,
+      children: (
+        <>
+          {image ? <img src={icon} alt="" draggable={false} /> : icon}
+          {children}
+        </>
+      ),
+    },
+  });
 });

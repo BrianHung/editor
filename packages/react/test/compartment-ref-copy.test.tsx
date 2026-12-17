@@ -4,7 +4,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Editor, Part, useCompartment, useCopy, useEditorView } from "../src";
+import { Editor, useCompartment, useCopy, useEditorView } from "../src";
 
 afterEach(() => {
   cleanup();
@@ -44,28 +44,6 @@ test("two components holding one compartment: the later unmounting gives it back
   await act(async () => {});
   // "a" is still mounted and still asks for its value.
   expect(facetValue(view.state, label)).toBe("a");
-});
-
-const calls: unknown[] = [];
-const own = (node: unknown) => void calls.push(node);
-let renders = 0;
-const partRef = { current: null as HTMLButtonElement | null };
-function Thing() {
-  const [, set] = useState(0);
-  renders++;
-  return (
-    <Part render={<span ref={own} />}>
-      <button type="button" ref={partRef} onClick={() => set((n) => n + 1)} />
-    </Part>
-  );
-}
-
-test("Part's merged ref is stable across renders: React doesn't detach and reattach it every render", async () => {
-  const { container } = render(<Thing />);
-  calls.length = 0;
-  await act(async () => (container.querySelector("span") as HTMLElement).click());
-  expect(renders).toBe(2);
-  expect(calls).toEqual([]);
 });
 
 let copy!: (t: string) => void;
