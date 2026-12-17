@@ -38,7 +38,7 @@ ${aliasEntries}
 
 /**
  * One language's lexer from \`@pierre/highlights/langs\`, by name or alias: pass it as
- * \`defineCodeHighlights\`'s \`loadLanguage\`. Each language is its own chunk, loaded when a block uses it.
+ * \`codeHighlights\`'s \`loadLanguage\`. Each language is its own chunk, loaded when a block uses it.
  */
 export function loadLanguage(name: string): Promise<{ default: CodeLexer }> {
   const id = Object.hasOwn(aliases, name) ? aliases[name] : name;

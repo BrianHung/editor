@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { deleteBackward } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 // comment, another peer's cursor or a saved range inside it maps through.
 
 test("Backspace at the start of a toggle heading keeps positions in its body", () => {
-  const ed = setup(defineBasicExtension(), `<div data-node="toggle_heading"><h1>AB</h1><p>body</p></div>`);
+  const ed = setup(basicSetup(), `<div data-node="toggle_heading"><h1>AB</h1><p>body</p></div>`);
   // toggle_heading 0 > heading 1, "AB" 2..4; paragraph 5, "body" 6..10.
   ed.select(2);
   let made: Transaction | undefined;

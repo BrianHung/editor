@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFind, openFind } from "@editor-components/find";
+import { basicSetup } from "@editor-components/basic";
+import { find, openFind } from "@editor-components/find";
 import { Editor, useEditorView } from "@editor-components/react";
 import { Button } from "@/components/ui/button";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
 
-const extension = union(defineBasicExtension(), defineFind());
+const extension = union(basicSetup(), find());
 
 // Opens find and leaves focus to the find field, as ⌘F in the text does
 function FindButton() {

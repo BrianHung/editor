@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
@@ -9,7 +9,7 @@ import { expect, test } from "vitest";
 import { codeBlockToParagraph, setCodeCaption } from "../src";
 import { defineCodeBlockMarkdown } from "../src/markdown";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 /** A page with code "a\nb", captioned `caption`, the cursor at the code's start. */
 function captioned(caption: string) {

@@ -1,12 +1,12 @@
-import { addComment, commentsOf, defineComments } from "@editor-components/comments";
+import { addComment, commentsOf, comments } from "@editor-components/comments";
 import { type EditorMode, modeOf, union } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
-import { acceptAllChanges, changesOf, defineSuggestions, rejectAllChanges } from "@editor-components/review";
+import { acceptAllChanges, changesOf, suggestions, rejectAllChanges } from "@editor-components/review";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { useEffect, useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
-import { definePage, PageEditor } from "@/components/ui/page-editor";
+import { page, PageEditor } from "@/components/ui/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
@@ -20,7 +20,7 @@ const MODES: { mode: EditorMode; label: string }[] = [
   { mode: "view", label: "Viewing" },
 ];
 
-const extension = union(definePage(), defineSuggestions(), defineComments());
+const extension = union(page(), suggestions(), comments());
 
 let next = 0;
 

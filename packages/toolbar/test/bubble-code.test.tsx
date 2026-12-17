@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineBubbleMenu } from "../src";
+import { bubbleMenu } from "../src";
 import { useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -23,7 +23,7 @@ function Probe() {
 
 const mount = (content: string) =>
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineBubbleMenu())} defaultContent={content}>
+    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent={content}>
       <Editor.Content />
       <Probe />
     </Editor.Root>,

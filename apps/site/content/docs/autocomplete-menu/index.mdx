@@ -63,13 +63,13 @@ Adds `components/ui/autocomplete-menu.tsx`, with its state (`autocomplete-menu-s
 ## Usage
 
 ```tsx
-import { defineAutocomplete } from "@editor-components/autocomplete";
+import { autocompletion } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
-const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [/* completion sources, as in "Commands of your own" below */] }));
+const editor = union(basicSetup(), autocompletion({ sources: [/* completion sources, as in "Commands of your own" below */] }));
 
 export function Notes() {
   return (
@@ -88,9 +88,9 @@ export function Notes() {
 A completion source is a function from where the cursor is to what it offers there. `ctx.trigger("/")` finds a `/` the cursor is after, at the start of a block or after a space, and the query typed since; the source returns the options, the range they replace, and while what is typed still matches `validFor`, the menu filters the same options rather than asking again:
 
 ```tsx
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
 const commands: CompletionSource = (ctx) => {
@@ -108,7 +108,7 @@ const commands: CompletionSource = (ctx) => {
   };
 };
 
-const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [commands] }));
+const editor = union(basicSetup(), autocompletion({ sources: [commands] }));
 
 <AutocompleteMenu trigger="/" aria-label="Commands" />;
 ```

@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { deleteBackward, deleteForward, enter, indent, outdent, undo } from "@editor-components/core";
 import { moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
@@ -174,7 +174,7 @@ function execute(lists: Lists) {
     // The page is the run's first action, so a shrunk run keeps it.
     if (first?.kind !== "page") return;
     const next = random(first.at[0] ?? 1);
-    const ed = setup(defineBasicExtension({ lists }), pageOf(lists, next));
+    const ed = setup(basicSetup({ lists }), pageOf(lists, next));
     const { view } = ed;
     // Fold every other toggle to start with.
     for (const [i, pos] of togglesOf(view.state.doc).entries()) if (i % 2 === 0) toggleFoldAt(pos)(view.state, view.dispatch, view);
@@ -270,7 +270,7 @@ for (const lists of ["nested", "flat"] as const)
 // One named example of each kind the fuzzer covers, to read as documentation, and one it can't:
 // a folded toggle deleted outright, as a command's own transaction does, never passing its fold on.
 test("deleting a folded toggle doesn't fold the toggle that moves into its place", () => {
-  const ed = setup(defineBasicExtension(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li><li><p>B</p><p>b body</p></li></ul>`);
+  const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li><li><p>B</p><p>b body</p></li></ul>`);
   expect(ed.run(toggleFoldAt(1))).toBe(true);
   const { state } = ed.view;
   ed.view.dispatch(state.tr.delete(1, 1 + state.doc.child(0).child(0).nodeSize));
@@ -280,7 +280,7 @@ test("deleting a folded toggle doesn't fold the toggle that moves into its place
 });
 
 test("Enter in the middle of a folded summary starts the next toggle with its tail, the body still folded under the first half", () => {
-  const ed = setup(defineBasicExtension(), `<ul data-node="toggle_list"><li><p>AB</p><p>body</p></li></ul>`);
+  const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>AB</p><p>body</p></li></ul>`);
   expect(ed.run(toggleFoldAt(1))).toBe(true);
   ed.select(4);
   ed.run(enter);
@@ -290,7 +290,7 @@ test("Enter in the middle of a folded summary starts the next toggle with its ta
 });
 
 test("Tab on a folded flat toggle takes its body with it", () => {
-  const ed = setup(defineBasicExtension({ lists: "flat" }), `<ul><li><p>x</p></li></ul><ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
+  const ed = setup(basicSetup({ lists: "flat" }), `<ul><li><p>x</p></li></ul><ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
   expect(ed.run(toggleFoldAt(5))).toBe(true);
   ed.select(7);
   ed.run(indent);

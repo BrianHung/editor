@@ -13,7 +13,7 @@ import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
-import { defineMessageView } from "@/components/message";
+import { messageView } from "@/components/message";
 import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
 import { chatgptMentionChips } from "@/registry/blocks/chatgpt-composer/chatgpt-menus";
 import { ld, SceneFrame } from "../kit";
@@ -24,7 +24,7 @@ const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git br
 /** Messages as the box writes them: its blocks and mentions, an app as its chip; replies' Markdown and code blocks with Copy. */
 const VIEW = union(
   chatgptMentionChips,
-  defineMessageView({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
+  messageView({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
 );
 
 const CONVERSATION: ChatTurn[] = [

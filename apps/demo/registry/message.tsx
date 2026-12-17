@@ -7,18 +7,18 @@ import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown
 import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
 import { Message as MessagePrimitive } from "@editor-components/message/react";
 import type { ComponentProps } from "react";
-import { defineMessage, type MessageOptions } from "@/components/message-composer";
+import { message, type MessageOptions } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 
 /**
- * A message as it is shown: the box's nodes and marks (`defineMessage`, with the same options as the
+ * A message as it is shown: the box's nodes and marks (`message`, with the same options as the
  * box, so a sent message draws as it was written), their Markdown, for a reply that comes as
  * Markdown, and code blocks drawn with their language and Copy. Make it once, outside the component:
  * every message drawn with it shares its schema.
  */
-export function defineMessageView(options: MessageOptions = {}) {
+export function messageView(options: MessageOptions = {}) {
   return union(
-    defineMessage(options),
+    message(options),
     defineCodeBlockViews(),
     defineExtensionsMarkdown(),
     defineCodeBlockMarkdown(),

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { addEffects, createState, definePlugin, type Effect, union } from "@editor-components/core";
+import { addEffects, createState, plugins, type Effect, union } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { defineCodeHighlights } from "../src";
+import { codeHighlights } from "../src";
 import { loadLanguage } from "../src/languages";
 
 // Time is the test's: a load settles, and an idle moment comes, when it says.
@@ -41,7 +41,7 @@ test("Pierre loads the first time a block has a language, once, and again after 
     if (fail) throw new Error("offline");
     return highlights;
   });
-  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load }));
+  const extension = union(basicSetup(), codeHighlights({ highlights: load }));
   const state = createState(extension, { content: "<p>Intro</p><pre><code>plain</code></pre>" });
   const view = new EditorView(document.createElement("div"), { state });
   const spans = () => view.dom.querySelectorAll("span[data-code-token]").length;
@@ -65,7 +65,7 @@ test("with `loadLanguage`, blocks are highlighted from their language alone; an 
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
-    const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, loadLanguage }));
+    const extension = union(basicSetup(), codeHighlights({ highlights: load, loadLanguage }));
     const { view, next } = watched(createState(extension, { content }), editable);
     return { load, view, next, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
@@ -101,7 +101,7 @@ function counting() {
       super.dispose();
     }
   }
-  return { count, extension: union(defineBasicExtension(), defineCodeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } })) };
+  return { count, extension: union(basicSetup(), codeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } })) };
 }
 
 /** Let a microtask run. */
@@ -139,7 +139,7 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
   await tick();
   expect([edited(), count.disposed]).toEqual([1, 0]);
   // Another state, with its own tokenizers and other plugins: the first one's is freed, the new one's kept.
-  view.updateState(createState(union(extension, definePlugin(new Plugin({}))), { content }));
+  view.updateState(createState(union(extension, plugins.of(new Plugin({}))), { content }));
   await tick();
   expect([count.made, count.disposed]).toEqual([2, 1]);
   expect(edited()).toBe(2);
@@ -150,7 +150,7 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
 
 test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
-  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
+  const extension = union(basicSetup(), codeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
   const effects: Effect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
   const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));

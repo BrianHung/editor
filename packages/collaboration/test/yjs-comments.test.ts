@@ -1,14 +1,14 @@
-import { createState, definePlugin, parseContent, union } from "@editor-components/core";
+import { createState, plugins, parseContent, union } from "@editor-components/core";
 import { remoteTransactions } from "@editor-components/core/internal";
 import { filterDispatch } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { addComment, commentsOf, defineComments } from "@editor-components/comments";
+import { basicSetup } from "@editor-components/basic";
+import { addComment, commentsOf, comments } from "@editor-components/comments";
 import { prosemirrorToYXmlFragment, undo, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import * as Y from "yjs";
 import { afterEach, expect, test } from "vitest";
-import { defineYjsPositions } from "../src/yjs";
+import { yjsPositions } from "../src/yjs";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -24,14 +24,14 @@ async function peers(content: string) {
   docs[1].on("update", (update: Uint8Array, origin: unknown) => origin !== "peer" && Y.applyUpdate(docs[0], update, "peer"));
   const extension = (doc: Y.Doc) =>
     union(
-      defineBasicExtension(),
-      defineComments(),
-      definePlugin(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
-      definePlugin(yUndoPlugin()),
+      basicSetup(),
+      comments(),
+      plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+      plugins.of(yUndoPlugin()),
       remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
-      defineYjsPositions(),
+      yjsPositions(),
     );
-  const seed = createState(defineBasicExtension(), { content });
+  const seed = createState(basicSetup(), { content });
   prosemirrorToYXmlFragment(parseContent(seed.schema, content), docs[0].getXmlFragment("prosemirror"));
   const [ada, bob] = docs.map((doc) => {
     const view = new EditorView(document.createElement("div"), {

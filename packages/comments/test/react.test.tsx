@@ -1,10 +1,10 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { addComment, defineComments } from "../src";
+import { addComment, comments } from "../src";
 import { type UseComments, useComments } from "../src/react";
 
 afterEach(cleanup);
@@ -27,7 +27,7 @@ function Margin() {
 
 test("useComments lists the anchors with a box to position against, and follows the active one", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineComments())} defaultContent="<p>hello world</p>">
+    <Editor.Root extension={union(basicSetup(), comments())} defaultContent="<p>hello world</p>">
       <Editor.Content />
       <Margin />
     </Editor.Root>,

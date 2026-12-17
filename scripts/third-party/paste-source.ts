@@ -15,7 +15,7 @@ declare module "@editor-components/extensions/clipboard" {
 
 export const WIKI = "text/x-wiki";
 
-export const defineWikiPaste = () =>
+export const wikiPaste = () =>
   union(
     pastedBlockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
     pasteSourceReaders.of({

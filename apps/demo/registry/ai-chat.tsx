@@ -1,21 +1,21 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { defineComposer, type SentAttachment } from "@editor-components/composer";
+import { composer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
 import { Editor, useCommand, useEditorState, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
 import { type ComponentProps, type ReactNode, useRef } from "react";
-import { defineMessageView, Message } from "@/components/message";
+import { messageView, Message } from "@/components/message";
 import { MessageComposer, useComposer } from "@/components/message-composer";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** Every turn is drawn with this, and the box writes the same nodes, so a reply copied into it arrives as it was shown. */
-const messages = defineMessageView();
-const composer = union(defineComposer({ attachments: true }), messages);
+const messages = messageView();
+const composerExtension = union(composer({ attachments: true }), messages);
 
 const textOf = (message: UIMessage) =>
   message.parts
@@ -51,7 +51,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
     if (log.current && atEnd.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, status, error]);
   return (
-    <Editor.Root extension={composer}>
+    <Editor.Root extension={composerExtension}>
       <div data-slot="ai-chat" className={cn("flex min-h-0 flex-col gap-4", className)}>
         <div
           ref={log}

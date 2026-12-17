@@ -29,7 +29,7 @@
 
 @layer editor-components.table {
   /*
-   * Tables, from defineTable: each in its scroll area, `[data-node="table"]`, which scrolls sideways when the
+   * Tables, from table: each in its scroll area, `[data-node="table"]`, which scrolls sideways when the
    * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
    * On a page the area spans the grid from --editor-table-breakout-start to -end, padded by
    * --editor-table-breakout-inset-start and -end so the first column stays under the text: a style that

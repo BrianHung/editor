@@ -1,8 +1,8 @@
 import { attrsReader, defineNodes, Priority, union, withPriority } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
+import { blockType } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
-import { defineMediaBlock, isSafeMediaSrc } from "./blocks";
+import { mediaBlock, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { parseUpload, uploadAttrs, uploadDOMAttrs } from "./schema";
 
@@ -95,12 +95,12 @@ const linkAttrs = (url: string): Partial<FileAttrs> | null =>
   /^https?:/i.test(url.trim()) ? { src: url.trim(), name: fileNameOf(url), size: null, mimeType: null } : null;
 
 /** File attachments: `file`, a file on its own line with its name and size, for files no other media block takes. */
-export function defineFile({ upload, accept = () => true }: MediaFileOptions = {}) {
+export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
   return union(
     defineNodes({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
-    withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs }), Priority.lowest),
-    blockTypes.of({
+    withPriority(mediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs }), Priority.lowest),
+    blockType.of({
       id: "file",
       title: "File",
       description: "Upload or embed with a link.",

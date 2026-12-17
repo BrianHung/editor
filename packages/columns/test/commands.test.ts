@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineNodes, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { defineColumns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
+import { columns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
 
-const extension = union(defineBasicExtension(), defineColumns());
+const extension = union(basicSetup(), columns());
 const builders = tagged(extension);
 const { doc, p, quote } = builders;
 const need = (name: string): Builder => {

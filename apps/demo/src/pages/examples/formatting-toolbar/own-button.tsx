@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
 import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
 import { Button } from "@/components/ui/button";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 /** The app's own command: the selected text in capitals. With nothing selected it can't run, so its button is disabled. */
 const uppercase: Command = (state, dispatch) => {

@@ -7,7 +7,7 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import type { MediaAlign } from "@editor-components/media";
 import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
 import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
-import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
+import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import { type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -38,16 +38,16 @@ import { cn } from "@/lib/utils";
 export const mediaButton =
   "h-6 min-w-6 gap-1 rounded-[4px] border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-menu-muted aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover dark:hover:bg-editor-toolbar-hover";
 
-const bubbleMenu = defineBubbleMenu();
+const bubbleMenuExtension = bubbleMenu();
 
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
  * Escape goes back. A Base UI toolbar in a popover, styled by the --editor-toolbar-* tokens. Adds
- * `defineBubbleMenu` while mounted.
+ * `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
-  useExtension(bubbleMenu);
+  useExtension(bubbleMenuExtension);
   const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
   return ready ? <MediaToolbarPopup {...props} /> : null;
 }

@@ -14,14 +14,14 @@ Add the Markdown rules of each package you use. They come from each package's `/
 
 ```ts
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { markdownOf } from "@editor-components/markdown";
 
-const extension = union(defineBasicExtension(), defineTable(), defineExtensionsMarkdown(), defineCodeBlockMarkdown(), defineTableMarkdown());
+const extension = union(basicSetup(), table(), defineExtensionsMarkdown(), defineCodeBlockMarkdown(), defineTableMarkdown());
 const state = createState(extension);
 
 const markdown = markdownOf(state);
@@ -83,7 +83,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | suggestions (`insertion`, `deletion`, `modification`) | Not written: their text is written as it is, inserted and deleted alike | The suggestions |
 | Any block's id, alignment, color and layout (`wide`, `full`) | Not written | All of them |
 
-Block ids are left out: a document read from Markdown is new content, and `defineBlockIds` gives its blocks ids.
+Block ids are left out: a document read from Markdown is new content, and `blockIds` gives its blocks ids.
 
 ## Streaming
 
@@ -100,22 +100,22 @@ render(stream.done());
 ## The clipboard
 
 ```ts
-import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
+import { markdownCopy, markdownPaste } from "@editor-components/markdown";
 
-union(extension, defineMarkdownPaste(), defineMarkdownCopy());
+union(extension, markdownPaste(), markdownCopy());
 ```
 
-- `defineMarkdownPaste({ test? })`: pasted plain text that reads as Markdown (`looksLikeMarkdown`) becomes blocks, read by the same rules. HTML on the clipboard is pasted as it is, and so is text pasted as plain text (⌘⇧V) or into code.
-- `defineMarkdownCopy()`: the clipboard's plain text is what was copied, as Markdown; part of one block is its words, with their marks, without the block's syntax (`## `, a fence). The HTML on the clipboard is unchanged. Opt-in: without it, plain text is the text alone.
+- `markdownPaste({ test? })`: pasted plain text that reads as Markdown (`looksLikeMarkdown`) becomes blocks, read by the same rules. HTML on the clipboard is pasted as it is, and so is text pasted as plain text (⌘⇧V) or into code.
+- `markdownCopy()`: the clipboard's plain text is what was copied, as Markdown; part of one block is its words, with their marks, without the block's syntax (`## `, a fence). The HTML on the clipboard is unchanged. Opt-in: without it, plain text is the text alone.
 
 ## A rule of your own
 
-A rule maps node and mark names to prosemirror-markdown's serializers, and markdown-it's token names to its parse specs. `defineMarkdown(rule)` adds one, and the first rule for a name wins, so a higher-priority rule replaces a package's.
+A rule maps node and mark names to prosemirror-markdown's serializers, and markdown-it's token names to its parse specs. `markdownRules.of(rule)` adds one, and the first rule for a name wins, so a higher-priority rule replaces a package's.
 
 ```ts
-import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown";
 
-defineMarkdown({
+markdownRules.of({
   containers: { spoiler: true },
   nodes: {
     spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),

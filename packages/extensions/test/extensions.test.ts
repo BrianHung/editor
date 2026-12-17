@@ -6,21 +6,21 @@ import { type EditorState, NodeSelection, TextSelection } from "prosemirror-stat
 import { afterEach, describe, expect, test } from "vitest";
 import { type Builder, collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { toggleBlockquote } from "../src/blockquote";
-import { defineCallout } from "../src/callout";
-import { defineFocusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
+import { callout } from "../src/callout";
+import { focusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
 import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
 import { continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
-import { definePlaceholder } from "../src/placeholder";
+import { placeholder } from "../src/placeholder";
 import { setToggleHeading } from "../src/toggle-heading";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { EditorView } from "prosemirror-view";
-import { defineTrailingNode } from "../src/trailing-node";
-import { defineTypography } from "../src/typography";
-import { defineBasicExtension } from "@editor-components/basic";
+import { trailingNode } from "../src/trailing-node";
+import { typography } from "../src/typography";
+import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged) => (current = setup(defineBasicExtension(), content));
-const { doc: d, p, ul, li } = tagged(defineBasicExtension());
+const page = (content?: string | Tagged) => (current = setup(basicSetup(), content));
+const { doc: d, p, ul, li } = tagged(basicSetup());
 afterEach(() => current?.destroy());
 
 describe("the basic page", () => {
@@ -66,7 +66,7 @@ describe("Markdown as you type", () => {
   });
 
   test('with `blockquote: { trigger: ">" }`, `> ` makes a quote and no toggle list, as in Markdown', () => {
-    current = setup(defineBasicExtension({ blockquote: { trigger: ">" } }));
+    current = setup(basicSetup({ blockquote: { trigger: ">" } }));
     current.type("> ");
     expect(current.doc()).toBe("doc(blockquote(paragraph))");
   });
@@ -92,7 +92,7 @@ describe("Markdown as you type", () => {
   });
 
   test("no Markdown or typography in code: a code block, or inline code", () => {
-    const { type, doc, select } = (current = setup(union(defineBasicExtension(), defineTypography()), "<p><code>ab</code></p>"));
+    const { type, doc, select } = (current = setup(union(basicSetup(), typography()), "<p><code>ab</code></p>"));
     select(2);
     type("**x**->");
     expect(doc()).toBe('doc(paragraph(code("a**x**->b")))');
@@ -245,7 +245,7 @@ describe("keys", () => {
   });
 
   test("with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading", () => {
-    const { press, doc, select } = (current = setup(defineBasicExtension({ blockKeys: { keepFirstHeading: true } }), "<h2>Title</h2>"));
+    const { press, doc, select } = (current = setup(basicSetup({ blockKeys: { keepFirstHeading: true } }), "<h2>Title</h2>"));
     select(1);
     press("Backspace");
     expect(doc()).toBe('doc(heading("Title"))');
@@ -293,7 +293,7 @@ describe("keys", () => {
 
   test("Backspace at a callout's start undoes it, leaving all its lines", () => {
     const { press, select, doc } = (current = setup(
-      union(defineBasicExtension(), defineCallout()),
+      union(basicSetup(), callout()),
       "<aside data-node='callout'><div data-slot='callout-body'><p>a</p><p>b</p></div></aside>",
     ));
     select(2);
@@ -314,10 +314,7 @@ describe("keys", () => {
   });
 
   test("with tabNests, Tab moves a paragraph under the list above, and does nothing under a paragraph", () => {
-    const { press, doc, select } = (current = setup(
-      defineBasicExtension({ blockKeys: { tabNests: true } }),
-      "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>",
-    ));
+    const { press, doc, select } = (current = setup(basicSetup({ blockKeys: { tabNests: true } }), "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>"));
     select(5);
     press("Tab");
     expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"))), paragraph("b"))');
@@ -328,7 +325,7 @@ describe("keys", () => {
 
   test("with tabNests, Tab on a list's first item moves it into the toggle above, joining the toggle's own list, and keeps the caret", () => {
     const { press, doc, select, view } = (current = setup(
-      defineBasicExtension({ blockKeys: { tabNests: true } }),
+      basicSetup({ blockKeys: { tabNests: true } }),
       "<ul data-node='toggle_list'><li><p>t</p></li></ul><ul><li><p>ab</p></li><li><p>c</p></li></ul>",
     ));
     select(11);
@@ -509,7 +506,7 @@ describe("hardening", () => {
   });
 
   test("an extension with a keyed plugin given twice keeps the first one's options", () => {
-    const twice = union(defineBasicExtension(), defineTrailingNode(), defineTrailingNode({ node: "heading" }));
+    const twice = union(basicSetup(), trailingNode(), trailingNode({ node: "heading" }));
     const { view, doc } = (current = setup(twice, "<p>a</p>"));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
@@ -517,7 +514,7 @@ describe("hardening", () => {
 });
 
 describe("the trailing paragraph", () => {
-  const trailing = () => union(defineBasicExtension(), defineTrailingNode());
+  const trailing = () => union(basicSetup(), trailingNode());
 
   test("is part of the edit that needed it: undo takes both back, redo brings both", () => {
     const { view, press, doc } = (current = setup(trailing(), "<p>a</p>"));
@@ -574,7 +571,7 @@ describe("lists and quotes", () => {
 describe("placeholder", () => {
   test("shows on the empty block with the cursor, can depend on the block, and is the editor's aria-placeholder while it is empty", () => {
     const { view, type } = (current = setup(
-      union(defineBasicExtension(), definePlaceholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
+      union(basicSetup(), placeholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
     ));
     expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Type '/' for commands");
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Type '/' for commands");
@@ -586,7 +583,7 @@ describe("placeholder", () => {
   });
 
   test("decoration: false leaves only the aria-placeholder, for an app that draws its own", () => {
-    const { view } = (current = setup(union(defineBasicExtension(), definePlaceholder({ text: "Write…", decoration: false }))));
+    const { view } = (current = setup(union(basicSetup(), placeholder({ text: "Write…", decoration: false }))));
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Write…");
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
   });
@@ -594,7 +591,7 @@ describe("placeholder", () => {
 
 describe("parsing", () => {
   test("HTML from elsewhere comes in as these blocks", () => {
-    const state = createState(defineBasicExtension(), {
+    const state = createState(basicSetup(), {
       content:
         '<h2>Plan</h2><ul><li><p>a</p></li></ul><ol start="3"><li><p>b</p></li></ol><div data-node="checklist_item" data-checked="true"><span data-slot="checklist-box"></span><div data-slot="checklist-text">done</div></div><pre data-language="ts"><code>x</code></pre><hr><p><b style="font-weight:normal">plain</b> <a href="https://e.com">link</a></p>',
     });
@@ -604,14 +601,14 @@ describe("parsing", () => {
     expect(state.doc.child(2).attrs.order).toBe(3);
     expect(state.doc.child(3).attrs.checked).toBe(true);
     expect(state.doc.child(4).attrs.language).toBe("typescript");
-    const odd = createState(defineBasicExtension(), { content: '<ol start="x"><li><p>a</p></li></ol>' });
+    const odd = createState(basicSetup(), { content: '<ol start="x"><li><p>a</p></li></ol>' });
     expect(odd.doc.child(0).attrs.order).toBe(1);
   });
 });
 
 describe("focus mode", () => {
   test("marks the block with the cursor while it's on, and nothing while it's off", () => {
-    const s = setup(union(defineBasicExtension(), defineFocusMode()), "<p>one</p><p>two</p>");
+    const s = setup(union(basicSetup(), focusMode()), "<p>one</p><p>two</p>");
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     s.select(7);
     expect(focused()).toEqual([]);
@@ -629,7 +626,7 @@ describe("focus mode", () => {
 test("two edits far apart in one whole-document replace keep the toggle between them folded", () => {
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul><p>outro</p>",
-    { ada: defineBasicExtension(), bo: defineBasicExtension() },
+    { ada: basicSetup(), bo: basicSetup() },
     { wholeDocument: true },
   );
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
@@ -645,7 +642,7 @@ test("two edits far apart in one whole-document replace keep the toggle between 
 test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here", () => {
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>",
-    { ada: defineBasicExtension(), bo: defineBasicExtension() },
+    { ada: basicSetup(), bo: basicSetup() },
     { wholeDocument: true },
   );
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
@@ -663,7 +660,7 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
 });
 
 test("a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step", () => {
-  const { view, run, doc } = (current = setup(defineBasicExtension(), "<h2>Plan</h2>"));
+  const { view, run, doc } = (current = setup(basicSetup(), "<h2>Plan</h2>"));
   expect(toggleBulletList(view.state)).toBe(true);
   expect(run(toggleBulletList)).toBe(true);
   expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');
@@ -671,7 +668,7 @@ test("a heading becomes a list item's paragraph: a dry run says so, and running 
 
 describe("keys at a block's start", () => {
   // One schema's builders, as nodes of two schemas don't mix.
-  const b = tagged(defineBasicExtension());
+  const b = tagged(basicSetup());
   const { p, li } = b;
   const node = (name: string): Builder =>
     (b as unknown as Partial<Record<string, Builder>>)[name] ??

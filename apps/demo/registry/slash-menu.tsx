@@ -3,7 +3,7 @@
 import {
   type CompletionResult,
   type CompletionSource,
-  completionSources,
+  completionSource,
   type CompletionOption,
   matchKeyword,
   matchLabel,
@@ -349,8 +349,7 @@ export function useSlashCompletions({
   const labels = useContext(BlockTypeLabels);
   useExtension(
     useMemo(
-      () =>
-        union(completionSources.of(slashCompletions({ filter, labels, keepEmpty: 2 })), actions ? completionSources.of(slashActions({ palette })) : union()),
+      () => union(completionSource.of(slashCompletions({ filter, labels, keepEmpty: 2 })), actions ? completionSource.of(slashActions({ palette })) : union()),
       [filter, labels, actions, palette],
     ),
   );

@@ -15,17 +15,17 @@ description: Comment anchors, ranges of text that follow every edit, and a hook 
 
 ## Usage
 
-`defineComments` keeps the anchors, `addComment(id)` anchors a comment to the selection, and `useComments()` reads them, each with an `anchor` to place its thread by. The threads, and where they're stored, are your app's:
+`comments` keeps the anchors, `addComment(id)` anchors a comment to the selection, and `useComments()` reads them, each with an `anchor` to place its thread by. The threads, and where they're stored, are your app's:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
-import { addComment, defineComments } from "@editor-components/comments";
+import { addComment, comments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, useCommand } from "@editor-components/react";
 
-const extension = union(defineBasicExtension(), defineComments({ onChange: (anchors) => save(anchors) }));
+const extension = union(basicSetup(), comments({ onChange: (anchors) => save(anchors) }));
 
 function CommentButton() {
   const run = useCommand();

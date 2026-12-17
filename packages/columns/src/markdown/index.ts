@@ -1,4 +1,4 @@
-import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown";
 import { columnWidthOf } from "#internal";
 
 /**
@@ -7,7 +7,7 @@ import { columnWidthOf } from "#internal";
  * A renderer without containers shows the columns' blocks one after another.
  */
 export const defineColumnsMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     containers: { column_list: true, column: true },
     nodes: {
       column_list: (state, node) => writeContainer(state, node, "columns", {}, (inner) => inner.renderContent(node)),

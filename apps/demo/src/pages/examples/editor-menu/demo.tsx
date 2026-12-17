@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { toggleItalic } from "@editor-components/extensions/italic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -16,7 +16,7 @@ import {
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 function MoreMenu() {
   const view = useEditorView();

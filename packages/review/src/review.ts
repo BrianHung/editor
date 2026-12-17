@@ -1,8 +1,8 @@
 import {
   addEffects,
   type Content,
-  defineEffect,
-  definePlugin,
+  Effect,
+  plugins,
   effectValues,
   type Extension,
   isRemoteTransaction,
@@ -76,9 +76,9 @@ interface Accepted {
 type Move = { to: Node } | "undo" | "redo";
 
 /** Compare against this document, or stop the review (null). */
-const setBase = defineEffect<Node | null>();
+const setBase = Effect.define<Node | null>();
 /** Move the base, with where the document's history was then, read before the move (`placed`). */
-const moveBase = defineEffect<{ move: Move; doc: Node; undo: number; redo: number }>();
+const moveBase = Effect.define<{ move: Move; doc: Node; undo: number; redo: number }>();
 
 /** The effect moving the base in `state`: what it reads of the history is read here, so the plugins' order doesn't matter. */
 export const placed = (state: EditorState, move: Move) => moveBase.of({ move, doc: state.doc, undo: undoDepth(state), redo: redoDepth(state) });
@@ -86,7 +86,7 @@ export const placed = (state: EditorState, move: Move) => moveBase.of({ move, do
 /** Whether `state` is back where `accepted` was made or taken back, its history at `depth`. */
 const isAt = (accepted: Accepted | undefined, state: EditorState, depth: number) => !!accepted && accepted.at.depth === depth && accepted.at.doc.eq(state.doc);
 /** Make a change current, by id, or none (null). */
-const setCurrent = defineEffect<string | null>();
+const setCurrent = Effect.define<string | null>();
 
 const key = new PluginKey<Shown | null>("review");
 
@@ -244,7 +244,7 @@ function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Sh
 
 /**
  * Take back the last accept of the review shown: its change shows again. The document doesn't
- * change. Accepts have a history of their own, apart from the document's (see `defineReview`).
+ * change. Accepts have a history of their own, apart from the document's (see `review`).
  */
 export const undoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.done.length) return false;
@@ -290,9 +290,9 @@ const redoKey: Command = (state, dispatch, view) => {
  * nothing left. An accept is never taken back ahead of an edit made after
  * it, nor made again ahead of an edit undone before it.
  */
-export function defineReview(): Extension {
+export function review(): Extension {
   return union(
-    definePlugin(
+    plugins.of(
       new Plugin<Shown | null>({
         key,
         state: { init: () => null, apply: (tr, prev, _old, state) => shownAfter(prev, tr, state) },

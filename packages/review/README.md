@@ -12,12 +12,12 @@ npm install @editor-components/review
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
-import { defineReview, showReview } from "@editor-components/review";
+import { review, showReview } from "@editor-components/review";
 import { useReview } from "@editor-components/review/react";
 
-const extension = union(defineBasicExtension(), defineReview());
+const extension = union(basicSetup(), review());
 
 function ReviewBar({ earlier }: { earlier: string }) {
   const run = useCommand();
@@ -81,7 +81,7 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 | `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
 | `selectChange(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
 | `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
-| `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits what the reader types, not what the app proposes, and a suggestion changes nothing until someone accepts it. For an agent's or an inline prompt's edit. Needs `defineSuggestions`. |
+| `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits what the reader types, not what the app proposes, and a suggestion changes nothing until someone accepts it. For an agent's or an inline prompt's edit. Needs `suggestions`. |
 
 Accepting and rejecting suggestions, and rejecting a reviewed block, are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode.
 
@@ -96,7 +96,7 @@ Accepting a reviewed block moves the base, which is the review's own state, not 
 
 - Showing a new review, or hiding it, starts the history of accepts again: what was accepted in an earlier review isn't undone.
 - Taking an accept back (`undoAcceptChange`), then accepting again, means the accept taken back can no longer be made again (`redoAcceptChange`, ⌘⇧Z), as an edit ends the document's redo.
-- The place an accept was made is the document and the history's depth. Past the history's limit (`defineHistory`'s `depth`, 200 events by default) the oldest events are dropped and the depth falls, so edits that come back to the same document at the same depth can, rarely, put ⌘Z on an accept ahead of them.
+- The place an accept was made is the document and the history's depth. Past the history's limit (`history`'s `depth`, 200 events by default) the oldest events are dropped and the depth falls, so edits that come back to the same document at the same depth can, rarely, put ⌘Z on an accept ahead of them.
 - An accept doesn't end the document's redo, as prosemirror-history has no way to: ⌘⇧Z after an accept can still redo an edit undone before it.
 - The review reads the document's history only through `undoDepth` and `redoDepth`, in its commands, so the order of the plugins doesn't matter. Another peer's edit moves the document away from where an accept was made, so ⌘Z then reaches that accept only once the document's history is done. With another history (y-prosemirror's), which these read as empty, ⌘Z takes back accepts before edits.
 
@@ -106,7 +106,7 @@ Accepting a removed block that is the base's only block leaves the base an empty
 
 ## The review
 
-`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview` stops it.
+`review()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview` stops it.
 
 | Shown | As |
 |---|---|
@@ -125,13 +125,13 @@ An edit diffs again only the top-level blocks it wrote (`changedRanges`), widene
 
 ## Suggestions
 
-`defineSuggestions()` records suggestions in the `"suggest"` mode (`defineMode`, or `Editor.Root`'s `mode`), and makes `proposeEdit` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
+`suggestions()` records suggestions in the `"suggest"` mode (`mode`, or `Editor.Root`'s `mode`), and makes `proposeEdit` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineSuggestions } from "@editor-components/review";
+import { suggestions } from "@editor-components/review";
 
-const extension = union(defineBasicExtension(), defineSuggestions());
+const extension = union(basicSetup(), suggestions());
 
 <Editor.Root extension={extension} mode="suggest">…</Editor.Root>
 ```
@@ -142,7 +142,7 @@ const extension = union(defineBasicExtension(), defineSuggestions());
 | Content deleted within a block | Kept, with a `deletion` mark (`<del data-id>`) |
 | Any other edit (a paste, Enter, a join, a list, a mark, a heading's level) | The blocks it changed, kept with a `deletion` mark, then the blocks it made, with an `insertion` mark: node marks, which every node holding blocks allows (`blockMarks`) |
 
-The marks are in the document, so every peer sees the suggestions (`defineYjsSync` and `defineLoroSync` carry the marks on blocks as an attribute; under `defineAutomergeSync`, which keeps none, an edit recorded as one is refused, as the collaboration README says); typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`dispatchFilter`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
+The marks are in the document, so every peer sees the suggestions (`yjsSync` and `loroSync` carry the marks on blocks as an attribute; under `automergeSync`, which keeps none, an edit recorded as one is refused, as the collaboration README says); typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`dispatchFilter`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `suggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 
 Each edit is recorded first by prosemirror-suggest-changes, as fine-grained as it goes: typed and deleted text, an inserted break, a join, a changed type. Its record is kept when it settles exactly, checked over the blocks the edit touched: rejected, the document is as before; accepted, as the edit made it. What it can't record so (a code block's text, some edits across blocks) is recorded as the blocks it changed replaced: in the deepest node holding them all, the blocks as they were stay, marked deleted, followed by what the edit made of them, marked inserted. Blocks already suggested for insertion are replaced for real, so editing your own suggestion doesn't pile up copies. A block marked deleted is no longer the document's. An edit over all of one (a range deleted, typed or pasted over, Select All and Delete, a mark) leaves it as it is, still its own suggestion, and the rest of the edit is recorded. Any other edit that changes one can't be recorded, as there is nothing there to act on and accepting it would bring the struck text back: typing in it, a join into it (Backspace or Delete beside it), a range that starts or ends inside it, or a Turn into over it is refused, and the block selected to show why. A Turn into of a block after one, that its place couldn't hold once the struck block is settled (a list item's paragraph made a heading, where the item must start with a paragraph), is left out, as the edit mode leaves it out. Accepted, an edit beside a struck block gives the text the edit mode would, in the same order, with the same marks and in blocks of the same types, but they may be parted otherwise, as the struck block stays where it was, its own suggestion, until it is settled. A list keeps its struck items, so text the edit mode would have joined out of the list into the block after stays in the list as its paragraph; and a range across a struck block leaves the blocks on either side of it parted and nested as they were, where the edit mode joins them. A mark's edges may also differ by whitespace, as toggling one leaves the whitespace at a selection's ends unmarked and suggestions part the text there differently. Commands built with `sequence` (Turn into a list, a toggle, a quote) are recorded as their whole edit.
 

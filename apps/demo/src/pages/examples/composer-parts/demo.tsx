@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineComposer } from "@editor-components/composer";
+import { basicSetup } from "@editor-components/basic";
+import { composer } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 
-const box = union(defineBasicExtension(), defineComposer());
+const box = union(basicSetup(), composer());
 
 export function ComposerPartsDemo() {
   const [sent, setSent] = useState<{ id: number; text: string }[]>([]);

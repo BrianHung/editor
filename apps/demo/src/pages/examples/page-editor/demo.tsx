@@ -1,7 +1,7 @@
-import { addComment, defineComments } from "@editor-components/comments";
+import { addComment, comments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
 import { useState } from "react";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { providers } from "@/lib/embed-providers";
 import type { MentionSection } from "@/components/ui/mention-menu";
 
@@ -24,7 +24,7 @@ const mentions: MentionSection[] = [
 ];
 
 // Links from these sites embed; the package names none. Comments keep their text highlighted.
-const extension = union(definePage({ embeds: { providers } }), defineComments());
+const extension = union(page({ embeds: { providers } }), comments());
 
 export function PageEditorDemo() {
   // Comment, in the toolbar and each block's menu, opens a box under the text; sending hands you

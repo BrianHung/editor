@@ -1,11 +1,11 @@
-import { defineBlockSelection } from "@editor-components/block-selection";
+import { blockSelection } from "@editor-components/block-selection";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = union(defineBasicExtension(), defineBlockSelection());
+const extension = union(basicSetup(), blockSelection());
 
 export function BlockHandleDemo() {
   return (

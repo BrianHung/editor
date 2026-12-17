@@ -13,7 +13,7 @@ import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
-import { defineMessageView } from "@/components/message";
+import { messageView } from "@/components/message";
 import { ClaudeComposer } from "@/registry/blocks/claude-composer/claude-composer";
 import { claudeMentionChips } from "@/registry/blocks/claude-composer/claude-menus";
 import { HOVER, MUTED, TEXT } from "@/registry/blocks/claude-composer/claude-ui";
@@ -31,10 +31,7 @@ function Spark({ size }: { size: number }) {
 }
 
 /** Messages as the box writes them: its lists, code and chips; a reply's Markdown, and code blocks with Copy. */
-const VIEW = union(
-  claudeMentionChips,
-  defineMessageView({ mentions: { kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }),
-);
+const VIEW = union(claudeMentionChips, messageView({ mentions: { kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }));
 
 const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "Can you turn my launch notes into a short checklist?" },

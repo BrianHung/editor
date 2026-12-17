@@ -2,7 +2,7 @@ import type { EmbedProvider } from "@editor-components/embed";
 
 /**
  * Figma: design, prototype, FigJam and slides links, through Figma's embed page, 450px tall (drag
- * it taller). Pass it to `defineEmbed({ providers: [figma] })`.
+ * it taller). Pass it to `embed({ providers: [figma] })`.
  */
 export const figma: EmbedProvider = {
   name: "figma",

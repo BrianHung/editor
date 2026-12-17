@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Slice } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { defineBlockIds } from "../src";
+import { blockIds } from "../src";
 
 let n = 0;
-const extension = union(defineBasicExtension(), defineBlockIds({ generateId: () => `new${++n}` }));
+const extension = union(basicSetup(), blockIds({ generateId: () => `new${++n}` }));
 const ids = (state: EditorState) => {
   const out: unknown[] = [];
   state.doc.forEach((node) => void out.push(`${node.attrs.id}:${node.textContent}`));

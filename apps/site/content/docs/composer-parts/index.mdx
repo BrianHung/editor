@@ -22,13 +22,13 @@ The parts of a box you write a message in. `Composer.Root` sends on its keys and
 Import the parts and assemble them:
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { Editor } from "@editor-components/react";
 
-const box = union(defineBasicExtension(), defineComposer({ attachments: true }));
+const box = union(basicSetup(), composer({ attachments: true }));
 
 <Editor.Root extension={box}>
   <Composer.Root placeholder="Write a message" onSend={({ text }) => post(text)}>
@@ -86,7 +86,7 @@ const composer = useComposer();
 
 ### Root
 
-A message box's layout inside an editor with `defineComposer()`, connecting what the box calls and setting its state as `data-*` attributes.
+A message box's layout inside an editor with `composer()`, connecting what the box calls and setting its state as `data-*` attributes.
 
 <PropsTable rows={api.composerRootProps} />
 
@@ -132,7 +132,7 @@ The buttons at the end: a model picker, then `Send`.
 
 ### Send
 
-Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `sendRules` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
+Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
 
 <PropsTable rows={api.composerSendProps} />
 

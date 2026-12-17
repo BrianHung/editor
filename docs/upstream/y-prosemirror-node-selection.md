@@ -2,7 +2,7 @@
 
 Not filed; filing needs the user's yes. For `y-prosemirror`, against 1.3.7. The collaboration
 fuzz found it once suggesting peers could edit blocks (a refused edit selects the struck block):
-Yjs page peers, SEED=41 at FUZZ_RUNS=100. `defineYjsSync` works around it (below).
+Yjs page peers, SEED=41 at FUZZ_RUNS=100. `yjsSync` works around it (below).
 
 ---
 
@@ -25,6 +25,6 @@ is selectable, and otherwise fall back to `TextSelection.between` (or `Selection
 
 ### What we do meanwhile
 
-`defineYjsSync` wraps the binding's fragment observer before the binding registers it: when drawing
+`yjsSync` wraps the binding's fragment observer before the binding registers it: when drawing
 a change throws with a node selection to restore, it draws it again with that selection restored as
 text.

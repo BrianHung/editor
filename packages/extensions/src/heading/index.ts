@@ -1,11 +1,11 @@
 import type { AttributeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
-import { attrsReader, defineInputRule, defineKeymap, defineNodes, isActive, toggleBlockType, union } from "@editor-components/core";
-import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
+import { attrsReader, inputRule, keymap, defineNodes, isActive, toggleBlockType, union } from "@editor-components/core";
+import { blockType, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
 
-/** Options for `defineHeading`. */
+/** Options for `heading`. */
 export interface HeadingOptions {
   /**
    * How many levels are offered, by `#`s typed and ⌘⌥1…: 4 by default, at most 6. Content keeps
@@ -28,7 +28,7 @@ const DESCRIPTIONS = ["Big section heading.", "Medium section heading.", "Small 
 const KEYWORDS: Record<number, string[]> = { 1: ["title"], 2: ["subtitle"] };
 
 /** Headings, levels 1 to 6: `# ` to `#### ` as you type, ⌘⌥1 to ⌘⌥4, `toggleHeading({ level })`, and a block type for each level offered (`"heading-1"`). */
-export function defineHeading(options: HeadingOptions = {}) {
+export function heading(options: HeadingOptions = {}) {
   const levels = Math.max(1, Math.min(6, options.levels ?? 4));
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return union(
@@ -42,10 +42,10 @@ export function defineHeading(options: HeadingOptions = {}) {
         toDOM: (node) => [`h${headingAttrsOf(node).level}`, 0],
       },
     }),
-    defineKeymap(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
-    defineInputRule(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
+    keymap.of(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
+    inputRule.of(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
     ...range.map((level) =>
-      blockTypes.of({
+      blockType.of({
         id: `heading-${level}`,
         title: `Heading ${level}`,
         description: DESCRIPTIONS[Math.min(level, DESCRIPTIONS.length) - 1],

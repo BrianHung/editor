@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
-import { blockHandleOf, defineBlockHandle } from "@editor-components/block-handle";
+import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
 import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
@@ -14,7 +14,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-const blockHandle = defineBlockHandle();
+const blockHandleExtension = blockHandle();
 
 const handleButton =
   "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-toolbar-hover";
@@ -29,10 +29,10 @@ function useHandle(part: string): UseBlockHandle {
 
 /**
  * The handle's state, for the parts inside: the block under the pointer, its drag and its menu
- * (`useBlockHandle`). Adds `defineBlockHandle` while mounted, and renders its parts once it is in.
+ * (`useBlockHandle`). Adds `blockHandle` while mounted, and renders its parts once it is in.
  */
 function Root({ children }: { children?: ReactNode | undefined }) {
-  useExtension(blockHandle);
+  useExtension(blockHandleExtension);
   const ready = useEditorState((state) => blockHandleOf(state) !== null);
   return ready ? <Ready>{children}</Ready> : null;
 }

@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineEmoji } from "@editor-components/emoji";
+import { basicSetup } from "@editor-components/basic";
+import { emoji } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 
-const extension = union(defineBasicExtension(), defineEmoji());
+const extension = union(basicSetup(), emoji());
 
 export function EmojiDemo() {
   return (

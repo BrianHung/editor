@@ -2,7 +2,7 @@ import type { EmbedProvider } from "@editor-components/embed";
 
 /**
  * Spotify: a track, album, playlist, episode, show or artist, in Spotify's player: 152px for one
- * track or episode, 352px for a list. Pass it to `defineEmbed({ providers: [spotify] })`.
+ * track or episode, 352px for a list. Pass it to `embed({ providers: [spotify] })`.
  */
 export const spotify: EmbedProvider = {
   name: "spotify",

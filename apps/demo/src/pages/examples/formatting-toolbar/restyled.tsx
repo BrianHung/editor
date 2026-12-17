@@ -1,9 +1,9 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import type { CSSProperties } from "react";
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 // Tokens on an element restyle the toolbar inside it and nothing else on the page.
 const roundToolbar = {

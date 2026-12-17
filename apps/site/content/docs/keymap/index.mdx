@@ -17,15 +17,15 @@ Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a butto
 
 ## Defaults
 
-With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how most chat and comment boxes behave, so most need nothing. `defineMessage` and `MessageComposer` are the [message composer](/docs/message-composer/)'s registry file, copied into your project, not a package:
+With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how most chat and comment boxes behave, so most need nothing. `message` and `MessageComposer` are the [message composer](/docs/message-composer/)'s registry file, copied into your project, not a package:
 
 ```tsx
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(defineComposer(), defineMessage());
+const extension = union(composer(), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>
@@ -43,12 +43,12 @@ Which key runs which command is a key behavior: a small extension that binds one
 A box that sends on ⌘Enter, with Enter starting a line:
 
 ```tsx
-import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+const extension = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -58,12 +58,12 @@ const extension = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), de
 One where Enter in a list starts the next item, and ↑ in an empty box edits your last message:
 
 ```tsx
-import { continueListOnSend, defineComposer, editLastOnArrowUp } from "@editor-components/composer";
+import { continueListOnSend, composer, editLastOnArrowUp } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(defineComposer(), continueListOnSend(), editLastOnArrowUp(), defineMessage());
+const extension = union(composer(), continueListOnSend(), editLastOnArrowUp(), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer onEditLast={editLast} onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -78,7 +78,7 @@ The same parts build each kind of box:
 
 <AttrTable head={["A box", "Its keys", "Its blocks"]} rows={api.keymapRecipes} />
 
-Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
+Which blocks a box takes is its schema's, not its keys': `message({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
 
 ## Moving a command: `command.keys(keys)`
 
@@ -87,10 +87,10 @@ Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks
 ```ts
 import { sendMessage, sendOnModEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
-import { defineMessage } from "@/components/message-composer";
+import { message } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
-union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
+union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high), message());
 ```
 
 `bind([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
@@ -98,9 +98,9 @@ union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]
 ```ts
 import { newLine } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
-import { defineMessage } from "@/components/message-composer";
+import { message } from "@/components/message-composer";
 
-union(withPriority(newLine.keys([]), Priority.high), defineMessage());
+union(withPriority(newLine.keys([]), Priority.high), message());
 ```
 
 ### Every package's own shortcut
@@ -111,11 +111,11 @@ The same `bind` moves any feature's shortcut, page or box: each is a named comma
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineLinkPopover, editLink } from "@editor-components/link-popover";
-import { defineBubbleMenu, focusToolbar } from "@editor-components/toolbar";
+import { linkPopover, editLink } from "@editor-components/link-popover";
+import { bubbleMenu, focusToolbar } from "@editor-components/toolbar";
 
 // ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
-union(defineLinkPopover(), editLink.keys(["Mod-Shift-k"]), defineBubbleMenu(), focusToolbar.keys([]));
+union(linkPopover(), editLink.keys(["Mod-Shift-k"]), bubbleMenu(), focusToolbar.keys([]));
 ```
 
 `keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
@@ -125,10 +125,10 @@ union(defineLinkPopover(), editLink.keys(["Mod-Shift-k"]), defineBubbleMenu(), f
 A key bound to `null` reaches no keymap below it, whatever the modifier order. The browser gets it instead: here Tab always moves focus out of the box.
 
 ```ts
-import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
-import { defineMessage } from "@/components/message-composer";
+import { keymap, Priority, union, withPriority } from "@editor-components/core";
+import { message } from "@/components/message-composer";
 
-union(withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
+union(withPriority(keymap.of({ Tab: null }), Priority.highest), message());
 ```
 
 ## Priority
@@ -143,11 +143,11 @@ The menu's keys are named commands too, `completionKeys` from `@editor-component
 
 ```ts
 import { completionKeys } from "@editor-components/autocomplete";
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
-union(defineComposer(), completionKeys.pick.keys(["Tab"]));
+union(composer(), completionKeys.pick.keys(["Tab"]));
 ```
 
 ## Keys for a component you own
@@ -174,4 +174,4 @@ Enter never sends while an input method is composing. In Japanese, Chinese or Ko
 
 ## Underneath
 
-It is all plain ProseMirror keymaps. `defineKeymap(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its priority. A key behavior is a `bind`, `useKeymap` is `useExtension(withPriority(defineKeymap(keys), priority))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.
+It is all plain ProseMirror keymaps. `keymap.of(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its priority. A key behavior is a `bind`, `useKeymap` is `useExtension(withPriority(keymap.of(keys), priority))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.

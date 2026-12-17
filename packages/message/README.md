@@ -71,7 +71,7 @@ The text selects as any page's does. A copy from inside one block gives that blo
 | `--editor-message-caret-size`, `-gap`, `-radius`, `-color`, `-duration` | A dot after the text that pulses, still under reduced motion |
 | `--editor-message-bubble-*` | A bubble, for the registry's `message` (`variant="bubble"`) |
 
-The registry's `message` item is a styled `Message`, plain or in a bubble, and `defineMessageView(options)`: `message-composer`'s `defineMessage(options)` with its Markdown rules and code blocks drawn with Copy.
+The registry's `message` item is a styled `Message`, plain or in a bubble, and `messageView(options)`: `message-composer`'s `message(options)` with its Markdown rules and code blocks drawn with Copy.
 
 ## Entry points
 

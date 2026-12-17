@@ -1,19 +1,19 @@
-import { defineCodeBlock } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
 import { createState, resolveExtension, union } from "@editor-components/core";
-import { defineBold } from "@editor-components/extensions/bold";
-import { defineCode } from "@editor-components/extensions/code";
-import { defineDoc } from "@editor-components/extensions/doc";
-import { defineHardBreak } from "@editor-components/extensions/hard-break";
-import { defineItalic } from "@editor-components/extensions/italic";
-import { defineLink } from "@editor-components/extensions/link";
-import { defineList } from "@editor-components/extensions/list";
+import { bold } from "@editor-components/extensions/bold";
+import { code } from "@editor-components/extensions/code";
+import { doc } from "@editor-components/extensions/doc";
+import { hardBreak } from "@editor-components/extensions/hard-break";
+import { italic } from "@editor-components/extensions/italic";
+import { link } from "@editor-components/extensions/link";
+import { list } from "@editor-components/extensions/list";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
 import { markdownOf } from "@editor-components/markdown";
-import { defineMentions } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -26,18 +26,18 @@ afterEach(cleanup);
 
 /** A chat's message: the composer's nodes and marks, mentions and code blocks drawn by their views, and their Markdown. */
 const extension = union(
-  defineDoc(),
+  doc(),
   defineText(),
-  defineParagraph(),
-  defineList(),
-  defineCodeBlock(),
+  paragraph(),
+  list(),
+  codeBlock(),
   defineCodeBlockViews(),
-  defineHardBreak(),
-  defineBold(),
-  defineItalic(),
-  defineCode(),
-  defineLink(),
-  defineMentions(),
+  hardBreak(),
+  bold(),
+  italic(),
+  code(),
+  link(),
+  mentions(),
   defineMentionViews(),
   defineExtensionsMarkdown(),
   defineCodeBlockMarkdown(),

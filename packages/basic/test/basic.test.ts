@@ -1,8 +1,8 @@
 import { createState, type NodesOf } from "@editor-components/core";
 import { expect, expectTypeOf, test } from "vitest";
-import { defineBasicExtension } from "../src";
+import { basicSetup } from "../src";
 
-const nodes = (options?: Parameters<typeof defineBasicExtension>[0]) => Object.keys(createState(defineBasicExtension(options)).schema.nodes);
+const nodes = (options?: Parameters<typeof basicSetup>[0]) => Object.keys(createState(basicSetup(options)).schema.nodes);
 
 test("nested lists by default, with code blocks", () => {
   expect(nodes()).toEqual(expect.arrayContaining(["paragraph", "heading", "bullet_list", "list_item", "checklist_item", "toggle_list", "code_block"]));
@@ -21,5 +21,5 @@ test("its type names the nodes of the lists it was given", () => {
   expectTypeOf<"bullet_list">().toExtend<NodesOf<ReturnType<typeof nested>>>();
   expectTypeOf<"list">().not.toExtend<NodesOf<ReturnType<typeof nested>>>();
 });
-const flat = () => defineBasicExtension({ lists: "flat" });
-const nested = () => defineBasicExtension();
+const flat = () => basicSetup({ lists: "flat" });
+const nested = () => basicSetup();

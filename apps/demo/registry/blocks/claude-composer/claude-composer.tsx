@@ -1,20 +1,20 @@
 "use client";
 
 import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
-import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
+import { attachmentsOf, composer, pasteAsAttachment, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
-import { defineAutocomplete } from "@editor-components/autocomplete";
-import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { autocompletion } from "@editor-components/autocomplete";
+import { keymap, Priority, union, withPriority } from "@editor-components/core";
 import { undoGrouping } from "@editor-components/extensions/history";
-import { defineMarkdownMarks } from "@editor-components/extensions/markdown-marks";
+import { markdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
-import { defaultMentionKinds, defineMentions } from "@editor-components/mentions";
+import { defaultMentionKinds, mentions } from "@editor-components/mentions";
 import { Editor, useEditorState, useFocusChange } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import { cn } from "@/lib/utils";
@@ -49,22 +49,22 @@ const pastedOrFile = (attachment: { pasted: boolean }) =>
 
 const claudeMessage = () =>
   union(
-    defineAutocomplete({ sources: [claudeCompletions] }),
-    withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
+    autocompletion({ sources: [claudeCompletions] }),
+    withPriority(mentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     claudeMentionChips,
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
     // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts
-    // with a line after it, in plain grey, as claude.ai doesn't colour code in its box (so no `defineCodeHighlights`);
+    // with a line after it, in plain grey, as claude.ai doesn't colour code in its box (so no `codeHighlights`);
     // undo a word at a time; **bold** and *italic* show their asterisks while the caret is in them,
     // and `code` and ~~struck~~ drop their markers.
-    defineComposer({ attachments: true }),
-    definePasteAsAttachment(),
+    composer({ attachments: true }),
+    pasteAsAttachment(),
     sendOnEnter(),
     newLineOnShiftEnter(),
-    withPriority(defineKeymap({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
+    withPriority(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
     editLink.keys([]),
-    defineMessage({
+    message({
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
       code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
@@ -73,7 +73,7 @@ const claudeMessage = () =>
       tableText: "lines",
       history: { group: undoGrouping.word },
     }),
-    defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
+    markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
   );
 
 function Voice() {

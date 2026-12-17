@@ -1,15 +1,15 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { defineMath } from "../src";
+import { math } from "../src";
 import { defineMathViews } from "../src/react";
 import { loadKatex } from "../src/react/render";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
+const extension = union(basicSetup(), math(), defineMathViews());
 const content = {
   type: "doc",
   content: [

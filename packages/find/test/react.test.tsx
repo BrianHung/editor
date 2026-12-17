@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { openFind } from "@editor-components/find";
 import type { EditorView } from "prosemirror-view";
 import { createRef } from "react";
 import { afterEach, expect, test } from "vitest";
-import { defineFind } from "../src";
+import { find } from "../src";
 import { Find, useFind } from "../src/react";
 
 afterEach(cleanup);
@@ -34,7 +34,7 @@ function Bar() {
 
 test("the find bar: typing finds, Enter and Shift-Enter move, options toggle, Escape gives the text focus", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineFind())} defaultContent="<p>Tea, tea and more TEA</p>">
+    <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>Tea, tea and more TEA</p>">
       <Probe />
       <Editor.Content />
       <Bar />
@@ -90,7 +90,7 @@ function Refs() {
 
 test("every part takes a ref to the element it draws, as Base UI's parts do", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineFind())} defaultContent="<p>Tea</p>">
+    <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>Tea</p>">
       <Editor.Content />
       <Refs />
     </Editor.Root>,

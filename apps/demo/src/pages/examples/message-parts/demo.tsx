@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { Message } from "@editor-components/message/react";
 import { useEffect, useState } from "react";
 
-const messages = union(defineBasicExtension(), defineExtensionsMarkdown(), defineCodeBlockMarkdown());
+const messages = union(basicSetup(), defineExtensionsMarkdown(), defineCodeBlockMarkdown());
 
 const reply =
   "A message is the **editor's schema**, read-only: Markdown in, the same blocks out.\n\n- lists\n- `code`\n- and links to [ProseMirror](https://prosemirror.net)";

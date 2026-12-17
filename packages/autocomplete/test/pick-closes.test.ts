@@ -1,8 +1,8 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, defineAutocomplete } from "../src";
+import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -25,7 +25,7 @@ const words =
   };
 
 test("picking an option whose apply is a string leaves the list closed", async () => {
-  const { view, type, press, destroy } = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [words(false)] })));
+  const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(false)] })));
   type("he");
   await settle();
   expect(autocompleteOf(view.state)).not.toBeNull();
@@ -37,7 +37,7 @@ test("picking an option whose apply is a string leaves the list closed", async (
 });
 
 test("picking an option whose apply is a function leaves the list closed, as a string apply does", async () => {
-  const { view, type, press, destroy } = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [words(true)] })));
+  const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(true)] })));
   type("he");
   await settle();
   expect(autocompleteOf(view.state)).not.toBeNull();

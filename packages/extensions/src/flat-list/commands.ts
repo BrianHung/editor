@@ -4,7 +4,7 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { isFolded } from "../toggle-list/fold";
 import { keepingPlainItems, unwrapBare } from "./plain";
 
-/** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
+/** `command` in an editor with `flatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
 export const withFlatList =
   (command: Command): Command =>
   (state, dispatch, view) =>

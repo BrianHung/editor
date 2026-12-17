@@ -1,9 +1,9 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, defineAutocomplete } from "../src";
+import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 let current: ReturnType<typeof setup> | undefined;
@@ -24,7 +24,7 @@ const slash: CompletionSource = (ctx) => {
 };
 
 test("Enter while an IME composes is the IME's: it doesn't pick from the open list", async () => {
-  current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] })));
+  current = setup(union(basicSetup(), autocompletion({ sources: [slash] })));
   const { view, type } = current;
   type("/he");
   await settle();

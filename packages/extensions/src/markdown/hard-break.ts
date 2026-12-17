@@ -1,4 +1,4 @@
-import { defineMarkdown, htmlElement } from "@editor-components/markdown";
+import { markdownRules, htmlElement } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
 const br = htmlElement("html_br", (tag) => tag === "br");
@@ -11,7 +11,7 @@ const oneLine = (textblock: Node) => !!textblock.type.spec.tableRole || textbloc
  * table's cell, a heading. `<br>` and two trailing spaces read as one too.
  */
 export const defineHardBreakMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     nodes: {
       hard_break: (state, node, parent, index) => {
         for (let i = index + 1; i < parent.childCount; i++)

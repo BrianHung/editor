@@ -22,10 +22,10 @@ import demo from "@/pages/examples/editor-parts/demo.tsx?raw";
 Import the parts and assemble them:
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
-const basic = defineBasicExtension();
+const basic = basicSetup();
 
 <Editor.Root extension={basic} defaultContent="<p>Hello</p>">
   <Editor.Content aria-label="Page text" />

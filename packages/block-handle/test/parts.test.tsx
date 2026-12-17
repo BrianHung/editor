@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef } from "react";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineBlockHandle } from "../src";
+import { blockHandle } from "../src";
 import { BlockHandle, BlockHandleLabels, type UseBlockHandle, useBlockHandle } from "../src/react";
 
 afterEach(cleanup);
@@ -14,7 +14,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-const extension = union(defineBasicExtension(), defineBlockHandle());
+const extension = union(basicSetup(), blockHandle());
 let view: EditorView;
 let handle: UseBlockHandle;
 

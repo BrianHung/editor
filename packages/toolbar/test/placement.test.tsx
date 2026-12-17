@@ -1,9 +1,9 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, type VirtualAnchor } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { defineBubbleMenu } from "../src";
+import { bubbleMenu } from "../src";
 import { type BubblePlacement, type BubblePlacementResult, useBubblePlacement } from "../src/react";
 
 // Where the toolbar goes, for every placement, on a phone or not, with room beside the column or
@@ -39,7 +39,7 @@ function Probe({ placement }: { placement: BubblePlacement }) {
 function place(placement: BubblePlacement): BubblePlacementResult {
   found = undefined;
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineBubbleMenu())} defaultContent="<p>hello</p>">
+    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent="<p>hello</p>">
       <Editor.Content />
       <Probe placement={placement} />
     </Editor.Root>,

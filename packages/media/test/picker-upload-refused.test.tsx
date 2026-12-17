@@ -1,10 +1,10 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineImage, openMediaPickerAt } from "../src";
+import { image, openMediaPickerAt } from "../src";
 import { defineImageViews, type UseMediaPicker, useMediaPicker } from "../src/react";
 
 afterEach(cleanup);
@@ -21,7 +21,7 @@ function Probe() {
 test("the picker's upload of a file the block refuses changes nothing: its attributes go in only with the file", async () => {
   render(
     <Editor.Root
-      extension={union(defineBasicExtension(), defineImage(), defineImageViews())}
+      extension={union(basicSetup(), image(), defineImageViews())}
       defaultContent='<figure><img src="https://a.example/a.png" alt="A chart"><figcaption></figcaption></figure>'
     >
       <Probe />

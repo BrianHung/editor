@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineNodeAttr, definePlugin, effectValues, type Extension, isRemoteTransaction, union } from "@editor-components/core";
+import { addEffects, Effect, nodeAttr, plugins, effectValues, type Extension, isRemoteTransaction, union } from "@editor-components/core";
 import { changedMapping, changedRanges, randomId } from "@editor-components/core/internal";
 import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -41,22 +41,22 @@ const blockIdsKey = new PluginKey<IdsState>("blockIds");
  * splitting, pasting, duplicating and undoing leave every id unique. Ids already in a document are
  * kept.
  */
-export function defineBlockIds({ types, generateId = randomId }: BlockIdsOptions = {}): Extension {
+export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {}): Extension {
   const names = Array.isArray(types) ? new Set<string>(types) : null;
   const test = typeof types === "function" ? types : names ? (type: NodeType) => names.has(type.name) : isDefaultBlock;
   return union(
-    defineNodeAttr({
+    nodeAttr.of({
       type: test,
       attr: BLOCK_ID,
       default: null,
       toDOM: "data-block-id",
     }),
-    definePlugin(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
+    plugins.of(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
   );
 }
 
 /** On the transaction that gave every block its id: the document is complete. */
-const assigned = defineEffect<null>();
+const assigned = Effect.define<null>();
 
 function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => string): Plugin<IdsState> {
   const clean: IdsState = { stale: false, carriers };

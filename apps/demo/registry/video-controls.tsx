@@ -16,7 +16,7 @@ import {
 /**
  * The picker of a video block waiting for a video (or one being replaced), flush under it: Upload,
  * or a Link to a video file or a video site. A YouTube, Vimeo or Loom link makes an embed, when the
- * editor has `defineEmbed()`.
+ * editor has `embed()`.
  */
 export function VideoPicker({ className }: { className?: string | undefined }) {
   const picker = useVideoPicker();
@@ -64,7 +64,7 @@ export function VideoToolbar({ className, breakout = false }: { className?: stri
   );
 }
 
-/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineVideo()` and `defineVideoViews()` from `@editor-components/media`. */
+/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `video()` and `defineVideoViews()` from `@editor-components/media`. */
 export function VideoControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
   return (
     <>

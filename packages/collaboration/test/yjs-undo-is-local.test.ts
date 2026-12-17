@@ -1,14 +1,14 @@
-import { createState, definePlugin, dispatchTransaction, isRemoteTransaction, parseContent, transactionListener, union } from "@editor-components/core";
+import { createState, plugins, dispatchTransaction, isRemoteTransaction, parseContent, transactionListener, union } from "@editor-components/core";
 import { isUndoRedo } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineBlockIds } from "@editor-components/block-ids";
-import { addComment, type CommentRange, defineComments } from "@editor-components/comments";
+import { basicSetup } from "@editor-components/basic";
+import { blockIds } from "@editor-components/block-ids";
+import { addComment, type CommentRange, comments } from "@editor-components/comments";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { prosemirrorToYXmlFragment, undo, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
 import * as Y from "yjs";
-import { defineYjsPositions, defineYjsSync } from "../src/yjs";
+import { yjsPositions, yjsSync } from "../src/yjs";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-// defineYjsSync calls every transaction y-prosemirror dispatches remote (`isChangeOrigin`), and
+// yjsSync calls every transaction y-prosemirror dispatches remote (`isChangeOrigin`), and
 // y-prosemirror dispatches this person's own Yjs undo that way too (`isUndoRedoOperation`). So
 // ⌘Z after deleting commented text puts the anchor back here, but `onChange` (which never reports
 // a remote edit) isn't called: the app keeps the orphaned anchor it was told of, and the comment
@@ -24,18 +24,18 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 test("Yjs's undo of this person's own delete is this person's edit: onChange reports the comment put back", async () => {
   const doc = new Y.Doc();
   const content = "<p>Hello world</p>";
-  prosemirrorToYXmlFragment(parseContent(createState(defineBasicExtension()).schema, content), doc.getXmlFragment("pm"));
+  prosemirrorToYXmlFragment(parseContent(createState(basicSetup()).schema, content), doc.getXmlFragment("pm"));
   const reported: (readonly CommentRange[])[] = [];
   const remote: boolean[] = [];
   const history: boolean[] = [];
   const view = new EditorView(document.createElement("div"), {
     state: createState(
       union(
-        defineBasicExtension(),
-        defineComments({ onChange: (c) => void reported.push(c) }),
-        defineYjsSync(doc.getXmlFragment("pm")),
-        definePlugin(yUndoPlugin()),
-        defineYjsPositions(),
+        basicSetup(),
+        comments({ onChange: (c) => void reported.push(c) }),
+        yjsSync(doc.getXmlFragment("pm")),
+        plugins.of(yUndoPlugin()),
+        yjsPositions(),
         transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions)
             if (tr.docChanged) {
@@ -70,7 +70,7 @@ test("Yjs's undo of this person's own delete is this person's edit: onChange rep
 test("what plugins append to Yjs's undo reaches the fragment", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
-  const extension = union(defineBasicExtension(), defineBlockIds(), defineYjsSync(fragment), definePlugin(yUndoPlugin()), defineYjsPositions());
+  const extension = union(basicSetup(), blockIds(), yjsSync(fragment), plugins.of(yUndoPlugin()), yjsPositions());
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);

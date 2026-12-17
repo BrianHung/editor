@@ -1,4 +1,4 @@
-import { defineMarkdown, inlineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
+import { markdownRules, inlineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { TableMap } from "prosemirror-tables";
 
@@ -37,7 +37,7 @@ function writeCell(state: MarkdownSerializerState, cell: Node) {
  * whose first row isn't a header (it becomes one), and columns' alignment.
  */
 export const defineTableMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     nodes: {
       table: (state, node) => {
         const map = TableMap.get(node);

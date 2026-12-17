@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { defineFacet, type Facet, facetValue } from "@editor-components/core";
+import { Facet, facetValue } from "@editor-components/core";
 import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/titled";
 
@@ -9,7 +9,7 @@ export { hasTitle } from "../utils/titled";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a
- * toolbar's block menu shows. Each extension adds its own (`defineHeading` adds a heading of each
+ * toolbar's block menu shows. Each extension adds its own (`heading` adds a heading of each
  * level), so a menu that reads `blockTypesOf(state)` offers what the editor has and nothing else.
  *
  * It carries no look: an app draws `icon` from its own icons, and may say `title` in its own words.
@@ -54,18 +54,18 @@ export interface BlockType {
 }
 
 /** The kinds of block an editor offers, from its extensions, highest priority first. */
-export const blockTypes: Facet<BlockType> = defineFacet<BlockType>({ name: "blockTypes" });
+export const blockType: Facet<BlockType> = Facet.define<BlockType>({ name: "blockTypes" });
 
 /** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
 const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
 
 /**
- * The kinds of block the editor of `state` offers: its extensions' (`blockTypes`), and Text first
+ * The kinds of block the editor of `state` offers: its extensions' (`blockType`), and Text first
  * whenever the schema has a `paragraph` and no extension gave it a type. The same list for the
  * same configuration, so a selector that reads it re-renders only when it changes.
  */
 export function blockTypesOf(state: EditorState): readonly BlockType[] {
-  const types = facetValue(state, blockTypes);
+  const types = facetValue(state, blockType);
   if (!state.schema.nodes.paragraph || types.some((type) => type.node === "paragraph")) return types;
   let list = withText.get(types);
   if (!list) withText.set(types, (list = [textBlockType, ...types]));

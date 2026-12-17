@@ -1,15 +1,15 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineBubbleMenu } from "../src";
+import { bubbleMenu } from "../src";
 import { Toolbar } from "../src/react";
 
 afterEach(cleanup);
-const extension = union(defineBasicExtension(), defineBubbleMenu());
+const extension = union(basicSetup(), bubbleMenu());
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();

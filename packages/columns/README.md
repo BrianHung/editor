@@ -12,10 +12,10 @@ npm install @editor-components/columns
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineColumns } from "@editor-components/columns";
+import { basicSetup } from "@editor-components/basic";
+import { columns } from "@editor-components/columns";
 
-const extension = union(defineBasicExtension(), defineColumns());
+const extension = union(basicSetup(), columns());
 ```
 
 | Input | Result |

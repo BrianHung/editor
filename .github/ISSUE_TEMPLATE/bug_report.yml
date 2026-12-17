@@ -20,7 +20,7 @@ body:
       label: Steps to reproduce
       description: The smallest editor setup and the keys or clicks that show it. A link to a repository or a sandbox helps most.
       placeholder: |
-        1. An editor with `defineBasicExtension()`
+        1. An editor with `basicSetup()`
         2. Type `- ` then Enter twice
     validations:
       required: true

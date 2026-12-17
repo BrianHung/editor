@@ -69,16 +69,16 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ```tsx
 import { Editor } from "@editor-components/react";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
-import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu";
 
 const extension = union(
-  defineBasicExtension(),
+  basicSetup(),
   defineCodeBlockViews({ header: CodeHeader }),
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
+  codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
 );
 ```
 
@@ -89,11 +89,11 @@ const extension = union(
 </Editor.Root>
 ```
 
-`defineBasicExtension()` includes code blocks. `defineCodeBlockViews()` gives each block a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor doesn't load it while idle, only once its code changes (a collaborator's edit); every editor made from one `defineCodeHighlights` shares what it loads.
+`basicSetup()` includes code blocks. `defineCodeBlockViews()` gives each block a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor doesn't load it while idle, only once its code changes (a collaborator's edit); every editor made from one `codeHighlights` shares what it loads.
 
 `defineCodeBlockViews({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `--editor-code-line-numbers-display: block`, and hides while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` set its color and the room after it.
 
-A block can have a caption under it, ⌘⌥M; adding or removing one wraps or lifts the code in place, so comments and cursors in it stay, and deleting a captioned block deletes its caption with it. The block's commands act on `code_block` only, never on an equation. For a schema without the `code_figure` and `code_caption` nodes, `defineCodeBlock({ captions: false })` leaves them out with their keys, and `defineCodeBlockMarkdown({ captions: false })` reads a fence's caption as the code alone.
+A block can have a caption under it, ⌘⌥M; adding or removing one wraps or lifts the code in place, so comments and cursors in it stay, and deleting a captioned block deletes its caption with it. The block's commands act on `code_block` only, never on an equation. For a schema without the `code_figure` and `code_caption` nodes, `codeBlock({ captions: false })` leaves them out with their keys, and `defineCodeBlockMarkdown({ captions: false })` reads a fence's caption as the code alone.
 
 <AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
 
@@ -105,7 +105,7 @@ A code block is a node view with a header, the code, and an optional preview und
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { CodeBlock, defineCodeBlockViews } from "@editor-components/code-block/react";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
@@ -120,7 +120,7 @@ function Header() {
   );
 }
 
-const withHeader = union(defineBasicExtension(), defineCodeBlockViews({ header: Header }));
+const withHeader = union(basicSetup(), defineCodeBlockViews({ header: Header }));
 
 <Editor.Root extension={withHeader}>
   <Editor.Content aria-label="Page text" />
@@ -150,18 +150,18 @@ Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatib
   <MermaidDemo />
 </ComponentPreview>
 
-`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `defineMermaid()` keeps whether each block shows its code, the diagram or both (`setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
+`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `mermaid()` keeps whether each block shows its code, the diagram or both (`setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
 
 <PackageManagers install="@editor-components/mermaid mermaid" />
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
 import { union } from "@editor-components/core";
-import { defineMermaid } from "@editor-components/mermaid";
+import { mermaid } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 
-const extension = union(defineBasicExtension(), defineCodeBlockViews({ preview: MermaidPreview }), defineMermaid());
+const extension = union(basicSetup(), defineCodeBlockViews({ preview: MermaidPreview }), mermaid());
 ```
 
 The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos?)`.

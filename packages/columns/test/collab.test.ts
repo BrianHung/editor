@@ -1,10 +1,10 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { defineColumns } from "../src";
+import { columns } from "../src";
 
-const extension = union(defineBasicExtension(), defineColumns());
+const extension = union(basicSetup(), columns());
 const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
 
 test("two peers who each delete a column leave one: neither unwraps the row as the other's edit arrives, and the next edit made here unwraps it once", () => {

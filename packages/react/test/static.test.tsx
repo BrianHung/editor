@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
@@ -7,7 +7,7 @@ import { Editor, useEditable, useEditorState, useEditorView, useMode } from "../
 
 afterEach(cleanup);
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 const doc = (...texts: string[]) => ({ type: "doc", content: texts.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
 
 function Probe() {
@@ -59,7 +59,7 @@ function Wide() {
 
 test("Editor.Static draws a new document whose only change is the document's own attributes, as with its content too", () => {
   // A page's settings are the doc node's attributes.
-  const page = union(withPriority(defineNodes({ doc: { content: "block+", attrs: { wide: { default: false } } } }), Priority.high), defineBasicExtension());
+  const page = union(withPriority(defineNodes({ doc: { content: "block+", attrs: { wide: { default: false } } } }), Priority.high), basicSetup());
   const draw = (content: Record<string, unknown>) => (
     <Editor.Static extension={page} content={content}>
       <Wide />

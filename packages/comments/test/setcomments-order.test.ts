@@ -1,12 +1,12 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
 import { closeHistory, undo } from "prosemirror-history";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { addComment, commentsOf, defineComments, setComments } from "../src";
+import { addComment, commentsOf, comments, setComments } from "../src";
 
-const extension = union(defineBasicExtension(), defineComments());
+const extension = union(basicSetup(), comments());
 const run = (state: EditorState, command: Command) => {
   let next = state;
   command(state, (tr) => (next = next.apply(tr)));

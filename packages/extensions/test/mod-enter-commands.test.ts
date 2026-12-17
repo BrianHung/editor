@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { keysOf, type NamedCommand } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
@@ -18,7 +18,7 @@ test.each([
   ["toggle-list", toggleList, `<ul data-node="toggle_list"><li><p>A</p></li></ul>`],
   ["checklist", checklist, `<div data-node="checklist_item"><div data-slot="checklist-text">a</div></div>`],
 ] as const)("%s's ⌘Enter is a named command a host can rebind", (_, module, content) => {
-  const ed = setup(defineBasicExtension(), content);
+  const ed = setup(basicSetup(), content);
   const named = Object.values(module).filter(isNamed);
   expect(named.some((command) => keysOf(ed.view.state, command).includes("Mod-Enter"))).toBe(true);
   ed.destroy();

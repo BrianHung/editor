@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineTable } from "@editor-components/table";
+import { basicSetup } from "@editor-components/basic";
+import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { defineBlockSelection, isBlockSelection } from "../src";
+import { blockSelection, isBlockSelection } from "../src";
 
-const extension = union(defineBasicExtension(), defineTable(), defineBlockSelection({ marquee: false }));
+const extension = union(basicSetup(), table(), blockSelection({ marquee: false }));
 let ed: ReturnType<typeof setup> | undefined;
 afterEach(() => ed?.destroy());
 

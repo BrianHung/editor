@@ -21,19 +21,19 @@ Each package has its Markdown rules in a `/markdown` entry. Add the rules for th
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineMarkdownCopy, defineMarkdownPaste, markdownOf } from "@editor-components/markdown";
-import { defineTable } from "@editor-components/table";
+import { markdownCopy, markdownPaste, markdownOf } from "@editor-components/markdown";
+import { table } from "@editor-components/table";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
 
 const extension = union(
-  defineBasicExtension(),
-  defineTable(),
+  basicSetup(),
+  table(),
   defineExtensionsMarkdown(),
   defineTableMarkdown(),
-  defineMarkdownPaste(),
-  defineMarkdownCopy(),
+  markdownPaste(),
+  markdownCopy(),
 );
 
 const markdown = markdownOf(view.state);
@@ -45,7 +45,7 @@ const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 
 <AttrTable head={["Entry", "Rules for"]} rows={api.markdownEntries} />
 
-`defineMarkdownPaste()` reads pasted plain text as Markdown when it looks like Markdown. HTML on the clipboard is pasted as it is, and so is text pasted with ⌘⇧V or into code. `defineMarkdownCopy()` puts what was copied on the clipboard's plain text as Markdown.
+`markdownPaste()` reads pasted plain text as Markdown when it looks like Markdown. HTML on the clipboard is pasted as it is, and so is text pasted with ⌘⇧V or into code. `markdownCopy()` puts what was copied on the clipboard's plain text as Markdown.
 
 ## Syntax
 
@@ -75,12 +75,12 @@ async function stream(reply: AsyncIterable<string>, show: (doc: Node) => void) {
 
 ## A rule of your own
 
-`defineMarkdown(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher priority replaces a package's.
+`markdownRules.of(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher priority replaces a package's.
 
 ```ts
-import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown";
 
-defineMarkdown({
+markdownRules.of({
   nodes: {
     spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
   },

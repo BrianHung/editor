@@ -1,23 +1,13 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import {
-  createState,
-  defineMode,
-  definePlugin,
-  dispatchTransaction,
-  type EditorMode,
-  type Extension,
-  parseContent,
-  setMode,
-  union,
-} from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { createState, mode, plugins, dispatchTransaction, type EditorMode, type Extension, parseContent, setMode, union } from "@editor-components/core";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, undo as loroUndo } from "loro-prosemirror";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { prosemirrorToYXmlFragment, undo as yUndo, yUndoPlugin } from "y-prosemirror";
 import * as Y from "yjs";
-import { defineLoroSync } from "../src/loro";
-import { defineYjsSync } from "../src/yjs";
+import { loroSync } from "../src/loro";
+import { yjsSync } from "../src/yjs";
 
 // A binding draws its own undo manager's undo as it draws another peer's change. The undo is the
 // editor's whose undo manager ran it, and nobody's to refuse once the shared document has it.
@@ -36,14 +26,14 @@ const mount = (extension: Extension) => {
 /** A Y.Doc holding "Hello", and an editor of it in `mode`, with or without an undo manager. */
 function yjs() {
   const fragment = new Y.Doc().getXmlFragment("pm");
-  prosemirrorToYXmlFragment(parseContent(createState(defineBasicExtension()).schema, "<p>Hello</p>"), fragment);
+  prosemirrorToYXmlFragment(parseContent(createState(basicSetup()).schema, "<p>Hello</p>"), fragment);
   const text = () =>
     fragment
       .toArray()
       .map((p) => (p instanceof Y.XmlElement ? p.toArray().join("") : ""))
       .join("");
-  const editor = (mode: EditorMode, undo = false) =>
-    mount(union(defineBasicExtension(), defineMode({ mode }), defineYjsSync(fragment), undo ? definePlugin(yUndoPlugin()) : union()));
+  const editor = (editorMode: EditorMode, undo = false) =>
+    mount(union(basicSetup(), mode({ mode: editorMode }), yjsSync(fragment), undo ? plugins.of(yUndoPlugin()) : union()));
   return { text, editor, undo: (view: EditorView) => yUndo(view.state) };
 }
 
@@ -72,12 +62,12 @@ test.each([
     "Loro",
     async () => {
       const doc: LoroDocType = new LoroDoc();
-      const view = mount(union(defineBasicExtension(), defineMode(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))));
+      const view = mount(union(basicSetup(), mode(), loroSync({ doc }), plugins.of(LoroUndoPlugin({ doc }))));
       await settle();
       // What another editor of the document loads.
       const text = () => {
         const fresh = new EditorView(document.createElement("div"), {
-          state: createState(union(defineBasicExtension(), defineLoroSync({ doc }))),
+          state: createState(union(basicSetup(), loroSync({ doc }))),
           dispatchTransaction,
         });
         const content = fresh.state.doc.textContent;

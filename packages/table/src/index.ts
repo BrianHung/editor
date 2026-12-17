@@ -1,8 +1,8 @@
 import {
-  defineKeymap,
+  keymap,
   defineNodes,
-  defineNodeViews,
-  definePlugin,
+  nodeViews,
+  plugins,
   indent,
   insertParagraph,
   isDOMElement,
@@ -11,7 +11,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
+import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, selectionCell, tableEditing, tableNodes } from "prosemirror-tables";
@@ -269,7 +269,7 @@ const arrowOut =
     return exitTable(state, dispatch);
   };
 
-/** Options for `defineTable`. */
+/** Options for `table`. */
 export interface TableOptions {
   /** Columns can be resized by dragging the border at their right. Default true. */
   resizable?: boolean | undefined;
@@ -283,7 +283,7 @@ export interface TableOptions {
  * Tables on prosemirror-tables' own model, with its cell selection, merging, column resizing and
  * header commands, and Tab between cells.
  */
-export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
+export function table({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
   // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
   class View extends TableView {
     constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth: number, view: EditorView) {
@@ -298,23 +298,23 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
     defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : defineNodeViews({ table: (node, view) => new View(node, minColumnWidth, view) }),
+    resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
     withPriority(
       union(
-        resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
+        resizable ? plugins.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         // A table selected whole is a block (the block handle selects it so), not all its cells.
-        definePlugin(tableEditing({ allowTableNodeSelection: true })),
-        definePlugin(selectionEdges),
-        definePlugin(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
-        definePlugin(previewPlugin),
+        plugins.of(tableEditing({ allowTableNodeSelection: true })),
+        plugins.of(selectionEdges),
+        plugins.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
+        plugins.of(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
-        defineKeymap({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
-        defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
+        keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
+        keymap.of({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
       Priority.high,
     ),
-    blockTypes.of({
+    blockType.of({
       id: "table",
       title: "Table",
       description: "Add a simple table.",

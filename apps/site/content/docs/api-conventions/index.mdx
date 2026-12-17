@@ -17,21 +17,21 @@ An extension comes from a function named `define<Feature>`. It takes one optiona
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineHeading } from "@editor-components/extensions/heading";
-import { defineMath } from "@editor-components/math";
+import { heading } from "@editor-components/extensions/heading";
+import { math } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 
-union(defineHeading({ levels: 4 }), defineMath(), defineMathViews());
+union(heading({ levels: 4 }), math(), defineMathViews());
 ```
 
 Where what it defines is keyed by node or mark name, the one argument is that map, as ProseMirror's `nodeViews` prop is:
 
 ```ts
-import { defineNodeViews } from "@editor-components/core";
+import { nodeViews } from "@editor-components/core";
 import { ImageView } from "@editor-components/media/react";
 import { defineNodeComponents } from "@editor-components/react";
 
-defineNodeViews({ horizontal_rule: () => ({ dom: document.createElement("hr") }) });
+nodeViews.of({ horizontal_rule: () => ({ dom: document.createElement("hr") }) });
 defineNodeComponents({ image: ImageView });
 ```
 
@@ -55,7 +55,7 @@ Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteFo
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `defineHistory` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `insertTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `insertTableLine`.
 
 ## Keys
 
@@ -67,11 +67,11 @@ Functions that read take a state and are named for what they return.
 
 <AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
 
-A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, or one kind's values with `effectValues(tr, add)`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`defineEffect({ map })`, as CodeMirror's `defineEffect({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `defineEffect<T>()`, and only it can be read last-wins, with `effectValues(tr, kind).at(-1)`.
+A plugin's state changes through effects, made with `Effect.define<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, or one kind's values with `effectValues(tr, add)`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`Effect.define({ map })`, as CodeMirror's `Effect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `Effect.define<T>()`, and only it can be read last-wins, with `effectValues(tr, kind).at(-1)`.
 
 ## Per-editor state
 
-A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`definePlugin(() => …)`) is each editor's own; `resolveExtension(extension, { schema, state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a `ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`; no map is keyed by a view. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), and a node is told by `nodeType` (`isDOMElement`, `isDOMNode`), never `instanceof Element` (nor a window's own, `win.Element`), so an editor works in an iframe.
+A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`plugins.of(() => …)`) is each editor's own; `resolveExtension(extension, { schema, state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a `ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`; no map is keyed by a view. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), and a node is told by `nodeType` (`isDOMElement`, `isDOMNode`), never `instanceof Element` (nor a window's own, `win.Element`), so an editor works in an iframe.
 
 ## Events
 
@@ -169,13 +169,13 @@ Every error the packages throw and every warning they log has a code, `<package>
 
 ```ts
 import { createState, type Extension, isEditorError, union } from "@editor-components/core";
-import { defineDoc } from "@editor-components/extensions/doc";
+import { doc } from "@editor-components/extensions/doc";
 
 function stateOf(extension: Extension) {
   try {
     return createState(extension);
   } catch (error) {
-    if (isEditorError(error, "core/no-doc-node")) return createState(union(defineDoc(), extension));
+    if (isEditorError(error, "core/no-doc-node")) return createState(union(doc(), extension));
     throw error;
   }
 }

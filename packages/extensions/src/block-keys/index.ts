@@ -1,4 +1,4 @@
-import { defineKeymap, deleteBackward, indent, outdent, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, deleteBackward, indent, outdent, Priority, union, withPriority } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { Fragment, type Node } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
@@ -98,7 +98,7 @@ const nestInBlockAbove: Command = (state, dispatch) => {
   return true;
 };
 
-/** Options for `defineBlockKeys`. */
+/** Options for `blockKeys`. */
 export interface BlockKeysOptions {
   /** Backspace at the start of a heading that is the first block leaves it a heading, rather than turning it into text. */
   keepFirstHeading?: boolean | undefined;
@@ -107,11 +107,11 @@ export interface BlockKeysOptions {
 }
 
 /** Keys for a page of blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */
-export function defineBlockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}) {
+export function blockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}) {
   return union(
     deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
     tabNests ? withPriority(indent.handler(nestInBlockAbove), Priority.low) : union(),
-    defineKeymap({ "Mod-a": selectBlockThenAll }),
+    keymap.of({ "Mod-a": selectBlockThenAll }),
     withPriority(union(indent.handler(keepFocus), outdent.handler(keepFocus)), Priority.lowest),
   );
 }

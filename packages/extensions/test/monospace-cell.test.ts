@@ -1,6 +1,6 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { normalizePastedHTML } from "../src/clipboard/paste";
@@ -15,7 +15,7 @@ test("a monospace table cell isn't wrapped in <code> outside it", () => {
 });
 
 test("a table cell set in a monospace font pastes as inline code, as a monospace span does", () => {
-  const ed = setup(union(defineBasicExtension(), defineTable()), "<p></p>");
+  const ed = setup(union(basicSetup(), table()), "<p></p>");
   ed.select(1);
   const html = `<table><tr><td style="font-family:Courier New">x</td><td>y</td></tr></table>`;
   const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {

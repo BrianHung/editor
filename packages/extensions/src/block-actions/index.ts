@@ -1,4 +1,4 @@
-import { addEffects, defineCommand, defineEffect, directEdit, insertParagraph, modeOf, Priority, union } from "@editor-components/core";
+import { addEffects, defineCommand, Effect, directEdit, insertParagraph, modeOf, Priority, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -187,7 +187,7 @@ export interface MovedBlocks {
  * Carried by the transaction that moved blocks out (`moveBlocksOut`), so the host takes them only
  * once they have left: `onEffect(blocksMovedOut, ({ to, content }) => pages.append(to, content))`.
  */
-export const blocksMovedOut = defineEffect<MovedBlocks>();
+export const blocksMovedOut = Effect.define<MovedBlocks>();
 
 /**
  * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
@@ -289,6 +289,6 @@ export const duplicateBlock = defineCommand({ name: "duplicateBlock", keys: ["Mo
  * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
  * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.keys(["Mod-Shift-d"])`.
  */
-export function defineBlockActions() {
+export function blockActions() {
   return union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap);
 }

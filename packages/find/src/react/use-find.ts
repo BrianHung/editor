@@ -52,7 +52,7 @@ export const focusField = (input: HTMLInputElement | null) => {
   input?.select();
 };
 
-/** Find in the nearest `<Editor.Root>`, to build your own find bar from. Add `defineFind()` to the editor. */
+/** Find in the nearest `<Editor.Root>`, to build your own find bar from. Add `find()` to the editor. */
 export function useFind(): UseFind {
   const view = useEditorView();
   const find = useEditorState(findOf, shallowEqual);

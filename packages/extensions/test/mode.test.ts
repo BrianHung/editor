@@ -1,11 +1,11 @@
-import { allowDocChange, createState, defineMode, type EditorMode, modeOf, setMode, union } from "@editor-components/core";
+import { allowDocChange, createState, mode, type EditorMode, modeOf, setMode, union } from "@editor-components/core";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { toggleChecked } from "../src/checklist";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 
 /** `state` in `mode`, as the `setMode` command leaves it. */
 function inMode(state: EditorState, mode: EditorMode): EditorState {
@@ -21,13 +21,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (mode: EditorMode, content: string) => (current = setup(union(defineBasicExtension(), defineMode({ mode })), content));
+const page = (editorMode: EditorMode, content: string) => (current = setup(union(basicSetup(), mode({ mode: editorMode })), content));
 
-describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
+describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
 
   test("nothing the person does changes the document: typing, paste, drop, Enter, Backspace, Tab", () => {
-    const { view, doc, type, press, select } = page(mode, CONTENT);
+    const { view, doc, type, press, select } = page(editorMode, CONTENT);
     const before = doc();
     select(6);
     type("abc");
@@ -55,17 +55,17 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
   });
 
   test("the text says it's read-only and can't be edited, but takes focus", () => {
-    const { view } = page(mode, CONTENT);
+    const { view } = page(editorMode, CONTENT);
     expect(view.editable).toBe(false);
     expect(view.dom.getAttribute("contenteditable")).toBe("false");
     expect(view.dom.getAttribute("aria-readonly")).toBe("true");
-    expect(view.dom.getAttribute("data-mode")).toBe(mode);
+    expect(view.dom.getAttribute("data-mode")).toBe(editorMode);
     expect(view.dom.getAttribute("tabindex")).toBe("0");
   });
 
   test("a to-do's box doesn't tick; a toggle still folds, as folding is the reader's own", () => {
     const { view, doc, select } = page(
-      mode,
+      editorMode,
       '<div data-node="checklist_item"><div data-slot="checklist-text">Buy</div></div><ul data-node="toggle_list"><li><p>Summary</p><p>Body</p></li></ul>',
     );
     // jsdom has no layout: ProseMirror asks for the element at the press when no handler takes it.
@@ -84,15 +84,15 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
 
   test("a click on a link opens it in a new tab", () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
-    const { view } = page(mode, '<p>See <a href="https://example.com/">the site</a></p>');
+    const { view } = page(editorMode, '<p>See <a href="https://example.com/">the site</a></p>');
     view.dom.querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
     expect(open).toHaveBeenCalledWith("https://example.com/", "_blank", "noopener,noreferrer");
   });
 
   test("another peer's edits still arrive, and the documents stay the same", () => {
     const { peers, sync } = collabPeers("<p>Hello</p>", {
-      ada: union(defineBasicExtension(), defineMode({ mode: "edit" })),
-      bo: union(defineBasicExtension(), defineMode({ mode })),
+      ada: union(basicSetup(), mode({ mode: "edit" })),
+      bo: union(basicSetup(), mode({ mode: editorMode })),
     });
     const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
     ada.edit((s) => s.tr.insertText(" there", 6));
@@ -103,7 +103,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
   });
 
   test("a change marked allowDocChange gets through: the app's own, such as loading a newer version", () => {
-    const { view, doc } = page(mode, "<p>Old</p>");
+    const { view, doc } = page(editorMode, "<p>Old</p>");
     view.dispatch(allowDocChange(view.state.tr.insertText("New ", 1)));
     expect(doc()).toBe('doc(paragraph("New Old"))');
   });
@@ -111,7 +111,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
 
 describe("the mode", () => {
   test("is edit by default, and setMode swaps it while plugins keep their state", () => {
-    const state = createState(union(defineBasicExtension(), defineMode()), { content: "<p>Hi</p>" });
+    const state = createState(union(basicSetup(), mode()), { content: "<p>Hi</p>" });
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
     const viewing = inMode(typed, "view");

@@ -1,7 +1,7 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineNodes, insertNode, union } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
-import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { blockType } from "@editor-components/extensions/block-types";
+import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor } from "@editor-components/react";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
@@ -15,10 +15,10 @@ const note = defineNodes({
 });
 
 const extension = union(
-  defineBasicExtension(),
-  definePlaceholder({ text: "Type '/note'" }),
+  basicSetup(),
+  placeholder({ text: "Type '/note'" }),
   note,
-  blockTypes.of({ id: "note", title: "Note", group: "text", icon: "callout", keywords: ["aside"], node: "note", insert: insertNode("note") }),
+  blockType.of({ id: "note", title: "Note", group: "text", icon: "callout", keywords: ["aside"], node: "note", insert: insertNode("note") }),
 );
 
 export function SlashMenuOwnBlock() {

@@ -101,7 +101,7 @@ export function optionsOf(theme: CodeTheme | { light: CodeTheme; dark: CodeTheme
   return "style" in theme ? { theme } : { themes: { light: theme.light, dark: theme.dark }, defaultColor: "light-dark()" };
 }
 
-/** Options for `defineCodeHighlights`. */
+/** Options for `codeHighlights`. */
 export interface CodeHighlightsOptions {
   /**
    * `@pierre/highlights`, or a function that imports it: the live tokenizer, which re-reads only

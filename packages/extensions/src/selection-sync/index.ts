@@ -1,4 +1,4 @@
-import { definePlugin, Priority, withPriority } from "@editor-components/core";
+import { plugins, Priority, withPriority } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -36,9 +36,9 @@ function syncSelection(view: EditorView): void {
  * Its `beforeinput` doesn't, and Android's keyboard types through `beforeinput` with no telling
  * keydown, so this reads the selection there, before every other handler.
  */
-export const defineSelectionSync = () =>
+export const selectionSync = () =>
   withPriority(
-    definePlugin(
+    plugins.of(
       new Plugin({
         props: {
           handleDOMEvents: {

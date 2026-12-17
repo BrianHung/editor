@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { defineCommand, Priority } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useExtension, useLatest, useMergedRef, useMode, usePortalContainer } from "@editor-components/react";
-import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
+import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -149,7 +149,7 @@ export interface BubbleToolbarProps {
   children?: ReactNode | undefined;
 }
 
-const bubbleMenu = defineBubbleMenu();
+const bubbleMenuExtension = bubbleMenu();
 
 /** Comment on the selection, ⌘⇧M: `BubbleToolbar`'s `onComment`. Move it with `commentOnSelection.keys(keys)`. */
 export const commentOnSelection = defineCommand({ name: "commentOnSelection", keys: ["Mod-Shift-m"], priority: Priority.default });
@@ -158,10 +158,10 @@ export const commentOnSelection = defineCommand({ name: "commentOnSelection", ke
  * A toolbar for selected text, in a Base UI popover after the selection: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
- * the arrows move along it, and Escape goes back. Adds `defineBubbleMenu` while mounted.
+ * the arrows move along it, and Escape goes back. Adds `bubbleMenu` while mounted.
  */
 export function BubbleToolbar(props: BubbleToolbarProps) {
-  useExtension(bubbleMenu);
+  useExtension(bubbleMenuExtension);
   const onComment = useLatest(props.onComment);
   const keys = useMemo(
     () =>

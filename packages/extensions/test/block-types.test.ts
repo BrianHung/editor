@@ -1,9 +1,9 @@
 import { type Content, createState, defineNodes, type Extension, union } from "@editor-components/core";
-import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/extensions/block-types";
+import { blockTypeOf, blockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { EditorView } from "prosemirror-view";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });
@@ -27,8 +27,8 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 /** A basic page with `html`, the cursor in the text `at`. */
-function page(html: string, at = "x", options: Parameters<typeof defineBasicExtension>[0] = {}) {
-  current = setup(defineBasicExtension(options), html);
+function page(html: string, at = "x", options: Parameters<typeof basicSetup>[0] = {}) {
+  current = setup(basicSetup(options), html);
   const { view, select } = current;
   let found = -1;
   view.state.doc.descendants((node, pos) => {
@@ -74,7 +74,7 @@ describe("blockTypes", () => {
 });
 
 describe("blockTypeOf", () => {
-  const kind = (html: string, options?: Parameters<typeof defineBasicExtension>[0]) => {
+  const kind = (html: string, options?: Parameters<typeof basicSetup>[0]) => {
     const { view } = page(html, "x", options);
     return blockTypeOf(view.state)?.id;
   };
@@ -99,7 +99,7 @@ describe("blockTypeOf", () => {
 
 describe("blockTypesOf", () => {
   test("reports Text for a schema with a paragraph that no extension gave a block type, first, and the same list each time", () => {
-    const state = createState(union(basics(), blockTypes.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })));
+    const state = createState(union(basics(), blockType.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })));
     const types = blockTypesOf(state);
     expect(types.map((type) => [type.id, type.node, type.attrs])).toEqual([
       ["text", "paragraph", undefined],
@@ -112,7 +112,7 @@ describe("blockTypesOf", () => {
 
   test("an extension's own paragraph type stands, and a schema without a paragraph gets none", () => {
     const own = { id: "text", title: "Body", group: "text", node: "paragraph", keys: "Mod-Alt-0" };
-    expect(blockTypesOf(createState(union(basics(), blockTypes.of(own))))).toEqual([own]);
+    expect(blockTypesOf(createState(union(basics(), blockType.of(own))))).toEqual([own]);
     const noParagraph = union(defineNodes({ doc: { content: "heading+" } }), text(), heading());
     expect(blockTypesOf(createState(noParagraph))).toEqual([]);
   });

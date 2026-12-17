@@ -4,7 +4,7 @@ import {
   type CompletionContext,
   type CompletionSection,
   type CompletionSource,
-  completionSources,
+  completionSource,
   type CompletionOption,
 } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
@@ -68,7 +68,7 @@ export const mentionAttrs = (item: Mentionable): MentionAttrs => ({
 
 /**
  * A completion's `apply` that puts a mention in place of the `@query`, when the editor has
- * `defineMentions()`; otherwise it writes `@label`, linked to `#kind:id` when the editor has links.
+ * `mentions()`; otherwise it writes `@label`, linked to `#kind:id` when the editor has links.
  */
 export const applyMention =
   (attrs: MentionAttrs) =>
@@ -156,7 +156,7 @@ export interface DateCompletionsOptions {
 /**
  * The `@` completions for days: Today and Tomorrow while nothing is typed, then the days the query
  * starts or names (`tom`, `next fri`, `dec 25`), each a date mention when picked. Written in the
- * locale `defineDateMentions({ locale })` gives.
+ * locale `dateMentions({ locale })` gives.
  */
 export function dateCompletions({
   section = { name: mentionSections.date ?? "Date", rank: -1 },
@@ -278,7 +278,7 @@ function useSameSections(sections: readonly MentionSection[]): readonly MentionS
 /**
  * The `@` menu, on `AutocompleteMenu`'s parts: people, pages, issues, channels or anything else, under
  * their headings, and with `dates`, days first. It adds a completion source per section to the editor while it is mounted.
- * Picking a row inserts a mention of it when the editor has `defineMentions()`, and otherwise
+ * Picking a row inserts a mention of it when the editor has `mentions()`, and otherwise
  * writes `@Label`, linked to it when it has links.
  */
 export function MentionMenu({ sections, dates, empty, className }: MentionMenuProps) {
@@ -287,10 +287,10 @@ export function MentionMenu({ sections, dates, empty, className }: MentionMenuPr
     useMemo(
       () =>
         union(
-          dates ? completionSources.of(dateCompletions()) : union(),
+          dates ? completionSource.of(dateCompletions()) : union(),
           ...all.map((s, rank) => {
             const options = { section: s.name ? { name: s.name, rank } : undefined, keepEmpty: true };
-            return completionSources.of(s.search ? searchMentions(s.search, options) : mentionCompletions(s.items ?? [], options));
+            return completionSource.of(s.search ? searchMentions(s.search, options) : mentionCompletions(s.items ?? [], options));
           }),
         ),
       [all, dates],

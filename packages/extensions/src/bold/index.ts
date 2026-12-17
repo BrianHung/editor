@@ -1,21 +1,21 @@
-import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { defineCommand, inputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
 /** Toggle bold on the selection: ⌘B. Move it with `toggleBold.keys(keys)`; `keysOf(state, toggleBold)` names its keys. */
 export const toggleBold = defineCommand({ name: "toggleBold", keys: ["Mod-b"], priority: Priority.default, fallback: toggleMark("strong") });
 
-/** Options for `defineBold`. */
+/** Options for `bold`. */
 export interface BoldOptions {
   /**
    * What typed around text makes it bold: Markdown's `**` by default, or `*` too where a single
-   * asterisk is bold, as chat apps write it (`["**", "*"]`, with `defineItalic({ delimiters: ["_"] })`).
+   * asterisk is bold, as chat apps write it (`["**", "*"]`, with `italic({ delimiters: ["_"] })`).
    */
   delimiters?: readonly string[] | undefined;
 }
 
 /** Bold (`strong`): ⌘B (`toggleBold`), and `**text**` as you type. */
-export function defineBold({ delimiters = ["**"] }: BoldOptions = {}) {
+export function bold({ delimiters = ["**"] }: BoldOptions = {}) {
   return union(
     defineMarks({
       strong: {
@@ -30,6 +30,6 @@ export function defineBold({ delimiters = ["**"] }: BoldOptions = {}) {
       },
     }),
     toggleBold.keymap,
-    defineInputRule(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
+    inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
   );
 }

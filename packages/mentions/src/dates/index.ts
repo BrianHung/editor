@@ -1,5 +1,5 @@
-import { definePlugin, union } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
+import { plugins, union } from "@editor-components/core";
+import { blockType } from "@editor-components/extensions/block-types";
 import { mentionLocale } from "./locale";
 import { datePickerPlugin, insertToday } from "./picker";
 
@@ -32,7 +32,7 @@ export {
   setMentionDate,
 } from "./picker";
 
-/** Options for `defineDateMentions`. */
+/** Options for `dateMentions`. */
 export interface DateMentionsOptions {
   /**
    * The locale dates are shown in, as `Intl` takes it: by `DateMentionView`, the `@` list's days and
@@ -46,14 +46,14 @@ export interface DateMentionsOptions {
  * Date mentions: a `mention` of `kind: "date"` (`dateMentionAttrs`, `insertDateMention`) holding a day or
  * a time, or a range, as ISO 8601, and its picker's state. A click on a date mention, Enter while it
  * is selected, or Alt+↓ beside it opens its picker (`datePickerOf`). Add it beside
- * `defineMentions()`, which has the node; in React, `defineDateMentionViews()` draws dates relative
+ * `mentions()`, which has the node; in React, `defineDateMentionViews()` draws dates relative
  * to today and `useDatePicker()` builds the picker.
  */
-export function defineDateMentions({ locale }: DateMentionsOptions = {}) {
+export function dateMentions({ locale }: DateMentionsOptions = {}) {
   return union(
-    definePlugin(datePickerPlugin()),
+    plugins.of(datePickerPlugin()),
     locale === undefined ? union() : mentionLocale.of(locale),
-    blockTypes.of({
+    blockType.of({
       id: "date",
       title: "Date",
       description: "Insert today's date, then pick another.",

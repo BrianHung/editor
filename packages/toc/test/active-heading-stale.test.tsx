@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineBlockIds } from "@editor-components/block-ids";
+import { basicSetup } from "@editor-components/basic";
+import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTableOfContents } from "../src";
+import { tableOfContents } from "../src";
 import { useActiveHeading, useHeadings } from "../src/react";
 
 afterEach(cleanup);
@@ -34,7 +34,7 @@ function Probe() {
 // Wrapping a heading in a quote redraws its element, but the headings array is kept: no heading changed.
 test("the active heading watches a heading's new element once its old one is redrawn", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineBlockIds(), defineTableOfContents())} defaultContent="<p>a</p><h2>Goals</h2><p>b</p>">
+    <Editor.Root extension={union(basicSetup(), blockIds(), tableOfContents())} defaultContent="<p>a</p><h2>Goals</h2><p>b</p>">
       <Editor.Content />
       <Probe />
     </Editor.Root>,

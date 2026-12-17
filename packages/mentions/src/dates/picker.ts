@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectValues, type Filled, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, Effect, effectValues, type Filled, isRemoteTransaction } from "@editor-components/core";
 import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -12,7 +12,7 @@ export interface DatePicker extends Filled<DateValue> {
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
-const setOpen = defineEffect<number | null>({ map: mapPosOrNull });
+const setOpen = Effect.define<number | null>({ map: mapPosOrNull });
 
 const key = new PluginKey<number | null>("date-picker");
 
@@ -39,7 +39,7 @@ export const dateMentionAttrs = (value: string | DateValue): MentionAttrs | null
   return { id: date.end === null ? date.date : `${date.date}/${date.end}`, kind: "date", label: dateLabel(date), ...date };
 };
 
-/** Whether the editor keeps a date picker's state: it has `defineDateMentions()`. */
+/** Whether the editor keeps a date picker's state: it has `dateMentions()`. */
 export const hasDatePicker = (state: EditorState): boolean => key.getState(state) !== undefined;
 
 /** The date mention whose picker is open, if any. */

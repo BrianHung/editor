@@ -77,13 +77,13 @@ Set up the stylesheets once, as in [Installation](/docs/installation/); the fram
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineEmbed } from "@editor-components/embed";
+import { basicSetup } from "@editor-components/basic";
+import { embed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
 import { providers } from "@/lib/embed-providers";
 
-const extension = union(defineBasicExtension(), defineEmbed({ providers }), defineEmbedViews());
+const extension = union(basicSetup(), embed({ providers }), defineEmbedViews());
 ```
 
 ```tsx
@@ -95,7 +95,7 @@ const extension = union(defineBasicExtension(), defineEmbed({ providers }), defi
 
 <AttrTable head={["Input", "Result"]} rows={api.embed} />
 
-A link pasted on an empty line goes in as a link (an image's or video's address becomes that block first), with a menu under it: Embed (when one of your providers takes the link), Bookmark, or URL. With no `providers`, nothing embeds, and the menu offers Bookmark or URL. Escape keeps the link; undo after a choice gives the link back. `defineEmbed({ paste: "embed" })` embeds supported links at once instead.
+A link pasted on an empty line goes in as a link (an image's or video's address becomes that block first), with a menu under it: Embed (when one of your providers takes the link), Bookmark, or URL. With no `providers`, nothing embeds, and the menu offers Bookmark or URL. Escape keeps the link; undo after a choice gives the link back. `embed({ paste: "embed" })` embeds supported links at once instead.
 
 Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
 
@@ -103,7 +103,7 @@ The nodes are `embed` and `bookmark`. An embed stores only its link and its box:
 
 ### Providers
 
-The package names no site: which links embed is yours to say, as `defineEmbed({ providers })`. A provider is a site: how its links become a frame, and what that frame may do. The first that takes a link wins. Each site below is a recipe in the registry, to copy in and edit like any component, with a comment on why it needs each permission it asks for. A recipe is plain TypeScript that imports only `@editor-components/embed`, and `embed-providers.ts` imports them from beside it, so the folder goes anywhere in any app, shadcn or not. The package itself ships none, on any entry: which sites embed is the app's decision.
+The package names no site: which links embed is yours to say, as `embed({ providers })`. A provider is a site: how its links become a frame, and what that frame may do. The first that takes a link wins. Each site below is a recipe in the registry, to copy in and edit like any component, with a comment on why it needs each permission it asks for. A recipe is plain TypeScript that imports only `@editor-components/embed`, and `embed-providers.ts` imports them from beside it, so the folder goes anywhere in any app, shadcn or not. The package itself ships none, on any entry: which sites embed is the app's decision.
 
 <AttrTable head={["Item", "Export", "Links"]} rows={api.embedProviders} />
 
@@ -119,7 +119,7 @@ The package names no site: which links embed is yours to say, as `defineEmbed({ 
 Any other site is a few lines: an object with its `match`, `sandbox` and `allow`. Give your coding agent a recipe above as the pattern, or write it:
 
 ```ts
-import { defineEmbed, type EmbedProvider } from "@editor-components/embed";
+import { embed, type EmbedProvider } from "@editor-components/embed";
 
 const loom: EmbedProvider = {
   name: "loom",
@@ -134,12 +134,12 @@ const loom: EmbedProvider = {
   allow: ["fullscreen", "picture-in-picture"],
 };
 
-defineEmbed({ providers: [loom] });
+embed({ providers: [loom] });
 ```
 
 <PropsTable rows={api.embedProviderFields} />
 
-`match` returns the frame's `src` and its `aspectRatio` (a video) or starting `height`, or null for a link that isn't its site's. `embedProviders.of(provider)` adds one from elsewhere in the editor's extensions. `defineEmbed({ generic: true })` also embeds any other `https:` page, after your providers; it is off by default, since most sites refuse to be framed.
+`match` returns the frame's `src` and its `aspectRatio` (a video) or starting `height`, or null for a link that isn't its site's. `embedProviders.of(provider)` adds one from elsewhere in the editor's extensions. `embed({ generic: true })` also embeds any other `https:` page, after your providers; it is off by default, since most sites refuse to be framed.
 
 ### Security
 
@@ -149,10 +149,10 @@ The frame is always what a provider makes of the link now, so an iframe pasted f
 
 ### Bookmarks
 
-`defineEmbed({ fetchBookmark })` fills in a bookmark's title, description, picture and icon. It's yours to write, usually a call to your server, which reads the page's `<meta>` tags; the editor never fetches anything itself. Without it, a bookmark shows its link. The fill is the editor's own write, so it lands in every mode and outside the undo history; a card without a title writes its link in a `bookmark-url` slot, so a pasted card that was never looked up is looked up.
+`embed({ fetchBookmark })` fills in a bookmark's title, description, picture and icon. It's yours to write, usually a call to your server, which reads the page's `<meta>` tags; the editor never fetches anything itself. Without it, a bookmark shows its link. The fill is the editor's own write, so it lands in every mode and outside the undo history; a card without a title writes its link in a `bookmark-url` slot, so a pasted card that was never looked up is looked up.
 
 ```ts
-defineEmbed({
+embed({
   fetchBookmark: async (url, signal) => {
     const res = await fetch(`/api/unfurl?url=${encodeURIComponent(url)}`, { signal });
     return res.ok ? res.json() : null; // { title, description, image, icon }

@@ -2,7 +2,7 @@
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { isComposingKey } from "@editor-components/core";
-import { defineLinkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, LinkPopoverLabels, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
 import { keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePortalContainer } from "@editor-components/react";
@@ -22,8 +22,8 @@ const field =
 const button =
   "group size-(--editor-toolbar-button-size) flex-none rounded-(--editor-toolbar-button-radius) border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground disabled:opacity-40 dark:hover:bg-editor-toolbar-hover";
 
-const linkPopover = defineLinkPopover();
-const editOnly = defineLinkPopover({ atCursor: false });
+const linkPopoverExtension = linkPopover();
+const editOnly = linkPopover({ atCursor: false });
 const ALIGNS = ["start", "center", "end"] as const;
 
 /** The link popover's field, for the selection: a toolbar's Link button (`onLink={openLink}`). */
@@ -41,14 +41,14 @@ export interface LinkSuggestion {
  * The link at the cursor, in a Base UI popover under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
- * the --editor-menu-* and --editor-link-* tokens. Needs defineLink; adds defineLinkPopover while mounted.
+ * the --editor-menu-* and --editor-link-* tokens. Needs link; adds linkPopover while mounted.
  *
  * Given `suggestions`, the field has a list under it ("Recents", a heading until a search), narrowed by the typed title, and an
  * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
  * Enter or a click links to the highlighted one.
  */
 export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
-  useExtension(atCursor ? linkPopover : editOnly);
+  useExtension(atCursor ? linkPopoverExtension : editOnly);
   const ready = useEditorState((state) => linkPopoverOf(state) !== null);
   // One part edits a link at a time: while a toolbar holds the field, the popover and its focus watch go.
   const inToolbar = useEditorState(editsInToolbar);

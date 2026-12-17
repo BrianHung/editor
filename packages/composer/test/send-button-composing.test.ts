@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
-import { connectComposer, defineComposer, sendMessage } from "../src";
+import { connectComposer, composer, sendMessage } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -11,7 +11,7 @@ afterEach(() => current?.destroy());
 // the view, as `useComposer().send()` does; on Android a word is composing whenever one is typed,
 // and the button keeps the text's focus (keepFocus), so the composition is still open at the press.
 test("the Send button sends while an IME composes the word typed last", async () => {
-  current = setup(union(defineComposer(), defineBasicExtension()));
+  current = setup(union(composer(), basicSetup()));
   const onSend = vi.fn();
   connectComposer(current.view, { onSend });
   current.type("hello");

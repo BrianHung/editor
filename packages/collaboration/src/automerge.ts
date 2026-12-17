@@ -2,7 +2,7 @@ import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
   addEffects,
-  definePlugin,
+  plugins,
   type Extension,
   isRemoteTransaction,
   keepsBlockMarks,
@@ -28,7 +28,7 @@ export interface AutomergeCursor {
   head: A.Cursor;
 }
 
-/** What `defineAutomergeCursors` reads from presence: each person's `user` and `cursor` channels. */
+/** What `automergeCursors` reads from presence: each person's `user` and `cursor` channels. */
 export interface AutomergeCursorPresence {
   user?: { name: string; color: string } | undefined;
   cursor?: AutomergeCursor | null | undefined;
@@ -60,7 +60,7 @@ export interface AutomergeDocHandle {
   doc(): A.Doc<unknown> | undefined;
 }
 
-/** Options for `defineAutomergeCursors`. */
+/** Options for `automergeCursors`. */
 export interface AutomergeCursorsOptions {
   /** The handle @automerge/prosemirror's `syncPlugin` edits through. */
   handle: AutomergeDocHandle;
@@ -191,7 +191,7 @@ const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
  * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
  * on the `cursor` channel while it has focus.
  */
-export function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
+export function automergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const text: Text = { handle, path, adapter };
 
@@ -223,10 +223,10 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
-  return union(collaborationCursors({ activity }), definePlugin([listen, publish]), published);
+  return union(collaborationCursors({ activity }), plugins.of([listen, publish]), published);
 }
 
-/** Options for `defineAutomergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */
+/** Options for `automergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */
 export interface AutomergeSyncOptions<T = unknown> {
   /** The document the text is in: a `DocHandle` from automerge-repo, or anything of its shape. */
   handle: DocHandle<T>;
@@ -282,7 +282,7 @@ function showing(tr: Transaction, held: Node): Transaction {
  * dispatches, so it is given the handle through one that notes when it is applying another peer's
  * change, and the first transaction dispatched meanwhile, the change, is marked `remoteEffect`.
  * What plugins append to it, or a plugin view dispatches in answer, is this editor's own. Automerge
- * has no undo manager of its own: undo is the editor's history (`defineHistory`). Made once per
+ * has no undo manager of its own: undo is the editor's history (`history`). Made once per
  * schema, so a reconfigure keeps it. Its blocks carry attributes only as the adapter maps them, and
  * the nodes around them none, so it keeps no marks on blocks (`keepsBlockMarks`): a suggestion
  * recorded as blocks replaced is refused.
@@ -292,7 +292,7 @@ function showing(tr: Transaction, held: Node): Transaction {
  * throw on (docs/upstream/automerge-prosemirror-batches.md). So the change it dispatches is made to
  * show what the replica holds (`showing`), and one it threw on is drawn from that alone.
  */
-export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
+export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
   // The peer's change the binding is applying, until it dispatches it.
   let applying: { doc: A.Doc<T> } | null = null;
   type Listener = Parameters<DocHandle<T>["on"]>[1];
@@ -326,7 +326,7 @@ export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncO
   let made: { schema: Schema; adapter: SchemaAdapter; plugin: ReturnType<typeof syncPlugin> } | null = null;
   return union(
     keepsBlockMarks.of(false),
-    definePlugin(({ schema }) => {
+    plugins.of(({ schema }) => {
       if (made?.schema !== schema) {
         const mapped = withSchema(adapter, schema);
         made = { schema, adapter: mapped, plugin: syncPlugin({ adapter: mapped, handle: noting, path }) };

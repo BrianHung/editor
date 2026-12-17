@@ -1,8 +1,8 @@
 import { Fragment, type Mark, type Node, type Schema } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { changedRanges } from "./changes";
-import { defineNodeAttr, definePlugin } from "./config";
-import { defineFacet, type Extension, union } from "./facet";
+import { nodeAttr, plugins } from "./config";
+import { Facet, type Extension, union } from "./facet";
 import { isRemoteTransaction, isUndoRedo } from "./transaction";
 
 // Marks on nodes other than text (a block suggested for deletion, a bold mention) are a part of a
@@ -15,7 +15,7 @@ import { isRemoteTransaction, isUndoRedo } from "./transaction";
  * collaboration binding whose replica can't hold them says false, and what would put
  * one there (a suggestion recorded as its blocks replaced) is refused. True by default.
  */
-export const keepsBlockMarks = defineFacet<boolean, boolean>({ combine: (values) => values.every((keeps) => keeps), name: "keepsBlockMarks" });
+export const keepsBlockMarks = Facet.define<boolean, boolean>({ combine: (values) => values.every((keeps) => keeps), name: "keepsBlockMarks" });
 
 /** The attribute a node's marks are written to. */
 const ATTR = "nodeMarks";
@@ -49,8 +49,8 @@ const agrees = (node: Node) => JSON.stringify(encoded(node.marks)) === JSON.stri
  */
 export function nodeMarksAsAttrs(): Extension<never, never> {
   return union(
-    defineNodeAttr({ type: (type) => !type.isText && type !== type.schema.topNodeType, attr: ATTR, default: null }),
-    definePlugin(
+    nodeAttr.of({ type: (type) => !type.isText && type !== type.schema.topNodeType, attr: ATTR, default: null }),
+    plugins.of(
       new Plugin({
         appendTransaction(transactions, _old, state) {
           if (!transactions.some((tr) => tr.docChanged)) return null;

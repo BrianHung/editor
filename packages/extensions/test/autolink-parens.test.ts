@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
@@ -14,7 +14,7 @@ const hrefs = (ed: ReturnType<typeof setup>) => {
 };
 
 test("a typed URL that ends in its own `)` is linked whole", () => {
-  const ed = setup(defineBasicExtension(), "<p></p>");
+  const ed = setup(basicSetup(), "<p></p>");
   ed.select(1);
   ed.type("see https://en.wikipedia.org/wiki/Rust_(programming_language) ");
   expect(hrefs(ed)).toEqual(["https://en.wikipedia.org/wiki/Rust_(programming_language)"]);
@@ -22,7 +22,7 @@ test("a typed URL that ends in its own `)` is linked whole", () => {
 });
 
 test("a typed URL in parentheses still leaves the closing one out", () => {
-  const ed = setup(defineBasicExtension(), "<p></p>");
+  const ed = setup(basicSetup(), "<p></p>");
   ed.select(1);
   ed.type("(see https://a.com/x) ");
   expect(hrefs(ed)).toEqual(["https://a.com/x"]);

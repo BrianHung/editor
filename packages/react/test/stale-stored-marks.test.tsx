@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
@@ -19,7 +19,7 @@ function Probe() {
 
 test("⌘B on a caret, then a plugin view's meta-only transaction from the state the view still shows, keeps bold stored", async () => {
   render(
-    <Editor.Root extension={defineBasicExtension()} defaultContent="<p>hello</p>">
+    <Editor.Root extension={basicSetup()} defaultContent="<p>hello</p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,

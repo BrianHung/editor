@@ -1,13 +1,13 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { definePageTitle } from "@editor-components/page";
+import { basicSetup } from "@editor-components/basic";
+import { pageTitle } from "@editor-components/page";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { BlockSelection, defineBlockSelection, isBlockSelection } from "../src";
+import { BlockSelection, blockSelection, isBlockSelection } from "../src";
 
-const base = union(defineBasicExtension(), defineBlockSelection({ marquee: false }));
-const titled = union(definePageTitle(), base);
+const base = union(basicSetup(), blockSelection({ marquee: false }));
+const titled = union(pageTitle(), base);
 
 test("⌘A twice on a page selects the blocks, not the title", () => {
   const { view, press } = setup(titled, "<h1 data-node=title>Plan</h1><p>one</p><p>two</p>");

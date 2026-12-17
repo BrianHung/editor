@@ -1,4 +1,4 @@
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection, type Transaction } from "prosemirror-state";
@@ -14,10 +14,10 @@ import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 import { MenuPlacement } from "@/components/ui/menu-placement";
 import { openLink } from "@/components/ui/link-popover";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import {
@@ -187,8 +187,8 @@ function TypeOnMount({ text }: { text: string }) {
   return null;
 }
 
-const page = definePage();
-const flatPage = definePage({ lists: "flat" });
+const pageExtension = page();
+const flatPage = page({ lists: "flat" });
 
 /** The `@` menu with what the style's own lists: users and issues, people and pages. */
 function StyleMentions({ appStyle }: { appStyle: Style }) {
@@ -298,7 +298,7 @@ export function GalleryPage() {
           files={registryFiles("formatting-toolbar")}
           appStyle={appStyle}
         >
-          <Editor.Root extension={page} defaultContent={SAMPLES.toolbar}>
+          <Editor.Root extension={pageExtension} defaultContent={SAMPLES.toolbar}>
             <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) shadow-editor-menu" />
             <Editor.Content aria-label={`${appStyle.label} formatting sample`} />
           </Editor.Root>
@@ -346,9 +346,9 @@ export function GalleryPage() {
 
 /** The message box of a style that has none of its own: the text, and send under it. */
 function PlainComposer({ children, ...props }: StyleComposerProps) {
-  const [message] = React.useState(() => union(defineComposer(), defineMessage()));
+  const [messageText] = React.useState(() => union(composer(), message()));
   return (
-    <Editor.Root extension={message}>
+    <Editor.Root extension={messageText}>
       <MessageComposer {...props}>
         <MessageComposer.Content />
         <MessageComposer.Footer>

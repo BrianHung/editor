@@ -1,7 +1,7 @@
 import { addEffects, getHTML, getText, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
+import { basicSetup } from "@editor-components/basic";
+import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -15,7 +15,7 @@ import {
   dateSuggestions,
   dateValueOf,
   dayAndTime,
-  defineDateMentions,
+  dateMentions,
   firstDayOfWeek,
   formatDateRange,
   formatLongDate,
@@ -35,7 +35,7 @@ function formatDate(...args: Parameters<typeof formatDateRange>): string {
 }
 import { hasDatePicker } from "#internal";
 import { openDatePickerAt } from "../src/dates/picker";
-import { defineMentions } from "../src";
+import { mentions } from "../src";
 
 // A Wednesday.
 const today = "2026-12-09";
@@ -214,7 +214,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineNotionPaste(), defineMentions(), defineDateMentions()), content));
+const page = (content = "<p>Due</p>") => (current = setup(union(basicSetup(), notionPaste(), mentions(), dateMentions()), content));
 
 test("Notion's dates paste as date mentions, a range with its end", () => {
   const { view } = page("<p></p>");
@@ -235,8 +235,8 @@ test("Notion's dates paste as date mentions, a range with its end", () => {
 });
 
 describe("date mentions", () => {
-  test("without defineDateMentions, one still goes in, as written out, and no picker opens", () => {
-    const { view, run, select } = (current = setup(union(defineBasicExtension(), defineMentions()), "<p>Due</p>"));
+  test("without dateMentions, one still goes in, as written out, and no picker opens", () => {
+    const { view, run, select } = (current = setup(union(basicSetup(), mentions()), "<p>Due</p>"));
     expect(hasDatePicker(view.state)).toBe(false);
     select(4);
     run(insertDateMention("2026-12-25", { open: true }));
@@ -350,7 +350,7 @@ describe("date mentions", () => {
   });
 
   test("the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does", () => {
-    const extension = union(defineBasicExtension(), defineMentions(), defineDateMentions());
+    const extension = union(basicSetup(), mentions(), dateMentions());
     const { peers, sync } = collabPeers("<p>Due</p><p>Later</p>", { ada: extension, bob: extension }, { wholeDocument: true });
     const [ada, bob] = peers;
     if (!ada || !bob) throw new Error("No peers.");
@@ -371,7 +371,7 @@ describe("date mentions", () => {
   test("Alt+ArrowDown beside a date opens its picker, mentions selectable or not", () => {
     for (const selectable of [true, false]) {
       current?.destroy();
-      const { view, run, select, press } = (current = setup(union(defineBasicExtension(), defineMentions({ selectable }), defineDateMentions()), "<p>Due</p>"));
+      const { view, run, select, press } = (current = setup(union(basicSetup(), mentions({ selectable }), dateMentions()), "<p>Due</p>"));
       select(4);
       run(insertDateMention("2026-12-09"));
       // The cursor is after it, past its space.

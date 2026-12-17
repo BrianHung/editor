@@ -1,13 +1,13 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { defineColumns, insertColumns } from "../src";
+import { columns, insertColumns } from "../src";
 
-// A page's title, as `definePageTitle` makes it: `doc` holds `title block+`.
+// A page's title, as `pageTitle` makes it: `doc` holds `title block+`.
 const titled = union(
-  defineBasicExtension(),
-  defineColumns(),
+  basicSetup(),
+  columns(),
   withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
   defineNodes({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
 );

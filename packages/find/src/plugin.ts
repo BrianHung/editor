@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectValues, isEditable, isRemoteTransaction, transactionListener } from "@editor-components/core";
+import { addEffects, Effect, effectValues, isEditable, isRemoteTransaction, transactionListener } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -48,7 +48,7 @@ interface PluginState {
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = defineEffect<PluginState>();
+const setFind = Effect.define<PluginState>();
 
 const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 
@@ -129,7 +129,7 @@ function reveal(element: Element | null) {
 
 /**
  * Whether find is open, and its query and options. The matching, the marks and the replacing are
- * prosemirror-search's `search()` plugin, which `defineFind` adds next to it. A selected match is
+ * prosemirror-search's `search()` plugin, which `find` adds next to it. A selected match is
  * brought into view below a find bar over the text, which keeps its height as its scroller's scroll
  * padding: while the bar has focus, ProseMirror doesn't scroll to the selection, so this does, and
  * while the text has it (⌘G), this scrolls in ProseMirror's place, which knows no scroll padding.

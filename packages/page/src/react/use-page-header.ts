@@ -10,7 +10,7 @@ export interface UsePageAttrs extends PageAttrs {
   editable: boolean;
 }
 
-/** The page's settings, to draw a header or a settings menu from. Add `definePageAttrs()` to the editor. */
+/** The page's settings, to draw a header or a settings menu from. Add `pageAttrs()` to the editor. */
 export function usePageAttrs(): UsePageAttrs {
   const view = useEditorView();
   const editable = useEditable();

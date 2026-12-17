@@ -1,18 +1,15 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { toggleBold } from "../src/bold";
-import { defineMarkdownMarks } from "../src/markdown-marks";
+import { markdownMarks } from "../src/markdown-marks";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 test("marked text shows its Markdown, nested as written, kept up as marks change, and never in the document", () => {
-  const { view, run, select } = (current = setup(
-    union(defineBasicExtension(), defineMarkdownMarks()),
-    "<p>a <strong>b <em>c</em></strong> <code>d</code></p>",
-  ));
+  const { view, run, select } = (current = setup(union(basicSetup(), markdownMarks()), "<p>a <strong>b <em>c</em></strong> <code>d</code></p>"));
   const shown = () => view.dom.textContent;
   expect(shown()).toBe("a **b *c*** `d`");
   select(1, 2);
@@ -23,7 +20,7 @@ test("marked text shows its Markdown, nested as written, kept up as marks change
 
 test("at the caret, only the runs it is in or beside show theirs, and only the marks asked for", () => {
   const { view, select } = (current = setup(
-    union(defineBasicExtension(), defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" })),
+    union(basicSetup(), markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" })),
     "<p>a <strong>b <em>c</em></strong> <code>d</code></p><p><em>e</em></p>",
   ));
   const shown = () => view.dom.textContent;

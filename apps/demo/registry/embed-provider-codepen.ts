@@ -1,6 +1,6 @@
 import type { EmbedProvider } from "@editor-components/embed";
 
-/** CodePen: a pen (`codepen.io/<user>/pen/<id>`), showing its result, 400px tall. Pass it to `defineEmbed({ providers: [codepen] })`. */
+/** CodePen: a pen (`codepen.io/<user>/pen/<id>`), showing its result, 400px tall. Pass it to `embed({ providers: [codepen] })`. */
 export const codepen: EmbedProvider = {
   name: "codepen",
   title: "CodePen",

@@ -7,8 +7,8 @@ import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestion
 
 /**
  * A change to review, from either source: a suggestion recorded as it was made
- * (`defineSuggestions`, `proposeEdit`), or a block changed since the document a review compares
- * against (`defineReview`, `showReview`). Both are accepted, rejected and stepped through the same way.
+ * (`suggestions`, `proposeEdit`), or a block changed since the document a review compares
+ * against (`review`, `showReview`). Both are accepted, rejected and stepped through the same way.
  */
 export interface Change {
   id: string;

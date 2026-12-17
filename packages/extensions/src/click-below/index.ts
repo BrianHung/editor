@@ -1,9 +1,9 @@
-import { definePlugin, insertParagraph, isDOMElement, Priority, withPriority } from "@editor-components/core";
+import { plugins, insertParagraph, isDOMElement, Priority, withPriority } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
-/** Options for `defineClickBelow`. */
+/** Options for `clickBelow`. */
 export interface ClickBelowOptions {
   /** The block a click below the last one starts. Default `paragraph`. */
   node?: string | undefined;
@@ -22,12 +22,12 @@ function isBelowLastBlock(view: EditorView, y: number) {
  * A click in the space below the last block puts the cursor in an empty text block at the end: the
  * last block, when it is one, or a new one after it. So there is always somewhere to keep writing
  * after a toggle heading, a table or a code block, without keeping an empty paragraph at the end
- * of every document (that is `defineTrailingNode`).
+ * of every document (that is `trailingNode`).
  */
-export function defineClickBelow({ node = "paragraph" }: ClickBelowOptions = {}) {
+export function clickBelow({ node = "paragraph" }: ClickBelowOptions = {}) {
   // Before the gap cursor's own click, which would put a gap cursor after a last table or code block.
   return withPriority(
-    definePlugin(
+    plugins.of(
       ({ schema }) =>
         new Plugin({
           key,

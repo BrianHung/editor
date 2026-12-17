@@ -5,7 +5,7 @@ Not filed; filing needs the user's yes. For `@automerge/prosemirror`, against 0.
 `@automerge/prosemirror` and `prosemirror-history` (the collaboration fuzz's SEED=332 with two
 Automerge peers at FUZZ_RUNS=1000, shrunk to four edits), so it turns red when a release fixes it.
 Audit 29's four failing two-peer seeds (332, 413, 875, 954) were all this: each passes when the
-harness applies one change at a time in causal order. `defineAutomergeSync` works around it (below).
+harness applies one change at a time in causal order. `automergeSync` works around it (below).
 
 ---
 
@@ -40,7 +40,7 @@ document against `pmDocFromSpans` of the result and replace what differs.
 
 ### What we do meanwhile
 
-`defineAutomergeSync` checks each change the plugin dispatches against the document its replica
+`automergeSync` checks each change the plugin dispatches against the document its replica
 holds (`pmDocFromSpans`), and replaces the top-level blocks that differ; a change the plugin throws
 on is drawn from that alone. With that, the fuzz also toggles marks among three Automerge peers,
 which `automerge-prosemirror-marks.md`'s bug had kept it from.

@@ -1,4 +1,4 @@
-import { defineMarkdown, type MarkdownItPlugin, type MarkdownSerializerState, type StateCore, type Token, writeContainer } from "@editor-components/markdown";
+import { markdownRules, type MarkdownItPlugin, type MarkdownSerializerState, type StateCore, type Token, writeContainer } from "@editor-components/markdown";
 import { type Node, Schema } from "prosemirror-model";
 import { toggles } from "./toggle-list";
 import { flatListAttrsOf } from "@editor-components/extensions/flat-list";
@@ -181,7 +181,7 @@ const flatItems: MarkdownItPlugin = (md) => {
  * plain item is its blocks, its line and those under it one after another.
  */
 export const defineFlatListMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     containers: { list: (node) => runOf(node) === "toggle" },
     nodes: {
       list: (state, node, parent, index) => {

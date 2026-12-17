@@ -22,14 +22,14 @@ import demo from "@/pages/examples/message-parts/demo.tsx?raw";
 Import the parts and assemble them:
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { Message } from "@editor-components/message/react";
 
 // `markdown` is parsed with each package's Markdown rules.
-const messages = union(defineBasicExtension(), defineExtensionsMarkdown(), defineCodeBlockMarkdown());
+const messages = union(basicSetup(), defineExtensionsMarkdown(), defineCodeBlockMarkdown());
 
 <Message.Root extension={messages} markdown={content} streaming>
   <Message.Content />

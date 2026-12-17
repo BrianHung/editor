@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineColor } from "@editor-components/extensions/color";
+import { basicSetup } from "@editor-components/basic";
+import { color } from "@editor-components/extensions/color";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 
-const extension = union(defineBasicExtension(), defineColor());
+const extension = union(basicSetup(), color());
 
 export function FormattingToolbarDemo() {
   return (

@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
@@ -18,8 +18,8 @@ const copyAll = (ed: ReturnType<typeof setup>) => {
 };
 
 test("control: a nested toggle list copied into a flat-list editor is a toggle", () => {
-  const from = setup(defineBasicExtension(), `<ul data-node="toggle_list"><li><p>t</p><p>body</p></li></ul>`);
-  const into = setup(defineBasicExtension({ lists: "flat" }), "<p></p>");
+  const from = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>t</p><p>body</p></li></ul>`);
+  const into = setup(basicSetup({ lists: "flat" }), "<p></p>");
   into.select(1);
   paste(into.view, copyAll(from));
   expect(into.doc()).toBe('doc(list(paragraph("t"), paragraph("body")))');
@@ -29,8 +29,8 @@ test("control: a nested toggle list copied into a flat-list editor is a toggle",
 });
 
 test("a flat toggle copied into a nested-list editor is a toggle list", () => {
-  const from = setup(defineBasicExtension({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>t</p><p>body</p></li></ul>`);
-  const into = setup(defineBasicExtension(), "<p></p>");
+  const from = setup(basicSetup({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>t</p><p>body</p></li></ul>`);
+  const into = setup(basicSetup(), "<p></p>");
   into.select(1);
   paste(into.view, copyAll(from));
   expect(into.doc()).toBe('doc(toggle_list(list_item(paragraph("t"), paragraph("body"))))');

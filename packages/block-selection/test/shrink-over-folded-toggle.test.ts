@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { defineBlockSelection, isBlockSelection } from "../src";
+import { blockSelection, isBlockSelection } from "../src";
 
-const extension = union(defineBasicExtension(), defineBlockSelection({ marquee: false }));
+const extension = union(basicSetup(), blockSelection({ marquee: false }));
 let ed: ReturnType<typeof setup> | undefined;
 afterEach(() => ed?.destroy());
 

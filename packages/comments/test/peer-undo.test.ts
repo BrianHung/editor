@@ -1,13 +1,13 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineMarks, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import { splitBlock } from "prosemirror-commands";
 import { undo } from "prosemirror-history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { addComment, commentsOf, defineComments } from "../src";
+import { addComment, commentsOf, comments } from "../src";
 
-const extension = union(defineBasicExtension(), defineComments());
+const extension = union(basicSetup(), comments());
 const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, to }) => `${id} ${from}-${to}`);
 
 type Peer = NonNullable<ReturnType<typeof collabPeers>["peers"][number]>;

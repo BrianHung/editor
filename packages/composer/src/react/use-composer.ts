@@ -59,13 +59,13 @@ export interface UseComposer {
    * `useAutocomplete()`.
    */
   menuAnchor: Element | VirtualAnchor | null;
-  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRules` holding it back. */
+  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRule` holding it back. */
   canSend: boolean;
-  /** Why the message can't go, from one of the `sendRules`, or null: for a hint beside the box ("1 character too long"). */
+  /** Why the message can't go, from one of the `sendRule`, or null: for a hint beside the box ("1 character too long"). */
   refusal: string | null;
   /** The files in the tray, each with its upload's status; how far each has got is `uploadProgressOf(view)`. */
   attachments: readonly Attachment[];
-  /** Whether the box takes files: it was made with `defineComposer({ attachments: true })`. Without, `addFiles` takes none. */
+  /** Whether the box takes files: it was made with `composer({ attachments: true })`. Without, `addFiles` takes none. */
   canAttach: boolean;
   /** Put files in the tray, from a picker of yours: they start uploading. Returns whether they went in. */
   addFiles(files: Iterable<File>): boolean;
@@ -75,7 +75,7 @@ export interface UseComposer {
   retry(id: string): boolean;
   /**
    * Send the message, or save the edit, as the send key does: it runs `sendMessage`, so the command's
-   * handlers apply, and a message one of the `sendRules` holds back is refused, for `onRefused` to say
+   * handlers apply, and a message one of the `sendRule` holds back is refused, for `onRefused` to say
    * why. Returns whether it went.
    */
   send(): boolean;
@@ -102,7 +102,7 @@ export const isStreaming = (state: EditorState) => !!composerOf(state)?.streamin
 
 /**
  * The box's state and what it can do, for a part of your own anywhere in an editor with
- * `defineComposer()`: a send button that turns into a voice button while empty, inside the box or
+ * `composer()`: a send button that turns into a voice button while empty, inside the box or
  * outside it. What `Composer.Root` measures (`isMultiline`, `isFocused`, `menuAnchor`) is its own,
  * and false or null outside one.
  */
@@ -111,7 +111,7 @@ export function useComposer(): UseComposer {
   const view = useEditorView();
   const run = useCommand();
   const defined = useEditorState((state) => !!composerOf(state));
-  if (!defined) throw editorError("composer/missing-extension", "useComposer: put defineComposer() in the editor's extension.");
+  if (!defined) throw editorError("composer/missing-extension", "useComposer: put composer() in the editor's extension.");
   const empty = useEditorState(isComposerEmpty);
   const pending = useEditorState(isSending);
   const editing = useEditorState(isEditing);
@@ -138,10 +138,7 @@ export function useComposer(): UseComposer {
       canAttach,
       addFiles: (files: Iterable<File>) => {
         if (!canAttach && process.env.NODE_ENV !== "production")
-          logWarning(
-            "composer/no-attachments",
-            "useComposer().addFiles: the box takes no files. Make its extension with defineComposer({ attachments: true }).",
-          );
+          logWarning("composer/no-attachments", "useComposer().addFiles: the box takes no files. Make its extension with composer({ attachments: true }).");
         return run(addAttachments(files));
       },
       removeAttachment: (id: string) => run(removeAttachment(id)),

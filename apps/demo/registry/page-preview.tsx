@@ -1,12 +1,12 @@
 "use client";
 
 import type { Content, Extension } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-const basic = defineBasicExtension();
+const basic = basicSetup();
 
 /** Takes the preview out of focus and the pointer's reach: the `inert` property, which React 18 doesn't set as a prop. */
 const inert = (el: HTMLElement | null) => {
@@ -16,7 +16,7 @@ const inert = (el: HTMLElement | null) => {
 export interface PagePreviewProps extends Omit<ComponentProps<"div">, "content"> {
   /** The page's content, as `Editor.Root` takes it: HTML, ProseMirror JSON or a node. A new value redraws it. */
   content: Content;
-  /** The page's extensions, so its blocks draw as they do on the page. Default `defineBasicExtension()`. */
+  /** The page's extensions, so its blocks draw as they do on the page. Default `basicSetup()`. */
   extension?: Extension | undefined;
   /** The page's name, for assistive technology; the preview itself is a picture of it. */
   label: string;

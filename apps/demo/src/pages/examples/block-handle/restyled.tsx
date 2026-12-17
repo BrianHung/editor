@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineBlockSelection } from "@editor-components/block-selection";
+import { basicSetup } from "@editor-components/basic";
+import { blockSelection } from "@editor-components/block-selection";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { CSSProperties } from "react";
 import { BlockHandle } from "@/components/ui/block-handle";
 
-const extension = union(defineBasicExtension(), defineBlockSelection());
+const extension = union(basicSetup(), blockSelection());
 
 const tokens = {
   "--editor-handle-foreground": "#7c3aed",

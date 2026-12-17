@@ -1,6 +1,6 @@
-import { addEffects, attrsReader, defineEffect, defineNodes, definePlugin, effectValues, isDOMElement, union } from "@editor-components/core";
+import { addEffects, attrsReader, Effect, defineNodes, plugins, effectValues, isDOMElement, union } from "@editor-components/core";
 import { changedMapping, changedRanges } from "@editor-components/core/internal";
-import { blockTypes } from "@editor-components/extensions/block-types";
+import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
@@ -125,7 +125,7 @@ function outlineIn(state: EditorState): Outline {
 
 /**
  * The headings in a state, in order: `[{ id, level, text }]`, leaving out those with no words. With
- * `defineTableOfContents()` they are kept as the document changes, and an edit that changes none of
+ * `tableOfContents()` they are kept as the document changes, and an edit that changes none of
  * them, typing above one included, keeps the same array, so a view that draws them doesn't redraw.
  * Without it they are read once per document asked about.
  */
@@ -158,7 +158,7 @@ const targetKey = new PluginKey<Target | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
-const setTarget = defineEffect<Target>();
+const setTarget = Effect.define<Target>();
 
 const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -215,7 +215,7 @@ export const scrollToHeading =
 
 /** The table of contents block's attributes. */
 export interface TableOfContentsAttrs {
-  /** A text color: a palette's name (`"blue"`) or a CSS color, as `defineColor` takes them; null for the muted default. */
+  /** A text color: a palette's name (`"blue"`) or a CSS color, as `color` takes them; null for the muted default. */
   color: string | null;
 }
 
@@ -290,12 +290,12 @@ export const setTableOfContentsColor =
  * A table of contents: the `table_of_contents` block, the headings kept in plugin state
  * (`headingsOf`), and the mark on the heading `scrollToHeading` went to.
  */
-export function defineTableOfContents() {
+export function tableOfContents() {
   return union(
     defineNodes({ table_of_contents: tableOfContentsSpec }),
-    definePlugin(outlinePlugin),
-    definePlugin(targetPlugin),
-    blockTypes.of({
+    plugins.of(outlinePlugin),
+    plugins.of(targetPlugin),
+    blockType.of({
       id: "table-of-contents",
       title: "Table of contents",
       description: "Show an outline of your page.",

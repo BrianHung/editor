@@ -1,6 +1,6 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { keymap, Priority, withPriority } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 import { type FindOptions, openFind } from "@editor-components/find";
 import { defaultAction, fieldKeyDown, useEditorView, useExtension, useMergedRef } from "@editor-components/react";
@@ -94,7 +94,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     useMemo(
       () =>
         withPriority(
-          defineKeymap({
+          keymap.of({
             "Mod-f": (state, dispatch) => {
               if (!openFind(state, dispatch)) return false;
               if (dispatch) focusField(field.current);

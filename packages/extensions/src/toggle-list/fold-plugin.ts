@@ -1,6 +1,6 @@
 import {
   ariaKeyShortcuts,
-  definePlugin,
+  plugins,
   deleteBackward,
   deleteForward,
   effectValues,
@@ -199,10 +199,10 @@ const foldPlugin = (labels: ToggleLabels) =>
   });
 
 /** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins at a toggle's edges, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
-export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
+export const folding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
     union(
-      definePlugin(foldPlugin({ ...english, ...labels })),
+      plugins.of(foldPlugin({ ...english, ...labels })),
       toggleFold.keymap,
       enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
       deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),

@@ -1,7 +1,7 @@
 import { onEffect, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
+import { basicSetup } from "@editor-components/basic";
+import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import {
   closeMath,
   closeMathTo,
-  defineMath,
+  math,
   insertMathBlock,
   insertMathInline,
   mathEditingOf,
@@ -22,8 +22,7 @@ import { mathClipboardText } from "../src/clipboard";
 import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, edit: MathEditMode = "popover") =>
-  (current = setup(union(defineBasicExtension(), defineNotionPaste(), defineMath({ edit })), content));
+const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(basicSetup(), notionPaste(), math({ edit })), content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {
@@ -144,7 +143,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   });
 
   test("two people editing one equation's source merge", () => {
-    const extension = union(defineBasicExtension(), defineMath({ edit }));
+    const extension = union(basicSetup(), math({ edit }));
     const { peers, sync } = collabPeers("<p>a<span data-node='math_inline'>x</span>b</p>", { ann: extension, bo: extension });
     const [ann, bo] = peers as [(typeof peers)[0], (typeof peers)[0]];
     for (const [peer, latex] of [
@@ -217,7 +216,7 @@ test("Notion's equations paste as equations, inline and block", () => {
 });
 
 describe("block equations only", () => {
-  const blocksOnly = (content?: string) => (current = setup(union(defineBasicExtension(), defineNotionPaste(), defineMath({ inline: false })), content));
+  const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), notionPaste(), math({ inline: false })), content));
 
   test("pasted inline math is its TeX in the line; displayed math is still a block equation", () => {
     const { view, doc } = blocksOnly("<p></p>");
@@ -266,8 +265,8 @@ test("each opening in a popover is an event, the same equation opened again incl
   const opened: number[] = [];
   const { view, run, destroy } = setup(
     union(
-      defineBasicExtension(),
-      defineMath(),
+      basicSetup(),
+      math(),
       onEffect(mathOpened, (pos) => opened.push(pos)),
     ),
     '<p>a <span data-node="math_inline">x</span> b</p>',
@@ -285,8 +284,8 @@ test("each opening in a popover is an event, the same equation opened again incl
 
 describe("code-block's commands leave an equation alone, whichever extension comes first", () => {
   const orders = {
-    "basic first": () => union(defineBasicExtension(), defineMath({ edit: "in-place" })),
-    "math first": () => union(defineMath({ edit: "in-place" }), defineBasicExtension()),
+    "basic first": () => union(basicSetup(), math({ edit: "in-place" })),
+    "math first": () => union(math({ edit: "in-place" }), basicSetup()),
   };
   test.each(Object.entries(orders))("%s", (_, extension) => {
     const { view, select, press, doc } = (current = setup(extension(), '<div data-node="math_block">x^2</div>'));

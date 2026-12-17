@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import type { Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { defineColumns } from "../src";
+import { columns } from "../src";
 import { type UseColumnResize, useColumnResize } from "../src/react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -41,7 +41,7 @@ async function mount(content = "<p>x</p><div data-node='column_list'><div data-n
   const root = createRoot(place);
   await act(async () =>
     root.render(
-      <Editor.Root extension={union(defineBasicExtension(), defineColumns())} defaultContent={content}>
+      <Editor.Root extension={union(basicSetup(), columns())} defaultContent={content}>
         <Editor.Content />
         <Probe />
       </Editor.Root>,

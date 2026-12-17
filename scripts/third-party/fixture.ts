@@ -1,16 +1,16 @@
 // Each extension point a package outside this repo uses, through the published entries only: typed by
 // declaration merging (each `@ts-expect-error` fails the type-check if the merge didn't reach the
 // type), then dispatched once in an editor, failing unless it took effect.
-import { autocompleteOf, closeCompletion, type CompletionSource, completionSources, openCompletion } from "@editor-components/autocomplete";
-import { defineBasicExtension } from "@editor-components/basic";
+import { autocompleteOf, closeCompletion, type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
+import { basicSetup } from "@editor-components/basic";
 import { createState, dispatchTransaction, nodeComponents, resolveExtension, union } from "@editor-components/core";
-import { defineEmbed, type EmbedProvider, embedProviders, insertEmbed } from "@editor-components/embed";
+import { embed, type EmbedProvider, embedProvider, insertEmbed } from "@editor-components/embed";
 import { insertMedia } from "@editor-components/media";
 import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { defineAudio } from "./audio";
+import { audio } from "./audio";
 import "./framework";
-import { defineWikiPaste, WIKI } from "./paste-source";
+import { wikiPaste, WIKI } from "./paste-source";
 
 const check = (ok: boolean, what: string) => {
   if (!ok) throw new Error(`third party: ${what}`);
@@ -27,12 +27,12 @@ const clips: EmbedProvider = {
   sandbox: ["allow-scripts"],
 };
 const extension = union(
-  defineBasicExtension(),
-  defineAudio(),
-  defineEmbed(),
-  embedProviders.of(clips),
-  completionSources.of(people),
-  defineWikiPaste(),
+  basicSetup(),
+  audio(),
+  embed(),
+  embedProvider.of(clips),
+  completionSource.of(people),
+  wikiPaste(),
   nodeComponents.of({ name: "audio", component: (node, doc) => Object.assign(doc.createElement("audio"), { src: node.attrs.src }) }),
 );
 

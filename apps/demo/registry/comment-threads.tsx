@@ -1,5 +1,5 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { defineComposer, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
+import { composer, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
@@ -7,8 +7,8 @@ import { Editor, useEditorView, useIsomorphicLayoutEffect, usePortalContainer } 
 import { type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { CommentComposer } from "@/components/comment-composer";
-import { defineMessage } from "@/components/message-composer";
-import { defineMessageView, Message } from "@/components/message";
+import { message } from "@/components/message-composer";
+import { messageView, Message } from "@/components/message";
 import { Popover } from "@/components/ui/popover";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -22,7 +22,7 @@ export interface ThreadMessage {
 /** Each comment's thread, by its anchor's id: the comment, then its replies. */
 export type Threads = ReadonlyMap<string, readonly ThreadMessage[]>;
 
-const VIEW = defineMessageView();
+const VIEW = messageView();
 
 export interface CommentThreadsProps {
   threads: Threads;
@@ -38,7 +38,7 @@ export interface CommentThreadsProps {
 const initials = (author: string) => <UserAvatar name={author} size={20} color="var(--editor-accent)" fontSize={11} />;
 
 /**
- * The page's comments (`defineComments`), with their threads kept by the app: a count in the margin
+ * The page's comments (`comments`), with their threads kept by the app: a count in the margin
  * beside each block with any, one more beside the selection's block while a comment on it is being
  * written, and the thread of the comment clicked (its text, or its count) under that text, with a
  * box to reply. Render it inside the editor.
@@ -56,7 +56,7 @@ export function CommentThreads({ threads, onReply, container, drafting = false, 
 function ActiveThread({ threads, onReply, avatar }: Pick<CommentThreadsProps, "threads" | "onReply"> & { avatar: (author: string) => ReactNode }) {
   const { comments, active, setActive } = useComments();
   const container = usePortalContainer();
-  const [reply] = useState(() => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage()));
+  const [reply] = useState(() => union(composer(), sendOnEnter(), newLineOnShiftEnter(), message()));
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   return (

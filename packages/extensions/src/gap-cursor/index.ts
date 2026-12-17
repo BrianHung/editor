@@ -1,5 +1,5 @@
-import { definePlugin } from "@editor-components/core";
-import { gapCursor } from "prosemirror-gapcursor";
+import { plugins } from "@editor-components/core";
+import { gapCursor as pmGapCursor } from "prosemirror-gapcursor";
 
 /**
  * ProseMirror's gap cursor: a cursor between two blocks where no text can go, such as before a
@@ -8,4 +8,4 @@ import { gapCursor } from "prosemirror-gapcursor";
  * `.ProseMirror-gapcursor`, which `@editor-components/react`'s content styles draw with the
  * `--editor-gap-cursor-*` tokens.
  */
-export const defineGapCursor = () => definePlugin(gapCursor());
+export const gapCursor = () => plugins.of(pmGapCursor());

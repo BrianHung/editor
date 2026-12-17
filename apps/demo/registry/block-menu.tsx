@@ -91,8 +91,8 @@ export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
  * for its kind (Turn into, Color; for code its caption, Copy code, Wrap code and Language), then Copy
  * link, Duplicate, Move, Move to, Delete, the host's Comment, Suggest edits and own actions (`children`), and a
  * footer with who last edited it and how long it is. While searching, the kinds Turn into offers and
- * the colors are rows of their own. Needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has;
- * Copy link needs `defineBlockIds`.
+ * the colors are rows of their own. Needs `blockActions` and `color`, as `basicSetup` has;
+ * Copy link needs `blockIds`.
  */
 export function BlockMenuItems(props: BlockMenuItemsProps) {
   const { block } = useBlockMenu();

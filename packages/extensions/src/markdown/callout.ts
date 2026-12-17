@@ -1,4 +1,4 @@
-import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown";
 import { calloutAttrsOf } from "@editor-components/extensions/callout";
 
 /** GitHub's alerts (`> [!NOTE]`) as callouts: each kind's icon and color. */
@@ -15,7 +15,7 @@ const ALERTS: Record<string, { icon: string; color: string }> = {
  * blocks, then `:::`. GitHub's alerts (`> [!TIP]`) read as callouts too.
  */
 export const defineCalloutMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     containers: { callout: true },
     nodes: {
       callout: (state, node) => writeContainer(state, node, "callout", calloutAttrsOf(node), (inner) => inner.renderContent(node)),

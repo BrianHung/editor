@@ -60,14 +60,14 @@ Without Tailwind or shadcn/ui, install the packages and compose the parts yourse
 ```tsx title="app/page.tsx"
 "use client";
 
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
 import "@editor-components/react/base.css";
 import "@editor-components/extensions/styles.css";
 import "@editor-components/code-block/styles.css";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export default function Page() {
   return (
@@ -80,7 +80,7 @@ export default function Page() {
 
 The extension is made once, outside the component (or with `useMemo` where it depends on props): the editor builds its state from it as it mounts, and ignores a new one a later render hands it, with a warning in development.
 
-Import only the CSS you use: `tokens.css`, `base.css` for the text, and the `styles.css` of each package you install that draws something (here `extensions` and `code-block`, which `defineBasicExtension` uses). Add a package, add its stylesheet: `@editor-components/table/styles.css` with `@editor-components/table`. [Styling](/docs/styling/#import-only-what-you-use) lists them.
+Import only the CSS you use: `tokens.css`, `base.css` for the text, and the `styles.css` of each package you install that draws something (here `extensions` and `code-block`, which `basicSetup` uses). Add a package, add its stylesheet: `@editor-components/table/styles.css` with `@editor-components/table`. [Styling](/docs/styling/#import-only-what-you-use) lists them.
 
 `prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies; npm, pnpm and Yarn install them for you.
 

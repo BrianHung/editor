@@ -1,16 +1,16 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
-import { defineMath } from "@editor-components/math";
+import { math } from "@editor-components/math";
 import { defineMathMarkdown } from "@editor-components/math/markdown";
 import { type Builder, tagged } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { expect, test } from "vitest";
-import { defineTable } from "../src";
+import { table } from "../src";
 import { defineTableMarkdown } from "../src/markdown";
 
-const extension = union(defineBasicExtension(), defineTable(), defineMath(), defineExtensionsMarkdown(), defineTableMarkdown(), defineMathMarkdown());
+const extension = union(basicSetup(), table(), math(), defineExtensionsMarkdown(), defineTableMarkdown(), defineMathMarkdown());
 const markdown = markdownOf(createState(extension));
 const builders = tagged(extension);
 const node = (name: string): Builder => {
@@ -19,7 +19,7 @@ const node = (name: string): Builder => {
   return builder;
 };
 const { doc } = builders;
-const [table, tr, td, th, code, link, math] = [
+const [tableValue, tr, td, th, code, link, mathValue] = [
   node("table"),
   node("table_row"),
   node("table_cell"),
@@ -30,14 +30,14 @@ const [table, tr, td, th, code, link, math] = [
 ];
 
 /** A table of a header row and one row of `cells`. */
-const withRow = (...cells: (string | Node)[]) => doc(table(tr(...cells.map((_, i) => th(`h${i}`))), tr(...cells.map((c) => td(c)))));
+const withRow = (...cells: (string | Node)[]) => doc(tableValue(tr(...cells.map((_, i) => th(`h${i}`))), tr(...cells.map((c) => td(c)))));
 const roundTrip = (d: Node) => markdown.parse(markdown.serialize(d));
 
 test("a | in a cell's code, link address or equation is escaped, so the cells after it stay", () => {
   for (const d of [
     withRow(code("a|b"), "z"),
     withRow(link({ href: "https://a.com/?q=a|b" }, "x"), "y"),
-    withRow(math("|x|"), "b"),
+    withRow(mathValue("|x|"), "b"),
     withRow("a|b", "z"),
     withRow("a\\|b", "z"),
     withRow(code("a\\|"), "z"),

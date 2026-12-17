@@ -15,7 +15,7 @@ import demo from "@/pages/examples/toggle-heading/demo.tsx?raw";
 
 <PackageManagers install="@editor-components/extensions @editor-components/core @editor-components/code-block" />
 
-`defineBasicExtension()` includes toggle headings. To add them to an editor of your own, give it `defineToggleHeading()` with `defineHeading()`.
+`basicSetup()` includes toggle headings. To add them to an editor of your own, give it `collapsibleHeading()` with `heading()`.
 
 Set up the stylesheets once, as in [Installation](/docs/installation/). The arrow and the line in an empty toggle are in `@editor-components/extensions/styles.css`.
 
@@ -40,10 +40,10 @@ Whether a toggle is folded belongs to the reader, not the document: it is kept i
 A toggle heading needs only the extension; the arrow is drawn beside its heading. In the document it is a `toggle_heading` node, a `heading` and then the blocks it folds:
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
-const basic = defineBasicExtension();
+const basic = basicSetup();
 
 <Editor.Root extension={basic} defaultContent='<div data-node="toggle_heading"><h2>Details</h2><p>Folded under the heading.</p></div>'>
   <Editor.Content aria-label="Page text" />

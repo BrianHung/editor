@@ -87,7 +87,7 @@ import { PageEditor } from "@/components/page-editor";
 `PageEditor` is its parts and the menus, each a registry item of its own. Assemble them yourself to put a header or a title before the text, or your own menus in place of the defaults:
 
 ```tsx
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { openLink } from "@/components/ui/link-popover";
 import { PageHeader } from "@/components/ui/page-header";
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -96,7 +96,7 @@ import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const page = definePage({ title: "Untitled" });
+const page = page({ title: "Untitled" });
 
 <PageEditor.Root extension={page} defaultContent={content}>
   <PageHeader />
@@ -145,14 +145,14 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`definePage()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([definePage](#definepage)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
+`page()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([page](#definepage)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
 
 ```tsx
 import type { BlockType } from "@editor-components/extensions/block-types";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = definePage({ placeholder: "Start writing…" });
+const extension = page({ placeholder: "Start writing…" });
 const noMath = (type: BlockType) => type.group !== "math";
 
 <PageEditor.Root extension={extension}>
@@ -179,7 +179,7 @@ import { PageEditor } from "@/components/page-editor";
 
 ### A title of your own
 
-The title here is the app's own field, kept in its state rather than in the document, above `PageEditor.Content`; Enter in it goes on into the text. With `definePage({ title })` the title is the page's first node instead, as in [Page Header](/docs/page-header/).
+The title here is the app's own field, kept in its state rather than in the document, above `PageEditor.Content`; Enter in it goes on into the text. With `page({ title })` the title is the page's first node instead, as in [Page Header](/docs/page-header/).
 
 <ComponentPreview code={titleDemo} align="start">
   <PageWithAppTitle />
@@ -214,11 +214,11 @@ Tokens set on an element restyle every editor inside it and leave the rest of th
 `onCommentSend` shows Comment in the toolbar and in each block's menu, which opens a box under the text; sending calls it with the view, the text commented on still selected, and the comment. Anchor the comment to that text with `addComment` from [`@editor-components/comments`](/docs/comments/), whose anchors follow every edit and highlight the text, and keep the thread under the same id:
 
 ```tsx
-import { addComment, defineComments } from "@editor-components/comments";
+import { addComment, comments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 
-const page = union(definePage(), defineComments({ onChange: save }));
+const page = union(page(), comments({ onChange: save }));
 
 export function Page() {
   return (
@@ -252,7 +252,7 @@ export function Page() {
 
 <AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
 
-### definePage
+### page
 
 <PropsTable rows={api.definePageOptions} />
 

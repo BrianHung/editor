@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { defineNodeAttr, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { nodeAttr, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { defineBlockIds, findBlock } from "../src";
+import { blockIds, findBlock } from "../src";
 
 // The same `id` attribute, without the plugin that fills it in: a peer that doesn't run block-ids.
-const idAttrOnly = defineNodeAttr({ type: (t) => t.isBlock && !t.isLeaf && t !== t.schema.topNodeType, attr: "id", default: null, toDOM: "data-block-id" });
+const idAttrOnly = nodeAttr.of({ type: (t) => t.isBlock && !t.isLeaf && t !== t.schema.topNodeType, attr: "id", default: null, toDOM: "data-block-id" });
 
 // People editing one document. Each peer's ids are its name and a count, so a test can tell who
 // minted an id, and how many each minted.
@@ -16,8 +16,8 @@ function setup(content: string, names = ["a", "b"], without: string[] = []) {
   const extensions = Object.fromEntries(
     names.map((name) => {
       const mine: string[] = (minted[name] = []);
-      const ids = defineBlockIds({ generateId: () => mine[mine.push(`${name}${mine.length + 1}`) - 1]! });
-      return [name, union(defineBasicExtension(), without.includes(name) ? idAttrOnly : ids)];
+      const ids = blockIds({ generateId: () => mine[mine.push(`${name}${mine.length + 1}`) - 1]! });
+      return [name, union(basicSetup(), without.includes(name) ? idAttrOnly : ids)];
     }),
   );
   const { peers, sync } = collabPeers(content, extensions);

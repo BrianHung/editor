@@ -1,10 +1,10 @@
-import { defineInputRule, defineNodes, union } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { inputRule, defineNodes, union } from "@editor-components/core";
+import { blockType, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { isItemOf, toggleList } from "../utils/list";
 import type { ToggleLabels } from "./fold";
-import { defineFolding } from "./fold-plugin";
+import { folding } from "./fold-plugin";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 
@@ -13,7 +13,7 @@ export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "./fold";
 /** Wrap the selection in a toggle list, or lift it out of one. */
 export const toggleToggleList: Command = toggleList("toggle_list");
 
-/** Options for `defineToggleList`. */
+/** Options for `collapsibleList`. */
 export interface ToggleListOptions {
   /** What typing makes a toggle list: `> ` by default, or null for nothing, leaving `> ` to a quote. */
   trigger?: ">" | null | undefined;
@@ -22,12 +22,12 @@ export interface ToggleListOptions {
 }
 
 /**
- * Toggle lists: `> ` as you type, so pair with `defineBlockquote({ trigger: '"' })`.
- * Items are ordinary list items (needs defineList), so Enter, Tab and Shift+Tab work as in any
+ * Toggle lists: `> ` as you type, so pair with `blockquote({ trigger: '"' })`.
+ * Items are ordinary list items (needs list), so Enter, Tab and Shift+Tab work as in any
  * list; an item's first block is its summary and the rest folds away. The arrow before a summary is
  * a button with `aria-expanded`; ⌘Enter in a summary folds it too.
  */
-export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = {}) {
+export function collapsibleList({ trigger = ">", labels }: ToggleListOptions = {}) {
   return union(
     defineNodes({
       toggle_list: {
@@ -38,9 +38,9 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
         toDOM: () => ["ul", { "data-node": "toggle_list" }, 0],
       },
     }),
-    defineFolding(labels),
-    trigger ? defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
-    blockTypes.of({
+    folding(labels),
+    trigger ? inputRule.of(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
+    blockType.of({
       ...listTypes.toggle,
       group: "list",
       markdown: trigger ?? undefined,

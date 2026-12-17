@@ -3,7 +3,7 @@ import { setup } from "@editor-components/test-utils";
 import type { Slice } from "prosemirror-model";
 import { AllSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineMarkdownCopy, defineMarkdownPaste, looksLikeMarkdown, markdownSlice } from "../src";
+import { markdownCopy, markdownPaste, looksLikeMarkdown, markdownSlice } from "../src";
 import { everything, page } from "./setup";
 
 /** Paste plain text, as from a Markdown file: no HTML with it. */
@@ -16,7 +16,7 @@ const paste = (view: ReturnType<typeof setup>["view"], text: string) => {
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const editor = (content = "<p></p>", base = everything()) => (current = setup(union(base, defineMarkdownPaste(), defineMarkdownCopy()), content));
+const editor = (content = "<p></p>", base = everything()) => (current = setup(union(base, markdownPaste(), markdownCopy()), content));
 
 describe("pasting Markdown", () => {
   test("becomes headings, lists, to-dos, code with its language, tables and marks", () => {

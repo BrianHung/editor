@@ -1,6 +1,6 @@
-import { defineKeymap, defineNodes, definePlugin, deleteBackward, Priority, union, withPriority } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
-import { defineBlockWidth } from "@editor-components/extensions/block-width";
+import { keymap, defineNodes, plugins, deleteBackward, Priority, union, withPriority } from "@editor-components/core";
+import { blockType } from "@editor-components/extensions/block-types";
+import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertColumns, wrapInColumns } from "./commands";
 import { columnBackspace, columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";
@@ -21,14 +21,14 @@ export { type ColumnWidthsPreview, columnWidthsPreviewOf, previewColumnWidths } 
  * Columns: `column_list`, a row of two or more `column`s of blocks, made by dropping a block past
  * another's side and laid out by `@editor-components/columns/styles.css`.
  */
-export function defineColumns() {
+export function columns() {
   return union(
     defineNodes({ column_list: columnList, column }),
-    defineBlockWidth({ type: "column_list" }),
+    blockWidth({ type: "column_list" }),
     // Above the base keys, so arrows and Backspace at a column's edge come here first.
-    withPriority(union(definePlugin(columnsPlugin()), defineKeymap(columnKeys), deleteBackward.handler(columnBackspace)), Priority.high),
+    withPriority(union(plugins.of(columnsPlugin()), keymap.of(columnKeys), deleteBackward.handler(columnBackspace)), Priority.high),
     ...[2, 3, 4, 5].map((count) =>
-      blockTypes.of({
+      blockType.of({
         id: `columns-${count}`,
         title: `${count} columns`,
         description: `Create ${count} columns of blocks.`,

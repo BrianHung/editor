@@ -1,14 +1,14 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, deleteBackward, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { applyLastColor, blockColorOf, colorOf, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
-import { defineTextAlign, setTextAlign } from "../src/text-align";
+import { textAlign, setTextAlign } from "../src/text-align";
 import { setToggleHeading } from "../src/toggle-heading";
 
-const extension = union(defineBasicExtension({ color: { blocks: ["paragraph", "heading"] } }), defineTextAlign());
+const extension = union(basicSetup({ color: { blocks: ["paragraph", "heading"] } }), textAlign());
 const builders = tagged(extension);
 const { doc, p, h1, h2, ul, li, pre } = builders;
 const toggle: Builder =
@@ -48,7 +48,7 @@ describe("setBlockColor", () => {
   test("fails when every block already has it", () => apply(extension, doc(p({ color: "red" }, "<a>one")), setBlockColor({ color: "red" }), null));
 
   test("colors the innermost block that takes colors, the one blockColorOf reads", () => {
-    const nested = defineBasicExtension({ color: { blocks: ["paragraph", "blockquote"] } });
+    const nested = basicSetup({ color: { blocks: ["paragraph", "blockquote"] } });
     const { doc, p, blockquote } = tagged(nested);
     if (!blockquote) throw new Error("No blockquote in the schema");
     apply(nested, doc(blockquote(p("o<a>ne"))), setBlockColor({ background: "gray" }), doc(blockquote(p({ background: "gray" }, "one"))));
@@ -131,8 +131,8 @@ describe("setColor and setBackground", () => {
   });
 });
 
-test("a pasted <mark> is defineColor's highlight", () => {
-  const state = createState(defineBasicExtension({ color: { highlight: "green" } }), { content: "<p><mark>hi</mark></p>" });
+test("a pasted <mark> is color's highlight", () => {
+  const state = createState(basicSetup({ color: { highlight: "green" } }), { content: "<p><mark>hi</mark></p>" });
   expect(state.doc.firstChild?.firstChild?.marks[0]?.attrs).toEqual({ color: null, background: "green" });
 });
 

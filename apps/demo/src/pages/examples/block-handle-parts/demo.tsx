@@ -1,11 +1,11 @@
 import { Popover } from "@base-ui/react/popover";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineBlockHandle } from "@editor-components/block-handle";
+import { basicSetup } from "@editor-components/basic";
+import { blockHandle } from "@editor-components/block-handle";
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 
-const extension = union(defineBasicExtension(), defineBlockHandle());
+const extension = union(basicSetup(), blockHandle());
 
 const button = "flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted";
 

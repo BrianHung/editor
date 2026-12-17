@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectValues, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, Effect, effectValues, isRemoteTransaction } from "@editor-components/core";
 import { changedRanges, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -21,10 +21,10 @@ export interface ColumnWidthsPreview {
   widths: readonly number[];
 }
 
-const setDrop = defineEffect<ColumnDrop | null>();
-const setPreview = defineEffect<ColumnWidthsPreview | null>();
+const setDrop = Effect.define<ColumnDrop | null>();
+const setPreview = Effect.define<ColumnWidthsPreview | null>();
 /** On the transaction that repaired every row. */
-const repaired = defineEffect<null>();
+const repaired = Effect.define<null>();
 
 export const columnsKey = new PluginKey<ColumnsState>("columns");
 

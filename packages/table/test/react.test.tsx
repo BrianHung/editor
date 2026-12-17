@@ -1,12 +1,12 @@
-import { createState, definePlugin, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { createState, plugins, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { undo } from "prosemirror-history";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
+import { table, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
 import { tableLineLanding } from "../src/move";
 import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
@@ -20,8 +20,8 @@ Range.prototype.getBoundingClientRect = () => document.createElement("div").getB
 
 /** How many transactions have changed the document: what another peer would receive. */
 const changesKey = new PluginKey<number>("changes");
-const countsChanges = definePlugin(new Plugin<number>({ key: changesKey, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } }));
-const extension = union(defineBasicExtension(), defineTable(), countsChanges);
+const countsChanges = plugins.of(new Plugin<number>({ key: changesKey, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } }));
+const extension = union(basicSetup(), table(), countsChanges);
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();

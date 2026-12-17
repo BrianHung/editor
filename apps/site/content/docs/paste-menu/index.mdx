@@ -12,7 +12,7 @@ import source from "@/registry/paste-menu.tsx?raw";
   <LinkPasteDemo />
 </ComponentPreview>
 
-Opens under a web address just pasted over no selection. It offers Mention (with `defineMentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line, Bookmark and Embed (with `defineEmbed()`, Embed when a provider takes the link). The arrows move, Enter picks, and Escape or typing on keeps the link. It is an [Autocomplete Menu](/docs/autocomplete-menu/): focus stays in the text. `pasteLinkChoices` from `@editor-components/extensions/link` is what it lists. The [Page Editor](/docs/page-editor/) has it.
+Opens under a web address just pasted over no selection. It offers Mention (with `mentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line, Bookmark and Embed (with `embed()`, Embed when a provider takes the link). The arrows move, Enter picks, and Escape or typing on keeps the link. It is an [Autocomplete Menu](/docs/autocomplete-menu/): focus stays in the text. `pasteLinkChoice` from `@editor-components/extensions/link` is what it lists. The [Page Editor](/docs/page-editor/) has it.
 
 ## Installation
 
@@ -58,14 +58,14 @@ Adds `components/ui/paste-menu.tsx` and installs the packages and items it uses.
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { PasteMenu } from "@/components/ui/paste-menu";
 
 const editor = union(
-  defineBasicExtension(),
-  defineMentions({ resolveLink: async (url, signal) => (await fetch(`/api/page?url=${encodeURIComponent(url)}`, { signal })).json() }),
+  basicSetup(),
+  mentions({ resolveLink: async (url, signal) => (await fetch(`/api/page?url=${encodeURIComponent(url)}`, { signal })).json() }),
 );
 
 export function Notes() {

@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { clipboardText } from "../src/clipboard/copy";
@@ -8,7 +8,7 @@ import { clipboardText } from "../src/clipboard/copy";
 // says which is ticked. Markdown's own copy writes `- [x] `.
 test.each(["nested", "flat"] as const)("copied as lines, to-dos keep their boxes (%s lists)", (lists) => {
   const ed = setup(
-    defineBasicExtension({ lists, clipboard: { plainText: "lines" } }),
+    basicSetup({ lists, clipboard: { plainText: "lines" } }),
     `<ul><li><input type="checkbox" checked> done</li><li><input type="checkbox"> todo</li></ul>`,
   );
   const { doc } = ed.view.state;
@@ -19,7 +19,7 @@ test.each(["nested", "flat"] as const)("copied as lines, to-dos keep their boxes
 // Part of one block is its words alone, even where the block (a to-do) is a textblock that takes a marker whole.
 test("a word copied from a to-do is the word alone", () => {
   const ed = setup(
-    defineBasicExtension({ clipboard: { plainText: "lines" } }),
+    basicSetup({ clipboard: { plainText: "lines" } }),
     `<div data-node="checklist_item" data-checked="false"><span data-slot="checklist-text">Buy milk</span></div>`,
   );
   ed.select(5, 9);

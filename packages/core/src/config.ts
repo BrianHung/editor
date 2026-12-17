@@ -7,7 +7,7 @@ import { transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./input-rules";
 import { assertIn, schemaOf } from "./schema";
-import { addEffects, defineEffect, effectValues, skipHistory } from "./transaction";
+import { addEffects, Effect, effectValues, skipHistory } from "./transaction";
 import {
   Priority,
   type ExtensionContext,
@@ -17,8 +17,7 @@ import {
   type Part,
   makeExtension,
   treeOf,
-  type Facet,
-  defineFacet,
+  Facet,
   outputOf,
   isInput,
   sameItems,
@@ -29,23 +28,23 @@ import {
   locate,
   contentsOf,
 } from "./facet";
-import { type KeyBindings, keymap } from "./facet";
+import { keymap } from "./facet";
 // The built-in facets, whose inputs make the schema, the plugins, the keymaps and the node views.
 
 /** Plugins, or a function making them from the editor's context. */
 export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
 
 /** ProseMirror plugins, highest priority first. */
-export const plugins = defineFacet<PluginSource>({ name: "plugins" });
+export const plugins = Facet.define<PluginSource>({ name: "plugins" });
 
 /** Node views by node name, as ProseMirror's `nodeViews` prop. A node's highest view or component draws it. */
-export const nodeViews = defineFacet<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews" });
+export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews" });
 
 /** Filters that replace or drop a dispatched transaction before it applies, highest priority first. */
-export const dispatchFilter = defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
+export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
 
 /** Marks, by name, that every node holding blocks allows as node marks. */
-export const blockMarks = defineFacet<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" });
+export const blockMarks = Facet.define<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" });
 
 /** An attribute added to node types another extension defines, with how it reads from and writes to the DOM. */
 export interface NodeAttrSpec extends AttributeSpec {
@@ -60,12 +59,12 @@ export interface NodeAttrSpec extends AttributeSpec {
 }
 
 /** Attributes added to existing node types. */
-export const nodeAttr = defineFacet<NodeAttrSpec>({ name: "nodeAttr" });
+export const nodeAttr = Facet.define<NodeAttrSpec>({ name: "nodeAttr" });
 
 /** Node types by name. The first (highest) of a name is the one in the schema. */
-export const nodeSpecs = defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" });
+export const nodeSpecs = Facet.define<{ name: string; spec: NodeSpec }>({ name: "nodes" });
 /** Mark types by name. The first (highest) of a name wins. */
-export const markSpecs = defineFacet<{ name: string; spec: MarkSpec }>({ name: "marks" });
+export const markSpecs = Facet.define<{ name: string; spec: MarkSpec }>({ name: "marks" });
 
 /** The component types a UI framework's package declares, by declaration merging. */
 // biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
@@ -76,27 +75,9 @@ export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unkno
 export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
 
 /** A UI framework's components that draw nodes, by node name. Ranked with `nodeViews`. */
-export const nodeComponents = defineFacet<{ name: string; component: NodeComponent }>({ name: "nodeComponents" });
+export const nodeComponents = Facet.define<{ name: string; component: NodeComponent }>({ name: "nodeComponents" });
 /** A UI framework's components that draw marks, by mark name. */
-export const markComponents = defineFacet<{ name: string; component: MarkComponent }>({ name: "markComponents" });
-
-/** Plugins, or a function making them from the editor's context. */
-export const definePlugin = (plugin: PluginSource): Extension => plugins.of(plugin);
-
-/** A keymap, or a function making one from the editor's context. */
-export const defineKeymap = (keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension => keymap.of(keys);
-
-/** Node views by node name. */
-export const defineNodeViews = (views: Readonly<Record<string, NodeViewConstructor>>): Extension => nodeViews.of(views);
-
-/** An attribute added to existing node types. */
-export const defineNodeAttr = (spec: NodeAttrSpec): Extension => nodeAttr.of(spec);
-
-/** A filter that replaces or drops each dispatched transaction before it applies. */
-export const defineDispatchFilter = (filter: (tr: Transaction, state: EditorState) => Transaction | null): Extension => dispatchFilter.of(filter);
-
-/** Marks that every node holding blocks allows as node marks. */
-export const defineBlockMarks = (marks: readonly string[]): Extension => blockMarks.of(marks);
+export const markComponents = Facet.define<{ name: string; component: MarkComponent }>({ name: "markComponents" });
 
 /** Specs by name: a record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
@@ -198,9 +179,6 @@ export class Compartment {
     };
   }
 }
-
-/** `Compartment.define(name)`. */
-export const defineCompartment = (name?: string): Compartment => Compartment.define(name);
 
 /**
  * Every part in an extension tree, highest priority first, each once, where it is highest. A
@@ -504,7 +482,7 @@ const builtinFacets: readonly Facet<never, unknown>[] = [
 ];
 
 /** A compartment given other contents by a transaction: `compartment.swap`. */
-const swapped = defineEffect<{ compartment: Compartment; extension: Extension }>();
+const swapped = Effect.define<{ compartment: Compartment; extension: Extension }>();
 
 /**
  * The facet values `built`'s tree has with `contents` in its compartments, or null when the change

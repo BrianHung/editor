@@ -1,6 +1,6 @@
-import { addEffects, defineMode, type EditorMode, type Extension, setMode, union } from "@editor-components/core";
+import { addEffects, mode, type EditorMode, type Extension, setMode, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
 import { Slice } from "prosemirror-model";
@@ -10,10 +10,10 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { mediaUploadAt } from "../src/upload";
 import { uploadFailed, uploadProgress, uploadRetried } from "../src/upload";
 import {
-  defineFile,
-  defineImage,
+  file,
+  image,
   defineUploadPresence,
-  defineVideo,
+  video,
   type MediaUpload,
   type MediaUploadOptions,
   removeMediaAt,
@@ -47,7 +47,7 @@ function controlled() {
 
 const pdf = () => new File(["%PDF"], "report.pdf", { type: "application/pdf" });
 const png = (name = "chart.png") => new File(["png"], name, { type: "image/png" });
-const kinds = (upload: MediaUpload) => union(defineBasicExtension(), defineImage({ upload }), defineVideo({ upload }), defineFile({ upload }));
+const kinds = (upload: MediaUpload) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
 const page = (upload: MediaUpload, content = "<p></p>", extra?: Extension) => {
   const editor = setup(extra ? union(kinds(upload), extra) : kinds(upload), content);
   current = editor;
@@ -344,25 +344,25 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
 });
 
 test("in every mode, an upload under way still puts its address in, and never as a suggestion", async () => {
-  for (const mode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
+  for (const editorMode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, select, destroy } = setup(union(kinds(upload), defineMode({ mode: "edit" })), "<p></p>");
+    const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), "<p></p>");
     select(1);
     const done = uploadMedia(view, [png()]);
     await settled();
     expect(calls).toHaveLength(1);
-    setMode(mode)(view.state, view.dispatch);
+    setMode(editorMode)(view.state, view.dispatch);
     calls[0]!.finish("https://cdn.example/chart.png");
     expect(await done).toBe(true);
-    expect(view.state.doc.firstChild!.attrs, mode).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null });
+    expect(view.state.doc.firstChild!.attrs, editorMode).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null });
     destroy();
   }
 });
 
 test("in the comment and view modes, nothing uploads", async () => {
-  for (const mode of ["comment", "view"] satisfies EditorMode[]) {
+  for (const editorMode of ["comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, destroy } = setup(union(kinds(upload), defineMode({ mode })), "<p></p>");
+    const { view, destroy } = setup(union(kinds(upload), mode({ mode: editorMode })), "<p></p>");
     expect(await uploadMedia(view, [png()])).toBe(false);
     expect(view.state.doc.toString()).toBe("doc(paragraph)");
     expect(calls).toHaveLength(0);

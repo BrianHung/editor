@@ -1,104 +1,111 @@
 import { type Extension, type MarksOf, type NodesOf, union } from "@editor-components/core";
-import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
-import { defineBlockActions } from "@editor-components/extensions/block-actions";
-import { type BlockKeysOptions, defineBlockKeys } from "@editor-components/extensions/block-keys";
-import { type BlockquoteOptions, defineBlockquote } from "@editor-components/extensions/blockquote";
-import { defineBold } from "@editor-components/extensions/bold";
-import { defineChecklist } from "@editor-components/extensions/checklist";
-import { defineClickBelow } from "@editor-components/extensions/click-below";
-import { type ClipboardOptions, defineClipboard } from "@editor-components/extensions/clipboard";
-import { defineCode } from "@editor-components/extensions/code";
-import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
-import { type ColorOptions, defineColor } from "@editor-components/extensions/color";
-import { defineDoc } from "@editor-components/extensions/doc";
-import { defineDropIndicator } from "@editor-components/extensions/drop-indicator";
-import { defineFlatList } from "@editor-components/extensions/flat-list";
-import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
-import { defineHardBreak } from "@editor-components/extensions/hard-break";
-import { defineHeading } from "@editor-components/extensions/heading";
-import { defineHistory, type HistoryOptions } from "@editor-components/extensions/history";
-import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { defineCompositionSpan } from "@editor-components/extensions/composition-span";
-import { defineInactiveSelection } from "@editor-components/extensions/inactive-selection";
-import { defineItalic } from "@editor-components/extensions/italic";
-import { defineLink } from "@editor-components/extensions/link";
-import { defineList } from "@editor-components/extensions/list";
-import { defineParagraph } from "@editor-components/extensions/paragraph";
-import { defineSelectionSync } from "@editor-components/extensions/selection-sync";
-import { defineStrike } from "@editor-components/extensions/strike";
-import { defineSubscript } from "@editor-components/extensions/subscript";
-import { defineSuperscript } from "@editor-components/extensions/superscript";
+import { baseKeymap } from "@editor-components/extensions/base-keymap";
+import { blockActions } from "@editor-components/extensions/block-actions";
+import { type BlockKeysOptions, blockKeys } from "@editor-components/extensions/block-keys";
+import { type BlockquoteOptions, blockquote } from "@editor-components/extensions/blockquote";
+import { bold } from "@editor-components/extensions/bold";
+import { checklist } from "@editor-components/extensions/checklist";
+import { clickBelow } from "@editor-components/extensions/click-below";
+import { type ClipboardOptions, clipboard } from "@editor-components/extensions/clipboard";
+import { code } from "@editor-components/extensions/code";
+import { type CodeBlockOptions, codeBlock } from "@editor-components/code-block";
+import { type ColorOptions, color } from "@editor-components/extensions/color";
+import { doc } from "@editor-components/extensions/doc";
+import { dropIndicator } from "@editor-components/extensions/drop-indicator";
+import { flatList } from "@editor-components/extensions/flat-list";
+import { gapCursor } from "@editor-components/extensions/gap-cursor";
+import { hardBreak } from "@editor-components/extensions/hard-break";
+import { heading } from "@editor-components/extensions/heading";
+import { history, type HistoryOptions } from "@editor-components/extensions/history";
+import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { compositionSpan } from "@editor-components/extensions/composition-span";
+import { inactiveSelection } from "@editor-components/extensions/inactive-selection";
+import { italic } from "@editor-components/extensions/italic";
+import { link } from "@editor-components/extensions/link";
+import { list } from "@editor-components/extensions/list";
+import { paragraph } from "@editor-components/extensions/paragraph";
+import { selectionSync } from "@editor-components/extensions/selection-sync";
+import { strike } from "@editor-components/extensions/strike";
+import { subscript } from "@editor-components/extensions/subscript";
+import { superscript } from "@editor-components/extensions/superscript";
 import { defineText } from "@editor-components/extensions/text";
-import { defineToggleHeading } from "@editor-components/extensions/toggle-heading";
-import { defineToggleList } from "@editor-components/extensions/toggle-list";
-import { defineUnderline } from "@editor-components/extensions/underline";
+import { collapsibleHeading } from "@editor-components/extensions/toggle-heading";
+import { collapsibleList } from "@editor-components/extensions/toggle-list";
+import { underline } from "@editor-components/extensions/underline";
 
-/** Options for `defineBasicExtension`. */
+/** Options for `basicSetup`. */
 export interface BasicExtensionOptions {
   /**
-   * Options for `defineBlockquote`: what typing makes a quote, and what Enter does in one. Its
+   * Options for `blockquote`: what typing makes a quote, and what Enter does in one. Its
    * `trigger` here is `" ` by default, with `> ` making a toggle list; `">"` makes `> ` a quote, as
    * Markdown has it, and leaves toggle lists to `toggleToggleList`.
    */
   blockquote?: BlockquoteOptions | undefined;
-  /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
+  /** Options for `codeBlock`: its default language, and whether blank lines at its end leave it. */
   codeBlock?: CodeBlockOptions | undefined;
-  /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
+  /** Options for `blockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
   blockKeys?: BlockKeysOptions | undefined;
-  /** Options for `defineColor`: how a color's value becomes CSS, which blocks take colors, and what pasted colors become. */
+  /** Options for `color`: how a color's value becomes CSS, which blocks take colors, and what pasted colors become. */
   color?: ColorOptions | undefined;
-  /** Options for `defineClipboard`: how copied HTML writes colors, how copied plain text breaks blocks, and how a table pasted with no tables comes in. */
+  /** Options for `clipboard`: how copied HTML writes colors, how copied plain text breaks blocks, and how a table pasted with no tables comes in. */
   clipboard?: ClipboardOptions | undefined;
   /**
    * Which lists: `"nested"` (the default), ProseMirror's own list schema with to-dos and toggle
-   * lists of their own (`defineList`, `defineChecklist`, `defineToggleList`), or `"flat"`, one
-   * `list` node per item of any kind (`defineFlatList`). A document's schema is fixed, so this is
+   * lists of their own (`list`, `checklist`, `collapsibleList`), or `"flat"`, one
+   * `list` node per item of any kind (`flatList`). A document's schema is fixed, so this is
    * chosen per editor; content moves between the two as HTML or Markdown.
    */
   lists?: "nested" | "flat" | undefined;
-  /** Options for `defineHistory`: how many steps it keeps, and what one undo takes back (`group`). */
+  /** Options for `history`: how many steps it keeps, and what one undo takes back (`group`). */
   history?: HistoryOptions | undefined;
 }
 
-const blocksBeforeLists = () => union(defineDoc(), defineText(), defineParagraph(), defineHeading());
+const blocksBeforeLists = () => union(doc(), defineText(), paragraph(), heading());
 /** What comes after the lists, in this order, which is the schema's. */
-const rest = ({ blockquote, codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) =>
+const rest = ({
+  blockquote: blockquoteOption,
+  codeBlock: codeBlockOption,
+  blockKeys: blockKeysOption,
+  color: colorValue,
+  clipboard: clipboardData,
+  history: historyOption,
+}: Omit<BasicExtensionOptions, "lists">) =>
   union(
-    defineToggleHeading(),
-    defineBlockquote(blockquote),
-    defineCodeBlock(codeBlock),
-    defineHorizontalRule(),
-    defineHardBreak(),
-    defineBold(),
-    defineItalic(),
-    defineUnderline(),
-    defineStrike(),
-    defineCode(),
-    defineSubscript(),
-    defineSuperscript(),
-    defineColor(color),
-    defineLink(),
-    defineClipboard(clipboard),
-    defineHistory(history),
-    defineSelectionSync(),
-    defineBlockKeys(blockKeys),
-    defineBlockActions(),
-    defineInactiveSelection(),
-    defineCompositionSpan(),
-    defineGapCursor(),
-    defineDropIndicator(),
-    defineClickBelow(),
-    defineBaseKeymap(),
+    collapsibleHeading(),
+    blockquote(blockquoteOption),
+    codeBlock(codeBlockOption),
+    horizontalRule(),
+    hardBreak(),
+    bold(),
+    italic(),
+    underline(),
+    strike(),
+    code(),
+    subscript(),
+    superscript(),
+    color(colorValue),
+    link(),
+    clipboard(clipboardData),
+    history(historyOption),
+    selectionSync(),
+    blockKeys(blockKeysOption),
+    blockActions(),
+    inactiveSelection(),
+    compositionSpan(),
+    gapCursor(),
+    dropIndicator(),
+    clickBelow(),
+    baseKeymap(),
   );
-const flatLists = (toggleTrigger: ">" | null) => defineFlatList({ toggleTrigger });
-const nestedLists = (toggleTrigger: ">" | null) => union(defineList(), defineToggleList({ trigger: toggleTrigger }), defineChecklist());
+const flatLists = (toggleTrigger: ">" | null) => flatList({ toggleTrigger });
+const nestedLists = (toggleTrigger: ">" | null) => union(list(), collapsibleList({ trigger: toggleTrigger }), checklist());
 
 type Parts<Lists> =
   | ReturnType<typeof blocksBeforeLists>
   | ReturnType<typeof rest>
   | (Lists extends "flat" ? ReturnType<typeof flatLists> : ReturnType<typeof nestedLists>);
 
-/** `defineBasicExtension`'s extension: its nodes and marks, with those of the `lists` it was given. */
+/** `basicSetup`'s extension: its nodes and marks, with those of the `lists` it was given. */
 export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> = Extension<NodesOf<Parts<Lists>>, MarksOf<Parts<Lists>>>;
 
 /**
@@ -107,10 +114,10 @@ export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> 
  * alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are
  * opt-in.
  */
-export function defineBasicExtension(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
-export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" | undefined }): BasicExtension<"nested">;
-export function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
-export function defineBasicExtension({ blockquote, lists = "nested", ...options }: BasicExtensionOptions = {}) {
+export function basicSetup(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
+export function basicSetup(options?: BasicExtensionOptions & { lists?: "nested" | undefined }): BasicExtension<"nested">;
+export function basicSetup(options?: BasicExtensionOptions): BasicExtension;
+export function basicSetup({ blockquote, lists = "nested", ...options }: BasicExtensionOptions = {}) {
   const quote = { ...blockquote, trigger: blockquote?.trigger ?? '"' } satisfies BlockquoteOptions;
   const toggleTrigger = quote.trigger === ">" ? null : ">";
   return union(blocksBeforeLists(), lists === "flat" ? flatLists(toggleTrigger) : nestedLists(toggleTrigger), rest({ ...options, blockquote: quote }));

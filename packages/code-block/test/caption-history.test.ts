@@ -1,11 +1,11 @@
 import { redo, undo } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import type { Command, Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { setCodeCaption } from "../src";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(extension, content));
 afterEach(() => current?.destroy());

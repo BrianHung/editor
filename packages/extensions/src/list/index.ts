@@ -1,5 +1,5 @@
-import { attrsReader, defineCommand, defineInputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { attrsReader, defineCommand, inputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
+import { blockType, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, type AttributeSpec, type Node, NodeRange, type NodeType } from "prosemirror-model";
@@ -133,7 +133,7 @@ export const orderedListAttrsOf = attrsReader(orderedListAttrs);
  * at an item's start takes it out of the list, with the lines under it, and at a later line's start
  * moves that line out of the item; Tab and Shift+Tab nest and un-nest (core's `indent` and `outdent`); ⌘⇧8 and ⌘⇧7.
  */
-export function defineList() {
+export function list() {
   return union(
     // A list that starts with a to-do is a wrapper, not a list: each to-do is one of its own. `tight`
     // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
@@ -177,7 +177,7 @@ export function defineList() {
     outdent.handler(outdentListItem),
     toggleBulletList.keymap,
     toggleOrderedList.keymap,
-    defineInputRule(({ schema }) => [
+    inputRule.of(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
       wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
@@ -188,14 +188,14 @@ export function defineList() {
         (m, node) => node.childCount + orderedListAttrsOf(node).order === Number(m[1]),
       ),
     ]),
-    blockTypes.of({
+    blockType.of({
       ...listTypes.bullet,
       group: "list",
       node: "bullet_list",
       turnInto: turnInto(toggleBulletList, { into: "bullet_list", children: true }),
       isActive: (state) => isItemOf(state, "bullet_list"),
     }),
-    blockTypes.of({
+    blockType.of({
       ...listTypes.ordered,
       group: "list",
       node: "ordered_list",

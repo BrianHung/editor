@@ -1,13 +1,13 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import { addComment, commentsOf, defineComments, setComments } from "../src";
+import { addComment, commentsOf, comments, setComments } from "../src";
 
-const extension = union(defineBasicExtension(), defineComments());
+const extension = union(basicSetup(), comments());
 
 /** A paragraph of `text` with a comment from `from` to `to`. */
 function start(text: string, from: number, to: number): EditorState {

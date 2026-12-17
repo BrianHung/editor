@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { closeLinkEditor, closeLinkPopover, defineLinkPopover, isLinkEditorOpen, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "../src";
+import { closeLinkEditor, closeLinkPopover, linkPopover, isLinkEditorOpen, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "../src";
 
-const extension = union(defineBasicExtension(), defineLinkPopover());
+const extension = union(basicSetup(), linkPopover());
 const { doc, p, a, pre } = tagged(extension);
 
 describe("openLinkEditor", () => {
@@ -24,7 +24,7 @@ describe("openLinkEditor", () => {
   });
 
   test("fails in an editor without the popover", () => {
-    const plain = defineBasicExtension();
+    const plain = basicSetup();
     const { doc, p } = tagged(plain);
     apply(plain, doc(p("<a>one<b>")), openLinkEditor, null);
   });

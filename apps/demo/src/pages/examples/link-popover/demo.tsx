@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { LinkPopover } from "@/components/ui/link-popover";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export function LinkPopoverDemo() {
   return (

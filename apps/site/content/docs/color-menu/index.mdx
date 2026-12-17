@@ -12,7 +12,7 @@ import demo from "@/pages/examples/color-menu/demo.tsx?raw";
   <ColorMenuDemo />
 </ComponentPreview>
 
-The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). Each color is a radio item with a swatch, checked where it is the current one, under "Text color" and "Background color", and the color picked last under "Last used". Picking one colors the selection and gives the text its focus back. Needs `defineColor`, which `defineBasicExtension` has. The colors are the [Color Palette](/docs/color-palette/)'s.
+The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). Each color is a radio item with a swatch, checked where it is the current one, under "Text color" and "Background color", and the color picked last under "Last used". Picking one colors the selection and gives the text its focus back. Needs `color`, which `basicSetup` has. The colors are the [Color Palette](/docs/color-palette/)'s.
 
 ## Installation
 
@@ -65,7 +65,7 @@ import { ColorMenu } from "@/components/ui/color-menu";
 </Toolbar.Root>;
 ```
 
-`defineLastColorKey()` makes ⌘⇧H apply the color picked last; before any pick, `defineColor`'s yellow background.
+`lastColorKey()` makes ⌘⇧H apply the color picked last; before any pick, `color`'s yellow background.
 
 ## Anatomy
 

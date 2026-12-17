@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
@@ -10,7 +10,7 @@ const linear =
   '<ul data-type="todo_list"><li data-type="todo_item" data-done="false"><span></span><div><p>t1</p></div></li><li data-type="todo_item" data-done="true"><span></span><div><p>t2</p></div></li></ul>';
 
 function paste(html: string) {
-  const ed = setup(defineBasicExtension(), "<p></p>");
+  const ed = setup(basicSetup(), "<p></p>");
   ed.select(1);
   const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
     clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },

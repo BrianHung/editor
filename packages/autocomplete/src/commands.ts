@@ -6,7 +6,7 @@ import { closeEffect, highlightEffect, key, pickedEffect, listEffect, listGoneEf
 
 const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(addEffects(state.tr, effect));
 
-/** Open the list where the cursor is, asking every source: ⌃Space. Applies with `defineAutocomplete`. */
+/** Open the list where the cursor is, asking every source: ⌃Space. Applies with `autocompletion`. */
 export const openCompletion: Command = (state, dispatch) => {
   if (!key.getState(state)) return false;
   dispatch?.(ui(state, startEffect.of(null)));
@@ -17,7 +17,7 @@ export const openCompletion: Command = (state, dispatch) => {
  * Type `trigger` at the cursor and open the list, as a button that opens a menu does:
  * `openCompletionWith("/")` opens the `/` menu, as typing `/` would. The trigger goes in after a
  * space where the cursor follows a word or an inline node, as one undo step, and the sources answer it as they answer
- * typing it, so which menu opens is theirs to say. Applies with `defineAutocomplete`, where the
+ * typing it, so which menu opens is theirs to say. Applies with `autocompletion`, where the
  * editor can edit.
  */
 export const openCompletionWith =

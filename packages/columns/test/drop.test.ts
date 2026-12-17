@@ -1,8 +1,8 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { defineColumns } from "../src";
+import { columns } from "../src";
 import { findColumnDrop } from "../src/drop";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -16,7 +16,7 @@ const row = (...columns: string[]) => `<div data-node="column_list">${columns.ma
  * ProseMirror's does. `measured` counts the blocks whose box was read.
  */
 function laidOut(content: string) {
-  current = setup(union(defineBasicExtension(), defineColumns()), content);
+  current = setup(union(basicSetup(), columns()), content);
   const { view } = current;
   const boxes: { pos: number; rect: DOMRect; row?: boolean }[] = [];
   let measured = 0;

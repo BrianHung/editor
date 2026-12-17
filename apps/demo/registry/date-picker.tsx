@@ -156,8 +156,8 @@ function SelectRow({
  * picks, Tab goes through the rest, and Escape gives focus back to the text. A day picked for a date
  * with neither an end nor a time closes it; otherwise it stays open while you change the rest.
  * Reminders are left out: they need a host to send them. Its words and weeks are
- * `defineDateMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `defineMentions()`,
- * `defineDateMentions()` and `defineDateMentionViews()`.
+ * `dateMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `mentions()`,
+ * `dateMentions()` and `defineDateMentionViews()`.
  */
 export function DatePicker({ className }: { className?: string | undefined }) {
   const picker = useDatePicker();

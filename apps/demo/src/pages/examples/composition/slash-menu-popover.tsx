@@ -1,13 +1,13 @@
 import { Popover } from "@base-ui/react/popover";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { basicSetup } from "@editor-components/basic";
+import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { useAutocompleteMenu } from "@/components/ui/autocomplete-menu-state";
 import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
 
-const extension = union(defineBasicExtension(), definePlaceholder({ text: "Type '/' for the block picker" }));
+const extension = union(basicSetup(), placeholder({ text: "Type '/' for the block picker" }));
 
 /** The `/` menu's rows in a Base UI popover of the app's: to the right of the query, under a heading of its own. */
 function BlockPicker() {

@@ -1,19 +1,7 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import {
-  addEffects,
-  createState,
-  defineMode,
-  definePlugin,
-  deleteBackward,
-  enter,
-  type Extension,
-  setBlockType,
-  toggleMark,
-  undo,
-  union,
-} from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { addEffects, createState, mode, plugins, deleteBackward, enter, type Extension, setBlockType, toggleMark, undo, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { acceptAllChanges, blocksReplacedReasons, changesOf, defineSuggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
+import { acceptAllChanges, blocksReplacedReasons, changesOf, suggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
@@ -45,10 +33,10 @@ const PEERS = /b/g;
 const replaced: ReplacedBlocks[] = [];
 const suggesting = (clientID: string): Extension =>
   union(
-    defineBasicExtension(),
-    defineSuggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
-    defineMode({ mode: "suggest" }),
-    definePlugin(() => collab({ clientID })),
+    basicSetup(),
+    suggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
+    mode({ mode: "suggest" }),
+    plugins.of(() => collab({ clientID })),
   );
 
 /** `doc` with every suggestion accepted, or rejected. */
@@ -57,7 +45,7 @@ function settled(doc: Node, accept: boolean): Node {
   (accept ? acceptAllChanges : rejectAllChanges)(state, (tr) => void (state = state.apply(tr)));
   return state.doc;
 }
-const settler = createState(union(defineBasicExtension(), defineSuggestions(), defineMode({ mode: "edit" })));
+const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edit" })));
 
 const count = (text: string, letters: RegExp) => text.match(letters)?.length ?? 0;
 
@@ -89,9 +77,9 @@ async function execute(actions: Action[]) {
   const { view } = a;
   let b = createState(
     union(
-      defineBasicExtension(),
-      defineSuggestions(),
-      definePlugin(() => collab({ clientID: "b" })),
+      basicSetup(),
+      suggestions(),
+      plugins.of(() => collab({ clientID: "b" })),
     ),
     { content },
   );

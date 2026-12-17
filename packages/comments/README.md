@@ -11,14 +11,14 @@ npm install @editor-components/comments
 ## Usage
 
 ```tsx
-import { addComment, defineComments, setComments } from "@editor-components/comments";
+import { addComment, comments, setComments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
 
-const extension = union(defineBasicExtension(), defineComments({ onChange: (anchors) => save(anchors) }));
+const extension = union(basicSetup(), comments({ onChange: (anchors) => save(anchors) }));
 
 function ActiveThread() {
   const { comments, active, setActive } = useComments();

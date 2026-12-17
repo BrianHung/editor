@@ -1,18 +1,18 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineLinkPopover, isLinkEditorOpen, openLinkEditor } from "../src";
+import { linkPopover, isLinkEditorOpen, openLinkEditor } from "../src";
 import { LinkPopover, useLinkPopover } from "../src/react";
 
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineLinkPopover());
+const extension = union(basicSetup(), linkPopover());
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();

@@ -1,4 +1,4 @@
-import { defineKeymap, defineNodeAttr, union } from "@editor-components/core";
+import { keymap, nodeAttr, union } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
@@ -10,7 +10,7 @@ const isAlignment = (value: unknown): value is Alignment => ALIGNMENTS.some((ali
 /** A textblock's alignment, or null at the start, as text reads, and for a block that takes none. */
 const alignmentOf = (node: Node): Alignment | null => (isAlignment(node.attrs.align) ? node.attrs.align : null);
 
-/** Options for `defineTextAlign`. */
+/** Options for `textAlign`. */
 export interface TextAlignOptions {
   /** The textblocks that can be aligned. Default paragraphs and headings. */
   types?: readonly string[] | undefined;
@@ -50,16 +50,16 @@ export const textAlignOf = (state: EditorState): Alignment | null => alignmentOf
  * Left, center, right and justified paragraphs and headings: an `align` attribute, written as
  * `text-align`. ⌘⇧L, ⌘⇧E, ⌘⇧R and ⌘⇧J set it, and `setTextAlign(null)` clears it.
  */
-export function defineTextAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}) {
+export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}) {
   return union(
-    defineNodeAttr({
+    nodeAttr.of({
       type: (type: NodeType) => types.includes(type.name),
       attr: "align",
       default: null,
       toDOM: (value) => (isAlignment(value) ? { style: `text-align: ${value}` } : null),
       parseDOM: (dom) => (isAlignment(dom.style.textAlign) ? dom.style.textAlign : null),
     }),
-    defineKeymap({
+    keymap.of({
       "Mod-Shift-l": setTextAlign("left"),
       "Mod-Shift-e": setTextAlign("center"),
       "Mod-Shift-r": setTextAlign("right"),

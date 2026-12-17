@@ -65,7 +65,7 @@ export interface UseLinkPopover {
 
 const select = (state: EditorState) => {
   const popover = linkPopoverOf(state);
-  if (!popover) throw editorError("link-popover/missing-extension", "useLinkPopover needs defineLinkPopover() in the editor's extension.");
+  if (!popover) throw editorError("link-popover/missing-extension", "useLinkPopover needs linkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
   return {
@@ -87,7 +87,7 @@ const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabind
  * When a popover for the link at the cursor should show, in which mode, and what it does. Call it
  * once, put its result in `<LinkPopover.Root>` for the parts, and put those in a popover of your
  * own, open while `open`, anchored to `anchor`, with `popupProps` spread on its popup. Needs
- * `defineLinkPopover`.
+ * `linkPopover`.
  */
 export function useLinkPopover(): UseLinkPopover {
   const view = useEditorView();

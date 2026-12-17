@@ -1,4 +1,4 @@
-import { definePlugin, facetValue, isInCode, Priority, union, withPriority } from "@editor-components/core";
+import { plugins, facetValue, isInCode, Priority, union, withPriority } from "@editor-components/core";
 import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
@@ -63,7 +63,7 @@ function closeStart(content: Fragment, depth: number): Fragment {
   return content.replaceChild(0, first.copy(filled.append(inner)));
 }
 
-/** Options for `defineClipboard`. */
+/** Options for `clipboard`. */
 export interface ClipboardOptions {
   /**
    * How copied HTML writes colors, for apps that don't have your palette's CSS: a resolver, or a
@@ -87,15 +87,15 @@ export interface ClipboardOptions {
  * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
  * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
  * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
- * read first by a `pasteSourceReaders` entry, Notion's by `defineNotionPaste()` from `./clipboard/notion`.
+ * read first by a `pasteSourceReaders` entry, Notion's by `notionPaste()` from `./clipboard/notion`.
  */
-export function defineClipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
-  // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
+export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
+  // Plain text at the lowest priority, so any other extension's (Markdown's `markdownCopy`, math's) is used instead.
   const text = withPriority(
-    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
+    plugins.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
     Priority.lowest,
   );
-  const html = definePlugin(
+  const html = plugins.of(
     ({ schema }) =>
       new Plugin({
         props: {
@@ -116,7 +116,7 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
   );
   // Last of the paste's transforms, so the slice marked is the one `handlePaste` is given.
   const plain = withPriority(
-    definePlugin(
+    plugins.of(
       new Plugin({
         props: {
           transformPasted(slice, _view, plain) {

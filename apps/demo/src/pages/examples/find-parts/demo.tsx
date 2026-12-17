@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineFind } from "@editor-components/find";
+import { find } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";
 
-const extension = union(defineBasicExtension(), defineFind());
+const extension = union(basicSetup(), find());
 
 const button = "rounded px-1.5 py-0.5 text-xs hover:bg-muted data-selected:bg-foreground data-selected:text-background data-disabled:opacity-40";
 

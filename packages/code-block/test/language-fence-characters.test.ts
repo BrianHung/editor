@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
@@ -12,7 +12,7 @@ import { defineCodeBlockMarkdown } from "../src/markdown";
 // reads back as a paragraph and an empty code block: the code is lost to its block. A `{` starts the
 // attribute list, so the language reads back cut there.
 const roundTrip = (language: string) => {
-  const state = createState(union(defineBasicExtension(), defineExtensionsMarkdown(), defineCodeBlockMarkdown()), {
+  const state = createState(union(basicSetup(), defineExtensionsMarkdown(), defineCodeBlockMarkdown()), {
     content: "<pre><code>x</code></pre>",
   });
   let next: EditorState = state;

@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineNodes, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, defineAutocomplete, openCompletionWith } from "../src";
+import { autocompleteOf, type CompletionSource, autocompletion, openCompletionWith } from "../src";
 
 const slash: CompletionSource = (ctx) => {
   const t = ctx.trigger("/");
@@ -19,7 +19,7 @@ afterEach(() => current?.destroy());
 // A "+" button that opens the menu after a mention: an inline node before the cursor is a word, as
 // its `￼` is to `trigger`, so the trigger goes in after a space and its menu opens.
 test("openCompletionWith after a mention puts a space before the trigger, and its menu opens", async () => {
-  current = setup(union(defineBasicExtension(), chip, defineAutocomplete({ sources: [slash] })), '<p>hi <span data-chip=""></span></p>');
+  current = setup(union(basicSetup(), chip, autocompletion({ sources: [slash] })), '<p>hi <span data-chip=""></span></p>');
   const { view, run, select } = current;
   select(view.state.doc.content.size - 1);
   expect(view.state.doc.firstChild?.lastChild?.type.name).toBe("chip");

@@ -10,7 +10,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, useMenuFilter } from "@/components/editor-menu";
-import { defineMessageView, Message } from "@/components/message";
+import { messageView, Message } from "@/components/message";
 import { toolbarButton } from "@/components/ui/formatting-toolbar";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 /** The edits offered on a selection before anything is typed. */
 export const aiEdits = ["Improve writing", "Fix spelling & grammar", "Make shorter", "Make longer", "Simplify language"];
 
-const replies = defineMessageView();
+const replies = messageView();
 
 /** A turn's text: its text parts, in order. */
 export const textOf = (message?: UIMessage) =>

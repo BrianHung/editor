@@ -1,8 +1,8 @@
 import {
   addEffects,
-  defineEffect,
-  defineFacet,
-  definePlugin,
+  Effect,
+  Facet,
+  plugins,
   effectValues,
   facetValue,
   isEditable,
@@ -36,7 +36,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = defineEffect<PastedLink>();
+const pasted = Effect.define<PastedLink>();
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
@@ -82,15 +82,15 @@ const pastedLinks = new Plugin<PastedLink | null>({
 
 /**
  * What a pasted link can become: each choice an extension offers (`pasteLinkChoices.of(choice)`;
- * `defineMentions({ resolveLink })` offers `"mention"`, `defineEmbed()` `"bookmark"` and `"embed"`).
+ * `mentions({ resolveLink })` offers `"mention"`, `embed()` `"bookmark"` and `"embed"`).
  * An editor with any choice has the paste menu's plugin: a web address pasted over no selection goes
  * in as a link, and `pastedLinkOf` keeps it until anything else changes. Over selected text, the
  * link mark links the text instead.
  */
-export const pasteLinkChoices = defineFacet<PasteLinkChoice>({
+export const pasteLinkChoice = Facet.define<PasteLinkChoice>({
   name: "pasteLinkChoices",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
-  enables: withPriority(definePlugin(pastedLinks), Priority.low),
+  enables: withPriority(plugins.of(pastedLinks), Priority.low),
 });
 
 /** The link just pasted over no selection, until anything else changes; null when there is none. */
@@ -104,7 +104,7 @@ export const pastedLinkOf = (state: EditorState): PastedLink | null => key.getSt
 export function pasteLinkChoicesOf(state: EditorState): string[] {
   const link = pastedLinkOf(state);
   if (!link) return [];
-  const kinds = facetValue(state, pasteLinkChoices).flatMap(({ kind, command }) => (command(link)(state) ? [kind] : []));
+  const kinds = facetValue(state, pasteLinkChoice).flatMap(({ kind, command }) => (command(link)(state) ? [kind] : []));
   return kinds.length ? [...new Set([...kinds, "link"])] : [];
 }
 
@@ -121,6 +121,6 @@ export const pasteLinkAs =
       dispatch?.(skipHistory(state.tr.setSelection(TextSelection.create(state.doc, target.to))));
       return true;
     }
-    const choice = facetValue(state, pasteLinkChoices).find((c) => c.kind === kind);
+    const choice = facetValue(state, pasteLinkChoice).find((c) => c.kind === kind);
     return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(closeHistory(tr))));
   };

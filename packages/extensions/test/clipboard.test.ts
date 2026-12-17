@@ -1,25 +1,25 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineNodes, union } from "@editor-components/core";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineBold } from "../src/bold";
-import { defineCallout } from "../src/callout";
-import { defineClipboard } from "../src/clipboard";
-import { defineDoc } from "../src/doc";
-import { defineList } from "../src/list";
-import { defineParagraph } from "../src/paragraph";
-import { defineFlatList } from "../src/flat-list";
+import { bold } from "../src/bold";
+import { callout } from "../src/callout";
+import { clipboard } from "../src/clipboard";
+import { doc } from "../src/doc";
+import { list } from "../src/list";
+import { paragraph } from "../src/paragraph";
+import { flatList } from "../src/flat-list";
 import { defineText } from "../src/text";
 import { clipboardText } from "../src/clipboard/copy";
-import { defineNotionPaste } from "../src/clipboard/notion";
+import { notionPaste } from "../src/clipboard/notion";
 import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
 import { normalizePastedHTML } from "../src/clipboard/paste";
 import { matchPalette, type Palette } from "../src/color";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 
 /** Notion's palette, as the demo has it: the colors pasted ones are matched to. */
 const palette: Palette = {
@@ -52,10 +52,10 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 const extension = union(
-  defineBasicExtension({ color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
-  defineNotionPaste(),
-  defineCallout(),
-  defineTable(),
+  basicSetup({ color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
+  notionPaste(),
+  callout(),
+  table(),
   image,
 );
 const editor = (content = "<p></p>") => (current = setup(extension, content));
@@ -366,7 +366,7 @@ describe("pasted colors", () => {
   });
 
   test("are dropped without a palette to match", () => {
-    const ed = (current = setup(union(defineBasicExtension(), defineTable()), "<p></p>"));
+    const ed = (current = setup(union(basicSetup(), table()), "<p></p>"));
     ed.select(1);
     paste(ed.view, { "text/html": read("google-docs/document.html") });
     expect(ed.view.state.doc.toString()).not.toContain("color(");
@@ -405,7 +405,7 @@ describe("copied out", () => {
     expect(html).not.toContain("contenteditable");
   });
 
-  test("as plain text, the words: blocks a blank line apart (Markdown is defineMarkdownCopy's)", () => {
+  test("as plain text, the words: blocks a blank line apart (Markdown is markdownCopy's)", () => {
     const ed = editor(content);
     const words = [
       "Plan",
@@ -443,7 +443,7 @@ describe("copied out", () => {
     const before = ed.view.state.doc;
     const { dom, text } = copyAll(ed);
     for (const html of [dom.innerHTML, dom.innerHTML.replace(/ data-pm-slice="[^"]*"/, "")]) {
-      const into = setup(union(defineBasicExtension({ color: { paste: matchPalette(palette) } }), defineCallout(), defineTable(), image), "<p></p>");
+      const into = setup(union(basicSetup({ color: { paste: matchPalette(palette) } }), callout(), table(), image), "<p></p>");
       into.select(1);
       paste(into.view, { "text/html": html, "text/plain": text });
       expect(into.view.state.doc.toJSON()).toEqual(before.toJSON());
@@ -491,7 +491,7 @@ describe("pasted text that needs a closer read", () => {
   });
 
   test("a to-do's block color pastes back with it", () => {
-    const colored = () => defineBasicExtension({ color: { blocks: ["checklist_item"] } });
+    const colored = () => basicSetup({ color: { blocks: ["checklist_item"] } });
     const ed = (current = setup(
       colored(),
       '<div data-node="checklist_item" data-checked="true" data-background="red"><div data-slot="checklist-text">a</div></div>',
@@ -521,7 +521,7 @@ describe("copied out, lists", () => {
 
 describe("in a message box: no tables, a line per block", () => {
   /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
-  const message = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineClipboard({ plainText: "lines" }));
+  const message = union(doc(), defineText(), paragraph(), list(), bold(), clipboard({ plainText: "lines" }));
 
   test("a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused", () => {
     const ed = (current = setup(message, "<p></p>"));
@@ -535,7 +535,7 @@ describe("in a message box: no tables, a line per block", () => {
   });
 
   test('with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart', () => {
-    const ed = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineClipboard({ tableText: "lines" })), "<p></p>"));
+    const ed = (current = setup(union(doc(), defineText(), paragraph(), clipboard({ tableText: "lines" })), "<p></p>"));
     ed.select(1);
     paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
     expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');
@@ -563,7 +563,7 @@ describe("in a message box: no tables, a line per block", () => {
   });
 
   test("flat lists are copied with their markers too, ordered items counting up from their order", () => {
-    const flat = union(defineDoc(), defineText(), defineParagraph(), defineFlatList(), defineClipboard({ plainText: "lines" }));
+    const flat = union(doc(), defineText(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
     const ed = (current = setup(
       flat,
       "<ul><li><p>a</p><ul><li><p>sub</p></li></ul></li><li><p>b</p></li></ul><ol><li><p>c</p></li><li><p>d</p></li></ol><p>after</p>",

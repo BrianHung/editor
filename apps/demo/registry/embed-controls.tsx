@@ -1,7 +1,7 @@
 "use client";
 
 import { facetValue } from "@editor-components/core";
-import { embedProviders, genericProvider } from "@editor-components/embed";
+import { embedProvider, genericProvider } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
 import { shallowEqual, useEditorState } from "@editor-components/react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -28,7 +28,7 @@ const listed = (titles: readonly string[], and = "and") =>
 export function EmbedPicker({ className }: { className?: string | undefined }) {
   const picker = useEmbedPicker();
   // The providers' names; the generic one, which takes any page, as "*".
-  const sites = useEditorState((state) => facetValue(state, embedProviders).map((p) => (p === genericProvider ? "*" : p.title)), shallowEqual);
+  const sites = useEditorState((state) => facetValue(state, embedProvider).map((p) => (p === genericProvider ? "*" : p.title)), shallowEqual);
   const named = sites.filter((site) => site !== "*");
   const any = named.length < sites.length;
   return (

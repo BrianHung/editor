@@ -118,12 +118,12 @@ The app-specific code is short. It is the app's menus, its colors as tokens in `
 A block's behaviour is the extensions in its main file, each one a named behaviour with options. To make Slack's box send with ⌘Enter, replace `sendOnEnter()` with `sendOnModEnter()`:
 
 ```tsx title="components/slack-composer.tsx"
-import { continueListOnSend, defineComposer, editLastOnArrowUp, newLineOnShiftEnter, sendOnModEnter } from "@editor-components/composer";
+import { continueListOnSend, composer, editLastOnArrowUp, newLineOnShiftEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 export function slackMessage() {
   return union(
-    defineComposer({ attachments: true }),
+    composer({ attachments: true }),
     sendOnModEnter(),
     newLineOnShiftEnter(),
     continueListOnSend(),
@@ -135,11 +135,11 @@ export function slackMessage() {
 
 Other changes work the same way:
 
-- **Keys.** Each command's `.keys([...])` sets its keys, such as `toggleStrike.keys(["Mod-Shift-x"])`. `defineKeymap` adds keys of your own.
+- **Keys.** Each command's `.keys([...])` sets its keys, such as `toggleStrike.keys(["Mod-Shift-x"])`. `keymap.of` adds keys of your own.
 - **Menus.** `slashActions({ palette })` builds the `/` menu's color actions from your palette. An `@` menu's sections come from a search function, so point it at your API.
-- **Pastes and files.** `definePasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
+- **Pastes and files.** `pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
 - **Emoji.** `defineEmojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
-- **Undo.** `defineMessage({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
+- **Undo.** `message({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
 
 To change the look instead, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
 

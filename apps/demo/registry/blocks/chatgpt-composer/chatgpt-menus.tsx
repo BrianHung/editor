@@ -1,6 +1,6 @@
 import type { SFIconProps } from "sf-symbols-lib/monochrome";
-import { defineAutocomplete } from "@editor-components/autocomplete";
-import { definePlugin, isInCode } from "@editor-components/core";
+import { autocompletion } from "@editor-components/autocomplete";
+import { plugins, isInCode } from "@editor-components/core";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
@@ -29,7 +29,7 @@ import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
-import { defineMentionChips } from "@/components/ui/mention-chip";
+import { mentionChips } from "@/components/ui/mention-chip";
 
 type Icon = ComponentType<SFIconProps>;
 
@@ -110,7 +110,7 @@ interface ChatGPTCompletion extends MenuCompletion {
  * and a command goes to `onCommand`; Model opens a submenu of the efforts, `effort()` checked, and
  * one picked goes to `onEffort`. The typed trigger and query go either way.
  */
-export function defineChatGPTMenus({
+export function chatGPTMenus({
   onTool,
   onCommand,
   effort,
@@ -123,7 +123,7 @@ export function defineChatGPTMenus({
 }) {
   const clear = (view: EditorView, from: number, to: number) => view.dispatch(view.state.tr.delete(from, to).scrollIntoView());
   // One source for both: a second source isn't asked once the first answers nothing (the autocomplete plugin asks one per transaction).
-  return defineAutocomplete({
+  return autocompletion({
     sources: [
       (ctx) => {
         const at = ctx.trigger("@", { spaced: true });
@@ -191,7 +191,7 @@ export function defineChatGPTMenus({
  * kind `"link"` with no label, so it reads as the address when sent. Pasted into code, it stays text.
  */
 export const pasteLinkAsChip = () =>
-  definePlugin(
+  plugins.of(
     ({ schema }) =>
       new Plugin({
         props: {
@@ -217,7 +217,7 @@ export const pasteLinkAsChip = () =>
  * An app's chip: its icon and name in the accent color, one unit the caret steps over; a link's, a
  * globe and its whole address, as ChatGPT's. People's mentions stay as they are.
  */
-export const chatgptMentionChips = defineMentionChips({
+export const chatgptMentionChips = mentionChips({
   kinds: {
     app: {
       icon: ({ id }) => {

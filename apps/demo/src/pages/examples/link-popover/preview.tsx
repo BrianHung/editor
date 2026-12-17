@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { type LinkPreviewTarget, LinkPreview } from "@/components/ui/link-preview";
 import { PagePreview } from "@/components/ui/page-preview";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions(), defineMentionViews());
 
 const content = `
   <p>Rest the pointer on <span data-node="mention" data-kind="page" data-id="roadmap" data-icon="🗺️">Roadmap</span>, on <span data-node="mention" data-kind="person" data-id="ada">Ada Lovelace</span>, or on <a href="https://prosemirror.net">this link</a>.</p>

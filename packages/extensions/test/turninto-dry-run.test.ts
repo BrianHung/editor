@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { stateOf, tagged } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { EditorState, Selection, SelectionRange } from "prosemirror-state";
@@ -23,7 +23,7 @@ class Blocks extends Selection {
   }
 }
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 const { doc, p } = tagged(extension);
 
 test("turnInto asked without dispatch makes no state", () => {

@@ -3,7 +3,7 @@ import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { backgroundOf, toggleHighlight } from "../src/color";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -27,13 +27,13 @@ function mount(extension: Extension, html: string, from: number, to = from) {
   return view;
 }
 
-test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still defineColor's", () => {
-  const moved = mount(union(defineBasicExtension({ color: { highlight: "green" } }), toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
+test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still color's", () => {
+  const moved = mount(union(basicSetup({ color: { highlight: "green" } }), toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-Shift-h")).toBe(false);
   expect(press(moved, "Mod-Alt-h")).toBe(true);
   expect(backgroundOf(moved.state)).toBe("green");
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), toggleHighlight.keys([])), "<p>hello</p>", 1, 6);
+  const off = mount(union(basicSetup(), toggleHighlight.keys([])), "<p>hello</p>", 1, 6);
   expect(press(off, "Mod-Shift-h")).toBe(false);
   expect(backgroundOf(off.state)).toBe(null);
 });
@@ -41,7 +41,7 @@ test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the backg
 test("Backspace's and Delete's other keys (Mod-, Shift-) run the same handlers as the keys themselves", () => {
   const html = "<ul><li><p>a</p></li><li><p>b</p></li></ul><p>c</p>";
   const after = (combo: string, at: number) => {
-    const pressed = mount(defineBasicExtension(), html, at);
+    const pressed = mount(basicSetup(), html, at);
     expect(press(pressed, combo), combo).toBe(true);
     const doc = pressed.state.doc.toString();
     pressed.destroy();

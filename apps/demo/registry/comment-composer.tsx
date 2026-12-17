@@ -1,22 +1,22 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { defineComposer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Composer, ComposerLabels } from "@editor-components/composer/react";
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useEffect, useMemo, useState } from "react";
-import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
+import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
  * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, made once
- * (`const comment = defineCommentComposer()`, outside the component) for `<Editor.Root extension={comment}>`. Pass your own (`union(defineComposer(),
- * defineMessage())` for Enter to send) to change its keys or what it takes.
+ * (`const comment = commentComposer()`, outside the component) for `<Editor.Root extension={comment}>`. Pass your own (`union(composer(),
+ * message())` for Enter to send) to change its keys or what it takes.
  */
-export const defineCommentComposer = (): Extension => union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+export const commentComposer = (): Extension => union(composer(), sendOnModEnter(), newLineOnEnter(), message());
 
 export interface CommentComposerProps extends MessageComposerProps {
   /** Files attached, above the text. */
@@ -132,7 +132,7 @@ export function CommentPopover({
 }: CommentPopoverProps) {
   const view = useEditorView();
   const container = usePortalContainer();
-  const [extension] = useState(() => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage()));
+  const [extension] = useState(() => union(composer(), sendOnEnter(), newLineOnShiftEnter(), message()));
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open (--editor-commenting-selection-*).
   useEffect(() => {

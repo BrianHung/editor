@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
@@ -11,7 +11,7 @@ test.each([
   ["VS Code, lines", "lines", '{"mode":"python"}'],
   ["plain text", "code", ""],
 ] as const)("%s: lines pasted in a caption stay in it", (_name, pasteFromEditor, vscode) => {
-  const { view, destroy } = setup(defineBasicExtension({ codeBlock: { pasteFromEditor } }), "<pre><code>x</code></pre><p>end</p>");
+  const { view, destroy } = setup(basicSetup({ codeBlock: { pasteFromEditor } }), "<pre><code>x</code></pre><p>end</p>");
   setCodeCaption("note", 0)(view.state, view.dispatch);
   const captionStart = 1 + view.state.doc.firstChild!.firstChild!.nodeSize + 1;
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, captionStart + 2)));

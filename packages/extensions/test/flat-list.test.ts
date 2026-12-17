@@ -3,7 +3,7 @@ import { markdownOf } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { afterEach, describe, expect, test } from "vitest";
 import { setup } from "@editor-components/test-utils";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { NodeSelection } from "prosemirror-state";
 import { moveBlockUp } from "../src/block-actions";
 import { outdentList } from "../src/flat-list/commands";
@@ -11,7 +11,7 @@ import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(defineBasicExtension({ lists: "flat" }), content));
+const page = (content?: string) => (current = setup(basicSetup({ lists: "flat" }), content));
 afterEach(() => current?.destroy());
 
 /** The document as an outline: each list item by its kind (`task[x]` when ticked), its text, and what it holds. */
@@ -152,11 +152,11 @@ describe("flat list keys", () => {
 
   test("a plain item is its blocks in Markdown, and itself in the HTML it copies", () => {
     const content = '<div data-list-kind="plain"><p>a</p><p>b</p></div><ul><li><p>c</p></li></ul>';
-    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown()), content));
+    const { view } = (current = setup(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown()), content));
     const markdown = markdownOf(view.state);
     expect(markdown.serialize(view.state.doc)).toBe("a\n\nb\n\n- c\n");
     const { dom } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));
-    const pasted = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
+    const pasted = setup(basicSetup({ lists: "flat" }), dom.innerHTML);
     expect(outline(pasted.view.state.doc)).toBe('plain("a" "b") bullet("c")');
     pasted.destroy();
   });
@@ -250,7 +250,7 @@ describe("flat lists in and out", () => {
   });
 
   test("Markdown round-trips each kind and its nesting", () => {
-    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const { view } = (current = setup(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown())));
     const markdown = "- a\n  1. b\n  2. c\n  - d\n- [x] done\n  - under\n- [ ] todo\n\n1. next\n";
     const format = markdownOf(view.state);
     const doc = format.parse(markdown);
@@ -259,7 +259,7 @@ describe("flat lists in and out", () => {
   });
 
   test("Markdown keeps numbers that start again, and a tight list first in a quote writes no empty line", () => {
-    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const { view } = (current = setup(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown())));
     const format = markdownOf(view.state);
     const { schema } = view.state;
     const item = (order: number | null, text: string) => schema.node("list", { kind: "ordered", order }, schema.node("paragraph", null, schema.text(text)));
@@ -272,7 +272,7 @@ describe("flat lists in and out", () => {
   });
 
   test("Markdown round-trips an empty to-do, ticked or not", () => {
-    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const { view } = (current = setup(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown())));
     const format = markdownOf(view.state);
     const { schema } = view.state;
     const doc = schema.node("doc", null, [
@@ -283,7 +283,7 @@ describe("flat lists in and out", () => {
   });
 
   test("Markdown writes the block after an item once, of every kind, saved and read twice", () => {
-    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const { view } = (current = setup(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown())));
     const format = markdownOf(view.state);
     const { schema } = view.state;
     const text = (s: string) => schema.node("paragraph", null, schema.text(s));
@@ -309,7 +309,7 @@ describe("flat lists in and out", () => {
     const doc = schema.node("doc", null, [item(6, "a"), item(null, "b"), item(1, "c")]);
     const { dom } = view.serializeForClipboard(doc.slice(0, doc.content.size));
     expect(dom.querySelectorAll("ol").length).toBe(2);
-    const into = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
+    const into = setup(basicSetup({ lists: "flat" }), dom.innerHTML);
     expect(into.view.state.doc.toJSON()).toEqual(doc.toJSON());
     into.destroy();
   });
@@ -320,7 +320,7 @@ describe("flat lists in and out", () => {
     expect(dom.innerHTML).toContain('<li><input type="checkbox" checked=""><p>done</p><ul><li><p>under</p></li></ul></li>');
     expect(dom.innerHTML).toContain("<ol><li>");
     expect(text).toBe("done\n\nunder\n\none");
-    const into = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
+    const into = setup(basicSetup({ lists: "flat" }), dom.innerHTML);
     expect(outline(into.view.state.doc)).toBe(outline(view.state.doc));
     into.destroy();
   });

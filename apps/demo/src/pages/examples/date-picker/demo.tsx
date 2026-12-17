@@ -1,20 +1,14 @@
 import { union } from "@editor-components/core";
-import { definePlaceholder } from "@editor-components/extensions/placeholder";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
-import { type DateValue, dateMentionAttrs, defineDateMentions, toISODate } from "@editor-components/mentions/dates";
+import { placeholder } from "@editor-components/extensions/placeholder";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
+import { type DateValue, dateMentionAttrs, dateMentions, toISODate } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(
-  defineBasicExtension(),
-  defineMentions(),
-  defineDateMentions(),
-  defineDateMentionViews(),
-  definePlaceholder({ text: "Type '@' and a day, or click a date" }),
-);
+const extension = union(basicSetup(), mentions(), dateMentions(), defineDateMentionViews(), placeholder({ text: "Type '@' and a day, or click a date" }));
 
 /** A line of text ending in a date mention, as ProseMirror JSON. */
 const line = (text: string, value: string | DateValue) => ({

@@ -1,4 +1,4 @@
-import { defineEffect, type Filled } from "@editor-components/core";
+import { Effect, type Filled } from "@editor-components/core";
 import { changedMapping, effectsIn } from "@editor-components/core/internal";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -54,23 +54,23 @@ export interface Answer {
 }
 
 /** Ask every source, as ⌃Space does. */
-export const startEffect = defineEffect<null>();
+export const startEffect = Effect.define<null>();
 /** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
-export const closeEffect = defineEffect<boolean>();
+export const closeEffect = Effect.define<boolean>();
 /** Highlight the option at an index. */
-export const highlightEffect = defineEffect<number>();
+export const highlightEffect = Effect.define<number>();
 /** Show the submenu of the option at an index, or go back from one (null). */
-export const submenuEffect = defineEffect<number | null>();
+export const submenuEffect = Effect.define<number | null>();
 /** Name the list on screen. */
-export const listEffect = defineEffect<List>();
+export const listEffect = Effect.define<List>();
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
-export const listGoneEffect = defineEffect<string | null>();
+export const listGoneEffect = Effect.define<string | null>();
 /** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
-export const pickedEffect = defineEffect<true>();
+export const pickedEffect = Effect.define<true>();
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
-export const holdEffect = defineEffect<boolean>();
+export const holdEffect = Effect.define<boolean>();
 /** Sources' answers to their requests. */
-export const answerEffect = defineEffect<readonly Answer[]>();
+export const answerEffect = Effect.define<readonly Answer[]>();
 
 export const key = new PluginKey<PluginState>("autocomplete");
 

@@ -1,9 +1,9 @@
 import {
   defineCommand,
-  defineInputRule,
-  defineKeymap,
+  inputRule,
+  keymap,
   defineNodes,
-  definePlugin,
+  plugins,
   deleteBackward,
   deleteForward,
   enter,
@@ -11,7 +11,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
+import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection } from "./commands";
 import { closeMath, type MathEditMode, mathEditingPlugin } from "./editing";
@@ -36,7 +36,7 @@ export {
   setMathSource,
 } from "./editing";
 
-/** Options for `defineMath`. */
+/** Options for `math`. */
 export interface MathOptions {
   /**
    * Where an equation's TeX is edited. `"popover"` (the default): in a field anchored to the
@@ -65,23 +65,23 @@ export const insertMathInline = defineCommand({ name: "insertMathInline", keys: 
  * Math as nodes whose text is their TeX source, `math_inline` and `math_block`, made by `$…$`, `$$`
  * and ⌘⌥E and opened for editing in a popover or in place (`edit`).
  */
-export function defineMath({ edit = "popover", inline = true }: MathOptions = {}) {
+export function math({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
     defineNodes({ math_block: mathBlockSpec }),
-    defineInputRule(() => [blockMathRule()]),
+    inputRule.of(() => [blockMathRule()]),
     withPriority(deleteBackward.handler(undoMathRule), Priority.highest),
     // Below the history's Backspace, which takes a conversion back first.
     deleteBackward.handler(mathDelete(false)),
     deleteForward.handler(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
-    withPriority(definePlugin(mathClipboardPlugin()), Priority.low),
+    withPriority(plugins.of(mathClipboardPlugin()), Priority.low),
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
     withPriority(enter.handler(mathEnter), Priority.high),
     withPriority(enter.handler(blockMathOnEnter), Priority.high),
     withPriority(
       union(
-        definePlugin(mathEditingPlugin(edit)),
-        defineKeymap({
+        plugins.of(mathEditingPlugin(edit)),
+        keymap.of({
           "Shift-Enter": mathNewline,
           Escape: closeMath,
           "Mod-a": mathSelectAll,
@@ -93,7 +93,7 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
       ),
       Priority.high,
     ),
-    blockTypes.of({
+    blockType.of({
       id: "math-block",
       title: "Block equation",
       description: "Display a standalone equation.",
@@ -106,7 +106,7 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
       // The block's text becomes the equation's TeX.
       turnInto: turnInto(setBlockTypeKeepingAttrs("math_block")),
     }),
-    inline ? defineInlineMath() : definePlugin(inlineMathAsTex),
+    inline ? defineInlineMath() : plugins.of(inlineMathAsTex),
   );
 }
 
@@ -132,9 +132,9 @@ const inlineMathAsTex = new Plugin({
 const defineInlineMath = () =>
   union(
     defineNodes({ math_inline: mathInlineSpec }),
-    defineInputRule(({ schema }) => inlineMathRules(schema)),
+    inputRule.of(({ schema }) => inlineMathRules(schema)),
     insertMathInline.keymap,
-    blockTypes.of({
+    blockType.of({
       id: "math-inline",
       title: "Inline equation",
       description: "Insert an equation in a line.",

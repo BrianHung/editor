@@ -14,13 +14,13 @@ npm install @editor-components/code-highlights @pierre/highlights@^0.6.0
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCodeHighlights } from "@editor-components/code-highlights";
+import { basicSetup } from "@editor-components/basic";
+import { codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 
 const extension = union(
-  defineBasicExtension(),
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage }),
+  basicSetup(),
+  codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage }),
 );
 ```
 
@@ -35,7 +35,7 @@ Code is plain until its highlighter arrives, then highlighted once, then kept up
 1. `loadLanguage` loads each language a page uses on its own, about 20 KB of Wasm, and highlights its blocks whole.
 2. `highlights` loads next, once the browser is idle, or straight away when the cursor is in code. It is Pierre's live tokenizer, which re-reads only the lines an edit changes, with every lexer in one module (about 190 KB compressed). If code is edited before it is here, colors move with the text they belong to until it arrives.
 
-A read-only editor doesn't load `highlights` while idle: with `loadLanguage` it loads it only once its code changes (a collaborator's edit). Every editor made from one `defineCodeHighlights` shares what it loads. Without `loadLanguage`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
+A read-only editor doesn't load `highlights` while idle: with `loadLanguage` it loads it only once its code changes (a collaborator's edit). Every editor made from one `codeHighlights` shares what it loads. Without `loadLanguage`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
 
 `loadLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
 
@@ -54,8 +54,8 @@ By default each token gets Pierre Light and Pierre Dark in one `light-dark()` co
 ```ts
 import { githubDark, githubLight } from "@pierre/highlights";
 
-defineCodeHighlights({ highlights, theme: githubDark });
-defineCodeHighlights({ highlights, theme: { light: githubLight, dark: githubDark } });
+codeHighlights({ highlights, theme: githubDark });
+codeHighlights({ highlights, theme: { light: githubLight, dark: githubDark } });
 ```
 
 A theme is set when the editor is created; changing it means creating the extension again.
@@ -65,9 +65,9 @@ A theme is set when the editor is created; changing it means creating the extens
 `cssVariablesTheme` colors each token with a variable, `color: var(--editor-code-keyword, <fallback>)`:
 
 ```ts
-import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 
-defineCodeHighlights({ highlights, theme: cssVariablesTheme });
+codeHighlights({ highlights, theme: cssVariablesTheme });
 ```
 
 Set the variables on the editor or any ancestor. A class restyles one editor, with no re-highlight:

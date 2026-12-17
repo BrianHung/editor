@@ -1,11 +1,11 @@
-import { addEffects, bookkeeping, defineEffect, effectValues, facetValue, isRemoteTransaction, ViewPlugin } from "@editor-components/core";
+import { addEffects, bookkeeping, Effect, effectValues, facetValue, isRemoteTransaction, ViewPlugin } from "@editor-components/core";
 import { changedMapping, changedRanges, mapPos } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { bookmarkPicture, embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
+import { bookmarkPicture, embedProvider, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import { type BookmarkAttrs, bookmarkAttrsOf, linkedURLOf } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
@@ -43,7 +43,7 @@ export function pasteEmbedLink(toEmbed: (link: PastedLink) => Command): (view: E
     if (!url) return false;
     const from = view.state.selection.from;
     const link: PastedLink = { from, to: from + text.length, url: url.href };
-    const providers = facetValue(view.state, embedProviders).filter((p) => p.name !== genericProvider.name);
+    const providers = facetValue(view.state, embedProvider).filter((p) => p.name !== genericProvider.name);
     if (!resolveEmbed(url.href, providers)) return false;
     // The link goes in first, so undo gives it back as text.
     view.dispatch(insertLink(view.state, text));
@@ -59,7 +59,7 @@ interface Lookups {
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 
 /** A link's lookup settled, with a card or without one. */
-const bookmarkSettled = defineEffect<string>();
+const bookmarkSettled = Effect.define<string>();
 
 /** Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. */
 export function isBookmarkPending(state: EditorState, url: string): boolean {
@@ -75,8 +75,8 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
 const fetchers = new WeakMap<Plugin, FetchBookmark>();
 
 /**
- * The lookups, made once for every `defineEmbed`: kept through a reconfigure (a mode change, a
- * menu's keys, a new `defineEmbed` in a compartment), so a lookup under way goes on.
+ * The lookups, made once for every `embed`: kept through a reconfigure (a mode change, a
+ * menu's keys, a new `embed` in a compartment), so a lookup under way goes on.
  */
 const lookupViews = ViewPlugin.define((): PluginView => {
   const controller = new AbortController();

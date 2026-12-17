@@ -28,9 +28,9 @@ Counting is a pure function of the document and needs no extension. A whole docu
 ## Limits
 
 ```ts
-import { defineCharacterCount } from "@editor-components/character-count";
+import { characterCount } from "@editor-components/character-count";
 
-const extension = union(defineBasicExtension(), defineCharacterCount({ maxCharacters: 280 }));
+const extension = union(basicSetup(), characterCount({ maxCharacters: 280 }));
 ```
 
 `maxCharacters` caps the characters and `maxWords` the words; give either or both. Given more than once, the lowest of each holds.

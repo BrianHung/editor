@@ -1,9 +1,9 @@
 import { createState, type Extension, sequence, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { type Command, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { closeLinkEditor, closeLinkPopover, defineLinkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
+import { closeLinkEditor, closeLinkPopover, linkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -28,19 +28,19 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 }
 
 test("editLink moves with bind, and bind([]) takes ⌘K off", () => {
-  const moved = mount(union(defineBasicExtension(), defineLinkPopover(), editLink.keys(["Mod-Shift-k"])), "<p>hello</p>", 1, 6);
+  const moved = mount(union(basicSetup(), linkPopover(), editLink.keys(["Mod-Shift-k"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-k")).toBe(false);
   expect(isLinkEditorOpen(moved.state)).toBe(false);
   expect(press(moved, "Mod-Shift-k")).toBe(true);
   expect(isLinkEditorOpen(moved.state)).toBe(true);
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), defineLinkPopover(), editLink.keys([])), "<p>hello</p>", 1, 6);
+  const off = mount(union(basicSetup(), linkPopover(), editLink.keys([])), "<p>hello</p>", 1, 6);
   expect(press(off, "Mod-k")).toBe(false);
   expect(isLinkEditorOpen(off.state)).toBe(false);
 });
 
 test("each of a transaction's effects is read, in order: the editor opened and closed in one sequence is closed, and the link it dismissed no longer is", () => {
-  const extension = union(defineBasicExtension(), defineLinkPopover());
+  const extension = union(basicSetup(), linkPopover());
   const state = createState(extension, { content: '<p>read the <a href="https://a.com">guide</a></p>' });
   const at = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 12)));
   let current = at;
@@ -54,7 +54,7 @@ test("each of a transaction's effects is read, in order: the editor opened and c
 });
 
 test("two editors from one extension each keep their own link editor", () => {
-  const extension = union(defineBasicExtension(), defineLinkPopover());
+  const extension = union(basicSetup(), linkPopover());
   const content = '<p>read the <a href="https://a.com">guide</a></p>';
   const a = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
   const b = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });

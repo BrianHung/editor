@@ -1,12 +1,11 @@
 import {
   addEffects,
   defineCommand,
-  defineEffect,
-  definePlugin,
+  plugins,
   isDOMElement,
   isRemoteTransaction,
   Priority,
-  type Effect,
+  Effect,
   transactionListener,
   type TransactionUpdate,
   union,
@@ -27,11 +26,11 @@ export interface BlockHandleState {
 
 const key = new PluginKey<BlockHandleState>("block-handle");
 
-/** The block handle's state, or null in an editor without `defineBlockHandle`. */
+/** The block handle's state, or null in an editor without `blockHandle`. */
 export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const setMenu = defineEffect<BlockHandleState["menu"]>();
-const setDragging = defineEffect<boolean>();
+const setMenu = Effect.define<BlockHandleState["menu"]>();
+const setDragging = Effect.define<boolean>();
 
 function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
   let { menu, dragging } = value;
@@ -116,7 +115,7 @@ class Hover implements BlockHover {
 /**
  * The block under the pointer in `view`, kept outside the editor state so a pointer crossing blocks
  * makes no transaction. Another peer's edit moves it; typing and `hideBlockHandle` clear it. Null
- * in an editor without `defineBlockHandle`.
+ * in an editor without `blockHandle`.
  */
 export const blockHoverOf = (view: EditorView): BlockHover | null => handles.get(view)?.hover ?? null;
 
@@ -339,8 +338,8 @@ const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.fol
  * The handle beside the block under the pointer (`blockHoverOf(view)`, outside the state) and its
  * menu and dragging (`blockHandleOf(state)`). The block is mapped through another peer's edit and
  * forgotten when you type. ⌘/ (`openBlockMenu`) opens the menu for the block with the cursor. Needs
- * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
+ * `blockActions`. `useBlockHandle` in `/react` reads it.
  */
-export function defineBlockHandle() {
-  return union(definePlugin(plugin), transactionListener.of(followEdits), openBlockMenu.keymap);
+export function blockHandle() {
+  return union(plugins.of(plugin), transactionListener.of(followEdits), openBlockMenu.keymap);
 }

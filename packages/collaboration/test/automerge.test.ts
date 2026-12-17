@@ -4,7 +4,7 @@ import { defineMarks, defineNodes, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { collaboratorsOf } from "../src";
-import { type AutomergeCursorPresence, defineAutomergeCursors, type AutomergePresenceEvent, type AutomergePresence } from "../src/automerge";
+import { type AutomergeCursorPresence, automergeCursors, type AutomergePresenceEvent, type AutomergePresence } from "../src/automerge";
 
 const path = ["text"];
 type Text = { text: string };
@@ -45,7 +45,7 @@ test("another person's Automerge cursors are drawn where they point, and this ed
   const extension = union(
     defineNodes(nodes),
     defineMarks(marks),
-    defineAutomergeCursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
+    automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
   );
   current = setup(extension, "<p>Hello world</p>");
   const { view } = current;
@@ -73,7 +73,7 @@ test("a peer with no user or cursor is named by its id, with no position; blur w
   const { presence: p, sent, emit } = presence({ "peer-bob-1234": {} });
   const { nodes, marks } = schema.spec;
   current = setup(
-    union(defineNodes(nodes), defineMarks(marks), defineAutomergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p })),
+    union(defineNodes(nodes), defineMarks(marks), automergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p })),
     "<p>Hi</p>",
   );
   const { view } = current;

@@ -1,11 +1,11 @@
 import { openCompletionWith } from "@editor-components/autocomplete";
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
 const TONES = ["Plain", "Friendly", "Formal"];
 
@@ -43,7 +43,7 @@ function SlashButton() {
 export function CustomControlsDemo() {
   const [tone, setTone] = React.useState("Plain");
   const [sent, setSent] = React.useState<string[]>([]);
-  const [message] = React.useState(() => union(defineComposer(), defineMessage()));
+  const [messageText] = React.useState(() => union(composer(), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((text, i) => (
@@ -52,7 +52,7 @@ export function CustomControlsDemo() {
           {text}
         </p>
       ))}
-      <Editor.Root extension={message}>
+      <Editor.Root extension={messageText}>
         <MessageComposer placeholder="Write a reply" onSend={({ text }) => setSent((s) => [...s, `${text} (${tone})`])}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

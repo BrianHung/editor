@@ -1,11 +1,11 @@
 import { Popover } from "@base-ui/react/popover";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineLinkPopover } from "@editor-components/link-popover";
+import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 
-const extension = union(defineBasicExtension(), defineLinkPopover());
+const extension = union(basicSetup(), linkPopover());
 
 const button = "rounded px-1.5 py-0.5 hover:bg-muted data-copied:text-green-600";
 

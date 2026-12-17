@@ -1,4 +1,4 @@
-import { defineMarkdown, skipBlankLine, type Token } from "@editor-components/markdown";
+import { markdownRules, skipBlankLine, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { orderedListAttrsOf } from "@editor-components/extensions/list";
 
@@ -69,7 +69,7 @@ const isFence = (node: Node) => node.type.name === "code_block" || node.type.nam
  * two stay apart.
  */
 export const defineListMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     nodes: {
       bullet_list: (state, node, parent, index) => {
         const bullet = bulletAt(parent, index);

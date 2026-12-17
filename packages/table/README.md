@@ -14,10 +14,10 @@ The `/react` entry also needs `@base-ui/react`, a peer, so an app that already u
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineTable, insertTable } from "@editor-components/table";
+import { basicSetup } from "@editor-components/basic";
+import { table, insertTable } from "@editor-components/table";
 
-const extension = union(defineBasicExtension(), defineTable());
+const extension = union(basicSetup(), table());
 
 insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
@@ -39,7 +39,7 @@ A header row is a first row of `table_header` cells, and a header column a first
 
 A header row stays first. `insertTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
-While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `defineTable({ stickyHeader: false })` turns this off.
+While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `table({ stickyHeader: false })` turns this off.
 
 ## Rows and columns
 
@@ -62,7 +62,7 @@ The preview counts only the empty lines that can go. The rows and cells it adds 
 
 ## Width and scrolling
 
-Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `defineTable({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
+Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `table({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
 
 The cells, their borders, header cells and the column resize handle are prosemirror-tables' own, so `@editor-components/react/base.css` draws them, and a table made with prosemirror-tables directly is drawn without this package. `@editor-components/table/styles.css` adds what this package's behavior draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed. Both read these tokens:
 

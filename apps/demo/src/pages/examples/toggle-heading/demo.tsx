@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export function ToggleHeadingDemo() {
   return (

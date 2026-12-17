@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { definePageAttrs, pageAttrsOf } from "../src";
+import { pageAttrs, pageAttrsOf } from "../src";
 import { PageHeader, type UsePageHeader, usePageHeader } from "../src/react";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
@@ -32,7 +32,7 @@ function Header() {
 // alone, as every part does.
 test("PageHeader.Cover runs the app's onKeyDown while repositioning, and does nothing once it prevented the default", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), definePageAttrs())}>
+    <Editor.Root extension={union(basicSetup(), pageAttrs())}>
       <Header />
       <Editor.Content />
     </Editor.Root>,

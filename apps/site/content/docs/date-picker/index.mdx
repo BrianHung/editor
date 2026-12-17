@@ -58,14 +58,14 @@ Adds `components/ui/date-picker.tsx` and installs the packages and items it uses
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
-import { defineDateMentions } from "@editor-components/mentions/dates";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
+import { dateMentions } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 
-const editor = union(defineBasicExtension(), defineMentions(), defineDateMentions(), defineDateMentionViews());
+const editor = union(basicSetup(), mentions(), dateMentions(), defineDateMentionViews());
 
 export function Notes() {
   return (
@@ -77,7 +77,7 @@ export function Notes() {
 }
 ```
 
-Its words and weeks follow `defineDateMentions({ locale })`; its look is the `--editor-menu-*` tokens.
+Its words and weeks follow `dateMentions({ locale })`; its look is the `--editor-menu-*` tokens.
 
 ## Anatomy
 

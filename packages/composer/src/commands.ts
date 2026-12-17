@@ -30,7 +30,7 @@ import {
 
 /**
  * Whether the message can go now: there is something to send, every file has uploaded, nothing is
- * pending, the editor can edit, and none of the `sendRules` holds it back. What a Send button's
+ * pending, the editor can edit, and none of the `sendRule` holds it back. What a Send button's
  * `disabled` reads; `sendMessage` sends.
  */
 export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
@@ -38,7 +38,7 @@ export const canSend = (state: EditorState): boolean => ready(state) && refusalO
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
- * the editor can edit, and none of the `sendRules` holds it back.
+ * the editor can edit, and none of the `sendRule` holds it back.
  */
 export const send: Command = (state, dispatch) => {
   const value = key.getState(state);
@@ -136,7 +136,7 @@ export const recallNext: Command = (state, dispatch, view) => {
 
 /**
  * Put files in the tray, after those there: each uploads as it goes in, through the app's `upload`.
- * Not an edit. Applies with `defineComposer`'s `attachments`, in a box that can edit.
+ * Not an edit. Applies with `composer`'s `attachments`, in a box that can edit.
  */
 export const addAttachments = (files: Iterable<File>): Command => attach([...files].map((file) => ({ file })));
 
@@ -146,7 +146,7 @@ export const pastedFile = (text: string, view: EditorView): File | null => {
   return win && new win.File([text], "Pasted text.txt", { type: "text/plain" });
 };
 
-/** Put text in the tray as a file, `Pasted text.txt`, as `definePasteAsAttachment` does a long paste. Needs the view. */
+/** Put text in the tray as a file, `Pasted text.txt`, as `pasteAsAttachment` does a long paste. Needs the view. */
 export const attachText =
   (text: string): Command =>
   (state, dispatch, view) => {

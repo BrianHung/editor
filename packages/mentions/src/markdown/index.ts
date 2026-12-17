@@ -1,10 +1,10 @@
-import { defineMarkdown, htmlElement, htmlTag } from "@editor-components/markdown";
+import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown";
 import { defaultMentionKinds, type MentionKind, mentionAttrsOf } from "@editor-components/mentions";
 import { dataAttr, mentionText, OPTIONAL } from "#internal";
 
 /** Options for `defineMentionsMarkdown`. */
 export interface MentionsMarkdownOptions {
-  /** How each kind reads as text, as `defineMentions` was given. Default `defaultMentionKinds`. */
+  /** How each kind reads as text, as `mentions` was given. Default `defaultMentionKinds`. */
   kinds?: Record<string, MentionKind> | undefined;
 }
 
@@ -16,7 +16,7 @@ const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && at
  * shows the text, `@Ada`, and reading it back keeps what the mention points at.
  */
 export const defineMentionsMarkdown = ({ kinds = defaultMentionKinds }: MentionsMarkdownOptions = {}) =>
-  defineMarkdown({
+  markdownRules.of({
     nodes: {
       mention: (state, node) => {
         const attrs = mentionAttrsOf(node);

@@ -1,13 +1,13 @@
 import { addEffects, defineNodes, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineLinkPopover, isLinkEditorOpen, linkEditorHost, openLinkEditor, previewTargetAt } from "../src";
+import { linkPopover, isLinkEditorOpen, linkEditorHost, openLinkEditor, previewTargetAt } from "../src";
 import { previewTargetOf } from "../src/preview";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
@@ -20,7 +20,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const extension = union(defineBasicExtension(), defineLinkPopover());
+const extension = union(basicSetup(), linkPopover());
 
 let view: EditorView;
 function Probe() {
@@ -192,7 +192,7 @@ test("a preview is read from the document: the link or mention an element draws,
     ],
   };
   render(
-    <Editor.Root extension={union(defineBasicExtension(), mention)} defaultContent={content}>
+    <Editor.Root extension={union(basicSetup(), mention)} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Preview />

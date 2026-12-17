@@ -1,4 +1,4 @@
-import { defineMarkdown, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown";
+import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown";
 import { tex } from "@mdit/plugin-tex";
 
 /** `<span data-node="math_inline">`, the equation's HTML, read as the equation. */
@@ -64,7 +64,7 @@ const texInLine = (tex: string) =>
  * ending in `$$` is a ```` ```math ```` fence.
  */
 export const defineMathMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     nodes: {
       math_inline: (state, node) => {
         // An empty equation has nothing to write: `$$` would read back as text.

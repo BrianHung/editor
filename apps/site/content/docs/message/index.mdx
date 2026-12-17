@@ -67,10 +67,10 @@ As in [Message Composer](/docs/message-composer/): a message is drawn with the s
 ## Usage
 
 ```tsx
-import { defineMessageView, Message } from "@/components/message";
+import { messageView, Message } from "@/components/message";
 
 // Once, outside the component: every message drawn with it shares one schema.
-const messages = defineMessageView();
+const messages = messageView();
 
 <>
   <Message variant="bubble" extension={messages} content={doc} />
@@ -78,7 +78,7 @@ const messages = defineMessageView();
 </>;
 ```
 
-A message takes what it shows as `content`, a ProseMirror document (the composer's `onSend` gives one) or its JSON, or as `markdown`. Either way it is drawn with the extension's node views: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `defineMessageView` the same options as the box's `defineMessage`, so a sent message holds what the box could write.
+A message takes what it shows as `content`, a ProseMirror document (the composer's `onSend` gives one) or its JSON, or as `markdown`. Either way it is drawn with the extension's node views: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `messageView` the same options as the box's `message`, so a sent message holds what the box could write.
 
 There is no `EditorView`. The message is drawn by `Editor.Static`, react-prosemirror's static mode, so a conversation of hundreds of messages costs a React tree each, and a server renders it to HTML.
 
@@ -88,9 +88,9 @@ There is no `EditorView`. The message is drawn by `Editor.Static`, react-prosemi
 
 ```tsx
 import { Message, useMessage } from "@editor-components/message/react";
-import { defineMessageView } from "@/components/message";
+import { messageView } from "@/components/message";
 
-const messages = defineMessageView();
+const messages = messageView();
 
 <Message.Root extension={messages} markdown={content} streaming>
   <strong>Assistant</strong>

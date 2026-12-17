@@ -1,5 +1,5 @@
 import { createState, defineNodes, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { captionedBlockAt, captionedBlockKeys } from "../src/caption";
@@ -19,7 +19,7 @@ describe("captioned blocks", () => {
     });
   const keys = captionedBlockKeys(isFigure);
   const at = (content: string, pos: number) => {
-    const state = createState(union(defineBasicExtension(), figure()), { content });
+    const state = createState(union(basicSetup(), figure()), { content });
     return state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
   };
   const applied = (state: EditorState, command: Command) => {

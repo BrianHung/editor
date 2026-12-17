@@ -4,7 +4,7 @@
  * value into what CSS draws, and a palette, if the app has one, gives each name its light and dark.
  */
 
-import { defineMarks, defineNodeAttr, definePlugin, union } from "@editor-components/core";
+import { defineMarks, nodeAttr, plugins, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
@@ -27,7 +27,7 @@ export { applyLastColor, type PickedColor, recentColorsOf, rememberColor } from 
 export { type ColorAttrs, colorAttrsOf, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
 export { colorSerializer } from "./serializer";
 
-/** Options for `defineColor`. */
+/** Options for `color`. */
 export interface ColorOptions {
   /** Turns a stored value into CSS. Default `resolveColor`: CSS colors as they are, names as `var(--editor-<kind>-<name>)`. */
   resolve?: ColorResolver | undefined;
@@ -49,11 +49,11 @@ export interface ColorOptions {
  * palette's name or a CSS color, and the same attributes on `blocks`; and the colors picked lately
  * (`rememberColor`, `recentColorsOf`).
  */
-export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
+export function color({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
   // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
   const blockAttr = (kind: ColorKind) =>
-    defineNodeAttr({
+    nodeAttr.of({
       type: (type: NodeType) => nodeTypes.has(type.name),
       attr: kind,
       default: null,
@@ -96,6 +96,6 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
     }),
     nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
     toggleHighlight.handler(toggleBackground(highlight)),
-    definePlugin(recentColors),
+    plugins.of(recentColors),
   );
 }

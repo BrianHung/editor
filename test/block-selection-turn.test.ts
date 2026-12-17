@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
+import { basicSetup } from "@editor-components/basic";
+import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { createState, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { expect, test } from "vitest";
 
-const extension = union(defineBasicExtension(), defineTable(), defineBlockSelection({ marquee: false, announce: false }));
+const extension = union(basicSetup(), table(), blockSelection({ marquee: false, announce: false }));
 
 test("blocks selected as blocks and turned into any type stay selected, the dry run agreeing, with tables and code among them", () => {
   let seed = 7;

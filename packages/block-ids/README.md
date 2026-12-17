@@ -12,10 +12,10 @@ npm install @editor-components/block-ids
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineBlockIds } from "@editor-components/block-ids";
+import { basicSetup } from "@editor-components/basic";
+import { blockIds } from "@editor-components/block-ids";
 
-const extension = union(defineBasicExtension(), defineBlockIds());
+const extension = union(basicSetup(), blockIds());
 ```
 
 By default every textblock and every block that holds other blocks gets an id: paragraphs, headings, list items, lists, quotes. Leaf blocks such as a horizontal rule and the `doc` node don't.
@@ -35,7 +35,7 @@ Ids already in a document are kept as they are. Blocks loaded without one get an
 
 Only the peer that makes a block gives it an id. Another peer's edit arrives with the ids its writer gave, and block-ids never assigns or changes an id in a transaction that brings one in, so the ids a peer gives reach every other peer unchanged. Two people splitting or pasting at once each mint one id for the block they made, and both copies of the document end up with the same ones.
 
-block-ids tells a remote transaction with `isRemoteTransaction` from `@editor-components/core`. `@editor-components/collaboration`'s `defineYjsSync`, `defineLoroSync` and `defineAutomergeSync` register their bindings' transactions. A binding of your own marks each transaction it dispatches with the `remoteEffect` effect, or is recognised by its own plugin key through `remoteTransactions` (see core's Collaboration section):
+block-ids tells a remote transaction with `isRemoteTransaction` from `@editor-components/core`. `@editor-components/collaboration`'s `yjsSync`, `loroSync` and `automergeSync` register their bindings' transactions. A binding of your own marks each transaction it dispatches with the `remoteEffect` effect, or is recognised by its own plugin key through `remoteTransactions` (see core's Collaboration section):
 
 ```ts
 view.dispatch(addEffects(tr, remoteEffect.of(true)));
@@ -48,7 +48,7 @@ Merging can leave a repeated id that no single peer wrote (two people moved the 
 ## Options
 
 ```ts
-defineBlockIds({
+blockIds({
   // Names, or a test of each node type. Default: textblocks and blocks that hold blocks.
   types: ["paragraph", "heading", "list_item"],
   // A new id. Default: 12 random hex characters.

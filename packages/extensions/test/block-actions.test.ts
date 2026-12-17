@@ -1,20 +1,20 @@
 import { getHTML, union } from "@editor-components/core";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
 import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, selectBlockAt } from "../src/block-actions";
-import { backgroundOf, colorOf, colorSerializer, defineColor, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
-import { defineDoc } from "../src/doc";
-import { defineParagraph } from "../src/paragraph";
+import { backgroundOf, colorOf, colorSerializer, color, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
+import { doc } from "../src/doc";
+import { paragraph } from "../src/paragraph";
 import { defineText } from "../src/text";
-import { defineTextAlign, setTextAlign } from "../src/text-align";
-import { defineBasicExtension } from "@editor-components/basic";
+import { textAlign, setTextAlign } from "../src/text-align";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(defineBasicExtension(), content));
+const page = (content?: string) => (current = setup(basicSetup(), content));
 afterEach(() => current?.destroy());
 
 const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
@@ -70,7 +70,7 @@ describe("moving blocks from the keyboard", () => {
 
   test("table cells don't move or duplicate as blocks", () => {
     const { view, press, select } = (current = setup(
-      union(defineBasicExtension(), defineTable()),
+      union(basicSetup(), table()),
       "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>",
     ));
     const before = view.state.doc.toString();
@@ -207,7 +207,7 @@ describe("colors", () => {
   });
 
   test("blocks given colors keep them beside their other styles", () => {
-    current = setup(union(defineDoc(), defineText(), defineParagraph(), defineTextAlign(), defineColor({ blocks: ["paragraph"] })), "<p>x</p>");
+    current = setup(union(doc(), defineText(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p>");
     current.run(setTextAlign("center"));
     current.run(setBlockColor({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
@@ -221,18 +221,18 @@ describe("colors", () => {
 
   test("a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too", () => {
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
-    current = setup(union(defineDoc(), defineText(), defineParagraph(), defineTextAlign(), defineColor({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
+    current = setup(union(doc(), defineText(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
     current.run(setTextAlign("center"));
     current.run(setBlockColor({ background: "gray" }));
     current.select(4, 5);
     current.run(setColor("gray"));
-    const { doc, schema } = current.view.state;
-    const html = getHTML(doc, { serializer: colorSerializer(schema, { palette, scheme: "dark" }) });
+    const { doc: docNode, schema } = current.view.state;
+    const html = getHTML(docNode, { serializer: colorSerializer(schema, { palette, scheme: "dark" }) });
     expect(html).toBe(
       '<p style="text-align: center; background-color: rgb(47, 47, 47);" data-background="gray">x</p><p><span data-color="gray" style="color: rgb(120, 119, 116);">y</span></p>',
     );
     // The editor's own HTML is as it was.
-    expect(getHTML(doc)).toContain("var(--editor-background-gray)");
+    expect(getHTML(docNode)).toContain("var(--editor-background-gray)");
   });
 
   test("subscript and superscript replace each other", () => {
@@ -246,7 +246,7 @@ describe("colors", () => {
 
 describe("alignment", () => {
   test("aligns paragraphs and headings, and reads back from HTML", () => {
-    current = setup(union(defineDoc(), defineText(), defineParagraph(), defineTextAlign()), '<p style="text-align: center">a</p>');
+    current = setup(union(doc(), defineText(), paragraph(), textAlign()), '<p style="text-align: center">a</p>');
     const { view, run, press } = current;
     expect(view.state.doc.firstChild!.attrs.align).toBe("center");
     press("Mod-Shift-r");
@@ -292,7 +292,7 @@ describe("adding a block beside another, as a block's + does", () => {
     expect(add(view, heading)).toBe(true);
     expect(view.state.doc.child(3).type.name).toBe("paragraph");
 
-    const flat = setup(defineBasicExtension({ lists: "flat" }), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
+    const flat = setup(basicSetup({ lists: "flat" }), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
     expect(addBlock(0)(flat.view.state, flat.view.dispatch)).toBe(true);
     const [first, second] = [flat.view.state.doc.child(0), flat.view.state.doc.child(1)];
     expect([first.attrs.kind, second.type.name, second.attrs.kind, second.attrs.checked]).toEqual(["task", "list", "task", false]);

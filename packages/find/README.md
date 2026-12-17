@@ -14,12 +14,12 @@ The `/react` entry also needs `@base-ui/react`, a peer, so an app that already u
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFind } from "@editor-components/find";
+import { basicSetup } from "@editor-components/basic";
+import { find } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";
 
-const extension = union(defineBasicExtension(), defineFind());
+const extension = union(basicSetup(), find());
 
 function FindBar() {
   const find = useFind();

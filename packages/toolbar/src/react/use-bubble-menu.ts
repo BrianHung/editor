@@ -66,7 +66,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const mode = useMode();
   const { show, from, to } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
-    if (!menu) throw editorError("toolbar/missing-extension", "useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
+    if (!menu) throw editorError("toolbar/missing-extension", "useBubbleMenu needs bubbleMenu() in the editor's extension.");
     return { show: shouldShow(state) && !menu.dismissed, from: state.selection.from, to: state.selection.to };
   }, shallowEqual);
 

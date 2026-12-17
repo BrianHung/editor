@@ -1,10 +1,10 @@
-import { definePlugin } from "@editor-components/core";
+import { plugins } from "@editor-components/core";
 import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import type { Mark, Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
-/** Options for `defineMarkdownMarks`. */
+/** Options for `markdownMarks`. */
 export interface MarkdownMarksOptions {
   /**
    * Which marks show their Markdown, and what is drawn before and after each run of one, by the
@@ -118,6 +118,6 @@ function atCaret(delimiters: Readonly<Record<string, string>>) {
  * with a `data-edge`, never text to select, copy or delete; the document and what it serializes to
  * are unchanged.
  */
-export function defineMarkdownMarks({ delimiters = DELIMITERS, show = "always" }: MarkdownMarksOptions = {}) {
-  return definePlugin(show === "at-caret" ? atCaret(delimiters) : always(delimiters));
+export function markdownMarks({ delimiters = DELIMITERS, show = "always" }: MarkdownMarksOptions = {}) {
+  return plugins.of(show === "at-caret" ? atCaret(delimiters) : always(delimiters));
 }

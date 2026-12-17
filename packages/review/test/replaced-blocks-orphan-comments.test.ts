@@ -1,18 +1,18 @@
-import { defineMode, setMode, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { addComment, commentsOf, defineComments } from "@editor-components/comments";
+import { mode, setMode, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { addComment, commentsOf, comments } from "@editor-components/comments";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { findWrapping } from "prosemirror-transform";
 import { afterEach, expect, test } from "vitest";
-import { defineSuggestions, rejectAllChanges } from "../src";
+import { suggestions, rejectAllChanges } from "../src";
 
 let editor: ReturnType<typeof setup> | undefined;
 afterEach(() => editor?.destroy());
 
 /** An editor in the suggest mode with a comment on "world". */
 function commented(html: string) {
-  editor = setup(union(defineBasicExtension(), defineSuggestions(), defineComments(), defineMode({ mode: "edit" })), html);
+  editor = setup(union(basicSetup(), suggestions(), comments(), mode({ mode: "edit" })), html);
   const { view } = editor;
   let from = -1;
   view.state.doc.descendants((node, pos) => {

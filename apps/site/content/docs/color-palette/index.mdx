@@ -56,7 +56,7 @@ Adds `components/ui/color-palette.tsx` and installs the packages and items it us
 
 ## Usage
 
-Render `PaletteStyle` once, where colored text is shown, editable or not. It writes each color as `--editor-color-<name>` and `--editor-background-<name>`, which `defineColor`'s marks resolve to:
+Render `PaletteStyle` once, where colored text is shown, editable or not. It writes each color as `--editor-color-<name>` and `--editor-background-<name>`, which `color`'s marks resolve to:
 
 ```tsx
 import { PaletteStyle } from "@/components/ui/color-palette";
@@ -82,7 +82,7 @@ export const palette: Palette = {
 };
 ```
 
-The same palette goes to `ColorMenu` and `BlockHandle` as `palette`, and to `definePage({ palette })`, which matches pasted colors to their nearest and writes copied ones out for apps without these variables.
+The same palette goes to `ColorMenu` and `BlockHandle` as `palette`, and to `page({ palette })`, which matches pasted colors to their nearest and writes copied ones out for apps without these variables.
 
 ## API Reference
 

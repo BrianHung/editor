@@ -1,13 +1,13 @@
-import { defineBlockIds } from "@editor-components/block-ids";
+import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { defineTableOfContents, isHeading } from "@editor-components/toc";
+import { tableOfContents, isHeading } from "@editor-components/toc";
 import { useState } from "react";
 import { PageOutline } from "@/components/ui/page-outline";
-import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
+import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
 
-const extension = union(defineBasicExtension(), defineBlockIds({ types: isHeading }), defineTableOfContents(), defineTableOfContentsBlock());
+const extension = union(basicSetup(), blockIds({ types: isHeading }), tableOfContents(), tableOfContentsBlock());
 
 const section = (text: string) => `<p>${text}</p>`.repeat(3);
 

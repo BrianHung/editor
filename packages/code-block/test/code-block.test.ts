@@ -1,8 +1,8 @@
 import { type Extension, keysOf, undo, union } from "@editor-components/core";
-import { defineDoc } from "@editor-components/extensions/doc";
-import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { doc } from "@editor-components/extensions/doc";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -11,7 +11,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   indentCodeLines,
   closeCodeLanguageMenu,
-  defineCodeBlock,
+  codeBlock,
   leaveCodeOnArrowDown,
   leaveCodeOnClosingFence,
   leaveCodeOnTripleEnter,
@@ -36,21 +36,18 @@ Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
-const page = (content?: string) => (current = setup(defineBasicExtension(), content));
+const page = (content?: string) => (current = setup(basicSetup(), content));
 afterEach(() => current?.destroy());
 
 test("``` makes a code block at once, in the default language", () => {
-  const { type, view } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: "ts" }))));
+  const { type, view } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock({ defaultLanguage: "ts" }))));
   type("```");
   expect(view.state.doc.firstChild!.attrs.language).toBe("typescript");
 });
 
 test("Code from a block menu or `/` starts in the default language, read each time", () => {
   let last = "python";
-  const { view, select } = (current = setup(
-    union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: () => last })),
-    "<p>x</p><p>y</p>",
-  ));
+  const { view, select } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock({ defaultLanguage: () => last })), "<p>x</p><p>y</p>"));
   const code = blockTypesOf(view.state).find((type) => type.id === "code")!;
   code.turnInto!(view.state, view.dispatch, view);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");
@@ -74,18 +71,18 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
 });
 
 test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(), leaveCodeOnTripleEnter())));
+  const { type, press, doc: docValue } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock(), leaveCodeOnTripleEnter())));
   type("```a");
   press("Enter");
   press("Enter");
   press("Enter");
   type("b");
-  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+  expect(docValue()).toBe('doc(code_block("a"), paragraph("b"))');
 });
 
 /** Paragraphs and code blocks, with `options`. */
-const plain = (options?: Parameters<typeof defineCodeBlock>[0], content?: string, ...ways: Extension[]) =>
-  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options), ...ways), content));
+const plain = (options?: Parameters<typeof codeBlock>[0], content?: string, ...ways: Extension[]) =>
+  (current = setup(union(doc(), defineText(), paragraph(), codeBlock(options), ...ways), content));
 
 test("with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
   const { type, press, doc } = plain({}, undefined, leaveCodeOnClosingFence());
@@ -188,11 +185,11 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
 });
 
 test("indentCodeLines indents each line the selection touches at its start, the caret's alone too", () => {
-  const { type, doc, run, select } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock())));
+  const { type, doc: docValue, run, select } = (current = setup(union(doc(), defineText(), paragraph(), codeBlock())));
   type("```ab");
   select(2);
   expect(run(indentCodeLines("\t"))).toBe(true);
-  expect(doc()).toBe('doc(code_block("\\tab"))');
+  expect(docValue()).toBe('doc(code_block("\\tab"))');
   expect(current.view.state.selection.from).toBe(3);
 });
 
@@ -386,7 +383,7 @@ test("codeLanguageLabel and normalizeCodeLanguage are the package's own, for a h
 });
 
 test("the package's keys are named commands, so a host moves or takes off each one", () => {
-  const moved = union(defineBasicExtension(), toggleCodeCaption.keys(["Mod-Shift-m"]), exitCodeBlock.keys([]), setCodeBlock.keys([]));
+  const moved = union(basicSetup(), toggleCodeCaption.keys(["Mod-Shift-m"]), exitCodeBlock.keys([]), setCodeBlock.keys([]));
   const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
   expect(keysOf(view.state, toggleCodeCaption)).toEqual(["Mod-Shift-m"]);
   expect(keysOf(view.state, exitCodeCaption)).toEqual(["Escape"]);
@@ -409,8 +406,8 @@ test("a language named like an Object member is a language like any other", () =
 });
 
 test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code", () => {
-  const plain = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ captions: false }));
-  const { view, select, press, doc, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
+  const plain = union(doc(), defineText(), paragraph(), codeBlock({ captions: false }));
+  const { view, select, press, doc: docValue, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
   expect(view.state.schema.nodes.code_figure).toBeUndefined();
   expect(view.state.schema.nodes.code_caption).toBeUndefined();
   select(2);
@@ -419,7 +416,7 @@ test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing
   expect(run(setCodeCaption("Setup"))).toBe(false);
   expect(view.state.doc.toString()).not.toContain("code_caption");
   press("Mod-Enter");
-  expect(doc()).toBe('doc(code_block("x"), paragraph)');
+  expect(docValue()).toBe('doc(code_block("x"), paragraph)');
   // A figure in pasted HTML comes in as its code.
   const pasted = setup(plain, '<figure data-node="code_figure"><pre><code>y</code></pre><figcaption>Setup</figcaption></figure>');
   expect(pasted.view.state.doc.firstChild?.type.name).toBe("code_block");

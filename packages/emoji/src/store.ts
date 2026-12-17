@@ -1,19 +1,19 @@
 import type { EmojiStore } from "@emoji-components/core";
-import { combineConfig, defineCompartment, defineEffect, defineFacet, facetValue, onEffect } from "@editor-components/core";
+import { combineConfig, Compartment, Effect, Facet, facetValue, onEffect } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import type { EmojiCompletionsOptions } from "./completions";
 
-/** What `defineEmoji` was given: its store, and whether the data waits to load until a `:` query asks for it. */
+/** What `emoji` was given: its store, and whether the data waits to load until a `:` query asks for it. */
 export interface EmojiConfig {
   store: EmojiStore | null;
   lazy: boolean;
 }
 
 /**
- * The editor's emoji configuration: each field from the first (highest) `defineEmoji` that sets
+ * The editor's emoji configuration: each field from the first (highest) `emoji` that sets
  * it, so a lower one that sets it too is ignored, and a store the React parts supply last.
  */
-export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
+export const emojiConfig = Facet.define<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
   name: "emojiConfig",
   combine: (inputs) => ({
     store: inputs.find((input) => input.store)?.store ?? null,
@@ -25,20 +25,20 @@ export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: bo
  * How the `:` list offers emoji, over `defineEmojiCompletions`' own options: each field from the
  * first input that sets it. `useEmojiCompletions` swaps its options into `listOptions`.
  */
-export const completionOptions = defineFacet<EmojiCompletionsOptions, EmojiCompletionsOptions>({
+export const completionOptions = Facet.define<EmojiCompletionsOptions, EmojiCompletionsOptions>({
   name: "emojiCompletionOptions",
   combine: (inputs) => combineConfig(inputs, { limit: undefined, minQuery: undefined, matchBy: undefined, rank: undefined, keywords: undefined }),
 });
 
-/** Holds a store the React parts supply (emoji-components'), below the one `defineEmoji` was given. */
-export const suppliedStore = defineCompartment("emoji-store");
+/** Holds a store the React parts supply (emoji-components'), below the one `emoji` was given. */
+export const suppliedStore = Compartment.define("emoji-store");
 /** Holds the options `useEmojiCompletions` was given. */
-export const listOptions = defineCompartment("emoji-list-options");
+export const listOptions = Compartment.define("emoji-list-options");
 
 /** An emoji, by its unified code in the skin tone it went in with, put in by the `:shortcode:` rule. */
-export const typedEmoji = defineEffect<string>();
+export const typedEmoji = Effect.define<string>();
 
-/** The emoji data the editor's `:shortcode:` rule reads: the store `defineEmoji` was given, else one supplied since. */
+/** The emoji data the editor's `:shortcode:` rule reads: the store `emoji` was given, else one supplied since. */
 export const emojiStoreOf = (state: EditorState): EmojiStore | null => facetValue(state, emojiConfig).store;
 
 /** How the `:` list offers emoji, as `useEmojiCompletions` last said. */
@@ -46,7 +46,7 @@ export const configuredCompletionsOf = (state: EditorState): EmojiCompletionsOpt
 
 /** Unless `lazy`, starts loading the data once the editor is on the page, and a store supplied since as it comes. */
 export const emojiPlugin = new Plugin({
-  // Keyed, so two `defineEmoji` add it once.
+  // Keyed, so two `emoji` add it once.
   key: new PluginKey("emoji"),
   view(view) {
     const load = (state: EditorState) => {

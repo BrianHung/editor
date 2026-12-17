@@ -35,7 +35,7 @@ function RelativeDate({ value }: { value: Filled<DateValue> }) {
 /**
  * `MentionView`, with a date mention's label a `<time>` with the day relative to today ("Today",
  * "Tomorrow 3:00 PM", "Dec 12"), a range two with an arrow between, in its format and the locale
- * `defineDateMentions({ locale })` was given, which changes as the day does. A date mention is a
+ * `dateMentions({ locale })` was given, which changes as the day does. A date mention is a
  * button that opens its picker, with `aria-haspopup="dialog"` and `aria-expanded`.
  */
 export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function DateMentionView(props, ref) {
@@ -49,7 +49,7 @@ export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProp
 
 /**
  * Mentions drawn by `DateMentionView`: dates relative to today, every other kind as `MentionView`
- * draws it. Add it with `defineDateMentions()`, in place of `defineMentionViews()`.
+ * draws it. Add it with `dateMentions()`, in place of `defineMentionViews()`.
  */
 export function defineDateMentionViews() {
   return defineNodeComponents({ mention: DateMentionView });

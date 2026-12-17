@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { modeOf } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorState } from "prosemirror-state";
@@ -7,7 +7,7 @@ import { Editor } from "../src";
 
 afterEach(cleanup);
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 // The `mode` prop's `setMode` is applied as every transaction is, so `onStateChange` ("called after
 // every transaction") hears it: an app that keeps the last state it was told of (to save it, or to

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { defineCodeHighlights } from "../src";
+import { codeHighlights } from "../src";
 
-const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights }));
+const extension = union(basicSetup(), codeHighlights({ highlights }));
 const tokens = (state: EditorState) =>
   state.plugins.flatMap(
     (p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find(undefined, undefined, (spec) => spec.highlights === "token") ?? [],

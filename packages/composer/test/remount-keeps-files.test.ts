@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, dispatchTransaction, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { addAttachments, attachmentFilesOf, attachmentsOf, connectComposer, defineComposer, type SentMessage } from "../src";
+import { addAttachments, attachmentFilesOf, attachmentsOf, connectComposer, composer, type SentMessage } from "../src";
 import { sendMessage } from "../src";
 
 beforeAll(() => {
@@ -27,7 +27,7 @@ const mount = (state: EditorView["state"]) => {
 // Editor.Provider) takes the files its tray shows, though an upload's news has replaced each
 // attachment since it was attached.
 test("a box remounted on its state still holds, and sends, the files its tray shows", async () => {
-  const first = mount(createState(union(defineComposer({ attachments: true }), defineBasicExtension())));
+  const first = mount(createState(union(composer({ attachments: true }), basicSetup())));
   addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
   await flush();
   const [attachment] = attachmentsOf(first.state);

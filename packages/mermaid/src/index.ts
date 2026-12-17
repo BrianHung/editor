@@ -1,5 +1,5 @@
 import { codeBlockAttrsOf, targetCodeBlock } from "@editor-components/code-block";
-import { defineNodeAttr } from "@editor-components/core";
+import { nodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 
@@ -12,7 +12,7 @@ const MODES: readonly CodePreview[] = ["code", "preview", "split"];
 
 const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mode === value);
 
-/** Whether `node` is a code block in Mermaid: a `code_block`, the node `defineMermaid` gives a `preview`. */
+/** Whether `node` is a code block in Mermaid: a `code_block`, the node `mermaid` gives a `preview`. */
 const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && codeBlockAttrsOf(node).language === "mermaid";
 
 /** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
@@ -24,14 +24,14 @@ export function codePreviewOf(node: Node | null | undefined): CodePreview | null
 /**
  * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
  * the selection's (`targetCodeBlock`). Fails when it shows that already, or the schema has no
- * `preview` to set (no `defineMermaid`).
+ * `preview` to set (no `mermaid`).
  */
 export const setCodePreview =
   (mode: CodePreview, pos?: number): Command =>
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     const shown = codePreviewOf(block?.node);
-    // Without defineMermaid the block has no `preview` to set, and the step would change nothing.
+    // Without mermaid the block has no `preview` to set, and the step would change nothing.
     if (!block || !shown || shown === mode || !("preview" in block.node.attrs)) return false;
     dispatch?.(state.tr.setNodeAttribute(block.pos, "preview", mode));
     return true;
@@ -43,8 +43,8 @@ export const setCodePreview =
  * the diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
  * `defineCodeBlockViews({ preview })`.
  */
-export function defineMermaid() {
-  return defineNodeAttr({
+export function mermaid() {
+  return nodeAttr.of({
     type: "code_block",
     attr: "preview",
     default: null,

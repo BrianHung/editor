@@ -1,6 +1,6 @@
-import { allowDocChange, bookkeeping, defineMode, deleteBackward, type EditorMode, setMode, union, undo } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { BlockSelection, defineBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
+import { allowDocChange, bookkeeping, mode, deleteBackward, type EditorMode, setMode, union, undo } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { BlockSelection, blockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
@@ -9,7 +9,7 @@ import { AllSelection, type Command, type EditorState, NodeSelection, TextSelect
 import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllChanges, acceptChange, type Change, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
+import { acceptAllChanges, acceptChange, type Change, changesOf, suggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
 
 /** `state` in `mode`, as the `setMode` command leaves it. */
 function inMode(state: EditorState, mode: EditorMode): EditorState {
@@ -26,7 +26,7 @@ afterEach(() => {
 
 let id = 0;
 const suggesting = (content: string) =>
-  (current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => `s${++id}` }), defineMode({ mode: "suggest" })), content));
+  (current = setup(union(basicSetup(), suggestions({ generateId: () => `s${++id}` }), mode({ mode: "suggest" })), content));
 const kinds = (state: Parameters<typeof changesOf>[0]) => changesOf(state).map((s) => s.kind);
 
 /** Where the textblock whose text, but for the marks of a suggested break, starts with `text` starts. */
@@ -169,12 +169,7 @@ test("a code block turned into a heading and then split, or turned into a list i
   for (const [name, content, edit] of edits) {
     current?.destroy();
     current = setup(
-      union(
-        defineBasicExtension(),
-        defineSuggestions({ generateId: () => `s${++id}` }),
-        defineBlockSelection({ marquee: false, announce: false }),
-        defineMode({ mode: "suggest" }),
-      ),
+      union(basicSetup(), suggestions({ generateId: () => `s${++id}` }), blockSelection({ marquee: false, announce: false }), mode({ mode: "suggest" })),
       content,
     );
     const before = current.view.state.doc;
@@ -272,7 +267,7 @@ test("in the suggest mode, accepting is refused; undo takes a suggestion back", 
 });
 
 test("a suggestion reaches the other peer as it is, and another peer's edit reaches the suggester as made", () => {
-  const extension = (mode: "edit" | "suggest") => union(defineBasicExtension(), defineSuggestions(), defineMode({ mode }));
+  const extension = (editorMode: "edit" | "suggest") => union(basicSetup(), suggestions(), mode({ mode: editorMode }));
   const { peers, sync } = collabPeers("<p>Hello</p>", { ada: extension("edit"), bo: extension("suggest") });
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   bo.edit((s) => s.tr.insertText("!", 6));
@@ -308,7 +303,7 @@ test("an edit only let past the mode (allowDocChange) is still recorded as a sug
 });
 
 test("proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept", () => {
-  const { view, run } = (current = setup(union(defineBasicExtension(), defineSuggestions(), defineMode({ mode: "edit" })), "<p>Hello</p>"));
+  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
   const typeBang: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insertText("!", 6));
     return true;
@@ -323,8 +318,8 @@ test("proposeEdit records a command's edit as a suggestion in the edit mode, for
   expect(changesOf(view.state)).toEqual([]);
 });
 
-test("proposeEdit needs defineSuggestions", () => {
-  const { run } = (current = setup(defineBasicExtension(), "<p>Hello</p>"));
+test("proposeEdit needs suggestions", () => {
+  const { run } = (current = setup(basicSetup(), "<p>Hello</p>"));
   expect(run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
 });
 
@@ -467,7 +462,7 @@ test("an edit of whole blocks is suggested as the blocks replaced: rejecting giv
     ],
   ];
   for (const [name, content, edit] of edits) {
-    const made = setup(union(defineBasicExtension(), defineMode({ mode: "edit" })), content);
+    const made = setup(union(basicSetup(), mode({ mode: "edit" })), content);
     edit(made);
     const expected = made.view.state.doc;
     made.destroy();
@@ -489,7 +484,7 @@ test("an edit of whole blocks is suggested as the blocks replaced: rejecting giv
 });
 
 test("proposeEdit records an edit of whole blocks too: its dry run and its run agree", () => {
-  const { view, run } = (current = setup(union(defineBasicExtension(), defineSuggestions(), defineMode({ mode: "edit" })), "<p>Hello</p>"));
+  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
   const divider: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insert(state.doc.content.size, state.schema.nodes.horizontal_rule!.create()));
     return true;
@@ -505,12 +500,10 @@ test("proposeEdit records an edit of whole blocks too: its dry run and its run a
 
 test("Turn into any type is suggested, rejected back to what it was and accepted as made", () => {
   const content = "<p>one</p><p>beta</p>";
-  const types = blockTypesOf(setup(union(defineBasicExtension(), defineSuggestions(), defineMode({ mode: "suggest" })), content).view.state).filter(
-    (type) => type.turnInto,
-  );
+  const types = blockTypesOf(setup(union(basicSetup(), suggestions(), mode({ mode: "suggest" })), content).view.state).filter((type) => type.turnInto);
   expect(types.length).toBeGreaterThan(10);
   for (const { id, turnInto } of types) {
-    const made = setup(union(defineBasicExtension(), defineMode({ mode: "edit" })), content);
+    const made = setup(union(basicSetup(), mode({ mode: "edit" })), content);
     made.select(7);
     made.run(turnInto!);
     const expected = made.view.state.doc;
@@ -658,7 +651,7 @@ test("a range edit over a whole struck block leaves it as it is and records the 
     ["made bold", ({ press, select }, from, to) => (select(from - 1, to + 1), press("Mod-b"))],
   ];
   for (const [name, edit] of edits) {
-    const made = setup(union(defineBasicExtension(), defineMode({ mode: "edit" })), "<p>one</p><p>three</p>");
+    const made = setup(union(basicSetup(), mode({ mode: "edit" })), "<p>one</p><p>three</p>");
     edit(made, 2, made.view.state.doc.content.size - 2);
     const expected = made.view.state.doc.toString();
     made.destroy();
@@ -703,7 +696,7 @@ test("a join into a code block, which can't mark its text, leaves struck text ou
     current?.destroy();
     const editor = suggesting(content);
     suggest(editor);
-    const made = setup(union(defineBasicExtension(), defineMode({ mode: "edit" })), "<p></p>");
+    const made = setup(union(basicSetup(), mode({ mode: "edit" })), "<p></p>");
     let accepted = editor.view.state.doc;
     acceptAllChanges(inMode(editor.view.state, "edit"), (tr) => void (accepted = tr.doc));
     made.view.dispatch(made.view.state.tr.replaceWith(0, made.view.state.doc.content.size, made.view.state.schema.nodeFromJSON(accepted.toJSON()).content));
@@ -814,7 +807,7 @@ test("a chain of edits in the suggest mode, accepted, gives what the same chain 
     // Twenty seeds, fifty rounds each.
     if (round % 50 === 0) seed = 4242 + round;
     const html = Array.from({ length: 2 + random(4) }, block).join("");
-    const edited = setup(union(defineBasicExtension(), defineMode({ mode: "edit" })), html);
+    const edited = setup(union(basicSetup(), mode({ mode: "edit" })), html);
     current?.destroy();
     const suggested = suggesting(html);
     for (let i = 0; i < 1 + random(6); i++) {

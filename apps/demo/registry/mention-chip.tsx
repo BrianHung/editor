@@ -1,6 +1,6 @@
 "use client";
 
-import { defineFacet, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { Facet, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
 import { type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
@@ -19,8 +19,8 @@ export interface MentionChipsOptions {
   fallback?: ComponentType<MentionViewProps> | undefined;
 }
 
-/** The kinds every `defineMentionChips` names, merged, and the last fallback given. */
-const chipOptions = defineFacet<MentionChipsOptions, MentionChipsOptions>({
+/** The kinds every `mentionChips` names, merged, and the last fallback given. */
+const chipOptions = Facet.define<MentionChipsOptions, MentionChipsOptions>({
   name: "mentionChips",
   combine: (all) => ({
     kinds: Object.assign({}, ...all.map((o) => o.kinds)),
@@ -46,8 +46,8 @@ function MentionChip({ ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTM
 
 /**
  * Mentions drawn as an app's chips: `MentionView`'s slots, with each kind's own icon and label.
- * Over the default mention views, so it goes beside `defineMentions`.
+ * Over the default mention views, so it goes beside `mentions`.
  */
-export function defineMentionChips(options: MentionChipsOptions): Extension {
+export function mentionChips(options: MentionChipsOptions): Extension {
   return union(chipOptions.of(options), withPriority(defineNodeComponents({ mention: MentionChip }), Priority.high));
 }

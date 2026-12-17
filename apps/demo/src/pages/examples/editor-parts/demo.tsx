@@ -1,7 +1,7 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
-const basic = defineBasicExtension();
+const basic = basicSetup();
 
 export function EditorPartsDemo() {
   return (

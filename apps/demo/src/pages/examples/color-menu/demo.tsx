@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineColor } from "@editor-components/extensions/color";
+import { basicSetup } from "@editor-components/basic";
+import { color } from "@editor-components/extensions/color";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { ColorMenu, defineLastColorKey } from "@/components/ui/color-menu";
+import { ColorMenu, lastColorKey } from "@/components/ui/color-menu";
 
-const extension = union(defineBasicExtension(), defineColor(), defineLastColorKey());
+const extension = union(basicSetup(), color(), lastColorKey());
 
 export function ColorMenuDemo() {
   return (

@@ -1,5 +1,5 @@
-import { defineMode, type EditorMode, Priority, redo, setMode, undo, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { mode, type EditorMode, Priority, redo, setMode, undo, union, withPriority } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
 import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
@@ -9,8 +9,8 @@ import {
   acceptAllChanges,
   acceptChange,
   changesOf,
-  defineReview,
-  defineSuggestions,
+  review,
+  suggestions,
   hideReview,
   proposeEdit,
   redoAcceptChange,
@@ -21,7 +21,7 @@ import {
 } from "../src";
 import { reviewBaseOf, reviewOf } from "../src/review";
 
-const extension = union(defineBasicExtension(), defineReview(), defineMode({ mode: "edit" }));
+const extension = union(basicSetup(), review(), mode({ mode: "edit" }));
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
@@ -77,7 +77,7 @@ test("edit, accept, edit: ⌘Z takes back the last edit, the accept, then the fi
 });
 
 test("acceptAllChanges making suggestions right after an accept: ⌘Z takes back its accept, the suggestions, then the accept before", () => {
-  current = setup(union(extension, defineSuggestions()), "<p>Hello brave world</p><p>Other</p><p>Third x</p>");
+  current = setup(union(extension, suggestions()), "<p>Hello brave world</p><p>Other</p><p>Third x</p>");
   const { run, view, doc } = current;
   run(showReview("<p>Hello world</p><p>Other</p><p>Third</p>"));
   run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 13)), true)));
@@ -231,7 +231,7 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>Hello brave world</p><p>Other</p>", { a: extension, b: defineBasicExtension() });
+  } = collabPeers("<p>Hello brave world</p><p>Other</p>", { a: extension, b: basicSetup() });
   on(a!, showReview("<p>Hello world</p><p>Other</p>"));
   on(a!, acceptChange("changed:0:0"));
   expect(sendableSteps(a!.state)).toBeNull();
@@ -252,10 +252,7 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
 });
 
 test("the review doesn't read the history's state: with the history after it, at the lowest priority, ⌘Z still takes back an accept", () => {
-  current = setup(
-    union(defineReview(), defineMode({ mode: "edit" }), withPriority(defineBasicExtension(), Priority.lowest)),
-    "<p>Hello brave world</p><p>Other</p>",
-  );
+  current = setup(union(review(), mode({ mode: "edit" }), withPriority(basicSetup(), Priority.lowest)), "<p>Hello brave world</p><p>Other</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
@@ -367,7 +364,7 @@ test("random accepts, edits, undos and redos: an accept is never taken back by �
 });
 
 test("acceptAllChanges with suggestions and reviewed blocks: undo takes the blocks back first, then the suggestions, each step a state that was", () => {
-  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions(), defineMode({ mode: "edit" })), "<p>Hello brave world</p><p>Other</p>");
+  current = setup(union(basicSetup(), review(), suggestions(), mode({ mode: "edit" })), "<p>Hello brave world</p><p>Other</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", state.doc.content.size - 1)), true)));
@@ -392,7 +389,7 @@ test("random accepts, edits, suggestions, undos and redos: undoing everything pa
   };
   for (const suggesting of [false, true]) {
     for (let round = 0; round < 200; round++) {
-      current = setup(union(extension, ...(suggesting ? [defineSuggestions()] : [])), "<p>one</p><p>two</p><p>three</p><p>four</p>");
+      current = setup(union(extension, ...(suggesting ? [suggestions()] : [])), "<p>one</p><p>two</p><p>three</p><p>four</p>");
       const { run, view } = current;
       const place = () => `${view.state.doc} against ${reviewBaseOf(view.state)}`;
       const before = view.state.doc;

@@ -1,4 +1,4 @@
-import { defineMarkdown } from "@editor-components/markdown";
+import { markdownRules } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { defaultMarkWriter } from "./defaults";
 
@@ -17,7 +17,7 @@ const textOf = (node: Node | null) => node?.text ?? "";
 
 /** Inline code in backticks, as many as it needs (`fence`). */
 export const defineCodeMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     marks: {
       code: {
         ...defaultMarkWriter("code"),

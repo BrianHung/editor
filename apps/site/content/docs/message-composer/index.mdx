@@ -73,16 +73,16 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-`MessageComposer` is the box, a part inside an editor. `Editor.Root` holds the text, and its extension says what the box is: `defineComposer()` the key that sends, the pending send, the edit mode and the tray of files, and `defineMessage()` a message's schema. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside the box, in the order you want.
+`MessageComposer` is the box, a part inside an editor. `Editor.Root` holds the text, and its extension says what the box is: `composer()` the key that sends, the pending send, the edit mode and the tray of files, and `message()` a message's schema. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside the box, in the order you want.
 
 ```tsx
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const message = union(defineComposer(), defineMessage());
+const message = union(composer(), message());
 
 <Editor.Root extension={message}>
   <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
@@ -97,7 +97,7 @@ const message = union(defineComposer(), defineMessage());
 </Editor.Root>;
 ```
 
-`defineMessage` and `MessageComposer` live in the `message-composer` files you copied, not in a package.
+`message` and `MessageComposer` live in the `message-composer` files you copied, not in a package.
 
 The box's props are live: a new `onSend`, `placeholder` or `editing` applies on the next render. `onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
 
@@ -176,12 +176,12 @@ function SlashButton() {
 Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviors in the editor's extension:
 
 ```tsx
-import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
-const message = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+const message = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
 
 <Editor.Root extension={message}>
   <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -206,22 +206,22 @@ A menu of your own reads it from `useComposer()` and gives it to its positioner,
 
 ### Attachments
 
-With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file. The arrow asks with the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(trayFocusRequested, …)`.
+With `composer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file. The arrow asks with the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(trayFocusRequested, …)`.
 
 <ComponentPreview code={attachments}>
   <AttachmentsDemo />
 </ComponentPreview>
 
 ```tsx
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { MediaUpload } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
 const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
 
-const extension = union(defineComposer({ attachments: true }), defineMessage());
+const extension = union(composer({ attachments: true }), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer upload={upload} onSend={({ text, attachments }) => save({ text, files: attachments.flatMap((a) => a.src ?? []) })}>
@@ -245,15 +245,15 @@ The tray's files are the box's state, not its text: they never become nodes, and
 
 ### Long pastes
 
-With `definePasteAsAttachment({ minLength })`, a paste that long goes to the tray as a file, `Pasted text.txt`, as chat apps do, and the text stays short. Draw it with `PastedAttachment`, whose Edit puts it back as text:
+With `pasteAsAttachment({ minLength })`, a paste that long goes to the tray as a file, `Pasted text.txt`, as chat apps do, and the text stays short. Draw it with `PastedAttachment`, whose Edit puts it back as text:
 
 ```tsx
-import { defineComposer, definePasteAsAttachment } from "@editor-components/composer";
+import { composer, pasteAsAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(defineComposer({ attachments: true }), defineMessage(), definePasteAsAttachment({ minLength: 10000 }));
+const extension = union(composer({ attachments: true }), message(), pasteAsAttachment({ minLength: 10000 }));
 
 <Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>
@@ -294,17 +294,17 @@ Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on
 ↑ in an empty box edits your last message, as in a chat app: `editLastOnArrowUp()` in the box's extension calls `onEditLast`, and the app opens that message in an edit box of its own. Save and Cancel close it, and the channel's box takes focus back:
 
 ```tsx
-import { defineComposer, editLastOnArrowUp } from "@editor-components/composer";
+import { composer, editLastOnArrowUp } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { useRef, useState } from "react";
-import { defineMessageView, Message } from "@/components/message";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { messageView, Message } from "@/components/message";
+import { message, MessageComposer } from "@/components/message-composer";
 
-const box = union(defineComposer(), editLastOnArrowUp(), defineMessage());
-const edit = union(defineComposer(), defineMessage());
-const shown = defineMessageView();
+const box = union(composer(), editLastOnArrowUp(), message());
+const edit = union(composer(), message());
+const shown = messageView();
 
 interface Post {
   id: string;
@@ -364,12 +364,12 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
 Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRules.of(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
 
 ```tsx
-import { defineComposer, sendRules } from "@editor-components/composer";
+import { composer, sendRules } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
 // Over 4,000 characters, nothing sends, and trying says why.
-const message = union(defineComposer(), sendRules.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), defineMessage());
+const message = union(composer(), sendRules.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
 
 <MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
@@ -380,7 +380,7 @@ What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`,
 
 ### In an editor of yours
 
-The box is a part, so it works in any editor that has `defineComposer()` in its extension: one with a schema of the app's own (`Editor.Root schema`, as long as it has a message's nodes), or a ProseMirror view the app owns, under `Editor.Provider`. The headless parts from `@editor-components/composer/react` take the same props:
+The box is a part, so it works in any editor that has `composer()` in its extension: one with a schema of the app's own (`Editor.Root schema`, as long as it has a message's nodes), or a ProseMirror view the app owns, under `Editor.Provider`. The headless parts from `@editor-components/composer/react` take the same props:
 
 <ComponentPreview code={ownedView}>
   <OwnedViewDemo />
@@ -394,7 +394,7 @@ The box is a part, so it works in any editor that has `defineComposer()` in its 
 import { Composer } from "@editor-components/composer/react";
 import { Editor } from "@editor-components/react";
 
-// `view` is the app's own, its state made with `createState(union(defineComposer(), …))`.
+// `view` is the app's own, its state made with `createState(union(composer(), …))`.
 <Editor.Provider view={view} state={state}>
   <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => save(doc)}>
     <Composer.Content />
@@ -403,7 +403,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `defineComposer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and swap it (`settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit.
+Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and swap it (`settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit.
 
 ### Layouts from state
 

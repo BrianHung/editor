@@ -46,11 +46,11 @@ interface PasteSources {
     notion: { block: NotionBlock };
 }
 type Preset = "default" | "slack";
-declare function defineClipboard(): void;
+declare function clipboard(): void;
 
 // ./clipboard/notion
 interface NotionBlock { id: string }
-declare function defineNotionPaste(): void;
+declare function notionPaste(): void;
 declare const linearColors: string[];`;
   expect(productNames(snapshot).map(({ entry, line, name }) => [entry, line, name])).toEqual([
     ["./clipboard", 3, "notion"],

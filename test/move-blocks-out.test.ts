@@ -1,4 +1,4 @@
-import { defineDispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
+import { dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
 import { blocksMovedOut, moveBlocksOut, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { acceptAllChanges, proposeEdit, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
@@ -24,7 +24,7 @@ function page() {
     union(
       pageExtension,
       onEffect(blocksMovedOut, ({ content }) => moved.push(content.content)),
-      defineDispatchFilter((tr) => (refusing.now ? null : tr)),
+      dispatchFilter.of((tr) => (refusing.now ? null : tr)),
     ),
     START,
   );

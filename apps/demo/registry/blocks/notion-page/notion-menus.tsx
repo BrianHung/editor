@@ -1,4 +1,4 @@
-import { type CompletionResult, type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionResult, type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
@@ -334,7 +334,7 @@ const cache = new WeakMap<Mentionable[], Extension>();
 function useMenus(people: Mentionable[]) {
   let extension = cache.get(people);
   if (!extension) {
-    extension = defineAutocomplete({
+    extension = autocompletion({
       sources: [slashSource, slashActions({ palette: notionPalette }), dateSource, peopleSource(people), pageSource, newPageSource],
     });
     cache.set(people, extension);

@@ -4,11 +4,11 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineDoc } from "../src/doc";
-import { defineParagraph } from "../src/paragraph";
+import { doc } from "../src/doc";
+import { paragraph } from "../src/paragraph";
 import { defineText } from "../src/text";
-import { defineLink, type PasteLinkChoice, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
-import { defineBasicExtension } from "@editor-components/basic";
+import { link, type PasteLinkChoice, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
+import { basicSetup } from "@editor-components/basic";
 
 /** A choice that writes the link's address out in capitals, where its line is only the link. */
 const shout: PasteLinkChoice = {
@@ -22,7 +22,7 @@ const shout: PasteLinkChoice = {
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content = "<p>See</p>", choices = [shout]) =>
-  (current = setup(union(defineBasicExtension(), ...choices.map((choice) => pasteLinkChoices.of(choice))), content));
+  (current = setup(union(basicSetup(), ...choices.map((choice) => pasteLinkChoice.of(choice))), content));
 
 /** Paste plain text as the browser hands it over; jsdom has no ClipboardEvent. Falls back to inserting it, as ProseMirror would. */
 function paste(view: EditorView, text: string) {
@@ -115,7 +115,7 @@ describe("web addresses in pasted text", () => {
   };
 
   test("are links, as typed ones become with autolink: not their trailing punctuation, nor in code", () => {
-    const { view, doc, select } = (current = setup(defineBasicExtension(), "<p>a</p><pre><code>b</code></pre>"));
+    const { view, doc, select } = (current = setup(basicSetup(), "<p>a</p><pre><code>b</code></pre>"));
     select(2);
     pasteEvent(view, " see https://example.com/a. or www.prosemirror.net");
     expect(doc()).toContain('paragraph("a see ", link("https://example.com/a"), ". or ", link("www.prosemirror.net"))');
@@ -127,7 +127,7 @@ describe("web addresses in pasted text", () => {
   });
 
   test("are links inside quotes and lists too", () => {
-    const { view } = (current = setup(defineBasicExtension(), "<p></p>"));
+    const { view } = (current = setup(basicSetup(), "<p></p>"));
     const html = "<blockquote><p>see https://a.com/</p></blockquote><ul><li><p>go www.b.org</p></li></ul><p>top https://c.com</p>";
     const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
       clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
@@ -142,9 +142,9 @@ describe("web addresses in pasted text", () => {
   });
 
   test("stay text without autolink", () => {
-    const { view, doc, select } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineLink({ autolink: false })), "<p>a</p>"));
+    const { view, doc: docValue, select } = (current = setup(union(doc(), defineText(), paragraph(), link({ autolink: false })), "<p>a</p>"));
     select(2);
     pasteEvent(view, " https://example.com/a");
-    expect(doc()).toBe('doc(paragraph("a https://example.com/a"))');
+    expect(docValue()).toBe('doc(paragraph("a https://example.com/a"))');
   });
 });

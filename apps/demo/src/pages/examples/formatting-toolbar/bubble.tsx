@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineColor } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { Editor } from "@editor-components/react";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 
-const extension = union(defineBasicExtension(), defineColor());
+const extension = union(basicSetup(), color());
 
 export function BubbleToolbarAbove() {
   return (

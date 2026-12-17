@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { defineDoc } from "../src/doc";
+import { doc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break";
-import { defineParagraph } from "../src/paragraph";
+import { paragraph } from "../src/paragraph";
 import { defineText } from "../src/text";
-import { type TypographyOptions, type TypographyRule, defaultTypographyRules, defineTypography } from "../src/typography";
-import { defineBasicExtension } from "@editor-components/basic";
+import { type TypographyOptions, type TypographyRule, defaultTypographyRules, typography } from "../src/typography";
+import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -18,7 +18,7 @@ const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...def
 /** The default groups but `less`. */
 const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: defaultTypographyRules.filter((rule) => !less.includes(rule)) });
 
-const page = (options?: TypographyOptions, content = "<p></p>") => (current = setup(union(defineBasicExtension(), defineTypography(options)), content));
+const page = (options?: TypographyOptions, content = "<p></p>") => (current = setup(union(basicSetup(), typography(options)), content));
 const typed = (text: string, options?: TypographyOptions) => {
   const { type, view } = page(options);
   type(text);
@@ -167,7 +167,7 @@ describe("typography", () => {
   });
 
   test("Backspace takes one back without the history extension", () => {
-    const { type, press, view } = (current = setup(union(defineDoc(), defineParagraph(), defineText(), defineTypography()), "<p></p>"));
+    const { type, press, view } = (current = setup(union(doc(), paragraph(), defineText(), typography()), "<p></p>"));
     type("(c)");
     expect(view.state.doc.textContent).toBe("©");
     press("Backspace");
@@ -175,7 +175,7 @@ describe("typography", () => {
   });
 
   test("Backspace takes back a Markdown shortcut too, as it does with or without typography", () => {
-    for (const extension of [defineBasicExtension(), union(defineBasicExtension(), defineTypography())]) {
+    for (const extension of [basicSetup(), union(basicSetup(), typography())]) {
       const { type, press, doc } = (current = setup(extension, "<p></p>"));
       type("## ");
       expect(doc()).toBe("doc(heading)");

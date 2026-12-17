@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { addAttachments, attachmentsOf, defineComposer } from "../src";
+import { addAttachments, attachmentsOf, composer } from "../src";
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:x";
@@ -19,7 +19,7 @@ test("a file attached in a state the view was given whole (a gap to its listener
   document.body.append(place);
   // A view whose state the app keeps, updated with `updateState` and not recorded: its listeners hear a gap.
   const made: EditorView = new EditorView(place, {
-    state: createState(union(defineComposer({ attachments: true }), defineBasicExtension())),
+    state: createState(union(composer({ attachments: true }), basicSetup())),
     dispatchTransaction: (tr) => made.updateState(made.state.apply(tr)),
   });
   view = made;

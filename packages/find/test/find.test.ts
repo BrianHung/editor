@@ -1,25 +1,13 @@
-import { defineMode, undo, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineSuggestions } from "@editor-components/review";
+import { mode, undo, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { suggestions } from "@editor-components/review";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import {
-  closeFind,
-  defineFind,
-  findNext,
-  findOf,
-  findPrev,
-  openFind,
-  openFindWith,
-  replaceAllMatches,
-  replaceMatch,
-  setFindQuery,
-  setFindReplacement,
-} from "../src";
+import { closeFind, find, findNext, findOf, findPrev, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
-const editor = (content: string) => (current = setup(union(defineBasicExtension(), defineFind()), content));
+const editor = (content: string) => (current = setup(union(basicSetup(), find()), content));
 afterEach(() => current?.destroy());
 
 /** The text of each match, and of the current one. */
@@ -105,8 +93,8 @@ test("matches follow edits, and replacing selects the next", () => {
 
 test("another peer's edit moves the matches with the text, and the current match stays current", () => {
   const { peers, sync } = collabPeers("<p>one fish, two fish</p>", {
-    ada: union(defineBasicExtension(), defineFind()),
-    bob: union(defineBasicExtension(), defineFind()),
+    ada: union(basicSetup(), find()),
+    bob: union(basicSetup(), find()),
   });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   for (const command of [openFindWith("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
@@ -142,7 +130,7 @@ test("a match selected while the text lacks focus is scrolled clear of its scrol
 });
 
 test("in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on", () => {
-  current = setup(union(defineBasicExtension(), defineFind(), defineSuggestions(), defineMode({ mode: "suggest" })), "<p>cat cat</p>");
+  current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), "<p>cat cat</p>");
   const { run, view } = current;
   run(openFindWith("cat"));
   run(setFindReplacement("dog"));

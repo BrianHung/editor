@@ -97,7 +97,7 @@ export function changedMapping(tr: Transaction): Mapping {
 /**
  * Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
  * kept across edits (an open menu's block, an effect's target) follows the node it points at.
- * Pass it as `defineEffect`'s `map`.
+ * Pass it as `Effect.define`'s `map`.
  */
 export function mapPos(pos: number, mapping: Mappable): number | undefined {
   const moved = mapping.mapResult(pos, 1);

@@ -1,4 +1,4 @@
-import { defineMarkdown, htmlElement, htmlTag } from "@editor-components/markdown";
+import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown";
 import type { Mark } from "prosemirror-model";
 import { colorAttrsOf } from "@editor-components/extensions/color";
 
@@ -9,7 +9,7 @@ const tagOf = (mark: Mark) => (colorAttrsOf(mark).background ? "mark" : "span");
 
 /** Options for `defineColorMarkdown`. */
 export interface ColorMarkdownOptions {
-  /** The background a `<mark>` from elsewhere has: `defineColor`'s `highlight`. Default `"yellow"`. */
+  /** The background a `<mark>` from elsewhere has: `color`'s `highlight`. Default `"yellow"`. */
   highlight?: string | undefined;
 }
 
@@ -19,7 +19,7 @@ export interface ColorMarkdownOptions {
  * background. A block's color is left out.
  */
 export const defineColorMarkdown = ({ highlight = "yellow" }: ColorMarkdownOptions = {}) =>
-  defineMarkdown({
+  markdownRules.of({
     marks: {
       color: {
         open: (_state, mark) => htmlTag(tagOf(mark), { "data-color": colorAttrsOf(mark).color, "data-background": colorAttrsOf(mark).background }),

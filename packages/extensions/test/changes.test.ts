@@ -1,10 +1,10 @@
 import { changedRanges } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { stateOf, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { changedNodes } from "../src/changes";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 const { doc, p, hr } = tagged(extension);
 const state = stateOf(extension, doc(p("one"), hr(), p("two"), hr()));
 const blocks = (found: ReturnType<typeof changedNodes>) => found.map(({ node, pos }) => `${node.type.name}@${pos}`);

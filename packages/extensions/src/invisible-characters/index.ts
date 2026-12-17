@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, definePlugin, effectValues } from "@editor-components/core";
+import { addEffects, Effect, plugins, effectValues } from "@editor-components/core";
 import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -25,8 +25,8 @@ interface InvisibleCharactersState {
 }
 
 const key = new PluginKey<InvisibleCharactersState>("invisible-characters");
-const setVisible = defineEffect<boolean>();
-const setRange = defineEffect<Range | null>({ map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) } });
+const setVisible = Effect.define<boolean>();
+const setRange = Effect.define<Range | null>({ map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) } });
 
 /**
  * How much of a document is drawn before the editor has measured what is on screen, and the most
@@ -52,7 +52,7 @@ export const setInvisibleCharacters =
 /** Show invisible characters when they are hidden, and hide them when they show. */
 export const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
 
-/** Options for `defineInvisibleCharacters`. */
+/** Options for `invisibleCharacters`. */
 export interface InvisibleCharactersOptions {
   /** Whether they show from the start. Default true. */
   visible?: boolean | undefined;
@@ -192,8 +192,8 @@ function followScreen(view: EditorView) {
  * Spaces, line breaks and paragraph ends shown as ·, ¬ and ¶,
  * `[data-slot="editor-invisible-character"]` decorations with a `data-kind`.
  */
-export function defineInvisibleCharacters({ visible = true }: InvisibleCharactersOptions = {}) {
-  return definePlugin(
+export function invisibleCharacters({ visible = true }: InvisibleCharactersOptions = {}) {
+  return plugins.of(
     new Plugin<InvisibleCharactersState>({
       key,
       state: {

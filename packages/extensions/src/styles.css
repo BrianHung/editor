@@ -29,7 +29,7 @@
 
 @layer editor-components.extensions {
   /*
-   * Flat lists, from defineFlatList: an item is its marker and its blocks, its text as far in as a
+   * Flat lists, from flatList: an item is its marker and its blocks, its text as far in as a
    * nested list's. A bullet or number is the browser's own marker, drawn where a nested list's is: a
    * bullet in the style of its level, a number counting a run of numbered items from the first one's.
    * A to-do is drawn as a to-do block: its box at the start, its text a box and a gap after it.
@@ -347,7 +347,7 @@
       transition: none;
     }
   }
-  /* Selected text while focus is elsewhere (`defineInactiveSelection`) */
+  /* Selected text while focus is elsewhere (`inactiveSelection`) */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-inactive-selection]) {
     background: var(--editor-inactive-selection);
   }
@@ -359,7 +359,7 @@
   }
 
   /*
-   * The gap cursor (`defineGapCursor`, prosemirror-gapcursor): a blinking line where a block can start
+   * The gap cursor (`gapCursor`, prosemirror-gapcursor): a blinking line where a block can start
    * between blocks that hold no text, such as after a table or code block at the end. Hidden unless
    * the text is focused.
    */
@@ -387,7 +387,7 @@
   }
 
   /*
-   * Where a drag will drop (`defineDropIndicator`): a line between blocks for dragged blocks, from
+   * Where a drag will drop (`dropIndicator`): a line between blocks for dragged blocks, from
    * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
    * the editor's offset parent; while the line shows, the drop cursor beside it hides.
    */
@@ -408,13 +408,13 @@
     display: none;
   }
 
-  /* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
+  /* Focus mode (`focusMode`): every block but the one being written in fades. */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
     opacity: var(--editor-focus-mode-opacity);
     transition: opacity 150ms ease;
   }
 
-  /* Invisible characters (`defineInvisibleCharacters`): a space's ·, a line break's ¬ and a paragraph's ¶,
+  /* Invisible characters (`invisibleCharacters`): a space's ·, a line break's ¬ and a paragraph's ¶,
      drawn by CSS so they are never text to select or copy */
   :where([data-slot="editor-invisible-character"]) {
     color: var(--editor-invisible-characters-color, var(--editor-placeholder, var(--editor-muted)));
@@ -437,13 +437,13 @@
     content: "¶";
   }
 
-  /* Markdown marks (`defineMarkdownMarks`): the delimiters around marked text, never text to select */
+  /* Markdown marks (`markdownMarks`): the delimiters around marked text, never text to select */
   :where([data-slot="editor-markdown-mark"]) {
     color: var(--editor-markdown-marks-color, var(--editor-muted));
     user-select: none;
   }
 
-  /* Text colors and backgrounds (`defineColor`) draw from their own inline style; a background's box, and sub- and superscript */
+  /* Text colors and backgrounds (`color`) draw from their own inline style; a background's box, and sub- and superscript */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
     color: inherit;
     border-radius: var(--editor-highlight-radius);
@@ -458,7 +458,7 @@
     line-height: 0;
   }
 
-  /* The empty block's hint, from definePlaceholder */
+  /* The empty block's hint, from placeholder */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
     content: attr(data-placeholder);
     float: left;
@@ -467,7 +467,7 @@
     color: var(--editor-placeholder, var(--editor-muted));
   }
 
-  /* To-dos, from defineChecklist */
+  /* To-dos, from checklist */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
     display: flex;
     align-items: flex-start;
@@ -652,7 +652,7 @@
     }
   }
 
-  /* Callouts, from defineCallout: the icon at the top, its glyph centered in its box, then the text in
+  /* Callouts, from callout: the icon at the top, its glyph centered in its box, then the text in
      the rest of the row. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
     display: flex;

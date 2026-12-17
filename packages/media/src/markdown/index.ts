@@ -1,7 +1,7 @@
 import { isSafeMediaSrc, mediaAttrsOf, parseMediaAlign, parseMediaWidth } from "@editor-components/media";
 import {
   container,
-  defineMarkdown,
+  markdownRules,
   htmlElement,
   leafContainer,
   type MarkdownItPlugin,
@@ -92,7 +92,7 @@ const imageBlocks: MarkdownItPlugin = (md) => {
  * its caption, width or alignment, and videos and files as `:::video` and `:::file`.
  */
 export const defineMediaMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     containers: { image: isFigure, video: true, file: true },
     nodes: {
       image: (state, node) => {

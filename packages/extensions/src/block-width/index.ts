@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { defineFacet, defineNodeAttr, definePlugin, type Extension, type Facet, union } from "@editor-components/core";
+import { nodeAttr, plugins, type Extension, Facet, union } from "@editor-components/core";
 import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
 
 /**
@@ -23,9 +23,9 @@ const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidt
 
 /** The node types that take a width, and which widths each takes. */
 type WidthInput = { type: string; widths: readonly BlockWidth[] };
-const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
+const widthTypes: Facet<WidthInput> = Facet.define<WidthInput>({
   name: "blockWidths",
-  enables: definePlugin((ctx) => {
+  enables: plugins.of((ctx) => {
     const types = new Set(ctx.facet(widthTypes).map((w) => w.type));
     // The attribute goes on the node view's own element too, whatever draws it: a decoration.
     const decoration = (node: Node, pos: number) => {
@@ -71,7 +71,7 @@ const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
   }),
 });
 
-/** Options for `defineBlockWidth`. */
+/** Options for `blockWidth`. */
 export interface BlockWidthOptions {
   /** The node type that takes a width. */
   type: string;
@@ -84,10 +84,10 @@ export interface BlockWidthOptions {
  * `null` (the column), `"wide"` or `"full"`, written and read as `data-layout`. Each package declares
  * its own blocks' widths; `setBlockWidth` changes one.
  */
-export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
+export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
   return union(
     widthTypes.of({ type, widths }),
-    defineNodeAttr({
+    nodeAttr.of({
       type,
       attr: "layout",
       default: null,

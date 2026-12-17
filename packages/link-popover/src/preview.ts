@@ -58,7 +58,7 @@ export function previewTargetAt(view: EditorView, element: Element): LinkPreview
 
 /**
  * The link or mention the selection is on: a selected mention, or the cursor in a link. With
- * `defineLinkPopover` in the editor, links are left to the link popover, which shows the cursor's
+ * `linkPopover` in the editor, links are left to the link popover, which shows the cursor's
  * link already.
  */
 export function previewTargetOf(state: EditorState): LinkPreviewTarget | null {

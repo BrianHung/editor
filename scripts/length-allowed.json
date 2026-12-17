@@ -14,13 +14,13 @@
     },
     {
       "file": "apps/demo/registry/page-extensions.ts",
-      "name": "definePage",
+      "name": "page",
       "lines": 89,
       "why": "The page's extension list, one entry a line: long because a page has every block, not because it does much."
     },
     {
       "file": "packages/block-selection/src/index.ts",
-      "name": "defineBlockSelection",
+      "name": "blockSelection",
       "lines": 89,
       "why": "The extension's keymap and plugins in one union: each binding is a line, the behaviour lives in commands.ts and marquee.ts."
     }

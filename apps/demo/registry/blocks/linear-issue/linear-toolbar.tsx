@@ -1,4 +1,4 @@
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { keymap, Priority, withPriority } from "@editor-components/core";
 import { setCodeBlock } from "@editor-components/code-block";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import { setChecklist } from "@editor-components/extensions/checklist";
@@ -12,7 +12,7 @@ import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
 
 /** Linear's keys, where they differ from the basic set's. Commands the schema lacks do nothing. */
 export const linearKeys = withPriority(
-  defineKeymap({
+  keymap.of({
     "Mod-Shift-9": toggleOrderedList,
     "Mod-Shift-7": setChecklist,
     "Alt-Shift-.": toggleBlockquote,

@@ -1,9 +1,9 @@
 import { markdownOf } from "@editor-components/markdown";
 import { useEditorState } from "@editor-components/react";
 import { useEffect, useState } from "react";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 
-const extension = definePage();
+const extension = page();
 const initial = "<h3>Weekly notes</h3><p>Edit this page; the app keeps it as <strong>Markdown</strong>.</p><ul><li><p>Ship the beta</p></li></ul>";
 
 /** Hands the app the page as Markdown each time its text changes, not on every selection. */

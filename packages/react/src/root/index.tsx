@@ -1,4 +1,4 @@
-import { type Content, createState, defineMode, type EditorMode, type Extension, union } from "@editor-components/core";
+import { type Content, createState, mode, type EditorMode, type Extension, union } from "@editor-components/core";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
@@ -65,10 +65,10 @@ function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
  * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
  * `useEditorState` and run commands on the view.
  */
-export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
+export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode = "edit", children }: RootProps) {
   // The base extension, as it was on mount; a new value of the prop later is not read. The mode
   // comes first, so it wins over a mode the extension sets.
-  const [extension] = useState(() => union(defineMode({ mode }), initial));
+  const [extension] = useState(() => union(mode({ mode: editorMode }), initial));
   // One instance of each, so their state is kept: react-prosemirror keys its React node views with
   // the first; the second reads an edit the browser made itself, with no `beforeinput`.
   const [own] = useState(() => [reactKeys(), untrackedInput()]);
@@ -89,7 +89,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   const { update, commit, dispatchTransaction } = useRebasingDispatch(store, state, { onDocChange, onStateChange });
   useDeferredContent(store, waiting ? defaultContent : undefined, onPage, update);
   const { resolved, addExtension, reconfigure } = useAddedExtensions(store, extension, own, update);
-  useModeProp(mode, store, view, commit);
+  useModeProp(editorMode, store, view, commit);
   useReadOnce(
     { initial, schema },
     "react/extension-changed",

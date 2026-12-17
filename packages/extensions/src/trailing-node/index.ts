@@ -1,9 +1,9 @@
-import { definePlugin, isRemoteTransaction } from "@editor-components/core";
+import { plugins, isRemoteTransaction } from "@editor-components/core";
 import { changedMapping } from "@editor-components/core/internal";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 
-/** Options for `defineTrailingNode`. */
+/** Options for `trailingNode`. */
 export interface TrailingNodeOptions {
   /** The block kept at the end. Default `paragraph`. */
   node?: string | undefined;
@@ -15,8 +15,8 @@ const key = new PluginKey("trailing-node");
  * Keep an empty paragraph after a last block that isn't one, added by the edit that made the last
  * block something else.
  */
-export function defineTrailingNode({ node = "paragraph" }: TrailingNodeOptions = {}) {
-  return definePlugin(
+export function trailingNode({ node = "paragraph" }: TrailingNodeOptions = {}) {
+  return plugins.of(
     ({ schema }) =>
       new Plugin({
         key,

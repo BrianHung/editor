@@ -279,7 +279,7 @@ export interface PageHeaderProps {
  * A page's header, above its title: a cover across the page (Change cover, Reposition), the icon over
  * its lower edge (a picker of emoji or an image link), and Add icon and Add cover while the pointer
  * is on the header or the title. Put it inside `Editor.Root`, just before `Editor.Content`, with
- * `definePageAttrs()` and `definePageTitle()` in the editor. Sized by the --editor-page-cover-height,
+ * `pageAttrs()` and `pageTitle()` in the editor. Sized by the --editor-page-cover-height,
  * --editor-page-icon-size and --editor-page-icon-overlap (how far it sits over the cover) tokens, and
  * without a cover, --editor-page-header-padding above the buttons and --editor-page-icon-padding above an icon.
  */

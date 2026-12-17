@@ -1,13 +1,13 @@
-import { defineKeymap, deleteBackward, enter, getHTML, Priority, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { keymap, deleteBackward, enter, getHTML, Priority, union, withPriority } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineFile, defineImage, defineVideo, insertMedia, toggleMediaCaption } from "../src";
+import { file, image, video, insertMedia, toggleMediaCaption } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineImage(), defineVideo(), defineFile()), content));
+const page = (content?: string) => (current = setup(union(basicSetup(), image(), video(), file()), content));
 afterEach(() => current?.destroy());
 
 test("images, videos and files read in from HTML with their shape, write out as they came, and drop unsafe sources", () => {
@@ -104,10 +104,7 @@ test("Enter and Backspace around a media block are core's enter and deleteBackwa
 });
 
 test("a media block's keys are core keys: an app can unbind or rebind them", () => {
-  current = setup(
-    union(withPriority(defineKeymap({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest), defineBasicExtension(), defineImage()),
-    "<p></p>",
-  );
+  current = setup(union(withPriority(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest), basicSetup(), image()), "<p></p>");
   const { view, run, press, select } = current;
   select(1);
   run(insertMedia("image"));

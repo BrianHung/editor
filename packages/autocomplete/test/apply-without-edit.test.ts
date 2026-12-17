@@ -1,8 +1,8 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, defineAutocomplete } from "../src";
+import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 let current: ReturnType<typeof setup> | undefined;
@@ -16,7 +16,7 @@ const people: CompletionSource = (ctx) => {
 };
 
 test("after an option whose apply makes no transaction, the next keystroke is typing again and opens the list", async () => {
-  current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [people] })));
+  current = setup(union(basicSetup(), autocompletion({ sources: [people] })));
   const { view, type, press } = current;
   type("@");
   await settle();

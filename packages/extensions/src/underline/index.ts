@@ -4,7 +4,7 @@ import { defineCommand, defineMarks, Priority, toggleMark, union } from "@editor
 export const toggleUnderline = defineCommand({ name: "toggleUnderline", keys: ["Mod-u"], priority: Priority.default, fallback: toggleMark("underline") });
 
 /** Underline: ⌘U and `toggleUnderline`. */
-export function defineUnderline() {
+export function underline() {
   return union(
     defineMarks({
       underline: {

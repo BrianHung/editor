@@ -1,8 +1,8 @@
 import { defineNodes, getHTML, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { codePreviewOf, defineMermaid, renderMermaid, setCodePreview, zoomDiagram } from "../src";
+import { codePreviewOf, mermaid, renderMermaid, setCodePreview, zoomDiagram } from "../src";
 import { diagramImage } from "../src/image";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -11,7 +11,7 @@ afterEach(() => current?.destroy());
 describe("a Mermaid code block", () => {
   test("shows code and diagram by default, keeps the mode it is set to in its HTML, and only Mermaid blocks have one", () => {
     current = setup(
-      union(defineBasicExtension(), defineMermaid()),
+      union(basicSetup(), mermaid()),
       '<pre data-language="mermaid"><code>graph TD; A--&gt;B</code></pre><pre data-language="ts"><code>x</code></pre>',
     );
     const { view, run } = current;
@@ -30,7 +30,7 @@ describe("a Mermaid code block", () => {
 
   test("a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing", () => {
     current = setup(
-      union(defineBasicExtension(), defineMermaid()),
+      union(basicSetup(), mermaid()),
       '<figure data-node="code_figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
     );
     const { view, run } = current;
@@ -109,13 +109,13 @@ describe("a Mermaid code block", () => {
         toDOM: () => ["samp", 0],
       },
     });
-    current = setup(union(defineBasicExtension(), defineMermaid(), snippet), "<samp>graph TD</samp>");
+    current = setup(union(basicSetup(), mermaid(), snippet), "<samp>graph TD</samp>");
     expect(codePreviewOf(current.view.state.doc.child(0))).toBeNull();
     expect(current.run(setCodePreview("code", 0))).toBe(false);
   });
 
-  test("without defineMermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing", () => {
-    current = setup(defineBasicExtension(), '<pre data-language="mermaid"><code>graph TD</code></pre>');
+  test("without mermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing", () => {
+    current = setup(basicSetup(), '<pre data-language="mermaid"><code>graph TD</code></pre>');
     expect(setCodePreview("code", 0)(current.view.state, () => expect.unreachable())).toBe(false);
   });
 

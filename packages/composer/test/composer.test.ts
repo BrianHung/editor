@@ -1,8 +1,8 @@
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import {
   addTransactionListener,
-  defineCompartment,
-  defineKeymap,
+  Compartment,
+  keymap,
   effectValues,
   type Extension,
   Priority,
@@ -12,7 +12,7 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { recordTransactions } from "@editor-components/core/binding";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { attachText } from "../src/commands";
 import { TextSelection } from "prosemirror-state";
@@ -33,8 +33,8 @@ import {
   connectComposer,
   continueListOnSend,
   convertAttachmentToText,
-  defineComposer,
-  definePasteAsAttachment,
+  composer,
+  pasteAsAttachment,
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
@@ -50,7 +50,7 @@ import {
   sendOnEnter,
   sendOnModEnter,
   sendRefusalOf,
-  sendRules,
+  sendRule,
   type SentMessage,
   stopReply,
   trayFocusRequested,
@@ -87,18 +87,15 @@ beforeAll(() => {
 type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
 /** How the app shows the box, in a compartment of the test's own, as an app without React holds it. */
-const settings = defineCompartment();
+const settings = Compartment.define();
 let shown: ComposerConfig = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
 const configure = (config: ComposerConfig) => settings.swap(composerConfig.of((shown = { ...shown, ...config })));
 
-/** A box in an editor of its own: `defineComposer` beside the text's extensions, connected to `handlers`. */
+/** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
   shown = { editing };
-  current = setup(
-    union(defineComposer({ attachments }), settings.of(composerConfig.of(shown)), defineBasicExtension(), ...more),
-    editing ? "<p>first draft</p>" : undefined,
-  );
+  current = setup(union(composer({ attachments }), settings.of(composerConfig.of(shown)), basicSetup(), ...more), editing ? "<p>first draft</p>" : undefined);
   connectComposer(current.view, handlers);
   return current;
 }
@@ -342,7 +339,7 @@ test("a menu takes Enter first: it picks, and nothing is sent", async () => {
     const at = ctx.trigger("@");
     return at && { from: at.from, queryFrom: at.queryFrom, options: [{ label: "Ada", apply: "Ada " }] };
   };
-  const { view, type, press } = box({ onSend }, defineAutocomplete({ sources: [people] }));
+  const { view, type, press } = box({ onSend }, autocompletion({ sources: [people] }));
   type("hi @a");
   await settle();
   press("Enter");
@@ -501,7 +498,7 @@ test("recallOnArrows leaves ↑ to the tray while it has files, and to the caret
 });
 
 test("a key that does nothing above the box's keymaps is swallowed: neither a command nor the browser's own", () => {
-  const { view, type, press } = box({}, withPriority(defineKeymap({ "Mod-b": () => true }), Priority.high));
+  const { view, type, press } = box({}, withPriority(keymap.of({ "Mod-b": () => true }), Priority.high));
   type("word");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
   expect(press("Mod-b")).toBe(true);
@@ -529,7 +526,7 @@ test("a behaviour's key is moved with bind above it, unbound with bind([]), or t
   expect(off.view.state.doc.firstChild?.lastChild?.type.name).toBe("hard_break");
   off.destroy();
   // Null takes Enter from everything below: neither send nor a new paragraph.
-  const taken = box({ onSend }, withPriority(defineKeymap({ Enter: null }), Priority.highest));
+  const taken = box({ onSend }, withPriority(keymap.of({ Enter: null }), Priority.highest));
   taken.type("b");
   expect(taken.press("Enter")).toBe(false);
   await settle();
@@ -577,13 +574,13 @@ test("composerConfig swapped in a compartment sets the edit mode and the placeho
   expect(composerOf(view.state)?.editing).toBe(true);
 });
 
-test("defineComposer's own editing, placeholder and streaming are where the box starts", () => {
-  current = setup(union(defineComposer({ editing: true, placeholder: "Reply", streaming: true }), defineBasicExtension()));
+test("composer's own editing, placeholder and streaming are where the box starts", () => {
+  current = setup(union(composer({ editing: true, placeholder: "Reply", streaming: true }), basicSetup()));
   expect(composerOf(current.view.state)).toMatchObject({ editing: true, placeholder: "Reply", streaming: true });
 });
 
 test("placeholderDecoration: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own", () => {
-  current = setup(union(defineComposer({ placeholderDecoration: false, placeholder: "Message #general" }), defineBasicExtension()));
+  current = setup(union(composer({ placeholderDecoration: false, placeholder: "Message #general" }), basicSetup()));
   const { view } = current;
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
   expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
@@ -607,8 +604,8 @@ test("sendRules hold a message back from every send: a dry run only answers, and
   const rule = vi.fn((state: import("prosemirror-state").EditorState) => (state.doc.textContent.length > 5 ? "Too long" : null));
   const { view, type, press, run } = box(
     { onSend, onRefused },
-    sendRules.of(rule),
-    sendRules.of((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
+    sendRule.of(rule),
+    sendRule.of((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
   );
   // Nothing to send: no rule is asked, and nothing is refused.
   expect(sendRefusalOf(view.state)).toBeNull();
@@ -747,7 +744,7 @@ function pasteText(view: ReturnType<typeof box>["view"], text: string) {
 
 test("text pasted at the threshold or longer goes to the tray as a file the app reads; shorter text goes in the box", async () => {
   const onSend = sender();
-  const { view, run } = box({ attachments: true, onSend }, definePasteAsAttachment({ minLength: 20 }));
+  const { view, run } = box({ attachments: true, onSend }, pasteAsAttachment({ minLength: 20 }));
   pasteText(view, "short");
   expect(view.state.doc.textContent).toBe("short");
   const long = "first line of a log\nsecond\nthird";
@@ -765,11 +762,11 @@ test("text pasted at the threshold or longer goes to the tray as a file the app 
 });
 
 test("without a tray, or under the default threshold of 5,000 characters, a long paste stays text", () => {
-  const plain = box({}, definePasteAsAttachment());
+  const plain = box({}, pasteAsAttachment());
   pasteText(plain.view, "x".repeat(6000));
   expect(plain.view.state.doc.textContent).toHaveLength(6000);
   current?.destroy();
-  const { view } = box({ attachments: true }, definePasteAsAttachment());
+  const { view } = box({ attachments: true }, pasteAsAttachment());
   pasteText(view, "x".repeat(4999));
   expect(attachmentsOf(view.state)).toEqual([]);
   pasteText(view, "y".repeat(5000));
@@ -777,7 +774,7 @@ test("without a tray, or under the default threshold of 5,000 characters, a long
 });
 
 test("a table pasted into a box without tables is measured as the Markdown table it becomes: over the threshold, it goes to the tray", () => {
-  const { view } = box({ attachments: true }, definePasteAsAttachment({ minLength: 40 }));
+  const { view } = box({ attachments: true }, pasteAsAttachment({ minLength: 40 }));
   const pasteHTML = (html: string) => {
     const event = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
     Object.defineProperty(event, "clipboardData", {
@@ -798,7 +795,7 @@ test("a table pasted into a box without tables is measured as the Markdown table
 
 test("a long paste goes to onFiles when the app keeps files", () => {
   const onFiles = vi.fn();
-  const { view } = box({ attachments: true, onFiles }, definePasteAsAttachment({ minLength: 3 }));
+  const { view } = box({ attachments: true, onFiles }, pasteAsAttachment({ minLength: 3 }));
   pasteText(view, "long");
   expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "Pasted text.txt", size: 4 })]);
   expect(attachmentsOf(view.state)).toEqual([]);
@@ -818,7 +815,7 @@ test("convertAttachmentToText puts a text file back in the box, a paragraph a li
 });
 
 test("Edit with the caret in code puts the text back as lines of that code", () => {
-  const { view, run } = (current = setup(union(defineComposer({ attachments: true }), defineBasicExtension()), "<pre><code>a</code></pre>"));
+  const { view, run } = (current = setup(union(composer({ attachments: true }), basicSetup()), "<pre><code>a</code></pre>"));
   connectComposer(view, {});
   run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
@@ -844,11 +841,9 @@ test("a long paste of code from VS Code goes to the tray, whichever order the ex
     view.dom.dispatchEvent(event);
   };
   for (const order of ["after", "before"]) {
-    const paste = definePasteAsAttachment({ minLength: 20 });
+    const paste = pasteAsAttachment({ minLength: 20 });
     current = setup(
-      order === "after"
-        ? union(defineComposer({ attachments: true }), defineBasicExtension(), paste)
-        : union(paste, defineComposer({ attachments: true }), defineBasicExtension()),
+      order === "after" ? union(composer({ attachments: true }), basicSetup(), paste) : union(paste, composer({ attachments: true }), basicSetup()),
     );
     vscode(current.view);
     expect(attachmentsOf(current.view.state)).toHaveLength(1);

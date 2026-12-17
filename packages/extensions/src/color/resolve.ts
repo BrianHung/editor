@@ -30,7 +30,7 @@ export const colorAttrs = {
   background: { default: null, validate: "string|null" },
 } as const satisfies Record<ColorKind, AttributeSpec>;
 
-/** The `color` and `background` of a color mark, or of a block that takes them (`defineColor`'s `blocks`). */
+/** The `color` and `background` of a color mark, or of a block that takes them (`color`'s `blocks`). */
 export const colorAttrsOf = attrsReader(colorAttrs);
 
 /** A color's two attributes, as text and blocks hold them. */

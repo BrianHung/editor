@@ -1,5 +1,5 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
-import { type BlockType, blockTypes, turnInto } from "../block-types";
+import { inputRule, keymap, defineNodes, plugins, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { type BlockType, blockType, turnInto } from "../block-types";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
   createListEventPlugin,
@@ -22,7 +22,7 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import type { ToggleLabels } from "../toggle-list/fold";
-import { defineFolding } from "../toggle-list/fold-plugin";
+import { folding } from "../toggle-list/fold-plugin";
 
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";
@@ -115,7 +115,7 @@ function listInputRule(regexp: RegExp, getAttrs: ListAttributes | ListInputRuleA
   );
 }
 
-/** Options for `defineFlatList`. */
+/** Options for `flatList`. */
 export interface FlatListOptions {
   /** What typing makes a toggle: `> ` by default, or null for nothing, leaving `> ` to a quote. */
   toggleTrigger?: ">" | null | undefined;
@@ -127,7 +127,7 @@ export interface FlatListOptions {
  * Lists with one `list` node per item, from prosemirror-flat-list: each item a bullet, ordered,
  * task or toggle, holding any blocks, its first one its line.
  */
-export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) {
+export function flatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) {
   const checkbox = { checkbox: labels?.checkbox ?? englishCheckbox };
   const spec = createListSpec();
   return union(
@@ -141,18 +141,18 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     }),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
-    definePlugin(createListEventPlugin()),
-    defineFolding(labels),
+    plugins.of(createListEventPlugin()),
+    folding(labels),
     enter.handler(splitPlainLine),
     enter.handler(keepingPlainItems(createSplitListCommand({ strict: true }))),
     deleteBackward.handler(keepingPlainItems(joinListUp)),
     deleteBackward.handler(keepingPlainItems(joinAfterList(isListNode))),
     indent.handler(indentList),
     outdent.handler(outdentList),
-    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
+    keymap.of({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
     toggleChecked.keymap,
     todoShortcuts,
-    defineInputRule(() => [
+    inputRule.of(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
       listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
         const order = Number(match[1]);
@@ -161,10 +161,10 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
       listInputRule(/^\s?\[([ xX]?)\]\s$/, ({ match }) => ({ kind: "task", checked: match[1] === "x" || match[1] === "X" })),
       ...(toggleTrigger ? [listInputRule(/^\s?>\s$/, { kind: "toggle" })] : []),
     ]),
-    blockTypes.of(kindType("bullet", listTypes.bullet)),
-    blockTypes.of(kindType("ordered", listTypes.ordered)),
-    blockTypes.of(kindType("task", listTypes.task)),
-    blockTypes.of(kindType("toggle", { ...listTypes.toggle, markdown: toggleTrigger ?? undefined })),
+    blockType.of(kindType("bullet", listTypes.bullet)),
+    blockType.of(kindType("ordered", listTypes.ordered)),
+    blockType.of(kindType("task", listTypes.task)),
+    blockType.of(kindType("toggle", { ...listTypes.toggle, markdown: toggleTrigger ?? undefined })),
   );
 }
 

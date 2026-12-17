@@ -2,13 +2,13 @@ import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { openCompletionWith } from "@editor-components/autocomplete";
-import { defineComposer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { type BlockType, blockTypes } from "@editor-components/extensions/block-types";
+import { type BlockType, blockType } from "@editor-components/extensions/block-types";
 import { toggleCode } from "@editor-components/extensions/code";
 import { CommentComposer } from "@/components/comment-composer";
-import { defineMessage } from "@/components/message-composer";
+import { message } from "@/components/message-composer";
 import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { people } from "@/components/sample-data";
@@ -42,11 +42,11 @@ const notionCommentCommands: BlockType[] = [
 const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);
 
 /** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
-const linearComment = () => union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+const linearComment = () => union(composer(), sendOnModEnter(), newLineOnEnter(), message());
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
 const notionComment = () =>
-  union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage({ blocks: [] }), ...notionCommentCommands.map((type) => blockTypes.of(type)));
+  union(composer(), sendOnEnter(), newLineOnShiftEnter(), message({ blocks: [] }), ...notionCommentCommands.map((type) => blockType.of(type)));
 
 interface Comment {
   id: number;

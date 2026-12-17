@@ -1,30 +1,30 @@
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCallout } from "@editor-components/extensions/callout";
+import { basicSetup } from "@editor-components/basic";
+import { callout } from "@editor-components/extensions/callout";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineMarkdownCopy, defineMarkdownPaste, markdownOf } from "@editor-components/markdown";
-import { defineMath } from "@editor-components/math";
+import { markdownCopy, markdownPaste, markdownOf } from "@editor-components/markdown";
+import { math } from "@editor-components/math";
 import { defineMathMarkdown } from "@editor-components/math/markdown";
 import { defineMathViews } from "@editor-components/math/react";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 
 const extension = union(
-  defineBasicExtension(),
-  defineCallout(),
-  defineTable(),
-  defineMath(),
+  basicSetup(),
+  callout(),
+  table(),
+  math(),
   defineMathViews(),
   // Each package's Markdown, then pasting Markdown and copying as Markdown.
   defineExtensionsMarkdown(),
   defineCodeBlockMarkdown(),
   defineTableMarkdown(),
   defineMathMarkdown(),
-  defineMarkdownPaste(),
-  defineMarkdownCopy(),
+  markdownPaste(),
+  markdownCopy(),
 );
 
 const markdown = `# Release notes

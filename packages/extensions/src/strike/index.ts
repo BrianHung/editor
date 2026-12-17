@@ -1,4 +1,4 @@
-import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { defineCommand, inputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
@@ -11,7 +11,7 @@ export const toggleStrike = defineCommand({
 });
 
 /** Strikethrough: ⌘⇧S or ⌘⇧X (`toggleStrike`), and `~~text~~` or `~text~` as you type. */
-export function defineStrike() {
+export function strike() {
   return union(
     defineMarks({
       strike: {
@@ -25,6 +25,6 @@ export function defineStrike() {
       },
     }),
     toggleStrike.keymap,
-    defineInputRule(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
+    inputRule.of(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
   );
 }

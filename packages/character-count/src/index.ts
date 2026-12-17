@@ -1,4 +1,4 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { plugins, type Extension, Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
 import { imeCompositionOf, isUndoRedo, leafText } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -94,11 +94,11 @@ const lowest = (values: (number | undefined)[]) => {
   return given.length ? Math.min(...given) : null;
 };
 
-/** The limits from every `defineCharacterCount`: the lowest of each holds. */
-const limitsFacet: Facet<CharacterCountOptions, Limits> = defineFacet<CharacterCountOptions, Limits>({
+/** The limits from every `characterCount`: the lowest of each holds. */
+const limitsFacet: Facet<CharacterCountOptions, Limits> = Facet.define<CharacterCountOptions, Limits>({
   name: "characterCount",
   combine: (options) => ({ maxCharacters: lowest(options.map((o) => o.maxCharacters)), maxWords: lowest(options.map((o) => o.maxWords)) }),
-  enables: definePlugin((ctx) => limitPlugin(ctx.facet(limitsFacet))),
+  enables: plugins.of((ctx) => limitPlugin(ctx.facet(limitsFacet))),
 });
 
 /** Whether `count` is within `limits`. */
@@ -130,7 +130,7 @@ function limitPlugin(limits: Limits): Plugin[] {
   ];
 }
 
-/** Options for `defineCharacterCount`. */
+/** Options for `characterCount`. */
 export interface CharacterCountOptions {
   /**
    * The most characters the document may have; typing past it does nothing. None by default. Text
@@ -145,9 +145,9 @@ export interface CharacterCountOptions {
 export interface CharacterCountState extends CharacterCount {
   /** The selection's count, or null when nothing is selected. */
   selection: CharacterCount | null;
-  /** The limit from `defineCharacterCount({ maxCharacters })`, or null. */
+  /** The limit from `characterCount({ maxCharacters })`, or null. */
   maxCharacters: number | null;
-  /** The limit from `defineCharacterCount({ maxWords })`, or null. */
+  /** The limit from `characterCount({ maxWords })`, or null. */
   maxWords: number | null;
 }
 
@@ -163,6 +163,6 @@ export function characterCountOf(state: EditorState): CharacterCountState {
  * `characterCountOf` and `useCharacterCount` report. Counting needs no extension:
  * `countText(state.doc)`.
  */
-export function defineCharacterCount(options: CharacterCountOptions = {}): Extension {
+export function characterCount(options: CharacterCountOptions = {}): Extension {
   return limitsFacet.of(options);
 }

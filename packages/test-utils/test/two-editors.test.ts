@@ -1,24 +1,24 @@
-import { defineAutocomplete } from "@editor-components/autocomplete";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineBlockHandle } from "@editor-components/block-handle";
-import { defineBlockIds } from "@editor-components/block-ids";
-import { defineBlockSelection } from "@editor-components/block-selection";
-import { defineCharacterCount } from "@editor-components/character-count";
-import { defineCodeBlock } from "@editor-components/code-block";
-import { defineColumns } from "@editor-components/columns";
-import { defineComments } from "@editor-components/comments";
+import { autocompletion } from "@editor-components/autocomplete";
+import { basicSetup } from "@editor-components/basic";
+import { blockHandle } from "@editor-components/block-handle";
+import { blockIds } from "@editor-components/block-ids";
+import { blockSelection } from "@editor-components/block-selection";
+import { characterCount } from "@editor-components/character-count";
+import { codeBlock } from "@editor-components/code-block";
+import { columns } from "@editor-components/columns";
+import { comments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
-import { defineEmbed } from "@editor-components/embed";
-import { defineEmoji } from "@editor-components/emoji";
-import { defineFind, openFindWith } from "@editor-components/find";
-import { defineLinkPopover } from "@editor-components/link-popover";
-import { defineMath } from "@editor-components/math";
-import { defineMentions } from "@editor-components/mentions";
-import { defineMermaid } from "@editor-components/mermaid";
-import { defineReview, defineSuggestions } from "@editor-components/review";
-import { defineTable } from "@editor-components/table";
-import { defineTableOfContents } from "@editor-components/toc";
-import { defineBubbleMenu } from "@editor-components/toolbar";
+import { embed } from "@editor-components/embed";
+import { emoji } from "@editor-components/emoji";
+import { find, openFindWith } from "@editor-components/find";
+import { linkPopover } from "@editor-components/link-popover";
+import { math } from "@editor-components/math";
+import { mentions } from "@editor-components/mentions";
+import { mermaid } from "@editor-components/mermaid";
+import { review, suggestions } from "@editor-components/review";
+import { table } from "@editor-components/table";
+import { tableOfContents } from "@editor-components/toc";
+import { bubbleMenu } from "@editor-components/toolbar";
 import { afterEach, expect, test } from "vitest";
 import { setup } from "../src";
 
@@ -26,27 +26,27 @@ import { setup } from "../src";
 // editor's own. Either way, what one editor does must not show in the other.
 
 const extension = union(
-  defineBasicExtension(),
-  defineAutocomplete(),
-  defineBlockHandle(),
-  defineBlockIds(),
-  defineBlockSelection({ marquee: false }),
-  defineCharacterCount({ limit: 40 }),
-  defineCodeBlock(),
-  defineColumns(),
-  defineComments(),
-  defineEmbed(),
-  defineEmoji(),
-  defineFind(),
-  defineLinkPopover(),
-  defineMath(),
-  defineMentions(),
-  defineMermaid(),
-  defineReview(),
-  defineSuggestions(),
-  defineTable(),
-  defineTableOfContents(),
-  defineBubbleMenu(),
+  basicSetup(),
+  autocompletion(),
+  blockHandle(),
+  blockIds(),
+  blockSelection({ marquee: false }),
+  characterCount({ limit: 40 }),
+  codeBlock(),
+  columns(),
+  comments(),
+  embed(),
+  emoji(),
+  find(),
+  linkPopover(),
+  math(),
+  mentions(),
+  mermaid(),
+  review(),
+  suggestions(),
+  table(),
+  tableOfContents(),
+  bubbleMenu(),
 );
 
 const content = "<h1>Title</h1><p>Some <strong>bold</strong> text.</p><ul><li><p>one</p></li></ul><pre><code>a</code></pre>";

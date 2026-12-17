@@ -1,20 +1,12 @@
-import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
+import { autocompletion, openCompletion } from "@editor-components/autocomplete";
 import { setCodeBlock } from "@editor-components/code-block";
-import {
-  continueListOnSend,
-  defineComposer,
-  editLastOnArrowUp,
-  newLineOnShiftEnter,
-  type SentMessage,
-  sendMessage,
-  sendOnEnter,
-} from "@editor-components/composer";
-import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { continueListOnSend, composer, editLastOnArrowUp, newLineOnShiftEnter, type SentMessage, sendMessage, sendOnEnter } from "@editor-components/composer";
+import { keymap, Priority, union, withPriority } from "@editor-components/core";
 import { defineEmojiCompletions } from "@editor-components/emoji";
 import { toggleCode } from "@editor-components/extensions/code";
-import { defineHeading } from "@editor-components/extensions/heading";
+import { heading } from "@editor-components/extensions/heading";
 import { undoGrouping } from "@editor-components/extensions/history";
-import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { toggleStrike } from "@editor-components/extensions/strike";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, unmentionBackward } from "@editor-components/mentions";
@@ -44,7 +36,7 @@ import {
   ToolbarSeparator,
   toolbarButton,
 } from "@/components/ui/formatting-toolbar";
-import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
+import { message, MessageComposer, useComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { MenuPlacement } from "@/components/ui/menu-placement";
 import { LinkDialog } from "@/components/ui/link-dialog";
@@ -59,7 +51,7 @@ import "./slack-composer.css";
  */
 export function slackMessage(directory = new Directory()) {
   return union(
-    defineComposer({ attachments: true }),
+    composer({ attachments: true }),
     sendOnEnter(),
     newLineOnShiftEnter(),
     continueListOnSend(),
@@ -68,12 +60,12 @@ export function slackMessage(directory = new Directory()) {
     toggleStrike.keys(["Mod-Shift-x"]),
     toggleCode.keys(["Mod-Shift-c"]),
     setCodeBlock.keys(["Mod-Alt-Shift-c"]),
-    defineAutocomplete({ sources: [slackSource(directory)] }),
+    autocompletion({ sources: [slackSource(directory)] }),
     // `:smi` offers smile, smirk, smiley: Slack lists the shortest shortcode first.
     defineEmojiCompletions({ rank: "shortest" }),
     // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
     withPriority(
-      defineKeymap({
+      keymap.of({
         Backspace: (state, dispatch, view) => {
           if (!unmentionBackward(state, dispatch)) return false;
           if (view) openCompletion(view.state, view.dispatch, view);
@@ -89,14 +81,14 @@ export function slackMessage(directory = new Directory()) {
 /** What a Slack message holds, the box's and a sent one's: `*bold*` as chat apps write it, `#` channels and `@here`, headings and rules. */
 export const slackText = () =>
   union(
-    defineMessage({
+    message({
       inlineSyntax: "chat",
       mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
       // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
       history: { group: undoGrouping.burst, newGroupDelay: 1000 },
     }),
-    defineHeading(),
-    defineHorizontalRule(),
+    heading(),
+    horizontalRule(),
   );
 
 /** Slack spells its modifier keys out. */

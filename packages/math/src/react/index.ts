@@ -9,7 +9,7 @@ export { MathBlockView, MathInlineView } from "./views";
 /**
  * Equations rendered with KaTeX, previewing the source as it is edited; edited in place, the source
  * shows in the line. KaTeX is imported with the first equation drawn, in a chunk of its own; until
- * then an equation shows its source. Add with `defineMath()`, `MathEditor`'s parts in a popover to
+ * then an equation shows its source. Add with `math()`, `MathEditor`'s parts in a popover to
  * edit them there (see `useMathEditor`), and KaTeX's stylesheet, `@editor-components/math/katex.css`.
  */
 export function defineMathViews() {

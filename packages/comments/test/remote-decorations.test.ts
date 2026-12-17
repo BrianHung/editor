@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { addComment, commentsOf, defineComments } from "../src";
+import { addComment, commentsOf, comments } from "../src";
 
 const drawn = (state: EditorState) => {
   const set = state.plugins
@@ -20,7 +20,7 @@ const live = (state: EditorState) =>
     .map((c) => `${c.from}-${c.to}`);
 
 test("after another peer's whole-document change, the highlight is drawn where the anchor was found", () => {
-  const ext = union(defineBasicExtension(), defineComments());
+  const ext = union(basicSetup(), comments());
   const {
     peers: [a, b],
     sync,

@@ -67,16 +67,16 @@ The package alone is the image, video and file nodes, their uploads and commands
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFile, defineImage, defineMediaUpload } from "@editor-components/media";
-import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
+import { basicSetup } from "@editor-components/basic";
+import { file, image, mediaUpload } from "@editor-components/media";
+import { fileBlock, FilePicker } from "@/components/ui/file-block";
 
 const extension = union(
-  defineBasicExtension(),
-  defineImage(),
-  defineFile(),
-  defineFileBlock(),
-  defineMediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
+  basicSetup(),
+  image(),
+  file(),
+  fileBlock(),
+  mediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
 );
 ```
 
@@ -87,7 +87,7 @@ const extension = union(
 </Editor.Root>
 ```
 
-`defineMediaUpload` is where every pasted, dropped or chosen file goes, images and videos included. It returns the URL the block keeps, may report `onProgress({ loaded, total })`, and should stop when `signal` aborts: the block was deleted or undone. Without it, files become `data:` URLs, so the document holds the file itself.
+`mediaUpload` is where every pasted, dropped or chosen file goes, images and videos included. It returns the URL the block keeps, may report `onProgress({ loaded, total })`, and should stop when `signal` aborts: the block was deleted or undone. Without it, files become `data:` URLs, so the document holds the file itself.
 
 <AttrTable head={["Input", "Result"]} rows={api.fileInput} />
 
@@ -97,7 +97,7 @@ While a file uploads, the block is already in the document with its name and siz
 
 ## Anatomy
 
-`defineFileBlock()` draws a file with `FileBlock`, a node view on the headless `MediaBlock` parts: the file's icon, name and size in the frame, and its upload's status. `FilePicker` is a Base UI popover on `useFilePicker()`, for a file block waiting for its file:
+`fileBlock()` draws a file with `FileBlock`, a node view on the headless `MediaBlock` parts: the file's icon, name and size in the frame, and its upload's status. `FilePicker` is a Base UI popover on `useFilePicker()`, for a file block waiting for its file:
 
 ```tsx
 import { MediaBlock, useFileBlock } from "@editor-components/media/react";
@@ -125,11 +125,11 @@ export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
 
 ## API Reference
 
-### defineFile
+### file
 
 <PropsTable rows={api.fileOptions} />
 
-### defineMediaUpload
+### mediaUpload
 
 <PropsTable rows={api.mediaUploadOptions} />
 

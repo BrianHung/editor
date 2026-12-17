@@ -1,17 +1,17 @@
-import { defineMode, getHTML, parseContent, setMode, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { mode, getHTML, parseContent, setMode, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineImage, defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
+import { image, video, insertMedia, setMediaLink } from "@editor-components/media";
 import {
   type BookmarkMetadata,
-  defineEmbed,
+  embed,
   type EmbedOptions,
   type EmbedProvider,
-  embedProviders,
+  embedProvider,
   embedSerializer,
   insertBookmark,
   insertEmbed,
@@ -35,8 +35,7 @@ const player: EmbedProvider = {
 const VIDEO = "https://video.example/v/abc";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, options?: EmbedOptions) =>
-  (current = setup(union(defineBasicExtension(), defineEmbed({ providers: [player], ...options })), content));
+const page = (content?: string, options?: EmbedOptions) => (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
 afterEach(() => current?.destroy());
 
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */
@@ -54,17 +53,17 @@ function pasteHTML(view: EditorView, html: string) {
 
 /** The state's HTML, its embeds framed by its providers, as saved HTML is. */
 const savedHTML = (state: EditorState) =>
-  getHTML(state.doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProviders)) });
+  getHTML(state.doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) });
 
 test("with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link", () => {
-  const { view, doc, run } = (current = setup(union(defineBasicExtension(), defineEmbed()), "<p></p>"));
+  const { view, doc, run } = (current = setup(union(basicSetup(), embed()), "<p></p>"));
   expect(resolveEmbed(VIDEO, [])).toBeNull();
   expect(run(insertEmbed(VIDEO))).toBe(false);
   pasteText(view, VIDEO);
   expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
   expect(doc()).toBe(`doc(paragraph(link("${VIDEO}")))`);
   // An embed in the content stays, as its link: no frame in the HTML.
-  const saved = setup(union(defineBasicExtension(), defineEmbed()), `<figure data-node="embed" data-url="${VIDEO}"></figure>`);
+  const saved = setup(union(basicSetup(), embed()), `<figure data-node="embed" data-url="${VIDEO}"></figure>`);
   expect(saved.view.state.doc.firstChild?.attrs.url).toBe(VIDEO);
   expect(getHTML(saved.view.state.doc)).not.toContain("<iframe");
   saved.destroy();
@@ -81,13 +80,13 @@ test("an app's provider embeds its links, and its frame round-trips through HTML
   expect(again.view.state.doc.firstChild?.attrs).toMatchObject({ url: VIDEO, aspectRatio: 16 / 9 });
   expect(savedHTML(again.view.state)).toBe(html);
   // A provider added from elsewhere frames its links in HTML too.
-  const extra = createState(union(defineBasicExtension(), defineEmbed(), embedProviders.of(player)), { content: html });
+  const extra = createState(union(basicSetup(), embed(), embedProvider.of(player)), { content: html });
   expect(savedHTML(extra)).toBe(html);
   // An editor without it frames nothing, and the schema's own HTML frames nothing: a node can't know the providers.
-  expect(savedHTML(createState(union(defineBasicExtension(), defineEmbed()), { content: html }))).not.toContain("<iframe");
+  expect(savedHTML(createState(union(basicSetup(), embed()), { content: html }))).not.toContain("<iframe");
   expect(getHTML(view.state.doc)).not.toContain("<iframe");
   // Two editors on one schema each frame with their own providers, in either order.
-  const shared = createState(union(defineBasicExtension(), defineEmbed()), { schema: view.state.schema, content: html });
+  const shared = createState(union(basicSetup(), embed()), { schema: view.state.schema, content: html });
   expect(savedHTML(shared)).not.toContain("<iframe");
   expect(savedHTML(view.state)).toBe(html);
 });
@@ -103,7 +102,7 @@ test("a provider's unsafe frame is refused, and its sandbox and allow are cut to
     "https://localhost/x",
   ])
     expect(resolveEmbed(VIDEO, [unsafe(src), player])?.provider.name, src).toBe("player");
-  const { schema } = resolveExtension(union(defineBasicExtension(), defineEmbed({ providers: [unsafe("javascript:alert(1)")] })));
+  const { schema } = resolveExtension(union(basicSetup(), embed({ providers: [unsafe("javascript:alert(1)")] })));
   expect(getHTML(schema.node("doc", null, [schema.node("embed", { url: VIDEO })]))).not.toContain("<iframe");
 
   const greedy: EmbedProvider = {
@@ -203,10 +202,7 @@ test("with paste: embed a supported link embeds at once, and any other link stay
 });
 
 test("a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video", () => {
-  const { view, doc, run, select, press, type } = (current = setup(
-    union(defineBasicExtension(), defineVideo(), defineEmbed({ providers: [player] })),
-    "<p></p>",
-  ));
+  const { view, doc, run, select, press, type } = (current = setup(union(basicSetup(), video(), embed({ providers: [player] })), "<p></p>"));
   select(1);
   run(insertMedia("video"));
   press("Mod-Alt-m");
@@ -319,10 +315,7 @@ test("a lookup that finds a title fills in the card, outside the undo history, a
 
 test("a lookup settles, and fills the card, in every mode: the fill is the editor's own write", async () => {
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
-  current = setup(
-    union(defineBasicExtension(), defineEmbed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), defineMode({ mode: "edit" })),
-    "<p></p>",
-  );
+  current = setup(union(basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })), "<p></p>");
   const { view } = current;
   const url = "https://example.com/";
   insertBookmark(url)(view.state, view.dispatch);
@@ -335,7 +328,7 @@ test("a lookup settles, and fills the card, in every mode: the fill is the edito
 });
 
 test("a bookmark with a picture survives its HTML as a bookmark, with images defined before it", () => {
-  const { schema } = createState(union(defineBasicExtension(), defineImage(), defineEmbed()));
+  const { schema } = createState(union(basicSetup(), image(), embed()));
   const bookmark = schema.node("bookmark", { url: "https://example.com/", title: "Ex", image: "https://example.com/og.png" }, schema.text("cap"));
   const back = parseContent(schema, getHTML(schema.node("doc", null, [bookmark]))).firstChild!;
   expect(back.type.name).toBe("bookmark");
@@ -343,7 +336,7 @@ test("a bookmark with a picture survives its HTML as a bookmark, with images def
 });
 
 test("a bookmark's title survives its HTML: none stays none, so a pasted card is still looked up, and an empty one stays empty", () => {
-  const { schema } = createState(union(defineBasicExtension(), defineEmbed()));
+  const { schema } = createState(union(basicSetup(), embed()));
   const url = "https://example.com/";
   for (const title of [null, "", "Example"]) {
     const html = getHTML(schema.node("doc", null, [schema.node("bookmark", { url, title })]));
@@ -352,7 +345,7 @@ test("a bookmark's title survives its HTML: none stays none, so a pasted card is
 });
 
 test("a bookmark read from HTML takes its pictures as one made from a link does: paths against its page, unsafe ones dropped", () => {
-  const state = createState(union(defineBasicExtension(), defineEmbed()));
+  const state = createState(union(basicSetup(), embed()));
   const div = document.createElement("div");
   div.innerHTML =
     '<figure data-node="bookmark" data-url="https://site.example/a/page"><a href="https://site.example/a/page"><span data-slot="bookmark-title">T</span>' +

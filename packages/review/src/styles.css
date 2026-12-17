@@ -26,7 +26,7 @@
   editor-components.styles;
 
 @layer editor-components.review {
-  /* Suggested edits, from @editor-components/review's defineSuggestions: inserted text underlined in
+  /* Suggested edits, from @editor-components/review's suggestions: inserted text underlined in
      one color, deleted text struck through in another, and a whole block the same. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ins[data-id]) {
     color: var(--editor-suggestion-inserted);

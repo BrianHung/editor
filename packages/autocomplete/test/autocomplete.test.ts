@@ -1,6 +1,6 @@
-import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, sequence, setMode, union } from "@editor-components/core";
+import { addEffects, Compartment, mode, defineNodes, keysOf, sequence, setMode, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
@@ -15,8 +15,8 @@ import {
   completionKeys,
   type CompletionResult,
   type CompletionSource,
-  completionSources,
-  defineAutocomplete,
+  completionSource,
+  autocompletion,
   matchLabel,
   openCompletion,
   openCompletionWith,
@@ -26,7 +26,7 @@ import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/commands";
 import { valid } from "../src/state";
 
 let current: ReturnType<typeof setup> | undefined;
-const editor = (...sources: CompletionSource[]) => (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources }))));
+const editor = (...sources: CompletionSource[]) => (current = setup(union(basicSetup(), autocompletion({ sources }))));
 afterEach(() => current?.destroy());
 
 const labels = (state: EditorState) => autocompleteOf(state)?.options.map((o) => o.completion.label) ?? [];
@@ -111,7 +111,7 @@ test("a keyword matches from the start of one of its words, so /red finds no lis
 });
 
 test("edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite", async () => {
-  const { view, type, select } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
+  const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
   select(view.state.doc.content.size - 1);
   type("/h");
   await settle();
@@ -144,7 +144,7 @@ test("a source added with completionSources.of alone turns autocomplete on, and 
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
   };
-  const { view, type, press } = (current = setup(union(defineBasicExtension(), completionSources.of(mention), completionSources.of(slash))));
+  const { view, type, press } = (current = setup(union(basicSetup(), completionSource.of(mention), completionSource.of(slash))));
   type("/h1");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
@@ -333,15 +333,15 @@ test("while a named list is open the text points into it and stays a textbox, an
 });
 
 test("with announce: false the editor has no live region", () => {
-  current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash], announce: false })));
+  current = setup(union(basicSetup(), autocompletion({ sources: [slash], announce: false })));
   expect(document.querySelector("[data-slot=autocomplete-announcer]")).toBeNull();
 });
 
 test("an announcement in other words is given the list it is about", async () => {
   const { type, press, run } = (current = setup(
     union(
-      defineBasicExtension(),
-      defineAutocomplete({
+      basicSetup(),
+      autocompletion({
         sources: [slash],
         announce: {
           count: (count, list) => `${count} in ${list.label}`,
@@ -480,8 +480,8 @@ test("applying a transaction without a view asks no source; the view asks once t
   expect(labels(view.state)).toContain("Heading 1");
 });
 
-test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", async (mode) => {
-  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode({ mode })), "<p></p>"));
+test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", async (editorMode) => {
+  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), "<p></p>"));
   type("/h1");
   expect(autocompleteOf(view.state)).toBeNull();
   press("Enter");
@@ -491,7 +491,7 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu neither o
   type("/h1");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
-  setMode(mode)(view.state, view.dispatch);
+  setMode(editorMode)(view.state, view.dispatch);
   acceptCompletion(view.state, view.dispatch, view);
   press("Enter");
   expect(text(view)).toBe("/h1");
@@ -503,7 +503,7 @@ test("with submenuKeys, → opens an option's submenu in the list's place and �
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Dictate" }, model] };
   };
-  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [source], submenuKeys: true }))));
+  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [source], submenuKeys: true }))));
   type("/");
   await settle();
   press("ArrowRight");
@@ -531,10 +531,8 @@ test("a submenu open when the sources change goes with the list, so Escape isn't
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const more = defineCompartment();
-  const { view, type, press } = (current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ sources: [source], submenuKeys: true }), more.of(union())),
-  ));
+  const more = Compartment.define();
+  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [source], submenuKeys: true }), more.of(union()))));
   type("/");
   await settle();
   press("ArrowRight");
@@ -542,7 +540,7 @@ test("a submenu open when the sources change goes with the list, so Escape isn't
   view.updateState(
     more.reconfigure(
       view.state,
-      completionSources.of(() => null),
+      completionSource.of(() => null),
     ),
   );
   view.dispatch(view.state.tr);
@@ -556,14 +554,12 @@ test("sources are matched by identity: one swapped for another closes the list a
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const swapped = defineCompartment();
-  const { view, type, press } = (current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ submenuKeys: true }), swapped.of(completionSources.of(source))),
-  ));
+  const swapped = Compartment.define();
+  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ submenuKeys: true }), swapped.of(completionSource.of(source)))));
   type("/");
   await settle();
   // Configured again with the same source: the list stays.
-  view.updateState(swapped.reconfigure(view.state, completionSources.of(source)));
+  view.updateState(swapped.reconfigure(view.state, completionSource.of(source)));
   expect(labels(view.state)).toEqual(["Model"]);
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
@@ -571,7 +567,7 @@ test("sources are matched by identity: one swapped for another closes the list a
   view.updateState(
     swapped.reconfigure(
       view.state,
-      completionSources.of(() => null),
+      completionSource.of(() => null),
     ),
   );
   view.dispatch(view.state.tr);
@@ -581,8 +577,8 @@ test("sources are matched by identity: one swapped for another closes the list a
 
 test("a source moved while its query is in flight takes its answer where it now is", async () => {
   const people = deferred();
-  const slot = defineCompartment();
-  const { view, type } = (current = setup(union(defineBasicExtension(), defineAutocomplete(), slot.of(completionSources.of(people.source)))));
+  const slot = Compartment.define();
+  const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
@@ -590,8 +586,8 @@ test("a source moved while its query is in flight takes its answer where it now 
     slot.reconfigure(
       view.state,
       union(
-        completionSources.of(() => null),
-        completionSources.of(people.source),
+        completionSource.of(() => null),
+        completionSource.of(people.source),
       ),
     ),
   );
@@ -605,19 +601,19 @@ test("a source moved while its query is in flight takes its answer where it now 
 test("a source is asked from the state's own list, even when the configuration changed before the state took it in", async () => {
   const people = deferred();
   let other = 0;
-  const slot = defineCompartment();
-  const { view, type } = (current = setup(union(defineBasicExtension(), defineAutocomplete(), slot.of(completionSources.of(people.source)))));
+  const slot = Compartment.define();
+  const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   // Reconfigured with no transaction, before the view asks: the state still lists only the first source.
   view.updateState(
     slot.reconfigure(
       view.state,
       union(
-        completionSources.of(() => {
+        completionSource.of(() => {
           other++;
           return null;
         }),
-        completionSources.of(people.source),
+        completionSource.of(people.source),
       ),
     ),
   );
@@ -647,15 +643,13 @@ test("openCompletionWith(trigger) types the trigger, after a space past a word, 
   // Only where the editor can edit.
   current?.destroy();
   current = undefined;
-  const ro = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode({ mode: "view" })));
+  const ro = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: "view" })));
   expect(openCompletionWith("/")(ro.view.state)).toBe(false);
   ro.destroy();
 });
 
 test("the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list", async () => {
-  current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), completionKeys.pick.keys(["Mod-Enter"]), completionKeys.next.keys([])),
-  );
+  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), completionKeys.pick.keys(["Mod-Enter"]), completionKeys.next.keys([])));
   const { view, type, press } = current;
   type("/h");
   await settle();
@@ -722,7 +716,7 @@ test("a transaction's effects apply in its order: closing then opening opens, tw
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Outer", submenu: [inner] }] };
   };
-  const { view, type, run } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [source] }))));
+  const { view, type, run } = (current = setup(union(basicSetup(), autocompletion({ sources: [source] }))));
   type("/");
   await settle();
   expect(run(sequence(closeCompletion, openCompletion))).toBe(true);
@@ -759,7 +753,7 @@ test("typing whose transaction also marks the text (the suggest mode's insertion
 });
 
 test("a trigger at the start of a line after a hard break opens the list", async () => {
-  const ext = union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }));
+  const ext = union(basicSetup(), autocompletion({ sources: [slash] }));
   const { doc, p, br } = tagged(ext);
   const { view, type } = (current = setup(ext, doc(p("hi", br(), "<a>"))));
   type("/h");
@@ -770,7 +764,7 @@ test("a trigger at the start of a line after a hard break opens the list", async
 
 test("an inline node's content is no text: a trigger in an equation's source opens nothing", async () => {
   const equation = defineNodes({ equation: { group: "inline", inline: true, content: "text*", atom: true, toDOM: () => ["span", 0] } });
-  const { view, type } = (current = setup(union(defineBasicExtension(), equation, defineAutocomplete({ sources: [slash] }))));
+  const { view, type } = (current = setup(union(basicSetup(), equation, autocompletion({ sources: [slash] }))));
   const { schema } = view.state;
   view.dispatch(view.state.tr.insert(1, schema.node("equation", null, schema.text("x /"))));
   expect(new Context(view.state, 6, false).textBefore()).toBe("￼".repeat(5));
@@ -780,10 +774,10 @@ test("an inline node's content is no text: a trigger in an equation's source ope
 });
 
 test("trigger is null in inline code, and matchBefore reads an escaped $ ending a pattern as the character", () => {
-  const { doc, p, schema } = tagged(defineBasicExtension());
-  const { view } = (current = setup(defineBasicExtension(), doc(p("x ", schema.text("a :sm", [schema.mark("code")])))));
+  const { doc, p, schema } = tagged(basicSetup());
+  const { view } = (current = setup(basicSetup(), doc(p("x ", schema.text("a :sm", [schema.mark("code")])))));
   expect(new Context(view.state, 8, false).trigger(":")).toBeNull();
-  const other = setup(defineBasicExtension(), doc(p("US$ 5<a>")));
+  const other = setup(basicSetup(), doc(p("US$ 5<a>")));
   expect(new Context(other.view.state, other.view.state.selection.from, false).matchBefore(/US\$/)).toBeNull();
   expect(new Context(other.view.state, other.view.state.selection.from, false).matchBefore(/US\$ \d/)?.text).toBe("US$ 5");
   other.destroy();
@@ -816,9 +810,9 @@ test("a list that goes brings back the one it was mounted over, so a grid kept m
 });
 
 test("textBefore reads at most 250 characters back, as CodeMirror's matchBefore; a trigger and a match near the cursor are found as before", () => {
-  const { doc, p } = tagged(defineBasicExtension());
+  const { doc, p } = tagged(basicSetup());
   const long = "x".repeat(1000);
-  const { view } = (current = setup(defineBasicExtension(), doc(p(`${long} @ad<a>`))));
+  const { view } = (current = setup(basicSetup(), doc(p(`${long} @ad<a>`))));
   const at = view.state.selection.from;
   const context = new Context(view.state, at, false);
   expect(context.textBefore()).toHaveLength(250);
@@ -828,11 +822,11 @@ test("textBefore reads at most 250 characters back, as CodeMirror's matchBefore;
 });
 
 test("a spaced query stops at a line break", () => {
-  const { doc, p, br } = tagged(defineBasicExtension());
-  const { view } = (current = setup(defineBasicExtension(), doc(p("@Ada", br(), "Love<a>"))));
+  const { doc, p, br } = tagged(basicSetup());
+  const { view } = (current = setup(basicSetup(), doc(p("@Ada", br(), "Love<a>"))));
   const context = new Context(view.state, view.state.selection.from, false);
   expect(context.trigger("@", { spaced: true })).toBeNull();
-  const same = setup(defineBasicExtension(), doc(p("@Ada Love<a>")));
+  const same = setup(basicSetup(), doc(p("@Ada Love<a>")));
   expect(new Context(same.view.state, same.view.state.selection.from, false).trigger("@", { spaced: true })?.query).toBe("Ada Love");
   same.destroy();
 });

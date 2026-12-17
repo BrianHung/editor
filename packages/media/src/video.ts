@@ -1,9 +1,9 @@
 import { attrsReader, defineNodes, union } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
-import { defineBlockWidth } from "@editor-components/extensions/block-width";
+import { blockType } from "@editor-components/extensions/block-types";
+import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
-import { defineMediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
+import { mediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { measureVideo } from "./measure";
 import {
@@ -101,12 +101,12 @@ export const videoNode: NodeSpec = {
 };
 
 /** Videos: `video`, a video file in the browser's own player, with an optional caption, a width and an alignment. */
-export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
+export function video({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ video: videoNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
-    defineBlockWidth({ type: "video" }),
-    defineMediaBlock({
+    blockWidth({ type: "video" }),
+    mediaBlock({
       name: "video",
       upload,
       accept,
@@ -116,7 +116,7 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
       claimLinks: true,
       fileURL: isVideoURL,
     }),
-    blockTypes.of({
+    blockType.of({
       id: "video",
       title: "Video",
       description: "Upload a video, or link to one.",

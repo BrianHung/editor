@@ -1,15 +1,15 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { defineTableOfContents } from "../src";
+import { tableOfContents } from "../src";
 import { defineTableOfContentsViews } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews());
+const extension = union(basicSetup(), tableOfContents(), defineTableOfContentsViews());
 
 let view: EditorView;
 function Probe() {
@@ -65,7 +65,7 @@ test("with no headings it says how to make one", async () => {
 });
 
 test("a filter leaves headings out of the list, and keeps it the same array while typing", async () => {
-  const titled = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews({ filter: (heading) => heading.level > 1 }));
+  const titled = union(basicSetup(), tableOfContents(), defineTableOfContentsViews({ filter: (heading) => heading.level > 1 }));
   const { container } = await mount("<h1>Title</h1><nav data-node='table_of_contents'></nav><h2>Goals</h2><p>Body</p>", titled);
   expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--editor-toc-depth")])).toEqual([["Goals", "0"]]);
   const before = links(container)[0];

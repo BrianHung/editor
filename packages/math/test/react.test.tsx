@@ -1,12 +1,12 @@
 import { addEffects, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineMath, type MathEditMode, mathEditingOf, openMathAt } from "../src";
+import { math, type MathEditMode, mathEditingOf, openMathAt } from "../src";
 import { defineMathViews, MathEditor, useMathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
 
@@ -34,7 +34,7 @@ function Popover() {
 
 async function mount(content: string, edit: MathEditMode = "popover", inline = true) {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineMath({ edit, inline }), defineMathViews())} defaultContent={content}>
+    <Editor.Root extension={union(basicSetup(), math({ edit, inline }), defineMathViews())} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />

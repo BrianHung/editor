@@ -1,18 +1,18 @@
 import { addEffects, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { characterCountOf, countText, defineCharacterCount } from "../src";
+import { characterCountOf, countText, characterCount } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 test("counts characters as people do and words across blocks; a mention counts as it reads", () => {
   const { view } = (current = setup(
-    union(defineBasicExtension(), defineMentions()),
+    union(basicSetup(), mentions()),
     `<p>Hi <span data-node="mention" data-kind="person" data-id="1">Ada</span> 👋🏽</p><p>naïve café</p><p>日本語のテキスト</p>`,
   ));
   const { doc } = view.state;
@@ -24,7 +24,7 @@ test("counts characters as people do and words across blocks; a mention counts a
 });
 
 test("a limit stops typing past it, but lets a document over it get shorter", () => {
-  const { view } = (current = setup(union(defineBasicExtension(), defineCharacterCount({ maxCharacters: 5 })), "<p>abcd</p>"));
+  const { view } = (current = setup(union(basicSetup(), characterCount({ maxCharacters: 5 })), "<p>abcd</p>"));
   view.dispatch(view.state.tr.insertText("e", 5));
   expect(view.state.doc.textContent).toBe("abcde");
   view.dispatch(view.state.tr.insertText("f", 6));
@@ -38,7 +38,7 @@ test("a limit stops typing past it, but lets a document over it get shorter", ()
 });
 
 test("a word limit counts words, and the lowest of two limits holds", () => {
-  const extension = union(defineBasicExtension(), defineCharacterCount({ maxWords: 3 }), defineCharacterCount({ maxWords: 2, maxCharacters: 100 }));
+  const extension = union(basicSetup(), characterCount({ maxWords: 3 }), characterCount({ maxWords: 2, maxCharacters: 100 }));
   const { view } = (current = setup(extension, "<p>one</p>"));
   view.dispatch(view.state.tr.insertText(" two", 4));
   view.dispatch(view.state.tr.insertText(" three", 8));
@@ -47,7 +47,7 @@ test("a word limit counts words, and the lowest of two limits holds", () => {
 });
 
 test("an edit counts only the block it changed again", () => {
-  const { view } = (current = setup(defineBasicExtension(), `<p>one two</p><ul><li><p>three</p></li></ul><p>four</p>`));
+  const { view } = (current = setup(basicSetup(), `<p>one two</p><ul><li><p>three</p></li></ul><p>four</p>`));
   expect(countText(view.state.doc)).toEqual({ characters: 16, words: 4 });
   const segment = Intl.Segmenter.prototype.segment;
   const segmented: string[] = [];

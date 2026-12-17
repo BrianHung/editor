@@ -1,5 +1,5 @@
 /**
- * What code looks like, for highlighting a fence that names no language (`defineCodeHighlights`'s
+ * What code looks like, for highlighting a fence that names no language (`codeHighlights`'s
  * `guessLanguage`): the first pattern that matches, or null for plain text. A fence's own word
  * (```js) left in the code is a hint too.
  */

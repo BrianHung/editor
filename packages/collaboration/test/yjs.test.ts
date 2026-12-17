@@ -1,8 +1,8 @@
-import { createState, definePlugin, parseContent, union } from "@editor-components/core";
+import { createState, plugins, parseContent, union } from "@editor-components/core";
 import { remoteTransactions } from "@editor-components/core/internal";
 import { filterDispatch } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { BlockSelection, defineBlockSelection, isBlockSelection } from "@editor-components/block-selection";
+import { basicSetup } from "@editor-components/basic";
+import { BlockSelection, blockSelection, isBlockSelection } from "@editor-components/block-selection";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { prosemirrorToYXmlFragment, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import { EditorView } from "prosemirror-view";
@@ -24,13 +24,13 @@ async function peers(content: string) {
   docs[1].on("update", (update: Uint8Array, origin: unknown) => origin !== "peer" && Y.applyUpdate(docs[0], update, "peer"));
   const extension = (doc: Y.Doc) =>
     union(
-      defineBasicExtension(),
-      defineBlockSelection({ marquee: false }),
-      definePlugin(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+      basicSetup(),
+      blockSelection({ marquee: false }),
+      plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       defineCollaborationCursors(),
     );
-  const seed = createState(defineBasicExtension(), { content });
+  const seed = createState(basicSetup(), { content });
   prosemirrorToYXmlFragment(parseContent(seed.schema, content), docs[0].getXmlFragment("prosemirror"));
   const [ada, bob] = docs.map((doc) => {
     const view = new EditorView(document.createElement("div"), {

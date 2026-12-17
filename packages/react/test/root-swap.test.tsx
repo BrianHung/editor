@@ -1,5 +1,5 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCompartment, defineFacet, defineKeymap, facetValue, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { Compartment, Facet, keymap, facetValue, union } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -7,10 +7,10 @@ import { Editor, useEditorView, useExtension } from "../src";
 
 afterEach(cleanup);
 
-const slot = defineCompartment();
-const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
-const extension = union(defineBasicExtension(), slot.of(label.of("tree")));
-const keys = defineKeymap({ "Mod-j": () => true });
+const slot = Compartment.define();
+const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const extension = union(basicSetup(), slot.of(label.of("tree")));
+const keys = keymap.of({ "Mod-j": () => true });
 
 let view: EditorView;
 function Probe() {

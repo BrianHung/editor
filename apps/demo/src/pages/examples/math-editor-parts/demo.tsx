@@ -1,12 +1,12 @@
 import { Popover } from "@base-ui/react/popover";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineMath } from "@editor-components/math";
+import { math } from "@editor-components/math";
 import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 
-const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
+const extension = union(basicSetup(), math(), defineMathViews());
 
 function EquationField() {
   const { open, anchor, close } = useMathEditor();

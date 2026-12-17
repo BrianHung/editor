@@ -1,14 +1,14 @@
-import { autocompleteOf, type CompletionSource, completionSources, defineAutocomplete } from "@editor-components/autocomplete";
+import { autocompleteOf, type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { createState, type Extension, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { EditorView } from "prosemirror-view";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
-import { defineEmoji, defineEmojiCompletions, type EmojiCompletion } from "../src";
+import { emoji, defineEmojiCompletions, type EmojiCompletion } from "../src";
 import { EmojiPicker as Parts, EmojiProvider, type UseEmojiSuggestionsReturnValue } from "emoji-components";
 import { EmojiPicker, useEmojiCompletions, useEmojiMenu } from "../src/react";
 
@@ -40,7 +40,7 @@ function Menu() {
   ) : null;
 }
 
-const extension = union(defineBasicExtension(), defineEmoji());
+const extension = union(basicSetup(), emoji());
 
 function type(text: string) {
   for (const ch of text) {
@@ -113,7 +113,7 @@ test("arrow keys move through the picker's grid, and picking inserts into the ed
 
 /** A view the app makes and owns, as a composer does, with the hooks given it through `Editor.Provider`. */
 function OwnedView({ children, completions = defineEmojiCompletions({ limit: 3 }), lazy }: { children: ReactNode; completions?: Extension; lazy?: boolean }) {
-  const [initial] = useState(() => createState(union(defineBasicExtension(), defineEmoji({ lazy }), completions)));
+  const [initial] = useState(() => createState(union(basicSetup(), emoji({ lazy }), completions)));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);
@@ -233,7 +233,7 @@ test("useEmojiMenu's query and insert are the : query's, though another source's
   };
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <OwnedView completions={union(defineEmojiCompletions({ limit: 3 }), completionSources.of(people))}>
+      <OwnedView completions={union(defineEmojiCompletions({ limit: 3 }), completionSource.of(people))}>
         <SuggestionMenu />
       </OwnedView>
     </EmojiProvider>,
@@ -284,7 +284,7 @@ test("a grid kept mounted keeps its keys after another list has come and gone", 
   };
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <Editor.Root extension={union(extension, defineAutocomplete({ sources: [slash] }), defineEmojiCompletions())}>
+      <Editor.Root extension={union(extension, autocompletion({ sources: [slash] }), defineEmojiCompletions())}>
         <Probe />
         <Editor.Content />
         <SlashMenu />

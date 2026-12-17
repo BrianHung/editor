@@ -117,9 +117,6 @@ export class Facet<I, O = readonly I[]> {
   }
 }
 
-/** `Facet.define`. */
-export const defineFacet = <I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> => Facet.define(config);
-
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
 const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;
 
@@ -257,4 +254,4 @@ export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
 export type KeyBindings = Readonly<Record<string, Command | null>>;
 
 /** Keymaps, highest priority first: `keymap.of({ "Mod-b": toggleMark("bold") })`. */
-export const keymap = defineFacet<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });
+export const keymap = Facet.define<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });

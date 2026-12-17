@@ -1,7 +1,7 @@
-import { defineInputRule, defineNodes, definePlugin, deleteBackward, type Extension, Priority, union, withPriority } from "@editor-components/core";
-import { pasteLinkChoices } from "@editor-components/extensions/link";
+import { inputRule, defineNodes, plugins, deleteBackward, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { pasteLinkChoice } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
-import { defineLinkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
+import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
@@ -17,7 +17,7 @@ export {
   mentionSpec,
 } from "./schema";
 
-/** Options for `defineMentions`. */
+/** Options for `mentions`. */
 export interface MentionsOptions {
   /** How each kind reads as plain text. Defaults to `@` before people, groups and dates, `#` before channels, and nothing before the rest. */
   kinds?: Record<string, MentionKind> | undefined;
@@ -25,7 +25,7 @@ export interface MentionsOptions {
   resolvePage?: ResolvePage | undefined;
   /**
    * Looks up a web page's title and icon, for mentions of it. With it, a web address pasted over no
-   * selection offers "Mention" in the paste menu (`pasteLinkChoices`): a chip with the site's icon and
+   * selection offers "Mention" in the paste menu (`pasteLinkChoice`): a chip with the site's icon and
    * the page's title, showing the address's host until this answers and the address if it fails.
    * It may answer at once or with a promise.
    */
@@ -47,9 +47,9 @@ export interface MentionsOptions {
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
  * `insertMention` from an `@` completion. With `resolveLink`, a pasted web address can become a
  * mention of its page, from the paste menu. Dates, their picker and their words are
- * `defineDateMentions()` from `@editor-components/mentions/dates`, so an app without them doesn't load them.
+ * `dateMentions()` from `@editor-components/mentions/dates`, so an app without them doesn't load them.
  */
-export function defineMentions({
+export function mentions({
   kinds = defaultMentionKinds,
   resolvePage,
   resolveLink,
@@ -59,9 +59,9 @@ export function defineMentions({
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: unmentionBackward }[backspace];
   return union(
     defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
-    resolvePage ? defineInputRule(pageLinkRule(resolvePage)) : union(),
+    resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
     withPriority(deleteBackward.handler(press), Priority.high),
-    definePlugin(openLinkMentions()),
-    resolveLink ? union(pasteLinkChoices.of(linkMentionChoice), defineLinkLookups(resolveLink)) : union(),
+    plugins.of(openLinkMentions()),
+    resolveLink ? union(pasteLinkChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
   );
 }

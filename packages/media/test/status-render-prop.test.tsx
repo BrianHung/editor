@@ -1,12 +1,12 @@
 import { addEffects, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef } from "react";
 import { afterEach, expect, test } from "vitest";
-import { defineImage } from "../src";
+import { image } from "../src";
 import { MediaBlock } from "../src/react";
 
 afterEach(cleanup);
@@ -32,7 +32,7 @@ function Probe() {
 
 test("MediaBlock.Status draws its `render` element when the upload failed or went stale, as it does while uploading", async () => {
   const { container } = render(
-    <Editor.Root extension={union(defineBasicExtension(), defineImage(), defineNodeComponents({ image: View }))} defaultContent="<p></p>">
+    <Editor.Root extension={union(basicSetup(), image(), defineNodeComponents({ image: View }))} defaultContent="<p></p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,

@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
@@ -8,10 +8,10 @@ import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { type TableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
+import { type TableLine, clearTableLine, table, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
 import { defineTableMarkdown } from "../src/markdown";
 
-const extension = union(defineBasicExtension(), defineTable(), defineExtensionsMarkdown(), defineTableMarkdown());
+const extension = union(basicSetup(), table(), defineExtensionsMarkdown(), defineTableMarkdown());
 const base = createState(extension);
 const { schema } = base;
 

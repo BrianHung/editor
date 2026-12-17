@@ -1,16 +1,4 @@
-import {
-  addEffects,
-  allowDocChange,
-  bookkeeping,
-  directEdit,
-  defineEffect,
-  defineFacet,
-  type Effect,
-  type Extension,
-  type Facet,
-  facetValue,
-  isEditable,
-} from "@editor-components/core";
+import { addEffects, allowDocChange, bookkeeping, directEdit, Effect, type Extension, Facet, facetValue, isEditable } from "@editor-components/core";
 import { editorError, mapPosOrNull, randomId, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
@@ -42,21 +30,21 @@ export interface Upload {
 }
 
 /** Uploads started. */
-export const addUploads = defineEffect<readonly Upload[]>();
+export const addUploads = Effect.define<readonly Upload[]>();
 /** How far an upload has got. A transaction carries one for each upload that moved. */
-export const uploadProgress = defineEffect<{ id: string; progress: number }>();
+export const uploadProgress = Effect.define<{ id: string; progress: number }>();
 /** An upload failed, by id. */
-export const uploadFailed = defineEffect<string>();
+export const uploadFailed = Effect.define<string>();
 /** A failed upload is tried again, by id. */
-export const uploadRetried = defineEffect<string>();
+export const uploadRetried = Effect.define<string>();
 /** An upload over, with what it gave its block (`settle`). */
-export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unknown> | undefined }>();
+export const uploadDone = Effect.define<{ id: string; settle?: Record<string, unknown> | undefined }>();
 /** What an upload gave its block, to give it again if an undone block comes back (redo). */
-export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
+export const uploadSettled = Effect.define<{ id: string; attrs: Record<string, unknown> }>();
 /** Open the picker of the block at a position, or close it (null). */
-export const pickerEffect = defineEffect<number | null>({ map: mapPosOrNull });
+export const pickerEffect = Effect.define<number | null>({ map: mapPosOrNull });
 /** What other peers' presence says they are uploading, by id. */
-export const peerUploads = defineEffect<ReadonlyMap<string, UploadPresenceStatus>>();
+export const peerUploads = Effect.define<ReadonlyMap<string, UploadPresenceStatus>>();
 
 export interface MediaState {
   /** Uploads this peer runs, and failed ones it can retry. */
@@ -134,7 +122,7 @@ export interface UploadPresence {
 }
 
 /** The app's upload presence. The last one added wins. */
-export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> = defineFacet<UploadPresence, UploadPresence | undefined>({
+export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> = Facet.define<UploadPresence, UploadPresence | undefined>({
   name: "uploadPresence",
   combine: (inputs) => inputs[inputs.length - 1],
 });
@@ -165,17 +153,17 @@ export interface MediaUploadOptions {
 export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<MediaUpload, MediaUpload | undefined>({
+const mediaUploadExtension: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });
 
 /**
  * Where files pasted, dropped or chosen in a picker go, for every media block without an `upload` of
- * its own: `defineMediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
+ * its own: `mediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
  * Without one, files become `data:` URLs.
  */
-export const defineMediaUpload = (upload: MediaUpload): Extension => mediaUpload.of(upload);
+export const mediaUpload = (upload: MediaUpload): Extension => mediaUploadExtension.of(upload);
 
 /** A file as a `data:` URL: the upload when the app has none. */
 const readAsDataURL: MediaUpload = (file, { signal }) =>
@@ -195,7 +183,7 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
   });
 
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
-export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, mediaUpload) ?? readAsDataURL;
+export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, mediaUploadExtension) ?? readAsDataURL;
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for

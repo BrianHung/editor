@@ -1,7 +1,7 @@
 import { history, undoDepth } from "prosemirror-history";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { createState, defineCompartment, defineFacet, defineNodes, definePlugin, facetValue, sequence, union } from "../src";
+import { createState, Compartment, Facet, defineNodes, plugins, facetValue, sequence, union } from "../src";
 
 const nodes = defineNodes({
   doc: { content: "block+" },
@@ -11,11 +11,11 @@ const nodes = defineNodes({
 
 describe("compartment.swap", () => {
   test("a swap that changes a facet a plugin read as it was made (ctx.facet) is refused, not silently stale", () => {
-    const limit = defineFacet<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
-    const slot = defineCompartment();
+    const limit = Facet.define<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
+    const slot = Compartment.define();
     let seen = -1;
     // A plugin that reads the facet once, as it is made, the way ctx.facet invites.
-    const reader = definePlugin((ctx) => {
+    const reader = plugins.of((ctx) => {
       const value = ctx.facet(limit);
       return new Plugin({ view: () => ((seen = value), {}) });
     });
@@ -38,10 +38,10 @@ describe("compartment.swap", () => {
   });
 
   test("a compartment inside an extension swapped into another can itself be swapped", () => {
-    const outer = defineCompartment();
-    const inner = defineCompartment();
-    const a = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
-    const b = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const outer = Compartment.define();
+    const inner = Compartment.define();
+    const a = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const b = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     let state = createState(union(nodes, outer.of(a.of("x"))));
     outer.swap(union(a.of("y"), inner.of(b.of("1"))))(state, (tr) => (state = state.apply(tr)));
     expect(facetValue(state, b)).toBe("1");
@@ -55,7 +55,7 @@ describe("compartment.swap", () => {
 describe("sequence", () => {
   test("a normalizer's addToHistory: false on its appended transaction doesn't take the whole command out of undo", () => {
     // A normalizer, as the conventions ask one to be: local only, out of history.
-    const normalizer = definePlugin(
+    const normalizer = plugins.of(
       new Plugin({
         appendTransaction(trs, _old, state) {
           if (!trs.some((tr) => tr.docChanged)) return null;
@@ -65,7 +65,7 @@ describe("sequence", () => {
         },
       }),
     );
-    const state = createState(union(nodes, normalizer, definePlugin(history())), { content: "<p>a</p>" });
+    const state = createState(union(nodes, normalizer, plugins.of(history())), { content: "<p>a</p>" });
     const type: Parameters<typeof sequence>[0] = (s, dispatch) => {
       dispatch?.(s.tr.insertText("b", 2));
       return true;

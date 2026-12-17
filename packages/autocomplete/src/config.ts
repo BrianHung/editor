@@ -1,8 +1,8 @@
-import { combineConfig, defineFacet, type Filled } from "@editor-components/core";
+import { combineConfig, Facet, type Filled } from "@editor-components/core";
 import { type CompletionAnnouncements, defaultAnnouncements } from "./announce";
 import type { CompletionSource } from "./types";
 
-/** Options for `defineAutocomplete`. */
+/** Options for `autocompletion`. */
 export interface AutocompleteOptions {
   /** Where completions come from: tried in order, every one shown, grouped by section. More can be added with `completionSources.of`. */
   sources?: readonly CompletionSource[] | undefined;
@@ -28,7 +28,7 @@ export interface AutocompleteOptions {
 export type Config = Filled<Omit<AutocompleteOptions, "sources">>;
 
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
-export const config = defineFacet<Omit<AutocompleteOptions, "sources">, Config>({
+export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
   name: "autocompleteConfig",
   combine: (inputs) => combineConfig(inputs, { activateOnTyping: true, closeOnBlur: true, submenuKeys: false, announce: defaultAnnouncements }),
 });

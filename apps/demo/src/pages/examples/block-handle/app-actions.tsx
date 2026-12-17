@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -7,7 +7,7 @@ import type { MoveDestination } from "@/components/ui/block-menu-sections";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenuItem } from "@/components/ui/editor-menu";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 function PinItem({ onPin }: { onPin: (text: string) => void }) {
   const { block } = useBlockMenu();

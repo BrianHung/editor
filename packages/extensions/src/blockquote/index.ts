@@ -1,10 +1,10 @@
-import { defineCommand, defineInputRule, defineNodes, enter, insertParagraph, isActive, isInCode, Priority, toggleWrap, union } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { defineCommand, inputRule, defineNodes, enter, insertParagraph, isActive, isInCode, Priority, toggleWrap, union } from "@editor-components/core";
+import { blockType, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 
-/** Options for `defineBlockquote`. */
+/** Options for `blockquote`. */
 export interface BlockquoteOptions {
   /** What typing makes a quote: Markdown's `> ` by default, or `" ` where `> ` makes a toggle list. */
   trigger?: ">" | '"' | undefined;
@@ -39,7 +39,7 @@ export const leaveQuote: Command = (state, dispatch) => {
 };
 
 /** A quote: `> ` as you type (or `" `), ⌘⇧9, `toggleBlockquote`, and Enter as `enter` says. */
-export function defineBlockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}) {
+export function blockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}) {
   return union(
     onEnter === "leave" ? enter.handler(leaveQuote) : union(),
     defineNodes({
@@ -52,8 +52,8 @@ export function defineBlockquote({ trigger = ">", enter: onEnter = "continue" }:
       },
     }),
     toggleBlockquote.keymap,
-    defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
-    blockTypes.of({
+    inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
+    blockType.of({
       id: "quote",
       title: "Quote",
       description: "Capture a quote.",

@@ -52,7 +52,7 @@ function insetOf(element: Element) {
 /**
  * Find and replace in a Base UI popover at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
- * it. It stays open while you click in the text, and Escape closes it. Needs `defineFind()`; put
+ * it. It stays open while you click in the text, and Escape closes it. Needs `find()`; put
  * `findHighlights` on `Editor.Content` to see the matches. Styled by the --editor-menu-*,
  * --editor-toolbar-* and --editor-find-inset tokens.
  */

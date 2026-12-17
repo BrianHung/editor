@@ -1,15 +1,15 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCodeBlock } from "@editor-components/code-block";
+import { basicSetup } from "@editor-components/basic";
+import { codeBlock } from "@editor-components/code-block";
 import { defineCodeBlockViews, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { createState, type Extension, union } from "@editor-components/core";
-import { defineMath } from "@editor-components/math";
-import { defineImage } from "@editor-components/media";
+import { math } from "@editor-components/math";
+import { image } from "@editor-components/media";
 import { defineImageViews, useImageToolbar } from "@editor-components/media/react";
 import { copyOf } from "@editor-components/message";
-import { definePageAttrs } from "@editor-components/page";
+import { pageAttrs } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineBlockIds } from "@editor-components/block-ids";
-import { defineTableOfContents, headingsOf, scrollToHeading } from "@editor-components/toc";
+import { blockIds } from "@editor-components/block-ids";
+import { tableOfContents, headingsOf, scrollToHeading } from "@editor-components/toc";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { DOMParser, type Node as PMNode } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
@@ -70,7 +70,7 @@ test("the window is another: its elements aren't the page's", () => {
 });
 
 test("page: a press in the frame holds the page still", () => {
-  const { view, win } = viewIn(union(defineBasicExtension(), definePageAttrs()), "<p>One</p>");
+  const { view, win } = viewIn(union(basicSetup(), pageAttrs()), "<p>One</p>");
   const still = () => view.someProp("handleScrollToSelection", (f) => f(view));
   expect(still()).toBeFalsy();
   view.dom.dispatchEvent(new win.MouseEvent("mousedown", { button: 0, bubbles: true, clientX: 5, clientY: 5 }));
@@ -78,7 +78,7 @@ test("page: a press in the frame holds the page still", () => {
 });
 
 test("toc: going to a heading in the frame scrolls it to the top", () => {
-  const { view, win } = viewIn(union(defineBasicExtension(), defineBlockIds(), defineTableOfContents()), "<h1>Plan</h1><p>Intro</p><h2>Goals</h2>");
+  const { view, win } = viewIn(union(basicSetup(), blockIds(), tableOfContents()), "<h1>Plan</h1><p>Intro</p><h2>Goals</h2>");
   const scroll = vi.fn();
   win.scrollBy = scroll;
   view.focus();
@@ -95,7 +95,7 @@ test("message: a copy across two list items in the frame keeps their list", () =
   const range = win.document.createRange();
   range.setStart(one, 1);
   range.setEnd(two, 2);
-  const { schema } = createState(defineBasicExtension());
+  const { schema } = createState(basicSetup());
   expect(copyOf(range, { root, schema })?.html).toContain("<ol");
 });
 
@@ -104,7 +104,7 @@ test("math: KaTeX pasted from the frame keeps its TeX", () => {
   const dom = win.document.createElement("div");
   dom.innerHTML =
     '<p>k <span class="katex"><math><semantics><mrow></mrow><annotation encoding="application/x-tex">a+b</annotation></semantics></math></span></p>';
-  const { schema } = createState(union(defineBasicExtension(), defineMath()));
+  const { schema } = createState(union(basicSetup(), math()));
   expect(DOMParser.fromSchema(schema).parse(dom).toString()).toBe('doc(paragraph("k ", math_inline("a+b")))');
 });
 
@@ -117,9 +117,9 @@ function ImageProbe() {
   return null;
 }
 
-async function image(content: string) {
+async function imageValue(content: string) {
   const result = await renderIn(
-    <Editor.Root extension={union(defineBasicExtension(), defineImage(), defineImageViews())} defaultContent={content}>
+    <Editor.Root extension={union(basicSetup(), image(), defineImageViews())} defaultContent={content}>
       <ImageProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -130,7 +130,7 @@ async function image(content: string) {
 }
 
 test("media: a button in the frame's image doesn't select it; a press on the image does", async () => {
-  const { container } = await image('<figure><img src="/a.png"><figcaption></figcaption></figure>');
+  const { container } = await imageValue('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   const frameDiv = container.querySelector("[data-slot=media-frame]");
   const button = frameDiv?.ownerDocument.createElement("button");
   if (!frameDiv || !button) throw new Error("No frame");
@@ -142,7 +142,7 @@ test("media: a button in the frame's image doesn't select it; a press on the ima
 });
 
 test("media: a key pressed in a control in the frame's image is the control's, not the editor's", async () => {
-  const { container } = await image('<figure><img src="/a.png"><figcaption></figcaption></figure>');
+  const { container } = await imageValue('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   fireEvent.mouseDown(container.querySelector("img")!, { button: 0 });
   const frameDiv = container.querySelector("[data-slot=media-frame]");
   const input = frameDiv?.ownerDocument.createElement("input");
@@ -156,10 +156,7 @@ test("media: hovering the frame's image shows its toolbar, and a size is a share
   const win = frame();
   win.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof win.matchMedia;
   const { container } = render(
-    <Editor.Root
-      extension={union(defineBasicExtension(), defineImage(), defineImageViews())}
-      defaultContent='<figure><img src="/a.png"><figcaption></figcaption></figure>'
-    >
+    <Editor.Root extension={union(basicSetup(), image(), defineImageViews())} defaultContent='<figure><img src="/a.png"><figcaption></figcaption></figure>'>
       <ImageProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -184,10 +181,7 @@ function Menu() {
 
 test("code-block: the language menu in the frame opens at its button", async () => {
   const { container } = await renderIn(
-    <Editor.Root
-      extension={union(defineBasicExtension(), defineCodeBlock(), defineCodeBlockViews())}
-      defaultContent='<pre data-language="ts"><code>a</code></pre>'
-    >
+    <Editor.Root extension={union(basicSetup(), codeBlock(), defineCodeBlockViews())} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
       <Editor.Content />
       <Menu />
     </Editor.Root>,

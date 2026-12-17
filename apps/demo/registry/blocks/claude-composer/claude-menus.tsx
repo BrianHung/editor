@@ -41,7 +41,7 @@ import { useFilePicker } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import { ICON, type Icon, PlusGlyph, TIP } from "./claude-ui";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { defineMentionChips } from "@/components/ui/mention-chip";
+import { mentionChips } from "@/components/ui/mention-chip";
 
 type Tint = "blue" | "orange" | "violet" | "red" | "green";
 
@@ -146,7 +146,7 @@ function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: T
  * A skill (`/morning`) or an artifact in the text: one unit the caret steps over, deleted by two
  * Backspaces (the first selects it). A skill's `/` is dimmed; an artifact has its icon.
  */
-export const claudeMentionChips = defineMentionChips({
+export const claudeMentionChips = mentionChips({
   kinds: {
     page: {
       icon: ({ id }) => {

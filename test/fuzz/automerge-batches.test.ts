@@ -9,7 +9,7 @@ import { expect, test } from "vitest";
 // @automerge/prosemirror's syncPlugin. Changes that arrive together (a sync message's, or ones held
 // back until what they follow came) are drawn from their patches at once, which throws where one
 // peer marked text the other deleted. The collaboration fuzz's SEED=332 at FUZZ_RUNS=1000, shrunk;
-// defineAutomergeSync draws such a change from the replica instead. It turns red when a release
+// automergeSync draws such a change from the replica instead. It turns red when a release
 // fixes it.
 type Text = { text: string };
 const path = ["text"];

@@ -101,7 +101,7 @@ export interface UseBlockHandle {
 
 /**
  * The handle beside the block under the pointer (`⋮⋮`), with props for its popover, its popups and
- * its drag button, and its menu, for `defineBlockHandle`.
+ * its drag button, and its menu, for `blockHandle`.
  */
 export function useBlockHandle(): UseBlockHandle {
   const view = useEditorView();
@@ -111,7 +111,7 @@ export function useBlockHandle(): UseBlockHandle {
   const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
   const { menu, dragging } = useEditorState((state) => {
     const value = blockHandleOf(state);
-    if (!value) throw editorError("block-handle/missing-extension", "useBlockHandle needs defineBlockHandle() in the editor's extension.");
+    if (!value) throw editorError("block-handle/missing-extension", "useBlockHandle needs blockHandle() in the editor's extension.");
     return value;
   }, shallowEqual);
   const menuOpen = menu !== null;

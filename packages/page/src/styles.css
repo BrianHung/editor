@@ -32,7 +32,7 @@
    *
    *   [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
    *
-   * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`:
+   * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`blockWidth`:
    * code blocks, rows of columns, media) spans to those lines. The tracks are the --editor-page-* tokens; their
    * defaults make the text column the whole element, so a page is laid out as before until a style
    * sets them. Full width (`data-full-width`) widens the text column to the gutters. A page's header
@@ -84,7 +84,7 @@
   /*
    * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
    * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
-   * (`definePageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
+   * (`pageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
     --editor-font: var(--editor-page-font-serif);

@@ -5,21 +5,20 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { insertHardBreak } from "../src/hard-break";
 import {
-  defineInvisibleCharacters,
+  invisibleCharacters,
   type InvisibleCharactersOptions,
   isInvisibleCharacters,
   setInvisibleCharacters,
   toggleInvisibleCharacters,
 } from "../src/invisible-characters";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
   current?.destroy();
   vi.useRealTimers();
 });
-const page = (content: string, options?: InvisibleCharactersOptions) =>
-  (current = setup(union(defineBasicExtension(), defineInvisibleCharacters(options)), content));
+const page = (content: string, options?: InvisibleCharactersOptions) => (current = setup(union(basicSetup(), invisibleCharacters(options)), content));
 
 /** The indexes of the paragraphs whose ¶ is drawn. */
 const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));
@@ -65,7 +64,7 @@ describe("invisible characters", () => {
     type("z ");
     select(1, view.state.doc.content.size - 1);
     type("q r");
-    const fresh = setup(union(defineBasicExtension(), defineInvisibleCharacters()), getHTML(view.state.doc));
+    const fresh = setup(union(basicSetup(), invisibleCharacters()), getHTML(view.state.doc));
     expect(kinds(view)).toEqual(kinds(fresh.view));
     fresh.destroy();
   });
@@ -149,7 +148,7 @@ describe("invisible characters", () => {
   });
 
   test("the commands don't apply without the extension", () => {
-    const { view } = (current = setup(defineBasicExtension(), "<p>a</p>"));
+    const { view } = (current = setup(basicSetup(), "<p>a</p>"));
     expect(toggleInvisibleCharacters(view.state)).toBe(false);
     expect(isInvisibleCharacters(view.state)).toBe(false);
   });

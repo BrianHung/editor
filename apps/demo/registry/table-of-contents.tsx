@@ -55,7 +55,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
   );
 }
 
-/** Draws the `table_of_contents` block with `TableOfContents`. Add with `defineTableOfContents()`. */
-export function defineTableOfContentsBlock() {
+/** Draws the `table_of_contents` block with `TableOfContents`. Add with `tableOfContents()`. */
+export function tableOfContentsBlock() {
   return defineTableOfContentsViews({ component: TableOfContents });
 }

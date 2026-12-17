@@ -1,13 +1,13 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, SelectionRange } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { expect, test } from "vitest";
-import { defineColumns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
+import { columns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
 
-const extension = union(defineBasicExtension(), defineColumns());
+const extension = union(basicSetup(), columns());
 const builders = tagged(extension);
 const { doc, p } = builders;
 const need = (name: string): Builder => {

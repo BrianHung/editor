@@ -1,13 +1,13 @@
 "use client";
 
 import { openCompletionWith } from "@editor-components/autocomplete";
-import { addComment, defineComments } from "@editor-components/comments";
+import { addComment, comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
 import { parseContent, resolveExtension, union } from "@editor-components/core";
-import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
+import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 import { undoGrouping } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
-import { defineSuggestions } from "@editor-components/review";
+import { suggestions } from "@editor-components/review";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
@@ -22,7 +22,7 @@ import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { CommentPopover } from "@/components/comment-composer";
 import { CommentThreads, type Threads } from "@/components/comment-threads";
-import { commentOnBlock, definePage, PageEditor } from "@/components/page-editor";
+import { commentOnBlock, page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu-sections";
@@ -46,7 +46,7 @@ const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> fo
 // the arrows step over it rather than select it. Its lists are flat, as Notion's are: an item of any
 // kind holds any blocks. Tab nests a block in a list, toggle or quote above it; under a paragraph it
 // does nothing, as the page has no indented paragraphs.
-const page = definePage({
+const pageExtension = page({
   mentions: { selectable: false },
   placeholder: "Press / to insert blocks",
   title: "New page",
@@ -60,7 +60,7 @@ const page = definePage({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(page, defineComments(), defineSuggestions(), defineNotionPaste());
+const extension = union(pageExtension, comments(), suggestions(), notionPaste());
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -145,7 +145,7 @@ function Page({
     setThreads((all) => new Map(all).set(id, [...(all.get(id) ?? []), { author: lastEdited().name, message }]));
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
-    const doc = parseContent(resolveExtension(page).schema, CONTENT).toJSON();
+    const doc = parseContent(resolveExtension(pageExtension).schema, CONTENT).toJSON();
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (

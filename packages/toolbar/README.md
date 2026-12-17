@@ -13,11 +13,11 @@ npm install @editor-components/toolbar @editor-components/react @editor-componen
 ## Usage
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export function App() {
   return (
@@ -38,7 +38,7 @@ export function App() {
 
 ## Over the selection
 
-Add `defineBubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether a toolbar over the selected text should show, and gives its `anchor`, or `endAnchor` for where the selection ends, for a popover of your own.
+Add `bubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether a toolbar over the selected text should show, and gives its `anchor`, or `endAnchor` for where the selection ends, for a popover of your own.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
@@ -75,7 +75,7 @@ const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu, { placeme
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`, `closeBubbleMenu`, `BubbleMenuState` |
+| `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`, `closeBubbleMenu`, `BubbleMenuState` |
 | `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
 
 ## License

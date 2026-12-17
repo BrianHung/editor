@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { createState, defineCompartment, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { createState, Compartment, union } from "@editor-components/core";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { cssVariablesTheme, defineCodeHighlights } from "../src";
+import { cssVariablesTheme, codeHighlights } from "../src";
 
 type Deco = Decoration & { type: { attrs: Record<string, string> } };
 const styles = (state: EditorState) =>
@@ -14,15 +14,15 @@ const styles = (state: EditorState) =>
     .filter(Boolean);
 const content = { type: "doc", content: [{ type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text: "const a = 1;" }] }] };
 
-test("defineCodeHighlights reconfigured in a compartment with other options (a theme) highlights with them", () => {
-  const slot = defineCompartment();
-  const state = createState(union(defineBasicExtension(), slot.of(defineCodeHighlights({ highlights }))), { content });
+test("codeHighlights reconfigured in a compartment with other options (a theme) highlights with them", () => {
+  const slot = Compartment.define();
+  const state = createState(union(basicSetup(), slot.of(codeHighlights({ highlights }))), { content });
   expect(styles(state).some((s) => s.includes("var(--editor-code-"))).toBe(false);
-  const swapped = slot.reconfigure(state, defineCodeHighlights({ highlights, theme: cssVariablesTheme }));
+  const swapped = slot.reconfigure(state, codeHighlights({ highlights, theme: cssVariablesTheme }));
   // Even after an edit to the code, which redraws its lines.
   const edited = swapped.apply(swapped.tr.insertText(" ", swapped.doc.content.size - 1));
   // What a state made with the new options draws.
-  const fresh = createState(union(defineBasicExtension(), defineCodeHighlights({ highlights, theme: cssVariablesTheme })), {
+  const fresh = createState(union(basicSetup(), codeHighlights({ highlights, theme: cssVariablesTheme })), {
     content: edited.doc.toJSON(),
   });
   expect(styles(fresh).some((s) => s.includes("var(--editor-code-"))).toBe(true);

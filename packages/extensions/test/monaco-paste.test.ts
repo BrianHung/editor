@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 const MONACO = `<meta charset='utf-8'><div style="color: #cccccc;background-color: #1f1f1f;font-family: Menlo, Monaco, 'Courier New', monospace;font-weight: normal;font-size: 12px;line-height: 18px;white-space: pre;"><div><span style="color: #569cd6;">const</span><span style="color: #cccccc;"> a = 1;</span></div><div><span style="color: #cccccc;">    go();</span></div></div>`;
 
 test("code copied from Monaco in a browser pastes as a code block", () => {
-  const ed = setup(defineBasicExtension(), "<p></p>");
+  const ed = setup(basicSetup(), "<p></p>");
   ed.select(1);
   const data: Record<string, string> = { "text/html": MONACO, "text/plain": "const a = 1;\n    go();" };
   const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {

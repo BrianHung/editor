@@ -1,4 +1,4 @@
-import { defineInputRule } from "@editor-components/core";
+import { inputRule } from "@editor-components/core";
 import { InputRule, ellipsis, smartQuotes } from "prosemirror-inputrules";
 import type { ResolvedPos } from "prosemirror-model";
 
@@ -20,10 +20,10 @@ import type { ResolvedPos } from "prosemirror-model";
  */
 export type TypographyRule = "quotes" | "dashes" | "ellipsis" | "arrows" | "math" | "symbols" | "fractions" | "guillemets" | "multiplication" | "superscripts";
 
-/** The groups `defineTypography` makes by default: all but guillemets, multiplication and superscripts. */
+/** The groups `typography` makes by default: all but guillemets, multiplication and superscripts. */
 export const defaultTypographyRules: readonly TypographyRule[] = ["quotes", "dashes", "ellipsis", "arrows", "math", "symbols", "fractions"];
 
-/** Options for `defineTypography`. */
+/** Options for `typography`. */
 export interface TypographyOptions {
   /**
    * The groups of replacements it makes. Default `defaultTypographyRules`;
@@ -171,9 +171,9 @@ const groups: [Exclude<TypographyRule, "dashes">, InputRule[]][] = [
  * Typography as you type: smart quotes, dashes, ellipses, arrows, symbols and fractions, or the
  * groups in `rules`, and never in code.
  */
-export function defineTypography({ rules = defaultTypographyRules }: TypographyOptions = {}) {
+export function typography({ rules = defaultTypographyRules }: TypographyOptions = {}) {
   const on = groups.filter(([group]) => rules.includes(group)).flatMap(([, group]) => group);
   // Dashes first: the character that ends a `--` is the dash's, even a quote.
   if (rules.includes("dashes")) on.unshift(dashes(rules.includes("quotes")));
-  return defineInputRule(on);
+  return inputRule.of(on);
 }

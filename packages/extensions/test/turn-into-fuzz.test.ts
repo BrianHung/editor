@@ -1,13 +1,13 @@
-import { createState, defineNodeAttr, undo, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { createState, nodeAttr, undo, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { markdownOf } from "@editor-components/markdown";
 import { collabPeers } from "@editor-components/test-utils";
 import type { Node, Schema } from "prosemirror-model";
 import { EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { defineCallout } from "../src/callout";
-import { defineTable } from "@editor-components/table";
+import { callout } from "../src/callout";
+import { table } from "@editor-components/table";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
 /** A seeded random number in [0, 1) (mulberry32). */
@@ -122,7 +122,7 @@ function titles(doc: Node, from: number, to: number): string[] {
  * An id on every block, as block-ids keeps one, but without its plugin, which would give back an id
  * a command dropped: the command itself must keep it.
  */
-const ids = defineNodeAttr({ type: (type) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType, attr: "id", default: null });
+const ids = nodeAttr.of({ type: (type) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType, attr: "id", default: null });
 
 const texts = (doc: Node) => {
   const out: string[] = [];
@@ -132,8 +132,8 @@ const texts = (doc: Node) => {
 
 describe("turnInto, fuzzed over every block type", () => {
   for (const [name, extension, make] of [
-    ["nested lists", union(defineBasicExtension(), defineCallout(), defineTable(), ids), nestedDoc],
-    ["flat lists", union(defineBasicExtension({ lists: "flat" }), defineCallout(), defineTable(), ids), flatDoc],
+    ["nested lists", union(basicSetup(), callout(), table(), ids), nestedDoc],
+    ["flat lists", union(basicSetup({ lists: "flat" }), callout(), table(), ids), flatDoc],
   ] as const) {
     // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
     // few seconds alone and far longer on a loaded machine, so the time allowed is generous.
@@ -191,7 +191,7 @@ describe("turnInto, fuzzed over every block type", () => {
 });
 
 describe("turnInto, a block already the kind with others", () => {
-  const extension = union(defineBasicExtension(), defineCallout(), defineExtensionsMarkdown());
+  const extension = union(basicSetup(), callout(), defineExtensionsMarkdown());
   const turn = (id: string) => blockTypesOf(createState(extension)).find((type) => type.id === id)!.turnInto!;
 
   test("a peer typing in the paragraph while it joins the bullet before it keeps the typing, in the list", () => {

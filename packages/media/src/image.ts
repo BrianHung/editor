@@ -1,10 +1,10 @@
 import { attrsReader, defineNodes, union } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
-import { defineBlockWidth } from "@editor-components/extensions/block-width";
+import { blockType } from "@editor-components/extensions/block-types";
+import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
-import { defineMediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
+import { mediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { measureImage } from "./measure";
 import {
@@ -177,12 +177,12 @@ export const imageInlineNode: NodeSpec = {
  * Images: `image`, on its own line with an optional caption, and `image_inline`, in a line,
  * uploaded as they are pasted or dropped.
  */
-export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
+export function image({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ image: imageNode, image_inline: imageInlineNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
-    defineBlockWidth({ type: "image" }),
-    defineMediaBlock({
+    blockWidth({ type: "image" }),
+    mediaBlock({
       name: "image",
       upload,
       accept,
@@ -191,7 +191,7 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
       link: (url) => (isImageSrc(url) ? { src: url.trim() } : null),
       fileURL: isImageURL,
     }),
-    blockTypes.of({
+    blockType.of({
       id: "image",
       title: "Image",
       description: "Upload or embed with a link.",

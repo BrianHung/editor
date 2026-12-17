@@ -313,7 +313,7 @@ const groups = [
     { name: "--editor-diagram-bar-hover", value: "rgb(255 255 255 / 0.1)" },
     { name: "--editor-diagram-bar-radius", value: "4px" },
   ]),
-  group("Callouts, from defineCallout", [
+  group("Callouts, from callout", [
     { name: "--editor-callout-padding", value: "1rem", doc: "Around the icon and the text." },
     { name: "--editor-callout-gap", value: "0.5rem", doc: "Between the icon and the text." },
     { name: "--editor-callout-body-padding", value: "0px", doc: "The text's own room." },
@@ -613,11 +613,11 @@ const groups = [
     { name: "--editor-outline-radius", fallback: "--editor-menu-radius" },
     { name: "--editor-outline-shadow", fallback: "--editor-menu-shadow" },
   ]),
-  group("Colored text and blocks, from defineColor", [
+  group("Colored text and blocks, from color", [
     { name: "--editor-highlight-radius", value: "3px", doc: "A text background's corners. Its colors are the app's palette, one per color name." },
-    { name: "--editor-block-background-radius", value: "6px", doc: "A block colored whole (`defineColor({ blocks })`): its background's corners." },
+    { name: "--editor-block-background-radius", value: "6px", doc: "A block colored whole (`color({ blocks })`): its background's corners." },
   ]),
-  group("Blocks selected as blocks, from defineBlockSelection", [
+  group("Blocks selected as blocks, from blockSelection", [
     { name: "--editor-block-selection", value: "rgb(35 131 226 / 0.14)", doc: "Their tint." },
     { name: "--editor-block-selection-radius", value: "4px" },
     {
@@ -635,13 +635,13 @@ const groups = [
     },
   ]),
   group("What the editor shows on request: focus mode, invisible characters, Markdown marks", [
-    { name: "--editor-focus-mode-opacity", value: "0.3", doc: "Blocks other than the one being written in, in focus mode (`defineFocusMode`)." },
+    { name: "--editor-focus-mode-opacity", value: "0.3", doc: "Blocks other than the one being written in, in focus mode (`focusMode`)." },
     {
       name: "--editor-invisible-characters-color",
       fallback: "--editor-placeholder",
-      doc: "Spaces, line breaks and paragraph ends shown by `defineInvisibleCharacters`.",
+      doc: "Spaces, line breaks and paragraph ends shown by `invisibleCharacters`.",
     },
-    { name: "--editor-markdown-marks-color", fallback: "--editor-muted", doc: "The delimiters `defineMarkdownMarks` shows around marked text." },
+    { name: "--editor-markdown-marks-color", fallback: "--editor-muted", doc: "The delimiters `markdownMarks` shows around marked text." },
   ]),
   group("Other people's cursors, from @editor-components/collaboration", [
     { name: "--editor-collab-caret-width", value: "2px" },

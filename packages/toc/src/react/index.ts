@@ -20,7 +20,7 @@ export interface TableOfContentsViewsOptions {
   filter?: ((heading: Heading) => boolean) | undefined;
 }
 
-/** Draw the `table_of_contents` block with React. Add with `defineTableOfContents()`. */
+/** Draw the `table_of_contents` block with React. Add with `tableOfContents()`. */
 export function defineTableOfContentsViews({ component, filter }: TableOfContentsViewsOptions = {}) {
   if (component && filter)
     throw editorError("toc/component-with-filter", "defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents.");

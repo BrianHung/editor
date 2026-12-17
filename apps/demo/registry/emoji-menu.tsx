@@ -20,7 +20,7 @@ export interface EmojiMenuProps extends UseEmojiCompletionsOptions {
 
 /**
  * The `:` menu of emoji, matched by shortcode and keyword, on `AutocompleteMenu`: it adds the `:`
- * completions to the editor while it is mounted. Needs `defineEmoji()`. It waits for two characters
+ * completions to the editor while it is mounted. Needs `emoji()`. It waits for two characters
  * after the colon, and stays closed while nothing matches. A list (`EmojiMenuRow`) by default, or a
  * grid (`EmojiMenuCell`) with `columns`. Its width and height are --editor-menu-emoji-width and
  * --editor-menu-emoji-max-height (`max-content` fits the rows); a grid's cells --editor-menu-emoji-cell-size.

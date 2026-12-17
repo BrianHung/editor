@@ -7,5 +7,5 @@ export type UseVideoToolbar = UseMediaToolbar;
 export const useVideoToolbar = (): UseVideoToolbar => useMediaToolbar({ types: VIDEO });
 
 export type UseVideoPicker = UseMediaPicker;
-/** The video picker open in the nearest `<Editor.Root>`: Upload or a link. A video site's link makes an embed, with `defineEmbed`. */
+/** The video picker open in the nearest `<Editor.Root>`: Upload or a link. A video site's link makes an embed, with `embed`. */
 export const useVideoPicker = (): UseVideoPicker => useMediaPicker({ types: VIDEO });

@@ -114,7 +114,7 @@ export function clipboardSerializer(schema: Schema, colors?: ColorResolver | { p
   })(base.nodes, base.marks);
 }
 
-/** How copied plain text is written (`defineClipboard`'s `plainText`). */
+/** How copied plain text is written (`clipboard`'s `plainText`). */
 export type PlainText = "blocks" | "lines";
 
 /** Each line of `content` after the first in by `marker`'s width, the first after it. */

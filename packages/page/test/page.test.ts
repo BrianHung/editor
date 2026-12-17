@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { undo } from "prosemirror-history";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { moveBlockUp } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
-import { definePageAttrs, definePageTitle, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
+import { pageAttrs, pageTitle, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
 import { DEFAULT_PAGE_ATTRS } from "#internal";
 
-const extension = union(defineBasicExtension(), definePageAttrs());
+const extension = union(basicSetup(), pageAttrs());
 
 test("full width is the doc's attribute: set in one undoable step, kept in JSON, and written on the editor's element", () => {
   let state: EditorState = createState(extension, { content: "<p>One</p>" });
@@ -31,8 +31,8 @@ test("full width is the doc's attribute: set in one undoable step, kept in JSON,
   expect(view.dom.hasAttribute("data-full-width")).toBe(false);
   view.destroy();
 
-  // Without definePageAttrs the command fails and the settings are the defaults.
-  const plain = createState(defineBasicExtension(), { content: "<p>One</p>" });
+  // Without pageAttrs the command fails and the settings are the defaults.
+  const plain = createState(basicSetup(), { content: "<p>One</p>" });
   expect(setPageAttrs({ fullWidth: true })(plain)).toBe(false);
   expect(pageAttrsOf(plain)).toEqual(DEFAULT_PAGE_ATTRS);
 });
@@ -53,19 +53,19 @@ test("cover, icon, typeface and small text change together in one step, and the 
 });
 
 test("a title is the page's first node: every page has one, and blocks don't move above it", () => {
-  const titled = union(defineBasicExtension(), definePageAttrs(), definePageTitle());
+  const titled = union(basicSetup(), pageAttrs(), pageTitle());
   const state = createState(titled);
   expect(state.doc.toJSON().content).toEqual([{ type: "title" }, { type: "paragraph" }]);
   const parsed = createState(titled, { content: "<h1 data-node='title'>Notes</h1><p>One</p>" });
   expect(parsed.doc.firstChild?.textContent).toBe("Notes");
   expect(pageTitleOf(parsed)).toBe("Notes");
-  expect(pageTitleOf(createState(defineBasicExtension()))).toBe(null);
+  expect(pageTitleOf(createState(basicSetup()))).toBe(null);
   const inFirst = parsed.apply(parsed.tr.setSelection(TextSelection.create(parsed.doc, parsed.doc.firstChild!.nodeSize + 1)));
   expect(moveBlockUp(inFirst)).toBe(false);
 });
 
 test("Backspace at the start of the first block never selects or erases the title", () => {
-  const titled = union(defineBasicExtension(), definePageTitle());
+  const titled = union(basicSetup(), pageTitle());
   const view = new EditorView(document.createElement("div"), { state: createState(titled, { content: "<h1 data-node='title'>Title</h1><p>a<br>b</p>" }) });
   const backspace = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Backspace" })));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.firstChild!.nodeSize + 1)));

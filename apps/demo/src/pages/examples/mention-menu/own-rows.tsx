@@ -1,7 +1,7 @@
-import { completionSources } from "@editor-components/autocomplete";
-import { defineBasicExtension } from "@editor-components/basic";
+import { completionSource } from "@editor-components/autocomplete";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineMentions } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useExtension } from "@editor-components/react";
 import { useMemo } from "react";
@@ -9,7 +9,7 @@ import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { MenuLabel } from "@/components/ui/autocomplete-row";
 import { type MentionCompletion, type Mentionable, mentionCompletions } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions(), defineMentionViews());
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "ada@example.com", badge: "Owner" },
@@ -18,7 +18,7 @@ const people: Mentionable[] = [
 ];
 
 function PeopleMenu() {
-  useExtension(useMemo(() => completionSources.of(mentionCompletions(people)), []));
+  useExtension(useMemo(() => completionSource.of(mentionCompletions(people)), []));
   return (
     <AutocompleteMenu<MentionCompletion> aria-label="People" trigger="@" menu="people">
       {(option) => {

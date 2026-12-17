@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { createState, getHTML, setBlockType, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { blockIdAt, defineBlockIds, findBlock } from "../src";
+import { blockIdAt, blockIds, findBlock } from "../src";
 
 let n = 0;
-const extension = union(defineBasicExtension(), defineBlockIds({ generateId: () => `new${++n}` }));
+const extension = union(basicSetup(), blockIds({ generateId: () => `new${++n}` }));
 const load = (html: string) => createState(extension, { content: html });
 const apply = (state: EditorState, tr: Transaction) => state.applyTransaction(tr).state;
 const ids = (state: EditorState) => {
@@ -81,7 +81,7 @@ test("the default ids are 12 random hex characters, made without randomUUID (mis
   const randomUUID = crypto.randomUUID;
   Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
   try {
-    let state = createState(union(defineBasicExtension(), defineBlockIds()), { content: "<p>One</p>" });
+    let state = createState(union(basicSetup(), blockIds()), { content: "<p>One</p>" });
     state = apply(state, state.tr.insertText("!", 1));
     const [id] = ids(state);
     expect(id).toMatch(/^[0-9a-f]{12}$/);

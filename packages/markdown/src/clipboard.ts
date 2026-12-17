@@ -1,10 +1,10 @@
-import { definePlugin, facetValue, isInCode } from "@editor-components/core";
+import { plugins, facetValue, isInCode } from "@editor-components/core";
 import { Fragment, type Node, type Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { markdownOf, markdownSlice } from "./markdown";
 import { markdownRules } from "./rules";
 
-/** Options for `defineMarkdownPaste`. */
+/** Options for `markdownPaste`. */
 export interface MarkdownPasteOptions {
   /** Whether pasted text is Markdown. Default `looksLikeMarkdown`. */
   test?: ((text: string) => boolean) | undefined;
@@ -20,8 +20,8 @@ export const looksLikeMarkdown = (text: string): boolean => BLOCK.test(text) || 
 const passOn = undefined as unknown as Slice;
 
 /** Pasted plain text that reads as Markdown, read into blocks by the editor's Markdown. */
-export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions = {}) {
-  return definePlugin(
+export function markdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions = {}) {
+  return plugins.of(
     new Plugin({
       props: {
         clipboardTextParser(text, $context, plain, view) {
@@ -51,8 +51,8 @@ function partOfOne(slice: Slice): Node | null {
  * of one block is its words with their marks, or a code block's or an equation's text, without the
  * block's syntax (`## `, a fence).
  */
-export function defineMarkdownCopy() {
-  return definePlugin(
+export function markdownCopy() {
+  return plugins.of(
     new Plugin({
       props: {
         clipboardTextSerializer(slice, view) {

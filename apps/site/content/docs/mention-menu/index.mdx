@@ -62,17 +62,17 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it. Give the menu sections, each with a heading and the things under it:
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `mentions()` adds the mention node, and `defineMentionViews()` draws it. Give the menu sections, each with a heading and the things under it:
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const mentions = union(defineBasicExtension(), defineMentions(), defineMentionViews());
+const mentions = union(basicSetup(), mentions(), defineMentionViews());
 
 <Editor.Root extension={mentions}>
   <Editor.Content aria-label="Page text" />
@@ -89,7 +89,7 @@ A section's `items` are filtered as you type; its `search` is asked again as the
 
 ## Anatomy
 
-The menu goes inside an editor whose extension has `defineMentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#anatomy) shows:
+The menu goes inside an editor whose extension has `mentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#anatomy) shows:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -137,22 +137,22 @@ A mention in the text reads the `--editor-mention-*` tokens and the menu reads `
 
 ## Dates
 
-Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `defineDateMentions()` beside `defineMentions()`, and draw mentions with `defineDateMentionViews()` in place of `defineMentionViews()`, so a date shows relative to today and opens its picker:
+Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `dateMentions()` beside `mentions()`, and draw mentions with `defineDateMentionViews()` in place of `defineMentionViews()`, so a date shows relative to today and opens its picker:
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineMentions } from "@editor-components/mentions";
-import { defineDateMentions } from "@editor-components/mentions/dates";
+import { mentions } from "@editor-components/mentions";
+import { dateMentions } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const mentions = union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews());
+const mentions = union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }), defineDateMentionViews());
 
 <MentionMenu sections={[{ name: "People", items: people }]} dates />;
 ```
 
-`defineDateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `defineDateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
+`dateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `dateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
 
 ## Kinds
 

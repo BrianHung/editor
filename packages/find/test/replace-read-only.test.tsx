@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { setFindQuery, openFind } from "@editor-components/find";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineFind, replaceAllMatches } from "../src";
+import { find, replaceAllMatches } from "../src";
 import { Find, useFind } from "../src/react";
 
 afterEach(cleanup);
@@ -21,7 +21,7 @@ function Probe() {
 // and the link popover's are.
 test("in a mode that can't edit, Replace and Replace all are disabled and the commands don't apply", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineFind())} defaultContent="<p>tea tea</p>" mode="view">
+    <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>tea tea</p>" mode="view">
       <Probe />
       <Editor.Content />
       <Bar />

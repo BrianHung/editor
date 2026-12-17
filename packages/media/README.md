@@ -12,20 +12,20 @@ npm install @editor-components/media
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFile, defineImage, defineMediaUpload, defineVideo } from "@editor-components/media";
+import { basicSetup } from "@editor-components/basic";
+import { file, image, mediaUpload, video } from "@editor-components/media";
 import { defineFileViews, defineImageViews, defineVideoViews } from "@editor-components/media/react";
 
 const extension = union(
-  defineBasicExtension(),
-  defineImage(),
-  defineVideo(),
-  defineFile(),
+  basicSetup(),
+  image(),
+  video(),
+  file(),
   defineImageViews(),
   defineVideoViews(),
   defineFileViews(),
   // Where every pasted, dropped or chosen file goes.
-  defineMediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
+  mediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
 );
 ```
 
@@ -37,14 +37,14 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | Pasting an image's or a video's address on an empty line | That block, with the address as its source |
 | Pasting HTML | `<figure>` and an `<img>` alone in its paragraph as image blocks; an `<img>` among words inline; `<video>` as a video |
 | `insertMedia("image")`, `insertMedia("video")`, `insertMedia("file")` | An empty block, selected, with its picker open |
-| A video site's link in a video's picker | An embed, when a provider given to `defineEmbed({ providers })` from `@editor-components/embed` takes it |
+| A video site's link in a video's picker | An embed, when a provider given to `embed({ providers })` from `@editor-components/embed` takes it |
 | An arrow key from the line beside a block | Selects the block |
 | Enter on a selected block, or in its caption | A new line below it |
 | Backspace at the start of a caption | Selects the block |
 | ⌘⌥M | From the block to its caption, and from the caption back to the block |
 | Escape | Closes the picker |
 
-The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(defineKeymap({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest)`.
+The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest)`.
 
 ## Nodes
 
@@ -64,7 +64,7 @@ Every captioned media block has:
 | `align` | `start`, `center` (the default), `end` | Where a block narrower than its column sits in it. Logical sides: on a right-to-left page `start` is the right. Written as `data-align`. |
 | `width` | CSS pixels, a percentage of the column, or `null` | How wide it is. `"100%"` fills the column; `null` is its natural width, never wider than the column. |
 | `aspectRatio` | Width over height, or `null` | Its shape, so it keeps its box before its file loads. Written as `data-aspect-ratio`, and as the `height` of a block with a width in pixels. |
-| `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`defineBlockWidth` from `@editor-components/extensions/block-width`, as for code blocks and tables), written as `data-layout`. |
+| `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`blockWidth` from `@editor-components/extensions/block-width`, as for code blocks and tables), written as `data-layout`. |
 | `upload` | An id, or `null` | The upload filling the block in, from when the block goes in until its source does; it stays after a failure, for the uploader's Retry. |
 | `uploadName` | A file name, or `null` | The file uploading, so other peers can say which. |
 
@@ -72,7 +72,7 @@ Every captioned media block has:
 
 ## Uploads
 
-`defineMediaUpload(upload)` sets where every media block's files go: pasted, dropped, or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it goes, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, wins over it. Without either, files become `data:` URLs.
+`mediaUpload(upload)` sets where every media block's files go: pasted, dropped, or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it goes, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, wins over it. Without either, files become `data:` URLs.
 
 A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. Nothing is written while it runs: progress stays on this peer, every upload's in one transaction a frame. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step. Those writes are the upload's, not the person's (`bookkeeping`): every mode lets them through, and the suggest mode makes them rather than suggest them.
 
@@ -144,7 +144,7 @@ Files pasted and dropped come in through `defineFilePasteHandler` and `defineFil
 
 ```ts
 import { defineNodes, union } from "@editor-components/core";
-import { defineMediaBlock, mediaAttrs, uploadAttrs } from "@editor-components/media";
+import { mediaBlock, mediaAttrs, uploadAttrs } from "@editor-components/media";
 
 const audio = {
   group: "block",
@@ -153,10 +153,10 @@ const audio = {
   // parseDOM, toDOM…
 };
 
-export const defineAudio = () =>
+export const audio = () =>
   union(
     defineNodes({ audio }),
-    defineMediaBlock({
+    mediaBlock({
       name: "audio",
       accept: (file) => file.type.startsWith("audio/"),
       link: (url) => (/\.(mp3|ogg|wav)$/.test(url) ? { src: url } : null),
@@ -170,8 +170,8 @@ A `MediaBlockSpec` says how a node takes its source:
 |---|---|
 | `name` | The node's name |
 | `source` | The attribute that holds its source. Default `src`; an empty one makes the block wait, with its picker open |
-| `accept`, `upload` | Which files it takes, and where they upload. `defineImage`, `defineVideo` and `defineFile` take these as their options (`MediaFileOptions`) |
-| `naturalWidth` | Leave a block's `width` unset as its file or link goes in, so it shows at the file's own width (never wider than the column) until someone resizes it; its `aspectRatio` is still stored. Off by default, when the measured width is stored. `defineImage({ naturalWidth: true })` and `defineVideo` take it too |
+| `accept`, `upload` | Which files it takes, and where they upload. `image`, `video` and `file` take these as their options (`MediaFileOptions`) |
+| `naturalWidth` | Leave a block's `width` unset as its file or link goes in, so it shows at the file's own width (never wider than the column) until someone resizes it; its `aspectRatio` is still stored. Off by default, when the measured width is stored. `image({ naturalWidth: true })` and `video` take it too |
 | `fileAttrs(file)` | The attributes a block takes from its file as it goes in: a file's name, size and type |
 | `measure(src, { ownerDocument, signal })` | The size of a source, `{ width, height }` or `null`, which the block stores as `aspectRatio`; it stops when `signal` aborts (the block or the editor went) |
 | `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |

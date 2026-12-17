@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -20,7 +20,7 @@ function Probe() {
 // it a plain test.
 test.fails("a render between a caret the browser moved and its selectionchange doesn't lose the move", async () => {
   render(
-    <Editor.Root extension={defineBasicExtension()} defaultContent="<p>hello</p>">
+    <Editor.Root extension={basicSetup()} defaultContent="<p>hello</p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,

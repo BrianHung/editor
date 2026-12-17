@@ -3,7 +3,7 @@ import type { EmbedProvider } from "@editor-components/embed";
 /**
  * Google Maps: a place, a search or a spot (`/maps/place/…`, `/maps/@lat,lng,zoom`, `?q=`), with no
  * API key, 400px tall. Short `maps.app.goo.gl` links don't say where they go, so they don't embed.
- * Pass it to `defineEmbed({ providers: [googleMaps] })`.
+ * Pass it to `embed({ providers: [googleMaps] })`.
  */
 export const googleMaps: EmbedProvider = {
   name: "google-maps",

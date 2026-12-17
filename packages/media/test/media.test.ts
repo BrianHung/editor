@@ -1,11 +1,11 @@
 import { defineNodes, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import {
-  defineMediaBlock,
+  mediaBlock,
   insertMedia,
   type MediaMeasureOptions,
   type MediaSize,
@@ -43,11 +43,7 @@ const audio = defineNodes({
 });
 const page = (upload: MediaUpload, measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) =>
   (current = setup(
-    union(
-      defineBasicExtension(),
-      audio,
-      defineMediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure }),
-    ),
+    union(basicSetup(), audio, mediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure })),
     "<p></p>",
   ));
 
@@ -122,9 +118,9 @@ test("naturalWidth: a measured source, linked or uploaded, keeps its shape and n
   const measure = vi.fn(async () => ({ width: 640, height: 360 }));
   const { view, run, select } = (current = setup(
     union(
-      defineBasicExtension(),
+      basicSetup(),
       audio,
-      defineMediaBlock({
+      mediaBlock({
         name: "audio",
         accept: (f) => f.type.startsWith("audio/"),
         link: (src) => ({ src }),
@@ -150,11 +146,11 @@ test("a link pasted on an empty line becomes a file's block before a block that 
   const card = defineNodes({ card: { group: "block", atom: true, attrs: { url: { default: "" } }, toDOM: () => ["div"] } });
   const { view, doc, select } = (current = setup(
     union(
-      defineBasicExtension(),
+      basicSetup(),
       audio,
       card,
-      defineMediaBlock({ name: "audio", fileURL: (url) => url.endsWith(".mp3") }),
-      defineMediaBlock({
+      mediaBlock({ name: "audio", fileURL: (url) => url.endsWith(".mp3") }),
+      mediaBlock({
         name: "card",
         source: "url",
         pasteLink: (view, url) => insertMedia("card", { url })(view.state, view.dispatch),

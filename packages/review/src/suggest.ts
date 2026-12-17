@@ -2,7 +2,7 @@ import {
   allowDocChange,
   type Extension,
   defineMarks,
-  definePlugin,
+  plugins,
   isDirectEdit,
   isRemoteTransaction,
   modeOf,
@@ -22,7 +22,7 @@ import { settle } from "./suggest/settle";
 
 export { type Suggestion, suggestionsIn } from "./suggest/find";
 
-/** Options for `defineSuggestions`. */
+/** Options for `suggestions`. */
 export interface SuggestionsOptions {
   /**
    * An id for a new suggestion. By default a random one, so two people suggesting at once never
@@ -58,13 +58,13 @@ const suggest = (tr: Transaction, state: EditorState) => {
  * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
  * or reject.
  */
-export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
+export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
     defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
     blockMarks.of(KINDS),
-    definePlugin(suggestChanges()),
-    definePlugin(suggestionsPlugin()),
-    definePlugin(compositionPlugin()),
+    plugins.of(suggestChanges()),
+    plugins.of(suggestionsPlugin()),
+    plugins.of(compositionPlugin()),
     dispatchFilter.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
     onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
@@ -75,7 +75,7 @@ export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsO
  * Run `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits
  * what the reader types, not what the app proposes, and a suggestion changes nothing until it is
  * accepted. An edit the command marks `directEdit` goes through as it is, as the suggest mode
- * lets it. Without `defineSuggestions`, it returns false.
+ * lets it. Without `suggestions`, it returns false.
  */
 export const proposeEdit =
   (command: Command): Command =>

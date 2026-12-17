@@ -18,14 +18,14 @@ KaTeX comes with it, and is imported with the first equation drawn, in a chunk o
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMath } from "@editor-components/math";
+import { basicSetup } from "@editor-components/basic";
+import { math } from "@editor-components/math";
 import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";
 import { Editor } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 
-const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
+const extension = union(basicSetup(), math(), defineMathViews());
 
 function EquationPopover() {
   const { open, anchor, close } = useMathEditor();
@@ -54,15 +54,15 @@ export function Page() {
 }
 ```
 
-`defineMath({ edit })` says where an equation's TeX is edited:
+`math({ edit })` says where an equation's TeX is edited:
 
 - `"popover"` (the default): in a field anchored to the equation, the equation previewing as you type. The `/react` entry's `MathEditor` parts go in a popover of your own, as above.
 - `"in-place"`: in the line itself. The source stands where the equation was while the cursor is in it, and a block equation previews under its source. No popover is needed.
 
-`defineMath({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no "Inline equation" in `/` menus. It is for a host whose documents can't hold an inline node with text of its own (a CRDT that stores a line as text with marks). Dollars in a line stay text, pasted inline math comes in as its TeX, and with the Markdown rules `$x^2$` reads back as that text, dollars and all. The equations are one feature with one editing state, so it is an option of `defineMath` rather than a second extension; `defineMathViews()` draws whichever nodes the schema has.
+`math({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no "Inline equation" in `/` menus. It is for a host whose documents can't hold an inline node with text of its own (a CRDT that stores a line as text with marks). Dollars in a line stay text, pasted inline math comes in as its TeX, and with the Markdown rules `$x^2$` reads back as that text, dollars and all. The equations are one feature with one editing state, so it is an option of `math` rather than a second extension; `defineMathViews()` draws whichever nodes the schema has.
 
 ```ts
-const extension = union(defineBasicExtension(), defineMath({ inline: false }), defineMathViews());
+const extension = union(basicSetup(), math({ inline: false }), defineMathViews());
 ```
 
 | Input | Result |

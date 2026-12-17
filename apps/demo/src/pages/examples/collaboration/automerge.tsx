@@ -1,10 +1,10 @@
 import * as A from "@automerge/automerge";
 import { Presence } from "@automerge/automerge-repo/slim";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { defineAutomergeCursors, defineAutomergeSync } from "@editor-components/collaboration/automerge";
+import { automergeCursors, automergeSync } from "@editor-components/collaboration/automerge";
 import { defineMarks, defineNodes, union } from "@editor-components/core";
-import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
-import { defineHistory } from "@editor-components/extensions/history";
+import { baseKeymap } from "@editor-components/extensions/base-keymap";
+import { history } from "@editor-components/extensions/history";
 import { useState } from "react";
 import { connection, type Person, Peers, people } from "./shared/peers";
 
@@ -114,7 +114,7 @@ function room() {
 /**
  * @automerge/prosemirror in an editor. Its blocks are the adapter's schema, so the editor takes
  * that schema's nodes and marks, with ProseMirror's own history. Cursors travel in automerge-repo's
- * `Presence` (`defineAutomergeCursors`). The plugins are made once, so turning the connection off
+ * `Presence` (`automergeCursors`). The plugins are made once, so turning the connection off
  * and on keeps them.
  */
 function automerge(handle: Replica) {
@@ -122,10 +122,10 @@ function automerge(handle: Replica) {
   return union(
     defineNodes(nodes),
     defineMarks(marks),
-    defineHistory(),
-    defineBaseKeymap(),
-    defineAutomergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
-    defineAutomergeCursors({ handle, path: PATH, adapter: basicSchemaAdapter, presence: handle.presence }),
+    history(),
+    baseKeymap(),
+    automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
+    automergeCursors({ handle, path: PATH, adapter: basicSchemaAdapter, presence: handle.presence }),
   );
 }
 

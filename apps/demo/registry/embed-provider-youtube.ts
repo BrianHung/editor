@@ -12,7 +12,7 @@ function seconds(value: string | null): number | null {
 /**
  * YouTube: `watch?v=`, `youtu.be/`, `shorts/`, `live/` and `embed/` links, with their start time and
  * playlist, played from youtube-nocookie.com, which sets no cookies until the video plays. 16:9, and
- * 9:16 for a Short. Pass it to `defineEmbed({ providers: [youtube] })`.
+ * 9:16 for a Short. Pass it to `embed({ providers: [youtube] })`.
  */
 export const youtube: EmbedProvider = {
   name: "youtube",

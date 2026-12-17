@@ -68,8 +68,8 @@ export function ColorSwatch({
   );
 }
 
-/** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last; before any, `defineColor`'s background. */
-export const defineLastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor), Priority.high);
+/** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last; before any, `color`'s background. */
+export const lastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor), Priority.high);
 
 /** A picked color's name: "Red text", "Default background". */
 export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>
@@ -86,7 +86,7 @@ export interface ColorItemsProps {
   onText: (color: string | null) => void;
   /** Called with the background picked: a palette's name, or null for the default. */
   onBackground: (color: string | null) => void;
-  /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`defineLastColorKey`). */
+  /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`lastColorKey`). */
   recent?: readonly PickedColor[] | undefined;
 }
 
@@ -169,7 +169,7 @@ export interface ColorMenuProps {
  * A toolbar button that opens the palette's text colors and backgrounds for the selection. Picking
  * one colors the selection and gives the text its focus back; Escape gives it back to the button
  * when the keys opened the menu (`useMenuFocus`).
- * Needs `defineColor`.
+ * Needs `color`.
  */
 export function ColorMenu({ palette = defaultPalette, className, partProps }: ColorMenuProps) {
   const view = useEditorView();

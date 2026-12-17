@@ -1,4 +1,4 @@
-import { definePlugin, type Extension, facetValue, union } from "@editor-components/core";
+import { plugins, type Extension, facetValue, union } from "@editor-components/core";
 import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
@@ -62,12 +62,12 @@ const nodeSelectionGuard = new Plugin({
  * attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`), and a node
  * selection another peer's change took the node from is kept as text (`nodeSelectionGuard`).
  */
-export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
+export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
   return union(
     nodeMarksAsAttrs(),
-    definePlugin([nodeSelectionGuard, ySyncPlugin(fragment, options)]),
+    plugins.of([nodeSelectionGuard, ySyncPlugin(fragment, options)]),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
-    definePlugin(
+    plugins.of(
       writeAppended(
         (tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true,
         (view) => view.dispatch(skipHistory(view.state.tr)),
@@ -83,7 +83,7 @@ export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions)
   );
 }
 
-/** Options for `defineYjsCursors`. */
+/** Options for `yjsCursors`. */
 export interface YjsCursorsOptions {
   /** The awareness (y-protocols) people's cursors travel in. */
   awareness: Awareness;
@@ -125,7 +125,7 @@ function othersIn(awareness: Awareness): Awareness {
  * Other people's cursors from a Yjs awareness, through y-prosemirror's `yCursorPlugin` drawing this
  * package's carets.
  */
-export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
+export function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // y-prosemirror builds a caret with no view to hand: in the document of the view it draws in, which
   // the presence below remembers (it draws once the view has made its binding).
@@ -180,7 +180,7 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
     };
   });
 
-  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
+  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
 }
 
 /** The binding's own record, as y-prosemirror keeps it in its plugin state. */
@@ -213,9 +213,9 @@ function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePos
  * peer's change, and Yjs's own undo, through Yjs relative positions, as y-prosemirror keeps the
  * selection: exactly, where a diff of the document can only guess (beside a repeated character),
  * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
- * `defineYjsSync`.
+ * `yjsSync`.
  */
-export function defineYjsPositions(): Extension {
+export function yjsPositions(): Extension {
   // By document: a change's plugins see the state being made, where the binding's own state isn't yet.
   const kept = new WeakMap<Node, Kept>();
   const last = new WeakMap<Binding, Kept>();
@@ -256,7 +256,7 @@ export function defineYjsPositions(): Extension {
   };
   return union(
     // After the binding's own view, which has written the document to Yjs by then.
-    definePlugin(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
+    plugins.of(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
     positionFinder.of((tr) => {
       const record = kept.get(tr.before);
       if (!record || tr.getMeta(ySyncPluginKey)?.isChangeOrigin !== true) return null;

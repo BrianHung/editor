@@ -1,9 +1,9 @@
 import "./look.css";
 import { PortalContainerProvider } from "@editor-components/react";
 import { useState } from "react";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 
-const extension = definePage();
+const extension = page();
 
 /** A page in a look made only of published tokens, set on a root of the app's own. */
 export function TokenLookDemo() {

@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, defineFind, findOf, openFind, setFindQuery } from "../src";
+import { closeFind, find, findOf, openFind, setFindQuery } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -11,7 +11,7 @@ afterEach(() => current?.destroy());
 // unescaped, so the selection it was asked to find isn't found: `a+b` matches "ab", and `f(x)`
 // doesn't compile.
 test("⌘F with regular expressions on finds the selected text itself", () => {
-  current = setup(union(defineBasicExtension(), defineFind()), "<p>ab a+b f(x)</p>");
+  current = setup(union(basicSetup(), find()), "<p>ab a+b f(x)</p>");
   const { view, run, select } = current;
   run(setFindQuery("", { regex: true }));
   run(closeFind);

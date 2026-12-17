@@ -1,8 +1,8 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { defineAutomergeSync } from "@editor-components/collaboration/automerge";
-import { createState, defineMarks, defineMode, defineNodes, dispatchTransaction, setMode, toggleBlockType, union } from "@editor-components/core";
-import { changesOf, defineSuggestions } from "@editor-components/review";
+import { automergeSync } from "@editor-components/collaboration/automerge";
+import { createState, defineMarks, mode, defineNodes, dispatchTransaction, setMode, toggleBlockType, union } from "@editor-components/core";
+import { changesOf, suggestions } from "@editor-components/review";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -58,9 +58,9 @@ test("Automerge, which keeps no marks on blocks, refuses a suggestion that marks
       union(
         defineNodes(nodes),
         defineMarks(marks),
-        defineMode({ mode: "suggest" }),
-        defineSuggestions(),
-        defineAutomergeSync({ handle, path: ["text"], adapter: basicSchemaAdapter }),
+        mode({ mode: "suggest" }),
+        suggestions(),
+        automergeSync({ handle, path: ["text"], adapter: basicSchemaAdapter }),
       ),
       { content: pmDocFromSpans(basicSchemaAdapter, A.spans(doc, ["text"])) },
     ),

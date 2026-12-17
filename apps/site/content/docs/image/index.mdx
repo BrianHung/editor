@@ -67,14 +67,14 @@ The package alone is the image, video and file nodes, paste and drop, uploads an
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineImage } from "@editor-components/media";
+import { basicSetup } from "@editor-components/basic";
+import { image } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
 import { ImageControls } from "@/components/ui/image-controls";
 
 const extension = union(
-  defineBasicExtension(),
-  defineImage({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
+  basicSetup(),
+  image({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
   defineImageViews(),
 );
 ```
@@ -170,7 +170,7 @@ The view is `[data-slot=media-block][data-node=image]`, built from `MediaBlock`'
 
 ## API Reference
 
-### defineImage
+### image
 
 <PropsTable rows={api.imageOptions} />
 

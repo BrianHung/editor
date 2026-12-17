@@ -11,7 +11,7 @@ const same = (a: CharacterCountState, b: CharacterCountState) =>
 export interface UseCharacterCount extends CharacterCountState {}
 
 /**
- * The characters and words of the document and of its selection, with `defineCharacterCount`'s
+ * The characters and words of the document and of its selection, with `characterCount`'s
  * limits, re-rendering only when one of them changes.
  */
 export function useCharacterCount(): UseCharacterCount {

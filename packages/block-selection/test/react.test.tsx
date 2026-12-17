@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { BlockSelection, defineBlockSelection } from "../src";
+import { BlockSelection, blockSelection } from "../src";
 import { type UseSelectedBlocks, useSelectedBlocks } from "../src/react";
 
 afterEach(cleanup);
@@ -20,10 +20,7 @@ function Probe() {
 
 test("useSelectedBlocks counts the blocks the selection holds: both items of a list are two, not the list", async () => {
   render(
-    <Editor.Root
-      extension={union(defineBasicExtension(), defineBlockSelection({ marquee: false }))}
-      defaultContent="<ul><li><p>a</p></li><li><p>b</p></li></ul>"
-    >
+    <Editor.Root extension={union(basicSetup(), blockSelection({ marquee: false }))} defaultContent="<ul><li><p>a</p></li><li><p>b</p></li></ul>">
       <Editor.Content />
       <Probe />
     </Editor.Root>,

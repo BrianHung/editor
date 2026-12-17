@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { definePageTitle } from "@editor-components/page";
+import { basicSetup } from "@editor-components/basic";
+import { pageTitle } from "@editor-components/page";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { BlockSelection, defineBlockSelection, isBlockSelection } from "../src";
+import { BlockSelection, blockSelection, isBlockSelection } from "../src";
 
-const titled = union(definePageTitle(), defineBasicExtension(), defineBlockSelection({ marquee: false }));
+const titled = union(pageTitle(), basicSetup(), blockSelection({ marquee: false }));
 const names = (view: ReturnType<typeof setup>["view"]) => {
   const sel = view.state.selection;
   return isBlockSelection(sel) ? sel.blocks.map((b) => b.node.type.name) : [];

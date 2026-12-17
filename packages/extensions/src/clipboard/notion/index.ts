@@ -31,8 +31,8 @@ declare module "@editor-components/extensions/clipboard" {
  * Pastes from Notion read its blocks, the JSON it puts beside its HTML, before the HTML: to-dos,
  * toggles, callouts, code in its language, equations, dates and colors come in as this editor's
  * blocks, as far as its schema has them, and as their words where it doesn't. Add it beside
- * `defineClipboard`; a kind is read another way with `pastedBlockParsers.of({ source: "notion", … })`.
+ * `clipboard`; a kind is read another way with `pastedBlockParsers.of({ source: "notion", … })`.
  */
-export function defineNotionPaste(): Extension {
+export function notionPaste(): Extension {
   return pasteSourceReaders.of(notionPasteSource);
 }

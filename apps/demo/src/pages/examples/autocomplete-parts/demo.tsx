@@ -1,7 +1,7 @@
 import { Popover } from "@base-ui/react/popover";
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 
@@ -13,7 +13,7 @@ const tags: CompletionSource = (context) => {
   return { from: at.from, options: TAGS.map((tag) => ({ label: `#${tag}`, section: tag === "bug" || tag === "question" ? "Triage" : "Topics" })) };
 };
 
-const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [tags] }));
+const extension = union(basicSetup(), autocompletion({ sources: [tags] }));
 
 function TagMenu() {
   const list = useAutocomplete();

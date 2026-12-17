@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 
-const extension = definePage();
+const extension = page();
 
 // Tokens set on an element apply inside it only; the rest of the app keeps the defaults.
 const look = {

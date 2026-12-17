@@ -1,6 +1,6 @@
 "use client";
 
-import { type CompletionSource, completionSources, openCompletion } from "@editor-components/autocomplete";
+import { type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
 import { type ReactNode, useEffect, useMemo } from "react";
@@ -44,15 +44,15 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
 
 /**
  * The menu under a web address just pasted over no selection, as Notion's: Mention (with
- * `defineMentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line,
- * Bookmark and Embed (with `defineEmbed()`, Embed when a provider takes it). The arrows move, Enter
+ * `mentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line,
+ * Bookmark and Embed (with `embed()`, Embed when a provider takes it). The arrows move, Enter
  * picks, and Escape or typing on keeps the link. On Autocomplete Menu, a listbox the text keeps
- * focus over; `pasteLinkChoices` from `@editor-components/extensions/link` is what it offers.
+ * focus over; `pasteLinkChoice` from `@editor-components/extensions/link` is what it offers.
  */
 export function PasteMenu({ className }: { className?: string | undefined }) {
   const view = useEditorView();
   const link = useEditorState(pastedLinkOf, shallowEqual);
-  useExtension(useMemo(() => completionSources.of(pasteSource), []));
+  useExtension(useMemo(() => completionSource.of(pasteSource), []));
   // A paste opens the list, as a key asking for it would.
   useEffect(() => {
     if (link && view && pasteLinkChoicesOf(view.state).length) openCompletion(view.state, view.dispatch, view);

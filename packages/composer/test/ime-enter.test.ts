@@ -1,14 +1,14 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
-import { connectComposer, defineComposer } from "../src";
+import { connectComposer, composer } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 function box() {
-  current = setup(union(defineComposer(), defineBasicExtension()));
+  current = setup(union(composer(), basicSetup()));
   const onSend = vi.fn();
   connectComposer(current.view, { onSend });
   return { ...current, onSend };

@@ -1,5 +1,5 @@
-import { type Completion, type CompletionContext, type CompletionResult, type CompletionSource, completionSources } from "@editor-components/autocomplete";
-import { defineFacet, union } from "@editor-components/core";
+import { type Completion, type CompletionContext, type CompletionResult, type CompletionSource, completionSource } from "@editor-components/autocomplete";
+import { Facet, union } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { insertEmoji } from "./commands";
 import { type EmojiKeywords, type EmojiMatch, type EmojiRank, findEmoji } from "./search";
@@ -33,7 +33,7 @@ export interface EmojiCompletionsOptions {
 }
 
 /** Whether the editor has `defineEmojiCompletions`, so `useEmojiCompletions` adds no source of its own. */
-export const definedEmojiCompletions = defineFacet<true, boolean>({ name: "definedEmojiCompletions", combine: (inputs) => inputs.length > 0 });
+export const emojiCompletionsEnabled = Facet.define<true, boolean>({ name: "definedEmojiCompletions", combine: (inputs) => inputs.length > 0 });
 
 /** What a shortcode can hold; anything else after the colon (`:)`, `:-/`) is an emoticon, and offers nothing. */
 const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
@@ -80,9 +80,9 @@ export function emojiCompletions(options: EmojiCompletionsOptions = {}): Complet
 
 /**
  * The `:` completions as an extension, which turns autocomplete on: `emojiCompletions(options)`
- * as one of its `completionSources`. Put it in the state of a view you own, where `useEmojiCompletions`
+ * as one of its `completionSource`. Put it in the state of a view you own, where `useEmojiCompletions`
  * supplies the store and sets the options of this one, rather than adding its own.
  */
 export function defineEmojiCompletions(options: EmojiCompletionsOptions = {}) {
-  return union(completionSources.of(emojiCompletions(options)), definedEmojiCompletions.of(true));
+  return union(completionSource.of(emojiCompletions(options)), emojiCompletionsEnabled.of(true));
 }

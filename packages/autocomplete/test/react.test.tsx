@@ -1,12 +1,12 @@
-import { createState, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { createState, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Plugin, TextSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { type CompletionSource, defineAutocomplete } from "../src";
+import { type CompletionSource, autocompletion } from "../src";
 import { Autocomplete, useAutocomplete } from "../src/react";
 
 afterEach(cleanup);
@@ -64,7 +64,7 @@ test.each([
   "the $list the text controls has grouped options, the highlight as aria-activedescendant, and the match marked",
   async ({ columns, list: role, group: groupRole, option }) => {
     render(
-      <Editor.Root extension={union(defineBasicExtension(), defineAutocomplete({ sources: [people] }))} defaultContent="<p>hi </p>">
+      <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi </p>">
         <Menu columns={columns} />
         <Editor.Content />
       </Editor.Root>,
@@ -94,12 +94,12 @@ test("under Editor.Root, typing a trigger and a query opens the list with nothin
   // note when its view is updating; a transaction dispatched meanwhile came from its update.
   let updating = false;
   const inUpdate: Transaction[] = [];
-  const mark = (on: boolean) => withPriority(definePlugin(new Plugin({ view: () => ({ update: () => void (updating = on) }) })), Priority.highest);
+  const mark = (on: boolean) => withPriority(plugins.of(new Plugin({ view: () => ({ update: () => void (updating = on) }) })), Priority.highest);
   const errors: string[] = [];
   const spy = vi.spyOn(console, "error").mockImplementation((...args) => void errors.push(args.map(String).join(" ")));
   render(
     <Editor.Root
-      extension={union(defineBasicExtension(), mark(true), defineAutocomplete({ sources: [people] }), mark(false))}
+      extension={union(basicSetup(), mark(true), autocompletion({ sources: [people] }), mark(false))}
       defaultContent="<p></p>"
       onStateChange={(_, transactions) => void (updating && inUpdate.push(...transactions))}
     >
@@ -117,7 +117,7 @@ test("under Editor.Root, typing a trigger and a query opens the list with nothin
 
 /** A view the app makes and owns (a composer's), its state in React. */
 function Composer() {
-  const [initial] = useState(() => createState(union(defineBasicExtension(), defineAutocomplete({ sources: [people] }))));
+  const [initial] = useState(() => createState(union(basicSetup(), autocompletion({ sources: [people] }))));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);

@@ -5,10 +5,10 @@ import {
   addEffects,
   addTransactionListener,
   createState,
-  defineCompartment,
-  defineEffect,
+  Compartment,
+  Effect,
   defineNodes,
-  definePlugin,
+  plugins,
   dispatchTransaction,
   effectValues,
   type Extension,
@@ -26,7 +26,7 @@ const nodes = defineNodes({
   text: {},
 });
 
-const ping = defineEffect<string>();
+const ping = Effect.define<string>();
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -135,7 +135,7 @@ test("a transaction a plugin appends is heard with the one it follows, after it"
       trs.some((tr) => tr.docChanged && !tr.getMeta("appended")) ? state.tr.insertText("?").setMeta("appended", true) : null,
   });
   const v = mount(
-    definePlugin(appender),
+    plugins.of(appender),
     transactionListener.of(({ transactions }) => order.push(...transactions.map((tr) => (tr.getMeta("appended") ? "appended" : "typed")))),
   );
   v.dispatch(v.state.tr.insertText("!"));
@@ -145,11 +145,11 @@ test("a transaction a plugin appends is heard with the one it follows, after it"
 
 test("a reconfigured view keeps hearing each transaction once, those dispatched with the change included", () => {
   const heard = vi.fn();
-  const slot = defineCompartment();
+  const slot = Compartment.define();
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  v.updateState(slot.reconfigure(pingedState, definePlugin(new Plugin({}))));
+  v.updateState(slot.reconfigure(pingedState, plugins.of(new Plugin({}))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });

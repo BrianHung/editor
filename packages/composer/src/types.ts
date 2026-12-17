@@ -24,7 +24,7 @@ export interface Attachment {
   status: "uploading" | "failed" | "done";
   /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
   src: string | null;
-  /** Text the person pasted, which went in as a file (`definePasteAsAttachment`, `attachText`): a chip shows its first line, and can put it back as text. */
+  /** Text the person pasted, which went in as a file (`pasteAsAttachment`, `attachText`): a chip shows its first line, and can put it back as text. */
   pasted: boolean;
 }
 
@@ -72,7 +72,7 @@ export interface SentMessage {
 }
 
 /**
- * Options for `defineComposer`: what the box can do, and how it is shown to start with (`ComposerConfig`).
+ * Options for `composer`: what the box can do, and how it is shown to start with (`ComposerConfig`).
  * What it calls is `connectComposer`'s.
  */
 export interface ComposerOptions extends ComposerConfig {
@@ -101,7 +101,7 @@ export interface ComposerHandlers {
    */
   onSend?: ((message: SentMessage) => unknown) | undefined;
   /**
-   * Called with the reason when a send is refused (`sendRules`): the send key, the Send button or
+   * Called with the reason when a send is refused (`sendRule`): the send key, the Send button or
    * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
    * only answers.
    */
@@ -118,7 +118,7 @@ export interface ComposerHandlers {
   /** Takes the files pasted or dropped in the box, for an app that keeps files itself. Without it, they go to the tray, or to the editor. */
   onFiles?: ((files: File[]) => void) | undefined;
   /**
-   * Uploads each file put in the tray, as `defineMediaUpload`'s does a media block's: it calls
+   * Uploads each file put in the tray, as `mediaUpload`'s does a media block's: it calls
    * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
    * where the file went. Without it, a file is ready as soon as it is attached.
    */
@@ -148,12 +148,12 @@ export interface ComposerConfig {
   editing?: boolean | undefined;
   /**
    * Shown while the box is empty: its `aria-placeholder`, and `data-placeholder` on its block unless
-   * `defineComposer({ placeholderDecoration: false })`; null shows none.
+   * `composer({ placeholderDecoration: false })`; null shows none.
    */
   placeholder?: string | null | undefined;
   /** A reply to the conversation is coming in: nothing sends until it ends, and `stopReply` calls `onStop`. */
   streaming?: boolean | undefined;
 }
 
-/** A rule in `sendRules`: why the message can't go, or null. */
+/** A rule in `sendRule`: why the message can't go, or null. */
 export type SendRule = (state: EditorState) => string | null;

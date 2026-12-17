@@ -1,11 +1,11 @@
 import { addEffects, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineImage, defineUploadPresence, type UploadPresenceEntry } from "../src";
+import { image, defineUploadPresence, type UploadPresenceEntry } from "../src";
 import { defineImageViews, useImageToolbar } from "../src/react";
 import { useDragging } from "../src/react/dragging";
 
@@ -28,7 +28,7 @@ const presence = defineUploadPresence({
   },
 });
 
-const extension = union(defineBasicExtension(), defineImage(), defineImageViews(), presence);
+const extension = union(basicSetup(), image(), defineImageViews(), presence);
 
 let view: EditorView;
 let toolbar: ReturnType<typeof useImageToolbar>;

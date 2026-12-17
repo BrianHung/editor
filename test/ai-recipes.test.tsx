@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineComposer } from "@editor-components/composer";
+import { basicSetup } from "@editor-components/basic";
+import { composer } from "@editor-components/composer";
 import { type EditorMode, type Extension, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { definePageTitle } from "@editor-components/page";
+import { pageTitle } from "@editor-components/page";
 import { definePageMarkdown } from "@editor-components/page/markdown";
 import { Editor, useEditorView } from "@editor-components/react";
 import { setup } from "@editor-components/test-utils";
@@ -12,7 +12,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { CopyToComposer } from "../apps/demo/registry/ai-chat";
 import { AiEdit, insertMarkdown, replyActions } from "../apps/demo/registry/ai-edit";
-import { defineMessageView } from "../apps/demo/registry/message";
+import { messageView } from "../apps/demo/registry/message";
 import { MessageComposer, useFilePicker } from "../apps/demo/registry/message-composer";
 import { mockChatTransport } from "../apps/demo/registry/mock-chat-transport";
 
@@ -25,7 +25,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
-const page = (): Extension => union(definePageTitle(), definePageMarkdown(), defineBasicExtension(), defineExtensionsMarkdown());
+const page = (): Extension => union(pageTitle(), definePageMarkdown(), basicSetup(), defineExtensionsMarkdown());
 
 /** An editor on `html` with "two" selected in its last paragraph. */
 function selectingTwo(extension: Extension, html: string) {
@@ -48,7 +48,7 @@ test("Ask AI's Replace keeps the paragraph around the selection on a page with a
 });
 
 test("Ask AI leaves the selection when the reply is empty", () => {
-  const { view, doc, destroy } = selectingTwo(union(defineBasicExtension(), defineExtensionsMarkdown()), "<p>one two three</p>");
+  const { view, doc, destroy } = selectingTwo(union(basicSetup(), defineExtensionsMarkdown()), "<p>one two three</p>");
   insertMarkdown(view, "", "replace");
   insertMarkdown(view, "  \n", "below");
   expect(doc()).toBe('doc(paragraph("one two three"))');
@@ -72,7 +72,7 @@ function Grab({ onView }: { onView: (view: EditorView) => void }) {
 
 function AskAi({ mode, onView }: { mode: EditorMode; onView: (view: EditorView) => void }) {
   return (
-    <Editor.Root extension={union(defineBasicExtension(), defineExtensionsMarkdown())} defaultContent="<p>one two three</p>" mode={mode}>
+    <Editor.Root extension={union(basicSetup(), defineExtensionsMarkdown())} defaultContent="<p>one two three</p>" mode={mode}>
       <Editor.Content />
       <Grab onView={onView} />
       <AiEdit transport={mockChatTransport({ reply: () => "2", delay: 0 })}>
@@ -115,7 +115,7 @@ test("MessageComposer.Attach shows only in a box that takes files, and a picker 
 /** A message box with Attach and a picker of the app's own, taking files or not. */
 function AttachBox({ attachments }: { attachments: boolean }) {
   return (
-    <Editor.Root extension={union(defineComposer({ attachments }), defineMessageView())}>
+    <Editor.Root extension={union(composer({ attachments }), messageView())}>
       <MessageComposer>
         <MessageComposer.Content />
         <MessageComposer.Attach />
@@ -135,7 +135,7 @@ test("Copy to composer puts a reply in the box as a paste would: code with its l
   const reply = ["Use **this**:", "", "```ts", "const a = 1;", "```", "", "- one", "- two", "", "| A | B |", "| - | - |", "| 1 | 2 |"].join("\n");
   let view: EditorView | undefined;
   render(
-    <Editor.Root extension={union(defineComposer(), defineMessageView())}>
+    <Editor.Root extension={union(composer(), messageView())}>
       <MessageComposer>
         <MessageComposer.Content />
       </MessageComposer>

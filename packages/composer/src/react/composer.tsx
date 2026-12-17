@@ -60,7 +60,7 @@ export interface RootProps extends Omit<useRender.ComponentProps<"div">, "autoFo
   streaming?: boolean | undefined;
   /**
    * Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an
-   * `aria-label`; null shows none, over `defineComposer`'s.
+   * `aria-label`; null shows none, over `composer`'s.
    */
   placeholder?: string | null | undefined;
   /**
@@ -98,7 +98,7 @@ const latestHandlers = (latest: { readonly current: ComposerHandlers }): Compose
 });
 
 /**
- * A message box's layout inside an editor with `defineComposer()`, connecting what the box calls
+ * A message box's layout inside an editor with `composer()`, connecting what the box calls
  * and setting its state as `data-*` attributes.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
@@ -121,11 +121,11 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
 ) {
   const view = useEditorView();
   const defined = useEditorState((state) => !!composerOf(state));
-  if (!defined) throw editorError("composer/missing-extension", "Composer.Root: put defineComposer() in the editor's extension.");
+  if (!defined) throw editorError("composer/missing-extension", "Composer.Root: put composer() in the editor's extension.");
   // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
   const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
   useIsomorphicLayoutEffect(() => (view ? connectComposer(view, latestHandlers(handlers)) : undefined), [view]);
-  // The props given win over `defineComposer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
+  // The props given win over `composer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
   useCompartment(
     rootSettings,
     useMemo(
@@ -215,7 +215,7 @@ export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(f
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs
  * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
- * is nothing to send or a send is pending (`data-pending`). A message one of the `sendRules` holds back
+ * is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
  * Pressing it leaves focus in the text.
  */

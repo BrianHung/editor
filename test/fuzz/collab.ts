@@ -1,20 +1,20 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { defineBasicExtension } from "@editor-components/basic";
-import { addComment, defineComments } from "@editor-components/comments";
-import { defineBlockIds } from "@editor-components/block-ids";
-import { defineAutomergeSync } from "@editor-components/collaboration/automerge";
-import { defineLoroSync } from "@editor-components/collaboration/loro";
-import { defineYjsPositions, defineYjsSync } from "@editor-components/collaboration/yjs";
+import { basicSetup } from "@editor-components/basic";
+import { addComment, comments } from "@editor-components/comments";
+import { blockIds } from "@editor-components/block-ids";
+import { automergeSync } from "@editor-components/collaboration/automerge";
+import { loroSync } from "@editor-components/collaboration/loro";
+import { yjsPositions, yjsSync } from "@editor-components/collaboration/yjs";
 import { withNodeMarks } from "@editor-components/core/binding";
 import {
   bookkeeping,
   createState,
   directEdit,
   defineMarks,
-  defineMode,
+  mode,
   defineNodes,
-  definePlugin,
+  plugins,
   deleteBackward,
   dispatchTransaction,
   enter,
@@ -30,9 +30,9 @@ import {
   union,
 } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
-import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
-import { defineHistory } from "@editor-components/extensions/history";
-import { acceptAllChanges, defineSuggestions, rejectAllChanges } from "@editor-components/review";
+import { baseKeymap } from "@editor-components/extensions/base-keymap";
+import { history } from "@editor-components/extensions/history";
+import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
 import { LoroDoc } from "loro-crdt";
 import {
   type LoroDocType,
@@ -110,7 +110,7 @@ const defineImages = () =>
   });
 
 /** The page's features that merge, beside text: flat lists with plain items, suggestions, and each peer's comments. */
-const pageFeatures = () => union(defineBasicExtension({ lists: "flat" }), defineImages(), defineMode(), defineSuggestions(), defineComments());
+const pageFeatures = () => union(basicSetup({ lists: "flat" }), defineImages(), mode(), suggestions(), comments());
 /** A toggle holding a line and an item, which outdenting the line leaves a plain item. */
 const PAGE_START = '<p>One two</p><div data-list-kind="toggle"><p>Three</p><p>Body</p><div data-list-kind="bullet"><p>Deep</p></div></div><p>Four</p>';
 
@@ -129,7 +129,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(extension(), defineYjsSync(doc.getXmlFragment("pm")), definePlugin(yUndoPlugin()), defineYjsPositions()), start);
+      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugins.of(yUndoPlugin()), yjsPositions()), start);
       return {
         view,
         undo: undoCommand,
@@ -147,8 +147,8 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
   },
 });
 
-export const yjs = yjsWith("Yjs", () => union(defineBasicExtension(), defineImages(), defineBlockIds()), START);
-export const yjsPage = yjsWith("Yjs page", () => union(pageFeatures(), defineBlockIds()), PAGE_START, true);
+export const yjs = yjsWith("Yjs", () => union(basicSetup(), defineImages(), blockIds()), START);
+export const yjsPage = yjsWith("Yjs page", () => union(pageFeatures(), blockIds()), PAGE_START, true);
 
 /** Loro, its peers' editors made with `extension`, from `start`. */
 const loroWith = (name: string, extension: () => Extension, start: string, page = false): Binding => ({
@@ -168,7 +168,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
       const stop = doc.subscribeLocalUpdates((update) => void out.push(update));
       // No block ids: the ids a Loro undo's append gives back stay in the editor (loro-prosemirror
       // writes nothing while it undoes, and a later write would be a new undo step, ending the redo).
-      const { view, destroy } = viewOf(union(extension(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))), start);
+      const { view, destroy } = viewOf(union(extension(), loroSync({ doc }), plugins.of(LoroUndoPlugin({ doc }))), start);
       return {
         view,
         undo: (state, dispatch) => loroUndo(state, dispatch ?? (() => {})),
@@ -182,7 +182,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
   },
 });
 
-export const loro = loroWith("Loro", () => union(defineBasicExtension(), defineImages()), START);
+export const loro = loroWith("Loro", () => union(basicSetup(), defineImages()), START);
 export const loroPage = loroWith("Loro page", pageFeatures, PAGE_START, true);
 
 type Text = { text: string };
@@ -224,7 +224,7 @@ export const automerge: Binding = {
   // @automerge/prosemirror 0.2.0 can't write an edit across blocks: its syncPlugin throws on a delete
   // from a paragraph into a list item (RangeError: Position out of range), holds a list item split
   // in two paragraphs as one, and writes a mark across blocks as an invalid list. (What it draws of
-  // another peer's change, defineAutomergeSync checks against the replica.)
+  // another peer's change, automergeSync checks against the replica.)
   blocks: false,
   // Its schema's image is an embed, which it reads back from the replica as a block of its own
   // (isAmgBlock), not the inline image the editor put in.
@@ -243,13 +243,7 @@ export const automerge: Binding = {
     return Array.from({ length: count }, () => {
       const { handle, receive, take, held } = replica(start);
       const { view, destroy } = viewOf(
-        union(
-          defineNodes(nodes),
-          defineMarks(marks),
-          defineHistory(),
-          defineBaseKeymap(),
-          defineAutomergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
-        ),
+        union(defineNodes(nodes), defineMarks(marks), history(), baseKeymap(), automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter })),
         content,
       );
       return { view, undo, redo, take, receive: (changes) => receive(changes as A.Change[]), held, destroy };

@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
@@ -10,7 +10,7 @@ import { toggleFoldAt, toggleToggleList } from "../src/toggle-list";
 import { liftAtLineStart } from "../src/utils/lift";
 import { indentListItem, outdentListItem } from "../src/utils/list";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 const builders = tagged(extension);
 const { doc, p, h1, ul, ol, li, pre } = builders;
 const toggles: Builder =

@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, PortalContainerProvider } from "@editor-components/react";
 import { type CSSProperties, useState } from "react";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = union(defineBasicExtension(), definePlaceholder({ text: "Type '/' for a compact menu" }));
+const extension = union(basicSetup(), placeholder({ text: "Type '/' for a compact menu" }));
 
 const compact = {
   "--editor-menu-icon-size": "1.5rem",

@@ -93,7 +93,7 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 /**
  * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
  * (`useFilePicker`), drawn by the --editor-attach-* tokens. Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
- * that takes no files (`defineComposer` without `attachments`).
+ * that takes no files (`composer` without `attachments`).
  */
 export function Attach({ className, children, onClick, onMouseDown, ...props }: ComponentProps<typeof Button>) {
   const [pick, input] = useFilePicker();

@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -16,7 +16,7 @@ function Avatars() {
 test("useCollaborators lists who is here, and throws without the extension", async () => {
   const ada = { id: "ada", name: "Ada", color: "#2383e2" };
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCollaborationCursors({ collaborators: [ada] }))}>
+    <Editor.Root extension={union(basicSetup(), defineCollaborationCursors({ collaborators: [ada] }))}>
       <Avatars />
     </Editor.Root>,
   );
@@ -26,7 +26,7 @@ test("useCollaborators lists who is here, and throws without the extension", asy
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>
     render(
-      <Editor.Root extension={defineBasicExtension()}>
+      <Editor.Root extension={basicSetup()}>
         <Avatars />
       </Editor.Root>,
     ),

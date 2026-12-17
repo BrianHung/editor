@@ -39,8 +39,7 @@ export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
   }
   excludeOnlyPresent(marks);
   const attrs = valuesOf(groups, nodeAttr);
-  if (!nodes.has("doc"))
-    throw editorError("core/no-doc-node", "No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
+  if (!nodes.has("doc")) throw editorError("core/no-doc-node", "No `doc` node: add doc() from @editor-components/extensions, or a `doc` in defineNodes().");
   if (!nodes.has("text"))
     throw editorError("core/no-text-node", "No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.

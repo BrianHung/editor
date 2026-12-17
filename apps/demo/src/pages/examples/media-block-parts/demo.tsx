@@ -1,6 +1,6 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineImage } from "@editor-components/media";
+import { image } from "@editor-components/media";
 import { defineImageViews, MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { Editor, type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
@@ -32,7 +32,7 @@ const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: 
   </MediaBlock.Root>
 ));
 
-const extension = union(defineBasicExtension(), defineImage(), defineImageViews({ component: ImageView }));
+const extension = union(basicSetup(), image(), defineImageViews({ component: ImageView }));
 
 const content = `
   <p>Click the image to select it, then drag a side to resize it.</p>

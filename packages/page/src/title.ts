@@ -1,8 +1,8 @@
-import { defineNodes, definePlugin, deleteBackward, deleteForward, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, plugins, deleteBackward, deleteForward, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
-/** Options for `definePageTitle`. */
+/** Options for `pageTitle`. */
 export interface PageTitleOptions {
   /** What an empty title shows. Default "Untitled". */
   placeholder?: string | undefined;
@@ -14,9 +14,9 @@ export interface PageTitleOptions {
  * handle and blocks don't move above it. While it is empty it shows `placeholder` as
  * `data-placeholder`.
  */
-export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
+export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
   return union(
-    // Above defineDoc(): the first definition of a name wins.
+    // Above doc(): the first definition of a name wins.
     withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
     defineNodes({
       title: {
@@ -30,7 +30,7 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
       },
     }),
     withPriority(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1))), Priority.high),
-    definePlugin(
+    plugins.of(
       new Plugin({
         props: {
           decorations: ({ doc }) => {
@@ -80,7 +80,7 @@ const joinTitle =
     return true;
   };
 
-/** The page's title as text, or null when the page has no title node (no `definePageTitle`). */
+/** The page's title as text, or null when the page has no title node (no `pageTitle`). */
 export const pageTitleOf = (state: EditorState): string | null => {
   const first = state.doc.firstChild;
   return first?.type.name === "title" ? first.textContent : null;

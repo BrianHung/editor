@@ -5,7 +5,7 @@ import type { AttributeSpec, Node } from "prosemirror-model";
 /**
  * Where a media block narrower than its column sits in it: against the side a line starts from,
  * in the middle, or against the side it ends at. Logical sides, so a right-to-left page mirrors them.
- * How wide the block is, is its `width`; past the column, on a page, its `layout` (`defineBlockWidth`).
+ * How wide the block is, is its `width`; past the column, on a page, its `layout` (`blockWidth`).
  */
 export type MediaAlign = "start" | "center" | "end";
 

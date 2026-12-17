@@ -1,17 +1,16 @@
 import { undo, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { defineDoc } from "../src/doc";
-import { defineHistory, undoGrouping } from "../src/history";
-import { defineLink } from "../src/link";
-import { defineParagraph } from "../src/paragraph";
+import { doc } from "../src/doc";
+import { history, undoGrouping } from "../src/history";
+import { link } from "../src/link";
+import { paragraph } from "../src/paragraph";
 import { defineText } from "../src/text";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const editor = (options?: Parameters<typeof defineHistory>[0]) =>
-  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineHistory(options))));
+const editor = (options?: Parameters<typeof history>[0]) => (current = setup(union(doc(), defineText(), paragraph(), history(options))));
 
 test("typing undoes as one step, however many words", () => {
   const { type, run, view } = editor();
@@ -21,7 +20,7 @@ test("typing undoes as one step, however many words", () => {
 });
 
 test('group "word": a space that also marks the word (an autolink) still ends it', () => {
-  const { type, run, view } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineLink(), defineHistory({ group: undoGrouping.word }))));
+  const { type, run, view } = (current = setup(union(doc(), defineText(), paragraph(), link(), history({ group: undoGrouping.word }))));
   type("see https://a.com next");
   run(undo);
   expect(view.state.doc.textContent).toBe("see https://a.com");
@@ -40,7 +39,7 @@ test('group "word": undo takes back a word at a time, with the space before it',
 
 test('group "typing": typing undoes together, and each other edit on its own, however quick, as a page undoes', () => {
   const { type, press, run, view, select } = (current = setup(
-    defineBasicExtension({ lists: "flat", history: { group: undoGrouping.typing } }),
+    basicSetup({ lists: "flat", history: { group: undoGrouping.typing } }),
     "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
   ));
   const outline = () => view.state.doc.toString();
@@ -59,7 +58,7 @@ test('group "typing": typing undoes together, and each other edit on its own, ho
 });
 
 test('group "burst": typing and the formatting between, anywhere in it, undo as one', () => {
-  const { type, press, run, view, select } = (current = setup(defineBasicExtension({ history: { group: undoGrouping.burst } }), "<p></p>"));
+  const { type, press, run, view, select } = (current = setup(basicSetup({ history: { group: undoGrouping.burst } }), "<p></p>"));
   type("one **two** three");
   select(1, 4);
   press("Mod-b");
@@ -76,7 +75,7 @@ test.each([
 ] as const)(
   "a Markdown shortcut is an undo step of its own (%s lists, %s): undo takes back what was typed after it, then the shortcut, as Notion's",
   (lists, typed) => {
-    const { type, run, view } = (current = setup(union(defineBasicExtension({ lists }), defineHistory())));
+    const { type, run, view } = (current = setup(union(basicSetup({ lists }), history())));
     type(typed);
     const shortcut = view.state.doc.toString().replace('("Details")', "");
     expect(view.state.doc.textContent).toBe("Details");

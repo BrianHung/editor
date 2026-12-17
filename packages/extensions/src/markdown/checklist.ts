@@ -1,4 +1,4 @@
-import { closingToken, defineMarkdown, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown";
+import { closingToken, markdownRules, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown";
 import { Schema } from "prosemirror-model";
 import { bulletAt } from "./list";
 import { checklistAttrsOf } from "@editor-components/extensions/checklist";
@@ -71,7 +71,7 @@ const taskItems: MarkdownItPlugin = (md) => {
 
 /** To-dos as GitHub's task list items, `- [ ] ` and `- [x] `, one per line. */
 export const defineChecklistMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     nodes: {
       checklist_item: (state, node, parent, index) => {
         state.write(`${bulletAt(parent, index)}[${checklistAttrsOf(node).checked ? "x" : " "}] `);

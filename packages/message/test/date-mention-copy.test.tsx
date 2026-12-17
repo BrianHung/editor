@@ -1,7 +1,7 @@
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineMentions } from "@editor-components/mentions";
-import { dateMentionAttrs, defineDateMentions } from "@editor-components/mentions/dates";
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
+import { dateMentionAttrs, dateMentions } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { cleanup, render } from "@testing-library/react";
 import { DOMParser } from "prosemirror-model";
@@ -11,7 +11,7 @@ import { Message } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineMentions(), defineDateMentions(), defineDateMentionViews());
+const extension = union(basicSetup(), mentions(), dateMentions(), defineDateMentionViews());
 const { schema } = createState(extension);
 
 test("a date mention copied from a message drawn with DateMentionView keeps its label, not the relative words on screen", () => {

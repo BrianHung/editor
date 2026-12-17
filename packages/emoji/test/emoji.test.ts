@@ -1,8 +1,8 @@
 import { autocompleteOf } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { defineEmoji, defineEmojiCompletions } from "../src";
+import { emoji, defineEmojiCompletions } from "../src";
 import { completionOptions, emojiStoreOf, findEmoji, listOptions } from "#internal";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
@@ -18,7 +18,7 @@ beforeEach(() => {
   store = emojiStore();
 });
 afterEach(() => current?.destroy());
-const editor = (content?: string) => (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ limit: 3 }), defineEmoji({ store })), content));
+const editor = (content?: string) => (current = setup(union(basicSetup(), defineEmojiCompletions({ limit: 3 }), emoji({ store })), content));
 
 /** What `findEmoji` finds now: a store whose search engine answers at once. */
 const searchEmoji = (s: typeof store, query: string, options: Parameters<typeof findEmoji>[2] = {}) => {
@@ -98,7 +98,7 @@ test("defineEmojiCompletions by search offers names and keywords, and waits for 
   });
   await store.load();
   expect(findEmoji(store, "party", { matchBy: "search" })).toBeInstanceOf(Promise);
-  const { type, view, press } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ matchBy: "search" }), defineEmoji({ store }))));
+  const { type, view, press } = (current = setup(union(basicSetup(), defineEmojiCompletions({ matchBy: "search" }), emoji({ store }))));
   type("hi :pa");
   await settle();
   type("rty");
@@ -109,16 +109,16 @@ test("defineEmojiCompletions by search offers names and keywords, and waits for 
   expect(view.state.doc.textContent).toBe("hi 🎉");
 });
 
-test("two defineEmoji merge field by field, the higher's first: one's store and another's laziness", () => {
+test("two emoji merge field by field, the higher's first: one's store and another's laziness", () => {
   store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
-  const { view } = (current = setup(union(defineBasicExtension(), defineEmoji({ lazy: true }), defineEmoji({ store }))));
+  const { view } = (current = setup(union(basicSetup(), emoji({ lazy: true }), emoji({ store }))));
   expect(emojiStoreOf(view.state)).toBe(store);
   expect(store.status()).toBe("idle");
 });
 
 test("a lazy editor loads its data on the first `:` query, not when it mounts", async () => {
   store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
-  const { type, view } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions(), defineEmoji({ store, lazy: true }))));
+  const { type, view } = (current = setup(union(basicSetup(), defineEmojiCompletions(), emoji({ store, lazy: true }))));
   type("hi :");
   expect(store.status()).toBe("idle");
   type("sm");

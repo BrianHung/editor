@@ -90,11 +90,11 @@ export const toggleBackground =
   (state, dispatch) =>
     setBackground(backgroundOf(state) ? null : value)(state, dispatch);
 
-/** Whether a block takes colors: `defineColor({ blocks })` gave its type the attributes. */
+/** Whether a block takes colors: `color({ blocks })` gave its type the attributes. */
 const takesColor = (node: Node) => "color" in node.attrs && "background" in node.attrs;
 
 /**
- * Color the selected blocks that take colors (`defineColor({ blocks })`): `{ color }`, `{ background }`
+ * Color the selected blocks that take colors (`color({ blocks })`): `{ color }`, `{ background }`
  * or both; null takes one off. Each is the innermost such block, the one `blockColorOf` reads: a
  * paragraph in a list item, where both take colors. Fails when none would change.
  */
@@ -140,7 +140,7 @@ export function blockColorOf(state: EditorState): ColorAttrs {
 }
 
 /**
- * Toggle a background on the selection, `defineColor`'s `highlight` (`toggleBackground(highlight)`):
+ * Toggle a background on the selection, `color`'s `highlight` (`toggleBackground(highlight)`):
  * ⌘⇧H. Move it with `toggleHighlight.keys(keys)`, or take it off with `toggleHighlight.keys([])`.
  */
 export const toggleHighlight = defineCommand({ name: "toggleHighlight", keys: ["Mod-Shift-h"], priority: Priority.default });

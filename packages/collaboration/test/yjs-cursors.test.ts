@@ -1,13 +1,13 @@
-import { createState, definePlugin, parseContent, union } from "@editor-components/core";
+import { createState, plugins, parseContent, union } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, ySyncPlugin } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { collaboratorsOf } from "../src";
-import { defineYjsCursors } from "../src/yjs";
+import { yjsCursors } from "../src/yjs";
 
 const views: EditorView[] = [];
 beforeEach(() => vi.useFakeTimers());
@@ -25,7 +25,7 @@ afterEach(() => {
  */
 async function peers(content: string) {
   const [mine, theirs] = [new Y.Doc(), new Y.Doc()];
-  prosemirrorToYXmlFragment(parseContent(createState(defineBasicExtension()).schema, content), theirs.getXmlFragment("prosemirror"));
+  prosemirrorToYXmlFragment(parseContent(createState(basicSetup()).schema, content), theirs.getXmlFragment("prosemirror"));
   Y.applyUpdate(mine, Y.encodeStateAsUpdate(theirs));
   const [ada, bob] = [new Awareness(mine), new Awareness(theirs)];
   bob.on("update", ({ added, updated, removed }: Record<"added" | "updated" | "removed", number[]>) =>
@@ -35,9 +35,9 @@ async function peers(content: string) {
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {
     state: createState(
       union(
-        defineBasicExtension(),
-        definePlugin(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
-        defineYjsCursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
+        basicSetup(),
+        plugins.of(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
+        yjsCursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
       ),
     ),
     dispatchTransaction(this: EditorView, tr) {
@@ -62,7 +62,7 @@ async function peers(content: string) {
   return { view, bob, point, caret };
 }
 
-test("defineYjsCursors lists who is here, draws their caret with their name where they point, and hides the name while they rest", async () => {
+test("yjsCursors lists who is here, draws their caret with their name where they point, and hides the name while they rest", async () => {
   const { view, point, caret } = await peers("<p>hello</p>");
   expect(collaboratorsOf(view.state)?.map((c) => c.name)).toEqual(["Bob"]);
   expect(caret()).toBeNull();
@@ -77,7 +77,7 @@ test("defineYjsCursors lists who is here, draws their caret with their name wher
   expect(caret()?.hasAttribute("data-idle")).toBe(false);
 });
 
-test("defineYjsCursors: a person who leaves takes their caret and their place in the list", async () => {
+test("yjsCursors: a person who leaves takes their caret and their place in the list", async () => {
   const { view, bob, point, caret } = await peers("<p>hello</p>");
   await point(2);
   expect(caret()).not.toBeNull();

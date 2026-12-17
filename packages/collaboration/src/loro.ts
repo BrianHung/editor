@@ -1,4 +1,4 @@
-import { definePlugin, type Extension, union } from "@editor-components/core";
+import { plugins, type Extension, union } from "@editor-components/core";
 import { skipsHistory } from "@editor-components/core/internal";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
 import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
@@ -80,11 +80,11 @@ function historyAware<D extends LoroDoc>(doc: D) {
  * out of the history (`skipHistory`) is kept out of that undo manager's too. loro-prosemirror
  * writes a node's attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`).
  */
-export function defineLoroSync(options: LoroSyncPluginProps): Extension {
+export function loroSync(options: LoroSyncPluginProps): Extension {
   const { doc, plugin } = historyAware(options.doc);
   return union(
     nodeMarksAsAttrs(),
-    definePlugin([plugin, LoroSyncPlugin({ ...options, doc })]),
+    plugins.of([plugin, LoroSyncPlugin({ ...options, doc })]),
     bindingTransactions(
       (tr) => {
         const type = tr.getMeta(loroSyncPluginKey)?.type;
@@ -95,7 +95,7 @@ export function defineLoroSync(options: LoroSyncPluginProps): Extension {
   );
 }
 
-/** Options for `defineLoroCursors`. */
+/** Options for `loroCursors`. */
 export interface LoroCursorsOptions {
   /** The store (loro-prosemirror's `CursorEphemeralStore`) people's cursors travel in. */
   store: CursorEphemeralStore;
@@ -112,7 +112,7 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
  * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
-export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
+export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
   // which the presence below remembers.
@@ -177,5 +177,5 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     };
   });
 
-  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
+  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
 }

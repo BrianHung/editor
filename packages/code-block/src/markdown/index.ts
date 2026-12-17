@@ -1,5 +1,5 @@
 import { codeBlockAttrsOf, normalizeCodeLanguage } from "@editor-components/code-block";
-import { defineMarkdown, formatAttrs, type MarkdownItPlugin, type MarkdownSerializerState, parseAttrs, type Token } from "@editor-components/markdown";
+import { markdownRules, formatAttrs, type MarkdownItPlugin, type MarkdownSerializerState, parseAttrs, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
 /** A fence longer than any run of backticks in the code, so the code can hold one. */
@@ -60,7 +60,7 @@ const captionedFences: MarkdownItPlugin = (md) => {
 
 /** Options for `defineCodeBlockMarkdown`. */
 export interface CodeBlockMarkdownOptions {
-  /** Read and write a fence's caption, as `defineCodeBlock({ captions })` has them. Defaults to true. */
+  /** Read and write a fence's caption, as `codeBlock({ captions })` has them. Defaults to true. */
   captions?: boolean | undefined;
 }
 
@@ -70,10 +70,10 @@ export interface CodeBlockMarkdownOptions {
  * renderers ignore it: `{wrap caption="…" preview="code"}`. Code in the language `math` is
  * ```` ```math {} ````, since a bare ```` ```math ```` is an equation. A fence with a caption reads as a
  * `code_figure`, the code and its `code_caption`. Indented code reads as a block with no language.
- * With `captions: false`, for `defineCodeBlock({ captions: false })`, a fence's caption is dropped.
+ * With `captions: false`, for `codeBlock({ captions: false })`, a fence's caption is dropped.
  */
 export const defineCodeBlockMarkdown = ({ captions = true }: CodeBlockMarkdownOptions = {}) =>
-  defineMarkdown({
+  markdownRules.of({
     plugins: captions ? [captionedFences] : [],
     nodes: {
       code_block: (state, node) => writeFence(state, node, null, node),

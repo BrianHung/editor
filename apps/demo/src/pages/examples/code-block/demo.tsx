@@ -1,16 +1,16 @@
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
-import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu";
 
 const extension = union(
-  defineBasicExtension(),
+  basicSetup(),
   defineCodeBlockViews({ header: CodeHeader }),
   // Each language loads when a block uses it, the live tokenizer on the first edit; colored by the --editor-code-* tokens
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
+  codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
 );
 
 const content = `

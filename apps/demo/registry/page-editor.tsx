@@ -29,11 +29,11 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
 import { VideoControls } from "@/components/ui/video-controls";
 import { linkAddress } from "./page-link-address";
-import { definePage } from "./page-extensions";
+import { page } from "./page-extensions";
 
-export { definePage, type PageOptions } from "./page-extensions";
+export { page, type PageOptions } from "./page-extensions";
 
-const page = definePage();
+const pageExtension = page();
 
 /** A block menu's Comment from a selection's: the block's text selected, then commented on. */
 export const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
@@ -49,12 +49,12 @@ export interface PageEditorRootProps {
    * server renders the editor empty; pass JSON to render the content on the server.
    */
   defaultContent?: DocContent | undefined;
-  /** Your own extensions instead of `definePage()`. Read once. */
+  /** Your own extensions instead of `page()`. Read once. */
   extension?: Extension | undefined;
   /** Called with each new document. */
   onDocChange?: ((doc: Node) => void) | undefined;
   /**
-   * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from
+   * What the person may do: `"edit"` (the default), `"suggest"` (needs `suggestions` from
    * @editor-components/review in `extension`), `"comment"` (select and comment, through the
    * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
    */
@@ -64,11 +64,11 @@ export interface PageEditorRootProps {
 }
 
 /**
- * The page's editor, `definePage()`'s by default. It renders only its children: lay the page out
+ * The page's editor, `page()`'s by default. It renders only its children: lay the page out
  * with them, a `<PageHeader />` or a title of your own before `PageEditor.Content`, and the menus
  * you want after it.
  */
-function Root({ extension = page, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
+function Root({ extension = pageExtension, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       {children}

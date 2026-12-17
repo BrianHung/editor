@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCompartment, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { Compartment, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { type BookmarkMetadata, defineEmbed, type FetchBookmark, insertBookmark } from "../src";
+import { type BookmarkMetadata, embed, type FetchBookmark, insertBookmark } from "../src";
 
 const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -15,12 +15,12 @@ test("a bookmark lookup under way survives its embed extension being reconfigure
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
       lookups.push({ signal, answer: resolve });
     });
-  const slot = defineCompartment();
-  const { view, destroy } = setup(union(defineBasicExtension(), slot.of(defineEmbed({ fetchBookmark }))), "<p></p>");
+  const slot = Compartment.define();
+  const { view, destroy } = setup(union(basicSetup(), slot.of(embed({ fetchBookmark }))), "<p></p>");
   insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);
-  // A host re-rendering with `defineEmbed({ fetchBookmark })` again (say, a `paste` option changed).
-  view.updateState(slot.reconfigure(view.state, defineEmbed({ fetchBookmark, paste: "link" })));
+  // A host re-rendering with `embed({ fetchBookmark })` again (say, a `paste` option changed).
+  view.updateState(slot.reconfigure(view.state, embed({ fetchBookmark, paste: "link" })));
   await flush();
   // Either the first lookup goes on, or the reconfigured plugin asks again: the card must fill in.
   const live = lookups.filter((l) => !l.signal.aborted);

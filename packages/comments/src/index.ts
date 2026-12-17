@@ -1,4 +1,4 @@
-import { definePlugin, union } from "@editor-components/core";
+import { plugins, union } from "@editor-components/core";
 import { keptPositions } from "@editor-components/core/internal";
 import { type CommentsOptions, commentsListener, commentsPlugin, keptEnds } from "./comments";
 
@@ -20,9 +20,9 @@ export {
  * their storage are the app's: load its anchors with `setComments`, and store what this peer
  * changes from `onChange`.
  */
-export function defineComments(options?: CommentsOptions) {
+export function comments(options?: CommentsOptions) {
   return union(
-    definePlugin(() => commentsPlugin()),
+    plugins.of(() => commentsPlugin()),
     commentsListener(options),
     keptPositions.of(keptEnds),
   );

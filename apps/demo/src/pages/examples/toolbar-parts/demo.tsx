@@ -1,9 +1,9 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setBlockType } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 
-const basic = defineBasicExtension();
+const basic = basicSetup();
 
 const button = "h-7 min-w-7 rounded px-1.5 text-sm hover:bg-muted data-active:bg-foreground data-active:text-background data-disabled:opacity-40";
 

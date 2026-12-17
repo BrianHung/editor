@@ -1,10 +1,10 @@
 import { getText, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { defineMentions, insertMention, type MentionAttrs } from "../src";
+import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
+import { mentions, insertMention, type MentionAttrs } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -29,9 +29,9 @@ const mentionSource: CompletionSource = (ctx) => {
 const page = (content?: string, backspace?: "delete" | "text") =>
   (current = setup(
     union(
-      defineBasicExtension(),
-      defineMentions({ backspace, resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) }),
-      defineAutocomplete({ sources: [mentionSource] }),
+      basicSetup(),
+      mentions({ backspace, resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) }),
+      autocompletion({ sources: [mentionSource] }),
     ),
     content,
   ));

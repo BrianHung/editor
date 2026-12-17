@@ -1,9 +1,9 @@
 import { createState, dispatchTransaction, type EditorMode, type Extension, union } from "@editor-components/core";
-import { defineDoc } from "@editor-components/extensions/doc";
-import { defineHistory } from "@editor-components/extensions/history";
-import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { doc } from "@editor-components/extensions/doc";
+import { history } from "@editor-components/extensions/history";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Schema } from "prosemirror-model";
@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { addAttachments, continueListOnSend, defineComposer, type SentMessage, sendMessage, sendRules } from "../src";
+import { addAttachments, continueListOnSend, composer, type SentMessage, sendMessage, sendRule } from "../src";
 import { attachText } from "../src/commands";
 import { Composer, ComposerLabels, useComposer } from "../src/react";
 
@@ -37,7 +37,7 @@ beforeAll(() => {
   };
 });
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 let view: EditorView;
 function Probe() {
@@ -67,7 +67,7 @@ interface BoxProps extends Partial<Composer.RootProps> {
 
 /** A box in an `Editor.Root` of its own, as an app's common case. */
 function Box({ children, attachments, defaultContent, mode, more, autoFocus, ...props }: BoxProps) {
-  const [made] = useState(() => union(defineComposer({ attachments: attachments ?? !!props.upload }), extension, more ?? union()));
+  const [made] = useState(() => union(composer({ attachments: attachments ?? !!props.upload }), extension, more ?? union()));
   return (
     <Editor.Root extension={made} defaultContent={defaultContent} mode={mode}>
       <Parts placeholder="Message" autoFocus={autoFocus} {...props}>
@@ -77,7 +77,7 @@ function Box({ children, attachments, defaultContent, mode, more, autoFocus, ...
   );
 }
 
-/** The box's parts, under any editor with `defineComposer()`. */
+/** The box's parts, under any editor with `composer()`. */
 function Parts({ children, autoFocus, ...props }: Partial<Composer.RootProps> & Pick<Composer.ContentProps, "autoFocus">) {
   return (
     <Composer.Root {...props}>
@@ -160,7 +160,7 @@ test("Send sends and empties the box; a promise holds it pending, send off, unti
 test("a refused message: Send stays enabled with data-refused, and pressing it calls onRefused, never while the box only asks", async () => {
   const onSend = vi.fn();
   const onRefused = vi.fn();
-  const tooLong = sendRules.of((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
+  const tooLong = sendRule.of((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
   render(<Box onSend={onSend} onRefused={onRefused} more={tooLong} />);
   await commit();
   type("far too long");
@@ -247,7 +247,7 @@ test("autoFocus puts the caret at the end, or the start, and the focus on the te
   expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
 });
 
-const replying = union(defineComposer(), extension);
+const replying = union(composer(), extension);
 
 /** A host's part that shows the text only once Reply is pressed, after the box has mounted. */
 function Reply() {
@@ -464,7 +464,7 @@ test("an upload's progress redraws its bar, not the editor: no transaction, no c
   let content = 0;
   let bar = 0;
   render(
-    <Editor.Root extension={union(defineComposer({ attachments: true }), extension)}>
+    <Editor.Root extension={union(composer({ attachments: true }), extension)}>
       <Composer.Root placeholder="Message" upload={upload}>
         <Probe />
         <EditorRenders />
@@ -569,7 +569,7 @@ test("useComposer().canAttach says whether the box was made with attachments", (
   expect(screen.getByRole("status", { name: "Takes files" }).textContent).toBe("false");
 });
 
-test("Composer.Root and useComposer need defineComposer in the editor", () => {
+test("Composer.Root and useComposer need composer in the editor", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>
     render(
@@ -600,7 +600,7 @@ function Outside() {
 test("useComposer works anywhere in the editor, outside the box: a send button of the page's own", async () => {
   const onSend = vi.fn();
   render(
-    <Editor.Root extension={union(defineComposer(), extension)}>
+    <Editor.Root extension={union(composer(), extension)}>
       <Probe />
       <Outside />
       <Parts onSend={onSend} />
@@ -644,7 +644,7 @@ test("a schema of the app's own: the box takes any schema with the message's nod
     marks: {},
   });
   render(
-    <Editor.Root extension={union(defineComposer(), defineDoc(), defineText(), defineParagraph(), defineHistory())} schema={schema}>
+    <Editor.Root extension={union(composer(), doc(), defineText(), paragraph(), history())} schema={schema}>
       <Probe />
       <Parts onSend={onSend} />
     </Editor.Root>,
@@ -660,7 +660,7 @@ test("a schema of the app's own: the box takes any schema with the message's nod
 
 /** A view the app makes and owns, its state in React: the box's parts serve it through Editor.Provider. */
 function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void; editing?: boolean }) {
-  const [initial] = useState(() => createState(union(defineComposer({ attachments: true }), extension), { content: "<p></p>" }));
+  const [initial] = useState(() => createState(union(composer({ attachments: true }), extension), { content: "<p></p>" }));
   const [current, setCurrent] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 
 import { leaveCodeOnTripleEnter } from "@editor-components/code-block";
-import { defineComposer, newLineOnEnter, type SentMessage, sendOnModEnter } from "@editor-components/composer";
+import { composer, newLineOnEnter, type SentMessage, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
@@ -13,8 +13,8 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { CommentComposer } from "@/components/comment-composer";
-import { defineMessage } from "@/components/message-composer";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { message } from "@/components/message-composer";
+import { page, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { palette } from "@/components/ui/color-palette";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -27,10 +27,10 @@ import "./linear-issue.css";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
-const page = union(
+const pageExtension = union(
   // A quote goes on line by line until an empty one, as Linear's does.
   // A code block starts as plain text, made by ``` and a space, which it takes, as Linear's is.
-  definePage({
+  page({
     blockSelection: false,
     blockquote: { trigger: ">", enter: "continue" },
     blockKeys: { keepFirstHeading: true },
@@ -60,7 +60,7 @@ const EMOJI_RANK = [
 const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 // Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
-const commentExtension = union(defineComposer(), linearMentionView, linearKeys, sendOnModEnter(), newLineOnEnter(), defineMessage());
+const commentExtension = union(composer(), linearMentionView, linearKeys, sendOnModEnter(), newLineOnEnter(), message());
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
 const TITLE = "text-(--editor-menu-foreground)";
@@ -116,7 +116,7 @@ function Description() {
   return (
     <>
       <div className={`mt-6 ${BODY}`}>
-        <PageEditor.Root defaultContent={DESCRIPTION} extension={page}>
+        <PageEditor.Root defaultContent={DESCRIPTION} extension={pageExtension}>
           <PageEditor.Content aria-label="Issue description" />
           <BlockHandle palette={palette} />
           {/* Linear's `:` list: twelve rows, found by name and keyword, in its order. */}

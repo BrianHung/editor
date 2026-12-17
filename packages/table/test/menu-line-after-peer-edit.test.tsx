@@ -1,18 +1,18 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { addRow, TableMap } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable, deleteTableLine } from "../src";
+import { table, deleteTableLine } from "../src";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
 
 afterEach(cleanup);
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => document.createElement("div").getBoundingClientRect();
 
-const extension = union(defineBasicExtension(), defineTable());
+const extension = union(basicSetup(), table());
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();

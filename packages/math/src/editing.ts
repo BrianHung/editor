@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectValues, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, Effect, effectValues, isRemoteTransaction } from "@editor-components/core";
 import { changedMapping, editorError, isDOMNode, isUndoRedo, mapPos } from "@editor-components/core/internal";
 import type { Node as PMNode } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -43,7 +43,7 @@ interface PluginState {
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-export const setOpen = defineEffect<Open | null>({
+export const setOpen = Effect.define<Open | null>({
   map: (open, mapping) => {
     if (!open) return null;
     const pos = mapPos(open.pos, mapping);
@@ -55,7 +55,7 @@ const key = new PluginKey<PluginState>("math-editing");
 
 /**
  * Each plugin's edit mode. A construction option is never plugin state: a reconfigure keeps a
- * plugin's state by its key, so a mode kept there would outlive the `defineMath({ edit })` that set it.
+ * plugin's state by its key, so a mode kept there would outlive the `math({ edit })` that set it.
  */
 const modes = new WeakMap<Plugin, MathEditMode>();
 
@@ -64,7 +64,7 @@ const modes = new WeakMap<Plugin, MathEditMode>();
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */
-export const mathOpened = defineEffect<number>({ map: mapPos });
+export const mathOpened = Effect.define<number>({ map: mapPos });
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
@@ -96,7 +96,7 @@ export const mathEditingOf = (state: EditorState): MathEditing | null => {
   return editing;
 };
 
-/** Where this editor edits equations: `defineMath({ edit })`. */
+/** Where this editor edits equations: `math({ edit })`. */
 export const mathEditModeOf = (state: EditorState): MathEditMode => {
   const plugin = key.get(state);
   return (plugin && modes.get(plugin)) ?? "popover";

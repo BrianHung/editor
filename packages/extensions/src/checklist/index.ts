@@ -1,5 +1,5 @@
-import { defineInputRule, defineNodes, definePlugin, enter, isActive, isDOMElement, setBlockType, union } from "@editor-components/core";
-import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
+import { inputRule, defineNodes, plugins, enter, isActive, isDOMElement, setBlockType, union } from "@editor-components/core";
+import { blockType, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -65,7 +65,7 @@ export interface ChecklistLabels {
 
 export { checklistAttrsOf } from "./attrs";
 
-/** Options for `defineChecklist`. */
+/** Options for `checklist`. */
 export interface ChecklistOptions {
   labels?: Partial<ChecklistLabels> | undefined;
 }
@@ -74,7 +74,7 @@ export interface ChecklistOptions {
  * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
-export function defineChecklist({ labels }: ChecklistOptions = {}) {
+export function checklist({ labels }: ChecklistOptions = {}) {
   const checkbox = labels?.checkbox ?? englishCheckbox;
   return union(
     defineNodes({
@@ -90,7 +90,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
             getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }),
           },
           // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list
-          // is only a wrapper (see `defineList`), so the to-do stands on its own.
+          // is only a wrapper (see `list`), so the to-do stands on its own.
           { tag: "li", priority: 60, getAttrs: (dom) => isTaskItem(dom) && { checked: isTaskChecked(dom) }, contentElement: taskText },
           checkboxImageRule,
         ],
@@ -105,9 +105,9 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
     enter.handler(continueTodo),
     toggleChecked.keymap,
     todoShortcuts,
-    defineInputRule(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
-    definePlugin(pressToTick()),
-    blockTypes.of({
+    inputRule.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
+    plugins.of(pressToTick()),
+    blockType.of({
       ...listTypes.task,
       group: "list",
       node: "checklist_item",

@@ -42,14 +42,14 @@ npx shadcn@latest add @editor/page-editor
 ```tsx
 "use client";
 
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
 import "@editor-components/react/base.css";
 import "@editor-components/extensions/styles.css";
 import "@editor-components/code-block/styles.css";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export default function Page() {
   return (
@@ -71,7 +71,7 @@ Every package is documented at [editor-components.brianhung.me](https://editor-c
 | [`@editor-components/react`](packages/react/README.md) | React parts and hooks, and the CSS |
 | [`@editor-components/core`](packages/core/README.md) | Extensions, `union`, `resolveExtension`, `createState`, and helpers over a state or view |
 | [`@editor-components/extensions`](packages/extensions/README.md) | Nodes, marks, keys and input rules, one extension per feature |
-| [`@editor-components/basic`](packages/basic/README.md) | `defineBasicExtension()`: the extensions with code blocks, in one |
+| [`@editor-components/basic`](packages/basic/README.md) | `basicSetup()`: the extensions with code blocks, in one |
 | [`@editor-components/autocomplete`](packages/autocomplete/README.md) | Completions from sources that answer now or later, with a headless list |
 | [`@editor-components/block-handle`](packages/block-handle/README.md) | A handle beside the block under the pointer: drag it, or open its menu |
 | [`@editor-components/block-ids`](packages/block-ids/README.md) | Stable block ids, unique through split, paste and duplicate |

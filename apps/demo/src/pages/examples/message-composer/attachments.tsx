@@ -1,9 +1,9 @@
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { MediaUpload } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
 const failed = new Set<string>();
 
@@ -38,7 +38,7 @@ const upload: MediaUpload = (file, { onProgress, signal }) =>
  */
 export function AttachmentsDemo() {
   const [sent, setSent] = React.useState<{ text: string; files: string[] }[]>([]);
-  const [message] = React.useState(() => union(defineComposer({ attachments: true }), defineMessage()));
+  const [messageText] = React.useState(() => union(composer({ attachments: true }), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((message, i) => (
@@ -47,7 +47,7 @@ export function AttachmentsDemo() {
           {[message.text, ...message.files.map((name) => `📎 ${name}`)].filter(Boolean).join("\n")}
         </p>
       ))}
-      <Editor.Root extension={message}>
+      <Editor.Root extension={messageText}>
         <MessageComposer
           placeholder="Message, or paste a file"
           upload={upload}

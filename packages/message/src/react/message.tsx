@@ -14,7 +14,7 @@ import { MessageContext, useMessage } from "./use-message";
 /** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
 export interface RootProps extends Omit<useRender.ComponentProps<"div">, "content"> {
   /**
-   * What the message is drawn with: the composer's nodes and marks (`defineMessage` in the registry),
+   * What the message is drawn with: the composer's nodes and marks (`message` in the registry),
    * its node views (`defineMentionViews()`, `defineCodeBlockViews()`), and for `markdown` each
    * package's Markdown rules. Read once; every message given the same extension value shares one
    * schema, so make it once, outside the component.

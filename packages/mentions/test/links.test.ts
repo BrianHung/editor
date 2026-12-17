@@ -1,12 +1,12 @@
 import { addEffects, createState, getHTML, getText, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { defineMentions, type LinkMetadata, mentionAttrsOf, type ResolveLink } from "../src";
+import { mentions, type LinkMetadata, mentionAttrsOf, type ResolveLink } from "../src";
 import { linkHost } from "../src/links";
 import { linkMention } from "../src/links";
 
@@ -46,7 +46,7 @@ function paste(view: EditorView, text: string) {
 }
 
 const URL = "https://prosemirror.net/docs/";
-const page = (resolveLink: ResolveLink) => (current = setup(union(defineBasicExtension(), defineMentions({ resolveLink })), "<p>See</p>"));
+const page = (resolveLink: ResolveLink) => (current = setup(union(basicSetup(), mentions({ resolveLink })), "<p>See</p>"));
 const mention = (view: EditorView) => {
   const node = view.state.doc.firstChild?.child(1);
   return node ? mentionAttrsOf(node) : null;
@@ -113,7 +113,7 @@ test("resolveLink may answer at once; without it, nothing offers a mention", asy
   await settled();
   expect(mention(view)?.label).toBe("Docs");
 
-  current = setup(union(defineBasicExtension(), defineMentions()), "<p>See</p>");
+  current = setup(union(basicSetup(), mentions()), "<p>See</p>");
   current.select(4);
   paste(current.view, URL);
   expect(pasteLinkChoicesOf(current.view.state)).toEqual([]);
@@ -128,7 +128,7 @@ test("a mention of a page: its attributes, and its host while it waits", () => {
 
 test("a document saved before a title came looks it up when it opens", async () => {
   const { view } = (current = setup(
-    union(defineBasicExtension(), defineMentions({ resolveLink: () => ({ title: "Docs" }) })),
+    union(basicSetup(), mentions({ resolveLink: () => ({ title: "Docs" }) })),
     `<p>See<span data-node="mention" data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
   ));
   await settled();
@@ -169,7 +169,7 @@ test("across a gap in the log, whose changes are unknown, every mention still wi
 });
 
 test("an untitled link mention's HTML reads back untitled, showing its address; a titled one keeps its title, even one that is its address", () => {
-  const extension = union(defineBasicExtension(), defineMentions());
+  const extension = union(basicSetup(), mentions());
   for (const label of ["", "Example", URL]) {
     const node = createState(extension).schema.nodes.mention!.create({ id: URL, kind: "link", label, url: URL });
     const state = createState(extension, { content: { type: "doc", content: [{ type: "paragraph", content: [node.toJSON()] }] } });

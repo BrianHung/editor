@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { addAttachments, continueListOnSend, defineComposer, newLine } from "../src";
+import { addAttachments, continueListOnSend, composer, newLine } from "../src";
 
-const extension = union(defineComposer(), defineBasicExtension());
+const extension = union(composer(), basicSetup());
 const { doc, p, ul, li } = tagged(extension);
 
 describe("newLine", () => {

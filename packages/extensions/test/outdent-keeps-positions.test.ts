@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
@@ -9,7 +9,7 @@ import { outdentListItem } from "../src/utils/list";
 // items it didn't touch stays where it was.
 
 test("Shift+Tab out of a toggle list keeps positions in the items it didn't touch", () => {
-  const ed = setup(defineBasicExtension(), `<ul data-node="toggle_list"><li><p>abc</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>`);
+  const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>abc</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>`);
   // toggle_list 0 > list_item 1 > paragraph 2, "abc" 3..6; the nested "b" at 10.
   let made: Transaction | undefined;
   ed.select(11);

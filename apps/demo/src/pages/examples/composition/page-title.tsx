@@ -3,13 +3,13 @@ import { useEditorView } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";
 import { openLink } from "@/components/ui/link-popover";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 // No title node: the title is the app's, kept beside the document rather than in it.
-const extension = definePage();
+const extension = page();
 
 /** The app's title field, above the text: Enter or ↓ at its end goes on into the text. */
 function TitleField({ title, onTitle }: { title: string; onTitle: (title: string) => void }) {

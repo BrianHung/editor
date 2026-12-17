@@ -1,9 +1,9 @@
 import type { EditorMode } from "@editor-components/core";
 import { useState } from "react";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { Button } from "@/components/ui/button";
 
-const extension = definePage();
+const extension = page();
 
 export function PageEditorViewMode() {
   const [mode, setMode] = useState<EditorMode>("view");

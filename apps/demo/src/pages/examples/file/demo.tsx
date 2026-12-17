@@ -1,9 +1,9 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFile, defineImage, defineMediaUpload, type MediaUpload } from "@editor-components/media";
+import { basicSetup } from "@editor-components/basic";
+import { file, image, mediaUpload, type MediaUpload } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";
-import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
+import { fileBlock, FilePicker } from "@/components/ui/file-block";
 import { ImageControls } from "@/components/ui/image-controls";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
@@ -31,7 +31,7 @@ const upload: MediaUpload = (file, { onProgress, signal }) =>
   });
 
 // One upload for every media block: an image stays an image, any other file is a file block.
-const extension = union(defineBasicExtension(), defineImage(), defineImageViews(), defineFile(), defineFileBlock(), defineMediaUpload(upload));
+const extension = union(basicSetup(), image(), defineImageViews(), file(), fileBlock(), mediaUpload(upload));
 
 const content = `
   <p>Drop or paste a file here, or type <code>/file</code>. Click a file to download it.</p>

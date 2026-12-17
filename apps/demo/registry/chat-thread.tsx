@@ -95,7 +95,7 @@ const hasText = (turn: ChatTurn) => !!turn.markdown || (!!turn.doc && turn.doc.t
 
 export interface ChatThreadProps {
   messages: readonly ChatTurn[];
-  /** The messages' schema and views: `defineMessageView` with the box's options. */
+  /** The messages' schema and views: `messageView` with the box's options. */
   extension: Extension;
   /** How the files sent with a message look. */
   files: SentFilesLook;

@@ -94,7 +94,7 @@ export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPri
 }
 
 /**
- * Text pasted into the tray (`definePasteAsAttachment`): named by its first line, "Pasted · 400
+ * Text pasted into the tray (`pasteAsAttachment`): named by its first line, "Pasted · 400
  * lines" under it, and Edit, which puts it back as text, on hover and focus. A style passes its own
  * `icon`, `meta` and `action` for its app's chip. Its words ("Pasted") are the app's, as the rest of
  * this block's are. Put it in `Attachments`' children for a pasted file:

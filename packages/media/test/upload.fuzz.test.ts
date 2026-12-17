@@ -1,5 +1,5 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { addEffects, defineCompartment, defineMode, definePlugin, type EditorMode, setMode, undo, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { addEffects, Compartment, mode, plugins, type EditorMode, setMode, undo, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
@@ -8,8 +8,8 @@ import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
 import {
-  defineFile,
-  defineImage,
+  file,
+  image,
   defineUploadPresence,
   type MediaUpload,
   replaceMedia,
@@ -83,16 +83,16 @@ async function execute(actions: Action[]) {
       calls.push(call);
     });
   let locked = false;
-  const lock = definePlugin(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
-  const ed = setup(union(defineBasicExtension(), defineImage({ upload }), defineFile({ upload }), defineMode({ mode: "edit" }), lock), PAGE);
+  const lock = plugins.of(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
+  const ed = setup(union(basicSetup(), image({ upload }), file({ upload }), mode({ mode: "edit" }), lock), PAGE);
   const { view } = ed;
   const errors: string[] = [];
   const fail = (message: string) => errors.push(`${message}:\n${view.state.doc}`);
-  let mode: EditorMode = "edit";
+  let editorMode: EditorMode = "edit";
   let files = 0;
   let linked = 0;
   let held: Slice | null = null;
-  const editable = () => mode === "edit";
+  const editable = () => editorMode === "edit";
   const tick = () => vi.advanceTimersByTimeAsync(16);
   try {
     for (const { kind, at } of actions) {
@@ -148,8 +148,8 @@ async function execute(actions: Action[]) {
           else call.fail();
         }
       } else if (kind === "mode") {
-        mode = pick(MODES, a)!;
-        setMode(mode)(view.state, view.dispatch);
+        editorMode = pick(MODES, a)!;
+        setMode(editorMode)(view.state, view.dispatch);
       } else if (kind === "retry" && block) void retryMediaUpload(view, block.pos);
       else if (kind === "link" && block?.node.type.name === "image") {
         linked++;
@@ -169,7 +169,7 @@ async function execute(actions: Action[]) {
       }
       await tick();
       if ((!editable() || refused) && (kind === "upload" || kind === "replace" || kind === "retry") && calls.length > before.calls)
-        fail(`${kind} started an upload in the "${mode}" mode${refused ? ", refused" : ""}`);
+        fail(`${kind} started an upload in the "${editorMode}" mode${refused ? ", refused" : ""}`);
       if (errors.length) throw new Error(errors.join("\n\n"));
     }
     // Every upload done, on the uploader's own page.
@@ -205,7 +205,7 @@ test("a second replacement that succeeds undoes back to the block's own file, in
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const finishes: ((src: string) => void)[] = [];
   const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
-  const { view, destroy } = setup(union(defineBasicExtension(), defineFile({ upload })), PAGE);
+  const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
   view.dispatch(closeHistory(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
   void replaceMedia(view, pdf("first.pdf"), 0);
@@ -237,11 +237,11 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
   // The first room says another peer is uploading u1; the room swapped in says nobody is.
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
-  const slot = defineCompartment();
-  const { view, destroy } = setup(union(defineBasicExtension(), defineImage(), slot.of(defineUploadPresence(first.presence))), "<p></p>");
+  const slot = Compartment.define();
+  const { view, destroy } = setup(union(basicSetup(), image(), slot.of(defineUploadPresence(first.presence))), "<p></p>");
   await flush();
-  const image = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
-  view.dispatch(addEffects(view.state.tr.insert(0, image), remoteEffect.of(true)));
+  const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
+  view.dispatch(addEffects(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   slot.swap(defineUploadPresence(second.presence))(view.state, view.dispatch);
   await flush();
@@ -255,7 +255,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
 // Word, Excel, PowerPoint and Numbers on macOS (and Google Sheets in Chrome) put a PNG picture of
 // the copied text beside its HTML, which Chrome lists in `clipboardData.files`.
 test("text copied from an office app, with its picture beside it, pastes as text", () => {
-  const ed = setup(union(defineBasicExtension(), defineImage({ upload: async () => ({ src: `${CDN}x.png` }) })), "<p></p>");
+  const ed = setup(union(basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })), "<p></p>");
   const html = '<html><body><p class="MsoNormal"><span lang="EN-US">Quarterly numbers</span></p></body></html>';
   const clipboardData = {
     files: [new File(["png"], "image.png", { type: "image/png" })],

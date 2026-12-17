@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineTable } from "../src";
+import { table } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -13,10 +13,7 @@ afterEach(() => current?.destroy());
 // should too: ProseMirror runs `transformPasted` for a drop, but `intoCell` reads the cell from the
 // selection, which on a drop is the dragged text outside the table, not the drop point.
 test.each([false, true])("paragraphs dropped into a cell become its lines, as pasted ones do, and end selected there (moved: %s)", (move) => {
-  const { view, doc } = (current = setup(
-    union(defineBasicExtension(), defineTable({ resizable: false })),
-    "<p>x</p><p>y</p><table><tr><td>a</td><td>b</td></tr></table>",
-  ));
+  const { view, doc } = (current = setup(union(basicSetup(), table({ resizable: false })), "<p>x</p><p>y</p><table><tr><td>a</td><td>b</td></tr></table>"));
   // Select "x" to "y" across the two paragraphs: what is dragged.
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
   const slice = view.state.selection.content();

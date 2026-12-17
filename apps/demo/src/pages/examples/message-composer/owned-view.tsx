@@ -1,4 +1,4 @@
-import { defineComposer, type SentMessage, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, type SentMessage, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState, union } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core";
@@ -8,7 +8,7 @@ import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-p
 import type { Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import * as React from "react";
-import { defineMessage } from "@/components/message-composer";
+import { message } from "@/components/message-composer";
 
 /** What was sent, in a list under the box. */
 function Sent({ messages }: { messages: string[] }) {
@@ -21,7 +21,7 @@ function Sent({ messages }: { messages: string[] }) {
 }
 
 /** An issue's description: ⌘Enter saves, Enter starts a line; lists, quotes and code. */
-const description = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+const description = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
 
 /** Hands the view react-prosemirror mounted up to the app that owns it. */
 function ViewOut({ onView }: { onView: (view: EditorView | null) => void }) {

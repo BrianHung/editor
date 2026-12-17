@@ -1,13 +1,13 @@
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import * as React from "react";
-import { defineMessageView, Message } from "@/components/message";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { messageView, Message } from "@/components/message";
+import { message, MessageComposer } from "@/components/message-composer";
 
 /** Every message is drawn with this: the box's nodes and marks, their Markdown, and code blocks with Copy. Made once. */
-const view = defineMessageView();
+const view = messageView();
 
 /** A reply, as a model might write it: Markdown, a few characters at a time. */
 const REPLY = [
@@ -45,7 +45,7 @@ function Reply() {
  */
 export function MessageDemo() {
   const [run, setRun] = React.useState(0);
-  const [extension] = React.useState(() => union(defineComposer(), defineMessage()));
+  const [extension] = React.useState(() => union(composer(), message()));
   const [sent, setSent] = React.useState<Node | string>("How do I debounce a function?");
   return (
     <div className="flex w-full max-w-xl flex-col gap-6">

@@ -1,24 +1,24 @@
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineColumns } from "@editor-components/columns";
+import { columns } from "@editor-components/columns";
 import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
 import { createState, type Extension, union } from "@editor-components/core";
-import { defineEmbed } from "@editor-components/embed";
+import { embed } from "@editor-components/embed";
 import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCallout } from "@editor-components/extensions/callout";
+import { basicSetup } from "@editor-components/basic";
+import { callout } from "@editor-components/extensions/callout";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineMath } from "@editor-components/math";
+import { math } from "@editor-components/math";
 import { defineMathMarkdown } from "@editor-components/math/markdown";
-import { defineFile, defineImage, defineVideo } from "@editor-components/media";
+import { file, image, video } from "@editor-components/media";
 import { defineMediaMarkdown } from "@editor-components/media/markdown";
-import { defineMentions } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
-import { defineMermaid } from "@editor-components/mermaid";
-import { definePageAttrs, definePageTitle } from "@editor-components/page";
+import { mermaid } from "@editor-components/mermaid";
+import { pageAttrs, pageTitle } from "@editor-components/page";
 import { definePageMarkdown } from "@editor-components/page/markdown";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
-import { defineTableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/toc";
 import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Mark, Node, Schema } from "prosemirror-model";
 import { expect } from "vitest";
@@ -27,18 +27,18 @@ import { type Markdown, markdownOf } from "../src";
 /** Every node and mark the packages define, and every package's Markdown rules. */
 export const everything = (): Extension =>
   union(
-    defineBasicExtension(),
-    defineCallout(),
-    defineMermaid(),
-    defineMath(),
-    defineTable(),
-    defineImage(),
-    defineVideo(),
-    defineFile(),
-    defineEmbed(),
-    defineMentions(),
-    defineColumns(),
-    defineTableOfContents(),
+    basicSetup(),
+    callout(),
+    mermaid(),
+    math(),
+    table(),
+    image(),
+    video(),
+    file(),
+    embed(),
+    mentions(),
+    columns(),
+    tableOfContents(),
     defineExtensionsMarkdown(),
     defineCodeBlockMarkdown(),
     defineMathMarkdown(),
@@ -51,7 +51,7 @@ export const everything = (): Extension =>
   );
 
 /** `everything`, as a page with a title and settings. */
-export const page = (): Extension => union(definePageTitle(), definePageAttrs(), definePageMarkdown(), everything());
+export const page = (): Extension => union(pageTitle(), pageAttrs(), definePageMarkdown(), everything());
 
 /** The Markdown of an editor made with `extension`. */
 export const markdownFor = (extension: Extension): Markdown => markdownOf(createState(extension));

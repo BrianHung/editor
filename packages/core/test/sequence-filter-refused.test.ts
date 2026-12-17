@@ -1,7 +1,7 @@
 import { Plugin } from "prosemirror-state";
 import type { Command } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { createState, defineNodes, definePlugin, sequence, union } from "../src";
+import { createState, defineNodes, plugins, sequence, union } from "../src";
 
 const nodes = defineNodes({
   doc: { content: "block+" },
@@ -10,7 +10,7 @@ const nodes = defineNodes({
 });
 
 // A filter that refuses any transaction inserting "x" (a limit, a lock, a read-only range).
-const noX = definePlugin(new Plugin({ filterTransaction: (tr) => !tr.docs.length || !tr.doc.textContent.includes("x") }));
+const noX = plugins.of(new Plugin({ filterTransaction: (tr) => !tr.docs.length || !tr.doc.textContent.includes("x") }));
 const insert =
   (text: string): Command =>
   (state, dispatch) => (dispatch?.(state.tr.insertText(text, 1)), true);

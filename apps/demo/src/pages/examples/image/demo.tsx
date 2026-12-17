@@ -1,13 +1,13 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineImage } from "@editor-components/media";
+import { basicSetup } from "@editor-components/basic";
+import { image } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { ImageControls } from "@/components/ui/image-controls";
 
 // Files become data: URLs here; pass `upload` to send them to your storage instead.
-const extension = union(defineBasicExtension(), defineImage(), defineImageViews());
+const extension = union(basicSetup(), image(), defineImageViews());
 
 const content = `
   <p>Click the image for its toolbar, or drag its sides to resize it. Drop or paste an image to add one.</p>

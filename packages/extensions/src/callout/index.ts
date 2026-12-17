@@ -1,5 +1,5 @@
 import { attrsReader, defineNodes, deleteBackward, isActive, toggleWrap, union } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { blockType, turnInto } from "../block-types";
 import type { AttributeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { liftAtLineStart } from "../utils/lift";
@@ -20,10 +20,10 @@ export const toggleCallout: Command = toggleWrap("callout");
  */
 const unwrapAtStart = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && $cursor.node(-1).type === $cursor.doc.type.schema.nodes.callout);
 
-/** Options for `defineCallout`: the icon and colour a new callout has. */
+/** Options for `callout`: the icon and colour a new callout has. */
 export type CalloutOptions = Partial<CalloutAttrs>;
 
-/** A callout's emoji and the name of its colour; their defaults are `defineCallout`'s options. */
+/** A callout's emoji and the name of its colour; their defaults are `callout`'s options. */
 const calloutAttrs = { icon: { validate: "string" }, color: { validate: "string" } } as const satisfies Record<string, AttributeSpec>;
 
 export const calloutAttrsOf = attrsReader(calloutAttrs);
@@ -34,7 +34,7 @@ export const calloutAttrsOf = attrsReader(calloutAttrs);
  * screen readers; to let people change it, draw it as a button in a node view. Backspace at the
  * start of its first line undoes the callout, leaving its blocks.
  */
-export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
+export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
   return union(
     defineNodes({
       callout: {
@@ -61,7 +61,7 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
       },
     }),
     deleteBackward.handler(unwrapAtStart),
-    blockTypes.of({
+    blockType.of({
       id: "callout",
       title: "Callout",
       description: "Make writing stand out.",

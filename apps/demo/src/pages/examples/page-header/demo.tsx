@@ -1,5 +1,5 @@
 import { openLink } from "@/components/ui/link-popover";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
@@ -8,7 +8,7 @@ import { PageHeader, PageSettingsMenu } from "@/components/ui/page-header";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 // A title as the page's first node, and its cover, icon and typeface as the document's own settings.
-const extension = definePage({ title: "Untitled" });
+const extension = page({ title: "Untitled" });
 
 export function PageHeaderDemo() {
   return (

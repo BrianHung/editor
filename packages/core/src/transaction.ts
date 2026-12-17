@@ -1,7 +1,7 @@
 import { type Command, type EditorState, PluginKey, type Selection, type Transaction } from "prosemirror-state";
 import { type Mappable, Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
-import { defineFacet, facetValue } from "./facet";
+import { Facet, facetValue } from "./facet";
 
 /** How an effect's value moves through a change: undefined when the change deletes it. */
 export interface EffectSpec<T> {
@@ -48,9 +48,6 @@ export class Effect<T> {
     return new EffectType(spec);
   }
 }
-
-/** `Effect.define`. */
-export const defineEffect = <T = null>(spec: EffectSpec<T> = {}): EffectType<T> => Effect.define(spec);
 
 /** `effects`, each mapped through `mapping`, without those it deletes. */
 export function mapEffects(effects: readonly Effect<unknown>[], mapping: Mappable): Effect<unknown>[] {
@@ -196,10 +193,10 @@ export function sequence(...commands: Command[]): Command {
 // Another peer's edits, told apart from this editor's own.
 
 /** The effect that marks a transaction as another peer's edit. */
-export const remoteEffect = defineEffect<true>();
+export const remoteEffect = Effect.define<true>();
 
 /** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
-export const remoteTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "remoteTransactions" });
+export const remoteTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransactions" });
 
 /** Whether `tr` brings in another peer's edit. `state` is any state of the editor. */
 export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
@@ -218,7 +215,7 @@ export interface KeptPosition {
  * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
  * ends, say. A binding that can follow them (`positionFinder`) keeps them before the change comes.
  */
-export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
+export const keptPositions = Facet.define<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
 
 /**
  * A binding's way to find positions again after another peer's change, where `changedMapping`,
@@ -226,7 +223,7 @@ export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPo
  * repeated character it can't tell which one was typed. Given the change, it answers where a kept
  * position went, or null for one it doesn't know.
  */
-export const positionFinder = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
+export const positionFinder = Facet.define<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
   name: "positionFinder",
 });
 
@@ -247,10 +244,10 @@ export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: nu
 // sets `composition` (`check-helpers`).
 
 /**
- * Tests that tell undo and redo apart from other edits: prosemirror-history's (`defineHistory` adds
- * it) and a collaboration binding's own undo manager's (`defineYjsSync`, `defineLoroSync`).
+ * Tests that tell undo and redo apart from other edits: prosemirror-history's (`history` adds
+ * it) and a collaboration binding's own undo manager's (`yjsSync`, `loroSync`).
  */
-export const historyTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "historyTransactions" });
+export const historyTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "historyTransactions" });
 
 /**
  * Whether `tr` undoes or redoes an edit made in this editor, by any history it has
@@ -305,7 +302,7 @@ export function historyComposition(tr: Transaction): Transaction {
 }
 
 /** Lets a local change through in any mode. */
-const allowed = defineEffect<true>();
+const allowed = Effect.define<true>();
 
 /**
  * Let `tr` through the mode's guard in every mode, `"comment"` and `"view"` too. It is still the
@@ -320,7 +317,7 @@ export function allowDocChange(tr: Transaction): Transaction {
 export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
 
 /** Marks a change that goes in as it is, never as a suggestion. */
-const direct = defineEffect<true>();
+const direct = Effect.define<true>();
 
 /**
  * Mark `tr` as an edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as

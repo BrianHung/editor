@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { leaveQuote } from "../src/blockquote";
 
-const extension = union(defineBasicExtension());
+const extension = union(basicSetup());
 
 function state(html: string, from: number, to = from): EditorState {
   const made = createState(extension, { content: html });
@@ -44,7 +44,7 @@ test("Enter is left its own at a line's start, on an empty line, in an earlier l
 
 test('blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once', () => {
   const quote = (enter: "continue" | "leave") => {
-    const { type, press, view } = setup(defineBasicExtension({ blockquote: { trigger: ">", enter } }));
+    const { type, press, view } = setup(basicSetup({ blockquote: { trigger: ">", enter } }));
     type("> one");
     press("Enter");
     type("two");

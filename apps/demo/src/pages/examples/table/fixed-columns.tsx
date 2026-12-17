@@ -1,10 +1,10 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import type { CSSProperties } from "react";
 
-const extension = union(defineBasicExtension(), defineTable({ resizable: false }));
+const extension = union(basicSetup(), table({ resizable: false }));
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 const content = `

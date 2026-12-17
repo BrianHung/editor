@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { characterCountOf, defineCharacterCount } from "@editor-components/character-count";
-import { createState, defineMode, deleteBackward, enter, type Extension, redo, toggleMark, undo, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { characterCountOf, characterCount } from "@editor-components/character-count";
+import { createState, mode, deleteBackward, enter, type Extension, redo, toggleMark, undo, union } from "@editor-components/core";
 import { type UndoGrouping, undoGrouping } from "@editor-components/extensions/history";
-import { acceptAllChanges, defineSuggestions, rejectAllChanges } from "@editor-components/review";
+import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { type Command, EditorState, TextSelection } from "prosemirror-state";
@@ -42,7 +42,7 @@ function generate(seed: number): Action[] {
   return [{ kind: "setup", at: numbers(next, 2) }, ...Array.from({ length: 30 }, () => ({ kind: pick(KINDS, next()) ?? "type", at: numbers(next) }))];
 }
 
-const settler = createState(union(defineBasicExtension(), defineSuggestions(), defineMode({ mode: "edit" })));
+const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edit" })));
 
 /** `doc` with every suggestion accepted, or rejected. */
 function settled(doc: Node, accept: boolean): Node {
@@ -56,8 +56,8 @@ async function execute(actions: Action[]) {
   const [g = 0, f = 0] = first?.kind === "setup" ? first.at : [];
   const name = pick(Object.keys(GROUPINGS), g) ?? "nearby";
   const suggesting = f < 0.5;
-  const feature: Extension = suggesting ? union(defineSuggestions(), defineMode({ mode: "suggest" })) : defineCharacterCount({ maxCharacters: LIMIT });
-  const { view } = setup(union(defineBasicExtension({ history: { group: GROUPINGS[name], newGroupDelay: DELAY } }), feature), START);
+  const feature: Extension = suggesting ? union(suggestions(), mode({ mode: "suggest" })) : characterCount({ maxCharacters: LIMIT });
+  const { view } = setup(union(basicSetup({ history: { group: GROUPINGS[name], newGroupDelay: DELAY } }), feature), START);
   const start = view.state.doc;
   const rejected = () => settled(view.state.doc, false);
   const fail = (what: string, why: string) => {

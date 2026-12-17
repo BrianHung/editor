@@ -1,18 +1,18 @@
-import { createState, defineMode, dispatchTransaction, sequence, union } from "@editor-components/core";
+import { createState, mode, dispatchTransaction, sequence, union } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "prosemirror-history";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { addComment, type CommentRange, commentsAt, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "../src";
+import { addComment, type CommentRange, commentsAt, commentsOf, comments, removeComment, setActiveComment, setComments } from "../src";
 
 let view: EditorView;
 afterEach(() => view?.destroy());
 
 // "<p>hello world</p>": h is at 1, the space at 6, w at 7.
 function setup(onChange?: (comments: readonly CommentRange[]) => void) {
-  const extension = union(defineBasicExtension(), defineComments({ onChange }));
+  const extension = union(basicSetup(), comments({ onChange }));
   view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello world</p>" }), dispatchTransaction });
   return (command: ReturnType<typeof addComment>) => command(view.state, view.dispatch);
 }
@@ -90,8 +90,8 @@ test("overlapping comments split into pieces; a click makes the shortest under i
 test("with two peers, an edit moves the anchors on both, and only the peer that made it reports them", () => {
   const reports = { ada: vi.fn(), bob: vi.fn() };
   const { peers, sync } = collabPeers("<p>hello world</p>", {
-    ada: union(defineBasicExtension(), defineComments({ onChange: reports.ada })),
-    bob: union(defineBasicExtension(), defineComments({ onChange: reports.bob })),
+    ada: union(basicSetup(), comments({ onChange: reports.ada })),
+    bob: union(basicSetup(), comments({ onChange: reports.bob })),
   });
   // Each peer drawn, as an app has them: onChange runs as a view updates.
   const views = peers.map((peer) => (peer.view = new EditorView(document.createElement("div"), { state: peer.state })));
@@ -118,7 +118,7 @@ test("with two peers, an edit moves the anchors on both, and only the peer that 
 test("a binding that replaces the whole document on each remote change (y-prosemirror) keeps every anchor on its text", () => {
   const { peers, sync } = collabPeers(
     "<p>hello world</p><p>second line</p>",
-    { ada: union(defineBasicExtension(), defineComments()), bob: union(defineBasicExtension(), defineComments()) },
+    { ada: union(basicSetup(), comments()), bob: union(basicSetup(), comments()) },
     { wholeDocument: true },
   );
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
@@ -154,7 +154,7 @@ test("a binding that replaces the whole document on each remote change (y-prosem
 test("two edits far apart that arrive in one whole-document replace (a batch, a reconnect) keep every anchor between them", () => {
   const { peers, sync } = collabPeers(
     "<p>first</p><p>hello world</p><p>second line</p><p>last</p>",
-    { ada: union(defineBasicExtension(), defineComments()), bob: union(defineBasicExtension(), defineComments()) },
+    { ada: union(basicSetup(), comments()), bob: union(basicSetup(), comments()) },
     { wholeDocument: true },
   );
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
@@ -178,8 +178,8 @@ test("two edits far apart that arrive in one whole-document replace (a batch, a 
 test("each change made here is reported once, when the view is shown several at once, and another peer's never", () => {
   const reports = { ada: vi.fn(), bob: vi.fn() };
   const { peers, sync } = collabPeers("<p>hello world</p>", {
-    ada: union(defineBasicExtension(), defineComments({ onChange: reports.ada })),
-    bob: union(defineBasicExtension(), defineComments({ onChange: reports.bob })),
+    ada: union(basicSetup(), comments({ onChange: reports.ada })),
+    bob: union(basicSetup(), comments({ onChange: reports.bob })),
   });
   const views = peers.map((peer) => (peer.view = new EditorView(document.createElement("div"), { state: peer.state })));
   const show = () => {
@@ -202,8 +202,8 @@ test("each change made here is reported once, when the view is shown several at 
 
 test("in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it", () => {
   const { peers, sync } = collabPeers("<p>hello world</p>", {
-    ada: union(defineBasicExtension(), defineMode({ mode: "edit" })),
-    bo: union(defineBasicExtension(), defineComments(), defineMode({ mode: "comment" })),
+    ada: union(basicSetup(), mode({ mode: "edit" })),
+    bo: union(basicSetup(), comments(), mode({ mode: "comment" })),
   });
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   const run = (command: Command) => command(bo.state, (tr) => bo.edit(() => tr));

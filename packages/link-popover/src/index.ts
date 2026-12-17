@@ -1,7 +1,7 @@
 export {
   closeLinkEditor,
   closeLinkPopover,
-  defineLinkPopover,
+  linkPopover,
   editLink,
   isLinkEditorOpen,
   type LinkEditorHost,

@@ -1,14 +1,14 @@
-import { defineYjsCursors, defineYjsSync } from "@editor-components/collaboration/yjs";
-import { defineKeymap, definePlugin, parseContent, Priority, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFile, defineImage, defineMediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
+import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
+import { keymap, plugins, parseContent, Priority, union, withPriority } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { file, image, mediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
 import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
-import { defineFileBlock } from "@/components/ui/file-block";
+import { fileBlock } from "@/components/ui/file-block";
 import { connection, type Person, Peers, people, SEED } from "./shared/peers";
 import { upload } from "./shared/upload";
 
@@ -98,7 +98,7 @@ function awarenessUploads(r: Replica): UploadPresence {
 
 /**
  * y-prosemirror in an editor: the document is the replica's, cursors come from its awareness
- * (`defineYjsCursors`), and undo takes back only this person's changes. The plugins are made once,
+ * (`yjsCursors`), and undo takes back only this person's changes. The plugins are made once,
  * so turning the connection off and on keeps their state. `seed` is HTML for a replica that starts
  * with the document. Images and files paste in and upload, and the other editor follows the upload
  * through the awareness (`awarenessUploads`).
@@ -106,22 +106,22 @@ function awarenessUploads(r: Replica): UploadPresence {
 function yjs(r: Replica, seed?: string) {
   let undo: Plugin | undefined;
   return union(
-    defineBasicExtension(),
-    defineImage(),
+    basicSetup(),
+    image(),
     defineImageViews(),
-    defineFile(),
-    defineFileBlock(),
-    defineMediaUpload(upload),
+    file(),
+    fileBlock(),
+    mediaUpload(upload),
     defineUploadPresence(awarenessUploads(r)),
     // Another peer's edits are known as theirs.
-    defineYjsSync(r.fragment),
-    definePlugin(({ schema }) => {
+    yjsSync(r.fragment),
+    plugins.of(({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
       undo ??= yUndoPlugin();
       return undo;
     }),
-    defineYjsCursors({ awareness: r.awareness, user: r.person }),
-    withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+    yjsCursors({ awareness: r.awareness, user: r.person }),
+    withPriority(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
   );
 }
 

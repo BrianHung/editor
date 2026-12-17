@@ -1,4 +1,4 @@
-import { attrsReader, defineInputRule, defineMarks, definePlugin, isDOMElement, isInCode, union, ViewPlugin } from "@editor-components/core";
+import { attrsReader, inputRule, defineMarks, plugins, isDOMElement, isInCode, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -9,7 +9,7 @@ import { markType } from "../utils/schema";
 import { isSafeURL } from "./url";
 
 export { isSafeURL, type SafeURLOptions } from "./url";
-export { type PasteLinkChoice, type PastedLink, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
+export { type PasteLinkChoice, type PastedLink, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
 
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
@@ -243,7 +243,7 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
 
 /** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
 const linkPastedText = () =>
-  definePlugin(
+  plugins.of(
     ({ schema }) =>
       new Plugin({
         props: {
@@ -253,7 +253,7 @@ const linkPastedText = () =>
       }),
   );
 
-/** Options for `defineLink`. */
+/** Options for `link`. */
 export interface LinkOptions {
   /** Whether a web address typed and followed by a space, or in pasted text, becomes a link. Default true. */
   autolink?: boolean | undefined;
@@ -263,7 +263,7 @@ export interface LinkOptions {
  * Links, with `setLink(href)`, `removeLink` and `linkAt(state)`: a URL pasted over selected text
  * links it, and with `autolink` a web address typed, or in pasted text, becomes one.
  */
-export function defineLink({ autolink = true }: LinkOptions = {}) {
+export function link({ autolink = true }: LinkOptions = {}) {
   return union(
     defineMarks({
       link: {
@@ -284,11 +284,11 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
         },
       },
     }),
-    definePlugin(pasteOverSelection()),
-    definePlugin(openOnClick()),
+    plugins.of(pasteOverSelection()),
+    plugins.of(openOnClick()),
     autolink
       ? union(
-          defineInputRule(({ schema }) => autolinkRule(markType(schema, "link"))),
+          inputRule.of(({ schema }) => autolinkRule(markType(schema, "link"))),
           linkPastedText(),
         )
       : union(),

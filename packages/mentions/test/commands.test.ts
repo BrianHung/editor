@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { defineMentions, insertMention, unmentionBackward } from "../src";
+import { mentions, insertMention, unmentionBackward } from "../src";
 import { deleteMentionBefore, selectMentionBefore } from "../src/commands";
 
-const extension = union(defineBasicExtension(), defineMentions());
+const extension = union(basicSetup(), mentions());
 const builders = tagged(extension);
 const { doc, p, pre } = builders;
 const mention: Builder =

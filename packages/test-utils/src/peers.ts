@@ -1,4 +1,4 @@
-import { addEffects, createState, defineEffect, definePlugin, effectValues, type Extension, union } from "@editor-components/core";
+import { addEffects, createState, Effect, plugins, effectValues, type Extension, union } from "@editor-components/core";
 import { changedMapping, positionFinder, remoteEffect, skipHistory } from "@editor-components/core/internal";
 import { filterDispatch } from "@editor-components/core";
 import { recordTransactions } from "@editor-components/core/binding";
@@ -22,7 +22,7 @@ export interface Peer {
 }
 
 /** The steps a whole-document replace stands for, as a binding knows them: where they took each position. */
-const wroteAs = defineEffect<Mapping>();
+const wroteAs = Effect.define<Mapping>();
 
 /** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`positionFinder`) finds them. */
 const followSteps = positionFinder.of((tr) => {
@@ -67,7 +67,7 @@ export function collabPeers(
           : extension
         : union(
             extension,
-            definePlugin(() => collab({ clientID: name })),
+            plugins.of(() => collab({ clientID: name })),
           ),
       { content },
     );

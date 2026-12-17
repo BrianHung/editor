@@ -1,19 +1,10 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import {
-  createState,
-  defineMarks,
-  defineNodes,
-  definePlugin,
-  dispatchTransaction,
-  isRemoteTransaction,
-  transactionListener,
-  union,
-} from "@editor-components/core";
+import { createState, defineMarks, defineNodes, plugins, dispatchTransaction, isRemoteTransaction, transactionListener, union } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineAutomergeSync } from "../src/automerge";
+import { automergeSync } from "../src/automerge";
 
 const path = ["text"];
 type Text = { text: string };
@@ -37,7 +28,7 @@ function handleOf(doc: A.Doc<Text>) {
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
-// `defineAutomergeSync` knows a peer's change by a flag set for as long as the binding's listener
+// `automergeSync` knows a peer's change by a flag set for as long as the binding's listener
 // runs, not by the transaction: anything dispatched meanwhile is taken for the peer's. Here a plugin
 // view answers the peer's change with an edit of this editor's own (as an upload finishing, or a
 // view that fixes what it was drawn with, might), and that edit is called remote too: the suggest
@@ -64,8 +55,8 @@ test("an edit dispatched while another peer's Automerge change is drawn is this 
       union(
         defineNodes(nodes),
         defineMarks(marks),
-        defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
-        definePlugin(answering),
+        automergeSync({ handle, path, adapter: basicSchemaAdapter }),
+        plugins.of(answering),
         transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions) if (tr.docChanged) seen.push({ text: tr.doc.textContent, remote: isRemoteTransaction(tr, state) });
         }),

@@ -1,7 +1,7 @@
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { defineFacet, type Extension, facetValue } from "./facet";
+import { Facet, type Extension, facetValue } from "./facet";
 import { dispatchFilter } from "./config";
 import { type EffectType, effectValues, historyComposition } from "./transaction";
 
@@ -109,7 +109,7 @@ export interface TransactionUpdate {
 export type TransactionListener = (update: TransactionUpdate) => void;
 
 /** Listeners told of each dispatch a view shows, after it draws it, as CodeMirror's `EditorView.updateListener`. */
-export const transactionListener = defineFacet<TransactionListener>({ name: "transactionListener" });
+export const transactionListener = Facet.define<TransactionListener>({ name: "transactionListener" });
 
 /** A listener for each value of `type` a view's transactions carry. */
 export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension {

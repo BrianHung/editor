@@ -1,19 +1,19 @@
-import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
-import { defineBlockWidth } from "@editor-components/extensions/block-width";
-import { pasteLinkChoices } from "@editor-components/extensions/link";
-import { defineMediaBlock, insertMedia } from "@editor-components/media";
+import { defineNodes, plugins, Priority, union, withPriority } from "@editor-components/core";
+import { blockType } from "@editor-components/extensions/block-types";
+import { blockWidth } from "@editor-components/extensions/block-width";
+import { pasteLinkChoice } from "@editor-components/extensions/link";
+import { mediaBlock, insertMedia } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
-import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
+import { type EmbedProvider, embedProvider, genericProvider } from "./providers";
 import { bookmarkSpec, embedSpec } from "./schema";
 
 export { convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
 export type { BookmarkMetadata, FetchBookmark } from "./plugin";
-export { type EmbedMatch, type EmbedProvider, embedProviders, genericProvider } from "./providers";
+export { type EmbedMatch, type EmbedProvider, embedProvider, genericProvider } from "./providers";
 export { type BookmarkAttrs, bookmarkSpec, type EmbedAttrs, embedSerializer, embedSpec } from "./schema";
 
-/** Options for `defineEmbed`. */
+/** Options for `embed`. */
 export interface EmbedOptions {
   /**
    * The sites whose links embed, in the order they're tried: your own, or the registry's
@@ -25,7 +25,7 @@ export interface EmbedOptions {
   generic?: boolean | undefined;
   /**
    * What an `https:` link pasted on an empty line does: `"menu"` leaves it a link and offers
-   * Bookmark, and Embed when a provider takes it, in the paste menu (`pasteLinkChoices` from
+   * Bookmark, and Embed when a provider takes it, in the paste menu (`pasteLinkChoice` from
    * `@editor-components/extensions/link`); `"embed"` embeds it at once when a provider takes it;
    * `"link"` leaves it to the text, offering neither. Undo after either turns it back into the link.
    * Image and video addresses go first (media's `pasteMediaURL`). Default `"menu"`.
@@ -42,12 +42,12 @@ export interface EmbedOptions {
  * Embeds, pages from the `providers` in sandboxed frames, and bookmarks, links as cards: media
  * blocks with captions. The nodes render as plain `<figure>`s; `defineEmbedViews()` draws them.
  */
-export function defineEmbed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
+export function embed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
     defineNodes({ embed: embedSpec, bookmark: bookmarkSpec }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
-    defineBlockWidth({ type: "embed" }),
-    defineMediaBlock({
+    blockWidth({ type: "embed" }),
+    mediaBlock({
       name: "embed",
       source: "url",
       link: (url, state) => {
@@ -59,21 +59,21 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
         pasteLink: pasteEmbedLink((link) => pasteAs("embed", link)),
       }),
     }),
-    defineMediaBlock({ name: "bookmark", source: "url" }),
-    ...given.map((provider) => embedProviders.of(provider)),
+    mediaBlock({ name: "bookmark", source: "url" }),
+    ...given.map((provider) => embedProvider.of(provider)),
     ...(paste === "menu"
       ? [
-          pasteLinkChoices.of({ kind: "bookmark", command: (link) => pasteAs("bookmark", link) }),
-          pasteLinkChoices.of({ kind: "embed", command: (link) => pasteAs("embed", link) }),
+          pasteLinkChoice.of({ kind: "bookmark", command: (link) => pasteAs("bookmark", link) }),
+          pasteLinkChoice.of({ kind: "embed", command: (link) => pasteAs("embed", link) }),
         ]
       : []),
     // Last of all: any link the others don't take.
-    ...(generic ? [withPriority(embedProviders.of(genericProvider), Priority.lowest)] : []),
+    ...(generic ? [withPriority(embedProvider.of(genericProvider), Priority.lowest)] : []),
     withPriority(
-      definePlugin(() => embedPlugins({ fetchBookmark })),
+      plugins.of(() => embedPlugins({ fetchBookmark })),
       Priority.high,
     ),
-    blockTypes.of({
+    blockType.of({
       id: "embed",
       title: "Embed",
       description: "Embed a page from a link.",

@@ -6,12 +6,12 @@ import type { Attrs, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import type { PastedLink } from "@editor-components/extensions/link";
 import { isCaptioned } from "./plugin";
-import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
+import { embedProvider, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 import { linkedURLOf } from "./schema";
 
 /** The link's frame, from the editor's providers; null when none takes it. */
-export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProviders));
+export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProvider));
 
 /** An embed's attributes for a resolved link: a new frame starts at its provider's size and shape. */
 export const frameAttrs = (resolved: ResolvedEmbed): Partial<EmbedAttrs> => ({ url: resolved.url, aspectRatio: resolved.aspectRatio, height: null });

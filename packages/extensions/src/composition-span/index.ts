@@ -1,4 +1,4 @@
-import { definePlugin } from "@editor-components/core";
+import { plugins } from "@editor-components/core";
 import { imeSpan } from "prosemirror-safari-ime-span";
 
 /**
@@ -7,4 +7,4 @@ import { imeSpan } from "prosemirror-safari-ime-span";
  * composition ends, if the block was left empty and has `position: relative` (a toggle list's
  * first line, a toggle heading, a table cell). Nothing in other browsers.
  */
-export const defineCompositionSpan = () => definePlugin(imeSpan);
+export const compositionSpan = () => plugins.of(imeSpan);

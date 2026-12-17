@@ -1,17 +1,17 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AllSelection, type Command, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { createPortal } from "react-dom";
-import { defineBubbleMenu, closeBubbleMenu, focusToolbar } from "../src";
+import { bubbleMenu, closeBubbleMenu, focusToolbar } from "../src";
 import { Toolbar, useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineBubbleMenu());
+const extension = union(basicSetup(), bubbleMenu());
 
 let view: EditorView;
 function Probe() {

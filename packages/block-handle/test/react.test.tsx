@@ -1,13 +1,13 @@
 import { addEffects, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { BlockSelection, defineBlockSelection } from "@editor-components/block-selection";
-import { defineBlockHandle } from "../src";
+import { BlockSelection, blockSelection } from "@editor-components/block-selection";
+import { blockHandle } from "../src";
 import { type UseBlockHandle, useBlockHandle } from "../src/react";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
@@ -16,7 +16,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const extension = union(defineBasicExtension(), defineBlockHandle());
+const extension = union(basicSetup(), blockHandle());
 let view: EditorView;
 let handle: UseBlockHandle;
 let renders = 0;
@@ -131,7 +131,7 @@ test("the handle hides while text in its block is selected, as the formatting to
 });
 
 test("⌘/ with blocks selected opens the menu for all of them, keeping them selected", async () => {
-  await mount(union(defineBasicExtension(), defineBlockSelection(), defineBlockHandle()));
+  await mount(union(basicSetup(), blockSelection(), blockHandle()));
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "/", ctrlKey: true })));

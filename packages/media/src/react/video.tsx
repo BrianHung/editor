@@ -57,7 +57,7 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
 
 /**
  * Videos drawn with React: `VideoView`, or a view of your own (`component`) built on `MediaBlock`'s
- * parts. Add with `defineVideo()`; build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
+ * parts. Add with `video()`; build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
  */
 export function defineVideoViews({ component = VideoView }: MediaViewsOptions = {}) {
   return defineNodeComponents({ video: component });

@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import type { CSSProperties } from "react";
 import { TableControls } from "@/components/ui/table-controls";
 
-const extension = union(defineBasicExtension(), defineTable());
+const extension = union(basicSetup(), table());
 
 const content = `
   <table>

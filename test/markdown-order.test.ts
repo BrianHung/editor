@@ -1,22 +1,22 @@
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineCodeBlock } from "@editor-components/code-block";
+import { basicSetup } from "@editor-components/basic";
+import { codeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineColumns } from "@editor-components/columns";
+import { columns } from "@editor-components/columns";
 import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
 import { createState, type Extension, union } from "@editor-components/core";
-import { defineCallout } from "@editor-components/extensions/callout";
+import { callout } from "@editor-components/extensions/callout";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
-import { defineEmbed } from "@editor-components/embed";
+import { embed } from "@editor-components/embed";
 import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
-import { defineImage, defineVideo } from "@editor-components/media";
+import { image, video } from "@editor-components/media";
 import { defineMediaMarkdown } from "@editor-components/media/markdown";
 import type { Node, NodeType } from "prosemirror-model";
 import { describe, expect, test } from "vitest";
 
 // Markdown rules that rewrite tokens run in the order their extensions are added: each must read
 // the others' tokens, whatever that order is.
-const parts = [defineCallout(), defineColumns(), defineCodeBlock(), defineImage(), defineVideo(), defineEmbed()];
+const parts = [callout(), columns(), codeBlock(), image(), video(), embed()];
 const rules: [string, () => Extension][] = [
   ["extensions", defineExtensionsMarkdown],
   ["columns", defineColumnsMarkdown],
@@ -29,7 +29,7 @@ const orders = (items: typeof rules): (typeof rules)[] =>
 const formatsOf = (lists: "nested" | "flat") =>
   orders(rules).map((order) => ({
     name: order.map(([name]) => name).join(", "),
-    markdown: markdownOf(createState(union(defineBasicExtension({ lists }), ...parts, ...order.map(([, define]) => define())))),
+    markdown: markdownOf(createState(union(basicSetup({ lists }), ...parts, ...order.map(([, define]) => define())))),
   }));
 const formats = formatsOf("nested");
 

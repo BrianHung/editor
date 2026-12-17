@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -38,7 +38,7 @@ test.each([
 ])("text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it", async (char, after) => {
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
-    <Editor.Root extension={defineBasicExtension({ blockquote: { trigger: ">" } })} defaultContent="<p>one</p><p></p>">
+    <Editor.Root extension={basicSetup({ blockquote: { trigger: ">" } })} defaultContent="<p>one</p><p></p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -60,7 +60,7 @@ test.each([
 
 async function mount(content: string) {
   render(
-    <Editor.Root extension={defineBasicExtension()} defaultContent={content}>
+    <Editor.Root extension={basicSetup()} defaultContent={content}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

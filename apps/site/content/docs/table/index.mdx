@@ -73,11 +73,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineTable, insertTable } from "@editor-components/table";
+import { basicSetup } from "@editor-components/basic";
+import { table, insertTable } from "@editor-components/table";
 import { TableControls } from "@/components/ui/table-controls";
 
-const extension = union(defineBasicExtension(), defineTable());
+const extension = union(basicSetup(), table());
 ```
 
 ```tsx
@@ -127,11 +127,11 @@ export function MyTableControls() {
 
 A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `toggleTableHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
 
-A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `defineTable({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
+A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `table({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
 
 ## Width and scrolling
 
-Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border; the width is kept in its cells' `colwidth`. `defineTable({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
+Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border; the width is kept in its cells' `colwidth`. `table({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
 
 <AttrTable head={["Token", "Default", "What it is"]} rows={api.tableTokens} />
 
@@ -158,7 +158,7 @@ App buttons can read the table at the cursor with `useEditorState` and run `togg
 
 ### Fixed columns
 
-`defineTable({ resizable: false })` leaves out the column resize handles, and `--editor-table-column-width` sets each column's width. A table wider than its box scrolls sideways:
+`table({ resizable: false })` leaves out the column resize handles, and `--editor-table-column-width` sets each column's width. A table wider than its box scrolls sideways:
 
 <ComponentPreview code={fixedColumnsDemo}>
   <TableFixedColumns />

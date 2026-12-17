@@ -2,8 +2,8 @@
 import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, defineNodes, defineNodeViews, getHTML, union } from "@editor-components/core";
-import { defineBlockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
+import { createState, defineNodes, nodeViews, getHTML, union } from "@editor-components/core";
+import { blockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
 
 const nodes = defineNodes({
   doc: { content: "block+" },
@@ -15,8 +15,8 @@ const nodes = defineNodes({
 test("a block's width is its layout attribute, in and out of HTML, and data-layout on its element even when a view draws it", () => {
   const extension = union(
     nodes,
-    defineBlockWidth({ type: "box", widths: ["wide"] }),
-    defineNodeViews({
+    blockWidth({ type: "box", widths: ["wide"] }),
+    nodeViews.of({
       box: () => {
         const dom = document.createElement("div");
         return { dom, contentDOM: dom };
@@ -47,7 +47,7 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
 });
 
 test("an edit decorates again only the blocks it wrote; the others' decorations are mapped", () => {
-  let state = createState(union(nodes, defineBlockWidth({ type: "box" })), {
+  let state = createState(union(nodes, blockWidth({ type: "box" })), {
     content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
   });
   const decorations = (s: typeof state) => s.plugins.map((p) => p.props.decorations?.call(p, s)).find((d) => d) as DecorationSet;
@@ -82,7 +82,7 @@ test("an edit decorates again only the blocks it wrote; the others' decorations 
 });
 
 test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps every block's width", () => {
-  let state = createState(union(nodes, defineBlockWidth({ type: "box" })), {
+  let state = createState(union(nodes, blockWidth({ type: "box" })), {
     content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
   });
   const decorations = (s: typeof state) => s.plugins.map((p) => p.props.decorations?.call(p, s)).find((d) => d) as DecorationSet;

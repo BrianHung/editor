@@ -1,11 +1,11 @@
-import { defineInputRule, defineNodes, deleteBackward, isInCode, union } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { inputRule, defineNodes, deleteBackward, isInCode, union } from "@editor-components/core";
+import { blockType, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import type { ToggleLabels } from "../toggle-list/fold";
-import { defineFolding } from "../toggle-list/fold-plugin";
+import { folding } from "../toggle-list/fold-plugin";
 
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";
@@ -117,7 +117,7 @@ const backspaceToHeading: Command = (state, dispatch) => {
   return unsetToggleHeading(state, dispatch);
 };
 
-/** Options for `defineToggleHeading`. */
+/** Options for `collapsibleHeading`. */
 export interface ToggleHeadingOptions {
   /** The arrow's name for screen readers. Shared with toggle lists: the first extension's holds. */
   labels?: Partial<ToggleLabels> | undefined;
@@ -127,9 +127,9 @@ export interface ToggleHeadingOptions {
  * Toggle headings: a heading whose blocks fold away under it, as a toggle list's do. `> ` at the
  * start of a heading makes it one, as does `setToggleHeading({ level })`; Enter at the end of an
  * open one starts the first block inside, ⌘Enter folds it, and Backspace at its start makes it a
- * plain heading again. Needs defineHeading; works with or without defineToggleList.
+ * plain heading again. Needs heading; works with or without collapsibleList.
  */
-export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
+export function collapsibleHeading({ labels }: ToggleHeadingOptions = {}) {
   return union(
     defineNodes({
       toggle_heading: {
@@ -140,9 +140,9 @@ export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
         toDOM: () => ["div", { "data-node": "toggle_heading" }, 0],
       },
     }),
-    defineFolding(labels),
+    folding(labels),
     deleteBackward.handler(backspaceToHeading),
-    defineInputRule(
+    inputRule.of(
       () =>
         new InputRule(/^>\s$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);
@@ -152,7 +152,7 @@ export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
         }),
     ),
     ...[1, 2, 3, 4].map((level) =>
-      blockTypes.of({
+      blockType.of({
         id: `toggle-heading-${level}`,
         title: `Toggle heading ${level}`,
         description: `Hide content inside ${["a large", "a medium", "a small", "the smallest"][level - 1]} heading.`,

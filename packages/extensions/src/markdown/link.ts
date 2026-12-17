@@ -1,4 +1,4 @@
-import { defineMarkdown, type MarkSerializerSpec } from "@editor-components/markdown";
+import { markdownRules, type MarkSerializerSpec } from "@editor-components/markdown";
 import { defaultMarkWriter } from "./defaults";
 import { linkAttrsOf } from "@editor-components/extensions/link";
 
@@ -31,7 +31,7 @@ const link: MarkSerializerSpec = {
  * space is `[text](<a b.html>)`. Bare addresses read as links, as on GitHub.
  */
 export const defineLinkMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     marks: { link },
     tokens: { link: { mark: "link", getAttrs: (token) => ({ href: token.attrGet("href"), title: token.attrGet("title") || null }) } },
   });

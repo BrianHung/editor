@@ -84,7 +84,7 @@ export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function
 
 /**
  * File blocks drawn with React: `FileView`, or a view of your own (`component`) built on
- * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Add with `defineFile()`; build the picker from `useFilePicker`.
+ * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Add with `file()`; build the picker from `useFilePicker`.
  */
 export function defineFileViews({ component = FileView }: MediaViewsOptions = {}) {
   return defineNodeComponents({ file: component });

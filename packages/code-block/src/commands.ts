@@ -16,7 +16,7 @@ const INDENT = "  ";
  */
 export const setCodeBlock = defineCommand({ name: "setCodeBlock", keys: ["Mod-Alt-c"], priority: Priority.default });
 
-/** What `setCodeBlock` runs: `defineCodeBlock` adds it as its handler. */
+/** What `setCodeBlock` runs: `codeBlock` adds it as its handler. */
 export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
 
 /**

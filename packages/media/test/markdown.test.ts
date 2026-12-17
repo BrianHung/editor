@@ -1,13 +1,13 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
 import { DOMParser } from "prosemirror-model";
 import { expect, test } from "vitest";
-import { defineFile, defineImage, defineVideo } from "../src";
+import { file, image, video } from "../src";
 import { defineMediaMarkdown } from "../src/markdown";
 
-const extension = union(defineBasicExtension(), defineImage(), defineVideo(), defineFile(), defineExtensionsMarkdown(), defineMediaMarkdown());
+const extension = union(basicSetup(), image(), video(), file(), defineExtensionsMarkdown(), defineMediaMarkdown());
 const state = createState(extension);
 const markdown = markdownOf(state);
 const { schema } = state;

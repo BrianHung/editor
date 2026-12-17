@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import {
-  defineClipboard,
+  clipboard,
   type PastedBlock,
   type PastedBlockContext,
   parsersOf,
@@ -10,8 +10,8 @@ import {
 } from "@editor-components/extensions/clipboard";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { defineDoc } from "../src/doc";
-import { defineParagraph } from "../src/paragraph";
+import { doc } from "../src/doc";
+import { paragraph } from "../src/paragraph";
 import { defineText } from "../src/text";
 
 // A package adding another editor's format, as one would from outside: it merges a source into
@@ -49,10 +49,10 @@ function wikiToHTML(data: string, doc: Document, state: EditorState): string | n
 test("a source of your own is read when its data is pasted, through its own parsers", () => {
   const { view } = setup(
     union(
-      defineDoc(),
+      doc(),
       defineText(),
-      defineParagraph(),
-      defineClipboard(),
+      paragraph(),
+      clipboard(),
       pasteSourceReaders.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
       pastedBlockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
     ),

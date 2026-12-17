@@ -5,10 +5,10 @@ import { useEmojiStore } from "emoji-components";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 /**
- * The emoji data this editor uses: the store `defineEmoji({ store })` was given, else
+ * The emoji data this editor uses: the store `emoji({ store })` was given, else
  * emoji-components' store (an `EmojiProvider`'s, or its shared one), which it supplies to the
  * editor as it mounts, so the `:shortcode:` rule, the `:` list and the picker share a skin tone and
- * frequently used emoji. Re-renders when the data loads. The editor loads it, when `defineEmoji`
+ * frequently used emoji. Re-renders when the data loads. The editor loads it, when `emoji`
  * says; drawn with no view (`Editor.Static`), this does.
  */
 export function useEditorEmojiStore(): EmojiStore {

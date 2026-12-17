@@ -1,9 +1,9 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
 import { EditorCalendar } from "@/components/ui/editor-calendar";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 /** A calendar beside the text: a picked day goes in at the cursor. */
 function DayPicker() {

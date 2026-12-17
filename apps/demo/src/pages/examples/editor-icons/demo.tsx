@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export function EditorIconsDemo() {
   return (

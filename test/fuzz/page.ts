@@ -1,12 +1,12 @@
-import { addComment, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
-import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { addComment, commentsOf, comments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
+import { Compartment, mode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { defineFocusMode } from "@editor-components/extensions/focus-mode";
-import { defineInvisibleCharacters } from "@editor-components/extensions/invisible-characters";
+import { focusMode } from "@editor-components/extensions/focus-mode";
+import { invisibleCharacters } from "@editor-components/extensions/invisible-characters";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { markdownOf } from "@editor-components/markdown";
-import { defineSuggestions } from "@editor-components/review";
+import { suggestions } from "@editor-components/review";
 import {
   clearTableLine,
   deleteTableLine,
@@ -22,19 +22,19 @@ import { redoDepth, undoDepth } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
 import { AllSelection, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { CellSelection, mergeCells, splitCell, TableMap } from "prosemirror-tables";
-import { definePage } from "@/components/page-editor";
+import { page } from "@/components/page-editor";
 import { type Action, numbers, pick, random } from "./kit";
 
 /** The Notion demo's page: flat lists, Tab nesting, a title, comments; with suggestions and modes, and a compartment to swap. */
-export const extras = defineCompartment("fuzz-extras");
+export const extras = Compartment.define("fuzz-extras");
 export const pageExtension = union(
-  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", lists: "flat", blockKeys: { tabNests: true } }),
-  defineComments(),
-  defineSuggestions(),
-  defineMode(),
+  page({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", lists: "flat", blockKeys: { tabNests: true } }),
+  comments(),
+  suggestions(),
+  mode(),
   extras.of(union()),
 );
-const swapped = union(defineInvisibleCharacters(), defineFocusMode());
+const swapped = union(invisibleCharacters(), focusMode());
 
 /** A page with one of most blocks, folded and open toggles among them. */
 export const START = [

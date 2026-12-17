@@ -1,4 +1,4 @@
-import { addEffects, ariaKeyShortcuts, defineCommand, defineEffect, definePlugin, effectValues, keysOf, Priority, union } from "@editor-components/core";
+import { addEffects, ariaKeyShortcuts, defineCommand, Effect, plugins, effectValues, keysOf, Priority, union } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
@@ -12,16 +12,16 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = defineEffect<BubbleMenuState>();
+const setState = Effect.define<BubbleMenuState>();
 
 /**
  * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
  * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
  * listens with `useEffectListener(toolbarFocusRequested, …)`.
  */
-export const toolbarFocusRequested = defineEffect<null>();
+export const toolbarFocusRequested = Effect.define<null>();
 
-/** The bubble menu's state, or null in an editor without `defineBubbleMenu`. */
+/** The bubble menu's state, or null in an editor without `bubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
 
 /**
@@ -62,9 +62,9 @@ function shortcuts(state: EditorState): Record<string, string> {
  * it, as the editable's `aria-keyshortcuts` says while something is selected. `useBubbleMenu` in
  * `/react` reads it.
  */
-export function defineBubbleMenu() {
+export function bubbleMenu() {
   return union(
-    definePlugin(
+    plugins.of(
       new Plugin<BubbleMenuState>({
         key,
         state: {

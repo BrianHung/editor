@@ -1,4 +1,4 @@
-import { defineKeymap, definePlugin, deleteBackward, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, plugins, deleteBackward, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { pasteOneLine } from "@editor-components/core/internal";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { isSafeURL } from "@editor-components/extensions/link";
@@ -60,14 +60,14 @@ const mediaBase: Extension =
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   withPriority(
     union(
-      definePlugin(() => mediaPlugin()),
+      plugins.of(() => mediaPlugin()),
       measureMedia,
-      defineKeymap((ctx) => {
+      keymap.of((ctx) => {
         const names = new Set(ctx.facet(mediaBlocks).map((spec) => spec.name));
         return mediaKeys((node) => names.has(node.type.name)).keys;
       }),
       mediaFiles,
-      definePlugin(
+      plugins.of(
         new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } }),
       ),
       enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
@@ -80,4 +80,4 @@ const mediaBase: Extension =
  * Make `name` a media block. Added once per node type; the shared plugin and keys come once, with
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
  */
-export const defineMediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlocks.of(spec), mediaBase);
+export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlocks.of(spec), mediaBase);

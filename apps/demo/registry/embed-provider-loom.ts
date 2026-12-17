@@ -1,6 +1,6 @@
 import type { EmbedProvider } from "@editor-components/embed";
 
-/** Loom: `loom.com/share/<id>` and `loom.com/embed/<id>` recordings, 16:9. Pass it to `defineEmbed({ providers: [loom] })`. */
+/** Loom: `loom.com/share/<id>` and `loom.com/embed/<id>` recordings, 16:9. Pass it to `embed({ providers: [loom] })`. */
 export const loom: EmbedProvider = {
   name: "loom",
   title: "Loom",

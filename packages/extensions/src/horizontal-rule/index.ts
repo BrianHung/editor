@@ -1,5 +1,5 @@
-import { defineInputRule, defineNodes, insertNode, isInCode, union } from "@editor-components/core";
-import { blockTypes } from "../block-types";
+import { inputRule, defineNodes, insertNode, isInCode, union } from "@editor-components/core";
+import { blockType } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
@@ -8,10 +8,10 @@ import { nodeType } from "../utils/schema";
 export const insertHorizontalRule: Command = insertNode("horizontal_rule");
 
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line. */
-export function defineHorizontalRule() {
+export function horizontalRule() {
   return union(
     defineNodes({ horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } }),
-    defineInputRule(
+    inputRule.of(
       ({ schema }) =>
         new InputRule(/^---$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);
@@ -21,7 +21,7 @@ export function defineHorizontalRule() {
           return state.tr.delete(start, end).insert($start.before(), hr.create());
         }),
     ),
-    blockTypes.of({
+    blockType.of({
       id: "divider",
       title: "Divider",
       description: "Visually divide blocks.",

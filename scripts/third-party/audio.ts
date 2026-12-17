@@ -1,7 +1,7 @@
 // A media block of a package's own: its node, its spec in `mediaBlocks`, and its attributes merged
 // into `MediaBlockAttrs`, so `insertMedia("audio", …)` is typed by them.
 import { defineNodes, union } from "@editor-components/core";
-import { defineMediaBlock } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 
 export interface AudioAttrs {
   src: string;
@@ -14,7 +14,7 @@ declare module "@editor-components/media" {
   }
 }
 
-export const defineAudio = () =>
+export const audio = () =>
   union(
     defineNodes({
       audio: {
@@ -26,5 +26,5 @@ export const defineAudio = () =>
         toDOM: (node) => ["figure", { "data-node": "audio" }, ["audio", { src: node.attrs.src, controls: "" }], ["figcaption", 0]],
       },
     }),
-    defineMediaBlock({ name: "audio", accept: (file) => file.type.startsWith("audio/") }),
+    mediaBlock({ name: "audio", accept: (file) => file.type.startsWith("audio/") }),
   );

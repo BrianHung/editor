@@ -1,9 +1,9 @@
-import { defineComposer, type SentMessage } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { createState, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { Schema } from "prosemirror-model";
 import * as React from "react";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
 /** What was sent, in a list under the box. */
 function Sent({ messages }: { messages: string[] }) {
@@ -15,8 +15,8 @@ function Sent({ messages }: { messages: string[] }) {
   ));
 }
 
-/** The message's nodes and marks, as `defineMessage()` makes them. */
-const messageSchema: Schema = createState(defineMessage()).schema;
+/** The message's nodes and marks, as `message()` makes them. */
+const messageSchema: Schema = createState(message()).schema;
 
 /**
  * A schema the app made apart from the box, as a collaboration binding's is: the message's nodes,
@@ -36,12 +36,12 @@ const appSchema = new Schema({
 
 /** A box in the app's own schema: `Editor.Root`'s `schema`, and the message sent in it. */
 export function OwnSchemaDemo() {
-  const [message] = React.useState(() => union(defineComposer(), defineMessage()));
+  const [messageText] = React.useState(() => union(composer(), message()));
   const [sent, setSent] = React.useState<string[]>([]);
   const record = ({ text, doc }: SentMessage) => setSent((s) => [...s, `${text}${doc.type.schema === appSchema ? " (in the app's schema)" : ""}`]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <Editor.Root extension={message} schema={appSchema}>
+      <Editor.Root extension={messageText} schema={appSchema}>
         <MessageComposer placeholder="Message in the app's schema" onSend={record}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

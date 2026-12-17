@@ -67,11 +67,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineFind } from "@editor-components/find";
+import { basicSetup } from "@editor-components/basic";
+import { find } from "@editor-components/find";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
 
-const extension = union(defineBasicExtension(), defineFind());
+const extension = union(basicSetup(), find());
 ```
 
 ```tsx

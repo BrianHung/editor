@@ -63,7 +63,7 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
 
 /**
  * Images drawn with React: `ImageView`, or a view of your own (`component`) built on `MediaBlock`'s
- * parts. Add with `defineImage()`; build the toolbar and picker from `useImageToolbar` and
+ * parts. Add with `image()`; build the toolbar and picker from `useImageToolbar` and
  * `useImagePicker`. Images in a line keep their plain `<img>`.
  */
 export function defineImageViews({ component = ImageView }: MediaViewsOptions = {}) {

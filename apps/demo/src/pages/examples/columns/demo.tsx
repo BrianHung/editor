@@ -1,12 +1,12 @@
-import { defineColumns } from "@editor-components/columns";
+import { columns } from "@editor-components/columns";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = union(defineBasicExtension(), defineColumns());
+const extension = union(basicSetup(), columns());
 
 const content = `
   <div data-node="column_list">

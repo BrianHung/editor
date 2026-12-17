@@ -1,4 +1,4 @@
-import { defineFacet, type Facet, facetValue } from "@editor-components/core";
+import { Facet, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -21,7 +21,7 @@ export interface MediaSize {
 
 /**
  * A node type that is a media block: selected whole, with its caption as its inline content, a
- * picker for its source, and (with `accept`) files that become one. Add with `defineMediaBlock`.
+ * picker for its source, and (with `accept`) files that become one. Add with `mediaBlock`.
  */
 export interface MediaBlockSpec {
   /** The node's name: `"image"`. */
@@ -30,7 +30,7 @@ export interface MediaBlockSpec {
   source?: string | undefined;
   /** Which files it takes, when pasted, dropped or chosen. None without it. */
   accept?: ((file: File) => boolean) | undefined;
-  /** Where its files upload. Default: the app's (`defineMediaUpload`), else a `data:` URL. */
+  /** Where its files upload. Default: the app's (`mediaUpload`), else a `data:` URL. */
   upload?: MediaUpload | undefined;
   /** The attributes a block takes from its file as it goes in (its name, size and type). */
   fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
@@ -68,11 +68,11 @@ export interface MediaBlockSpec {
   pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
 }
 
-/** The options `defineImage`, `defineVideo` and `defineFile` take for their files: `defineImage({ upload })`. */
+/** The options `image`, `video` and `file` take for their files: `image({ upload })`. */
 export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 
-/** The media blocks an editor has: `defineMediaBlock` adds to it. */
-export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({ name: "mediaBlocks" });
+/** The media blocks an editor has: `mediaBlock` adds to it. */
+export const mediaBlocks: Facet<MediaBlockSpec> = Facet.define<MediaBlockSpec>({ name: "mediaBlocks" });
 
 /** The spec of a media block's node type, or undefined when it isn't one. */
 export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | undefined {

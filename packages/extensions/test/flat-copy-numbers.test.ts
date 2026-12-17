@@ -1,15 +1,15 @@
-import { defineDoc } from "../src/doc";
+import { doc } from "../src/doc";
 import { defineText } from "../src/text";
-import { defineParagraph } from "../src/paragraph";
+import { paragraph } from "../src/paragraph";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { defineClipboard } from "../src/clipboard";
+import { clipboard } from "../src/clipboard";
 import { clipboardText } from "../src/clipboard/copy";
-import { defineFlatList } from "../src/flat-list";
+import { flatList } from "../src/flat-list";
 
 test("part of a flat numbered list counts from the first item copied, as a nested one does", () => {
-  const flat = union(defineDoc(), defineText(), defineParagraph(), defineFlatList(), defineClipboard({ plainText: "lines" }));
+  const flat = union(doc(), defineText(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
   const ed = setup(flat, "<ol><li><p>one</p></li><li><p>two</p></li><li><p>three</p></li><li><p>four</p></li></ol>");
   // From inside "three" to inside "four".
   let from = 0;

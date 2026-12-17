@@ -1,15 +1,15 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { type BookmarkMetadata, defineEmbed, insertBookmark } from "../src";
+import { type BookmarkMetadata, embed, insertBookmark } from "../src";
 
 test("a bookmark lookup under way survives the editor's plugins changing (a compartment reconfigured), as an upload does", async () => {
   const lookups: { signal: AbortSignal; answer: (meta: BookmarkMetadata | null) => void }[] = [];
   const { view, destroy } = setup(
     union(
-      defineBasicExtension(),
-      defineEmbed({
+      basicSetup(),
+      embed({
         // A lookup that stops when its signal aborts, as fetch does.
         fetchBookmark: (_url, signal) =>
           new Promise((resolve, reject) => {

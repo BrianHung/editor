@@ -9,7 +9,7 @@ CSS tokens for the style, and components you copy into your project and own.
 1. **Plain ProseMirror in, plain ProseMirror out.**
    - Any `NodeSpec`, `MarkSpec` or `Plugin` from the wild drops in as it is:
      `defineNodes(nodes)` from prosemirror-schema-basic, `defineNodes(tableNodes(…))`,
-     `definePlugin(dropCursor())`, or another editor's whole `schema.spec`.
+     `plugins.of(dropCursor())`, or another editor's whole `schema.spec`.
    - The state and the view are ProseMirror's own, and there is no editor object of ours wrapping
      them. Helpers are functions of a state or a view (`isActive(view, "heading")`), and commands are
      ProseMirror `Command`s, so `toggleBold(view.state, view.dispatch)` and anything from
@@ -23,9 +23,9 @@ CSS tokens for the style, and components you copy into your project and own.
      filter, keymap, input rule, node view and component (a React node view, drawn by
      react-prosemirror). `resolveExtension` turns them into a schema and plugins; `createState` into an
      `EditorState`.
-   - A mode (`defineMode`: edit, suggest, comment or view) in a compartment, enforced by one
+   - A mode (`mode`: edit, suggest, comment or view) in a compartment, enforced by one
      `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
-   - Effects (`defineEffect`) and listeners (`transactionListener`) as CodeMirror has them. An
+   - Effects (`Effect.define`) and listeners (`transactionListener`) as CodeMirror has them. An
      effect that holds a position has a `map`, as `StateEffect.define({ map })` does, so it moves
      when its transaction is applied after other changes. Listeners hear what a view applied, which
      the view records where it dispatches (`dispatchTransaction`, `recordTransactions`), so a plugin's
@@ -100,7 +100,7 @@ the one `new Schema({ nodes })` takes. Compared with the alternatives:
   prosemirror-schema-basic, prosemirror-tables or another editor's `schema.spec.nodes` is already
   the input.
 
-The one addition over ProseMirror is `defineNodeAttr`: one extension adding an attribute to another's
+The one addition over ProseMirror is `nodeAttr.of`: one extension adding an attribute to another's
 node (block ids on every block). ProseMirror has no way to do that short of rebuilding the spec.
 
 ## Lists
@@ -115,8 +115,8 @@ There are two list models, and a document uses one.
   to-do can hold its own list, and turning one item into another kind leaves its neighbours alone.
   Its commands are the library's own (`createSplitListCommand`, `createIndentListCommand`).
 
-Pick flat with `defineBasicExtension({ lists: "flat" })`, or add `defineFlatList()` in place of
-`defineList()`, `defineChecklist()` and `defineToggleList()`. Both models read and write the same
+Pick flat with `basicSetup({ lists: "flat" })`, or add `flatList()` in place of
+`list()`, `checklist()` and `collapsibleList()`. Both models read and write the same
 Markdown and HTML. A style draws both from the same tokens (`--editor-list-indent`,
 `--editor-list-bullet-1` to `-6`, `--editor-list-number-1` to `-6`), so a page looks the same in
 either.
@@ -134,7 +134,7 @@ is a few lines over ProseMirror.
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `getHTML(doc)`, `getText(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |
 | Lexical | Behaviour as React components that register while mounted (`<HistoryPlugin />`) | `useExtension(ext)` in any component: a menu brings its keys |
-| BlockNote | Something good out of the box | `defineBasicExtension()` with familiar block-editor keys, and copy-paste components for the rest |
+| BlockNote | Something good out of the box | `basicSetup()` with familiar block-editor keys, and copy-paste components for the rest |
 
 We leave:
 
@@ -160,7 +160,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 
 - **Extensions.** `define<Feature>(options?)` returns an `Extension`. Its options are one object,
   never positional arguments. A map from node names to what draws them is that one object, as
-  ProseMirror's `nodeViews` prop is: `defineNodeViews({ table: (node) => new TableView(node) })`,
+  ProseMirror's `nodeViews` prop is: `nodeViews.of({ table: (node) => new TableView(node) })`,
   `defineNodeComponents({ image: ImageView })`.
 - **Commands.** `<verb><Noun>(args)` returns a ProseMirror `Command`: `toggleHeading({ level: 2 })`.
   A command ProseMirror's own packages export keeps its name only with their signature
@@ -168,12 +168,12 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   (`undo`, `findNext`), and one of ours that does something else has another name.
 - **Reading state.** A plugin's state, or a value worked out from a state, is `<thing>Of(state)`
   (`findOf`, `modeOf`); a yes or no is `is<Thing>(state)` (`isEditable`); at a position,
-  `<thing>At(state, pos)` (`blockIdAt`). A plugin changes its state through effects (`defineEffect`),
+  `<thing>At(state, pos)` (`blockIdAt`). A plugin changes its state through effects (`Effect.define`),
   every one of a transaction's read in order (`effectsIn(tr)`), and last-wins (`effectOf`) only for a
   kind declared `{ set: true }`; never through `tr.setMeta`.
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
   state of its own, as prosemirror-commands' do; a test runs every exported command so.
-- **Per-editor state.** A plugin factory (`definePlugin(() => …)`) runs once per editor, and
+- **Per-editor state.** A plugin factory (`plugins.of(() => …)`) runs once per editor, and
   `resolveExtension(extension, { schema, state })` hands the editor's own plugins back when it is
   reconfigured, as CodeMirror's `Configuration.resolve` reads the old state's configuration and
   builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
@@ -422,7 +422,7 @@ features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](READ
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css` | React |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`) | any JS |
 | Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry and a `styles.css` | any JS, React for `/react` |
-| `@editor-components/basic` | `defineBasicExtension()`: the extensions with code blocks, in one | any JS |
+| `@editor-components/basic` | `basicSetup()`: the extensions with code blocks, in one | any JS |
 | `apps/demo/registry` | Components for the shadcn CLI, written with the token utilities and Base UI: a page editor, a message box, toolbars and menus | your app |
 
 ## Core API

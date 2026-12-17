@@ -19,7 +19,7 @@ export interface UseDatePicker {
   open: boolean;
   /** What it holds (its `date`, `end`, `timeZone` and `format`), or null while none is open. */
   value: Filled<DateValue> | null;
-  /** The locale to write days in, from `defineDateMentions({ locale })`; undefined for the runtime's. */
+  /** The locale to write days in, from `dateMentions({ locale })`; undefined for the runtime's. */
   locale: Intl.LocalesArgument;
   /** Point it at another date (`setMentionDate`) and close the picker, focus back in the text. */
   setDate: (date: string | DateValue) => void;
@@ -49,12 +49,12 @@ const samePicker = (a: DatePicker | null, b: DatePicker | null) =>
  * The date picker of the nearest `<Editor.Root>`, opened by a click on a date mention, Enter on a
  * selected one, Alt+↓ beside one, or `/date`. It closes when focus leaves both the text and the
  * popup (Tab out, a click on another control), but not when the window itself loses focus. Throws
- * without `defineDateMentions()`.
+ * without `dateMentions()`.
  */
 export function useDatePicker(): UseDatePicker {
   const view = useEditorView();
   const has = useEditorState(hasDatePicker);
-  if (!has) throw editorError("mentions/missing-extension", "useDatePicker needs defineDateMentions() in the editor's extension.");
+  if (!has) throw editorError("mentions/missing-extension", "useDatePicker needs dateMentions() in the editor's extension.");
   const picker = useEditorState(datePickerOf, samePicker);
   const locale = useEditorState(mentionLocaleOf);
   const pos = picker?.pos ?? null;

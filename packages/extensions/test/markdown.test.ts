@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineTypography } from "../src/typography";
-import { defineBasicExtension } from "@editor-components/basic";
+import { typography } from "../src/typography";
+import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p></p>") => (current = setup(union(defineBasicExtension(), defineTypography()), content));
+const page = (content = "<p></p>") => (current = setup(union(basicSetup(), typography()), content));
 
 describe("Markdown as you type", () => {
   test("~text~ strikes, and arrows and signs replace their pairs, leaving --- for a divider", () => {

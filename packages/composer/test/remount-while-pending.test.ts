@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, dispatchTransaction, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { canSend, connectComposer, defineComposer, isSending, sendMessage } from "../src";
+import { canSend, connectComposer, composer, isSending, sendMessage } from "../src";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -23,7 +23,7 @@ const mount = (state: EditorView["state"]) => {
 // set for good: nothing can be sent from the box again.
 test("a box remounted while its send is pending can send again once it settles", async () => {
   let resolve!: () => void;
-  const first = mount(createState(union(defineComposer(), defineBasicExtension())));
+  const first = mount(createState(union(composer(), basicSetup())));
   connectComposer(first, { onSend: () => new Promise<void>((r) => (resolve = r)) });
   first.dispatch(first.state.tr.insertText("hello"));
   sendMessage(first.state, first.dispatch, first);

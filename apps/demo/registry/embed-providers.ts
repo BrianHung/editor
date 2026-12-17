@@ -9,7 +9,7 @@ import { x } from "./embed-provider-x";
 import { youtube } from "./embed-provider-youtube";
 
 /**
- * Every provider recipe, in the order they're tried: `defineEmbed({ providers })`. Leave out the
+ * Every provider recipe, in the order they're tried: `embed({ providers })`. Leave out the
  * sites you don't want, or add your own. The recipes are plain TypeScript with no import but
  * `EmbedProvider`'s type, beside this file: copy the folder anywhere, shadcn app or not.
  */

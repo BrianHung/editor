@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineFacet, effectValues, facetValue } from "@editor-components/core";
+import { addEffects, Effect, Facet, effectValues, facetValue } from "@editor-components/core";
 import { changedMapping, mapPos, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
@@ -19,7 +19,7 @@ export interface TablePreviewSpec {
 
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
 /** Sets the preview, or ends it with null. */
-export const setPreview = defineEffect<TableResizePreview | null>({
+export const setPreview = Effect.define<TableResizePreview | null>({
   map: (preview, mapping) => {
     if (!preview) return null;
     const pos = mapPos(preview.pos, mapping);
@@ -87,7 +87,7 @@ function drawPart(doc: Document, part: TablePreviewPart) {
  * wraps such a widget in an element of its own, as react-prosemirror does in a `<span>`, which a
  * table can't hold, gives widgets of its own (`@editor-components/table/react` does for React).
  */
-export const tablePreviewWidget = defineFacet<TablePreviewWidget, TablePreviewWidget>({
+export const tablePreviewWidget = Facet.define<TablePreviewWidget, TablePreviewWidget>({
   name: "tablePreviewWidget",
   combine: (inputs) =>
     inputs[0] ?? ((pos, part, spec) => Decoration.widget(pos, (view) => drawPart(view.dom.ownerDocument, part), { ...spec, ignoreSelection: true })),

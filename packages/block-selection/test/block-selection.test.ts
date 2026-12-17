@@ -1,17 +1,17 @@
-import { addEffects, createState, defineEffect, effectValues, union } from "@editor-components/core";
+import { addEffects, createState, Effect, effectValues, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
-import { defineColor, setColor } from "@editor-components/extensions/color";
+import { color, setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";
 import { toggleBulletList } from "@editor-components/extensions/list";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
-import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
+import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "../src";
 
-const extension = union(defineBasicExtension(), defineBlockSelection({ marquee: false }));
-const replacing = union(defineBasicExtension(), defineBlockSelection({ marquee: false, typingReplaces: true }));
+const extension = union(basicSetup(), blockSelection({ marquee: false }));
+const replacing = union(basicSetup(), blockSelection({ marquee: false, typingReplaces: true }));
 const { doc, p, ul, li } = tagged(extension);
 
 let current: ReturnType<typeof setup> | undefined;
@@ -153,7 +153,7 @@ test("an action on their text applies to each and leaves them selected", () => {
 
 test("prosemirror-commands' range commands run on selected blocks as they are: a mark over their text, a list around them, still selected", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
-  const { view, run } = page(start, union(extension, defineColor()));
+  const { view, run } = page(start, union(extension, color()));
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
   expect(run(keepBlockSelection(setColor("red")))).toBe(true);
   expect(view.state.doc.firstChild?.firstChild?.marks.map((m) => m.attrs.color)).toEqual(["red"]);
@@ -168,7 +168,7 @@ test("an action on their text goes out as its own transaction, meta and effects 
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
-  const noted = defineEffect<string>();
+  const noted = Effect.define<string>();
   const seen: string[] = [];
   const heading = setHeading({ level: 2 });
   const action = keepBlockSelection((state, dispatch) => {
@@ -203,7 +203,7 @@ test("another peer's edits, a block before them and text inside one, keep the sa
 });
 
 test("a margin drag survives another peer shortening the document under it", () => {
-  const { view, select } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>one</p><p>two two two</p>"));
+  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), "<p>one</p><p>two two two</p>"));
   select(view.state.doc.content.size - 1);
   const doc = view.dom.ownerDocument;
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
@@ -215,7 +215,7 @@ test("a margin drag survives another peer shortening the document under it", () 
 });
 
 test("a margin drag starts a box in an editor inside a dialog", () => {
-  const { view } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>one</p><p>two</p>"));
+  const { view } = (current = setup(union(basicSetup(), blockSelection()), "<p>one</p><p>two</p>"));
   const page = view.dom.parentElement!;
   page.setAttribute("role", "dialog");
   const doc = view.dom.ownerDocument;
@@ -323,7 +323,7 @@ test("Android's Backspace over selected blocks deletes them: its keydown (229 fo
 test("a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block", () => {
   const n = 200;
   const content = Array.from({ length: n }, (_, i) => `<p>b${i}</p>`).join("");
-  const { view } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), content));
+  const { view } = (current = setup(union(basicSetup(), blockSelection()), content));
   const doc = view.dom.ownerDocument;
   // A layout: each block 20px tall with a 10px gap, the text column from x 100 to 600.
   const starts: number[] = [];
@@ -351,7 +351,7 @@ test("a margin drag finds the blocks at the box's edges from a point, measuring 
 });
 
 test("in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none", () => {
-  const { view, select } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>b0</p><p>b1</p><p>b2</p>"));
+  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), "<p>b0</p><p>b1</p><p>b2</p>"));
   const doc = view.dom.ownerDocument;
   select(2);
   // The editor from x 0 to 700 and y 0 to 170, padded 40px above and below and 100px beside: its

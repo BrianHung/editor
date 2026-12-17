@@ -1,5 +1,5 @@
 import { openCompletionWith } from "@editor-components/autocomplete";
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { MediaUpload } from "@editor-components/media";
 import { Editor, keepFocus, useCommand } from "@editor-components/react";
@@ -8,7 +8,7 @@ import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { message, MessageComposer } from "@/components/message-composer";
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
@@ -52,7 +52,7 @@ function ModelDropdown({ value, onChange }: { value: string; onChange: (model: s
 
 /**
  * The box is a part of an editor: `Editor.Root` holds the text and the key that sends
- * (`defineComposer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
+ * (`composer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
  * opens the `/` menu, the app's own model dropdown, and send.
  */
 /** A button of the app's own that opens the `/` menu, as typing `/` would. */
@@ -73,13 +73,13 @@ function SlashButton() {
 
 /**
  * The box is a part of an editor: `Editor.Root` holds the text and the key that sends
- * (`defineComposer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
+ * (`composer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
  * opens the `/` menu, the app's own model dropdown, and send.
  */
 export function MessageComposerDemo() {
   const [model, setModel] = React.useState("Balanced");
   const [messages, setMessages] = React.useState<string[]>([]);
-  const [message] = React.useState(() => union(defineComposer({ attachments: true }), defineMessage()));
+  const [messageText] = React.useState(() => union(composer({ attachments: true }), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {messages.map((text, i) => (
@@ -88,7 +88,7 @@ export function MessageComposerDemo() {
           {text}
         </p>
       ))}
-      <Editor.Root extension={message}>
+      <Editor.Root extension={messageText}>
         <MessageComposer
           placeholder="Message"
           upload={upload}

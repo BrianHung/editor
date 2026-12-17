@@ -1,8 +1,8 @@
-import { defineAutocomplete } from "@editor-components/autocomplete";
+import { autocompletion } from "@editor-components/autocomplete";
 import { DateMentionView } from "@editor-components/mentions/react";
 import { useExtension } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
-import { defineMentionChips } from "@/components/ui/mention-chip";
+import { mentionChips } from "@/components/ui/mention-chip";
 import type { EditorIcon } from "@/components/ui/editor-icons";
 import {
   type MentionCompletion,
@@ -146,13 +146,13 @@ const userSource = mentionCompletions(users, { section: USERS });
 const issueSource = searchMentions(findIssues, { section: ISSUES_SECTION });
 
 /** The `/` and `@` completions. */
-const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource, issueSource] });
+const linearCompletions = autocompletion({ sources: [slashSource, userSource, issueSource] });
 
 /**
  * A mention in the text: an issue is a grey pill of its status, identifier and title; a date reads
  * as Linear's; anyone else is `@Name`.
  */
-export const linearMentionView = defineMentionChips({
+export const linearMentionView = mentionChips({
   kinds: { issue: { icon: ({ status }) => isStatus(status) && <StatusIcon status={status} /> } },
   fallback: DateMentionView,
 });

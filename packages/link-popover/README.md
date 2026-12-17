@@ -12,17 +12,17 @@ npm install @editor-components/link-popover @editor-components/react @editor-com
 
 ## Usage
 
-Add `defineLinkPopover()` beside `defineLink()`, then build the popover from the hook and parts. With `LinkPreview` beside it, `defineLinkPopover({ atCursor: false })` opens the popover only to edit, and the pointer's card shows a link, one card at a time. That is how Notion's page works, and the registry's page editor: a cursor resting in a link opens nothing, a pointer resting on it opens the card (its address, Copy and Edit), and from the keyboard ⌘K opens the link's field, filled with its address.
+Add `linkPopover()` beside `link()`, then build the popover from the hook and parts. With `LinkPreview` beside it, `linkPopover({ atCursor: false })` opens the popover only to edit, and the pointer's card shows a link, one card at a time. That is how Notion's page works, and the registry's page editor: a cursor resting in a link opens nothing, a pointer resting on it opens the card (its address, Copy and Edit), and from the keyboard ⌘K opens the link's field, filled with its address.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineLinkPopover } from "@editor-components/link-popover";
+import { basicSetup } from "@editor-components/basic";
+import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor } from "@editor-components/react";
 
-const extension = union(defineBasicExtension(), defineLinkPopover());
+const extension = union(basicSetup(), linkPopover());
 
 function LinkMenu() {
   const link = useLinkPopover();
@@ -91,7 +91,7 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
+| `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
 | `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License

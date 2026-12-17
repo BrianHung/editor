@@ -27,7 +27,7 @@ const at = (scale: string[], depth: number) => scale[Math.min(depth, scale.lengt
  * being read lit. Pointing at the lines, or tabbing to them, opens the list of headings; a click
  * scrolls to one. The lines are drawn for the eye only; the list is a `<nav>` of links, in the tab
  * order whether open or not. It sits at the top right of its positioned box, or of `container`.
- * Needs `defineTableOfContents`. Styled by the --editor-outline-* tokens.
+ * Needs `tableOfContents`. Styled by the --editor-outline-* tokens.
  */
 export function PageOutline({ className, label = "Outline", minHeadings = 2, container }: PageOutlineProps) {
   const view = useEditorView();

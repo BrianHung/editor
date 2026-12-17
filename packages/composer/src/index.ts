@@ -1,6 +1,6 @@
-import { definePlugin, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
+import { plugins, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
-import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
@@ -12,7 +12,7 @@ import { composerListener, composerPlugin } from "./view";
 export { addAttachments, convertAttachmentToText, canSend, removeAttachment, retryAttachment } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
-export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
+export { pasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
 export {
   cancelEdit,
   cancelOnEscape,
@@ -31,7 +31,7 @@ export {
   sendOnModEnter,
   stopReply,
 } from "./keys";
-export { attachmentsOf, composerConfig, composerOf, isComposerEmpty, isSending, sendRefusalOf, sendRules, trayFocusRequested } from "./state";
+export { attachmentsOf, composerConfig, composerOf, isComposerEmpty, isSending, sendRefusalOf, sendRule, trayFocusRequested } from "./state";
 export type {
   Attachment,
   AttachmentFile,
@@ -60,12 +60,18 @@ function takeFiles(files: File[], view: EditorView): boolean {
  * `editing`, `placeholder` and `streaming` are where the box starts; see `composerConfig` to change
  * them while it runs.
  */
-export function defineComposer({ attachments = false, placeholderDecoration = true, editing, placeholder, streaming }: ComposerOptions = {}): Extension {
+export function composer({
+  attachments = false,
+  placeholderDecoration = true,
+  editing,
+  placeholder: placeholderText,
+  streaming,
+}: ComposerOptions = {}): Extension {
   return union(
     // What `Composer.Root` swaps in from its props, ahead of the options here.
     rootSettings.of(union()),
-    composerConfig.of({ editing, placeholder, streaming }),
-    definePlugin(composerPlugin(attachments)),
+    composerConfig.of({ editing, placeholder: placeholderText, streaming }),
+    plugins.of(composerPlugin(attachments)),
     composerListener,
     // `cancelEdit`, `editLastMessage`, a refused send and `stopReply` are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
@@ -78,7 +84,7 @@ export function defineComposer({ attachments = false, placeholderDecoration = tr
     cancelEdit.keymap,
     stopReply.keymap,
     attachments ? focusAttachments.keymap : union(),
-    definePlaceholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
+    placeholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     withPriority(
       union(

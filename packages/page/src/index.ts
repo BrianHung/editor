@@ -1,10 +1,10 @@
-import { defineNodeAttr, definePlugin, union, ViewPlugin } from "@editor-components/core";
+import { nodeAttr, plugins, union, ViewPlugin } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
 
-export { definePageTitle, type PageTitleOptions, pageTitleOf } from "./title";
+export { pageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
 export { pageFonts, type PageAttrs, type PageFont } from "./attrs";
 
@@ -24,7 +24,7 @@ export const pageAttrsOf = (state: EditorState): PageAttrs => {
 
 /**
  * Change some of the page's settings, in one undoable step: `setPageAttrs({ fullWidth: true })`.
- * Fails, changing nothing, when the editor has no `definePageAttrs()`, nothing would change, or a
+ * Fails, changing nothing, when the editor has no `pageAttrs()`, nothing would change, or a
  * value is one the page can't take.
  */
 export const setPageAttrs =
@@ -66,10 +66,10 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
  * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out. The caret
  * is kept clear of the top and bottom of what scrolls the page.
  */
-export function definePageAttrs() {
+export function pageAttrs() {
   return union(
     ...PAGE_ATTR_NAMES.map((attr) =>
-      defineNodeAttr({
+      nodeAttr.of({
         type: "doc",
         attr,
         default: DEFAULT_PAGE_ATTRS[attr],
@@ -78,8 +78,8 @@ export function definePageAttrs() {
         },
       }),
     ),
-    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
-    definePlugin(pressKeepsPageStill),
+    plugins.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    plugins.of(pressKeepsPageStill),
   );
 }
 

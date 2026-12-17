@@ -56,7 +56,7 @@ Add `emoji-picker` (the picker) the same way.
 
 <PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
 
-`@editor-components/emoji/react` has `useEmojiCompletions(options?)`, the `:` completions for a menu of your own, ready from the first `:xx`: it supplies emoji-components' store as it mounts (with `defineEmoji({ lazy: true })` too) and sets how many emoji the list offers and how it matches, live. Under `Editor.Root` it adds the `:` completions to `@editor-components/autocomplete`; for a view you own, under `Editor.Provider`, put `defineEmojiCompletions()` in its state and call the hook all the same. A `:shortcode:` typed counts as a use of its emoji, as one picked from the list does. It has the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
+`@editor-components/emoji/react` has `useEmojiCompletions(options?)`, the `:` completions for a menu of your own, ready from the first `:xx`: it supplies emoji-components' store as it mounts (with `emoji({ lazy: true })` too) and sets how many emoji the list offers and how it matches, live. Under `Editor.Root` it adds the `:` completions to `@editor-components/autocomplete`; for a view you own, under `Editor.Provider`, put `defineEmojiCompletions()` in its state and call the hook all the same. A `:shortcode:` typed counts as a use of its emoji, as one picked from the list does. It has the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
 
 </TabPanel>
 
@@ -69,13 +69,13 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineEmoji } from "@editor-components/emoji";
+import { basicSetup } from "@editor-components/basic";
+import { emoji } from "@editor-components/emoji";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { EditorIcons } from "@/components/ui/editor-icons";
 
-const extension = union(defineBasicExtension(), defineEmoji());
+const extension = union(basicSetup(), emoji());
 ```
 
 ```tsx

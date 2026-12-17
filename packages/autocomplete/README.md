@@ -12,8 +12,8 @@ npm install @editor-components/autocomplete
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { basicSetup } from "@editor-components/basic";
+import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 
 const blocks: CompletionSource = (ctx) => {
   const t = ctx.trigger("/");
@@ -28,12 +28,12 @@ const people: CompletionSource = async (ctx) => {
   return { from: t.from, queryFrom: t.queryFrom, options: found, filter: false };
 };
 
-const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [blocks, people] }));
+const extension = union(basicSetup(), autocompletion({ sources: [blocks, people] }));
 ```
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
-Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `defineAutocomplete({ sources, activateOnTyping, closeOnBlur, submenuKeys, announce })` adds sources and sets the options.
+Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys, announce })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -112,7 +112,7 @@ The trigger and query are in a `[data-autocomplete-query]` span whose value is t
 
 The unstyled parts are `Autocomplete.Root`, `List`, `Group` (named by its `GroupLabel`), `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status` (what shows while nothing does: for the eye, as the editor's live region says the count). Mark an option's hints (a shortcut, "Enter") `aria-hidden`, so its name is its label.
 
-The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `defineAutocomplete({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
+The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `autocompletion({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
 
 ```tsx
 const list = useAutocomplete<Block>();
@@ -144,5 +144,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `defineAutocomplete`, `completionSources`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `completionOptionId`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `AnnouncedList`, `Completion`, `CompletionAnnouncements`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `completionOptionId`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `AnnouncedList`, `Completion`, `CompletionAnnouncements`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
 | `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

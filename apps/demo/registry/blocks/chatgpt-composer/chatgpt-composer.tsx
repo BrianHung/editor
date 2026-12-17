@@ -1,14 +1,14 @@
 import { Tooltip } from "@base-ui/react/tooltip";
-import { defineComposer, definePasteAsAttachment, newLineOnShiftEnter, recallOnArrows, type SentMessage, sendOnEnter } from "@editor-components/composer";
+import { composer, pasteAsAttachment, newLineOnShiftEnter, recallOnArrows, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
 import { indentCodeLines, leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
-import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { defineKeymap, indent, Priority, union, withPriority } from "@editor-components/core";
+import { keymap, indent, Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -30,7 +30,7 @@ import {
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
 import { guessLanguage } from "@/components/guess-language";
-import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
+import { message, MessageComposer, useFilePicker } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import {
@@ -38,7 +38,7 @@ import {
   ChatGPTMenus,
   pasteLinkAsChip,
   type Command,
-  defineChatGPTMenus,
+  chatGPTMenus,
   efforts,
   insertApp,
   SearchHint,
@@ -95,8 +95,8 @@ function useChatGPTMessage() {
       return true;
     };
     return union(
-      withPriority(defineKeymap({ Backspace: dropTool }), Priority.highest),
-      defineChatGPTMenus({
+      withPriority(keymap.of({ Backspace: dropTool }), Priority.highest),
+      chatGPTMenus({
         onTool: setTool,
         onCommand: (command) => latest.current.run(command),
         effort: () => latest.current.effort,
@@ -109,23 +109,23 @@ function useChatGPTMessage() {
       // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
       // lists, quotes, code (Tab a tab at the line's start, a closing ``` out) and headings, and tables
       // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
-      defineComposer({ attachments: true }),
-      definePasteAsAttachment({ minLength: 10000 }),
+      composer({ attachments: true }),
+      pasteAsAttachment({ minLength: 10000 }),
       withPriority(indent.handler(indentCodeLines("\t")), Priority.high),
       sendOnEnter(),
       newLineOnShiftEnter(),
       recallOnArrows(),
-      withPriority(defineKeymap({ "Mod-e": () => true }), Priority.high),
+      withPriority(keymap.of({ "Mod-e": () => true }), Priority.high),
       editLink.keys([]),
-      defineTable({ resizable: false, stickyHeader: false }),
-      defineMessage({
+      table({ resizable: false, stickyHeader: false }),
+      message({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
         code: { indentUnit: "\t", pasteFromEditor: "lines" },
         leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
       }),
       // A fence names no language here: the code is highlighted as what it looks like.
-      defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
+      codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
     );
   });
   return { extension, tool, setTool, effort, setEffort };

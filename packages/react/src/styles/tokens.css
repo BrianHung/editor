@@ -323,7 +323,7 @@
     --editor-diagram-bar-hover: rgb(255 255 255 / 0.1);
     --editor-diagram-bar-radius: 4px;
 
-    /* # Callouts, from defineCallout */
+    /* # Callouts, from callout */
     /* Around the icon and the text. */
     --editor-callout-padding: 1rem;
     /* Between the icon and the text. */
@@ -687,13 +687,13 @@
     /* --editor-outline-radius (unset; falls back to --editor-menu-radius). */
     /* --editor-outline-shadow (unset; falls back to --editor-menu-shadow). */
 
-    /* # Colored text and blocks, from defineColor */
+    /* # Colored text and blocks, from color */
     /* A text background's corners. Its colors are the app's palette, one per color name. */
     --editor-highlight-radius: 3px;
-    /* A block colored whole (`defineColor({ blocks })`): its background's corners. */
+    /* A block colored whole (`color({ blocks })`): its background's corners. */
     --editor-block-background-radius: 6px;
 
-    /* # Blocks selected as blocks, from defineBlockSelection */
+    /* # Blocks selected as blocks, from blockSelection */
     /* Their tint. */
     --editor-block-selection: rgb(35 131 226 / 0.14);
     --editor-block-selection-radius: 4px;
@@ -711,12 +711,12 @@
        each side, stopping 2px inside it above and below. */
 
     /* # What the editor shows on request: focus mode, invisible characters, Markdown marks */
-    /* Blocks other than the one being written in, in focus mode (`defineFocusMode`). */
+    /* Blocks other than the one being written in, in focus mode (`focusMode`). */
     --editor-focus-mode-opacity: 0.3;
     /* --editor-invisible-characters-color (unset; falls back to --editor-placeholder): Spaces, line
-       breaks and paragraph ends shown by `defineInvisibleCharacters`. */
+       breaks and paragraph ends shown by `invisibleCharacters`. */
     /* --editor-markdown-marks-color (unset; falls back to --editor-muted): The delimiters
-       `defineMarkdownMarks` shows around marked text. */
+       `markdownMarks` shows around marked text. */
 
     /* # Other people's cursors, from @editor-components/collaboration */
     --editor-collab-caret-width: 2px;

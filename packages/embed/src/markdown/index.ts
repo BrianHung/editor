@@ -1,5 +1,5 @@
 import { bookmarkAttrsOf, bookmarkPicture, embedAttrsOf, parseEmbedURL } from "#internal";
-import { defineMarkdown, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { markdownRules, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown";
 import { parseMediaAlign, parseMediaSize, parseMediaWidth } from "@editor-components/media";
 
 /** A link as every path into an embed takes it (`parseEmbedURL`), or "" for none or an unsafe one. */
@@ -7,7 +7,7 @@ const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "
 
 /** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */
 export const defineEmbedMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     containers: { embed: true, bookmark: true },
     nodes: {
       embed: (state, node) => {

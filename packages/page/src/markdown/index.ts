@@ -1,4 +1,4 @@
-import { defineMarkdown } from "@editor-components/markdown";
+import { markdownRules } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES } from "#internal";
 
@@ -25,7 +25,7 @@ function withTitle(doc: Node, title: string | undefined): Node {
  * `# heading` as the title.
  */
 export const definePageMarkdown = () =>
-  defineMarkdown({
+  markdownRules.of({
     // The title is written as front matter.
     nodes: { title: () => {} },
     frontMatter: {

@@ -1,8 +1,8 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, dispatchTransaction, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { addAttachments, attachmentsOf, connectComposer, defineComposer } from "../src";
+import { addAttachments, attachmentsOf, connectComposer, composer } from "../src";
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:x";
@@ -25,7 +25,7 @@ const mount = (state: EditorView["state"]) => {
 // the old view aborts the upload on destroy, and the new one adopts the file but never starts it
 // again, so the attachment stays "uploading" and the message can never be sent.
 test("a box remounted mid-upload finishes (or restarts) the upload", async () => {
-  const first = mount(createState(union(defineComposer({ attachments: true }), defineBasicExtension())));
+  const first = mount(createState(union(composer({ attachments: true }), basicSetup())));
   connectComposer(first, { upload: () => new Promise(() => {}) }); // never settles in the first view
   addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
   await flush();

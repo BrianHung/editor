@@ -13,7 +13,7 @@ export interface MathCloseOptions extends CloseOptions {
 
 /** The equation open in a popover and what can be done to it; what `MathEditor`'s parts are built from. */
 export interface UseMathEditor {
-  /** An equation is open, edited in a popover (with `defineMath({ edit: "in-place" })`, never). */
+  /** An equation is open, edited in a popover (with `math({ edit: "in-place" })`, never). */
   open: boolean;
   /** Its TeX source. */
   latex: string;

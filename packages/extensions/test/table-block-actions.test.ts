@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { blockRangeOf, defineBlockActions, duplicateBlock, moveBlockDown } from "../src/block-actions";
+import { blockRangeOf, blockActions, duplicateBlock, moveBlockDown } from "../src/block-actions";
 
 let ed: ReturnType<typeof setup> | undefined;
 afterEach(() => ed?.destroy());
@@ -12,7 +12,7 @@ afterEach(() => ed?.destroy());
 // A selected table (the block handle's NodeSelection) is a block: it moves, duplicates and deletes
 // with the block actions, though its rows and cells don't.
 test("a selected table is a block that moves and duplicates", () => {
-  ed = setup(union(defineBasicExtension(), defineTable(), defineBlockActions()), "<table><tr><td>a</td></tr></table><p>B</p>");
+  ed = setup(union(basicSetup(), table(), blockActions()), "<table><tr><td>a</td></tr></table><p>B</p>");
   const { view, run } = ed;
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 0)));
   expect(blockRangeOf(view.state)).not.toBeNull();

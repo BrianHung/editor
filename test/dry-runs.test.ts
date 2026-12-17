@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import * as autocomplete from "@editor-components/autocomplete";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import * as blockSelection from "@editor-components/block-selection";
 import * as codeBlock from "@editor-components/code-block";
 import * as collaboration from "@editor-components/collaboration";
@@ -142,31 +142,31 @@ const VIDEO = "https://video.example/v/abc";
 /** Every package's extension, with nested or flat lists. */
 const extensionWith = (lists: "nested" | "flat") =>
   core.union(
-    defineBasicExtension({ lists }),
-    autocomplete.defineAutocomplete(),
-    blockSelection.defineBlockSelection({ marquee: false }),
-    callout.defineCallout(),
-    codeBlock.defineCodeBlock(),
-    columns.defineColumns(),
-    comments.defineComments(),
-    composer.defineComposer({ attachments: true }),
-    embed.defineEmbed({ providers: [player] }),
-    emoji.defineEmoji(),
-    find.defineFind(),
-    focusMode.defineFocusMode(),
-    invisibleCharacters.defineInvisibleCharacters(),
-    math.defineMath(),
-    media.defineImage(),
-    media.defineVideo(),
-    media.defineFile(),
-    mentions.defineMentions(),
-    dates.defineDateMentions(),
-    mermaid.defineMermaid(),
-    pageAttrs.definePageAttrs(),
-    review.defineReview(),
-    review.defineSuggestions(),
-    table.defineTable(),
-    toc.defineTableOfContents(),
+    basicSetup({ lists }),
+    autocomplete.autocompletion(),
+    blockSelection.blockSelection({ marquee: false }),
+    callout.callout(),
+    codeBlock.codeBlock(),
+    columns.columns(),
+    comments.comments(),
+    composer.composer({ attachments: true }),
+    embed.embed({ providers: [player] }),
+    emoji.emoji(),
+    find.find(),
+    focusMode.focusMode(),
+    invisibleCharacters.invisibleCharacters(),
+    math.math(),
+    media.image(),
+    media.video(),
+    media.file(),
+    mentions.mentions(),
+    dates.dateMentions(),
+    mermaid.mermaid(),
+    pageAttrs.pageAttrs(),
+    review.review(),
+    review.suggestions(),
+    table.table(),
+    toc.tableOfContents(),
   );
 
 /** A page with every node type in it, so each command meets each node it acts on. */

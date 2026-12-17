@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { type Markdown, markdownOf, streamMarkdown } from "../src";
 import { markdown } from "./setup";
 
-const flat = markdownOf(createState(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown(), defineCodeBlockMarkdown())));
+const flat = markdownOf(createState(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown(), defineCodeBlockMarkdown())));
 
 const blocks = [
   "Para with **bold** and *it* and `code`.",

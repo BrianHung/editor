@@ -4,12 +4,12 @@ import { toggleHighlight } from "@editor-components/extensions/color";
 import { editLink } from "@editor-components/link-popover";
 import { insertMathInline } from "@editor-components/math";
 import { focusToolbar } from "@editor-components/toolbar";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 
 // Every feature's own shortcut is a named command, so a host moves any of them the same way: a
 // `bind` in the extension, in place of its default keys.
 const extension = union(
-  definePage(),
+  page(),
   editLink.keys(["Mod-Shift-k"]),
   openBlockMenu.keys(["Mod-j"]),
   insertMathInline.keys(["Mod-Shift-m"]),

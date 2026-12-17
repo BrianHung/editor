@@ -3,7 +3,7 @@ import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema }
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { keymap as keymapFacet } from "./facet";
-import { defineFacet, type Extension, type Facet, facetValue, locate, Priority, union, withPriority } from "./facet";
+import { type Extension, Facet, facetValue, locate, Priority, union, withPriority } from "./facet";
 import { mac } from "./dom";
 
 // Commands over node and mark types. Each also takes a type's name, looked up in the state's
@@ -258,9 +258,9 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     return fallback ? fallback(state, dispatch, view) : false;
   };
   // Which keys: the highest `keys`', else the defaults.
-  const bound = defineFacet<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
+  const bound = Facet.define<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
   // Whether its keys are bound at all: its keymap is in the editor.
-  const keyed = defineFacet<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
+  const keyed = Facet.define<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
   // A key runs the key handlers, then the command itself; both read their handlers from the state at the key press.
   const pressed: Command = (state, dispatch, view) => {
     for (const handler of facetValue(state, keyHandlers)) if (handler(state, dispatch, view)) return true;
@@ -278,8 +278,8 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     const kept = locate(state)?.made.commandKeys.get(pressed);
     return facetValue(state, bound).filter((key) => kept?.has(key));
   });
-  const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
-  const keyHandlers = defineFacet<Command>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
+  const handlers = Facet.define<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
+  const keyHandlers = Facet.define<Command>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
   Object.defineProperty(command, "name", { value: name });
   return Object.assign(command, {
     handlers,
@@ -297,7 +297,7 @@ export const enter = defineCommand({ name: "enter", keys: ["Enter"], fallback: b
 export const deleteBackward = defineCommand({ name: "deleteBackward", keys: ["Backspace"], fallback: baseKeymap.Backspace });
 /** The Delete command, falling back to ProseMirror's `baseKeymap.Delete`. */
 export const deleteForward = defineCommand({ name: "deleteForward", keys: ["Delete"], fallback: baseKeymap.Delete });
-/** The undo command (⌘Z), with no fallback: a history adds its handler (`defineHistory`, or a collaboration's own). */
+/** The undo command (⌘Z), with no fallback: a history adds its handler (`history`, or a collaboration's own). */
 export const undo = defineCommand({ name: "undo", keys: ["Mod-z"], priority: Priority.high });
 /** The redo command (⌘⇧Z, ⌘Y), with no fallback: a history adds its handler. */
 export const redo = defineCommand({ name: "redo", keys: ["Mod-Shift-z", "Mod-y"], priority: Priority.high });

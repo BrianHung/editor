@@ -65,12 +65,12 @@ The package alone is the nodes, the drop beside a block, the keys and the comman
 ```tsx
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineColumns } from "@editor-components/columns";
+import { basicSetup } from "@editor-components/basic";
+import { columns } from "@editor-components/columns";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { ColumnControls } from "@/components/ui/column-controls";
 
-const extension = union(defineBasicExtension(), defineColumns());
+const extension = union(basicSetup(), columns());
 ```
 
 ```tsx

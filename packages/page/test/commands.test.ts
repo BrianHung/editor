@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { deleteBackward, deleteForward, undo, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { definePageAttrs, definePageTitle, setPageAttrs } from "../src";
+import { pageAttrs, pageTitle, setPageAttrs } from "../src";
 
-const extension = union(defineBasicExtension(), definePageAttrs(), definePageTitle());
+const extension = union(basicSetup(), pageAttrs(), pageTitle());
 const builders = tagged(extension);
 const { doc, p, br, strong } = builders;
 const title = (builders as unknown as Record<string, Builder | undefined>).title;
@@ -24,8 +24,8 @@ describe("setPageAttrs", () => {
   test("fails, dry run and all, on a value the page can't take", () =>
     apply(extension, doc(title("Notes"), p("One")), setPageAttrs({ fullWidth: true, coverPosition: 150 }), null));
 
-  test("fails in an editor without definePageAttrs", () => {
-    const plain = defineBasicExtension();
+  test("fails in an editor without pageAttrs", () => {
+    const plain = basicSetup();
     const { doc, p } = tagged(plain);
     apply(plain, doc(p("One")), setPageAttrs({ fullWidth: true }), null);
   });

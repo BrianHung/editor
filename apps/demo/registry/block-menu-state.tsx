@@ -2,7 +2,7 @@
 
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf } from "@editor-components/code-block";
-import { defineKeymap, isDOMElement, modeOf, sequence, setMode } from "@editor-components/core";
+import { keymap, isDOMElement, modeOf, sequence, setMode } from "@editor-components/core";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -37,7 +37,7 @@ export const selectBlocks =
     return true;
   };
 
-/** Whether the block at the selection's start takes colors of its own (`defineColor({ blocks })`). */
+/** Whether the block at the selection's start takes colors of its own (`color({ blocks })`). */
 const takesBlockColor = (state: EditorState) => {
   const { $from } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) if ("background" in $from.node(depth).attrs) return true;
@@ -115,13 +115,13 @@ export const BlockMenuProvider = BlockMenuContext.Provider;
 
 /** What ⌘⌃L, ⌘⇧M and ⌘⇧⌥X do: the block's address, the host's comment, and whether to suggest. */
 export interface BlockMenuKeysOptions {
-  /** The address of a block, from its id (`defineBlockIds`): this page with `#id` by default. */
+  /** The address of a block, from its id (`blockIds`): this page with `#id` by default. */
   linkTo?: ((id: string) => string) | undefined;
   /** Comment on the block (⌘⇧M): open the host's thread, say with `addComment` from @editor-components/comments. */
   onComment?: ((block: BlockRange, view: EditorView) => void) | undefined;
   /**
    * Offer Suggest edits (⌘⇧⌥X), which switches the editor between editing and suggesting: for an
-   * editor with `defineMode` and `defineSuggestions`. Default false.
+   * editor with `mode` and `suggestions`. Default false.
    */
   suggestEdits?: boolean | undefined;
 }
@@ -173,7 +173,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const latest = useLatest(options);
   const keys = useMemo(
     () =>
-      defineKeymap({
+      keymap.of({
         "Mod-Ctrl-l": (state) => {
           const block = blockAtSelection(state);
           return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);

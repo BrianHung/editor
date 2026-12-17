@@ -3,7 +3,7 @@ import type { EmbedProvider } from "@editor-components/embed";
 /**
  * X (Twitter): a post (`x.com/<user>/status/<id>`), through X's own embed page with `dnt=true`, which
  * asks X not to track the reader. No script of X's runs in your page. 560px tall.
- * Pass it to `defineEmbed({ providers: [x] })`.
+ * Pass it to `embed({ providers: [x] })`.
  */
 export const x: EmbedProvider = {
   name: "x",

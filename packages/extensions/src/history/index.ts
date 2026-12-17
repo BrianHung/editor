@@ -1,8 +1,8 @@
-import { defineDispatchFilter, definePlugin, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
+import { dispatchFilter, plugins, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
 import { historyTransactions, setUndoGroup, skipsHistory, undoGroupOf } from "@editor-components/core/internal";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
-import { closeHistory, history, isHistoryTransaction as isHistoryStep, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
+import { closeHistory, history as pmHistory, isHistoryTransaction as isHistoryStep, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
 
 /** An edit the history is about to record, for an `UndoGrouping` to place. */
 export interface UndoEdit {
@@ -55,7 +55,7 @@ function typesSpaceAfterWord(tr: Transaction, state: EditorState): boolean {
   return !!typed?.isText && /^\s/.test(typed.text ?? "") && /\S$/.test(state.doc.textBetween(Math.max(0, step.from - 1), step.from));
 }
 
-/** The undo groupings `defineHistory` comes with, for `HistoryOptions.group`. */
+/** The undo groupings `history` comes with, for `HistoryOptions.group`. */
 export const undoGrouping = {
   /** Edits in quick succession at the same place, as ProseMirror groups them. */
   nearby: () => "nearby",
@@ -73,7 +73,7 @@ export const undoGrouping = {
   word: ({ tr, state }) => (typesSpaceAfterWord(tr, state) ? "split" : "nearby"),
 } as const satisfies Record<string, UndoGrouping>;
 
-/** Options for `defineHistory`. */
+/** Options for `history`. */
 export interface HistoryOptions {
   /** How many undo steps are kept. */
   depth?: number | undefined;
@@ -97,7 +97,7 @@ const lastEdit = new PluginKey<LastEdit>("lastEdit");
  */
 const placeEdits = (group: UndoGrouping, delay: number) =>
   union(
-    definePlugin(
+    plugins.of(
       new Plugin({
         key: lastEdit,
         state: {
@@ -106,7 +106,7 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
         },
       }),
     ),
-    defineDispatchFilter((tr, state) => {
+    dispatchFilter.of((tr, state) => {
       const last = lastEdit.getState(state);
       if (!last || !placed(tr, state)) return tr;
       const place = group({ tr, state, previous: last.tr, delay });
@@ -118,12 +118,12 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
 /**
  * Undo and redo: prosemirror-history's, run by core's `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) in a mode
  * that edits, and known as such (`isUndoRedo`), grouped as `group` says. Backspace right after a
- * Markdown shortcut taking the shortcut back is core's, with the input rules (`defineInputRule`), so
+ * Markdown shortcut taking the shortcut back is core's, with the input rules (`inputRule.of`), so
  * it works without a history too.
  */
-export function defineHistory({ depth = 200, newGroupDelay = 500, group = undoGrouping.nearby }: HistoryOptions = {}) {
+export function history({ depth = 200, newGroupDelay = 500, group = undoGrouping.nearby }: HistoryOptions = {}) {
   return union(
-    definePlugin(history({ depth, newGroupDelay })),
+    plugins.of(pmHistory({ depth, newGroupDelay })),
     historyTransactions.of(isHistoryStep),
     undo.handler((state, dispatch) => isEditable(state) && historyUndo(state, dispatch)),
     redo.handler((state, dispatch) => isEditable(state) && historyRedo(state, dispatch)),

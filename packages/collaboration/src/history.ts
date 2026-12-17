@@ -1,9 +1,9 @@
-import { addEffects, defineEffect, definePlugin, type Extension, Priority, union, withPriority, dispatchFilter, effectValues } from "@editor-components/core";
+import { addEffects, Effect, plugins, type Extension, Priority, union, withPriority, dispatchFilter, effectValues } from "@editor-components/core";
 import { historyTransactions, remoteTransactions, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 
 /** Marks a binding's drawing of this editor's own undo or redo. */
-const undone = defineEffect<true>();
+const undone = Effect.define<true>();
 
 /**
  * Whose a binding's transactions are. A CRDT binding draws another peer's change and its undo
@@ -34,7 +34,7 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
     withPriority(
       union(
         dispatchFilter.of((tr, state) => (applied(tr) && undoing(state) ? addEffects(tr, undone.of(true)) : tr)),
-        definePlugin(followsRoot),
+        plugins.of(followsRoot),
       ),
       Priority.highest,
     ),

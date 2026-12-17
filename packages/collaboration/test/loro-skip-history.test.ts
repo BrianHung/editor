@@ -1,11 +1,11 @@
-import { createState, definePlugin, dispatchTransaction, union } from "@editor-components/core";
+import { createState, plugins, dispatchTransaction, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, redo, undo, updateLoroToPmState } from "loro-prosemirror";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineLoroSync } from "../src/loro";
+import { loroSync } from "../src/loro";
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -13,7 +13,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 function editor() {
   const doc: LoroDocType = new LoroDoc();
-  const state = createState(union(defineBasicExtension(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))), {
+  const state = createState(union(basicSetup(), loroSync({ doc }), plugins.of(LoroUndoPlugin({ doc }))), {
     content: "<p>Keep</p><p>Move me</p><p>Tail</p>",
   });
   // The page as loaded: in the document before the editor binds to it.

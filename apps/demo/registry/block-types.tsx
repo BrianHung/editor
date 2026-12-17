@@ -7,7 +7,7 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 
 /*
- * The kinds of block the editor offers come from its extensions (`blockTypes` in
+ * The kinds of block the editor offers come from its extensions (`blockType` in
  * @editor-components/extensions/block-types): each adds its own, with its words, keys and commands. This file is how
  * they look: the icon for each, and the order and rows of the toolbar's block menu and a block's
  * "Turn into".

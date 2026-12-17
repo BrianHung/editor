@@ -1,6 +1,6 @@
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue } from "@editor-components/core";
+import { plugins, type Extension, Facet, facetValue } from "@editor-components/core";
 
 /** What a `defineFilePasteHandler` handler is given: the files pasted, and the paste. */
 export interface FilePasteOptions {
@@ -37,7 +37,7 @@ function isPictureOfText(view: EditorView, data: DataTransfer | null): boolean {
 }
 
 /** One plugin for both facets: it asks the handlers in priority order, first one to take the files wins. */
-const filesPlugin: Extension = definePlugin(
+const filesPlugin: Extension = plugins.of(
   () =>
     new Plugin({
       props: {
@@ -59,13 +59,13 @@ const filesPlugin: Extension = definePlugin(
 );
 
 /** The handlers of pasted files, highest priority first. */
-const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = defineFacet<FileHandler<FilePasteOptions>>({
+const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = Facet.define<FileHandler<FilePasteOptions>>({
   name: "filePasteHandlers",
   enables: filesPlugin,
 });
 
 /** The handlers of dropped files, highest priority first. */
-const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = defineFacet<FileHandler<FileDropOptions>>({
+const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = Facet.define<FileHandler<FileDropOptions>>({
   name: "fileDropHandlers",
   enables: filesPlugin,
 });

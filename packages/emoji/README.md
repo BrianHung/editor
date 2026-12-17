@@ -21,11 +21,11 @@ npm install @emoji-components/core@1.0.0-alpha.4 @editor-components/autocomplete
 ```tsx
 import { union } from "@editor-components/core";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineEmoji } from "@editor-components/emoji";
+import { basicSetup } from "@editor-components/basic";
+import { emoji } from "@editor-components/emoji";
 import { EmojiPicker, useEmojiCompletions } from "@editor-components/emoji/react";
 
-const extension = union(defineBasicExtension(), defineEmoji());
+const extension = union(basicSetup(), emoji());
 
 function EmojiMenu() {
   useEmojiCompletions();
@@ -59,38 +59,38 @@ Shortcodes convert at the start of a block or after a space or an opening bracke
 
 ## Emoji data
 
-`defineEmoji` reads an emoji store from `@emoji-components/core`. In React, leave it out: the menu and the picker supply emoji-components' store (an `EmojiProvider`'s, or its shared one) to the editor, so the shortcode rule, the menu, and the picker share one skin tone and one list of frequently used emoji. By default the store fetches the English dataset from jsDelivr the first time it is needed.
+`emoji` reads an emoji store from `@emoji-components/core`. In React, leave it out: the menu and the picker supply emoji-components' store (an `EmojiProvider`'s, or its shared one) to the editor, so the shortcode rule, the menu, and the picker share one skin tone and one list of frequently used emoji. By default the store fetches the English dataset from jsDelivr the first time it is needed.
 
 Without React, create a store with `@emoji-components/core` and pass it in.
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineEmoji } from "@editor-components/emoji";
+import { basicSetup } from "@editor-components/basic";
+import { emoji } from "@editor-components/emoji";
 import { createEmojiStore } from "@emoji-components/core";
 
 const store = createEmojiStore({ locale: "fr" });
-const extension = union(defineBasicExtension(), defineEmoji({ store }));
+const extension = union(basicSetup(), emoji({ store }));
 ```
 
 Until the data has loaded, shortcodes stay as text and searches return nothing.
 
 ## Core
 
-- `defineEmoji({ store?, lazy? })` adds the `:shortcode:` input rule and holds the editor's store, loading its data once the editor is on the page. With `lazy`, the data loads when a `:` query first asks for it (`:sm`), for an editor on every screen, such as a message composer, that mostly goes without emoji; a `:shortcode:` typed before it is in stays as text.
+- `emoji({ store?, lazy? })` adds the `:shortcode:` input rule and holds the editor's store, loading its data once the editor is on the page. With `lazy`, the data loads when a `:` query first asks for it (`:sm`), for an editor on every screen, such as a message composer, that mostly goes without emoji; a `:shortcode:` typed before it is in stays as text.
 - `defineEmojiCompletions({ limit?, minQuery?, matchBy?, rank?, keywords? })` adds the `:` completions to `@editor-components/autocomplete` (and turns it on): emoji for the query, best first, matched as emoji-components' suggestions match. Picking one counts it as used and inserts it. An emoticon such as `:)` offers nothing, so the keys after it reach the editor. `limit` defaults to 8; `minQuery`, the characters to wait for after the colon, defaults to 2, so `:D` stays text. `matchBy` is `"shortcode"` (the default), the shortcodes the query starts, ranked by relevance and by how often each has been picked, then emoji whose names or keywords match; or `"search"`, emoji whose names and keywords match, from the store's search engine, each shown by its first shortcode (`:party` finds 🎉 first), and a search engine that answers later is waited for. `rank` orders emoji that match alike (by search, all of them; by shortcode, those in one tier): `"common"` (the default), by how commonly each means the query, the search engine's order; `"shortest"`, the shortest shortcode first, then alphabetically, as a chat app lists them (`:smi`: smile, smirk, smiley); or a list of shortcodes, those first in its order, as an app ranks the emoji it offers. `keywords` maps a shortcode to more words its emoji is found by, as an app's own search has them (`{ wink: ["smile"] }`).
 - `insertEmoji(emoji, range?)` inserts an emoji as text. It replaces `range` if given, otherwise the selection. The emoji takes the marks of the text around it.
-- Without React, the store and the list's options are what `defineEmoji` and `defineEmojiCompletions` were given. To change them while the editor runs, hold those extensions in a compartment of your own and reconfigure it.
+- Without React, the store and the list's options are what `emoji` and `defineEmojiCompletions` were given. To change them while the editor runs, hold those extensions in a compartment of your own and reconfigure it.
 
 ## React
 
 ### `useEmojiCompletions(options?)`
 
-The `:` list, ready from the first `:xx`, with no code of yours: as the component mounts, it supplies emoji-components' store to the editor (the one the picker uses), so the list can open even with `defineEmoji({ lazy: true })`, whose data then loads on that first query; and `options` (`limit`, `minQuery`, `matchBy`, `rank`, `keywords`) say how the list offers emoji, over `defineEmojiCompletions`' own options, swapped in again whenever they change (not an edit), so a look can change them live. Under `Editor.Root` it adds the `:` completions to the editor's autocomplete while mounted. Under `Editor.Provider`, whose plugins are the view's owner's, put `defineEmojiCompletions()` in the view's state and call the hook all the same: it adds no second source, and swaps the store and its options into that one's editor. Mount it where it stays mounted (beside the box, not in a menu drawn only while the list is open). Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`, or `useEmojiMenu()`.
+The `:` list, ready from the first `:xx`, with no code of yours: as the component mounts, it supplies emoji-components' store to the editor (the one the picker uses), so the list can open even with `emoji({ lazy: true })`, whose data then loads on that first query; and `options` (`limit`, `minQuery`, `matchBy`, `rank`, `keywords`) say how the list offers emoji, over `defineEmojiCompletions`' own options, swapped in again whenever they change (not an edit), so a look can change them live. Under `Editor.Root` it adds the `:` completions to the editor's autocomplete while mounted. Under `Editor.Provider`, whose plugins are the view's owner's, put `defineEmojiCompletions()` in the view's state and call the hook all the same: it adds no second source, and swaps the store and its options into that one's editor. Mount it where it stays mounted (beside the box, not in a menu drawn only while the list is open). Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`, or `useEmojiMenu()`.
 
 ```tsx
 // A view you own: the source in its state, the store and the look's options from the hook.
-const state = createState(union(defineMessage(), defineEmoji({ lazy: true }), defineEmojiCompletions()));
+const state = createState(union(message(), emoji({ lazy: true }), defineEmojiCompletions()));
 
 function EmojiCompletions({ look }: { look: "list" | "grid" }) {
   useEmojiCompletions(look === "grid" ? { limit: 200, matchBy: "search" } : { limit: 25 });
@@ -100,7 +100,7 @@ function EmojiCompletions({ look }: { look: "list" | "grid" }) {
 
 ### `useEmojiMenu({ ownKeys? })`
 
-The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiMenu`, declared here in the shape of emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `EmojiMenuAnchor` at the `:`), and the prop getters, which merge your props as Base UI's `mergeProps` does), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Call `useEmojiCompletions()` beside it, where it stays mounted. For a view you own, render the menu under `Editor.Provider` and put `defineEmoji()` and `defineEmojiCompletions()` in the view's state:
+The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiMenu`, declared here in the shape of emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `EmojiMenuAnchor` at the `:`), and the prop getters, which merge your props as Base UI's `mergeProps` does), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Call `useEmojiCompletions()` beside it, where it stays mounted. For a view you own, render the menu under `Editor.Provider` and put `emoji()` and `defineEmojiCompletions()` in the view's state:
 
 ```tsx
 function ComposerEmojiMenu() {
@@ -138,7 +138,7 @@ The parts of emoji-components' picker: a search field, category navigation, a vi
 
 The parts are unstyled. See the [emoji-components docs](https://emoji.brianhung.me) for each part's data attributes and CSS variables.
 
-`useEmojiCompletions`, `useEmojiMenu` and `EmojiPicker` each supply emoji-components' store to the editor as they mount, unless `defineEmoji` was given one.
+`useEmojiCompletions`, `useEmojiMenu` and `EmojiPicker` each supply emoji-components' store to the editor as they mount, unless `emoji` was given one.
 
 `EmojiProvider`, `Emoji` and `emojiPickerInitialFocus` come from `emoji-components` itself.
 

@@ -1,12 +1,12 @@
 import { Popover } from "@base-ui/react/popover";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
-import { defineTable, type TableAxis } from "@editor-components/table";
+import { table, type TableAxis } from "@editor-components/table";
 import { TableControls, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 
-const extension = union(defineBasicExtension(), defineTable());
+const extension = union(basicSetup(), table());
 
 const content = `
   <table>

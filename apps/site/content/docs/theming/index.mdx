@@ -51,10 +51,10 @@ Menus, toolbars and popovers render in a portal, at the end of `document.body` b
 ```tsx
 import { useState } from "react";
 import { Editor, PortalContainerProvider } from "@editor-components/react";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 export function ThemedEditor() {
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);

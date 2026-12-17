@@ -13,12 +13,12 @@ npm install @editor-components/core
 ## Usage
 
 ```ts
-import { createState, defineMarks, defineNodes, definePlugin, dispatchTransaction, isActive, sequence, union } from "@editor-components/core";
+import { createState, defineMarks, defineNodes, plugins, dispatchTransaction, isActive, sequence, union } from "@editor-components/core";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
-const extension = union(defineNodes(nodes), defineMarks(marks), definePlugin(history()));
+const extension = union(defineNodes(nodes), defineMarks(marks), plugins.of(history()));
 const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view, "strong");
@@ -26,17 +26,17 @@ isActive(view, "strong");
 
 Give a plain view core's `dispatchTransaction`, as above: it runs the extensions' dispatch filters and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
 
-An extension is an opaque value made of facet inputs. Everything an extension holds is an input to a built-in facet, added with its `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugins.of(plugin)`, `keymap.of({ "Mod-b": toggleBold })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)`, `blockMarks.of(…)` and `dispatchFilter.of(fn)`. `defineNodes`, `definePlugin`, `defineKeymap`, `defineInputRule` and the other `define*` helpers are shorthand over those calls. A new extension point is `Facet.define()`. Every input rule goes into one prosemirror-inputrules plugin, and `defineInputRule` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high priority) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through the `nodeComponents` and `markComponents` facets, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolveExtension(extension)` returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
+An extension is an opaque value made of facet inputs. Everything an extension holds is an input to a built-in facet, added with its `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugins.of(plugin)`, `keymap.of({ "Mod-b": toggleBold })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)`, `blockMarks.of(…)` and `dispatchFilter.of(fn)`. `defineNodes`, `plugins.of`, `keymap.of`, `inputRule.of` and the other `define*` helpers are shorthand over those calls. A new extension point is `Facet.define()`. Every input rule goes into one prosemirror-inputrules plugin, and `inputRule.of` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high priority) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through the `nodeComponents` and `markComponents` facets, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolveExtension(extension)` returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
 
 An extension's type carries the names of the nodes and marks it defines, so `resolveExtension(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
 | API | Description |
 |---|---|
-| `defineFacet`, `facetValue` | Extension points, and their values in a state. |
-| `defineCompartment` | A part of the configuration that can change while the editor runs. |
-| `defineEffect`, `addEffects`, `effectsIn`, `effectValues`, `effectOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
+| `Facet.define`, `facetValue` | Extension points, and their values in a state. |
+| `Compartment.define` | A part of the configuration that can change while the editor runs. |
+| `Effect.define`, `addEffects`, `effectsIn`, `effectValues`, `effectOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListener`, `onEffect`, `addTransactionListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
-| `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
+| `mode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `dispatchTransaction` | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
 | `filterDispatch` | The transaction a view dispatches in place of another, through `dispatchFilter`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
@@ -59,7 +59,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `remoteEffect` | The effect that marks a transaction as another peer's edit. |
 | `remoteTransactions` | Facet: how a binding's own remote transactions are recognised. |
 | `isUndoRedo` | Whether a transaction undoes or redoes an edit made here, by any history the editor has. See [Collaboration](#collaboration). |
-| `historyTransactions` | Facet: how a history's undo and redo are recognised (`defineHistory` adds prosemirror-history's). |
+| `historyTransactions` | Facet: how a history's undo and redo are recognised (`history` adds prosemirror-history's). |
 
 `getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
 
@@ -68,9 +68,9 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 A plugin's state changes by what a transaction carries to it. An effect is a typed value for that, as CodeMirror's `StateEffect` is, in place of a `setMeta` shape that each side has to agree on:
 
 ```ts
-import { addEffects, defineEffect, effectValues } from "@editor-components/core";
+import { addEffects, Effect, effectValues } from "@editor-components/core";
 
-const setOpen = defineEffect<boolean>();
+const setOpen = Effect.define<boolean>();
 
 const menu = new Plugin<boolean>({
   state: { init: () => false, apply: (tr, open) => effectValues(tr, setOpen).at(-1) ?? open },
@@ -81,10 +81,10 @@ view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
 
 `effectValues(tr, kind)` gives the values of every effect of a kind in order, `.at(-1)` the last (`effectValues(tr, kind).length > 0` asks whether there is one, for an effect with no value, `Effect.define<null>()`). A state that several kinds change reads every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
 
-Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `defineEffect({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
+Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `Effect.define({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
 
 ```ts
-const openMenu = defineEffect<number>({
+const openMenu = Effect.define<number>({
   map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)),
 });
 ```
@@ -94,9 +94,9 @@ const openMenu = defineEffect<number>({
 An effect that no plugin state keeps is an event: something that happens because of a transaction, such as a callback running or focus moving. Listen for it rather than counting it in state:
 
 ```ts
-import { addEffects, defineEffect, onEffect, transactionListener, union } from "@editor-components/core";
+import { addEffects, Effect, onEffect, transactionListener, union } from "@editor-components/core";
 
-const cancelled = defineEffect<null>();
+const cancelled = Effect.define<null>();
 const extension = union(
   onEffect(cancelled, (_, { view }) => onCancel(view)),
   transactionListener.of(({ startState, state }) => {
@@ -147,10 +147,10 @@ function dispatch(this: EditorView, tr: Transaction) {
 A facet is an extension point that any package can define. Extensions add inputs to it, and `facetValue(state, facet)` reads them combined, highest priority first:
 
 ```ts
-import { defineFacet, definePlugin, facetValue, union } from "@editor-components/core";
+import { Facet, plugins, facetValue, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
-export const toolbarButtons = defineFacet<Button>({ enables: definePlugin(toolbarPlugin) });
+export const toolbarButtons = Facet.define<Button>({ enables: plugins.of(toolbarPlugin) });
 
 // In another package, or an app:
 const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
@@ -164,7 +164,7 @@ const buttons = facetValue(view.state, toolbarButtons);
 A facet's value is known for a configuration: in any state with `facetValue`, and while plugins are made, so a plugin function reads it from its context:
 
 ```ts
-const help = definePlugin((ctx) => helpPlugin(ctx.facet(toolbarButtons)));
+const help = plugins.of((ctx) => helpPlugin(ctx.facet(toolbarButtons)));
 ```
 
 The values live in one plugin per configuration, so `state.reconfigure` with a different configuration starts them afresh.
@@ -174,9 +174,9 @@ The values live in one plugin per configuration, so `state.reconfigure` with a d
 A compartment is a part of the configuration that can change while the editor runs:
 
 ```ts
-import { defineCompartment, union } from "@editor-components/core";
+import { Compartment, union } from "@editor-components/core";
 
-const spelling = defineCompartment();
+const spelling = Compartment.define();
 const state = createState(union(page, spelling.of(defineSpellcheck())));
 
 view.updateState(spelling.reconfigure(view.state, union()));
@@ -194,19 +194,19 @@ A swap changes facet values only, so a plugin sees it when it reads the facet as
 
 ## Modes
 
-`defineMode({ mode })` sets what the person may do with the document, as a shared document's access levels do. `setMode(mode)` is the command that changes it while the editor runs (it swaps the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
+`mode({ mode })` sets what the person may do with the document, as a shared document's access levels do. `setMode(mode)` is the command that changes it while the editor runs (it swaps the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
 
 | Mode | The person can | The document |
 |---|---|---|
 | `"edit"` (the default) | Change it | Changes |
-| `"suggest"` | Change it, as suggestions | Changes only through a dispatch filter that records suggestions (`defineSuggestions` in `@editor-components/review`), which marks the transactions it rewrites `allowDocChange`. Without one, it doesn't change. |
+| `"suggest"` | Change it, as suggestions | Changes only through a dispatch filter that records suggestions (`suggestions` in `@editor-components/review`), which marks the transactions it rewrites `allowDocChange`. Without one, it doesn't change. |
 | `"comment"` | Select text, and comment on it (`@editor-components/comments`, whose anchors are plugin state) | Doesn't change |
 | `"view"` | Select and copy text, open links, fold toggles | Doesn't change |
 
 ```ts
-import { createState, defineMode, setMode, union } from "@editor-components/core";
+import { createState, mode, setMode, union } from "@editor-components/core";
 
-const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
+const view = new EditorView(place, { state: createState(union(basicSetup(), mode({ mode: "view" }))), dispatchTransaction });
 setMode("comment")(view.state, view.dispatch);
 ```
 
@@ -227,9 +227,9 @@ const quoteKeys = enter.handler(leaveQuote);
 const listKeys = withPriority(enter.handler(continueList), Priority.high);
 ```
 
-Move a command to other keys with `command.keys(keys)` in place of its defaults (the highest `bind` wins), or take it off its keys with `command.keys([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(defineLinkPopover(), editLink.keys(["Mod-Shift-k"]))`. `keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` (`ariaKeyShortcuts(keys)` writes them as it reads them) that names the key the host chose.
+Move a command to other keys with `command.keys(keys)` in place of its defaults (the highest `bind` wins), or take it off its keys with `command.keys([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(linkPopover(), editLink.keys(["Mod-Shift-k"]))`. `keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` (`ariaKeyShortcuts(keys)` writes them as it reads them) that names the key the host chose.
 
-A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(continueList)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `sendRules` and `onRefused` do.
+A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(continueList)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `sendRule` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
 
@@ -241,7 +241,7 @@ A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dis
 view.dispatch(addEffects(tr, remoteEffect.of(true)));
 ```
 
-A binding that marks them its own way is recognised through `remoteTransactions`, by its own plugin key. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`defineYjsSync`, `defineLoroSync`, `defineAutomergeSync`):
+A binding that marks them its own way is recognised through `remoteTransactions`, by its own plugin key. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`yjsSync`, `loroSync`, `automergeSync`):
 
 ```ts
 import { ySyncPluginKey } from "y-prosemirror";
@@ -251,7 +251,7 @@ remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === tru
 
 Don't tell them apart by `addToHistory: false`: local edits kept out of undo carry it too.
 
-A binding's own undo (y-prosemirror's `yUndoPlugin`, loro-prosemirror's `LoroUndoPlugin`) is applied by the binding as it applies a peer's change, but it takes back an edit made here: it is this editor's own, never remote, and it is an undo, as prosemirror-history's is. `isUndoRedo(tr, state)` says so for every history the editor has, through `historyTransactions`; `defineHistory` adds prosemirror-history's, and each `define…Sync` its binding's. This is how y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`) themselves tell it apart. The packages that record edits (comments' anchors, the suggest mode, the character limit) take an undo back rather than record it, so read `isUndoRedo` rather than prosemirror-history's own. An app with prosemirror-history's plugin and not `defineHistory` adds it:
+A binding's own undo (y-prosemirror's `yUndoPlugin`, loro-prosemirror's `LoroUndoPlugin`) is applied by the binding as it applies a peer's change, but it takes back an edit made here: it is this editor's own, never remote, and it is an undo, as prosemirror-history's is. `isUndoRedo(tr, state)` says so for every history the editor has, through `historyTransactions`; `history` adds prosemirror-history's, and each `define…Sync` its binding's. This is how y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`) themselves tell it apart. The packages that record edits (comments' anchors, the suggest mode, the character limit) take an undo back rather than record it, so read `isUndoRedo` rather than prosemirror-history's own. An app with prosemirror-history's plugin and not `history` adds it:
 
 ```ts
 import { isUndoRedo } from "prosemirror-history";
@@ -262,11 +262,11 @@ historyTransactions.of(isUndoRedo);
 A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:
 
 ```ts
-import { definePlugin, isRemoteTransaction } from "@editor-components/core";
+import { plugins, isRemoteTransaction } from "@editor-components/core";
 import { changedRanges } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
 
-const ids = definePlugin(
+const ids = plugins.of(
   new Plugin({
     appendTransaction(transactions, _old, state) {
       // Only what this peer's own transactions wrote; a remote one's ranges still move them.

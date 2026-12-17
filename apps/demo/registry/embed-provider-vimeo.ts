@@ -2,7 +2,7 @@ import type { EmbedProvider } from "@editor-components/embed";
 
 /**
  * Vimeo: `vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`, channel and player links, played with
- * `dnt=1`, which asks Vimeo not to track the viewer. 16:9. Pass it to `defineEmbed({ providers: [vimeo] })`.
+ * `dnt=1`, which asks Vimeo not to track the viewer. 16:9. Pass it to `embed({ providers: [vimeo] })`.
  */
 export const vimeo: EmbedProvider = {
   name: "vimeo",

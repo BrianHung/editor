@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
-import { defineBlockSelection } from "@editor-components/block-selection";
+import { blockSelection } from "@editor-components/block-selection";
 import { setBlockType, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { Editor, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
@@ -10,7 +10,7 @@ import { onBlock, useBlockMenu } from "@/components/ui/block-menu-state";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 
-const extension = union(defineBasicExtension(), defineBlockSelection());
+const extension = union(basicSetup(), blockSelection());
 
 /** The app's own block menu: three actions on the handle's block, and no search. */
 function ShortMenu() {

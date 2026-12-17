@@ -1,9 +1,9 @@
-import { definePlugin, isInCode } from "@editor-components/core";
+import { plugins, isInCode } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
-/** Options for `definePlaceholder`. */
+/** Options for `placeholder`. */
 export interface PlaceholderOptions {
   /** The text, or a function of the empty block ("Heading 1" on an empty heading). */
   text: string | ((block: { type: string; attrs: Record<string, unknown> }, state: EditorState) => string | null);
@@ -28,8 +28,8 @@ function emptyDocLabel(state: EditorState, text: PlaceholderOptions["text"]): st
  * (`::before { content: attr(data-placeholder) }`). While the whole document is empty, the editor
  * has it as `aria-placeholder` too, for screen readers; with `decoration: false`, that is all it has.
  */
-export function definePlaceholder({ text, strategy = "block", decoration = true }: PlaceholderOptions) {
-  return definePlugin(
+export function placeholder({ text, strategy = "block", decoration = true }: PlaceholderOptions) {
+  return plugins.of(
     new Plugin({
       props: {
         attributes(state): Record<string, string> {

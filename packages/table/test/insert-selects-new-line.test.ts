@@ -1,13 +1,19 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import { CellSelection } from "prosemirror-tables";
 import { expect, test } from "vitest";
-import { defineTable, insertTableLine } from "../src";
+import { table, insertTableLine } from "../src";
 
-const extension = union(defineBasicExtension(), defineTable());
-const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
+const extension = union(basicSetup(), table());
+const {
+  doc,
+  p,
+  table: tableValue,
+  table_row: tr,
+  table_cell: td,
+} = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 /** The text of each selected cell, or null when cells aren't selected. */
 const selectedCells = (state: EditorState) => {
@@ -23,7 +29,7 @@ test.each([
   ["before", { axis: "row", index: 1 }],
   ["after", { axis: "column", index: 0 }],
 ] as const)("insertTableLine %s %o selects the new, empty line", (side, line) => {
-  let state = stateOf(extension, doc(table(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
+  let state = stateOf(extension, doc(tableValue(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
   insertTableLine(0, line, side)(state, (t) => (state = state.apply(t)));
   expect(selectedCells(state)).toEqual(["", ""]);
 });

@@ -12,7 +12,7 @@ import demo from "@/pages/examples/block-types/demo.tsx?raw";
   <BlockTypesDemo />
 </ComponentPreview>
 
-Each extension adds its block types to `blockTypes` (from `@editor-components/extensions/block-types`), with their words, Markdown, keys and commands. This file is how they look: the icon each one names, the order of a block's Turn into and of the [Formatting Toolbar](/docs/formatting-toolbar/)'s block menu, and other words for them. The [Slash Menu](/docs/slash-menu/), the [Block Menu](/docs/block-menu/) and the toolbar read it.
+Each extension adds its block types to `blockType` (from `@editor-components/extensions/block-types`), with their words, Markdown, keys and commands. This file is how they look: the icon each one names, the order of a block's Turn into and of the [Formatting Toolbar](/docs/formatting-toolbar/)'s block menu, and other words for them. The [Slash Menu](/docs/slash-menu/), the [Block Menu](/docs/block-menu/) and the toolbar read it.
 
 ## Installation
 
@@ -87,7 +87,7 @@ A type's `id` names the kind of block, whichever extension makes it: a nested li
 | Id | Block | From |
 | --- | --- | --- |
 | `text` | Text | `@editor-components/extensions` |
-| `heading-1` to `heading-6` | Heading 1 to 6, as many as `defineHeading({ levels })` | `@editor-components/extensions` |
+| `heading-1` to `heading-6` | Heading 1 to 6, as many as `heading({ levels })` | `@editor-components/extensions` |
 | `bulleted-list`, `numbered-list` | Bulleted and numbered list | `@editor-components/extensions` (lists, flat lists) |
 | `to-do-list` | To-do list | `@editor-components/extensions` (checklists, flat lists) |
 | `toggle-list` | Toggle list | `@editor-components/extensions` |

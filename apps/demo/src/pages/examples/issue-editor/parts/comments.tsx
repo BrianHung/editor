@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import { Editor } from "@editor-components/react";
-import { CommentComposer, defineCommentComposer } from "@/components/comment-composer";
-import { defineMessageView, Message } from "@/components/message";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+import { messageView, Message } from "@/components/message";
 import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
 
 /** Every comment is drawn with this: the composer's nodes and marks, as Markdown. Made once. */
-const view = defineMessageView();
+const view = messageView();
 
 /** The box for the next comment: ⌘Enter sends. */
-const comment = defineCommentComposer();
+const comment = commentComposer();
 
 /** A comment: written before the page loaded (Markdown), or sent from the box (its document's JSON). */
 interface Comment {

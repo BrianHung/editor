@@ -8,18 +8,18 @@ Code blocks for `@editor-components/core`, with a language, indenting, soft wrap
 npm install @editor-components/code-block
 ```
 
-`defineBasicExtension()` from `@editor-components/basic` already includes `defineCodeBlock()`.
+`basicSetup()` from `@editor-components/basic` already includes `codeBlock()`.
 
 ## Usage
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineDoc } from "@editor-components/extensions/doc";
-import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { doc } from "@editor-components/extensions/doc";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineCodeBlock } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 
-const extension = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: "typescript" }));
+const extension = union(doc(), defineText(), paragraph(), codeBlock({ defaultLanguage: "typescript" }));
 ```
 
 | Key | Action |
@@ -34,7 +34,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 | Enter, Escape in a caption | Go on to a line after the block; go back to the code |
 | Backspace at the start of a caption | Take an empty caption away, or go back to the code |
 
-`defaultLanguage` is a language, or a function read each time a block is made (to start in the last language picked, say). How the caret leaves a block from the keyboard is an extension of its own beside `defineCodeBlock()`, whose Enter is always a new line, so blank lines can be typed freely: `leaveCodeOnTripleEnter()` leaves on Enter on a second blank line at its end, removing the blank lines (Tiptap's `exitOnTripleEnter`, ProseKit's Enter); `leaveCodeOnArrowDown()` on ↓ from the last line of a block that ends the document (`exitOnArrowDown`); and `leaveCodeOnClosingFence()` on Enter after a last line of only ```` ``` ````, as a closing fence ends one in Markdown. Each binds its command (`leaveCodeAfterBlankLines`, `leaveCodeBelow`, `leaveCodeAfterFence`), as the composer's key behaviours do. A message box, whose ⌘Enter sends, wants one of them: `union(defineCodeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`. `fenceOn: "enter"` makes a block on Enter after ```` ```lang ```` instead of as the third backtick goes in, taking the language. `fenceOn: "space"` makes one on the space after ```` ```lang ```` as well, as some chat boxes do. `lineAfterFence` puts an empty paragraph after a block a fence makes at the end, a line to leave the code for, as some chat boxes have; leaving the block from the keyboard then moves to it. `pasteFromEditor: "lines"` takes code copied from VS Code as a paragraph a line, its indent kept, where it would be a code block in its language. `indentUnit` is what Tab indents by: two spaces, `"\t"`, or null to leave Tab to the page; at the caret, or across the lines selected. To indent the caret's line at its start instead, bind `indentCodeLines(unit)` on `indent`. `defineCodeBlock({ captions: false })` leaves captions out: the schema has no `code_figure` or `code_caption`, ⌘⌥M and the caption's keys are not bound, and a figure in pasted HTML comes in as its code. Pair it with `defineCodeBlockMarkdown({ captions: false })`, which drops a fence's caption. ⌘⌥C, ⌘Enter, ⌘⌥M and a caption's Escape are named commands (`setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption`): move one with `toggleCodeCaption.keys(["Mod-Shift-m"])`, or take it off with `.keys([])`.
+`defaultLanguage` is a language, or a function read each time a block is made (to start in the last language picked, say). How the caret leaves a block from the keyboard is an extension of its own beside `codeBlock()`, whose Enter is always a new line, so blank lines can be typed freely: `leaveCodeOnTripleEnter()` leaves on Enter on a second blank line at its end, removing the blank lines (Tiptap's `exitOnTripleEnter`, ProseKit's Enter); `leaveCodeOnArrowDown()` on ↓ from the last line of a block that ends the document (`exitOnArrowDown`); and `leaveCodeOnClosingFence()` on Enter after a last line of only ```` ``` ````, as a closing fence ends one in Markdown. Each binds its command (`leaveCodeAfterBlankLines`, `leaveCodeBelow`, `leaveCodeAfterFence`), as the composer's key behaviours do. A message box, whose ⌘Enter sends, wants one of them: `union(codeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`. `fenceOn: "enter"` makes a block on Enter after ```` ```lang ```` instead of as the third backtick goes in, taking the language. `fenceOn: "space"` makes one on the space after ```` ```lang ```` as well, as some chat boxes do. `lineAfterFence` puts an empty paragraph after a block a fence makes at the end, a line to leave the code for, as some chat boxes have; leaving the block from the keyboard then moves to it. `pasteFromEditor: "lines"` takes code copied from VS Code as a paragraph a line, its indent kept, where it would be a code block in its language. `indentUnit` is what Tab indents by: two spaces, `"\t"`, or null to leave Tab to the page; at the caret, or across the lines selected. To indent the caret's line at its start instead, bind `indentCodeLines(unit)` on `indent`. `codeBlock({ captions: false })` leaves captions out: the schema has no `code_figure` or `code_caption`, ⌘⌥M and the caption's keys are not bound, and a figure in pasted HTML comes in as its code. Pair it with `defineCodeBlockMarkdown({ captions: false })`, which drops a fence's caption. ⌘⌥C, ⌘Enter, ⌘⌥M and a caption's Escape are named commands (`setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption`): move one with `toggleCodeCaption.keys(["Mod-Shift-m"])`, or take it off with `.keys([])`.
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
 
@@ -62,7 +62,7 @@ A caption is a node, as a figure's is: a `code_figure` (`codeFigureSpec`) holds 
 ```tsx
 import { defineCodeBlockViews, useCodeLanguageMenu } from "@editor-components/code-block/react";
 
-const extension = union(defineBasicExtension(), defineCodeBlockViews());
+const extension = union(basicSetup(), defineCodeBlockViews());
 ```
 
 Each block gets a header (`[data-slot=code-header]`): its language button at the start, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`) as icon buttons, and an empty caption shows a placeholder (`data-placeholder`, `captionPlaceholder` among the labels). Its `styles.css` (`@editor-components/code-block/styles.css`) styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Its words have English defaults; wrap the editor in `<CodeBlockLabels.Provider value={…}>` for others. `CodeBlockHeader` is that default. Pass `defineCodeBlockViews({ header: Header })` to draw your own: compose the parts, `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton` (each wired to its block, taking a button's props and your own icon as children), or read `useCodeBlock()`, which also gives `menuOpen`, `setMenuOpen`, `wrap`, `toggleWrap`, `captioned`, `toggleCaption` and `remove`.

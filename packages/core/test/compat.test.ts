@@ -11,12 +11,12 @@ import { describe, expect, test } from "vitest";
 import {
   addEffects,
   createState,
-  defineEffect,
-  defineKeymap,
+  Effect,
+  keymap,
   defineMarks,
-  defineMode,
+  mode,
   defineNodes,
-  definePlugin,
+  plugins,
   dispatchTransaction,
   getHTML,
   getText,
@@ -37,7 +37,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
         defineNodes(nodes),
         defineNodes(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         defineMarks(marks),
-        definePlugin([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
+        plugins.of([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
       ),
       { content: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>" },
     );
@@ -65,7 +65,7 @@ test("a schema given to createState is the state's, with its document used as it
 });
 
 describe("adding an extension to a running editor", () => {
-  const base = () => union(defineNodes(nodes), defineMarks(marks), definePlugin(history()), defineKeymap({ "Mod-z": undo }));
+  const base = () => union(defineNodes(nodes), defineMarks(marks), plugins.of(history()), keymap.of({ "Mod-z": undo }));
   const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
 
   test("is state.reconfigure with the union's plugins; the undo history and selection survive", () => {
@@ -74,7 +74,7 @@ describe("adding an extension to a running editor", () => {
     view.dispatch(view.state.tr.insertText("!", 6));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     const seen: string[] = [];
-    const more = union(extension, defineKeymap({ F2: () => (seen.push("F2"), true) }));
+    const more = union(extension, keymap.of({ F2: () => (seen.push("F2"), true) }));
     view.updateState(view.state.reconfigure({ plugins: resolveExtension(more, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBe(true);
     view.updateState(view.state.reconfigure({ plugins: resolveExtension(extension, { schema: view.state.schema }).plugins }));
@@ -90,7 +90,7 @@ describe("adding an extension to a running editor", () => {
 describe("helpers: sequence, isActive, content in and out", () => {
   const make = () => {
     const view = new EditorView(document.createElement("div"), {
-      state: createState(union(defineNodes(nodes), defineMarks(marks), definePlugin(history())), { content: "<p>hello world</p>" }),
+      state: createState(union(defineNodes(nodes), defineMarks(marks), plugins.of(history())), { content: "<p>hello world</p>" }),
     });
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
     return view;
@@ -109,7 +109,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
   });
 
   test("in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches", () => {
-    const state = createState(union(defineNodes(nodes), defineMarks(marks), defineMode({ mode: "suggest" })), { content: "<p>ab</p>" });
+    const state = createState(union(defineNodes(nodes), defineMarks(marks), mode({ mode: "suggest" })), { content: "<p>ab</p>" });
     const type =
       (text: string): Command =>
       (state, dispatch) => (dispatch?.(state.tr.insertText(text, 2)), true);
@@ -155,7 +155,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("a sequence carries each command's selection, stored marks and effects", () => {
     const view = make();
-    const ping = defineEffect<string>();
+    const ping = Effect.define<string>();
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
       state: createState(

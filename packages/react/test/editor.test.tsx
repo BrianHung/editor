@@ -2,11 +2,11 @@ import {
   addEffects,
   createState,
   defineCommand,
-  defineCompartment,
-  defineDispatchFilter,
-  defineEffect,
-  defineFacet,
-  defineKeymap,
+  Compartment,
+  dispatchFilter,
+  Effect,
+  Facet,
+  keymap,
   type EditorMode,
   effectValues,
   facetValue,
@@ -19,10 +19,10 @@ import {
 import { remoteEffect } from "@editor-components/core/internal";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { closeHistory } from "prosemirror-history";
-import { defineDoc } from "@editor-components/extensions/doc";
-import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { doc } from "@editor-components/extensions/doc";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { StrictMode, startTransition, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -48,7 +48,7 @@ import {
 
 afterEach(cleanup);
 
-const extension = defineBasicExtension();
+const extension = basicSetup();
 
 /** A toolbar button as an app would write one: state in, command out. */
 function BoldButton() {
@@ -121,7 +121,7 @@ test("a part outside Root says where it belongs", () => {
 });
 
 const f2Seen: string[] = [];
-const f2 = defineKeymap({ F2: () => (f2Seen.push("F2"), true) });
+const f2 = keymap.of({ F2: () => (f2Seen.push("F2"), true) });
 
 function Menu() {
   useExtension(f2);
@@ -169,8 +169,8 @@ function Shortcut({ label, ran, priority }: { label: string; ran: string[]; prio
 const keymapRan: string[] = [];
 const sendCommand = defineCommand({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
 const menuOpen = { current: false };
-const menuKeys = withPriority(defineKeymap({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
-const keymapExtension = union(defineDoc(), defineParagraph(), defineText(), sendCommand.keymap, menuKeys);
+const menuKeys = withPriority(keymap.of({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
+const keymapExtension = union(doc(), paragraph(), defineText(), sendCommand.keymap, menuKeys);
 
 function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
   return (
@@ -271,7 +271,7 @@ test("a part re-renders only when what it reads changes, not on every keystroke"
   expect(renders).toBe(before + 1);
 });
 
-const other = union(defineDoc(), defineText(), defineParagraph());
+const other = union(doc(), defineText(), paragraph());
 function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
   return (
     <Editor.Root extension={ext} defaultContent="<p>hi</p>">
@@ -309,8 +309,8 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
 });
 
-const mode = defineCompartment();
-const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const mode = Compartment.define();
+const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
   useCompartment(
@@ -384,8 +384,8 @@ test("under Editor.Provider, useCompartment swaps a compartment's facet values i
 test("a new extension after mount is ignored, and said so once in development", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const { rerender } = render(<Editor.Root extension={extension} defaultContent="<p>hi</p>" />);
-  rerender(<Editor.Root extension={defineBasicExtension()} defaultContent="<p>hi</p>" />);
-  rerender(<Editor.Root extension={defineBasicExtension()} defaultContent="<p>hi</p>" />);
+  rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
+  rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
   await act(async () => {});
   expect(warn.mock.calls.filter(([message]) => String(message).includes("reads `extension` and `schema` once"))).toHaveLength(1);
   warn.mockRestore();
@@ -505,8 +505,8 @@ test("two transactions made before React drew the first both land, in order: the
 });
 
 test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
-  const typed = defineEffect<string>();
-  const marked = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = Effect.define<string>();
+  const marked = Effect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root
@@ -589,7 +589,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   const states: EditorState[] = [];
   const dropping = union(
     extension,
-    defineDispatchFilter((tr) => (tr.getMeta("drop") ? null : tr)),
+    dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr)),
   );
   render(
     <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>
@@ -609,7 +609,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   expect(view.state.doc.textContent).toBe("xhi");
 });
 
-const labelled = defineEffect<string>();
+const labelled = Effect.define<string>();
 
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
@@ -762,7 +762,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
 });
 
 /** An event for `useEffectListener`, and what its listeners heard. */
-const ping = defineEffect<number>();
+const ping = Effect.define<number>();
 const heard: string[] = [];
 function Listener({ name }: { name: string }) {
   useEffectListener(ping, (value) => heard.push(`${name} ${value}`));

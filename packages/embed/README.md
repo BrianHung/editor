@@ -12,14 +12,14 @@ npm install @editor-components/embed
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineEmbed } from "@editor-components/embed";
+import { embed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 // Copied in from the registry: npx shadcn@latest add @editor/embed-provider-youtube
 import { youtube } from "@/components/ui/embed-provider-youtube";
 
-const extension = union(defineBasicExtension(), defineEmbed({ providers: [youtube] }), defineEmbedViews());
+const extension = union(basicSetup(), embed({ providers: [youtube] }), defineEmbedViews());
 
 export function Page() {
   return (
@@ -39,7 +39,7 @@ The registry's `embed-controls` adds the link field and the toolbar on a selecte
 
 Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `@editor-components/media`.
 
-The paste menu is `pasteLinkChoices` from `@editor-components/extensions/link`: `defineEmbed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `defineEmbed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
+The paste menu is `pasteLinkChoice` from `@editor-components/extensions/link`: `embed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `embed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
 
 Commands: `insertEmbed(url)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)` and `convertEmbed(to, pos?)`; the paste menu's choices are `pasteLinkAs("bookmark")` and `pasteLinkAs("embed")`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
 
@@ -51,10 +51,10 @@ Without `defineEmbedViews()` the nodes render as their HTML. It takes `{ compone
 
 ## Providers
 
-A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }` for one it takes, or `null`. Pass yours in `defineEmbed({ providers })`, in the order they're tried (the first that matches wins), or add one from elsewhere with `embedProviders.of(provider)`.
+A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }` for one it takes, or `null`. Pass yours in `embed({ providers })`, in the order they're tried (the first that matches wins), or add one from elsewhere with `embedProviders.of(provider)`.
 
 ```ts
-import { defineEmbed, type EmbedProvider } from "@editor-components/embed";
+import { embed, type EmbedProvider } from "@editor-components/embed";
 
 const loom: EmbedProvider = {
   name: "loom", // kept in `data-provider`
@@ -68,7 +68,7 @@ const loom: EmbedProvider = {
   allow: ["fullscreen", "picture-in-picture"],
 };
 
-defineEmbed({ providers: [loom] });
+embed({ providers: [loom] });
 ```
 
 The registry has a recipe for each common site, to copy in and edit, each saying why every permission it asks for is needed: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`, and `embed-providers` with all eight in one list. A recipe is your code once copied: change what it matches, or leave a site out. Each is plain TypeScript whose only import is `EmbedProvider`'s type, and `embed-providers` imports the eight from beside it, so they work copied into any folder of any app, with shadcn or without. The package ships no providers, on any entry: which sites your pages frame, and with what permissions, is your app's policy, and a site that changes its links is a change to your copy, not a release to wait for.
@@ -77,7 +77,7 @@ The registry has a recipe for each common site, to copy in and edit, each saying
 npx shadcn@latest add @editor/embed-provider-youtube
 ```
 
-`defineEmbed({ generic: true })` also embeds any `https:` page no provider takes, after yours. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
+`embed({ generic: true })` also embeds any `https:` page no provider takes, after yours. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
 
 ## Security
 
@@ -95,10 +95,10 @@ The schema's own `toDOM` writes an embed's link and box, with no frame, since a 
 
 ## Bookmarks
 
-A bookmark shows its link until it has a title. Give `defineEmbed` a `fetchBookmark` to fill the card in:
+A bookmark shows its link until it has a title. Give `embed` a `fetchBookmark` to fill the card in:
 
 ```ts
-defineEmbed({
+embed({
   fetchBookmark: async (url, signal) => {
     const res = await fetch(`/api/unfurl?url=${encodeURIComponent(url)}`, { signal });
     return res.ok ? res.json() : null; // { title, description, image, icon }

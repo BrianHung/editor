@@ -13,7 +13,7 @@ import { Attachment, Attachments, PastedAttachment } from "./message-composer-at
 import { Attach, Cancel, Send, Stop } from "./message-composer-buttons";
 
 export { useComposer };
-export { defineMessage, type MessageBlock, type MessageOptions } from "./message-composer-extension";
+export { message, type MessageBlock, type MessageOptions } from "./message-composer-extension";
 export type { PastedAttachmentProps } from "./message-composer-attachments";
 export { type MessageComposerSendProps, useFilePicker } from "./message-composer-buttons";
 
@@ -30,7 +30,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
 }
 
 /**
- * A message box, inside an editor whose extension has `defineComposer()` and `defineMessage()`:
+ * A message box, inside an editor whose extension has `composer()` and `message()`:
  * `<Editor.Root extension={message}>`, or `<Editor.Provider>` for a view you own. It draws the box,
  * a border that darkens as the text takes focus, by the --editor-composer-* tokens. What goes in it
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
@@ -139,8 +139,8 @@ function End({ className, ...props }: ComponentProps<typeof ComposerPrimitive.En
 /**
  * The box and its parts, in an editor of yours:
  * `<Editor.Root extension={extension}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
- * where `extension` is made once, outside the component: `union(defineComposer(), defineMessage())`.
- * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
+ * where `extension` is made once, outside the component: `union(composer(), message())`.
+ * With `composer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
 export const MessageComposer = Object.assign(Root, {
   Content,

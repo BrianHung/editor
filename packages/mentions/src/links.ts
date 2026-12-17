@@ -1,4 +1,4 @@
-import { bookkeeping, definePlugin, type Extension, isRemoteTransaction, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { bookkeeping, plugins, type Extension, isRemoteTransaction, transactionListener, union, ViewPlugin } from "@editor-components/core";
 import { changedRanges } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import { isSafeURL } from "@editor-components/extensions/link";
@@ -124,10 +124,10 @@ class Lookups implements PluginView {
  * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
  * counted or dropped however many mentions a paste brings.
  */
-export function defineLinkLookups(resolveLink: ResolveLink): Extension {
+export function linkLookups(resolveLink: ResolveLink): Extension {
   const lookups = ViewPlugin.define((view) => new Lookups(view, resolveLink));
   return union(
-    definePlugin(new Plugin({ view: lookups.view })),
+    plugins.of(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
     transactionListener.of(({ view, transactions, state, gap }) => {

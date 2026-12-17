@@ -1,10 +1,10 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { addComment, defineComments } from "@editor-components/comments";
+import { addComment, comments } from "@editor-components/comments";
 import { createState, defineMarks, defineNodes, dispatchTransaction, isRemoteTransaction, transactionListener, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { type AutomergePresence, defineAutomergeCursors, defineAutomergeSync } from "../src/automerge";
+import { type AutomergePresence, automergeCursors, automergeSync } from "../src/automerge";
 
 const path = ["text"];
 type Text = { text: string };
@@ -39,11 +39,11 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 // @automerge/prosemirror dispatches another peer's change as a plain transaction (only
-// `addToHistory: false`), with nothing on it an app could test. Through `defineAutomergeSync` it is
+// `addToHistory: false`), with nothing on it an app could test. Through `automergeSync` it is
 // known as remote, as Yjs's and Loro's are: comments don't report it to `onChange` (to be stored as
 // this peer's), block ids aren't written over it, and the suggest mode doesn't rewrite it as this
 // person's suggestion.
-test("with defineAutomergeSync, another peer's Automerge change is known as remote, and this editor's own isn't", async () => {
+test("with automergeSync, another peer's Automerge change is known as remote, and this editor's own isn't", async () => {
   const { schema } = basicSchemaAdapter;
   const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hello world")])]);
   const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));
@@ -54,9 +54,9 @@ test("with defineAutomergeSync, another peer's Automerge change is known as remo
   const extension = union(
     defineNodes(nodes),
     defineMarks(marks),
-    defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
-    defineAutomergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
-    defineComments({ onChange: (comments) => void reported.push(comments) }),
+    automergeSync({ handle, path, adapter: basicSchemaAdapter }),
+    automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
+    comments({ onChange: (comments) => void reported.push(comments) }),
     transactionListener.of(({ transactions, state }) => {
       for (const tr of transactions) if (tr.docChanged) remoteSeen.push(isRemoteTransaction(tr, state));
     }),

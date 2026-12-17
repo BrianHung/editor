@@ -2,7 +2,7 @@
 
 Not filed; filing needs the user's yes. For `loro-prosemirror`, against 0.4.4.
 `packages/collaboration/test/loro-skip-history.test.ts` is the regression; until a release takes
-this, `defineLoroSync` (`packages/collaboration/src/loro.ts`) works around it at the binding's seam.
+this, `loroSync` (`packages/collaboration/src/loro.ts`) works around it at the binding's seam.
 
 ---
 
@@ -33,6 +33,6 @@ an option (`commitOrigin?: (transactions) => string`), so a binding can choose i
 
 ### What we do meanwhile
 
-`defineLoroSync` hands `LoroSyncPlugin` the document behind a proxy whose `commit` swaps the
+`loroSync` hands `LoroSyncPlugin` the document behind a proxy whose `commit` swaps the
 origin for one of ours when every change since the last write skipped the history, and adds that
 origin to the `UndoManager` of the editor's `LoroUndoPlugin` with `addExcludeOriginPrefix`.

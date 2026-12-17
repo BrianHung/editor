@@ -1,10 +1,10 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeCaption, setCodeLanguage, setCodeWrap } from "../src";
 
 // The basic set has code blocks, from this package.
-const extension = defineBasicExtension();
+const extension = basicSetup();
 const builders = tagged(extension);
 const { doc, p, pre, br } = builders;
 const { code_figure: figure, code_caption: caption } = builders;

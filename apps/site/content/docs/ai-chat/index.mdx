@@ -96,20 +96,20 @@ A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](ht
 
 ### Sending
 
-`onSend` gets the box's document. The box's extension has the Markdown rules of [Message](/docs/message/) (`defineMessageView()`), so `markdownOf` writes it as Markdown, and the model reads lists, code and links as you wrote them. `filePart` makes each attachment a file part: at the URL `upload` gave it, or the file itself as a data URL.
+`onSend` gets the box's document. The box's extension has the Markdown rules of [Message](/docs/message/) (`messageView()`), so `markdownOf` writes it as Markdown, and the model reads lists, code and links as you wrote them. `filePart` makes each attachment a file part: at the URL `upload` gave it, or the file itself as a data URL.
 
 ```tsx
 import { useChat } from "@ai-sdk/react";
-import { defineComposer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { Editor, useEditorState } from "@editor-components/react";
 import { DefaultChatTransport } from "ai";
 import { filePart } from "@/components/ai-chat";
-import { defineMessageView } from "@/components/message";
+import { messageView } from "@/components/message";
 import { MessageComposer } from "@/components/message-composer";
 
-const composer = union(defineComposer({ attachments: true }), defineMessageView());
+const composer = union(composer({ attachments: true }), messageView());
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 
 function Box() {
@@ -172,9 +172,9 @@ A user turn is the Markdown the box sent, drawn by `Message` in a bubble with th
 
 ```tsx
 import { isTextUIPart, type UIMessage } from "ai";
-import { defineMessageView, Message } from "@/components/message";
+import { messageView, Message } from "@/components/message";
 
-const messages = defineMessageView();
+const messages = messageView();
 const textOf = (turn: UIMessage) => turn.parts.filter(isTextUIPart).map((part) => part.text).join("");
 
 function Turn({ turn, streaming }: { turn: UIMessage; streaming: boolean }) {

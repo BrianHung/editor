@@ -35,7 +35,7 @@ and over what the snapshot can't show:
   - `@handlewithcare/react-prosemirror` in `react` (`NodeViewComponentProps`,
     `MarkViewComponentProps`, `Editor.Content`'s props);
   - y-prosemirror in `collaboration` (`YjsSyncOptions`), and loro-prosemirror there too
-    (`defineLoroSync`'s `LoroSyncPluginProps`).
+    (`loroSync`'s `LoroSyncPluginProps`).
 
   `code-highlights` declares its own types for what it reads of `@pierre/highlights`
   (`CodeHighlighter`, `CodeLexer`, `CodeTheme`), so Pierre's releases change none of its API; it is

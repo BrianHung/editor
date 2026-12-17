@@ -1,12 +1,12 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { definePlaceholder } from "@editor-components/extensions/placeholder";
-import { defineMentions } from "@editor-components/mentions";
+import { placeholder } from "@editor-components/extensions/placeholder";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { type Mentionable, type MentionSection, MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews(), definePlaceholder({ text: "Type '@' and a few letters of an issue" }));
+const extension = union(basicSetup(), mentions(), defineMentionViews(), placeholder({ text: "Type '@' and a few letters of an issue" }));
 
 const issues: Mentionable[] = [
   { id: "eng-101", kind: "issue", label: "Paste keeps the list's numbering", identifier: "ENG-101" },

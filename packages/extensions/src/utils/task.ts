@@ -1,4 +1,4 @@
-import { ariaKeyShortcuts, defineCommand, definePlugin, isDOMElement, keysOf, Priority } from "@editor-components/core";
+import { ariaKeyShortcuts, defineCommand, plugins, isDOMElement, keysOf, Priority } from "@editor-components/core";
 import { type Command, Plugin } from "prosemirror-state";
 import type { TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "./first-line";
@@ -78,7 +78,7 @@ const tickAtCursor: Command = (state, dispatch) => {
 export const toggleChecked = defineCommand({ name: "toggleChecked", keys: ["Mod-Enter"], priority: Priority.default, fallback: tickAtCursor });
 
 /** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `toggleChecked` is bound to. */
-export const todoShortcuts = definePlugin(
+export const todoShortcuts = plugins.of(
   new Plugin({
     props: {
       attributes: (state): Record<string, string> => {

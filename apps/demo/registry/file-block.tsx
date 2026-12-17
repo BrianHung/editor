@@ -179,7 +179,7 @@ export function FilePicker({ className }: { className?: string | undefined }) {
   );
 }
 
-/** Draws the `file` block with `FileBlock`. Add with `defineFile()`, and put `<FilePicker />` in the editor. */
-export function defineFileBlock() {
+/** Draws the `file` block with `FileBlock`. Add with `file()`, and put `<FilePicker />` in the editor. */
+export function fileBlock() {
   return defineFileViews({ component: FileBlock });
 }

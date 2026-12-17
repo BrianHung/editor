@@ -1,12 +1,12 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { defineMentions } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import type { CSSProperties } from "react";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions(), defineMentionViews());
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },

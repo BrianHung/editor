@@ -1,11 +1,11 @@
-import { defineBasicExtension } from "@editor-components/basic";
+import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineBubbleMenu } from "../src";
+import { bubbleMenu } from "../src";
 import { useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -25,7 +25,7 @@ function Probe() {
 // the very end of a paragraph selects none of its text, only code, yet the paragraph counts as prose.
 test("a selection of code alone, dragged from the end of the paragraph above, shows no bubble menu", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineBubbleMenu())} defaultContent="<p>prose</p><pre><code>code</code></pre>">
+    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent="<p>prose</p><pre><code>code</code></pre>">
       <Editor.Content />
       <Probe />
     </Editor.Root>,
