@@ -4,7 +4,8 @@ import { basicSetup } from "@editor-components/basic";
 import { expect, test } from "vitest";
 import { collaboratorsOf, collaborationCursors, setCollaborators } from "../src";
 
-test("cursors set before an edit in one sequence move with the edit, as effects holding positions must", () => {
+test("cursors set before an edit in one sequence move with it", () => {
+  // cursors set before an edit in one sequence move with the edit, as effects holding positions must
   let state = createState(union(basicSetup(), collaborationCursors()), { content: "<p>hello</p>" });
   const typeAtStart: Command = (s, dispatch) => (dispatch?.(s.tr.insertText("XX", 1)), true);
   Command.sequence(setCollaborators([{ id: "b", name: "Bob", color: "red", anchor: 6, head: 6 }]), typeAtStart)(state, (tr) => (state = state.apply(tr)));

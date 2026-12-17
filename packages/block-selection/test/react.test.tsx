@@ -18,7 +18,8 @@ function Probe() {
   return null;
 }
 
-test("useSelectedBlocks counts the blocks the selection holds: both items of a list are two, not the list", async () => {
+test("useSelectedBlocks counts list items, not the list", async () => {
+  // useSelectedBlocks counts the blocks the selection holds: both items of a list are two, not the list
   render(
     <Editor.Root extension={union(basicSetup(), blockSelection({ marquee: false }))} defaultContent="<ul><li><p>a</p></li><li><p>b</p></li></ul>">
       <Editor.Content />

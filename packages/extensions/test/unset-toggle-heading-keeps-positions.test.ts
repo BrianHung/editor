@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 // Backspace at the start of a toggle heading lifts its content out rather than rebuilding it, so a
 // comment, another peer's cursor or a saved range inside it maps through.
 
-test("Backspace at the start of a toggle heading keeps positions in its body", () => {
+test("Backspace at a toggle heading's start keeps body positions", () => {
   const ed = setup(basicSetup(), `<div data-node="toggle_heading"><h1>AB</h1><p>body</p></div>`);
   // toggle_heading 0 > heading 1, "AB" 2..4; paragraph 5, "body" 6..10.
   ed.select(2);

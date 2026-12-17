@@ -21,7 +21,7 @@ async function dragBlock(page: Page, block: Locator, target: Locator, y: (box: {
 // Tall enough that the drags' starts and ends are on screen together.
 test.use({ viewport: { width: 1280, height: 1600 } });
 
-test("/embed takes a link and embeds it; its handle drags it, and drags it again", async ({ page }) => {
+test("/embed embeds a link that its handle can drag", async ({ page }) => {
   await page.goto("/examples/embed/");
   const editor = page.getByLabel("Embed demo");
   // Clear of the sticky header.
@@ -71,7 +71,8 @@ async function brightness(page: Page, png: Buffer): Promise<number> {
 test.describe("dark", () => {
   test.use({ colorScheme: "dark" });
 
-  test("a frame whose page hasn't painted shows the frame's background, not the browser's white", async ({ page }) => {
+  test("an unpainted frame shows its own background", async ({ page }) => {
+    // a frame whose page hasn't painted shows the frame's background, not the browser's white
     // The player's page names no color scheme and paints nothing until its picture comes, which never does.
     const held: Route[] = [];
     await page.route("https://www.youtube-nocookie.com/**", (route) => {
@@ -91,7 +92,7 @@ test.describe("dark", () => {
     for (const route of held) await route.abort();
   });
 
-  test("a bookmark nobody is looking up shows its host as its title, in the text's color", async ({ page }) => {
+  test("an unfetched bookmark shows its host as title", async ({ page }) => {
     await page.goto("/examples/embed/");
     const bookmark = page.getByLabel("Embed demo").locator("[data-node=bookmark]");
     await expect(bookmark).not.toHaveAttribute("data-loading");

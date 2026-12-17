@@ -48,7 +48,8 @@ function paste(view: EditorView, html: string, text = "") {
   view.dom.dispatchEvent(event);
 }
 
-test("typing is an insertion and Backspace a deletion: the text stays, marked, until accepted or rejected", () => {
+test("typing inserts and Backspace deletes, marked", () => {
+  // typing is an insertion and Backspace a deletion: the text stays, marked, until accepted or rejected
   const { view, type, press, select } = suggesting("<p>Hello world</p>");
   select(6);
   type(" there");
@@ -65,7 +66,8 @@ test("typing is an insertion and Backspace a deletion: the text stays, marked, u
   expect(view.dom.querySelector("del")?.textContent).toBe("d");
 });
 
-test("a suggestion's kind says what it does: text typed over is a replacement, a mark or a Turn into a format", () => {
+test("a suggestion's kind names what it does", () => {
+  // a suggestion's kind says what it does: text typed over is a replacement, a mark or a Turn into a format
   const edits: [string, string, (editor: ReturnType<typeof setup>) => void, Change["kind"]][] = [
     ["typed over", "<p>one two</p>", ({ type, select }) => (select(1, 4), type("X")), "replace"],
     ["made bold", "<p>one two</p>", ({ press, select }) => (select(1, 4), press("Mod-b")), "format"],
@@ -99,7 +101,8 @@ test("Enter and Tab are suggested too, not made", () => {
   expect(changesOf(view.state).length).toBeGreaterThanOrEqual(marked);
 });
 
-test("an editor accepts one and rejects another; the document is then as if each was made or never was", () => {
+test("accepting and rejecting give the made or unmade document", () => {
+  // an editor accepts one and rejects another; the document is then as if each was made or never was
   const { view, type, select, run } = suggesting("<p>Hello world</p>");
   select(6);
   type(" there");
@@ -129,7 +132,8 @@ test("accept all and reject all", () => {
   expect(changesOf(view.state)).toEqual([]);
 });
 
-test("accepting or rejecting one suggestion settles that one alone, of any kind: a Turn into, a level, typed text", () => {
+test("settling one suggestion leaves the others", () => {
+  // accepting or rejecting one suggestion settles that one alone, of any kind: a Turn into, a level, typed text
   const { view, run } = suggesting("<p>one</p><p>two</p><p>three</p>");
   const { heading } = view.state.schema.nodes;
   view.dispatch(view.state.tr.setBlockType(6, 9, heading!, { level: 1 }));
@@ -152,7 +156,8 @@ test("accepting or rejecting one suggestion settles that one alone, of any kind:
   expect(blocks()).toEqual(["paragraph:oXne", "heading:two", "paragraph:three"]);
 });
 
-test("a code block turned into a heading and then split, or turned into a list item, is recorded and settles exactly", () => {
+test("code turned into a heading or item settles exactly", () => {
+  // a code block turned into a heading and then split, or turned into a list item, is recorded and settles exactly
   const heading = ({ view }: ReturnType<typeof setup>) => view.dispatch(view.state.tr.setBlockType(1, 17, view.state.schema.nodes.heading!, { level: 1 }));
   const edits: [string, string, (editor: ReturnType<typeof setup>) => void][] = [
     ["Enter", "<pre><code>gamma beta gamma</code></pre><p>gamma</p>", (editor) => (heading(editor), editor.select(5), editor.press("Enter"))],
@@ -181,7 +186,8 @@ test("a code block turned into a heading and then split, or turned into a list i
   }
 });
 
-test("random edits, then their suggestions settled one at a time in random order: rejecting each gives back the document, and accepting each what accepting all gives", () => {
+test("random suggestions settled one by one converge", () => {
+  // random edits, then their suggestions settled one at a time in random order: rejecting each gives back the document, and accepting each what accepting all gives
   let seed = 9001;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -252,7 +258,7 @@ test("random edits, then their suggestions settled one at a time in random order
   }
 });
 
-test("in the suggest mode, accepting is refused; undo takes a suggestion back", () => {
+test("suggest mode refuses accepts; undo removes suggestions", () => {
   const { view, type, select, run } = suggesting("<p>Hello</p>");
   select(6);
   type("!");
@@ -266,7 +272,8 @@ test("in the suggest mode, accepting is refused; undo takes a suggestion back", 
   expect(changesOf(view.state)).toEqual([]);
 });
 
-test("a suggestion reaches the other peer as it is, and another peer's edit reaches the suggester as made", () => {
+test("suggestions and peer edits reach each other as made", () => {
+  // a suggestion reaches the other peer as it is, and another peer's edit reaches the suggester as made
   const extension = (editorMode: "edit" | "suggest") => union(basicSetup(), suggestions(), mode({ mode: editorMode }));
   const { peers, sync } = collabPeers("<p>Hello</p>", { ada: extension("edit"), bo: extension("suggest") });
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
@@ -295,14 +302,16 @@ test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
   expect(changesOf(view.state)).toEqual([]);
 });
 
-test("an edit only let past the mode (allowDocChange) is still recorded as a suggestion", () => {
+test("allowDocChange edits are still suggestions", () => {
+  // an edit only let past the mode (allowDocChange) is still recorded as a suggestion
   const { view } = suggesting("<p>Hello world</p>");
   view.dispatch(mode.allowDocChange(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
   expect(changesOf(view.state)).toHaveLength(1);
 });
 
-test("proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept", () => {
+test("proposeEdit records a command's edit as a suggestion", () => {
+  // proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept
   const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
   const typeBang: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insertText("!", 6));
@@ -323,7 +332,8 @@ test("proposeEdit needs suggestions", () => {
   expect(run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
 });
 
-test("random edits across blocks in the suggest mode (typing, deletes, marks, splits, wraps, dividers, pastes) are all recorded and never throw; rejecting them all gives back the document, and accepting them all leaves no marks", () => {
+test("random cross-block suggestions record and settle", () => {
+  // random edits across blocks in the suggest mode (typing, deletes, marks, splits, wraps, dividers, pastes) are all recorded and never throw; rejecting them all gives back the document, and accepting them all leaves no marks
   let seed = 31337;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -410,7 +420,8 @@ test("random edits across blocks in the suggest mode (typing, deletes, marks, sp
   expect(refused).toBeLessThan(recorded / 4);
 });
 
-test("an edit of whole blocks is suggested as the blocks replaced: rejecting gives them back as they were, accepting makes the edit", () => {
+test("whole-block edits are suggested as replaced blocks", () => {
+  // an edit of whole blocks is suggested as the blocks replaced: rejecting gives them back as they were, accepting makes the edit
   type Editor = ReturnType<typeof setup>;
   const edits: [string, string, (editor: Editor) => void][] = [
     ["three paragraphs pasted mid-line", "<p>Hello world</p>", ({ view, select }) => (select(6), paste(view, "<p>one</p><p>two</p><p>three</p>"))],
@@ -483,7 +494,7 @@ test("an edit of whole blocks is suggested as the blocks replaced: rejecting giv
   }
 });
 
-test("proposeEdit records an edit of whole blocks too: its dry run and its run agree", () => {
+test("proposeEdit's dry run and run agree on whole blocks", () => {
   const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
   const divider: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insert(state.doc.content.size, state.schema.nodes.horizontal_rule!.create()));
@@ -498,7 +509,8 @@ test("proposeEdit records an edit of whole blocks too: its dry run and its run a
   expect(view.state.doc.eq(before)).toBe(true);
 });
 
-test("Turn into any type is suggested, rejected back to what it was and accepted as made", () => {
+test("Turn into any type suggests, rejects and accepts", () => {
+  // Turn into any type is suggested, rejected back to what it was and accepted as made
   const content = "<p>one</p><p>beta</p>";
   const types = blockTypesOf(setup(union(basicSetup(), suggestions(), mode({ mode: "suggest" })), content).view.state).filter((type) => type.turnInto);
   expect(types.length).toBeGreaterThan(10);
@@ -527,7 +539,8 @@ test("Turn into any type is suggested, rejected back to what it was and accepted
   }
 });
 
-test("an edit inside a block struck out is refused, the block selected to show why; accepting and rejecting are as before it", () => {
+test("an edit inside a struck block is refused", () => {
+  // an edit inside a block struck out is refused, the block selected to show why; accepting and rejecting are as before it
   const { view, type, select, run } = suggesting("<p>hello world</p><p>next</p>");
   select(6);
   paste(view, "<p>one</p><p>two</p>");
@@ -551,7 +564,7 @@ test("an edit inside a block struck out is refused, the block selected to show w
   expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });
 
-test("a mark over many pasted blocks, suggested as inserted, is recorded once in each", () => {
+test("a mark over pasted blocks is recorded once in each", () => {
   const { view, select, press, run } = suggesting("<p>one</p><p>two</p>");
   select(9);
   paste(view, Array.from({ length: 8 }, (_, i) => `<p>line ${i}</p>`).join(""));
@@ -571,7 +584,8 @@ test("a mark over many pasted blocks, suggested as inserted, is recorded once in
   expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');
 });
 
-test("a list item's paragraph after a struck one can't be turned into a heading, as the item, settled, couldn't start with one", () => {
+test("a paragraph after a struck one can't become a heading", () => {
+  // a list item's paragraph after a struck one can't be turned into a heading, as the item, settled, couldn't start with one
   const { view, select } = suggesting("<ul><li><p>gone</p></li></ul>");
   const { schema } = view.state;
   const [deleted, inserted] = [schema.marks.deletion!.create({ id: "a" }), schema.marks.insertion!.create({ id: "a" })];
@@ -586,7 +600,8 @@ test("a list item's paragraph after a struck one can't be turned into a heading,
   expect(view.state.doc.eq(suggested)).toBe(true);
 });
 
-test("a paste over the second half of a line Return parted, with a block suggested between the halves, takes both halves along", () => {
+test("a paste over a split line takes both halves", () => {
+  // a paste over the second half of a line Return parted, with a block suggested between the halves, takes both halves along
   const { view, select, run } = suggesting("<p>x</p>");
   const { schema } = view.state;
   const inserted = (id: string) => [schema.marks.insertion!.create({ id })];
@@ -609,7 +624,8 @@ test("a paste over the second half of a line Return parted, with a block suggest
   expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A quote")), paragraph("end"))');
 });
 
-test("an edit reaching into a struck block, a join or a range ending in it, is refused, so accepting never brings the struck text back", () => {
+test("an edit reaching into a struck block is refused", () => {
+  // an edit reaching into a struck block, a join or a range ending in it, is refused, so accepting never brings the struck text back
   const edits: [string, (editor: ReturnType<typeof setup>) => void][] = [
     ["Delete at the end of the block before", ({ view, select, press }) => (select(4), press("Delete") || view.dispatch(view.state.tr.delete(4, 5)))],
     ["a range from the block before into it, deleted", ({ view }) => view.dispatch(view.state.tr.delete(2, 7))],
@@ -635,7 +651,8 @@ test("an edit reaching into a struck block, a join or a range ending in it, is r
   }
 });
 
-test("a range edit over a whole struck block leaves it as it is and records the rest: deleting, typing or pasting over it, Select All and Delete, a mark", () => {
+test("a range edit over a struck block keeps the block", () => {
+  // a range edit over a whole struck block leaves it as it is and records the rest: deleting, typing or pasting over it, Select All and Delete, a mark
   type Editor = ReturnType<typeof setup>;
   // Each over the same range of `<p>one</p><p>three</p>`, `two` struck between them or not there.
   const edits: [string, (editor: Editor, from: number, to: number) => void][] = [
@@ -677,7 +694,8 @@ test("a range edit over a whole struck block leaves it as it is and records the 
   }
 });
 
-test("a join into a code block, which can't mark its text, leaves struck text out, and typing over a range that can't close up goes on after what was typed", () => {
+test("joins into code leave struck text out", () => {
+  // a join into a code block, which can't mark its text, leaves struck text out, and typing over a range that can't close up goes on after what was typed
   const edits: [string, string, (editor: ReturnType<typeof setup>) => void, (editor: ReturnType<typeof setup>) => void][] = [
     [
       "Delete at a code block's end, before a block whose text is struck",
@@ -709,7 +727,8 @@ test("a join into a code block, which can't mark its text, leaves struck text ou
   }
 });
 
-test("an edit beside a list whose type change is suggested, inside it, records without throwing and settles exactly", () => {
+test("an edit inside a list with a suggested type settles", () => {
+  // an edit beside a list whose type change is suggested, inside it, records without throwing and settles exactly
   const { view, select, type, press, run } = suggesting("<hr><ul><li><p>alpha</p></li><li><p>alpha one gamma</p></li></ul>");
   const before = view.state.doc;
   select(13);
@@ -731,7 +750,8 @@ test("an edit beside a list whose type change is suggested, inside it, records w
   expect(marked).toBe(false);
 });
 
-test("a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode: exactly, or beside a struck block the same text in the same blocks, but for joins left undone", () => {
+test("accepted suggest-mode chains match edit mode", () => {
+  // a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode: exactly, or beside a struck block the same text in the same blocks, but for joins left undone
   let seed = 0;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;

@@ -9,7 +9,8 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 describe("a Mermaid code block", () => {
-  test("shows code and diagram by default, keeps the mode it is set to in its HTML, and only Mermaid blocks have one", () => {
+  test("code and diagram show by default; mode round-trips", () => {
+    // shows code and diagram by default, keeps the mode it is set to in its HTML, and only Mermaid blocks have one
     current = setup(
       union(basicSetup(), mermaid()),
       '<pre data-language="mermaid"><code>graph TD; A--&gt;B</code></pre><pre data-language="ts"><code>x</code></pre>',
@@ -28,7 +29,8 @@ describe("a Mermaid code block", () => {
     expect(codePreviewOf(view.state.doc.child(0))).toBe("code");
   });
 
-  test("a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing", () => {
+  test("a captioned diagram's mode comes from its caption", () => {
+    // a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing
     current = setup(
       union(basicSetup(), mermaid()),
       '<figure data-node="code_figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
@@ -46,13 +48,14 @@ describe("a Mermaid code block", () => {
     expect(view.state).toBe(before);
   });
 
-  test("an empty diagram or one Mermaid can't read gives an error, not a throw", async () => {
+  test("an unreadable diagram errors without throwing", async () => {
     expect(await renderMermaid("  ")).toEqual({ error: "Empty diagram" });
     const failing = { default: { initialize() {}, render: () => Promise.reject(new Error("Parse error on line 1")) } };
     expect(await renderMermaid("graph ???", { load: async () => failing })).toEqual({ error: "Parse error on line 1" });
   });
 
-  test("a render aborted while it waits its turn rejects with the signal's reason, and Mermaid never runs it", async () => {
+  test("an aborted waiting render never runs", async () => {
+    // a render aborted while it waits its turn rejects with the signal's reason, and Mermaid never runs it
     const rendered: string[] = [];
     let release = () => {};
     const slow = new Promise<void>((resolve) => (release = resolve));
@@ -76,7 +79,8 @@ describe("a Mermaid code block", () => {
     expect(rendered).toEqual(["first"]);
   });
 
-  test("each diagram renders under an id of its own, and the element a failed one leaves behind is removed, after an empty one too", async () => {
+  test("each render gets its own id and cleans up failures", async () => {
+    // each diagram renders under an id of its own, and the element a failed one leaves behind is removed, after an empty one too
     const ids: string[] = [];
     const failing = {
       default: {
@@ -114,12 +118,14 @@ describe("a Mermaid code block", () => {
     expect(current.run(setCodePreview("code", 0))).toBe(false);
   });
 
-  test("without mermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing", () => {
+  test("without mermaid, setting a preview fails", () => {
+    // without mermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing
     current = setup(basicSetup(), '<pre data-language="mermaid"><code>graph TD</code></pre>');
     expect(setCodePreview("code", 0)(current.view.state, () => expect.unreachable())).toBe(false);
   });
 
-  test("an expanded diagram zooms by halves from 50% to 400%, and saves as its SVG at its own size", async () => {
+  test("an expanded diagram zooms 50–400% and saves SVG", async () => {
+    // an expanded diagram zooms by halves from 50% to 400%, and saves as its SVG at its own size
     expect([zoomDiagram(1, 1), zoomDiagram(1, -1), zoomDiagram(0.5, -1), zoomDiagram(4, 1)]).toEqual([1.5, 0.5, 0.5, 4]);
     const host = document.createElement("div");
     host.innerHTML = '<svg viewBox="0 0 120 40" style="max-width: 120px"><text>A</text></svg>';

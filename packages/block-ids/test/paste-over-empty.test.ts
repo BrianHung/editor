@@ -14,7 +14,8 @@ const ids = (state: EditorState) => {
   return out;
 };
 
-test("pasting a copy of a block keeps the id on the block already there, even when it is empty", () => {
+test("pasting a block keeps the id on the empty one there", () => {
+  // pasting a copy of a block keeps the id on the block already there, even when it is empty
   let state = createState(extension, { content: '<p data-block-id="x">Copied</p><p data-block-id="y">End</p>' });
   // Copy the first block whole, then clear its text (it stays, an empty line with its id).
   const copied = new Slice(state.doc.slice(0, state.doc.child(0).nodeSize).content, 0, 0);

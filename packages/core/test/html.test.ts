@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { createState, getHTML, markSpecs, nodeSpecs, union } from "../src";
 
 describe("getHTML without a DOM", () => {
-  test("writes the document's HTML from its specs, escaped, as the browser would", () => {
+  test("writes escaped HTML from the specs", () => {
     const extension = union(
       nodeSpecs.of({
         doc: { content: "block+" },

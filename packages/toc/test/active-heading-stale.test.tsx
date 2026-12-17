@@ -32,7 +32,7 @@ function Probe() {
 }
 
 // Wrapping a heading in a quote redraws its element, but the headings array is kept: no heading changed.
-test("the active heading watches a heading's new element once its old one is redrawn", async () => {
+test("the active heading watches a redrawn heading's element", async () => {
   render(
     <Editor.Root extension={union(basicSetup(), blockIds(), tableOfContents())} defaultContent="<p>a</p><h2>Goals</h2><p>b</p>">
       <Editor.Content />

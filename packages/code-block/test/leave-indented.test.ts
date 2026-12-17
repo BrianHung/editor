@@ -25,7 +25,7 @@ test("leaveCodeOnTripleEnter() leaves indented code too", () => {
 });
 
 // Likewise a closing fence typed on an auto-indented line (Markdown allows up to three spaces).
-test("leaveCodeOnClosingFence() leaves on a fence typed on an indented line", () => {
+test("leaveCodeOnClosingFence leaves on an indented fence", () => {
   const { type, press, doc } = plain(leaveCodeOnClosingFence());
   type("```a");
   press("Enter");

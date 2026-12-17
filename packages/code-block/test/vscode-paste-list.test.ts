@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 // child must be a paragraph, so code from VS Code pasted in a list item falls through to the
 // default paste and comes in as paragraphs, its language lost, though the item can hold a code
 // block after its first paragraph (where `replaceSelectionWith` would put it).
-test("code copied from VS Code and pasted in a list item comes in as a code block", () => {
+test("code pasted in a list item becomes a code block", () => {
   const { view, doc, destroy } = setup(basicSetup(), "<ul><li><p>item</p></li></ul>");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)));
   const text = "const a = 1;\n  b";

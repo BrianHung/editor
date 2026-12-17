@@ -123,7 +123,8 @@ function twoEditors(upload: MediaUpload, room = presenceRoom()) {
   return editors;
 }
 
-test("pasted files go in at once, in order, as the block that takes each; each shows its file and progress, then takes its address", async () => {
+test("pasted files go in at once in order with progress", async () => {
+  // pasted files go in at once, in order, as the block that takes each; each shows its file and progress, then takes its address
   const { upload, calls } = controlled();
   const { view, doc, select } = page(upload, "<p>Above</p><p></p>");
   select(8);
@@ -145,7 +146,8 @@ test("pasted files go in at once, in order, as the block that takes each; each s
   expect(view.state.doc.child(2).attrs.upload).toBeTruthy();
 });
 
-test("a file uploaded on an empty line with text below goes in place of the line, as insertMedia's block does", () => {
+test("an upload on an empty line takes the line's place", () => {
+  // a file uploaded on an empty line with text below goes in place of the line, as insertMedia's block does
   const { upload } = controlled();
   const { view, doc, select } = page(upload, "<p></p><p>Next</p>");
   select(1);
@@ -153,7 +155,8 @@ test("a file uploaded on an empty line with text below goes in place of the line
   expect(doc()).toBe('doc(image, file, paragraph("Next"))');
 });
 
-test("while files upload, the document doesn't change: nothing is written until each is done", async () => {
+test("the document waits for each upload to finish", async () => {
+  // while files upload, the document doesn't change: nothing is written until each is done
   const { upload, calls } = controlled();
   const { view, select } = page(upload);
   select(1);
@@ -166,7 +169,8 @@ test("while files upload, the document doesn't change: nothing is written until 
   expect(view.state.doc).toBe(doc);
 });
 
-test("a failed upload keeps its block, still marked, with Retry on its uploader's page; Retry uploads the same file again", async () => {
+test("a failed upload keeps its block and can retry", async () => {
+  // a failed upload keeps its block, still marked, with Retry on its uploader's page; Retry uploads the same file again
   const { upload, calls } = controlled();
   const { view, select } = page(upload);
   select(1);
@@ -188,7 +192,8 @@ test("a failed upload keeps its block, still marked, with Retry on its uploader'
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/report.pdf", upload: null, uploadName: null });
 });
 
-test("replacing a block's file is one undo step that gives back the old file, name and address together", async () => {
+test("replacing a file is one undo step", async () => {
+  // replacing a block's file is one undo step that gives back the old file, name and address together
   const { upload, calls } = controlled();
   const { view, run } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
   view.dispatch(closeHistory(view.state.tr));
@@ -215,7 +220,8 @@ test("a replacement that fails gives the block back what it had", async () => {
   expect(mediaUploadAt(view.state, 0)).toMatchObject({ status: "failed", local: true });
 });
 
-test("two drops at once upload side by side, and what they say lands in one transaction", async () => {
+test("two drops upload together, landing in one transaction", async () => {
+  // two drops at once upload side by side, and what they say lands in one transaction
   const { upload, calls } = controlled();
   const { view, doc, select } = page(upload);
   select(1);
@@ -237,7 +243,8 @@ test("two drops at once upload side by side, and what they say lands in one tran
   expect([view.state.doc.child(0).attrs.src, view.state.doc.child(2).attrs.src]).toEqual(["https://cdn.example/a.png", "https://cdn.example/b.png"]);
 });
 
-test("deleting a block mid-upload stops its upload, even one that doesn't listen to its signal", async () => {
+test("deleting a block stops its upload", async () => {
+  // deleting a block mid-upload stops its upload, even one that doesn't listen to its signal
   const { view, select } = page(() => new Promise(() => {}));
   select(1);
   const done = uploadMedia(view, [png()]);
@@ -246,7 +253,8 @@ test("deleting a block mid-upload stops its upload, even one that doesn't listen
   expect(view.state.doc.toString()).toBe("doc(paragraph)");
 });
 
-test("undo takes out a block still uploading and stops it; redo brings it back uploading the same file, which then goes in", async () => {
+test("undo stops an upload; redo restarts it", async () => {
+  // undo takes out a block still uploading and stops it; redo brings it back uploading the same file, which then goes in
   const { upload, calls } = controlled();
   const { view, doc, run, select } = page(upload);
   select(1);
@@ -280,7 +288,8 @@ function holdsFile(state: EditorState): boolean {
   return state.plugins.some((plugin) => visit(plugin.getState(state)));
 }
 
-test("no file is in the editor's state: uploading, failed, or stopped for redo, the file is beside the view", async () => {
+test("files live beside the view, never in the state", async () => {
+  // no file is in the editor's state: uploading, failed, or stopped for redo, the file is beside the view
   const { upload, calls } = controlled();
   const { view, run, select } = page(upload);
   select(1);
@@ -301,7 +310,7 @@ test("no file is in the editor's state: uploading, failed, or stopped for redo, 
   expect(holdsFile(view.state)).toBe(false);
 });
 
-test("a finished upload's block, undone and redone, comes back with its address", async () => {
+test("a finished upload undoes and redoes with its address", async () => {
   const { upload, calls } = controlled();
   const { view, doc, run, select } = page(upload);
   select(1);
@@ -316,7 +325,8 @@ test("a finished upload's block, undone and redone, comes back with its address"
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null });
 });
 
-test("a block brought back by the binding (y-prosemirror's own undo and redo) is the uploader's again: running, or with its address", async () => {
+test("a binding's undo returns the block to its uploader", async () => {
+  // a block brought back by the binding (y-prosemirror's own undo and redo) is the uploader's again: running, or with its address
   const { upload, calls } = controlled();
   const { view, select } = page(upload);
   select(1);
@@ -344,7 +354,8 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
   expect(view.state.doc.child(0).attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null });
 });
 
-test("in every mode, an upload under way still puts its address in, and never as a suggestion", async () => {
+test("uploads finish in every mode, never as suggestions", async () => {
+  // in every mode, an upload under way still puts its address in, and never as a suggestion
   for (const editorMode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
     const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), "<p></p>");
@@ -371,7 +382,8 @@ test("in the comment and view modes, nothing uploads", async () => {
   }
 });
 
-test("an upload is in its uploader's presence before its block reaches anyone, and leaves it a moment after it is over", async () => {
+test("upload presence spans before and briefly after", async () => {
+  // an upload is in its uploader's presence before its block reaches anyone, and leaves it a moment after it is over
   const { upload, calls } = controlled();
   const room = presenceRoom();
   const sent: string[] = [];
@@ -394,7 +406,8 @@ test("an upload is in its uploader's presence before its block reaches anyone, a
   expect(room.lists.get("ada")).toEqual([]);
 });
 
-test("another peer sees a block that is uploading as uploading, with the file's name, and then its address", async () => {
+test("peers see an uploading block, then its address", async () => {
+  // another peer sees a block that is uploading as uploading, with the file's name, and then its address
   const { upload, calls } = controlled();
   const { ada, ben, sync } = twoEditors(upload);
   const done = uploadMedia(ada, [pdf()]);
@@ -410,7 +423,7 @@ test("another peer sees a block that is uploading as uploading, with the file's 
   expect(ben.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/report.pdf");
 });
 
-test("another peer sees that an upload failed, with Remove rather than Retry", async () => {
+test("peers see a failed upload with Remove", async () => {
   const { upload, calls } = controlled();
   const { ada, ben, sync } = twoEditors(upload);
   const done = uploadMedia(ada, [png("photo.png")]);
@@ -425,7 +438,8 @@ test("another peer sees that an upload failed, with Remove rather than Retry", a
   expect(ada.state.doc.toString()).toBe("doc(paragraph)");
 });
 
-test("an upload whose uploader leaves (its presence ends) shows the others it didn't finish, with Remove", async () => {
+test("peers see an abandoned upload as unfinished", async () => {
+  // an upload whose uploader leaves (its presence ends) shows the others it didn't finish, with Remove
   const { upload } = controlled();
   const { ada, ben, sync, room } = twoEditors(upload);
   void uploadMedia(ada, [png("photo.png")]);
@@ -441,7 +455,8 @@ test("an upload whose uploader leaves (its presence ends) shows the others it di
   expect(ben.state.doc.toString()).toBe("doc(paragraph)");
 });
 
-test("a peer offline keeps what it knew: no false 'didn't finish' while it can't see the others, and the file once it's back", async () => {
+test("an offline peer shows no false unfinished state", async () => {
+  // a peer offline keeps what it knew: no false 'didn't finish' while it can't see the others, and the file once it's back
   const { upload, calls } = controlled();
   const { ada, ben, sync, room } = twoEditors(upload);
   const done = uploadMedia(ada, [png("photo.png")]);
@@ -465,7 +480,8 @@ test("a peer offline keeps what it knew: no false 'didn't finish' while it can't
   expect(ben.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/photo.png");
 });
 
-test("a finished upload stays in presence a moment, so a peer that gets presence before the document never sees it unfinished", async () => {
+test("finished uploads linger in presence briefly", async () => {
+  // a finished upload stays in presence a moment, so a peer that gets presence before the document never sees it unfinished
   const { upload, calls } = controlled();
   const { ada, ben, sync, room } = twoEditors(upload);
   const done = uploadMedia(ada, [png("photo.png")]);
@@ -483,7 +499,8 @@ test("a finished upload stays in presence a moment, so a peer that gets presence
   expect(room.lists.get("ada")).toEqual([]);
 });
 
-test("a page opened on a document with an upload nobody runs (closed mid-upload, then reloaded) shows it unfinished", async () => {
+test("an orphaned upload opens as unfinished", async () => {
+  // a page opened on a document with an upload nobody runs (closed mid-upload, then reloaded) shows it unfinished
   const stuck = '<figure><img src=""></figure><p></p>';
   const marked = (view: EditorView) =>
     view.dispatch(view.state.tr.setNodeMarkup(0, null, { ...view.state.doc.firstChild!.attrs, upload: "x", uploadName: "a.png" }));
@@ -505,7 +522,8 @@ test("a page opened on a document with an upload nobody runs (closed mid-upload,
   expect(mediaUploadAt(view.state, 0)?.status).toBe("stale");
 });
 
-test("an upload goes on when the editor's plugins change (a compartment reconfigured), and stops when it closes", async () => {
+test("uploads survive reconfiguration and stop on close", async () => {
+  // an upload goes on when the editor's plugins change (a compartment reconfigured), and stops when it closes
   const { upload, calls } = controlled();
   const { view, select } = page(upload);
   select(1);
@@ -528,7 +546,8 @@ test("an upload goes on when the editor's plugins change (a compartment reconfig
   expect(calls[1]!.signal.aborted).toBe(true);
 });
 
-test("each of a transaction's effects is read, in order: an upload failed then retried in one transaction is uploading, retried then failed has failed", async () => {
+test("upload effects in one transaction apply in order", async () => {
+  // each of a transaction's effects is read, in order: an upload failed then retried in one transaction is uploading, retried then failed has failed
   const { upload, calls } = controlled();
   const { view, select } = page(upload);
   select(1);
@@ -561,7 +580,7 @@ test("two editors from one extension each keep their own uploads", async () => {
   b.view.destroy();
 });
 
-test("two progress effects for one upload in one transaction: the later one holds", async () => {
+test("the later of two progress effects holds", async () => {
   const { upload, calls } = controlled();
   const { view, select } = page(upload);
   select(1);
@@ -573,7 +592,8 @@ test("two progress effects for one upload in one transaction: the later one hold
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);
 });
 
-test("a file pasted on a selected block goes after it, and one that ends the page leaves a line below it", async () => {
+test("a file pasted on a selected block goes after it", async () => {
+  // a file pasted on a selected block goes after it, and one that ends the page leaves a line below it
   const { upload } = controlled();
   const { view, doc } = page(upload, '<p>x</p><figure data-node="image"><img src="https://cdn.example/1.png"></figure><p>y</p>');
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));

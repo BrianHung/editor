@@ -10,7 +10,8 @@ let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(basicSetup(), image(), video(), file()), content));
 afterEach(() => current?.destroy());
 
-test("images, videos and files read in from HTML with their shape, write out as they came, and drop unsafe sources", () => {
+test("media round-trip HTML and drop unsafe sources", () => {
+  // images, videos and files read in from HTML with their shape, write out as they came, and drop unsafe sources
   const html =
     '<figure data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320"><figcaption>Sales <strong>up</strong></figcaption></figure>' +
     '<p><img src="/b.png" alt="" width="400" height="300"></p>' +
@@ -48,7 +49,7 @@ test("images, videos and files read in from HTML with their shape, write out as 
   expect(view.state.schema.nodeFromJSON(view.state.doc.toJSON()).eq(view.state.doc)).toBe(true);
 });
 
-test("a file with no name, drawn with its address, reads back with no name", () => {
+test("a nameless file reads back nameless", () => {
   const { view } = page("<p></p>");
   const { schema } = view.state;
   const file = schema.node("file", { src: "https://cdn.example/dl", name: "" });
@@ -56,7 +57,8 @@ test("a file with no name, drawn with its address, reads back with no name", () 
   expect(back.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/dl", name: "" });
 });
 
-test("an image's address pasted on an empty line becomes the image; elsewhere, and in a code block, it stays text", () => {
+test("an image address on an empty line becomes the image", () => {
+  // an image's address pasted on an empty line becomes the image; elsewhere, and in a code block, it stays text
   const { view, doc, select } = page("<p></p><pre><code></code></pre>");
   const paste = (text: string) =>
     view.someProp("handlePaste", (f) =>
@@ -70,7 +72,8 @@ test("an image's address pasted on an empty line becomes the image; elsewhere, a
   expect(doc()).toBe("doc(image, code_block)");
 });
 
-test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below", () => {
+test("media block keys for caption and new lines", () => {
+  // a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below
   const { view, doc, run, press, type, select } = page("<p></p>");
   select(1);
   run(insertMedia("image"));
@@ -92,7 +95,8 @@ test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the c
   expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
 });
 
-test("Enter and Backspace around a media block are core's enter and deleteBackward, so a button or a phone's return key runs them too", () => {
+test("Enter and Backspace around media are core commands", () => {
+  // Enter and Backspace around a media block are core's enter and deleteBackward, so a button or a phone's return key runs them too
   const { view, doc, run, select } = page('<figure><img src="/a.png"><figcaption>Hills</figcaption></figure><p>Next</p>');
   // At the start of the caption, Backspace selects the block.
   select(1);
@@ -103,7 +107,7 @@ test("Enter and Backspace around a media block are core's enter and deleteBackwa
   expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"))');
 });
 
-test("a media block's keys are core keys: an app can unbind or rebind them", () => {
+test("media block keys can be unbound or rebound", () => {
   current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption })), basicSetup(), image()), "<p></p>");
   const { view, run, press, select } = current;
   select(1);

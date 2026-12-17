@@ -7,7 +7,8 @@ import { clipboard } from "../src/clipboard";
 import { clipboardText } from "../src/clipboard/copy";
 import { flatList } from "../src/flat-list";
 
-test("part of a flat numbered list counts from the first item copied, as a nested one does", () => {
+test("a partial flat numbered copy counts from its first item", () => {
+  // part of a flat numbered list counts from the first item copied, as a nested one does
   const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
   const ed = setup(flat, "<ol><li><p>one</p></li><li><p>two</p></li><li><p>three</p></li><li><p>four</p></li></ol>");
   // From inside "three" to inside "four".

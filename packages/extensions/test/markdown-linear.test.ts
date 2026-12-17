@@ -47,7 +47,8 @@ test("reading toggle lists takes time linear in their number", slow, () => {
   expect(growth((n) => markdown.parse(toggles(n)), 2000)).toBeLessThan(8);
 });
 
-test("reading toggles holding to-dos takes time linear in their number, and keeps every toggle", slow, () => {
+test("reading toggles with to-dos is linear and lossless", slow, () => {
+  // reading toggles holding to-dos takes time linear in their number, and keeps every toggle
   const toggles = (n: number) => Array.from({ length: n }, (_, i) => `::::toggle\n- t${i}\n\n  - [ ] d${i}\n\n::::\n`).join("\n");
   expect(markdown.parse(toggles(4000)).childCount).toBe(4000);
   expect(growth((n) => markdown.parse(toggles(n)), 2000)).toBeLessThan(8);

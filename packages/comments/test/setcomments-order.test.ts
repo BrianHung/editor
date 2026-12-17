@@ -66,7 +66,8 @@ function failures(loading: boolean) {
 
 // `same` in comments.ts compares by index: the same anchors in another order count as new, and
 // setComments empties the undo journal, though its doc promises loading after every change costs nothing.
-test("loading the unchanged anchors back in another order doesn't change what undo puts back", () => {
+test("reloading anchors in another order keeps undo's restore", () => {
+  // loading the unchanged anchors back in another order doesn't change what undo puts back
   expect(failures(false)).toEqual([]);
   const loaded = failures(true);
   expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);

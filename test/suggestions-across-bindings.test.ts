@@ -17,7 +17,7 @@ afterEach(() => {
 
 // A block suggestion is a mark on the blocks' nodes, which y-prosemirror and loro-prosemirror didn't
 // write: the other peer got the old block and the new one both, as plain content.
-test.each([yjsPage, loroPage] as Binding[])("a block suggested under $name reaches the other peer as a suggestion", async (binding) => {
+test.each([yjsPage, loroPage] as Binding[])("a block suggested under $name reaches the peer", async (binding) => {
   const peers = binding.peers(2);
   destroyed.push(...peers.map((peer) => () => peer.destroy()));
   await settle();
@@ -42,7 +42,8 @@ test.each([yjsPage, loroPage] as Binding[])("a block suggested under $name reach
   expect(changesOf(bob.state)).toHaveLength(1);
 });
 
-test("Automerge, which keeps no marks on blocks, refuses a suggestion that marks one and records typing", async () => {
+test("Automerge refuses a block mark suggestion", async () => {
+  // Automerge, which keeps no marks on blocks, refuses a suggestion that marks one and records typing
   type Text = { text: string };
   const { schema } = basicSchemaAdapter;
   const page = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("One two")])]);

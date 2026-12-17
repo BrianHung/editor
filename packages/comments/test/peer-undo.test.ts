@@ -24,7 +24,7 @@ const enterOver = (peer: Peer, from: number, to: number) => {
   press(peer, splitBlock);
 };
 
-describe("an undo after another peer's edit puts a comment back as it was, mapped through that edit", () => {
+describe("undo after a peer edit restores a comment, mapped", () => {
   for (const concurrent of [false, true])
     test(concurrent ? "the peer's edit concurrent with this one's" : "the peer's edit after this one's", () => {
       const { peers, sync } = collabPeers("<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p><p>zzz</p>", { ada: extension, bob: extension });
@@ -44,7 +44,8 @@ describe("an undo after another peer's edit puts a comment back as it was, mappe
     });
 });
 
-test("random edits here and a peer's there, then undo: each comment is back where a mark on its text is", () => {
+test("random local and peer edits undo to marked positions", () => {
+  // random edits here and a peer's there, then undo: each comment is back where a mark on its text is
   let seed = 3;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;

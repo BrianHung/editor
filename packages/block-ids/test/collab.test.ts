@@ -42,7 +42,7 @@ const converged = (...peers: Peer[]) => {
 
 const doc = '<p data-block-id="x">One</p><p data-block-id="y">Two</p><p data-block-id="z">Three</p>';
 
-test("a peer's edits never change the ids of blocks that were there, on either peer", () => {
+test("a peer's edits never change existing ids", () => {
   const {
     peers: [a, b],
     sync,
@@ -62,7 +62,8 @@ test("a peer's edits never change the ids of blocks that were there, on either p
   expect(minted).toEqual({ a: ["a1"], b: [] });
 });
 
-test("concurrent splits of one block: each new block gets one id, from the peer that made it, the same on both", () => {
+test("concurrent splits give each new block one shared id", () => {
+  // concurrent splits of one block: each new block gets one id, from the peer that made it, the same on both
   const {
     peers: [a, b],
     sync,
@@ -80,7 +81,8 @@ test("concurrent splits of one block: each new block gets one id, from the peer 
   expect(minted).toEqual({ a: ["a1"], b: ["b1"] });
 });
 
-test("concurrent pastes of the same block: each copy gets one id from its paster, and the original keeps its own", () => {
+test("concurrent pastes give each copy one id from its paster", () => {
+  // concurrent pastes of the same block: each copy gets one id from its paster, and the original keeps its own
   const {
     peers: [a, b],
     sync,
@@ -100,7 +102,8 @@ test("concurrent pastes of the same block: each copy gets one id from its paster
   expect(minted).toEqual({ a: ["a1"], b: ["b1"] });
 });
 
-test("Return at a block's start keeps its id on its text while the other peer types in it", () => {
+test("Return at a block's start keeps its id during peer typing", () => {
+  // Return at a block's start keeps its id on its text while the other peer types in it
   const {
     peers: [a, b],
     sync,
@@ -115,7 +118,8 @@ test("Return at a block's start keeps its id on its text while the other peer ty
   expect(minted).toEqual({ a: ["a1"], b: [] });
 });
 
-test("a block both peers moved at once keeps its id on the first copy, and the next edit gives the second one id on both", () => {
+test("a block moved by both peers keeps its id on the first copy", () => {
+  // a block both peers moved at once keeps its id on the first copy, and the next edit gives the second one id on both
   const {
     peers: [a, b],
     sync,
@@ -134,7 +138,8 @@ test("a block both peers moved at once keeps its id on the first copy, and the n
   expect(minted).toEqual({ a: ["a1"], b: [] });
 });
 
-test("a block from a peer without block-ids gets one id, from the next peer to edit, and the others take it", () => {
+test("a block from a peer without block-ids gets one id", () => {
+  // a block from a peer without block-ids gets one id, from the next peer to edit, and the others take it
   const {
     peers: [a, b, c],
     sync,
@@ -151,7 +156,8 @@ test("a block from a peer without block-ids gets one id, from the next peer to e
   expect(minted).toEqual({ a: [], b: ["b1"], c: [] });
 });
 
-test("two peers repairing a repeated id at once each mint one, and both keep the later, as the README says", () => {
+test("peers repairing a repeated id at once keep the later", () => {
+  // two peers repairing a repeated id at once each mint one, and both keep the later, as the README says
   const {
     peers: [a, b],
     sync,

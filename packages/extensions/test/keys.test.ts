@@ -29,7 +29,8 @@ function mount(extension: Extension, html: string, from: number, to = from) {
   return view;
 }
 
-test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still color's", () => {
+test("toggleHighlight can be rebound or unbound", () => {
+  // toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still color's
   const moved = mount(union(doc(), paragraph(), color({ highlight: "green" }), toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-Shift-h")).toBe(false);
   expect(press(moved, "Mod-Alt-h")).toBe(true);
@@ -40,7 +41,8 @@ test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the backg
   expect(backgroundOf(off.state)).toBe(null);
 });
 
-test("Backspace's and Delete's other keys (Mod-, Shift-) run the same handlers as the keys themselves", () => {
+test("Backspace and Delete variants run the same handlers", () => {
+  // Backspace's and Delete's other keys (Mod-, Shift-) run the same handlers as the keys themselves
   const html = "<ul><li><p>a</p></li><li><p>b</p></li></ul><p>c</p>";
   const after = (combo: string, at: number) => {
     const pressed = mount(basicSetup(), html, at);

@@ -11,7 +11,7 @@ afterEach(() => current?.destroy());
 
 // ↓ on the last line of captioned code goes into the caption right below: `leaveCodeBelow` asks
 // whether the code block ends the document, not its figure.
-test("↓ on the last line of captioned code doesn't jump over its caption", () => {
+test("↓ on captioned code's last line keeps the caption", () => {
   const { view, doc } = (current = setup(union(basicSetup(), leaveCodeOnArrowDown()), "<p>x</p>"));
   const { code_figure, code_block, code_caption, paragraph } = view.state.schema.nodes;
   const figure = code_figure!.create(null, [code_block!.create(null, view.state.schema.text("a")), code_caption!.create(null, view.state.schema.text("cap"))]);

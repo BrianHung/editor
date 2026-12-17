@@ -17,7 +17,8 @@ test("the token look sets published tokens alone, on its own root", () => {
   for (const name of names) expect(published, `${name} is a published token`).toMatch(new RegExp(`(^|\\s)${name}[:\\s]`, "m"));
 });
 
-test("a page in the token look draws it: its type, its code, and the block menu it opens", async ({ page }) => {
+test("a page in the token look draws itself", async ({ page }) => {
+  // a page in the token look draws it: its type, its code, and the block menu it opens
   await page.goto("/examples/token-look/");
   const text = page.getByLabel("Page in a token look");
   const style = (selector: string) =>

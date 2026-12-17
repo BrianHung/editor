@@ -14,7 +14,8 @@ afterEach(() => view?.destroy());
 
 const flush = () => new Promise((resolve) => setTimeout(resolve));
 
-test("a file attached in a state the view was given whole (a gap to its listeners) still goes in, not 'failed'", async () => {
+test("a file attached across a listener gap still goes in", async () => {
+  // a file attached in a state the view was given whole (a gap to its listeners) still goes in, not 'failed'
   const place = document.createElement("div");
   document.body.append(place);
   // A view whose state the app keeps, updated with `updateState` and not recorded: its listeners hear a gap.

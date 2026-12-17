@@ -39,7 +39,7 @@ test("each editor has its own instance, reached from its view", () => {
   b.destroy();
 });
 
-test("the instance is kept through a reconfigure, and shown the state it missed", async () => {
+test("the instance survives reconfigure and catches up", async () => {
   const v = view();
   const before = counter.get(v);
   const start = v.state;
@@ -53,7 +53,7 @@ test("the instance is kept through a reconfigure, and shown the state it missed"
   v.destroy();
 });
 
-test("it is destroyed once the editor is gone, or the plugin taken out", async () => {
+test("destroyed with the editor or when its plugin goes", async () => {
   const v = view();
   const first = counter.get(v);
   v.updateState(v.state.reconfigure({ plugins: [] }));
@@ -68,7 +68,8 @@ test("it is destroyed once the editor is gone, or the plugin taken out", async (
   expect(second?.destroyed).toBe(true);
 });
 
-test("asked for before its plugin's view is made, as a React part's effect asks, the instance is there, and the view takes it", () => {
+test("asked before its view exists, the instance is there", () => {
+  // asked for before its plugin's view is made, as a React part's effect asks, the instance is there, and the view takes it
   let early: Counter | null = null;
   const asks = new Plugin({
     view(view) {
@@ -84,7 +85,7 @@ test("asked for before its plugin's view is made, as a React part's effect asks,
   v.destroy();
 });
 
-test("after its editor is destroyed, asking gives null, not a new instance", async () => {
+test("after destroy, asking gives null", async () => {
   const v = view();
   const first = counter.get(v);
   v.destroy();
@@ -94,7 +95,8 @@ test("after its editor is destroyed, asking gives null, not a new instance", asy
   expect(counter.get(v)).toBeNull();
 });
 
-test("a view that makes the plugin's view again after being destroyed, as react-prosemirror's remount does, gets a new instance", async () => {
+test("a remounted view gets a new instance", async () => {
+  // a view that makes the plugin's view again after being destroyed, as react-prosemirror's remount does, gets a new instance
   const v = view();
   const first = counter.get(v);
   v.destroy();
@@ -110,7 +112,7 @@ test("a view that makes the plugin's view again after being destroyed, as react-
   expect(second?.destroyed).toBe(true);
 });
 
-test("a plugin passed to the view itself, not through the state, is found too", async () => {
+test("a plugin passed to the view directly is found", async () => {
   const v = new EditorView(document.createElement("div"), { state: createState(nodes), plugins: [plugin] });
   const own = counter.get(v);
   expect(own).toBeInstanceOf(Counter);

@@ -51,7 +51,8 @@ function peer() {
   return { view, outbox, receive, held: () => pmDocFromSpans(basicSchemaAdapter, A.spans(doc, path)) };
 }
 
-test.fails("three Automerge peers keep a mark toggled while typing is in flight (upstream bug)", () => {
+test.fails("three Automerge peers keep a mark during typing", () => {
+  // three Automerge peers keep a mark toggled while typing is in flight (upstream bug)
   const peers = [peer(), peer(), peer()];
   const network: { to: number; changes: A.Change[] }[] = [];
   const send = (from: number) => {

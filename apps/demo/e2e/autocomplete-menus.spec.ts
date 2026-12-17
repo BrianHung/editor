@@ -24,7 +24,8 @@ const groups = (page: Page, menu: string) =>
     .getByRole("group")
     .evaluateAll((els) => els.map((el) => el.querySelector("[data-slot=autocomplete-group-label]")?.textContent));
 
-test("Notion's / menu: Suggested, then Basic blocks in Notion's order, each with its Markdown", async ({ page }) => {
+test("page / menu: Suggested, then Basic blocks with Markdown", async ({ page }) => {
+  // Notion's / menu: Suggested, then Basic blocks in Notion's order, each with its Markdown
   await atEnd(page, "Notion");
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -39,7 +40,8 @@ test("Notion's / menu: Suggested, then Basic blocks in Notion's order, each with
   await expect.poll(() => groups(page, "Blocks")).toEqual(["Filtered results"]);
 });
 
-test("Notion's / menu on a line with text: the best insert, then the best Turn into, then the rest", async ({ page }) => {
+test("page / menu on text: best insert, best Turn into, rest", async ({ page }) => {
+  // Notion's / menu on a line with text: the best insert, then the best Turn into, then the rest
   await atEnd(page, "Notion");
   await page.keyboard.type("Plan /head");
   const options = page.getByRole("listbox", { name: "Blocks" }).getByRole("option");
@@ -60,7 +62,7 @@ test("Notion's / menu on a line with text: the best insert, then the best Turn i
   await expect(page.getByRole("region", { name: "Notion" }).getByLabel("Page text").locator(":scope > h1").last()).toHaveText("Plan");
 });
 
-test("Notion's / menu on a line with text lists each row once while the query grows", async ({ page }) => {
+test("page / menu on text lists each row once as you type", async ({ page }) => {
   await atEnd(page, "Notion");
   await page.keyboard.type("Plan /");
   const options = page.getByRole("listbox", { name: "Blocks" }).getByRole("option");
@@ -76,7 +78,8 @@ test("Notion's / menu on a line with text lists each row once while the query gr
   await expect(options.filter({ hasText: "Heading 2 · Turn into" }).locator("[data-slot=markdown], [data-slot=shortcut]")).toHaveCount(0);
 });
 
-test("Notion's preview waits for the first move through the rows, then follows the highlighted block beside its row", async ({ page }) => {
+test("page preview waits for a move, then follows the row", async ({ page }) => {
+  // Notion's preview waits for the first move through the rows, then follows the highlighted block beside its row
   await atEnd(page, "Notion");
   await page.keyboard.type("/");
   const preview = page.locator("[data-slot=menu-preview]");
@@ -93,7 +96,8 @@ test("Notion's preview waits for the first move through the rows, then follows t
   expect(card.y + card.height / 2).toBeCloseTo(row.y + row.height / 2, 0);
 });
 
-test("Notion's @ menu shows placeholder rows in Link to page while pages load, then the pages", async ({ page }) => {
+test("page @ menu shows placeholder rows while pages load", async ({ page }) => {
+  // Notion's @ menu shows placeholder rows in Link to page while pages load, then the pages
   await atEnd(page, "Notion");
   await page.keyboard.type("@");
   const menu = page.getByRole("listbox", { name: "People" });
@@ -106,7 +110,7 @@ test("Notion's @ menu shows placeholder rows in Link to page while pages load, t
   expect(await groups(page, "People")).toEqual(["Date", "People", "Link to page", "New page"]);
 });
 
-test("Notion's @ menu drops a search the query has moved past", async ({ page }) => {
+test("page @ menu drops a search the query has passed", async ({ page }) => {
   await atEnd(page, "Notion");
   await page.keyboard.type("@m");
   // Before "m" answers, the query changes: its answer, whenever it comes, never shows.
@@ -118,7 +122,7 @@ test("Notion's @ menu drops a search the query has moved past", async ({ page })
   await expect(pages).toHaveText([/Q3 retro/]);
 });
 
-test("Escape closes the menu and keeps the text; the same word doesn't open it again", async ({ page }) => {
+test("Escape closes the menu and won't reopen for the word", async ({ page }) => {
   const text = await atEnd(page, "Notion");
   await page.keyboard.type("/he");
   const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -131,7 +135,8 @@ test("Escape closes the menu and keeps the text; the same word doesn't open it a
   await expect(text).toBeFocused();
 });
 
-test("Linear's @ menu finds issues by identifier, each with its status, identifier and title", async ({ page }) => {
+test("issue @ menu finds issues by identifier", async ({ page }) => {
+  // Linear's @ menu finds issues by identifier, each with its status, identifier and title
   await atEnd(page, "Linear");
   await page.keyboard.type("@eng-1");
   const issues = page.getByRole("listbox", { name: "People" }).getByRole("group", { name: "Issues" }).getByRole("option");
@@ -145,7 +150,8 @@ test("Linear's @ menu finds issues by identifier, each with its status, identifi
   await expect(mention).toHaveAttribute("data-status", "progress");
 });
 
-test("Linear's / menu: groups split by lines, no headings, each row ending with its Markdown", async ({ page }) => {
+test("issue / menu: grouped rows, each with its Markdown", async ({ page }) => {
+  // Linear's / menu: groups split by lines, no headings, each row ending with its Markdown
   await atEnd(page, "Linear");
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -156,7 +162,8 @@ test("Linear's / menu: groups split by lines, no headings, each row ending with 
   await expect(menu.getByRole("option", { name: "Blockquote" }).locator("[data-slot=markdown]")).toHaveText(">");
 });
 
-test("Mentions: one @ menu lists people, pages and issues under headings; each picks into its own chip", async ({ page }) => {
+test("one @ menu lists people, pages and issues", async ({ page }) => {
+  // Mentions: one @ menu lists people, pages and issues under headings; each picks into its own chip
   await page.goto("/examples/mention-menu/");
   const text = page.getByLabel("Mentions demo");
   await text.locator(":scope > p").last().click();
@@ -186,7 +193,8 @@ test("Gallery: the Slash menu card shows its menu open on load", async ({ page }
 test.describe("dark", () => {
   test.use({ colorScheme: "dark" });
 
-  test("Notion's preview draws its sample in the page's dark colors, as Notion's dark previews are", async ({ page }) => {
+  test("page preview draws in the page's dark colors", async ({ page }) => {
+    // Notion's preview draws its sample in the page's dark colors, as Notion's dark previews are
     await atEnd(page, "Notion");
     await page.keyboard.type("/");
     await page.keyboard.press("ArrowDown");

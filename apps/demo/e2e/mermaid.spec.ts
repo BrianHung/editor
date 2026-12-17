@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("a Mermaid code block draws its diagram under the code, and shows only the diagram or only the code from its header", async ({ page }) => {
+test("a Mermaid block draws its diagram with view modes", async ({ page }) => {
+  // a Mermaid code block draws its diagram under the code, and shows only the diagram or only the code from its header
   await page.goto("/examples/code-block/");
   const text = page.getByLabel("Mermaid demo");
   const block = text.locator("pre[data-language=mermaid]");
@@ -24,7 +25,8 @@ test("a Mermaid code block draws its diagram under the code, and shows only the 
   await expect(diagram).toBeHidden();
 });
 
-test("a diagram expands over the page, zooms by halves from its bar or a click, closes with Escape, and downloads as a JPEG", async ({ page }) => {
+test("an expanded diagram zooms, closes and downloads", async ({ page }) => {
+  // a diagram expands over the page, zooms by halves from its bar or a click, closes with Escape, and downloads as a JPEG
   await page.goto("/examples/code-block/");
   const block = page.getByLabel("Mermaid demo").locator("pre[data-language=mermaid]");
   await block.scrollIntoViewIfNeeded();

@@ -49,7 +49,8 @@ const part = (el: Element, slot: string) => el.querySelector(`[data-slot="math-$
 const input = () => screen.getByRole("textbox", { name: "Equation (LaTeX)" }) as HTMLTextAreaElement;
 const run = (command: (s: typeof view.state, d: typeof view.dispatch) => boolean) => act(async () => void command(view.state, view.dispatch));
 
-test("equations show their source until KaTeX loads, then render with MathML for screen readers; empty and invalid ones say so", async () => {
+test("equations render after KaTeX loads, with MathML", async () => {
+  // equations show their source until KaTeX loads, then render with MathML for screen readers; empty and invalid ones say so
   const loading = mount(
     "<p>a <span data-node='math_inline'>x^2</span> <span data-node='math_inline'></span> <span data-node='math_inline'>\\frac{</span></p><div data-node='math_block'></div><div data-node='math_block'>\\frac{</div>",
   );
@@ -76,7 +77,8 @@ test("equations show their source until KaTeX loads, then render with MathML for
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("with block equations only, the views draw them and an inline equation's HTML is text", async () => {
+test("with block equations only, inline HTML is text", async () => {
+  // with block equations only, the views draw them and an inline equation's HTML is text
   await mount("<p>a <span data-node='math_inline'>x</span></p><div data-node='math_block'>x^2</div>", "popover", false);
   expect(document.querySelector("[data-node=math_inline]")).toBeNull();
   const block = document.querySelector("[data-node=math_block]")!;
@@ -85,7 +87,8 @@ test("with block equations only, the views draw them and an inline equation's HT
   expect(screen.getByRole("dialog", { name: "Block equation" })).toBeTruthy();
 });
 
-test("in a popover, typing edits the source and previews it; invalid TeX says so; Enter closes with the cursor after", async () => {
+test("the popover edits, previews and closes on Enter", async () => {
+  // in a popover, typing edits the source and previews it; invalid TeX says so; Enter closes with the cursor after
   await mount("<p>a <span data-node='math_inline'>x</span>b</p>");
   await run(openMathAt(3));
   expect(inline().getAttribute("data-editing")).toBe("popover");
@@ -103,7 +106,7 @@ test("in a popover, typing edits the source and previews it; invalid TeX says so
   expect(view.state.selection.empty && view.state.selection.from).toBe(16);
 });
 
-test("another person's edit shows in the open field without moving its cursor", async () => {
+test("a peer edit shows without moving the field's cursor", async () => {
   await mount("<p><span data-node='math_inline'>ab</span></p>");
   await run(openMathAt(1, { select: "end" }));
   input().setSelectionRange(1, 1);
@@ -113,7 +116,8 @@ test("another person's edit shows in the open field without moving its cursor", 
   expect(input().selectionStart).toBe(2);
 });
 
-test("in place, the open equation shows its source where it was, and a block its preview under it", async () => {
+test("in place, the source shows with a block's preview", async () => {
+  // in place, the open equation shows its source where it was, and a block its preview under it
   await mount("<p>a <span data-node='math_inline'>x</span></p><div data-node='math_block'>y^2</div>", "in-place");
   await run(openMathAt(3, { select: "end" }));
   expect(inline().getAttribute("data-editing")).toBe("in-place");
@@ -128,7 +132,7 @@ test("in place, the open equation shows its source where it was, and a block its
   expect(part(inline(), "source").hidden).toBe(true);
 });
 
-test("KaTeX's faces load in each document an equation is drawn in, not only the first", async () => {
+test("KaTeX fonts load in every document drawing them", async () => {
   await loadKatex(document);
   const frame = document.implementation.createHTMLDocument("frame");
   expect(hasKatex(document)).toBe(true);

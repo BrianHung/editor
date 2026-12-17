@@ -32,7 +32,7 @@ function Popover() {
   );
 }
 
-test("LinkPopover.Input leaves Escape alone when the app's onKeyDown prevents it", async () => {
+test("LinkPopover.Input respects a prevented onKeyDown", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<p>some words</p>">
       <Probe />

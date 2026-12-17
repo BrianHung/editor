@@ -31,7 +31,8 @@ const named =
   };
 
 describe("keymaps", () => {
-  test("a key a higher keymap binds to null reaches no lower keymap, in any modifier order", () => {
+  test("a key bound to null stops lower keymaps", () => {
+    // a key a higher keymap binds to null reaches no lower keymap, in any modifier order
     const press = keys(
       union(
         keymap.of({ Tab: named("indent"), "Mod-Shift-x": named("strike"), Enter: named("split") }),
@@ -59,7 +60,7 @@ describe("keymaps", () => {
     expect(press("Tab")).toBe("menu");
   });
 
-  test("a named command moves to other keys with bind, and bind([]) unbinds it", () => {
+  test("bind moves a named command; bind([]) unbinds it", () => {
     const send = Command.define({ name: "send", keys: ["Enter"], fallback: named("send") });
     const newLine = Command.define({ name: "newLine", keys: ["Enter"], fallback: named("newLine") });
     // Enter sends; bound at a higher priority than the new line, it wins.
@@ -77,7 +78,8 @@ describe("keymaps", () => {
     expect(off("Enter")).toBeNull();
   });
 
-  test("keysOf names the keys bound to a command: its defaults, a bind's, none when unbound or absent", () => {
+  test("keysOf names a command's bound keys", () => {
+    // keysOf names the keys bound to a command: its defaults, a bind's, none when unbound or absent
     const find = Command.define({ name: "find", keys: ["Mod-f", "F3"], fallback: named("find") });
     const state = (extension: Extension) => createState(union(base, extension));
     expect(Command.keysOf(state(union()), find)).toEqual([]);
@@ -88,7 +90,8 @@ describe("keymaps", () => {
     expect(Command.keysOf(state(union(find.keymap, find.keys([]))), find)).toEqual([]);
   });
 
-  test("a command's key priority: one bound high beats a default keymap, one bound low doesn't", () => {
+  test("a high-bound key beats the default keymap", () => {
+    // a command's key priority: one bound high beats a default keymap, one bound low doesn't
     const high = Command.define({ name: "send", keys: ["Enter"], prec: Prec.high, fallback: named("send") });
     expect(keys(union(keymap.of({ Enter: named("split") }), high.keymap))("Enter")).toBe("send");
     view?.destroy();
@@ -96,7 +99,8 @@ describe("keymaps", () => {
     expect(keys(union(keymap.of({ Enter: named("split") }), low.keymap))("Enter")).toBe("split");
   });
 
-  test("a key handler runs for the command's keys only: pressed, before its handlers; run another way, never", () => {
+  test("a key handler runs only for the command's keys", () => {
+    // a key handler runs for the command's keys only: pressed, before its handlers; run another way, never
     const send = Command.define({ name: "send", keys: ["Enter"], fallback: named("send") });
     const press = keys(union(send.keyHandler(named("continueList")), send.handler(named("guard", false))));
     expect(press("Enter")).toBe("continueList");

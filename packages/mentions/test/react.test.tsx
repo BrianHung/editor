@@ -18,7 +18,8 @@ function Probe() {
   return null;
 }
 
-test("MentionView shows the prefix and label, its state as data-*, and data-selected while selected", async () => {
+test("MentionView shows prefix, label and data-* state", async () => {
+  // MentionView shows the prefix and label, its state as data-*, and data-selected while selected
   render(
     <Editor.Root extension={union(basicSetup(), mentions())} defaultContent='<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada</span></p>'>
       <Probe />
@@ -38,7 +39,7 @@ test("MentionView shows the prefix and label, its state as data-*, and data-sele
   expect(chip.hasAttribute("data-selected")).toBe(true);
 });
 
-test("a page mention with no label yet shows its url, as its HTML and plain text do", async () => {
+test("an unlabelled page mention shows its url", async () => {
   render(
     <Editor.Root
       extension={union(basicSetup(), mentions())}
@@ -51,7 +52,8 @@ test("a page mention with no label yet shows its url, as its HTML and plain text
   expect(document.querySelector("[data-node=mention] [data-slot=mention-label]")?.textContent).toBe("https://example.com/plan");
 });
 
-test("a date mention shows its day relative to today, in the locale, and changes at midnight", async () => {
+test("a date mention shows a relative day that rolls over", async () => {
+  // a date mention shows its day relative to today, in the locale, and changes at midnight
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(new Date(2026, 11, 9, 23, 59, 30));
   try {
@@ -81,7 +83,8 @@ test("a date mention shows its day relative to today, in the locale, and changes
   }
 });
 
-test("without date mentions, MentionView shows a date as written out, and it opens nothing", async () => {
+test("without date mentions a date shows as text", async () => {
+  // without date mentions, MentionView shows a date as written out, and it opens nothing
   render(
     <Editor.Root
       extension={union(basicSetup(), mentions())}
@@ -118,6 +121,7 @@ test("useDatePicker needs dateMentions", () => {
   quiet.mockRestore();
 });
 
-test("useToday is null on the server, so a date drawn there matches what hydration draws", () => {
+test("useToday is null on the server for hydration", () => {
+  // useToday is null on the server, so a date drawn there matches what hydration draws
   expect(renderToString(<Today />)).toBe("unknown");
 });

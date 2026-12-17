@@ -8,7 +8,8 @@ import { COPIED_FROM } from "../src/clipboard/copy";
 // element (a flat list's item) with a new <ul>/<ol> that doesn't carry the mark. The paste then runs
 // the Word/Google Docs/Notion clean-ups on this editor's own HTML: `headings` strips bold that
 // covers a whole heading.
-test("a copy that starts with a flat list's item pastes back into the same editor as it was", () => {
+test("a copy starting with a flat item pastes back the same", () => {
+  // a copy that starts with a flat list's item pastes back into the same editor as it was
   const ed = setup(flatListSetup(), "<ul><li><p>item</p></li></ul><h2><strong>All bold</strong></h2>");
   const { view } = ed;
   const copied = view.state.doc.slice(0, view.state.doc.content.size);

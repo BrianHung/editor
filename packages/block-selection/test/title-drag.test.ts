@@ -12,7 +12,8 @@ const names = (view: ReturnType<typeof setup>["view"]) => {
   return isBlockSelection(sel) ? sel.blocks.map((b) => b.node.type.name) : [];
 };
 
-test("a drag from the page title into the first block never selects the title, so Backspace keeps it", async () => {
+test("a drag from the title never selects the title", async () => {
+  // a drag from the page title into the first block never selects the title, so Backspace keeps it
   const { view, press } = setup(titled, "<h1 data-node=title>Plan</h1><p>one</p><p>two</p>");
   // The plugin's own mousedown handler, then the selection the drag leaves, then mouseup.
   view.someProp("handleDOMEvents", (handlers) => handlers.mousedown?.(view, new MouseEvent("mousedown", { button: 0 })));
@@ -24,7 +25,7 @@ test("a drag from the page title into the first block never selects the title, s
   expect(view.state.doc.firstChild?.textContent).toBe("Plan");
 });
 
-test("Shift-click on the page title while blocks are selected never selects the title", () => {
+test("Shift-click on the title never selects it", () => {
   const { view } = setup(titled, "<h1 data-node=title>Plan</h1><p>one</p><p>two</p>");
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 6)));
   // jsdom has no layout: the click lands in the title.

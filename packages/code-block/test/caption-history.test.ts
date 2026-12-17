@@ -10,7 +10,7 @@ let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(extension, content));
 afterEach(() => current?.destroy());
 
-test("adding a caption undoes and redoes, and so does taking it away", () => {
+test("adding and removing a caption undo and redo", () => {
   const { doc, run } = page("<pre><code>abc</code></pre>");
   expect(run(setCodeCaption("cap", 0))).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("abc"), code_caption("cap")))');
@@ -27,7 +27,7 @@ test("adding a caption undoes and redoes, and so does taking it away", () => {
   expect(run(undo)).toBe(false);
 });
 
-test("an empty caption and a wide block's width undo with the caption", () => {
+test("an empty caption and its width undo with the caption", () => {
   const { doc, run, view } = page('<pre data-layout="wide"><code>x</code></pre>');
   const layout = () => view.state.doc.firstChild!.attrs.layout;
   const before = layout();
@@ -46,7 +46,8 @@ const on = (peer: Peer, command: Command) =>
     return made!;
   });
 
-test("another peer's typing in the code meets a caption added, undone, redone, taken away and undone", () => {
+test("peer typing meets caption add, undo, redo and removal", () => {
+  // another peer's typing in the code meets a caption added, undone, redone, taken away and undone
   const {
     peers: [a, b],
     sync,
@@ -93,7 +94,7 @@ test("another peer's typing in the code meets a caption added, undone, redone, t
   expect(a!.state.doc.toString()).toBe('doc(code_figure(code_block("a54321bc"), code_caption("cap")))');
 });
 
-test("random caption edits and typing, all undone, give back the document", () => {
+test("random caption edits all undone restore the document", () => {
   // A small seeded generator, so a failure repeats.
   let seed = 7;
   const random = (n: number) => {

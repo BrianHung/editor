@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { math, mathEditingOf, openMathAt } from "../src";
 
-test("math({ edit }) reconfigured in a compartment edits equations the new way", () => {
+test("a reconfigured math({ edit }) edits the new way", () => {
   const slot = Compartment.define();
   const { view, run, destroy } = setup(union(basicSetup(), slot.of(math({ edit: "popover" }))), "<p>a</p>");
   view.dispatch(view.state.tr.insert(2, view.state.schema.nodes.math_inline!.create(null, view.state.schema.text("x^2"))));

@@ -12,7 +12,8 @@ const nodes = nodeSpecs.of({
   text: {},
 });
 
-test("a block's width is its layout attribute, in and out of HTML, and data-layout on its element even when a view draws it", () => {
+test("block width round-trips HTML as layout and data-layout", () => {
+  // a block's width is its layout attribute, in and out of HTML, and data-layout on its element even when a view draws it
   const extension = union(
     nodes,
     blockWidth({ type: "box", widths: ["wide"] }),
@@ -46,7 +47,8 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   view.destroy();
 });
 
-test("an edit decorates again only the blocks it wrote; the others' decorations are mapped", () => {
+test("an edit redecorates only the blocks it wrote", () => {
+  // an edit decorates again only the blocks it wrote; the others' decorations are mapped
   let state = createState(union(nodes, blockWidth({ type: "box" })), {
     content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
   });
@@ -81,7 +83,8 @@ test("an edit decorates again only the blocks it wrote; the others' decorations 
   ).toEqual([0, last]);
 });
 
-test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps every block's width", () => {
+test("whole-document replacement keeps every block's width", () => {
+  // a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps every block's width
   let state = createState(union(nodes, blockWidth({ type: "box" })), {
     content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
   });

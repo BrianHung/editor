@@ -38,7 +38,7 @@ function selectingTwo(extension: Extension, html: string) {
   return editor;
 }
 
-test("Ask AI's Replace keeps the paragraph around the selection on a page with a title", () => {
+test("Ask AI's Replace keeps the surrounding paragraph", () => {
   const { view, doc, destroy } = selectingTwo(page(), "<h1 data-node='title'>Notes</h1><p>one two three</p>");
   insertMarkdown(view, "**2**", "replace");
   expect(doc()).toBe('doc(title("Notes"), paragraph("one ", strong("2"), " three"))');
@@ -97,7 +97,8 @@ test.each([
   expect(!!screen.queryByRole("dialog", { name: "Ask AI" })).toBe(opens);
 });
 
-test("MessageComposer.Attach shows only in a box that takes files, and a picker into one that doesn't warns", async () => {
+test("MessageComposer.Attach shows only where files go", async () => {
+  // MessageComposer.Attach shows only in a box that takes files, and a picker into one that doesn't warns
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   render(<AttachBox attachments />);
   expect(screen.getByRole("button", { name: "Attach files" })).toBeTruthy();
@@ -129,7 +130,8 @@ function Picker() {
   return <span data-testid="picker">{input}</span>;
 }
 
-test("Copy to composer puts a reply in the box as a paste would: code with its language, a list, marks, a table as its Markdown", async () => {
+test("Copy to composer pastes a reply like a paste", async () => {
+  // Copy to composer puts a reply in the box as a paste would: code with its language, a list, marks, a table as its Markdown
   const reply = ["Use **this**:", "", "```ts", "const a = 1;", "```", "", "- one", "- two", "", "| A | B |", "| - | - |", "| 1 | 2 |"].join("\n");
   let view: EditorView | undefined;
   render(

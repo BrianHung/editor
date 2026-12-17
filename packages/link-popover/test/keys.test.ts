@@ -39,7 +39,8 @@ test("editLink moves with bind, and bind([]) takes ⌘K off", () => {
   expect(isLinkEditorOpen(off.state)).toBe(false);
 });
 
-test("each of a transaction's effects is read, in order: the editor opened and closed in one sequence is closed, and the link it dismissed no longer is", () => {
+test("open and close in one sequence leave it closed", () => {
+  // each of a transaction's effects is read, in order: the editor opened and closed in one sequence is closed, and the link it dismissed no longer is
   const extension = union(basicSetup(), linkPopover());
   const state = createState(extension, { content: '<p>read the <a href="https://a.com">guide</a></p>' });
   const at = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 12)));
@@ -53,7 +54,7 @@ test("each of a transaction's effects is read, in order: the editor opened and c
   expect(linkPopoverOf(current)).toEqual({ editing: true, dismissed: false });
 });
 
-test("two editors from one extension each keep their own link editor", () => {
+test("two editors keep their own link editor", () => {
   const extension = union(basicSetup(), linkPopover());
   const content = '<p>read the <a href="https://a.com">guide</a></p>';
   const a = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });

@@ -17,7 +17,7 @@ const found = (state: Parameters<typeof findOf>[0]) => {
   return { all: matches.map(text), current: matches[current] ? text(matches[current]) : null };
 };
 
-test("matches are marked in the text, and next and previous wrap around", () => {
+test("matches are marked; next and previous wrap", () => {
   const { view, run, press } = editor("<p>one cat, two Cats</p><p>a catalog</p>");
   expect(press("Mod-f")).toBe(true);
   run(setFindQuery("cat"));
@@ -52,7 +52,7 @@ test("case, whole word and regular expression options", () => {
   expect(findOf(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
 });
 
-test("replace all is one change that one undo takes back, and fills in groups", () => {
+test("replace all is one undoable change with groups", () => {
   const { view, run, doc } = editor("<p>2024-01-05 and 2025-12-31</p>");
   run(openFind);
   run(setFindQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
@@ -91,7 +91,8 @@ test("matches follow edits, and replacing selects the next", () => {
   run(closeFind);
 });
 
-test("another peer's edit moves the matches with the text, and the current match stays current", () => {
+test("peer edits move matches and keep the current one", () => {
+  // another peer's edit moves the matches with the text, and the current match stays current
   const { peers, sync } = collabPeers("<p>one fish, two fish</p>", {
     ada: union(basicSetup(), find()),
     bob: union(basicSetup(), find()),
@@ -105,7 +106,8 @@ test("another peer's edit moves the matches with the text, and the current match
   expect(ada.state.doc.textBetween(matches[current]!.from - 4, matches[current]!.to)).toBe("two fish");
 });
 
-test("a match selected while the text lacks focus is scrolled clear of its scroller's scroll padding", () => {
+test("a match scrolls clear of the scroller's padding", () => {
+  // a match selected while the text lacks focus is scrolled clear of its scroller's scroll padding
   const { view, run } = editor("<p>one cat</p>");
   const scroller = view.dom.parentElement as HTMLElement;
   const scrolled: Element[] = [];
@@ -129,7 +131,8 @@ test("a match selected while the text lacks focus is scrolled clear of its scrol
   }
 });
 
-test("in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on", () => {
+test("in suggest mode a replaced match is struck and skipped", () => {
+  // in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on
   current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), "<p>cat cat</p>");
   const { run, view } = current;
   run(openFindWith("cat"));

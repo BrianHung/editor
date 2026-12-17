@@ -106,7 +106,8 @@ const type = (text: string) => act(() => view.dispatch(view.state.tr.insertText(
 /** Let a send's promise, and what hears of it, settle. */
 const settle = () => act(() => vi.runAllTimersAsync());
 
-test("the box's state is on it: empty, multiline once the text has two lines, and until it is emptied", async () => {
+test("the box exposes empty and multiline state", async () => {
+  // the box's state is on it: empty, multiline once the text has two lines, and until it is emptied
   render(<Box />);
   await commit();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
@@ -129,7 +130,8 @@ test("the box's state is on it: empty, multiline once the text has two lines, an
   expect(root()?.dataset.multiline).toBeUndefined();
 });
 
-test("a block other than a paragraph, such as code, is multiline on one line: it takes the box's own row", async () => {
+test("a non-paragraph block is multiline on one line", async () => {
+  // a block other than a paragraph, such as code, is multiline on one line: it takes the box's own row
   render(<Box />);
   await commit();
   const code = view.state.schema.nodes.code_block!;
@@ -139,7 +141,8 @@ test("a block other than a paragraph, such as code, is multiline on one line: it
   expect(root()?.dataset.multiline).toBe("");
 });
 
-test("Send sends and empties the box; a promise holds it pending, send off, until it lands", async () => {
+test("Send sends and empties; a promise holds it pending", async () => {
+  // Send sends and empties the box; a promise holds it pending, send off, until it lands
   let land = () => {};
   const onSend = vi.fn((_: SentMessage) => new Promise<void>((resolve) => (land = resolve)));
   render(<Box onSend={onSend} />);
@@ -157,7 +160,8 @@ test("Send sends and empties the box; a promise holds it pending, send off, unti
   expect(state().canSend).toBe(true);
 });
 
-test("a refused message: Send stays enabled with data-refused, and pressing it calls onRefused, never while the box only asks", async () => {
+test("a refused Send stays enabled and calls onRefused", async () => {
+  // a refused message: Send stays enabled with data-refused, and pressing it calls onRefused, never while the box only asks
   const onSend = vi.fn();
   const onRefused = vi.fn();
   const tooLong = sendRule.of((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
@@ -180,7 +184,8 @@ test("a refused message: Send stays enabled with data-refused, and pressing it c
   expect(document.activeElement).toBe(view.dom);
 });
 
-test("Send runs sendMessage, as the key does: a handler that holds a message back holds it from the button too", async () => {
+test("Send runs sendMessage, honouring its handlers", async () => {
+  // Send runs sendMessage, as the key does: a handler that holds a message back holds it from the button too
   const onSend = vi.fn();
   // A length limit, as an app adds one: over it, the send key and the button both keep the text.
   const overLimit = vi.fn((state: import("prosemirror-state").EditorState, dispatch?: unknown) => !!dispatch && state.doc.textContent.length > 5);
@@ -221,7 +226,8 @@ test("useComposer().send() says whether the message went", async () => {
   expect(sent).toEqual([false, true]);
 });
 
-test("in a list with continueListOnSend, Enter starts an item and the Send button sends", async () => {
+test("with continueListOnSend, Enter adds an item, Send sends", async () => {
+  // in a list with continueListOnSend, Enter starts an item and the Send button sends
   const onSend = vi.fn();
   render(<Box onSend={onSend} more={continueListOnSend()} defaultContent="<ul><li><p>one</p></li></ul>" />);
   act(() => view.dispatch(view.state.tr.setSelection(Selection.atEnd(view.state.doc))));
@@ -235,7 +241,7 @@ test("in a list with continueListOnSend, Enter starts an item and the Send butto
   expect(onSend.mock.calls[0]?.[0].text).toBe("one\ntwo");
 });
 
-test("autoFocus puts the caret at the end, or the start, and the focus on the text", async () => {
+test("autoFocus puts the caret at the end or start", async () => {
   render(<Box autoFocus defaultContent="<p>typo</p>" />);
   await commit();
   expect(document.activeElement).toBe(view.dom);
@@ -265,7 +271,8 @@ function Reply() {
   );
 }
 
-test("Content's autoFocus focuses the text when it mounts, after the box: a host's part that shows the text later", async () => {
+test("Content's autoFocus focuses the text once it mounts", async () => {
+  // Content's autoFocus focuses the text when it mounts, after the box: a host's part that shows the text later
   render(<Reply />);
   await commit();
   fireEvent.click(screen.getByRole("button", { name: "Reply" }));
@@ -273,7 +280,8 @@ test("Content's autoFocus focuses the text when it mounts, after the box: a host
   expect(document.activeElement).toBe(view.dom);
 });
 
-test("autoFocus tries again on later frames while the text can't take focus yet (a popover still opening)", async () => {
+test("autoFocus retries while the text can't take focus", async () => {
+  // autoFocus tries again on later frames while the text can't take focus yet (a popover still opening)
   const focus = HTMLElement.prototype.focus;
   let refused = 0;
   // The first three tries find the text not yet focusable, as in a popover laid out hidden first.
@@ -303,7 +311,7 @@ test("autoFocus tries again on later frames while the text can't take focus yet 
   }
 });
 
-test("editing: it starts with the message, Save keeps it, and Cancel or Escape leave", async () => {
+test("editing starts with the message; Save and Cancel end it", async () => {
   const onSend = vi.fn();
   const onCancel = vi.fn();
   render(<Box editing defaultContent="<p>typo</p>" onSend={onSend} onCancel={onCancel} />);
@@ -321,7 +329,8 @@ test("editing: it starts with the message, Save keeps it, and Cancel or Escape l
   expect(onCancel).toHaveBeenCalledTimes(2);
 });
 
-test("Expand gives the box more room: pressed, data-expanded on the box; emptied, it goes back", async () => {
+test("Expand sets data-expanded until the box is emptied", async () => {
+  // Expand gives the box more room: pressed, data-expanded on the box; emptied, it goes back
   render(
     <Box>
       <Composer.Expand />
@@ -343,7 +352,8 @@ test("Expand gives the box more room: pressed, data-expanded on the box; emptied
   expect(root()?.dataset.expanded).toBeUndefined();
 });
 
-test("streaming: Stop is drawn, and stops the reply; nothing sends meanwhile; data-streaming on the box", async () => {
+test("streaming draws Stop and blocks sends", async () => {
+  // streaming: Stop is drawn, and stops the reply; nothing sends meanwhile; data-streaming on the box
   const onStop = vi.fn();
   const onSend = vi.fn();
   const { rerender } = render(
@@ -368,7 +378,7 @@ test("streaming: Stop is drawn, and stops the reply; nothing sends meanwhile; da
   expect(onSend).not.toHaveBeenCalled();
 });
 
-test("Cancel is drawn only while editing; labels come from ComposerLabels", () => {
+test("Cancel is drawn only while editing", () => {
   render(
     <ComposerLabels.Provider value={{ send: "Envoyer" }}>
       <Box />
@@ -390,7 +400,8 @@ function Picker({ files }: { files: File[] }) {
 
 const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
 
-test("the tray is a list of the files, each named, with its size, progress and a remove button", async () => {
+test("the tray lists files with name, size, progress, remove", async () => {
+  // the tray is a list of the files, each named, with its size, progress and a remove button
   const onSend = vi.fn();
   let land = (_: string) => {};
   const upload = vi.fn(() => new Promise<{ src: string }>((resolve) => (land = (src) => resolve({ src }))));
@@ -420,7 +431,8 @@ test("the tray is a list of the files, each named, with its size, progress and a
   expect(screen.queryByRole("list")).toBeNull();
 });
 
-test("pasted text's chip: named by its first line, its lines counted, and Edit puts it back as text", async () => {
+test("a pasted text chip shows its first line and line count", async () => {
+  // pasted text's chip: named by its first line, its lines counted, and Edit puts it back as text
   render(<Box attachments />);
   act(() => void attachText("Line 0 of a log\nline 1\nline 2")(view.state, view.dispatch, view));
   const chip = screen.getByRole("listitem", { name: "Line 0 of a log" });
@@ -431,13 +443,13 @@ test("pasted text's chip: named by its first line, its lines counted, and Edit p
   expect(view.state.doc.textBetween(0, view.state.doc.content.size, "\n")).toBe("Line 0 of a log\nline 1\nline 2");
 });
 
-test("pasted text on one long line is named by its first 100 characters", () => {
+test("a one-line paste chip shows its first 100 characters", () => {
   render(<Box attachments />);
   act(() => void attachText(` ${"x".repeat(5000)}`)(view.state, view.dispatch, view));
   expect(screen.getByRole("listitem").getAttribute("aria-label")).toBe("x".repeat(100));
 });
 
-test("a file's chip has no Edit, and a text file's lines show once it is read", async () => {
+test("a file chip has no Edit; a text file's lines show later", async () => {
   vi.useRealTimers();
   render(<Box attachments />);
   act(() => void addAttachments([new File(["one line"], "notes.txt", { type: "text/plain" })])(view.state, view.dispatch));
@@ -455,7 +467,8 @@ function EditorRenders() {
   return null;
 }
 
-test("an upload's progress redraws its bar, not the editor: no transaction, no commit, no render of the text", async () => {
+test("upload progress redraws its bar, not the editor", async () => {
+  // an upload's progress redraws its bar, not the editor: no transaction, no commit, no render of the text
   let report = (_: number) => {};
   const upload = vi.fn(
     (_: File, { onProgress }: { onProgress: (p: { loaded: number; total: number }) => void }) =>
@@ -509,7 +522,8 @@ test("a failed upload says so, and Retry uploads it again", async () => {
   expect(screen.getByRole("listitem").dataset.status).toBe("uploading");
 });
 
-test("from the start of the text, ← goes into the tray; Backspace removes the file there, → goes back", async () => {
+test("← from text start enters the tray; Backspace removes", async () => {
+  // from the start of the text, ← goes into the tray; Backspace removes the file there, → goes back
   render(
     <Box attachments>
       <Picker files={[file("a.txt"), file("b.txt"), file("c.txt")]} />
@@ -541,7 +555,7 @@ test("from the start of the text, ← goes into the tray; Backspace removes the 
   expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
 });
 
-test("in an editor whose mode can't edit, the box is disabled and nothing sends", () => {
+test("a read-only mode disables the box and sending", () => {
   render(<Box mode="view" defaultContent="<p>hi</p>" />);
   expect(root()?.dataset.disabled).toBe("");
   expect(state().canSend).toBe(false);
@@ -553,7 +567,7 @@ function TakesFiles() {
   return <output aria-label="Takes files">{String(canAttach)}</output>;
 }
 
-test("useComposer().canAttach says whether the box was made with attachments", () => {
+test("useComposer().canAttach reflects attachments", () => {
   render(
     <Box attachments>
       <TakesFiles />
@@ -597,7 +611,8 @@ function Outside() {
   );
 }
 
-test("useComposer works anywhere in the editor, outside the box: a send button of the page's own", async () => {
+test("useComposer works anywhere in the editor", async () => {
+  // useComposer works anywhere in the editor, outside the box: a send button of the page's own
   const onSend = vi.fn();
   render(
     <Editor.Root extension={union(composer(), extension)}>
@@ -612,7 +627,8 @@ test("useComposer works anywhere in the editor, outside the box: a send button o
   expect(onSend.mock.calls[0]?.[0].text).toBe("from outside");
 });
 
-test("the props are live: a new onSend, placeholder or editing reaches the box without a new editor", async () => {
+test("props are live without a new editor", async () => {
+  // the props are live: a new onSend, placeholder or editing reaches the box without a new editor
   const first = vi.fn();
   const second = vi.fn();
   const { rerender } = render(<Box onSend={first} placeholder="Message" />);
@@ -631,7 +647,8 @@ test("the props are live: a new onSend, placeholder or editing reaches the box w
   expect(second.mock.calls[0]?.[0].text).toBe("hi");
 });
 
-test("a schema of the app's own: the box takes any schema with the message's nodes, through Editor.Root's schema", async () => {
+test("the box takes an app's schema with the message's nodes", async () => {
+  // a schema of the app's own: the box takes any schema with the message's nodes, through Editor.Root's schema
   const onSend = vi.fn();
   // A schema made apart from the extension, as a CRDT binding's is: it has more than the box needs.
   const schema = new Schema({
@@ -695,7 +712,8 @@ function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void;
   );
 }
 
-test("under Editor.Provider, the box serves a view the app owns: its placeholder, keys, Send, editing and tray", async () => {
+test("under Editor.Provider the box serves an app-owned view", async () => {
+  // under Editor.Provider, the box serves a view the app owns: its placeholder, keys, Send, editing and tray
   const onSend = vi.fn();
   const { rerender } = render(<OwnedBox onSend={onSend} />);
   await commit();

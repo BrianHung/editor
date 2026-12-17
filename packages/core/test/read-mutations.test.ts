@@ -20,7 +20,8 @@ function edited() {
   return { view, dispatched, mutations };
 }
 
-test("an edit the view didn't observe is read into transactions that are held, not dispatched", () => {
+test("unobserved edits are read into held transactions", () => {
+  // an edit the view didn't observe is read into transactions that are held, not dispatched
   const { view, dispatched, mutations } = edited();
   const read = readMutations(view, mutations);
   expect(read?.map((tr) => tr.doc.textContent)).toEqual(["hello!"]);

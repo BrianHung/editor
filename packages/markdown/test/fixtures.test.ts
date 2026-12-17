@@ -9,7 +9,7 @@ const fixture = (name: string) => readFileSync(join(process.cwd(), "test/fixture
 /** The top-level blocks' names. */
 const names = (doc: Node) => doc.content.content.map((n) => n.type.name);
 
-describe("a GitHub README", () => {
+describe("a project README", () => {
   const doc = markdown.parse(fixture("readme.md"));
 
   test("reads as blocks, with HTML kept as code and comments dropped", () => {
@@ -101,7 +101,8 @@ describe("notes with what Markdown has no syntax for", () => {
     expect(types).toContain("mention");
   });
 
-  test("front matter with lists and mappings still gives the title and settings it has, and no content", () => {
+  test("structured front matter gives title and settings only", () => {
+    // front matter with lists and mappings still gives the title and settings it has, and no content
     const read = pageMarkdown.parse("---\ntitle: Hello\ntags:\n  - a\n  - b\nauthor:\n  name: A\nfullWidth: true\n---\n\nBody\n");
     expect(read.firstChild!.textContent).toBe("Hello");
     expect(read.attrs).toMatchObject({ fullWidth: true });
@@ -109,7 +110,8 @@ describe("notes with what Markdown has no syntax for", () => {
     expect(read.lastChild!.textContent).toBe("Body");
   });
 
-  test("a setting the page can't take stays at its default, checked without walking the document", () => {
+  test("an untakeable setting stays at its default", () => {
+    // a setting the page can't take stays at its default, checked without walking the document
     const body = Array.from({ length: 2000 }, (_, i) => `Line ${i}`).join("\n\n");
     const check = vi.spyOn(Node.prototype, "check");
     const read = pageMarkdown.parse(`---\ntitle: T\nfont: comic\nfullWidth: true\n---\n\n${body}\n`);

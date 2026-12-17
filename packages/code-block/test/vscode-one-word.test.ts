@@ -16,7 +16,7 @@ const vscodePaste = (view: ReturnType<typeof setup>["view"], text: string) => {
 // VS Code puts `vscode-editor-data` on the clipboard for every copy, a selected identifier included.
 // Pasted mid-sentence, a name copied from the editor splits the paragraph around a one-line code
 // block, where it should go in as text (Notion and Slack paste a fragment inline; only lines are code).
-test("a name copied from VS Code and pasted mid-sentence stays in the sentence", () => {
+test("one word from a code editor pastes inline", () => {
   const { view, doc, select } = (current = setup(basicSetup(), "<p>call it now</p>"));
   // Over "it".
   select(6, 8);
@@ -24,7 +24,7 @@ test("a name copied from VS Code and pasted mid-sentence stays in the sentence",
   expect(doc()).toBe('doc(paragraph("call fetchUser now"))');
 });
 
-test("lines copied from VS Code still paste as a code block", () => {
+test("lines from a code editor paste as a code block", () => {
   const { view, doc, select } = (current = setup(basicSetup(), "<p>call it now</p>"));
   select(6, 8);
   vscodePaste(view, "a();\nb();");

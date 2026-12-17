@@ -35,7 +35,8 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
   );
 
 // A grip's drag moves the line it pressed, wherever another peer's edit has put it since the press.
-test("a row dragged by its grip is the row moved, after a peer adds a row above it mid-drag", async () => {
+test("a grip-dragged row moves after a peer adds a row above", async () => {
+  // a row dragged by its grip is the row moved, after a peer adds a row above it mid-drag
   const original = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function (this: Element) {
     const row = this.closest("tr");

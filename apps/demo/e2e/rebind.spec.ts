@@ -52,7 +52,8 @@ test("toggleHighlight: ⌘⇧H no longer highlights, ⌘⌥H does", async ({ pag
   await expect(text.locator("mark")).toHaveText("rebind me");
 });
 
-test("focusToolbar: Alt+F10 no longer moves into the toolbar, ⌘⇧Y does, and aria-keyshortcuts names it", async ({ page }) => {
+test("focusToolbar rebinds from Alt+F10 to ⌘⇧Y", async ({ page }) => {
+  // focusToolbar: Alt+F10 no longer moves into the toolbar, ⌘⇧Y does, and aria-keyshortcuts names it
   const text = await open(page);
   const toolbar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
   await expect(toolbar).toBeVisible();

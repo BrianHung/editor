@@ -32,13 +32,13 @@ describe("toggleBulletList", () => {
   test("a numbered list made bulleted stays loose", () =>
     apply(extension, doc(ol({ tight: false }, li(p("o<a>ne")))), toggleBulletList, doc(ul({ tight: false }, li(p("o<a>ne"))))));
 
-  test("a line further down an item gets a list of its own, under the item", () =>
+  test("a lower line in an item gets its own nested list", () =>
     apply(extension, doc(ul(li(p("one"), p("t<a>wo")))), toggleBulletList, doc(ul(li(p("one"), ul(li(p("t<a>wo"))))))));
 
   test("takes any line in as text: a code block's too", () => apply(extension, doc(pre("x<a>")), toggleBulletList, doc(ul(li(p("x<a>"))))));
 });
 
-test("“1. ” typed in a loose bulleted list numbers it and keeps it loose", () => {
+test("“1. ” in a loose bulleted list keeps it loose", () => {
   const { type, view, destroy } = setup(extension, doc(ul({ tight: false }, li(p("<a>")))));
   type("1. ");
   expect(view.state.doc.eq(doc(ol({ tight: false }, li(p()))))).toBe(true);
@@ -64,7 +64,7 @@ describe("continueOrLeaveList", () => {
     apply(extension, doc(ul(li(p("one"), ul(li(p("<a>")))))), continueOrLeaveList, doc(ul(li(p("one"))), p("<a>"))));
 });
 
-describe("indentListItem and outdentListItem, indent and outdent in a list", () => {
+describe("indentListItem and outdentListItem", () => {
   test("indent puts the item under the one before it", () =>
     apply(extension, doc(ul(li(p("one")), li(p("t<a>wo")))), indentListItem, doc(ul(li(p("one"), ul(li(p("t<a>wo"))))))));
 
@@ -73,7 +73,7 @@ describe("indentListItem and outdentListItem, indent and outdent in a list", () 
   test("outdent takes it back out", () =>
     apply(extension, doc(ul(li(p("one"), ul(li(p("t<a>wo")))))), outdentListItem, doc(ul(li(p("one")), li(p("t<a>wo"))))));
 
-  test("a bullet outdented out of a toggle stays a bullet, after the toggle", () =>
+  test("a bullet outdented from a toggle stays a bullet", () =>
     apply(
       extension,
       doc(toggles(li(p("tog"), ul(li(p("a")), li(p("<a>b")))), li(p("next")))),
@@ -81,7 +81,7 @@ describe("indentListItem and outdentListItem, indent and outdent in a list", () 
       doc(toggles(li(p("tog"), ul(li(p("a"))))), ul(li(p("<a>b"))), toggles(li(p("next")))),
     ));
 
-  test("bullets outdented out of a numbered item keep their bullets and the items under them", () =>
+  test("bullets outdented from a numbered item stay bullets", () =>
     apply(
       extension,
       doc(ol(li(p("one"), ul(li(p("<a>a")), li(p("b<b>")), li(p("c")))))),
@@ -122,7 +122,8 @@ describe("Backspace at an item's start makes it text where it is", () => {
     expect(markdown.parse(markdown.serialize(after)).toString()).toBe(made.toString());
   });
 
-  test("with two peers, one making an item text while the other types in another, both edits land", () => {
+  test("two peers' list and text edits both land", () => {
+    // with two peers, one making an item text while the other types in another, both edits land
     const {
       peers: [a, b],
       sync,

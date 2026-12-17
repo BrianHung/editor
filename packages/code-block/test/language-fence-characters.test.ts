@@ -19,7 +19,7 @@ const roundTrip = (language: string) => {
   return { before: next.doc, after: markdown.parse(markdown.serialize(next.doc)) };
 };
 
-test("a language with a backtick keeps its code in a code block through Markdown", () => {
+test("a language with a backtick survives Markdown", () => {
   const { before, after } = roundTrip("a`b");
   expect(after.toString()).toBe(before.toString());
 });

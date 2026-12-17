@@ -38,7 +38,8 @@ function yjs() {
   return { text, editor, undo: (view: EditorView) => yUndo(view.state) };
 }
 
-test("another editor's undo on the same Y.Doc reaches an editor in view mode as a peer's change", async () => {
+test("another editor's undo reaches a view-mode editor as remote", async () => {
+  // another editor's undo on the same Y.Doc reaches an editor in view mode as a peer's change
   const { text, editor, undo } = yjs();
   const writer = editor("edit", true);
   const reader = editor("view");
@@ -78,7 +79,8 @@ test.each([
       return { view, text, undo: (view: EditorView) => loroUndo(view.state, view.dispatch) };
     },
   ],
-])("%s: an app's undo run in comment mode keeps the editor in step with the shared document", async (_name, make) => {
+])("%s: an undo in comment mode keeps the editor in step", async (_name, make) => {
+  // %s: an app's undo run in comment mode keeps the editor in step with the shared document
   const { view, text, undo } = await make();
   await settle();
   view.dispatch(view.state.tr.insertText("Hi", 1));

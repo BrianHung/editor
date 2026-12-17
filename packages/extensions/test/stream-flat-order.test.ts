@@ -9,7 +9,7 @@ import { expect, test } from "vitest";
 const md = markdownOf(createState(flatListSetup()));
 const text = "1. a\n2. b\n\n\n1) c\n\nz\n";
 
-test("a streamed flat numbered list that starts again reads as the whole text does", () => {
+test("a streamed restarted flat list reads as the whole text", () => {
   const stream = streamMarkdown(md);
   for (const char of text) stream.push(char);
   const orders = (doc: typeof stream.doc) => doc.content.content.map((node) => node.attrs.order ?? null);

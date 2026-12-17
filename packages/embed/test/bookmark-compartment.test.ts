@@ -8,7 +8,8 @@ const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 };
 
-test("a bookmark lookup under way survives its embed extension being reconfigured in a compartment (new options object, same fetch)", async () => {
+test("a bookmark lookup survives embed reconfiguration", async () => {
+  // a bookmark lookup under way survives its embed extension being reconfigured in a compartment (new options object, same fetch)
   const lookups: { signal: AbortSignal; answer: (meta: BookmarkMetadata | null) => void }[] = [];
   const fetchBookmark: FetchBookmark = (_url, signal) =>
     new Promise((resolve, reject) => {

@@ -8,7 +8,8 @@ const flush = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
-test("a bookmark put in just before another of the same link whose lookup failed is looked up, as one put in after it is", async () => {
+test("a bookmark before a failed copy is looked up", async () => {
+  // a bookmark put in just before another of the same link whose lookup failed is looked up, as one put in after it is
   const asked: number[] = [];
   const { view, destroy } = setup(
     union(basicSetup(), embed({ fetchBookmark: () => (asked.push(1), Promise.reject(new Error("offline"))) })),

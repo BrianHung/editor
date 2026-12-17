@@ -26,7 +26,8 @@ function Menu() {
 // A compartment is reconfigured in a transaction (`compartment.reconfigure`), on `view.dispatch`.
 // Under Editor.Root, the next `useExtension` (a menu opening) resolves the tree again, which must
 // start from what the transaction put in the compartment, not only the Root's own contents.
-test("a compartment reconfigured in a transaction under Editor.Root keeps its value when a part adds an extension", async () => {
+test("a reconfigured compartment survives a part's extension", async () => {
+  // a compartment reconfigured in a transaction under Editor.Root keeps its value when a part adds an extension
   const tree = (menu: boolean) => (
     <Editor.Root extension={extension} defaultContent="<p>hi</p>">
       <Probe />

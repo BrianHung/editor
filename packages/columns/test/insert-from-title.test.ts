@@ -13,7 +13,7 @@ const titled = union(
 );
 
 // insertTable and insertTableOfContents both go in after the title the cursor is in.
-test("insertColumns with the cursor in a page's title puts the row after the title", () => {
+test("insertColumns in a page title puts the row after it", () => {
   let state = createState(titled, { content: { type: "doc", content: [{ type: "title", content: [{ type: "text", text: "Plan" }] }, { type: "paragraph" }] } });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3)));
   const ran = insertColumns(2)(state, (tr) => (state = state.apply(tr)));

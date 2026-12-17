@@ -49,7 +49,7 @@ test("a change kept out of the history is kept out of Loro's undo", async () => 
   expect(texts(view)).toEqual(["Keep!", "Move me"]);
 });
 
-test("an edit made after one kept out of the history is undone alone", async () => {
+test("an edit after a skipped one is undone alone", async () => {
   const view = editor();
   await settle();
   view.dispatch(skipHistory(view.state.tr.insertText("?", 1)));

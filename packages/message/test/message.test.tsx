@@ -50,7 +50,8 @@ const content = (container: HTMLElement) => {
   return element;
 };
 
-test("a document, its JSON and its Markdown draw the same message, with the composer's node views", () => {
+test("a document, JSON and Markdown draw the same message", () => {
+  // a document, its JSON and its Markdown draw the same message, with the composer's node views
   const doc = markdownOf(createState(extension)).parse(REPLY);
   cleanup();
   const fromMarkdownText = content(show({ extension, markdown: REPLY }).container).innerHTML;
@@ -87,7 +88,8 @@ test("it renders on a server, Markdown and node views and all", () => {
   expect(html).toContain("Ada Lovelace");
 });
 
-test("streaming: the block being written reads as it will, a caret follows the last character, and the end reads exactly", () => {
+test("streaming draws the growing block with a caret", () => {
+  // streaming: the block being written reads as it will, a caret follows the last character, and the end reads exactly
   const { container, rerender } = show({ extension, markdown: "Hello **wor", streaming: true });
   const root = container.querySelector("[data-slot=message]");
   expect(root?.hasAttribute("data-streaming")).toBe(true);
@@ -114,7 +116,7 @@ test("streaming: the block being written reads as it will, a caret follows the l
   expect(content(container).querySelector("ul li:last-child")?.textContent).toBe("two *");
 });
 
-test("streaming: blocks already written keep their elements as more comes", () => {
+test("streaming keeps finished blocks' elements", () => {
   const text = "First paragraph, done.\n\n```ts\nconst x = 1;\n```\n\nThe last paragraph, being written, word by word, until it ends.";
   const { container, rerender } = show({ extension, markdown: text.slice(0, 30), streaming: true });
   const first = content(container).firstElementChild;
@@ -165,7 +167,8 @@ const textIn = (element: Element | null | undefined) => {
   return node;
 };
 
-test("copy: inside one block its text (a code block's code exactly, not its header); across blocks Markdown, with the HTML", () => {
+test("copy: one block's text, or Markdown across blocks", () => {
+  // copy: inside one block its text (a code block's code exactly, not its header); across blocks Markdown, with the HTML
   const { container } = show({ extension, markdown: REPLY });
   const root = content(container);
   const code = root.querySelector("pre code");
@@ -184,7 +187,8 @@ test("copy: inside one block its text (a code block's code exactly, not its head
   expect(across.get("text/html")).toContain("<strong>why</strong>");
 });
 
-test("copy: a line break inside one block is a newline in the text, as getText reads it", () => {
+test("copy: a line break in a block is a newline", () => {
+  // copy: a line break inside one block is a newline in the text, as getText reads it
   const { container } = show({ extension, markdown: "first  \nsecond" });
   const root = content(container);
   const paragraph = root.querySelector("p");
@@ -192,7 +196,8 @@ test("copy: a line break inside one block is a newline in the text, as getText r
   expect(copy(root, first, 0, second, 6).get("text/plain")).toBe("first\nsecond");
 });
 
-test("copy: without Markdown, blocks are their text a blank line apart, a divider nothing", () => {
+test("copy: without Markdown, blocks are blank-line apart", () => {
+  // copy: without Markdown, blocks are their text a blank line apart, a divider nothing
   const { container } = show({ extension, markdown: "One\n\n---\n\nTwo" });
   const root = content(container);
   const range = document.createRange();
@@ -201,7 +206,7 @@ test("copy: without Markdown, blocks are their text a blank line apart, a divide
   expect(copyOf(range, { root, schema: docSchema() })?.text).toBe("One\n\nTwo");
 });
 
-test("copy: a selection that leaves the message is the page's to copy", () => {
+test("copy: a selection leaving the message is the page's", () => {
   const { container } = show({ extension, markdown: "One\n\nTwo" });
   const root = content(container);
   const range = document.createRange();
@@ -221,7 +226,7 @@ test("a code block's Copy copies its code with no view", async () => {
   expect(container.querySelector("[data-slot=code-copy]")?.hasAttribute("data-copied")).toBe(true);
 });
 
-test("streaming 5,000 tokens: React redraws only the block being written", () => {
+test("streaming 5,000 tokens redraws only the open block", () => {
   const block = (i: number) =>
     i % 3 === 0
       ? `Paragraph ${i} with **bold**, \`code\` and a [link](https://example.com/${i}).\n\n`
@@ -259,7 +264,8 @@ function Written({ into }: { into: { text: string } }) {
   return null;
 }
 
-test("useMessage gives the extension's Markdown, which writes the message back as it came", () => {
+test("useMessage's Markdown writes the message back as it came", () => {
+  // useMessage gives the extension's Markdown, which writes the message back as it came
   const written = { text: "" };
   render(
     <Message.Root extension={extension} markdown={"One **two**\n\n- three\n"}>

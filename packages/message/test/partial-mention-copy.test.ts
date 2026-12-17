@@ -5,7 +5,8 @@ import { DOMSerializer } from "prosemirror-model";
 import { expect, test } from "vitest";
 import { copyOf } from "../src";
 
-test("copying part of a mention's label copies the mention, not a mention of another name", () => {
+test("copying part of a mention copies the mention", () => {
+  // copying part of a mention's label copies the mention, not a mention of another name
   const { schema } = createState(union(basicSetup(), mentions()));
   const doc = schema.node("doc", null, [
     schema.node("paragraph", null, [schema.text("hi "), schema.nodes.mention!.create({ id: "u1", label: "Ada Lovelace" })]),

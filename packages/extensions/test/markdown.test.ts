@@ -9,7 +9,8 @@ afterEach(() => current?.destroy());
 const page = (content = "<p></p>") => (current = setup(union(basicSetup(), typography()), content));
 
 describe("Markdown as you type", () => {
-  test("~text~ strikes, and arrows and signs replace their pairs, leaving --- for a divider", () => {
+  test("~text~ strikes; arrows and signs replace their pairs", () => {
+    // ~text~ strikes, and arrows and signs replace their pairs, leaving --- for a divider
     const { doc, type, select } = page();
     select(1);
     type("~gone~ a->b <- 1>=0 x!=y a--b");

@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("a table of contents link jumps to its heading; the outline lights it and opens from the keyboard", async ({ page }) => {
+test("a contents link jumps to its heading", async ({ page }) => {
+  // a table of contents link jumps to its heading; the outline lights it and opens from the keyboard
   await page.goto("/examples/table-of-contents/");
   const text = page.getByLabel("Table of contents demo");
   const box = text.locator("xpath=..");
@@ -30,7 +31,8 @@ test("a table of contents link jumps to its heading; the outline lights it and o
   await expect(outline.getByRole("link", { name: "Our Goals" })).toBeAttached();
 });
 
-test("the package's table of contents is drawn by its styles.css from the --editor-toc-* tokens, with no CSS of the app's", async ({ page }) => {
+test("the table of contents draws from its tokens alone", async ({ page }) => {
+  // the package's table of contents is drawn by its styles.css from the --editor-toc-* tokens, with no CSS of the app's
   await page.goto("/examples/markdown/");
   // TableOfContentsView's markup, in an editor's content with no class of the registry's.
   const measure = (tokens: Record<string, string>, color?: string) =>

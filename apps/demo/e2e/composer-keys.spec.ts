@@ -136,7 +136,8 @@ for (const host of hosts)
     });
   });
 
-test("an open menu takes Escape before the box: Slack's @ menu closes, and the text stays", async ({ page }) => {
+test("an open menu takes Escape before the box", async ({ page }) => {
+  // an open menu takes Escape before the box: Slack's @ menu closes, and the text stays
   const { box } = await gallery(page, "Slack", "Message #general");
   await page.keyboard.type("hi @");
   const menu = page.getByRole("listbox", { name: "People" });
@@ -146,7 +147,7 @@ test("an open menu takes Escape before the box: Slack's @ menu closes, and the t
   await expect(box).toHaveText("hi @");
 });
 
-test("Slack: ↑ in the empty box edits your last message; Escape cancels, Enter saves", async ({ page }) => {
+test("message box: ↑ edits the last message", async ({ page }) => {
   const { box } = await gallery(page, "Slack", "Message #general");
   const slack = page.getByRole("region", { name: "Slack" }).first();
   await page.keyboard.type("A message to fix");
@@ -175,7 +176,8 @@ test("Slack: ↑ in the empty box edits your last message; Escape cancels, Enter
   await expect(slack.locator("[data-slot=message-text]").getByText("A message to fix, fixed")).toBeVisible();
 });
 
-test("Slack: in a list Enter starts an item, and the Send button sends: the list key is the key's alone", async ({ page }) => {
+test("message box: Enter adds a list item, Send sends", async ({ page }) => {
+  // Slack: in a list Enter starts an item, and the Send button sends: the list key is the key's alone
   const { box, shown } = await gallery(page, "Slack", "Message #general");
   await page.keyboard.type("- one");
   await page.keyboard.press("Enter");
@@ -187,7 +189,8 @@ test("Slack: in a list Enter starts an item, and the Send button sends: the list
   await expect(box.locator("li")).toHaveCount(0);
 });
 
-test("Slack: editing a message puts the caret at its end, so typing goes on from what was sent", async ({ page }) => {
+test("message box: editing puts the caret at the end", async ({ page }) => {
+  // Slack: editing a message puts the caret at its end, so typing goes on from what was sent
   const { box } = await gallery(page, "Slack", "Message #general");
   const slack = page.getByRole("region", { name: "Slack" }).first();
   await page.keyboard.type("Ship it");
@@ -201,7 +204,8 @@ test("Slack: editing a message puts the caret at its end, so typing goes on from
   await expect(editor.getByRole("textbox")).toHaveText("Ship it today");
 });
 
-test("Notion comment: / lists what a comment holds, not a page's blocks; a mention from it opens @", async ({ page }) => {
+test("page comment: / lists comment blocks; mention opens @", async ({ page }) => {
+  // Notion comment: / lists what a comment holds, not a page's blocks; a mention from it opens @
   const { box } = await comments(page, 1, "Add a comment…");
   await page.keyboard.type("/");
   const commands = page.getByRole("listbox", { name: "Blocks" });

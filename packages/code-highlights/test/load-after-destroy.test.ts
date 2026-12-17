@@ -9,7 +9,7 @@ import { codeHighlights } from "../src";
 
 // A plugin view whose plugin the editor no longer has (the plugins reconfigured, the view kept)
 // still dispatches into the editor when its Pierre load lands: only `view.isDestroyed` is checked.
-test("a load that lands after the plugin view is destroyed dispatches nothing", async () => {
+test("a load after the view is destroyed dispatches nothing", async () => {
   let resolve!: (h: typeof highlights) => void;
   const pending = new Promise<typeof highlights>((r) => (resolve = r));
   const extension = union(basicSetup(), codeHighlights({ highlights: () => pending }));

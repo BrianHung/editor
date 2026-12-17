@@ -88,7 +88,8 @@ const lineCommands = {
   delete: (line: TableLine) => deleteTableLine(0, line),
 };
 
-test("Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells", () => {
+test("Tab in the last cell adds a row in one undo step", () => {
+  // Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells
   const { view, type, press } = setup(union(basicSetup(), table(), marksCells), grid([["a", "b"]]));
   view.dispatch(closeHistory(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6))));
   press("Tab");
@@ -102,7 +103,8 @@ test("Tab in a table's last cell adds a row and moves into it, as one undo step,
   expect(cells(view)).toEqual([["a", "b"]]);
 });
 
-test("insertTable takes an empty line's place, goes beside a line in a list item, and never before a page's title", () => {
+test("insertTable replaces an empty line, never above a title", () => {
+  // insertTable takes an empty line's place, goes beside a line in a list item, and never before a page's title
   const { view, doc } = page("<p></p>");
   insertTable({ rows: 1, columns: 2, headerRow: true })(view.state, view.dispatch);
   expect(doc()).toBe("doc(table(table_row(table_header, table_header)))");
@@ -127,7 +129,8 @@ test("insertTable takes an empty line's place, goes beside a line in a list item
   expect(titled.view.state.doc.child(1).type.name).toBe("table");
 });
 
-test("headers are prosemirror-tables' table_header cells, written <th>; turning the row off keeps a header column's corner", () => {
+test("headers are table_header cells written as <th>", () => {
+  // headers are prosemirror-tables' table_header cells, written <th>; turning the row off keeps a header column's corner
   const { view } = page(
     grid([
       ["a", "b"],
@@ -149,7 +152,8 @@ test("headers are prosemirror-tables' table_header cells, written <th>; turning 
   ]);
 });
 
-test("a header row stays first: nothing is inserted or moved above it, and a row inserted below it is a body row", () => {
+test("a header row stays first", () => {
+  // a header row stays first: nothing is inserted or moved above it, and a row inserted below it is a body row
   const { view } = page("<table><tr><th>h</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table>");
   expect(insertTableLine(0, { axis: "row", index: 0 }, "before")(view.state)).toBe(false);
   expect(moveTableLine(0, { axis: "row", index: 2 }, 0)(view.state)).toBe(false);
@@ -159,7 +163,8 @@ test("a header row stays first: nothing is inserted or moved above it, and a row
   expect(cells(view)).toEqual([["#h"], ["b"], [""], ["a"]]);
 });
 
-test("row and column actions are each one undo step, and a duplicate beside merged cells goes after their span", () => {
+test("row and column actions are each one undo step", () => {
+  // row and column actions are each one undo step, and a duplicate beside merged cells goes after their span
   const { view, press } = page(
     grid([
       ["a", "b"],
@@ -189,7 +194,8 @@ test("row and column actions are each one undo step, and a duplicate beside merg
   expect(merged.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
 });
 
-test("a duplicate under a merged cell copies each cell into its own column, leaving the merged cell's place empty", () => {
+test("a duplicate under a merged cell leaves its place empty", () => {
+  // a duplicate under a merged cell copies each cell into its own column, leaving the merged cell's place empty
   const { view } = page('<table><tr><td>a</td><td rowspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
   duplicateTableLine(0, { axis: "row", index: 1 })(view.state, view.dispatch);
   expect(cells(view)).toEqual([
@@ -207,7 +213,8 @@ test("a duplicate under a merged cell copies each cell into its own column, leav
   ]);
 });
 
-test("a line with a merged cell in its middle covers the cell's whole span, so a duplicate goes after it", () => {
+test("a line through a merged cell covers its whole span", () => {
+  // a line with a merged cell in its middle covers the cell's whole span, so a duplicate goes after it
   const { view } = page('<table><tr><td>a</td><td rowspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
   duplicateTableLine(0, { axis: "row", index: 0 })(view.state, view.dispatch);
   expect(cells(view)).toEqual([
@@ -225,7 +232,7 @@ test("a line with a merged cell in its middle covers the cell's whole span, so a
   ]);
 });
 
-test("a moved line is its own undo step, apart from the typing just before it", () => {
+test("a moved line is its own undo step", () => {
   const { view, press, type } = page(grid([["a"], ["b"]]));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
   type("x");
@@ -235,7 +242,8 @@ test("a moved line is its own undo step, apart from the typing just before it", 
   expect(cells(view)).toEqual([["ax"], ["b"]]);
 });
 
-test("resizeTable adds rows and columns in one undo step, and removes only empty lines from the end", () => {
+test("resizeTable grows in one step, shrinks only empty lines", () => {
+  // resizeTable adds rows and columns in one undo step, and removes only empty lines from the end
   const { view, press } = page(
     grid([
       ["a", ""],
@@ -253,7 +261,8 @@ test("resizeTable adds rows and columns in one undo step, and removes only empty
   expect(resizeTable(0, { column: -1 })(view.state)).toBe(false);
 });
 
-test("→ at the end of a table that ends the page makes a paragraph after it; exitTable moves to a block that follows", () => {
+test("→ at a final table's end adds a paragraph after it", () => {
+  // → at the end of a table that ends the page makes a paragraph after it; exitTable moves to a block that follows
   const { view, press, type, doc } = page(grid([["a", "b"]]));
   const end = view.state.doc.firstChild!.nodeSize - 3;
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, end)));
@@ -265,7 +274,8 @@ test("→ at the end of a table that ends the page makes a paragraph after it; e
   expect(view.state.selection.$head.parent.textContent).toBe("after");
 });
 
-test("a sticky header taken away and given back before a frame is drawn still follows scrolling", () => {
+test("a sticky header re-added before a frame still sticks", () => {
+  // a sticky header taken away and given back before a frame is drawn still follows scrolling
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, {
@@ -291,7 +301,7 @@ test("a sticky header taken away and given back before a frame is drawn still fo
   place.remove();
 });
 
-test("in an iframe, the table keeps one <col> per column through updates", () => {
+test("in an iframe the table keeps one <col> per column", () => {
   const frame = document.body.appendChild(document.createElement("iframe"));
   const doc = frame.contentDocument!;
   const framed = new EditorView(doc.body.appendChild(doc.createElement("div")), {
@@ -306,13 +316,15 @@ test("in an iframe, the table keeps one <col> per column through updates", () =>
   frame.remove();
 });
 
-test("a pasted cell's blocks become lines of its text, and the white space between them goes", () => {
+test("a pasted cell's blocks become lines of text", () => {
+  // a pasted cell's blocks become lines of its text, and the white space between them goes
   const cell = "<td>\n  <p>one <b>two</b></p>\n  <div><p>three</p></div>\n</td><td>plain <i>text</i></td>";
   const state = createState(union(basicSetup(), table()), { content: `<table><tr>${cell}</tr></table>` });
   expect(state.doc.firstChild?.toString()).toBe('table(table_row(table_cell("one ", strong("two"), hard_break, "three"), table_cell("plain ", em("text"))))');
 });
 
-test("blocks pasted into a cell join its text a line each, rather than splitting the table; a table pasted in still fills cells", () => {
+test("blocks pasted into a cell become lines", () => {
+  // blocks pasted into a cell join its text a line each, rather than splitting the table; a table pasted in still fills cells
   const { view } = page("<table><tr><td>a</td><td>b</td></tr></table>");
   const paste = (html: string) => pasteHTML(view, html);
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
@@ -326,7 +338,8 @@ test("blocks pasted into a cell join its text a line each, rather than splitting
   expect(view.state.doc.firstChild!.textContent).toContain("2");
 });
 
-test("random blocks pasted into random cells: the table stays one and whole, every word is kept, and one undo puts it back", () => {
+test("random pastes into cells keep the table and words", () => {
+  // random blocks pasted into random cells: the table stays one and whole, every word is kept, and one undo puts it back
   let seed = 9;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;

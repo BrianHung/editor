@@ -22,7 +22,7 @@ const mount = (state: EditorView["state"]) => {
 // the first view is destroyed before onSend settles, so its settle is dropped (`view.isDestroyed`),
 // and the view mounted next on the same state never hears that the send settled. `pending` stays
 // set for good: nothing can be sent from the box again.
-test("a box remounted while its send is pending can send again once it settles", async () => {
+test("a box remounted while pending can send once settled", async () => {
   let resolve!: () => void;
   const first = mount(createState(union(composer(), basicSetup())));
   connectComposer(first, { onSend: () => new Promise<void>((r) => (resolve = r)) });

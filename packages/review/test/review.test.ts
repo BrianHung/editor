@@ -28,7 +28,8 @@ const doc = (html: string, s = schema) => parseContent(s, html);
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-test("diffBlocks matches blocks by id where they have one and by content otherwise, with the words that changed", () => {
+test("diffBlocks matches by id, else by content", () => {
+  // diffBlocks matches blocks by id where they have one and by content otherwise, with the words that changed
   const before = doc("<p>Keep</p><p>The quick fox</p><h2>Gone</h2><p>End</p>");
   const after = doc("<p>Keep</p><p>The slow fox jumps</p><p>End</p><p>New</p>");
   const changes = diffBlocks(before, after);
@@ -53,7 +54,8 @@ test("diffBlocks matches blocks by id where they have one and by content otherwi
   expect(diffBlocks(withRule, doc('<p data-id="a">One!</p><hr><p data-id="b">Two</p>', ids)).map((c) => c.id)).toEqual(["changed:a"]);
 });
 
-test("the review is drawn in place: changed blocks and words marked, removed ones as read-only widgets", () => {
+test("the review draws changed blocks and words in place", () => {
+  // the review is drawn in place: changed blocks and words marked, removed ones as read-only widgets
   current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
   current.run(showReview("<p>Hello world</p><p>Removed</p>"));
   const dom = current.view.dom;
@@ -64,7 +66,8 @@ test("the review is drawn in place: changed blocks and words marked, removed one
   expect(deleted.contentEditable).toBe("false");
 });
 
-test("rejecting puts the old block back in one undoable step; accepting takes the change into the base", () => {
+test("rejecting restores in one step; accepting updates base", () => {
+  // rejecting puts the old block back in one undoable step; accepting takes the change into the base
   current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Removed</p>"));
@@ -85,7 +88,8 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   expect(ids()).toEqual([]);
 });
 
-test("rejecting right after typing is its own undo step: undo takes back the reject and leaves the typing", () => {
+test("a reject right after typing is its own undo step", () => {
+  // rejecting right after typing is its own undo step: undo takes back the reject and leaves the typing
   current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Removed</p>"));
@@ -97,7 +101,8 @@ test("rejecting right after typing is its own undo step: undo takes back the rej
   expect(current.doc()).toBe('doc(paragraph("Hello brave world!"), paragraph("Added"))');
 });
 
-test("random typing, each followed at once by rejecting a random change: one undo takes back only the reject", () => {
+test("random typing then reject: undo takes only the reject", () => {
+  // random typing, each followed at once by rejecting a random change: one undo takes back only the reject
   let seed = 11;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -120,7 +125,8 @@ test("random typing, each followed at once by rejecting a random change: one und
   }
 });
 
-test("selectChange moves by id and goToChange by direction; another peer's edit keeps the current change", () => {
+test("selectChange and goToChange survive peer edits", () => {
+  // selectChange moves by id and goToChange by direction; another peer's edit keeps the current change
   const { peers, sync } = collabPeers("<p>One</p><p>Two!</p><p>Three!</p>", { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   const run = (command: Command) => command(ada.state, (tr) => ada.edit(() => tr));
@@ -135,7 +141,8 @@ test("selectChange moves by id and goToChange by direction; another peer's edit 
   expect(changesOf(ada.state).map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1", "changed:2:2"]);
 });
 
-test("an edit while a review is open draws again only the change it touched, and the drawing matches one made fresh", () => {
+test("an edit redraws only the change it touched", () => {
+  // an edit while a review is open draws again only the change it touched, and the drawing matches one made fresh
   const { view } = (current = setup(extension, "<p>One fish</p><p>Two fish</p><p>Red fish</p><p>Blue fish</p>"));
   view.dispatch(view.state.tr.insertText("!", 9));
   showReview("<p>One fish</p><p>Two</p><p>Red fish</p><p>Blue fish</p><h2>Gone</h2>")(view.state, view.dispatch);
@@ -155,7 +162,8 @@ test("an edit while a review is open draws again only the change it touched, and
   expect(drawn()).toEqual(incremental);
 });
 
-test("one model: suggestions and a review's changes are listed, stepped through and accepted together", () => {
+test("suggestions and review changes form one list", () => {
+  // one model: suggestions and a review's changes are listed, stepped through and accepted together
   current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), "<p>One</p><p>Two!</p>");
   const { run, view } = current;
   run(showReview("<p>One</p><p>Two</p>"));
@@ -185,7 +193,8 @@ const fresh = (state: EditorState) => diffBlocks(reviewBaseOf(state)!, state.doc
 /** The same document, every node a new object, as a binding that rebuilds it (y-prosemirror) gives it. */
 const rebuilt = (node: Node) => node.type.schema.nodeFromJSON(node.toJSON());
 
-test("an edit diffs again only the blocks it wrote, and the changes are those a fresh diff finds", () => {
+test("an edit re-diffs only the blocks it wrote", () => {
+  // an edit diffs again only the blocks it wrote, and the changes are those a fresh diff finds
   const base = "<p>one</p><p>two</p><p>three</p><p>four</p><p>five</p><p>six</p>";
   const { view, run } = (current = setup(extension, "<p>one</p><p>two!</p><p>three</p><p>four</p><p>five?</p><p>six</p>"));
   run(showReview(base));
@@ -211,7 +220,8 @@ test("an edit diffs again only the blocks it wrote, and the changes are those a 
   expect(drawn()).toEqual(incremental);
 });
 
-test("edits beside removed and added blocks: the base's lead past them and the widening to a removed neighbour match a fresh diff", () => {
+test("edits beside removed blocks match a fresh diff", () => {
+  // edits beside removed and added blocks: the base's lead past them and the widening to a removed neighbour match a fresh diff
   const base = "<p>a</p><p>a long block, removed</p><p>b</p><p>c</p><p>d</p><p>another removed one</p><p>e</p>";
   const { view } = (current = setup(extension, "<p>a</p><p>b</p><p>new</p><p>c</p><p>d</p><p>e</p>"));
   current.run(showReview(base));
@@ -234,7 +244,8 @@ test("edits beside removed and added blocks: the base's lead past them and the w
   }
 });
 
-test("a binding that replaces the whole document (y-prosemirror) keeps the review: only what changed is diffed, and the rest maps", () => {
+test("whole-document replacement keeps the review", () => {
+  // a binding that replaces the whole document (y-prosemirror) keeps the review: only what changed is diffed, and the rest maps
   const base = "<p>one</p><p>two</p><p>three</p>";
   const { view, run } = (current = setup(extension, "<p>one!</p><p>two</p><p>three</p>"));
   run(showReview(base));
@@ -253,7 +264,7 @@ test("a binding that replaces the whole document (y-prosemirror) keeps the revie
   ).toEqual(before.filter((from) => from < 6));
 });
 
-test("typing in a long reviewed document diffs the blocks typed in, not the document", () => {
+test("typing in a long review diffs only typed blocks", () => {
   const blocks = (n: number, edit = -1) =>
     Array.from({ length: n }, (_, i) => `<p>Block ${i} of a long document${i % 50 === edit ? " edited" : ""}</p>`).join("");
   const reviewing = union(extension, suggestions());
@@ -276,7 +287,8 @@ test("typing in a long reviewed document diffs the blocks typed in, not the docu
   expect(reads / 50).toBeLessThan(10);
 });
 
-test("every effect in a transaction is read, in order: a new base, then a change chosen in it", () => {
+test("a new base and a chosen change apply in order", () => {
+  // every effect in a transaction is read, in order: a new base, then a change chosen in it
   const { view } = (current = setup(extension, "<p>One!</p><p>Two!</p>"));
   const ids = () => changesOf(view.state).map((c) => c.id);
   Command.sequence(showReview("<p>One</p><p>Two</p>"), goToChange(-1))(view.state, view.dispatch);
@@ -296,7 +308,8 @@ test("two editors from one extension each keep their own review", () => {
   b.view.destroy();
 });
 
-test("after accepting a removed block, each removed block's widget shows its own block, not the one its index named before", () => {
+test("removed-block widgets show their own block", () => {
+  // after accepting a removed block, each removed block's widget shows its own block, not the one its index named before
   const { view, run } = (current = setup(extension, "<p>Keep</p>"));
   run(showReview("<p>Keep</p><p>AAA</p><p>BBB</p><p>CCC</p>"));
   const removed = () => Array.from(view.dom.querySelectorAll('[data-review="deleted"]'), (el) => `${el.getAttribute("data-review-id")} ${el.textContent}`);
@@ -305,7 +318,8 @@ test("after accepting a removed block, each removed block's widget shows its own
   expect(removed()).toEqual(["deleted:1 BBB", "deleted:2 CCC"]);
 });
 
-test("rejecting every change answers a dry run as it runs, when rejecting the suggestions leaves the review nothing to reject", () => {
+test("reject all's dry run matches its run", () => {
+  // rejecting every change answers a dry run as it runs, when rejecting the suggestions leaves the review nothing to reject
   current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), "<p>Keep it</p>");
   const { run, view } = current;
   run(showReview("<p>Keep it</p>"));
@@ -317,7 +331,8 @@ test("rejecting every change answers a dry run as it runs, when rejecting the su
   expect(changesOf(view.state)).toEqual([]);
 });
 
-test("Previous steps past a suggestion where a reviewed block starts, through every change", () => {
+test("Previous steps past a suggestion into reviewed blocks", () => {
+  // Previous steps past a suggestion where a reviewed block starts, through every change
   current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), "<p>One</p><p>Two!</p><p>Three!</p>");
   const { run, view } = current;
   run(showReview("<p>One</p><p>Two</p><p>Three</p>"));
@@ -330,7 +345,7 @@ test("Previous steps past a suggestion where a reviewed block starts, through ev
   expect(seen).toEqual(["changed:2:2", "s1", "inserted:1", "deleted:1", "changed:2:2", "s1"]);
 });
 
-test("rejecting every change when every block is new puts the base back alone", () => {
+test("rejecting all when every block is new restores base", () => {
   current = setup(extension, "<p>new words</p>");
   current.run(showReview("<p>old text</p>"));
   current.run(rejectAllChanges);
@@ -339,7 +354,7 @@ test("rejecting every change when every block is new puts the base back alone", 
   expect(current.doc()).toBe('doc(paragraph("new words"))');
 });
 
-test("accepting a reviewed block is one undoable step, and redo accepts it again", () => {
+test("accepting a reviewed block undoes and redoes", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other words</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other words</p>"));
@@ -360,7 +375,8 @@ test("accepting a reviewed block is one undoable step, and redo accepts it again
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
 });
 
-test("accepting a removed block that is the base's only block leaves the base an empty paragraph, not an invalid document, and undo puts it back", () => {
+test("accepting the base's only removed block stays valid", () => {
+  // accepting a removed block that is the base's only block leaves the base an empty paragraph, not an invalid document, and undo puts it back
   current = setup(union(extension, mode({ mode: "edit" })), "<p>Brand new text</p>");
   const { run } = current;
   run(showReview("<p>Old words</p>"));
@@ -373,7 +389,8 @@ test("accepting a removed block that is the base's only block leaves the base an
   expect(reviewBaseOf(current.view.state)!.toString()).toBe('doc(paragraph("Old words"))');
 });
 
-test("accepting and rejecting in every order on small documents never throws, ends with the base and the document the same, and undoes back to the start", () => {
+test("accepts and rejects in any order converge and undo", () => {
+  // accepting and rejecting in every order on small documents never throws, ends with the base and the document the same, and undoes back to the start
   const blocks = ["<p>one</p>", "<p>two words</p>", "<h2>Head</h2>", "<p></p>", "<ul><li><p>item</p></li></ul>", "<p>one more</p>"];
   let seed = 7;
   // The high bits: an LCG's low bits repeat with a short period.
@@ -403,7 +420,8 @@ test("accepting and rejecting in every order on small documents never throws, en
   }
 });
 
-test("with prosemirror-collab, accepting the base's only removed block while a peer types keeps both peers the same", () => {
+test("with collab, accepting during peer typing stays in sync", () => {
+  // with prosemirror-collab, accepting the base's only removed block while a peer types keeps both peers the same
   const {
     peers: [a, b],
     sync,
@@ -424,7 +442,7 @@ test("with prosemirror-collab, accepting the base's only removed block while a p
 
 // prosemirror-transform inverts an AddMarkStep over text that had the same mark type with other
 // attributes into a step whose map is empty; the review reads where it wrote all the same.
-test("after undoing a link put over another link, the review shows no change", () => {
+test("undoing a link over a link shows no change", () => {
   current = setup(union(basicSetup(), review(), mode({ mode: "edit" })), '<p><a href="https://a.example">ab</a>c</p>');
   const { view, run } = current;
   run(showReview('<p><a href="https://a.example">ab</a>c</p>'));

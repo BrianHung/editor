@@ -59,7 +59,8 @@ describe("typing dollar signs", () => {
     expect(doc()).toBe('doc(paragraph(code("a$x$b")))');
   });
 
-  test("$$ and Enter on an empty line makes a block equation, open; Backspace right after a conversion takes it back", () => {
+  test("$$ and Enter make an open block; Backspace reverts", () => {
+    // $$ and Enter on an empty line makes a block equation, open; Backspace right after a conversion takes it back
     const { type, press, doc, view } = page("<p></p>");
     type("$$");
     press("Enter");
@@ -81,7 +82,8 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   // a, the equation (its source "x" at 3), b
   const content = "<p>a<span data-node='math_inline'>x</span>b</p>";
 
-  test("an arrow key opens an inline equation from either side, and leaves it on either side", () => {
+  test("arrows open and leave inline equations from either side", () => {
+    // an arrow key opens an inline equation from either side, and leaves it on either side
     const { press, select, view } = page(content, edit);
     select(2);
     press("ArrowRight");
@@ -109,7 +111,8 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     }
   });
 
-  test("Enter on a selected equation opens it; Enter or Escape closes it with the cursor after; edits are one history", () => {
+  test("Enter opens and closes a selected equation in one step", () => {
+    // Enter on a selected equation opens it; Enter or Escape closes it with the cursor after; edits are one history
     const { press, view, doc, run } = page(content, edit);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 2)));
     expect(press("Enter")).toBe(true);
@@ -125,7 +128,8 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     expect(doc()).toBe('doc(paragraph("a", math_inline("x^2"), "b"))');
   });
 
-  test("an inline equation closed empty goes; Backspace after one selects it, then deletes it", () => {
+  test("an empty inline equation goes; Backspace selects first", () => {
+    // an inline equation closed empty goes; Backspace after one selects it, then deletes it
     const { run, press, doc, view, select } = page("<p>a</p>", edit);
     select(2);
     run(insertMathInline);
@@ -167,14 +171,16 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   });
 });
 
-test("plain text on the clipboard has each whole equation in double dollar signs, as Notion reads them, and part of one as just its source", () => {
+test("plain-text copy wraps whole equations in $$", () => {
+  // plain text on the clipboard has each whole equation in double dollar signs, as Notion reads them, and part of one as just its source
   const { view } = page("<p>a <span data-node='math_inline'>x^2</span> b</p><div data-node='math_block'>\\int f</div>");
   const { doc } = view.state;
   expect(mathClipboardText(doc.slice(0, doc.content.size))).toBe("a $$x^2$$ b\n\n$$\n\\int f\n$$");
   expect(mathClipboardText(doc.slice(4, 6))).toBe("x^");
 });
 
-test("pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out holds the source", () => {
+test("pasted KaTeX, MathML and wiki math become TeX", () => {
+  // pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out holds the source
   const tex = (s: string) => `<semantics><mrow></mrow><annotation encoding="application/x-tex">${s}</annotation></semantics>`;
   const html = [
     `<p>k <span class="katex"><span class="katex-mathml"><math>${tex("a+b")}</math></span><span class="katex-html">a+b</span></span>`,
@@ -193,7 +199,7 @@ test("bare MathML comes in as its TeX, in a line or displayed", () => {
   expect(doc()).toBe('doc(paragraph("a ", math_inline("x^2"), " b"), math_block("E=mc^2"))');
 });
 
-test("insertMathBlock on an inline equation alone in its line takes the line's place", () => {
+test("insertMathBlock replaces a line holding only an equation", () => {
   const { view, run, doc } = page("<p><span data-node='math_inline'>x^2</span></p><p>after</p>");
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
   run(insertMathBlock);
@@ -209,7 +215,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
   view.dom.dispatchEvent(Object.assign(new Event("paste", { bubbles: true, cancelable: true }), { clipboardData }));
 }
 
-test("Notion's equations paste as equations, inline and block", () => {
+test("exported equations paste as inline and block", () => {
   const { view, doc } = page("<p></p>");
   pasteNotion(view, [["Energy "], ["⁍", [["e", "E=mc^2"]]]], { type: "equation", properties: { title: [["\\int f"]] } });
   expect(doc()).toBe('doc(paragraph("Energy ", math_inline("E=mc^2")), math_block("\\\\int f"))');
@@ -218,7 +224,8 @@ test("Notion's equations paste as equations, inline and block", () => {
 describe("block equations only", () => {
   const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), notionPaste(), math({ inline: false })), content));
 
-  test("pasted inline math is its TeX in the line; displayed math is still a block equation", () => {
+  test("pasted inline math is TeX; displayed math a block", () => {
+    // pasted inline math is its TeX in the line; displayed math is still a block equation
     const { view, doc } = blocksOnly("<p></p>");
     const annotation = (s: string) => `<semantics><mrow></mrow><annotation encoding="application/x-tex">${s}</annotation></semantics>`;
     const html = [
@@ -231,7 +238,8 @@ describe("block equations only", () => {
     expect(doc()).toBe('doc(paragraph("Energy E=mc^2 ok, n"), math_block("\\\\int f"))');
   });
 
-  test("there is no inline node: dollars in a line stay text, ⌘⌥E passes, and the block type is the only one", () => {
+  test("without the inline node, dollars stay text", () => {
+    // there is no inline node: dollars in a line stay text, ⌘⌥E passes, and the block type is the only one
     const { view, type, press, doc } = blocksOnly("<p></p>");
     expect(view.state.schema.nodes.math_inline).toBeUndefined();
     type("a $x$ and $$y$$");
@@ -244,7 +252,7 @@ describe("block equations only", () => {
     ).toEqual(["math-block"]);
   });
 
-  test("block equations work as ever: $$ and Enter makes one, open, and Escape closes it", () => {
+  test("block equations still open and close", () => {
     const { view, type, press, run, doc } = blocksOnly("<p></p>");
     type("$$");
     press("Enter");
@@ -255,13 +263,14 @@ describe("block equations only", () => {
     expect(doc()).toBe('doc(math_block("x^2"))');
   });
 
-  test("an inline equation's HTML comes in as its source, in the line", () => {
+  test("an inline equation's HTML comes in as source", () => {
     const { doc } = blocksOnly("<p>a <span data-node='math_inline'>x</span> b</p><div data-node='math_block'>y</div>");
     expect(doc()).toBe('doc(paragraph("a x b"), math_block("y"))');
   });
 });
 
-test("each opening in a popover is an event, the same equation opened again included, and nothing keeps it", () => {
+test("each popover opening is an event, never kept", () => {
+  // each opening in a popover is an event, the same equation opened again included, and nothing keeps it
   const opened: number[] = [];
   const { view, run, destroy } = setup(
     union(
@@ -282,7 +291,7 @@ test("each opening in a popover is an event, the same equation opened again incl
   destroy();
 });
 
-describe("code-block's commands leave an equation alone, whichever extension comes first", () => {
+describe("code-block's commands leave an equation alone", () => {
   const orders = {
     "basic first": () => union(basicSetup(), math({ edit: "in-place" })),
     "math first": () => union(math({ edit: "in-place" }), basicSetup()),

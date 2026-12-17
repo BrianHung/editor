@@ -20,7 +20,8 @@ function paste(view: ReturnType<typeof setup>["view"], html: string) {
 // breaks typing in Chinese, Japanese and Korean." The suggest mode's dispatch filter swaps a
 // composing transaction for a selection-only one when it lands in a struck block: the composed
 // text is in the DOM and never in the state.
-test("the suggest mode never refuses a transaction ProseMirror dispatches during composition", () => {
+test("suggest mode never refuses composition transactions", () => {
+  // the suggest mode never refuses a transaction ProseMirror dispatches during composition
   current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), "<p>hello world</p><p>next</p>");
   const { view, select } = current;
   select(6);
@@ -33,7 +34,7 @@ test("the suggest mode never refuses a transaction ProseMirror dispatches during
   expect(view.state.doc.eq(before)).toBe(false);
 });
 
-test("what an IME composed is recorded as a suggestion once the composition ends", async () => {
+test("IME text is recorded as a suggestion on composition end", async () => {
   current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), "<p>hello</p>");
   const { view } = current;
   view.dispatch(view.state.tr.insertText("你", 6).setMeta("composition", 1));
@@ -45,7 +46,8 @@ test("what an IME composed is recorded as a suggestion once the composition ends
 
 // A peer's text beside what an IME composed outlives the composition's undo (audit 29 N4): the
 // composition is an undo step of its own, so its record maps back over the peer's edit exactly.
-test("an undo of a composition takes back only what was composed, in a step apart from the typing before it", async () => {
+test("undoing a composition is its own step", async () => {
+  // an undo of a composition takes back only what was composed, in a step apart from the typing before it
   current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" }), history()), "<p>hello</p>");
   const { view } = current;
   view.dispatch(view.state.tr.insertText("!", 6));

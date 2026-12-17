@@ -35,7 +35,7 @@ test.describe("menu anchor", () => {
     expect(box.y - (menu.y + menu.height)).toBeCloseTo(4, 0);
   });
 
-  test("box: the menu opens above the whole box, its edge on the box's", async ({ page }) => {
+  test("box: the menu opens above the whole box", async ({ page }) => {
     const { text, composer } = await anchorExample(page);
     await page.getByRole("button", { name: "Box" }).click();
     await expect(composer).toHaveAttribute("data-menu-anchor", "box");
@@ -45,7 +45,7 @@ test.describe("menu anchor", () => {
     expect(box.y - (menu.y + menu.height)).toBeCloseTo(4, 0);
   });
 
-  test("element: the menu opens against the app's element, and @ does too", async ({ page }) => {
+  test("element: menus open against the app's element", async ({ page }) => {
     const { text, composer, strip } = await anchorExample(page);
     await page.getByRole("button", { name: "Element" }).click();
     await expect(composer).toHaveAttribute("data-menu-anchor", "element");
@@ -88,7 +88,8 @@ async function trayExample(page: Page) {
 }
 
 test.describe("attachment tray", () => {
-  test("a pasted file goes to the tray, not the text, uploads, and goes out with the message", async ({ page }) => {
+  test("a pasted file goes to the tray and out with the message", async ({ page }) => {
+    // a pasted file goes to the tray, not the text, uploads, and goes out with the message
     const { text, composer, tray } = await trayExample(page);
     await text.click();
     await transfer(text, "paste", [{ name: "cat.png", type: "image/png" }]);
@@ -102,7 +103,8 @@ test.describe("attachment tray", () => {
     await expect(tray).toHaveCount(0);
   });
 
-  test("dropped files go to the tray, each with its progress until it is in; Retry after a failure", async ({ page }) => {
+  test("dropped files show progress in the tray; Retry", async ({ page }) => {
+    // dropped files go to the tray, each with its progress until it is in; Retry after a failure
     const { text, tray } = await trayExample(page);
     await transfer(text, "drop", [
       { name: "notes.txt", type: "text/plain" },
@@ -120,7 +122,8 @@ test.describe("attachment tray", () => {
     await expect(failing).toHaveAttribute("data-status", "done");
   });
 
-  test("from the start of the text, ← goes into the tray; Backspace removes the file there; → goes back", async ({ page }) => {
+  test("← from text start enters the tray; Backspace removes", async ({ page }) => {
+    // from the start of the text, ← goes into the tray; Backspace removes the file there; → goes back
     // At a quarter of the CPU, while the files upload: an arrow's move must reach the editor even
     // when something else redraws it before the browser says the selection changed.
     const cdp = await page.context().newCDPSession(page);
@@ -177,7 +180,8 @@ for (const phone of [true, false])
   test.describe(phone ? "phone layout, 390px" : "desktop layout", () => {
     test.use({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 900 } });
 
-    test("ChatGPT: on a phone the model button leaves the row, and its efforts are in the + menu", async ({ page }) => {
+    test("chat box: on a phone efforts move to the + menu", async ({ page }) => {
+      // ChatGPT: on a phone the model button leaves the row, and its efforts are in the + menu
       const { region } = await scene(page, "ChatGPT");
       await expect(region.getByRole("button", { name: "Select ChatGPT model" })).toBeVisible({ visible: !phone });
       await region.getByRole("button", { name: "Add files and more" }).click();
@@ -191,7 +195,8 @@ for (const phone of [true, false])
       await expect(page.getByRole("menuitemradio", { name: /^High/ })).toHaveAttribute("aria-checked", "true");
     });
 
-    test("Claude: on a phone the model comes into the box's row beside send, and Dictate goes to the + menu", async ({ page }) => {
+    test("prompt box: on a phone the model joins send's row", async ({ page }) => {
+      // Claude: on a phone the model comes into the box's row beside send, and Dictate goes to the + menu
       const { region, composer } = await scene(page, "Claude");
       const model = region.getByRole("button", { name: /^Model:/ });
       await expect(model).toHaveCount(1);
@@ -207,7 +212,8 @@ for (const phone of [true, false])
     });
   });
 
-test("Slack, ChatGPT and Claude: a pasted file goes to the box's tray, and leaves with Remove", async ({ page }) => {
+test("every chat box: a pasted file joins the tray", async ({ page }) => {
+  // Slack, ChatGPT and Claude: a pasted file goes to the box's tray, and leaves with Remove
   for (const [style, placeholder] of [
     ["Slack", "Message #general"],
     ["ChatGPT", "Ask ChatGPT"],
@@ -226,7 +232,8 @@ test("Slack, ChatGPT and Claude: a pasted file goes to the box's tray, and leave
 });
 
 test.describe("in an editor of the app's", () => {
-  test("a view the app owns: the box's parts serve it through Editor.Provider, its placeholder, state and Send", async ({ page }) => {
+  test("an app-owned view gets the box's parts via Provider", async ({ page }) => {
+    // a view the app owns: the box's parts serve it through Editor.Provider, its placeholder, state and Send
     await page.goto("/examples/message-composer/");
     const text = page.getByRole("textbox", { name: "Describe the issue" });
     const box = text.locator("xpath=ancestor::*[@data-slot='composer'][1]");

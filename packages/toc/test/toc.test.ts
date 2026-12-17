@@ -19,7 +19,7 @@ const outline = (state: EditorState) => headingsOf(state).map((h) => [h.level, h
 /** The outline of a state made afresh from `state`'s document: what keeping it as edits come must equal. */
 const fromScratch = (state: EditorState) => outline(createState(extension, { content: state.doc.toJSON() }));
 
-test("lists the headings with their level, words and place, leaving out empty ones", () => {
+test("lists non-empty headings with level, words and place", () => {
   const state = createState(extension, { content: page });
   expect(outline(state)).toEqual([
     [1, "Plan", 0],
@@ -28,7 +28,8 @@ test("lists the headings with their level, words and place, leaving out empty on
   ]);
 });
 
-test("an edit away from the headings keeps the same list; an edit to one makes a new one", () => {
+test("edits away from headings keep the same list", () => {
+  // an edit away from the headings keeps the same list; an edit to one makes a new one
   // Ids come with the first edit.
   let state = createState(extension, { content: page });
   state = state.apply(state.tr.insertText("!", 8));
@@ -49,7 +50,7 @@ test("an edit away from the headings keeps the same list; an edit to one makes a
   expect(headingsOf(renamed)[2]).toBe(before[2]);
 });
 
-test("typing above a heading keeps the same list, and its position follows", () => {
+test("typing above a heading keeps the list, position follows", () => {
   let state = createState(extension, { content: page });
   // Ids come with the first edit.
   state = state.apply(state.tr.insertText("!", 8));
@@ -64,7 +65,8 @@ test("typing above a heading keeps the same list, and its position follows", () 
   expect(headingPosOf(state, { id: null, level: 2, text: "Goals" })).toBeNull();
 });
 
-test("kept as edits come, the outline is the one read from scratch: new, gone, joined, split, relevelled and remote", () => {
+test("the kept outline matches one read from scratch", () => {
+  // kept as edits come, the outline is the one read from scratch: new, gone, joined, split, relevelled and remote
   let state = createState(extension, { content: page });
   const edits: ((s: EditorState) => EditorState)[] = [
     // A paragraph made a heading, and a heading made a paragraph.
@@ -123,7 +125,8 @@ test("typing in a long document reads only the blocks it touched", () => {
   expect(read / keys).toBeLessThan(10);
 });
 
-test("`heading`, or a node in the heading group with a level, is a heading, including one that holds blocks", () => {
+test("heading-group nodes with a level are headings", () => {
+  // `heading`, or a node in the heading group with a level, is a heading, including one that holds blocks
   const toggle = nodeSpecs.of({
     folding_heading: {
       group: "block heading",
@@ -142,7 +145,8 @@ test("`heading`, or a node in the heading group with a level, is a heading, incl
   ]);
 });
 
-test("scrollToHeading puts the cursor in the heading, and the view scrolls it to the top and marks it until the next selection", () => {
+test("scrollToHeading moves the cursor and marks the heading", () => {
+  // scrollToHeading puts the cursor in the heading, and the view scrolls it to the top and marks it until the next selection
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, { state: createState(extension, { content: page }) });
   const scroll = vi.fn();
@@ -159,7 +163,8 @@ test("scrollToHeading puts the cursor in the heading, and the view scrolls it to
   expect(scrollToHeading("missing")(view.state)).toBe(false);
 });
 
-test("inserting takes the empty line's place or goes after a selected block, leaves the cursor on the next line, and keeps its color through HTML", () => {
+test("inserting replaces an empty line and keeps its color", () => {
+  // inserting takes the empty line's place or goes after a selected block, leaves the cursor on the next line, and keeps its color through HTML
   let state = createState(extension, { content: "<h1>Plan</h1><p></p>" });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 7)));
   insertTableOfContents(state, (tr) => (state = state.apply(tr)));
@@ -183,7 +188,8 @@ test("inserting takes the empty line's place or goes after a selected block, lea
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, table_of_contents, paragraph)');
 });
 
-test("in an empty list item, it goes in the item after its line, which can't give way, first item or later", () => {
+test("in an empty list item, it goes after the item's line", () => {
+  // in an empty list item, it goes in the item after its line, which can't give way, first item or later
   for (const [content, at, after] of [
     ["<ul><li><p>a</p></li><li><p></p></li></ul>", 8, 'doc(bullet_list(list_item(paragraph("a")), list_item(paragraph, table_of_contents, paragraph)))'],
     [
@@ -199,7 +205,8 @@ test("in an empty list item, it goes in the item after its line, which can't giv
   }
 });
 
-test("a block selected whole in a quote or a list item gets the table of contents right after it, in the same container; undo takes it out", () => {
+test("inserting after a selected block stays in its container", () => {
+  // a block selected whole in a quote or a list item gets the table of contents right after it, in the same container; undo takes it out
   for (const [content, at, after] of [
     ["<blockquote><hr><p>q</p></blockquote>", 1, 'doc(blockquote(horizontal_rule, table_of_contents, paragraph("q")))'],
     ["<ul><li><p>a</p><hr><p>b</p></li></ul>", 5, 'doc(bullet_list(list_item(paragraph("a"), horizontal_rule, table_of_contents, paragraph("b"))))'],

@@ -20,7 +20,7 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("Word's list paragraphs paste as nested lists, without the markers Word drew", async ({ page }) => {
+test("word processor lists paste nested without markers", async ({ page }) => {
   const text = await atEnd(page);
   await paste(text, { "text/html": fixture("word/windows-nested-list.html") });
   // The scene's lists are flat: each item holds the items under it.
@@ -36,7 +36,8 @@ test("Word's list paragraphs paste as nested lists, without the markers Word dre
   await expect(items.first()).not.toContainText("·");
 });
 
-test("a Google Doc pastes with its headings, marks, to-dos, table and code, and colors from the page's palette", async ({ page }) => {
+test("an online document pastes with its formatting", async ({ page }) => {
+  // a Google Doc pastes with its headings, marks, to-dos, table and code, and colors from the page's palette
   const text = await atEnd(page);
   await paste(text, { "text/html": fixture("google-docs/document.html"), "text/plain": fixture("google-docs/document.txt") });
   await expect(text.locator("h1, h2").filter({ hasText: "Paste fixture" })).toHaveCount(1);
@@ -54,7 +55,7 @@ test("a Google Doc pastes with its headings, marks, to-dos, table and code, and 
   await expect(text.locator('[data-background="yellow"]')).toHaveText("yellow highlight");
 });
 
-test("copied out, to-dos are checkbox lists and colors are written out", async ({ page }) => {
+test("copied out, to-dos are checkboxes and colors written", async ({ page }) => {
   const text = await atEnd(page);
   await paste(text, { "text/html": fixture("google-docs/document.html") });
   // Copy from the colored line to the last to-do.

@@ -18,7 +18,8 @@ afterEach(() => current?.destroy());
 
 // A "+" button that opens the menu after a mention: an inline node before the cursor is a word, as
 // its `￼` is to `trigger`, so the trigger goes in after a space and its menu opens.
-test("openCompletionWith after a mention puts a space before the trigger, and its menu opens", async () => {
+test("openCompletionWith after a mention adds a space", async () => {
+  // openCompletionWith after a mention puts a space before the trigger, and its menu opens
   current = setup(union(basicSetup(), chip, autocompletion({ sources: [slash] })), '<p>hi <span data-chip=""></span></p>');
   const { view, run, select } = current;
   select(view.state.doc.content.size - 1);

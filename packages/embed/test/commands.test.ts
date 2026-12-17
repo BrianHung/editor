@@ -42,13 +42,13 @@ describe("pasteAs", () => {
 });
 
 describe("convertEmbed", () => {
-  test("turns an embed into a bookmark of its link, keeping its caption", () =>
+  test("turns an embed into a bookmark, keeping its caption", () =>
     apply(extension, doc(embedNode(framed, "Caption")), convertEmbed("bookmark", 0), doc(bookmark({ url: VIDEO }, "Caption"), p())));
 
   test("turns a bookmark into an embed its provider frames", () =>
     apply(extension, doc(bookmark({ url: VIDEO })), convertEmbed("embed", 0), doc(embedNode(framed), p())));
 
-  test("fails for a link no provider frames, or a block of the kind already", () => {
+  test("fails for an unframed link or a same-kind block", () => {
     apply(extension, doc(bookmark({ url: "https://other.example/" })), convertEmbed("embed", 0), null);
     apply(extension, doc(embedNode(framed)), convertEmbed("embed", 0), null);
     // Without a position, the selected block; with none selected, nothing.

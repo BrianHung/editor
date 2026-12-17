@@ -152,15 +152,17 @@ describe("pasted from other apps, each fixture as a document", () => {
   });
 });
 
-describe("Word", () => {
-  test("list paragraphs become nested numbered and bulleted lists, without their drawn markers", () => {
+describe("desktop word processor", () => {
+  test("list paragraphs become lists without drawn markers", () => {
+    // list paragraphs become nested numbered and bulleted lists, without their drawn markers
     const doc = pasteFixture("word/windows-nested-list");
     expect(blocks(doc)).toEqual([
       'ordered_list(list_item(paragraph("Parent 1"), ordered_list(list_item(paragraph("Parent 1 Child 1"), ordered_list(list_item(paragraph("Parent 1 Child 1 Grandchild 1")), list_item(paragraph("Parent 1 Child 1 Grandchild 2")), list_item(paragraph("Parent 1 Child 1 Grandchild 3")))), list_item(paragraph("Parent 1 Child 2")))), list_item(paragraph("Parent 2"), ordered_list(list_item(paragraph("Parent 2 Child 1")))))',
     ]);
   });
 
-  test("bullets drawn with symbol fonts are bullets, and a numbered list inside them is numbered", () => {
+  test("symbol-font bullets are bullets", () => {
+    // bullets drawn with symbol fonts are bullets, and a numbered list inside them is numbered
     const doc = pasteFixture("word/symbol-bullets");
     expect(doc.child(0).toString()).toMatch(
       /^bullet_list\(list_item\(paragraph\("Nested List A"\), bullet_list\(list_item\(paragraph\("Nested Lists A1"\), ordered_list\(/,
@@ -168,7 +170,7 @@ describe("Word", () => {
     expect(doc.textContent).not.toMatch(/[·§]/);
   });
 
-  test("numbered, outline-numbered and bulleted lists from Word for Mac", () => {
+  test("lists from the Mac edition", () => {
     const doc = pasteFixture("word/mac-numbered-and-outline-lists");
     expect(names(doc).filter((name) => name !== "paragraph")).toEqual(["ordered_list", "ordered_list", "bullet_list"]);
     expect(doc.child(3).toString()).toBe(
@@ -176,7 +178,8 @@ describe("Word", () => {
     );
   });
 
-  test("tables keep their cells, each cell's paragraphs as lines; numbered headings stay headings", () => {
+  test("tables keep cells; numbered headings stay headings", () => {
+    // tables keep their cells, each cell's paragraphs as lines; numbered headings stay headings
     for (const name of ["word/mac-guide", "word/online-guide"]) {
       const doc = pasteFixture(name);
       const table = doc.content.content.find((node) => node.type.name === "table")!;
@@ -193,7 +196,8 @@ describe("Word", () => {
     }
   });
 
-  test("Word for the web's one-item lists join up, its trailing spaces go, and links are only links", () => {
+  test("web edition lists join, spaces trim, links stay links", () => {
+    // Word for the web's one-item lists join up, its trailing spaces go, and links are only links
     const doc = pasteFixture("word/online-guide");
     const list = doc.content.content.find((node) => node.type.name === "bullet_list" && node.childCount > 1)!;
     expect(
@@ -217,8 +221,8 @@ describe("Word", () => {
   });
 });
 
-describe("Google Docs", () => {
-  test("styled runs are marks, its wrapper and headings' bold are gone, and code is code", () => {
+describe("online word processor", () => {
+  test("styled runs become marks, code stays code", () => {
     const doc = pasteFixture("google-docs/document");
     expect(blocks(doc).slice(0, 5)).toEqual([
       'heading("Paste fixture")',
@@ -239,7 +243,8 @@ describe("Google Docs", () => {
     expect(blocks(doc)).toContain('code_block("const x = 1;\\nconsole.log(x);")');
   });
 
-  test("nested lists nest, to-dos are to-dos without their box images or strike, and a divider has no empty lines around it", () => {
+  test("lists nest, to-dos and dividers come in clean", () => {
+    // nested lists nest, to-dos are to-dos without their box images or strike, and a divider has no empty lines around it
     const doc = pasteFixture("google-docs/document");
     expect(blocks(doc)).toContain(
       'bullet_list(list_item(paragraph("Bullet one"), bullet_list(list_item(paragraph("Nested two"), bullet_list(list_item(paragraph("Nested three")))))), list_item(paragraph("Bullet back")))',
@@ -265,7 +270,7 @@ describe("Google Docs", () => {
     expect(table.child(2).child(0).attrs.rowspan).toBe(2);
   });
 
-  test("nested to-dos follow one another, and a cell's two paragraphs are two lines", () => {
+  test("nested to-dos follow; cell paragraphs become lines", () => {
     expect(blocks(pasteFixture("google-docs/checklist-nested"))).toEqual([
       'checklist_item("done")',
       'checklist_item("todo")',
@@ -286,8 +291,9 @@ describe("Google Docs", () => {
   });
 });
 
-describe("Notion", () => {
-  test("its blocks are read from its own clipboard data: to-dos, toggles, callouts, colors, code and tables", () => {
+describe("block-based notes app", () => {
+  test("its blocks are read from its own clipboard data", () => {
+    // its blocks are read from its own clipboard data: to-dos, toggles, callouts, colors, code and tables
     const doc = pasteFixture("notion/page");
     const list = blocks(doc);
     expect(list.slice(1, 4)).toEqual([
@@ -309,7 +315,7 @@ describe("Notion", () => {
     expect(table.child(0).child(0).type.name).toBe("table_header");
   });
 
-  test("its blocks, damaged anywhere, never throw: what can't be read is left out", () => {
+  test("damaged blocks never throw; unreadable parts drop", () => {
     const page = JSON.parse(read("notion/page.notion-blocks.json"));
     let seed = 99;
     const random = (n: number) => {
@@ -336,7 +342,8 @@ describe("Notion", () => {
     }
   });
 
-  test("a placeholder whose node the schema hasn't is its text: an equation's TeX, a date's day, nothing for a person", () => {
+  test("a placeholder for a missing node pastes as its text", () => {
+    // a placeholder whose node the schema hasn't is its text: an equation's TeX, a date's day, nothing for a person
     const runs = [["Due "], ["‣", [["d", { type: "date", start_date: "2026-12-16" }]]], [" by "], ["‣", [["u", "u1"]]], [": "], ["⁍", [["e", "x^2"]]]];
     const json = JSON.stringify({ blocks: [{ blockId: "a", blockSubtree: { block: { a: { value: { type: "text", properties: { title: runs } } } } } }] });
     const ed = editor();
@@ -368,7 +375,8 @@ describe("Notion", () => {
     expect(blocks(ed.view.state.doc)).not.toContain('toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))');
   });
 
-  test("Shift held in one editor leaves another from the same extension pasting Notion's blocks", () => {
+  test("Shift held in one editor leaves another's paste alone", () => {
+    // Shift held in one editor leaves another from the same extension pasting Notion's blocks
     const held = editor();
     held.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true }));
     const other = setup(extension, "<p></p>");
@@ -382,8 +390,9 @@ describe("Notion", () => {
   });
 });
 
-describe("GitHub and web pages", () => {
-  test("task lists are to-dos, code keeps its language, and a page's inline styles add nothing", () => {
+describe("code hosts and web pages", () => {
+  test("task lists are to-dos, code keeps language, styles drop", () => {
+    // task lists are to-dos, code keeps its language, and a page's inline styles add nothing
     expect(blocks(pasteFixture("github/task-list"))).toEqual(['paragraph("checklist")', 'checklist_item("done")', 'checklist_item("todo")']);
     const readme = pasteFixture("github/readme");
     expect(readme.content.content.filter((node) => node.type.name === "code_block").map((node) => node.attrs.language)).toEqual(["bash", "tsx"]);
@@ -404,7 +413,8 @@ describe("GitHub and web pages", () => {
 });
 
 describe("pasted colors", () => {
-  test("map to the nearest palette name, and black or white text, a dark page's background and far-off hues are dropped", () => {
+  test("colors map to the nearest palette name or drop", () => {
+    // map to the nearest palette name, and black or white text, a dark page's background and far-off hues are dropped
     const match = matchPalette(palette);
     expect(
       ["#ff0000", "#e03e3e", "rgb(0, 0, 255)", "#7b61ff", "#000000", "#333", "#515870", "#ffffff", "transparent"].map((css) => match(css, "color")),
@@ -447,7 +457,8 @@ describe("copied out", () => {
     "<table><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr></table>",
   ].join("");
 
-  test("as HTML other apps read: lists, checkbox to-dos, code with its language, a bordered table, colors written out", () => {
+  test("as HTML other apps read", () => {
+    // as HTML other apps read: lists, checkbox to-dos, code with its language, a bordered table, colors written out
     const ed = editor(content);
     const { dom } = copyAll(ed);
     const html = dom.innerHTML;
@@ -460,7 +471,7 @@ describe("copied out", () => {
     expect(html).not.toContain("contenteditable");
   });
 
-  test("as plain text, the words: blocks a blank line apart (Markdown is markdownCopy's)", () => {
+  test("as plain text, blocks a blank line apart", () => {
     const ed = editor(content);
     const words = [
       "Plan",
@@ -493,7 +504,7 @@ describe("copied out", () => {
     expect(clipboardText(ed.view.state.selection.content())).toBe("est");
   });
 
-  test("pastes back as the same document, into this editor and as another app's HTML", () => {
+  test("pastes back as the same document", () => {
     const ed = editor(content);
     const before = ed.view.state.doc;
     const { dom, text } = copyAll(ed);
@@ -512,7 +523,7 @@ describe("pasted text that needs a closer read", () => {
   const code = (text: string) => `<span style="font-family:'Roboto Mono',monospace;white-space:pre;white-space:pre-wrap;">${text}</span>`;
   const googleDocs = (html: string) => `<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1">${html}</b>`;
 
-  test("Google Docs code keeps its indentation, and a line break in a line of it", () => {
+  test("pasted code keeps indentation and line breaks", () => {
     const ed = editor();
     paste(ed.view, { "text/html": googleDocs(`<p dir="ltr">${code("if (x) {")}</p><p dir="ltr">${code("    return x;")}</p><p dir="ltr">${code("}")}</p>`) });
     expect(blocks(ed.view.state.doc)[0]).toBe('code_block("if (x) {\\n    return x;\\n}")');
@@ -521,7 +532,8 @@ describe("pasted text that needs a closer read", () => {
     expect(blocks(broken.view.state.doc)[0]).toBe('code_block("a();\\nb();")');
   });
 
-  test("text both underlined and struck out, as Google Docs and Word write it, keeps both", () => {
+  test("text both underlined and struck keeps both", () => {
+    // text both underlined and struck out, as Google Docs and Word write it, keeps both
     const ed = editor();
     paste(ed.view, { "text/html": '<p><span style="text-decoration:underline line-through">x</span></p>' });
     expect(blocks(ed.view.state.doc)[0]).toBe('paragraph(underline(strike("x")))');
@@ -558,7 +570,8 @@ describe("pasted text that needs a closer read", () => {
 });
 
 describe("copied out, lists", () => {
-  test("lists side by side stay apart: numbered lists, and a toggle list beside a bulleted one", () => {
+  test("adjacent lists stay apart", () => {
+    // lists side by side stay apart: numbered lists, and a toggle list beside a bulleted one
     for (const html of [
       '<ol><li><p>a</p></li></ol><ol start="3"><li><p>b</p></li></ol>',
       '<ul data-node="toggle_list"><li><p>a</p></li></ul><ul><li><p>b</p></li></ul>',
@@ -578,7 +591,8 @@ describe("in a message box: no tables, a line per block", () => {
   /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
   const message = union(doc(), paragraph(), list(), bold(), clipboard({ plainText: "lines" }));
 
-  test("a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused", () => {
+  test("a pasted table comes in as a Markdown table", () => {
+    // a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused
     const ed = (current = setup(message, "<p></p>"));
     ed.select(1);
     paste(ed.view, {
@@ -589,7 +603,8 @@ describe("in a message box: no tables, a line per block", () => {
     );
   });
 
-  test('with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart', () => {
+  test('tableText "lines" pastes a line per row, tab-separated', () => {
+    // with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart
     const ed = (current = setup(union(doc(), paragraph(), clipboard({ tableText: "lines" })), "<p></p>"));
     ed.select(1);
     paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
@@ -609,7 +624,7 @@ describe("in a message box: no tables, a line per block", () => {
     expect(names(ed.view.state.doc)).toContain("table");
   });
 
-  test("copied as plain text: a line per block, list items with their markers", () => {
+  test("plain text copies a line per block with list markers", () => {
     const ed = (current = setup(
       message,
       '<p>plain <strong>bold</strong></p><ul><li><p>item</p><ul><li><p>sub</p></li></ul></li></ul><ol start="3"><li><p>three</p></li><li><p>four</p></li></ol><p>after</p>',
@@ -617,7 +632,8 @@ describe("in a message box: no tables, a line per block", () => {
     expect(copyAll(ed).text).toBe("plain bold\n- item\n  - sub\n3. three\n4. four\nafter");
   });
 
-  test("flat lists are copied with their markers too, ordered items counting up from their order", () => {
+  test("flat lists copy with markers, ordered numbers counting", () => {
+    // flat lists are copied with their markers too, ordered items counting up from their order
     const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
     const ed = (current = setup(
       flat,
@@ -626,13 +642,14 @@ describe("in a message box: no tables, a line per block", () => {
     expect(copyAll(ed).text).toBe("- a\n  - sub\n- b\n1. c\n2. d\nafter");
   });
 
-  test("two items selected from one's text to the other's, the usual drag, keep their markers", () => {
+  test("two items selected text to text keep their markers", () => {
+    // two items selected from one's text to the other's, the usual drag, keep their markers
     const ed = (current = setup(message, "<ul><li><p>one</p></li><li><p>two</p></li></ul>"));
     ed.select(3, 13);
     expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("- one\n- two");
   });
 
-  test("two nested items selected from their text keep one marker each", () => {
+  test("two nested items selected from text keep one marker each", () => {
     const ed = (current = setup(message, "<ul><li><p>outer</p><ul><li><p>a1</p></li><li><p>b2</p></li></ul></li></ul>"));
     ed.select(11, 19);
     expect(clipboardText(ed.view.state.selection.content(), "lines", ed.view.state.selection.$from)).toBe("- a1\n- b");

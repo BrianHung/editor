@@ -15,7 +15,8 @@ const p = (t: string) => schema.node("paragraph", null, t ? [schema.text(t)] : [
 const start = schema.node("doc", null, [p("x"), p("y"), p("z0z")]);
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-test.fails("y-prosemirror: a join undone while another peer joins the block elsewhere leaves its text twice", async () => {
+test.fails("y-prosemirror: an undone join doubles its text", async () => {
+  // y-prosemirror: a join undone while another peer joins the block elsewhere leaves its text twice
   const seed = new Y.Doc();
   prosemirrorToYXmlFragment(start, seed.getXmlFragment("pm"));
   const docs = [new Y.Doc(), new Y.Doc()];
@@ -37,7 +38,8 @@ test.fails("y-prosemirror: a join undone while another peer joins the block else
   expect(views[0]!.state.doc.textContent).toBe("xz0z");
 });
 
-test.fails("loro-prosemirror: a join undone while another peer joins the block elsewhere leaves its text twice", async () => {
+test.fails("loro-prosemirror: an undone join doubles its text", async () => {
+  // loro-prosemirror: a join undone while another peer joins the block elsewhere leaves its text twice
   const seed = new LoroDoc();
   updateLoroToPmState(seed as never, new Map(), EditorState.create({ doc: start }));
   seed.commit();
@@ -62,7 +64,8 @@ test.fails("loro-prosemirror: a join undone while another peer joins the block e
   expect(views[0]!.state.doc.textContent).toBe("xz0z");
 });
 
-test.fails("y-prosemirror: an image put in where another peer splits the line leaves the text after it twice", async () => {
+test.fails("y-prosemirror: an image at a split doubles the tail", async () => {
+  // y-prosemirror: an image put in where another peer splits the line leaves the text after it twice
   const seed = new Y.Doc();
   prosemirrorToYXmlFragment(start, seed.getXmlFragment("pm"));
   const docs = [new Y.Doc(), new Y.Doc()];

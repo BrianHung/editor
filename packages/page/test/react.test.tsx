@@ -25,7 +25,8 @@ function Header() {
   );
 }
 
-test("a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the labels given", async () => {
+test("a keyboard cover reposition is one undoable step", async () => {
+  // a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the labels given
   render(
     <PageHeaderLabels.Provider value={{ coverPosition: "Position", coverPositionValue: (n) => `${n}%` }}>
       <Editor.Root extension={union(basicSetup(), pageAttrs())}>

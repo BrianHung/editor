@@ -9,7 +9,7 @@ declare module "../src/diagnostic-codes" {
   }
 }
 
-test("an error the packages throw carries its code, and keeps its standard class", () => {
+test("thrown errors carry their code and standard class", () => {
   const thrown = (() => {
     try {
       createState(nodeSpecs.of({ text: {} }));

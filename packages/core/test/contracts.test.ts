@@ -15,7 +15,8 @@ const nodes = nodeSpecs.of({
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
-test("insertNode selects a block atom it inserts (doc: 'selecting it when it is an atom')", () => {
+test("insertNode selects a block atom it inserts", () => {
+  // insertNode selects a block atom it inserts (doc: 'selecting it when it is an atom')
   const state = createState(nodes, { content: "<p>abc</p>" });
   // The cursor in the text: ab|c.
   let next = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3)));
@@ -26,7 +27,7 @@ test("insertNode selects a block atom it inserts (doc: 'selecting it when it is 
   expect(next.selection).toBeInstanceOf(NodeSelection);
 });
 
-test("setContent replaces the whole document, its own attributes included", () => {
+test("setContent replaces the document and its attributes", () => {
   let state = createState(nodes, { content: "<p>a</p>" });
   const json = { type: "doc", attrs: { theme: "dark" }, content: [{ type: "paragraph", content: [{ type: "text", text: "b" }] }] };
   setContent(json)(state, (tr) => {
@@ -36,7 +37,8 @@ test("setContent replaces the whole document, its own attributes included", () =
   expect(state.doc.attrs.theme).toBe("dark");
 });
 
-test("a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)", () => {
+test("Mod- unbinding uses the platform's name for the key", () => {
+  // a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)
   const lower = vi.fn<Command>(() => true);
   const state = createState(union(nodes, keymap.of({ "Ctrl-b": lower }), Prec.high(keymap.of({ "Mod-b": null }))), {
     content: "<p>a</p>",
@@ -47,7 +49,8 @@ test("a key a higher keymap unbinds with Mod- is unbound under the name it has o
   expect(lower).not.toHaveBeenCalled();
 });
 
-test("listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence", () => {
+test("an unrecorded state is heard as a gap, never silence", () => {
+  // listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence
   const heard = vi.fn();
   const ext = union(nodes, transactionListener.of(heard));
   view = new EditorView(document.createElement("div"), { state: createState(ext, { content: "<p>a</p>" }), dispatchTransaction });
@@ -56,7 +59,7 @@ test("listeners hear a state given to the view that isn't recorded (a fresh one)
   expect(heard.mock.calls[0]?.[0].gap).toBe(true);
 });
 
-test("sequence keeps a command's closeHistory, so its change is its own undo step", () => {
+test("sequence keeps a command's closeHistory", () => {
   const ext = union(nodes, plugins.of(history()));
   let state = createState(ext, { content: "<p>a</p>" });
   const type =
@@ -76,7 +79,8 @@ test("sequence keeps a command's closeHistory, so its change is its own undo ste
   expect(undoDepth(state)).toBe(2);
 });
 
-test("sequence keeps its edits in the history beside a step out of it (a selection, a fold), and leaves them out when every edit is", () => {
+test("sequence keeps edits in history beside skipped steps", () => {
+  // sequence keeps its edits in the history beside a step out of it (a selection, a fold), and leaves them out when every edit is
   const ext = union(nodes, plugins.of(history()));
   const outOfHistory: Command = (s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 1)).setMeta("addToHistory", false)), true);
   const type: Command = (s, d) => (d?.(s.tr.insertText("x", 1)), true);

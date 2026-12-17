@@ -4,7 +4,7 @@ import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { mentions, unmentionBackward } from "../src";
 
-test("unmentionBackward keeps the mention's own marks on the text it becomes", () => {
+test("unmentionBackward keeps the mention's marks", () => {
   const start = createState(union(basicSetup(), mentions()));
   const { schema } = start;
   const strong = schema.marks.strong!.create();

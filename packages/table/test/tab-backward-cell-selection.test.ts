@@ -20,7 +20,7 @@ const {
 test.each([
   [10, 13],
   [13, 10],
-])("Tab with the last row cell-selected (anchor %i, head %i) goes into the added row", (anchor, head) => {
+])("Tab with the last row selected (%i, %i) enters a new row", (anchor, head) => {
   const ed = setup(extension, doc(tableNode(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
   const { doc: d } = ed.view.state;
   ed.view.dispatch(ed.view.state.tr.setSelection(new CellSelection(d.resolve(anchor), d.resolve(head))));

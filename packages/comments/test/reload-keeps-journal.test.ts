@@ -60,7 +60,8 @@ function failures(loading: boolean) {
   return out;
 }
 
-test("loading the unchanged anchors back after each edit (setComments) doesn't change what undo puts back", () => {
+test("reloading unchanged anchors keeps undo's restore", () => {
+  // loading the unchanged anchors back after each edit (setComments) doesn't change what undo puts back
   expect(failures(false)).toEqual([]);
   const loaded = failures(true);
   expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);

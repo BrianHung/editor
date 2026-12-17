@@ -22,7 +22,7 @@ function popupWith(highlighted: number) {
   return popup;
 }
 
-test("the preview waits for the highlight to move, then centers on the highlighted row", () => {
+test("the preview waits for the highlight, then centers on it", () => {
   const popup = popupWith(0);
   const initialProps: UseCompletionPreviewOptions<string> = { open: true, highlighted: 0, preview: "first" };
   const { result, rerender } = renderHook((props) => useCompletionPreview(popup, props), { initialProps });

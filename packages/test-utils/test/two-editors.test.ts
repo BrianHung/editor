@@ -61,7 +61,7 @@ afterEach(() => {
   for (const made of editors.splice(0)) made.destroy();
 });
 
-test("what one editor does doesn't show in another made from the same extension", () => {
+test("one editor's actions don't show in a sibling editor", () => {
   const a = editor();
   const b = editor();
   const untouched = editor();

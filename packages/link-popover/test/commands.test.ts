@@ -36,7 +36,7 @@ describe("closeLinkPopover", () => {
     expect(linkPopoverOf(state)).toEqual({ editing: false, dismissed: true });
   });
 
-  test("fails with nothing open: outside a link, or a link already closed", () => {
+  test("fails with nothing open", () => {
     apply(extension, doc(p("on<a>e")), closeLinkPopover, null);
     const closed = apply(extension, doc(p(a("on<a>e"))), closeLinkPopover, doc(p(a("on<a>e"))));
     expect(closeLinkPopover(closed)).toBe(false);
@@ -48,7 +48,8 @@ describe("closeLinkEditor", () => {
 });
 
 describe("the open editor", () => {
-  test("closes on an edit here, and stays open through one kept out of the undo history (an upload arriving)", () => {
+  test("closes on an edit, stays open on a skipped one", () => {
+    // closes on an edit here, and stays open through one kept out of the undo history (an upload arriving)
     const open = apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two")));
     const background = open.apply(open.tr.insertText("!", open.doc.content.size - 1).setMeta("addToHistory", false));
     expect(isLinkEditorOpen(background)).toBe(true);
@@ -57,7 +58,8 @@ describe("the open editor", () => {
   });
 });
 
-test("the popover edits a link unless a toolbar holds the field, and then only selected text's", () => {
+test("the popover edits a link unless a toolbar holds it", () => {
+  // the popover edits a link unless a toolbar holds the field, and then only selected text's
   const held = union(extension, linkEditorHost.of("toolbar"));
   const t = tagged(held);
   expect(linkEditorOf(apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two"))))).toBe("popover");

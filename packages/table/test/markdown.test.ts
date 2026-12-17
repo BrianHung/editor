@@ -30,7 +30,8 @@ const [tableNode, tr, td, th, code, link, mathInline] = [
 const withRow = (...cells: (string | Node)[]) => doc(tableNode(tr(...cells.map((_, i) => th(`h${i}`))), tr(...cells.map((c) => td(c)))));
 const roundTrip = (d: Node) => markdown.parse(markdown.serialize(d));
 
-test("a | in a cell's code, link address or equation is escaped, so the cells after it stay", () => {
+test("a | in cell code, links or equations is escaped", () => {
+  // a | in a cell's code, link address or equation is escaped, so the cells after it stay
   for (const d of [
     withRow(code("a|b"), "z"),
     withRow(link({ href: "https://a.com/?q=a|b" }, "x"), "y"),

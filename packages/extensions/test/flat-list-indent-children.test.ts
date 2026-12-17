@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 // Tab on an item's line takes the blocks under it along, open toggle or not, as nested lists
 // (`sinkListItem`) move an item whole and a page moves a block with its children.
 
-test("control: nested lists, Tab on a toggle's summary takes its body along", () => {
+test("control: nested lists, Tab on a summary takes its body", () => {
   const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>x</p></li><li><p>tt</p><p>body</p></li></ul>`);
   ed.select(9);
   ed.run(indent);
@@ -15,7 +15,7 @@ test("control: nested lists, Tab on a toggle's summary takes its body along", ()
   ed.destroy();
 });
 
-test("flat lists, Tab on an open toggle's summary takes its body along", () => {
+test("flat lists, Tab on an open summary takes its body", () => {
   const ed = setup(flatListSetup(), `<ul><li data-list-kind="toggle"><p>x</p></li><li data-list-kind="toggle"><p>tt</p><p>body</p></li></ul>`);
   ed.select(8);
   ed.run(indent);

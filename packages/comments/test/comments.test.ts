@@ -20,7 +20,8 @@ function setup(onChange?: (comments: readonly CommentRange[]) => void) {
 
 const ranges = (state = view.state) => commentsOf(state).comments.map(({ id, from, to, orphaned }) => ({ id, from, to, orphaned }));
 
-test("anchors map through edits with typing at either edge outside, and deleted text orphans them", () => {
+test("anchors map through edits; deleted text orphans them", () => {
+  // anchors map through edits with typing at either edge outside, and deleted text orphans them
   const onChange = vi.fn();
   const run = setup(onChange);
   run(setComments([{ id: "a", from: 7, to: 12 }]));
@@ -43,7 +44,8 @@ test("anchors map through edits with typing at either edge outside, and deleted 
   expect(() => run(addComment("past", { from: 3, to: view.state.doc.content.size + 1 }))).toThrow(RangeError);
 });
 
-test("setComments throws a RangeError for an anchor outside the document, as addComment does, rather than clamping it", () => {
+test("setComments throws RangeError for an anchor outside", () => {
+  // setComments throws a RangeError for an anchor outside the document, as addComment does, rather than clamping it
   const run = setup();
   const size = view.state.doc.content.size;
   expect(() => run(setComments([{ id: "past", from: 3, to: size + 1 }]))).toThrow(RangeError);
@@ -52,7 +54,8 @@ test("setComments throws a RangeError for an anchor outside the document, as add
   expect(ranges()).toEqual([{ id: "whole", from: 0, to: size, orphaned: false }]);
 });
 
-test("undoing the delete puts an orphaned comment back on its text; redoing orphans it again", () => {
+test("undoing a delete restores an orphaned comment", () => {
+  // undoing the delete puts an orphaned comment back on its text; redoing orphans it again
   const run = setup();
   run(addComment("a", { from: 8, to: 10 })); // "or" in "world"
   view.dispatch(view.state.tr.delete(6, 12));
@@ -63,7 +66,8 @@ test("undoing the delete puts an orphaned comment back on its text; redoing orph
   expect(ranges()).toEqual([{ id: "a", from: 6, to: 6, orphaned: true }]);
 });
 
-test("overlapping comments split into pieces; a click makes the shortest under it active, and a click elsewhere clears it", () => {
+test("overlapping comments split; a click picks the shortest", () => {
+  // overlapping comments split into pieces; a click makes the shortest under it active, and a click elsewhere clears it
   const run = setup();
   run(
     setComments([
@@ -88,7 +92,8 @@ test("overlapping comments split into pieces; a click makes the shortest under i
   expect(commentsOf(view.state).active).toBeNull();
 });
 
-test("with two peers, an edit moves the anchors on both, and only the peer that made it reports them", () => {
+test("with two peers, only the editing peer reports anchors", () => {
+  // with two peers, an edit moves the anchors on both, and only the peer that made it reports them
   const reports = { ada: vi.fn(), bob: vi.fn() };
   const { peers, sync } = collabPeers("<p>hello world</p>", {
     ada: union(basicSetup(), comments({ onChange: reports.ada })),
@@ -116,7 +121,8 @@ test("with two peers, an edit moves the anchors on both, and only the peer that 
   for (const v of views) v.destroy();
 });
 
-test("a binding that replaces the whole document on each remote change (y-prosemirror) keeps every anchor on its text", () => {
+test("whole-document replacement keeps every anchor", () => {
+  // a binding that replaces the whole document on each remote change (y-prosemirror) keeps every anchor on its text
   const { peers, sync } = collabPeers(
     "<p>hello world</p><p>second line</p>",
     { ada: union(basicSetup(), comments()), bob: union(basicSetup(), comments()) },
@@ -152,7 +158,8 @@ test("a binding that replaces the whole document on each remote change (y-prosem
   expect(ranges(bob.state)[0]).toMatchObject({ id: "a", orphaned: true });
 });
 
-test("two edits far apart that arrive in one whole-document replace (a batch, a reconnect) keep every anchor between them", () => {
+test("far-apart edits in one replace keep every anchor", () => {
+  // two edits far apart that arrive in one whole-document replace (a batch, a reconnect) keep every anchor between them
   const { peers, sync } = collabPeers(
     "<p>first</p><p>hello world</p><p>second line</p><p>last</p>",
     { ada: union(basicSetup(), comments()), bob: union(basicSetup(), comments()) },
@@ -176,7 +183,8 @@ test("two edits far apart that arrive in one whole-document replace (a batch, a 
   expect(ranges(bob.state)).toEqual(ranges(ada.state));
 });
 
-test("each change made here is reported once, when the view is shown several at once, and another peer's never", () => {
+test("each local change is reported once, peer changes never", () => {
+  // each change made here is reported once, when the view is shown several at once, and another peer's never
   const reports = { ada: vi.fn(), bob: vi.fn() };
   const { peers, sync } = collabPeers("<p>hello world</p>", {
     ada: union(basicSetup(), comments({ onChange: reports.ada })),
@@ -201,7 +209,8 @@ test("each change made here is reported once, when the view is shown several at 
   for (const v of views) v.destroy();
 });
 
-test("in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it", () => {
+test("comment mode adds, replies and resolves without editing", () => {
+  // in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it
   const { peers, sync } = collabPeers("<p>hello world</p>", {
     ada: union(basicSetup(), mode({ mode: "edit" })),
     bo: union(basicSetup(), comments(), mode({ mode: "comment" })),
@@ -224,7 +233,8 @@ test("in the comment mode a comment is added, replied to and resolved while the 
   expect(commentsOf(bo.state).comments).toEqual([]);
 });
 
-test("every effect in a transaction is read, in order: two comments added in one sequence are both kept", () => {
+test("two comments added in one sequence are both kept", () => {
+  // every effect in a transaction is read, in order: two comments added in one sequence are both kept
   const run = setup();
   run(Command.sequence(addComment("a", { from: 1, to: 6 }), addComment("b", { from: 7, to: 12 }), setActiveComment("b")));
   expect(ranges()).toEqual([
@@ -237,7 +247,8 @@ test("every effect in a transaction is read, in order: two comments added in one
   expect(ranges().map((c) => c.id)).toEqual(["b", "c"]);
 });
 
-test("text typed where one overlapping comment starts inside another is drawn as the outer one's", () => {
+test("text typed at a nested comment's start is the outer's", () => {
+  // text typed where one overlapping comment starts inside another is drawn as the outer one's
   const run = setup();
   // "hello world": a over "hello wo", b over "o world".
   run(addComment("a", { from: 1, to: 9 }));

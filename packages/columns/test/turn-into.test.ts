@@ -55,7 +55,8 @@ describe("turnInto with quotes, callouts and columns", () => {
       nodes[type]!.create(null, c);
   const [doc, ul, ol, quote, calloutNode, row, column] = ["doc", "bullet_list", "ordered_list", "blockquote", "callout", "column_list", "column"].map(make);
 
-  test("blocks under a quote or callout, past an item or a column, stay in it; the blocks after them join it", () => {
+  test("Turn into joins following blocks into a quote or callout", () => {
+    // blocks under a quote or callout, past an item or a column, stay in it; the blocks after them join it
     for (const [before, from, to, id, after] of [
       [doc!(quote!(ul!(li(p("t0"), ul!(li(p("t1")), li(p("t2")))), li(p("t3")))), todo("t4")), 12, 32, "quote", "blockquote(bullet_list"],
       [doc!(calloutNode!(row!(column!(calloutNode!(code("t0"), todo("t1"))), column!(h("t2")))), p("t3")), 7, 24, "callout", "callout(column_list"],
@@ -74,7 +75,8 @@ describe("turnInto with quotes, callouts and columns", () => {
     }
   });
 
-  test("a mixed Quote or Callout puts every selected block in one, each stretch where it is, and moves nothing it didn't select", () => {
+  test("a mixed Quote or Callout wraps only the selected blocks", () => {
+    // a mixed Quote or Callout puts every selected block in one, each stretch where it is, and moves nothing it didn't select
     const h1 = (s: string) => nodes.heading!.create({ level: 1 }, t(s));
     for (const [name, before, from, to, id] of [
       [
@@ -105,7 +107,8 @@ describe("turnInto with quotes, callouts and columns", () => {
     }
   });
 
-  test("Quote or Callout over blocks in two columns quotes each in its column, and refuses where they are all quoted", () => {
+  test("Quote or Callout across columns wraps each column", () => {
+    // Quote or Callout over blocks in two columns quotes each in its column, and refuses where they are all quoted
     const th = (...c: Node[]) => nodes.toggle_heading!.create(null, c);
     const h1 = (s: string) => nodes.heading!.create({ level: 1 }, t(s));
     let state = stateOf(doc!(row!(column!(th(h1("t0"), code("t1"))), column!(th(h1("t2"))))), 8, 17);
@@ -118,7 +121,8 @@ describe("turnInto with quotes, callouts and columns", () => {
     expect(turn("quote")(stateOf(quoted, 9, 19))).toBe(false);
   });
 
-  test("random selections over columns: no throw, the dry run agrees, the rows and the blocks already of the kind stay, and one undo gives back the document", () => {
+  test("random selections over columns keep rows and undo cleanly", () => {
+    // random selections over columns: no throw, the dry run agrees, the rows and the blocks already of the kind stay, and one undo gives back the document
     let seed = 5;
     const random = () => {
       seed = (seed + 0x6d2b79f5) | 0;
@@ -179,7 +183,8 @@ describe("turnInto with quotes, callouts and columns", () => {
     }
   });
 
-  test("with flat lists, a list across two columns makes each column's block an item where it is", () => {
+  test("flat lists across two columns make items in place", () => {
+    // with flat lists, a list across two columns makes each column's block an item where it is
     const flat = union(flatListSetup(), callout(), columns());
     const start = createState(flat);
     const types = blockTypesOf(start).filter((type) => type.turnInto);

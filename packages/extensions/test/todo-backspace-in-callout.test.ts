@@ -14,7 +14,7 @@ test.each([
     `<aside data-node="callout"><div data-slot="callout-body"><p>a</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">b</div></div></div></aside>`,
   ],
   ["quote", `<blockquote><p>a</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">b</div></div></blockquote>`],
-])("Backspace at the start of a to-do in a %s makes it text first, as on the page", (_, html) => {
+])("Backspace at a to-do's start in a %s makes it text", (_, html) => {
   const ed = setup(union(basicSetup(), callout()), html);
   let b = -1;
   ed.view.state.doc.descendants((n, pos) => {

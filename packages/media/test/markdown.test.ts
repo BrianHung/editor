@@ -10,7 +10,8 @@ const state = createState(extension);
 const markdown = markdownOf(state);
 const { schema } = state;
 
-test("a width or an alignment the schema refuses is read as the default, so the document is valid", () => {
+test("unsupported width or alignment reads as default", () => {
+  // a width or an alignment the schema refuses is read as the default, so the document is valid
   const doc = markdown.parse(
     ':::figure{width="abc%" align="banana"}\n![](a.png)\n:::\n\n:::video{src="https://example.com/v.mp4" width="-5" align="left"}\n:::\n',
   );
@@ -20,7 +21,8 @@ test("a width or an alignment the schema refuses is read as the default, so the 
   expect(markdown.parse(':::figure{width="50%" align="end"}\n![](a.png)\n:::\n').child(0).attrs).toMatchObject({ width: "50%", align: "end" });
 });
 
-test("a width under half a pixel is no width, and a fractional one is rounded, from Markdown and from HTML", () => {
+test("tiny widths drop; fractional widths round", () => {
+  // a width under half a pixel is no width, and a fractional one is rounded, from Markdown and from HTML
   const md = (width: string) => markdown.parse(`:::video{src="https://example.com/v.mp4" width="${width}"}\n:::\n`).child(0).attrs.width;
   expect([md("0.4"), md("0"), md("0.6"), md("320.4")]).toEqual([null, null, 1, 320]);
   const html = (width: string) => {
@@ -31,7 +33,8 @@ test("a width under half a pixel is no width, and a fractional one is rounded, f
   expect([html("0.4"), html("0.6")]).toEqual([null, 1]);
 });
 
-test("an image's alt and title, with Markdown's punctuation and backslashes in them, and a file of no bytes, come back as they were", () => {
+test("alt, title and empty files round-trip", () => {
+  // an image's alt and title, with Markdown's punctuation and backslashes in them, and a file of no bytes, come back as they were
   const src = "https://x.com/a.png";
   for (const node of [
     schema.node("image", { src, alt: "a*b_c [d]" }),

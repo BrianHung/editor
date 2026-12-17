@@ -23,7 +23,7 @@ const slash: CompletionSource = (ctx) => {
   };
 };
 
-test("Enter while an IME composes is the IME's: it doesn't pick from the open list", async () => {
+test("Enter while an IME composes doesn't pick", async () => {
   current = setup(union(basicSetup(), autocompletion({ sources: [slash] })));
   const { view, type } = current;
   type("/he");

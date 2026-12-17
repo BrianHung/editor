@@ -31,7 +31,8 @@ const commentedText = (view: ReturnType<typeof commented>) => {
 // the edit runs, then a struck copy of the old blocks is inserted before what it made. A comment
 // maps with the edit into the new, inserted blocks, never onto the struck copy, so rejecting the
 // suggestion (which should leave the document, comments included, as before) orphans it for good.
-test("a comment on text a suggestion wraps in a quote is still on that text after the suggestion is rejected", () => {
+test("a comment survives a rejected quote suggestion", () => {
+  // a comment on text a suggestion wraps in a quote is still on that text after the suggestion is rejected
   const view = commented("<p>Hello world</p><p>next</p>");
   const range = view.state.doc.resolve(3).blockRange()!;
   view.dispatch(view.state.tr.wrap(range, findWrapping(range, view.state.schema.nodes.blockquote!)!));
@@ -44,7 +45,7 @@ test("a comment on text a suggestion wraps in a quote is still on that text afte
 // Worse, a plain Delete over a selection across two paragraphs takes the same path: suggesting the
 // deletion, which changes nothing until someone accepts it, already orphans the comment on the
 // struck text (and `onChange` reports it orphaned). In one paragraph the same deletion keeps it.
-test("suggesting a deletion across two paragraphs keeps the comment on the struck text", () => {
+test("a suggested cross-paragraph delete keeps the comment", () => {
   const view = commented("<p>Hello world</p><p>next one</p>");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 17)).deleteSelection());
   expect(commentedText(view)).toEqual({ text: "world", orphaned: false });

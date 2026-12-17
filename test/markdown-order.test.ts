@@ -50,7 +50,8 @@ const shape = (doc: Node) => {
 };
 
 describe("Markdown read with the rules in any order", () => {
-  test("a toggle holding a captioned code block or an image, and a list holding one before a to-do, read back", () => {
+  test("toggles holding captioned code or images read back", () => {
+    // a toggle holding a captioned code block or an image, and a list holding one before a to-do, read back
     for (const { name, markdown } of formats) {
       expect(markdown.parse(':::toggle\n## h\n\n```ts {caption="cap"}\nx\n```\n:::\n\nafter\n').toString(), name).toBe(
         'doc(toggle_heading(heading("h"), code_figure(code_block("x"), code_caption("cap"))), paragraph("after"))',
@@ -64,7 +65,8 @@ describe("Markdown read with the rules in any order", () => {
     }
   });
 
-  test("Markdown that more than one rule rewrites reads the same in every order: images in captions and in to-dos, nested and flat", () => {
+  test("rule order doesn't change Markdown reads", () => {
+    // Markdown that more than one rule rewrites reads the same in every order: images in captions and in to-dos, nested and flat
     const corpus = [
       ':::embed{url="https://www.youtube.com/watch?v=abc"}\n![](x.png)\n:::\n',
       ':::video{src="https://e.com/v.mp4"}\n![a](x.png) and *b*\n:::\n',
@@ -81,7 +83,8 @@ describe("Markdown read with the rules in any order", () => {
     }
   });
 
-  test("random documents of toggles, to-dos, quotes, callouts, columns, captioned code and images round-trip", () => {
+  test("random nested documents round-trip", () => {
+    // random documents of toggles, to-dos, quotes, callouts, columns, captioned code and images round-trip
     const random = seeded(3);
     for (const { name, markdown } of formats) {
       const nodes = markdown.schema.nodes as Record<string, NodeType>;

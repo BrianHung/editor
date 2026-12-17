@@ -19,7 +19,7 @@ afterEach(() => current?.destroy());
 const editor = (content = "<p></p>", base = everything()) => (current = setup(union(base, markdownPaste(), markdownCopy()), content));
 
 describe("pasting Markdown", () => {
-  test("becomes headings, lists, to-dos, code with its language, tables and marks", () => {
+  test("becomes headings, lists, to-dos, code, tables, marks", () => {
     const { view, doc, select } = editor();
     select(1);
     paste(
@@ -49,7 +49,8 @@ describe("pasting Markdown", () => {
     expect(doc()).toContain("link");
   });
 
-  test("a line of plain text, or text in code, is pasted as it is; inline Markdown joins the line", () => {
+  test("plain text and code paste as is; inline Markdown joins", () => {
+    // a line of plain text, or text in code, is pasted as it is; inline Markdown joins the line
     const plain = editor("<p>ab</p>");
     plain.select(2);
     paste(plain.view, "plain words");
@@ -71,7 +72,8 @@ describe("pasting Markdown", () => {
     expect(view.state.doc.content.content.map((n) => n.type.name)).toEqual(["title", "heading", "paragraph"]);
   });
 
-  test("markdownSlice: one paragraph on a page joins the text around it, its title left out", () => {
+  test("markdownSlice joins one paragraph into the text around", () => {
+    // markdownSlice: one paragraph on a page joins the text around it, its title left out
     const { view } = editor("<h1 data-node='title'>Title</h1><p>one two three</p>", page());
     const start = view.state.doc.firstChild!.nodeSize + 1;
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, start + 4, start + 7)));
@@ -99,7 +101,7 @@ describe("copying as Markdown", () => {
     expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
   });
 
-  test("part of one block is its words, without the block's fence or heading marker", () => {
+  test("part of one block is just its words", () => {
     const code = editor('<pre data-language="ts"><code>const answer = 42;</code></pre>');
     code.view.dispatch(code.view.state.tr.setSelection(TextSelection.create(code.view.state.doc, 7, 13)));
     expect(copied(code.view)).toBe("answer");
@@ -112,7 +114,7 @@ describe("copying as Markdown", () => {
     expect(copied(item.view)).toBe("two");
   });
 
-  test("lists with their markers and nesting, to-dos, quotes and tables", () => {
+  test("lists, to-dos, quotes and tables", () => {
     const { view } = editor(
       [
         "<ul><li><p>One</p><ul><li><p>Nested</p></li></ul></li><li><p>Two</p></li></ul>",

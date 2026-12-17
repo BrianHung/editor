@@ -36,7 +36,7 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
 
 // A part runs the app's handler first and does nothing when it prevents the event: a press the app
 // takes on a grip, a "+" bar or the corner starts no drag.
-test("TableControls.Add doesn't start a drag when the app's onPointerDown prevents it", async () => {
+test("TableControls.Add respects a prevented onPointerDown", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
       <Probe />

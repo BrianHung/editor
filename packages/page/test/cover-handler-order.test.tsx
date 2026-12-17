@@ -30,7 +30,8 @@ function Header() {
 
 // While repositioning, the cover runs the app's handlers first and leaves a key the app prevented
 // alone, as every part does.
-test("PageHeader.Cover runs the app's onKeyDown while repositioning, and does nothing once it prevented the default", async () => {
+test("PageHeader.Cover respects a prevented onKeyDown", async () => {
+  // PageHeader.Cover runs the app's onKeyDown while repositioning, and does nothing once it prevented the default
   render(
     <Editor.Root extension={union(basicSetup(), pageAttrs())}>
       <Header />

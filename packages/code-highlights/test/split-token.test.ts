@@ -15,7 +15,7 @@ const doc = {
   content: [{ type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text: "const longName = 1;" }] }],
 };
 
-test("a split block's first half made a paragraph keeps no code colour", () => {
+test("a split half made a paragraph keeps no code colour", () => {
   const state = createState(extension, { content: doc });
   const tr = state.tr.split(10);
   tr.setBlockType(1, 1, state.schema.nodes.paragraph!);

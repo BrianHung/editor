@@ -56,7 +56,8 @@ function Owner() {
   );
 }
 
-test("under Editor.Provider, a part's useCompartment still holds after the owner sets a new state", async () => {
+test("useCompartment holds after the owner sets a new state", async () => {
+  // under Editor.Provider, a part's useCompartment still holds after the owner sets a new state
   render(<Owner />);
   await act(async () => {});
   expect(facetValue(view.state, label)).toBe("part");

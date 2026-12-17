@@ -27,7 +27,7 @@ const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap(
 const kinds = (view: EditorView) => [...view.dom.querySelectorAll<HTMLElement>('[data-slot="editor-invisible-character"]')].map((el) => el.dataset.kind);
 
 describe("invisible characters", () => {
-  test("a space's ·, a line break's ¬ and a paragraph's ¶, as decorations", () => {
+  test("spaces, line breaks and paragraphs get marks", () => {
     const { view, run, select } = page("<p>a b c</p><p></p>");
     expect(kinds(view)).toEqual(["space", "space", "paragraph", "paragraph"]);
     select(4);
@@ -69,7 +69,7 @@ describe("invisible characters", () => {
     fresh.destroy();
   });
 
-  test("a command shows and hides them, and the option sets where they start", () => {
+  test("a command toggles them; the option sets the start", () => {
     const { view, run } = page("<p>a b</p>", { visible: false });
     expect(isInvisibleCharacters(view.state)).toBe(false);
     expect(kinds(view)).toEqual([]);
@@ -80,7 +80,8 @@ describe("invisible characters", () => {
     expect(kinds(view)).toEqual([]);
   });
 
-  test("another peer's edit that rewrites the whole document, as y-prosemirror's do, redraws only the block it changed", () => {
+  test("a whole-document peer rewrite redraws one block", () => {
+    // another peer's edit that rewrites the whole document, as y-prosemirror's do, redraws only the block it changed
     const { view } = page("<p>a b</p><p>c d</p>");
     const [first] = view.dom.querySelectorAll('[data-kind="paragraph"]');
     const { doc, schema } = view.state;
@@ -110,7 +111,8 @@ describe("invisible characters", () => {
     const frame = () => vi.advanceTimersToNextFrame();
     beforeEach(() => void vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] }));
 
-    test("draws its start at once, and all of it once a frame shows it can't measure what is on screen", async () => {
+    test("draws its start at once, all of it if unmeasurable", async () => {
+      // draws its start at once, and all of it once a frame shows it can't measure what is on screen
       const { view } = page(long);
       expect(line(0)).toHaveLength(48);
       const total = 300 * 11;
@@ -119,7 +121,7 @@ describe("invisible characters", () => {
       expect(kinds(view)).toHaveLength(total);
     });
 
-    test("laid out, draws what is on screen and a screen either side, following a scroll", async () => {
+    test("draws the visible screen and one either side", async () => {
       const { view } = page(long);
       const size = view.state.doc.content.size;
       // A window 500px tall over an editor 15,000px tall, with 1px of it a position.

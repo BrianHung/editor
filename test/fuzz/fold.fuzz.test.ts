@@ -270,7 +270,7 @@ for (const lists of ["nested", "flat"] as const)
 
 // One named example of each kind the fuzzer covers, to read as documentation, and one it can't:
 // a folded toggle deleted outright, as a command's own transaction does, never passing its fold on.
-test("deleting a folded toggle doesn't fold the toggle that moves into its place", () => {
+test("deleting a folded toggle doesn't fold the next", () => {
   const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li><li><p>B</p><p>b body</p></li></ul>`);
   expect(ed.run(toggleFoldAt(1))).toBe(true);
   const { state } = ed.view;
@@ -280,7 +280,8 @@ test("deleting a folded toggle doesn't fold the toggle that moves into its place
   ed.destroy();
 });
 
-test("Enter in the middle of a folded summary starts the next toggle with its tail, the body still folded under the first half", () => {
+test("Enter mid folded summary splits into the next toggle", () => {
+  // Enter in the middle of a folded summary starts the next toggle with its tail, the body still folded under the first half
   const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>AB</p><p>body</p></li></ul>`);
   expect(ed.run(toggleFoldAt(1))).toBe(true);
   ed.select(4);

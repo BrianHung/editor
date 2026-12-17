@@ -33,7 +33,8 @@ describe("streamed, a reply reads as Markdown.parse reads it whole", () => {
     expect(stream.done().toJSON()).toEqual(markdown.parse(source).toJSON());
   });
 
-  test("into a page, whose title comes first: every document so far is valid, one title and the blocks", () => {
+  test("streaming into a page keeps every prefix valid", () => {
+    // into a page, whose title comes first: every document so far is valid, one title and the blocks
     const pageMarkdown = markdownFor(page());
     const source = "Intro paragraph.\n\n## A heading\n\n- one\n- two\n\nLast words.\n";
     const stream = streamMarkdown(pageMarkdown);
@@ -47,7 +48,7 @@ describe("streamed, a reply reads as Markdown.parse reads it whole", () => {
     expect(stream.done().toJSON()).toEqual(pageMarkdown.parse(source).toJSON());
   });
 
-  test("a finished block is read as written, not as the block being written is", () => {
+  test("a finished block reads as written", () => {
     const stream = streamMarkdown(markdown);
     // While the heading is being written, the paragraph's `[` reads as a link to come; once the
     // heading is followed by more, the paragraph is read as it is.
@@ -56,7 +57,7 @@ describe("streamed, a reply reads as Markdown.parse reads it whole", () => {
     expect(stream.done().toJSON()).toEqual(markdown.parse("See [x\n# Head\n\nNe").toJSON());
   });
 
-  test("a block, once another starts after it, is the same node until the end", () => {
+  test("a block stays the same node once another starts", () => {
     const stream = streamMarkdown(markdown);
     stream.push("First paragraph.\n\nSecond ");
     const first = stream.doc.child(0);
@@ -81,7 +82,8 @@ describe("the block being written reads as it will once finished", () => {
     expect(sofar("**bold** and _it")).toEqual(doc(p(text("bold", [{ type: "strong" }]), text(" and "), text("it", [{ type: "em" }]))));
   });
 
-  test("a marker with nothing after it yet is left out; snake_case and a list's * aren't emphasis", () => {
+  test("an empty marker drops; snake_case isn't emphasis", () => {
+    // a marker with nothing after it yet is left out; snake_case and a list's * aren't emphasis
     expect(sofar("Hello **")).toEqual(doc(p(text("Hello"))));
     expect(sofar("a snake_case_na")).toEqual(doc(p(text("a snake_case_na"))));
     expect(sofar("* one *two")).toMatchObject({ content: [{ type: "bullet_list" }] });
@@ -94,13 +96,13 @@ describe("the block being written reads as it will once finished", () => {
     );
   });
 
-  test("an unclosed fence is a code block of what has come, its own markers untouched", () => {
+  test("an unclosed fence is a code block so far", () => {
     expect(sofar("```py\nprint('**hi')\n``")).toEqual(
       doc({ type: "code_block", attrs: expect.objectContaining({ language: "python" }), content: [text("print('**hi')")] }),
     );
   });
 
-  test("an open equation is an equation of what has come, a blank line in it included", () => {
+  test("an open equation is an equation so far", () => {
     const math = (tex: string) => ({ type: "math_block", content: [text(tex)] });
     expect(sofar("$$\nx^2")).toEqual(doc(math("x^2")));
     expect(sofar("$$\nx^2\n\ny")).toEqual(doc(math("x^2\n\ny")));
@@ -129,7 +131,8 @@ describe("the block being written reads as it will once finished", () => {
   });
 });
 
-test("5,000 tokens: each push reads only the blocks still being written, not the reply so far", () => {
+test("each push reads only unfinished blocks", () => {
+  // 5,000 tokens: each push reads only the blocks still being written, not the reply so far
   const block = (i: number) =>
     i % 3 === 0
       ? `Paragraph ${i} with **bold**, \`code\` and a [link](https://example.com/${i}).\n\n`

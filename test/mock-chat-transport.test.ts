@@ -16,7 +16,7 @@ async function read(stream: ReadableStream<UIMessageChunk>) {
   }
 }
 
-test("the reply streams as a UI message: start, its text in deltas, end, finish", async () => {
+test("the reply streams as a UI message", async () => {
   const chunks = await read(
     await transport().sendMessages({ trigger: "submit-message", chatId: "chat", messageId: undefined, messages: [], abortSignal: undefined }),
   );
@@ -24,7 +24,8 @@ test("the reply streams as a UI message: start, its text in deltas, end, finish"
   expect(chunks.flatMap((c) => (c.type === "text-delta" ? [c.delta] : [])).join("")).toBe("Hello **world**");
 });
 
-test("stop() ends a streaming reply: the chat is ready, the reply keeps what came, and the send resolves", async () => {
+test("stop() ends a reply and resolves the send", async () => {
+  // stop() ends a streaming reply: the chat is ready, the reply keeps what came, and the send resolves
   const chat = new Chat({ transport: transport(20, long) });
   const sent = chat.sendMessage({ text: "Hi" });
   await expect.poll(() => chat.status).toBe("streaming");

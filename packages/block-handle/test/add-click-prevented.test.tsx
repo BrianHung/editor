@@ -27,7 +27,7 @@ function Handle() {
 
 // The app's onClick runs first, and its preventDefault vetoes the block BlockHandle.Add would add,
 // as it does Toolbar.Button's command.
-test("BlockHandle.Add does nothing when the app's onClick prevents the click", async () => {
+test("BlockHandle.Add respects a prevented onClick", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<p>one</p><p>two</p>">
       <Editor.Content />

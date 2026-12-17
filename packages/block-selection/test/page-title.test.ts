@@ -20,7 +20,7 @@ test("⌘A twice on a page selects the blocks, not the title", () => {
   expect(view.state.doc.firstChild?.textContent).toBe("Plan");
 });
 
-test("↑ from the first block below a title doesn't select the title", () => {
+test("↑ from below a title doesn't select the title", () => {
   const { view, press } = setup(titled, "<h1 data-node=title>Plan</h1><p>one</p><p>two</p>");
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 6)));
   press("ArrowUp");

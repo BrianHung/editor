@@ -58,7 +58,7 @@ const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
 
 // Move to handed the block over before its dispatch was known: a refused dispatch, or a suggested
 // deletion that was rejected or undone, left it in both places.
-test.each(scenarios)("moving any block out keeps every line in exactly one place: %s", (_, then) => {
+test.each(scenarios)("moving blocks out keeps every line once: %s", (_, then) => {
   const start = page().everywhere();
   for (const at of blocks) {
     const { editor, everywhere } = page();

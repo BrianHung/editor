@@ -17,13 +17,13 @@ const fileNode = need("file");
 const src = "https://cdn.example/a.png";
 
 describe("insertMedia", () => {
-  test("puts the block in place of an empty line, keeping a line below", () =>
+  test("replaces an empty line, keeping a line below", () =>
     apply(extension, doc(p("Intro"), p("<a>")), insertMedia("image", { src }), doc(p("Intro"), imageNode({ src }), p())));
 
   test("puts it after the block the selection ends in", () =>
     apply(extension, doc(p("In<a>tro"), p("Next")), insertMedia("image", { src }), doc(p("Intro"), imageNode({ src }), p("Next"))));
 
-  test("in an empty list item, puts it in the item, after its line, which can't give way", () => {
+  test("in an empty list item, goes after its line", () => {
     apply(extension, doc(ul(li(p("a")), li(p("<a>")))), insertMedia("image", { src }), doc(ul(li(p("a")), li(p(), imageNode({ src }), p()))));
     apply(extension, doc(p("x"), ul(li(p("<a>")), li(p("b")))), insertMedia("image", { src }), doc(p("x"), ul(li(p(), imageNode({ src }), p()), li(p("b")))));
   });
@@ -41,7 +41,7 @@ describe("setMediaAttrs", () => {
       doc("<a>", fileNode({ src, name: "b.pdf" }), p()),
     ));
 
-  test("fails when the block has every attribute already, or only ones it doesn't take", () => {
+  test("fails when nothing would change", () => {
     apply(extension, doc("<a>", imageNode({ src, align: "start" }), p()), setMediaAlign("start"), null);
     apply(extension, doc("<a>", fileNode({ src, name: "a.pdf" }), p()), setMediaAttrs({ alt: "A" }), null);
   });
@@ -57,7 +57,7 @@ describe("removeMedia", () => {
 });
 
 describe("captions", () => {
-  test("toggleMediaCaption goes from a selected block to the end of its caption", () =>
+  test("toggleMediaCaption goes to the caption's end", () =>
     apply(extension, doc("<a>", imageNode({ src }, "cap")), toggleMediaCaption, doc(imageNode({ src }, "cap<a>"))));
 
   test("and from the caption back to the block, selected", () =>
