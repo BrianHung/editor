@@ -1,11 +1,10 @@
-import { Effect, type Filled } from "@editor-components/core";
+import { Effect } from "@editor-components/core";
 import { editorError, skipHistory } from "@editor-components/core/internal";
 
-import type { EditorState, PluginView } from "prosemirror-state";
+import type { PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { Announcer } from "./announce";
 import { acceptCompletion, closeCompletion } from "./commands";
-import type { AutocompleteOptions } from "./config";
 import { CompletionContext } from "./context";
 import { cursor, PENDING, type Request } from "./active";
 import { type Answer, answerEffect, closeEffect, holdEffect, key } from "./state";
@@ -26,15 +25,13 @@ export class CompletionView implements PluginView {
   private readonly queries = new Set<Query>();
   private due = false;
   private blurTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The live region, while the editor's `announce` isn't false. */
-  private announcer: Announcer | null = null;
+  /** The editor's live region, which says what the list on screen is. */
+  private readonly announcer: Announcer;
   /** The key held (`hold`), the event itself, to press again where no list opens: the view's, not the state's. */
   private held: KeyboardEvent | null = null;
 
-  constructor(
-    private readonly view: EditorView,
-    private readonly read: (state: EditorState) => Filled<AutocompleteOptions>,
-  ) {
+  constructor(private readonly view: EditorView) {
+    this.announcer = new Announcer(view.dom.ownerDocument);
     this.update();
   }
 
@@ -48,14 +45,7 @@ export class CompletionView implements PluginView {
         if (!this.view.isDestroyed) this.ask();
       });
     }
-    const say = this.read(this.view.state).announce;
-    if (say) {
-      this.announcer ??= new Announcer(this.view.dom.ownerDocument);
-      this.announcer.update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, say);
-    } else {
-      this.announcer?.destroy();
-      this.announcer = null;
-    }
+    this.announcer.update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, this.view.state);
   }
 
   /** The text lost focus: close the list once focus has settled, unless it moved into the list. */
@@ -70,7 +60,7 @@ export class CompletionView implements PluginView {
   destroy() {
     clearTimeout(this.blurTimer);
     this.drop(true);
-    this.announcer?.destroy();
+    this.announcer.destroy();
   }
 
   /** Abort what the state no longer asks, or everything. */

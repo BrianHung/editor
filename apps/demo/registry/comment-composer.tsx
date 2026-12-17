@@ -2,11 +2,11 @@
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { composer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
-import { type Composer, ComposerLabels } from "@editor-components/composer/react";
+import type { Composer } from "@editor-components/composer/react";
 import { type Extension, union } from "@editor-components/core";
-import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Editor, rangeAnchor, useEditorView, usePhrase, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -39,10 +39,10 @@ export interface CommentComposerProps extends MessageComposerProps {
 /** Send, or Save while editing: an arrow in a circle, or the word in a pill. */
 function CommentSend() {
   const { isEditing } = useComposer();
-  const labels = useContext(ComposerLabels);
+  const say = usePhrase();
   return (
     <MessageComposer.Send className="in-data-editing:w-auto in-data-editing:px-2.5 in-data-editing:font-medium in-data-editing:text-[13px]">
-      {isEditing ? labels.save : undefined}
+      {isEditing ? say("Save") : undefined}
     </MessageComposer.Send>
   );
 }

@@ -88,9 +88,3 @@ export const toggleFold = Command.define({
     return toggleFoldAt(summary.pos)(state, dispatch);
   },
 });
-
-/** Words the arrow before a toggle's summary has, for people who can't see it. */
-export interface ToggleLabels {
-  /** The arrow's name, read with whether it is expanded. Default "Contents". */
-  toggle: string;
-}

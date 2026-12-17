@@ -8,17 +8,18 @@ import {
   matchKeyword,
   matchLabel,
 } from "@editor-components/autocomplete";
-import { Command, union } from "@editor-components/core";
+import { Command, phrase, union } from "@editor-components/core";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
-import { useExtension } from "@editor-components/react";
+import { useExtension, usePhrase } from "@editor-components/react";
 
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useContext, useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
-import { BlockTypeLabels, blockIcon, inOrder } from "@/components/ui/block-types";
+import { blockIcon, inOrder } from "@/components/ui/block-types";
 import { ColorSwatch, colorName } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -155,8 +156,6 @@ export interface SlashCompletionsOptions {
   filter?: ((type: BlockType) => boolean) | undefined;
   /** Their order, by id: `slashOrder` by default. */
   order?: readonly string[] | undefined;
-  /** Words for some block types, by id (`BlockTypeLabels`). */
-  labels?: BlockTypeLabels | undefined;
   /** Each block type as a row; `blockCompletion` by default. */
   toCompletion?: ((type: BlockType) => BlockCompletion) | undefined;
   /** Rows before the blocks while nothing is typed after `/`, from the block types offered: a Suggested section. */
@@ -176,7 +175,6 @@ export interface SlashCompletionsOptions {
 export function slashCompletions({
   filter = () => true,
   order = slashOrder,
-  labels = {},
   toCompletion = (type) => blockCompletion(type),
   suggested,
   keepEmpty,
@@ -188,15 +186,12 @@ export function slashCompletions({
     readonly BlockType[],
     { blocks: BlockCompletion[]; found: BlockCompletion[]; turnInto: BlockCompletion[]; suggested: BlockCompletion[] }
   >();
-  const rowsFor = (all: readonly BlockType[]) => {
+  // The block types come in the editor's words (`blockTypesOf`), so a new translation is a new list.
+  const rowsFor = (state: EditorState) => {
+    const all = blockTypesOf(state);
     let made = rows.get(all);
     if (!made) {
-      const types = inOrder(all, order)
-        .filter(filter)
-        .map((type) => {
-          const words = labels[type.id];
-          return words ? { ...type, title: words.title ?? type.title, description: words.description ?? type.description } : type;
-        });
+      const types = inOrder(all, order).filter(filter);
       const blocks = types.map(toCompletion);
       // On a line with text, a search also offers to turn the line itself into a kind, as Notion's does.
       const turnInto = blocks.flatMap((row, i) => {
@@ -208,7 +203,7 @@ export function slashCompletions({
                 id: `turn-into-${row.id}`,
                 keywords: [...(row.keywords ?? []), "turn into"],
                 // After the label, muted, in every look: "Heading 1 · Turn into".
-                action: "Turn into",
+                action: phrase(state, "Turn into"),
                 // The Markdown and keys make a block; Notion's Turn into rows show neither.
                 markdown: undefined,
                 shortcut: undefined,
@@ -226,7 +221,7 @@ export function slashCompletions({
     // Spaces too, for "2 col" or "toggle h"; a query that stops matching closes the list by `keepEmpty`.
     const at = ctx.trigger("/", { spaced: true });
     if (!at) return null;
-    const { blocks, found, turnInto, suggested: first } = rowsFor(blockTypesOf(ctx.state));
+    const { blocks, found, turnInto, suggested: first } = rowsFor(ctx.state);
     const line = ctx.state.doc.resolve(at.from).parent.textContent;
     const others = line.replace(`/${at.query}`, "").trim() !== "";
     return {
@@ -332,8 +327,8 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
 }
 
 /**
- * Adds `slashCompletions()` to the editor while the component that calls it is mounted, in the words
- * of the nearest `BlockTypeLabels`, for a `/` menu of your own, and with `actions`, `slashActions`.
+ * Adds `slashCompletions()` to the editor while the component that calls it is mounted, for a `/`
+ * menu of your own, and with `actions`, `slashActions`.
  * With nothing matching, the list stays open for two more characters, then closes and the text
  * stays, as in Notion.
  */
@@ -346,11 +341,10 @@ export function useSlashCompletions({
   actions?: boolean | undefined;
   palette?: Palette | undefined;
 } = {}) {
-  const labels = useContext(BlockTypeLabels);
   useExtension(
     useMemo(
-      () => union(completionSource.of(slashCompletions({ filter, labels, keepEmpty: 2 })), actions ? completionSource.of(slashActions({ palette })) : union()),
-      [filter, labels, actions, palette],
+      () => union(completionSource.of(slashCompletions({ filter, keepEmpty: 2 })), actions ? completionSource.of(slashActions({ palette })) : union()),
+      [filter, actions, palette],
     ),
   );
 }
@@ -363,7 +357,7 @@ export function SlashMenu({
   filter,
   actions,
   palette,
-  empty = "No results",
+  empty,
   className,
 }: {
   /** Which block types it offers; every one the editor has by default. Keep it the same between renders. */
@@ -377,18 +371,19 @@ export function SlashMenu({
   className?: string | undefined;
 }) {
   useSlashCompletions({ filter, actions, palette });
+  const say = usePhrase();
   return (
     <AutocompleteMenu.Root trigger="/" openWhenEmpty>
       <AutocompleteMenu.Positioner>
         <AutocompleteMenu.Popup menu="blocks" className={className}>
-          <AutocompleteMenu.List<BlockCompletion> aria-label="Blocks">
+          <AutocompleteMenu.List<BlockCompletion> aria-label={say("Blocks")}>
             {(option) => (
               <AutocompleteMenu.Item>
                 <BlockRow option={option} />
               </AutocompleteMenu.Item>
             )}
           </AutocompleteMenu.List>
-          <AutocompleteMenu.Empty>{empty}</AutocompleteMenu.Empty>
+          <AutocompleteMenu.Empty>{empty ?? say("No results")}</AutocompleteMenu.Empty>
         </AutocompleteMenu.Popup>
         <AutocompleteMenu.Preview />
       </AutocompleteMenu.Positioner>

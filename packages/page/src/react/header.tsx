@@ -1,33 +1,12 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { createContext, forwardRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject, useContext, useMemo, useRef } from "react";
+import { createContext, forwardRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject, useContext, useRef } from "react";
+import { usePhrase } from "@editor-components/react";
 import type { UsePageHeader } from "./use-page-header";
 import { editorError } from "@editor-components/core/internal";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
-
-/** The words the header's parts say, for another language: wrap the editor in `<PageHeaderLabels.Provider value={…}>`. */
-export interface PageHeaderLabels {
-  /** The cover's name while it is a slider. */
-  coverPosition: string;
-  /** How the slider reads its value, from 0 (the cover's top) to 100. */
-  coverPositionValue: (percent: number) => string;
-}
-
-const english: PageHeaderLabels = {
-  coverPosition: "Cover position",
-  coverPositionValue: (percent) => `${percent}% from the top`,
-};
-
-/** Other words for any of them: `<PageHeaderLabels.Provider value={{ … }}>`; the rest stay English. */
-export const PageHeaderLabels = createContext<Partial<PageHeaderLabels>>({});
-
-/** The words in use: the provider's, and English for the rest. */
-export function usePageHeaderLabels(): PageHeaderLabels {
-  const words = useContext(PageHeaderLabels);
-  return useMemo(() => ({ ...english, ...words }), [words]);
-}
 
 /** Props for `PageHeader.Root`. */
 export interface RootProps extends useRender.ComponentProps<"div"> {
@@ -72,7 +51,7 @@ const KEY_STEP = 5;
  */
 export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ style, alt = "", onKeyDown, render, ...props }, forwarded) {
   const header = useHeader("Cover");
-  const labels = usePageHeaderLabels();
+  const say = usePhrase();
   const img = useRef<HTMLImageElement | null>(null);
   const drag = useVerticalDrag((deltaY) => {
     const hidden = hiddenHeight(img);
@@ -94,12 +73,12 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
         ...drag,
         role: "slider",
         tabIndex: 0,
-        "aria-label": labels.coverPosition,
+        "aria-label": say("Cover position"),
         "aria-orientation": "vertical" as const,
         "aria-valuemin": 0,
         "aria-valuemax": 100,
         "aria-valuenow": Math.round(header.position),
-        "aria-valuetext": labels.coverPositionValue(Math.round(header.position)),
+        "aria-valuetext": say("$1% from the top", Math.round(header.position)),
         onKeyDown: keyDown,
       }
     : { onKeyDown };

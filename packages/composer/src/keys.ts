@@ -1,4 +1,5 @@
-import { Command, enter, type Extension, Prec, union } from "@editor-components/core";
+import { Command, enter, type Extension, keymap, Prec, union } from "@editor-components/core";
+import { arrowIsForward } from "@editor-components/core/internal";
 import { continueOrLeaveList } from "@editor-components/extensions/list";
 import { cancel, editLast, intoTray, recallNext, recallPrevious, refuse, send, stop } from "./commands";
 import { key } from "./state";
@@ -42,9 +43,21 @@ export const recallNextMessage = Command.define({ name: "recallNextMessage", key
 
 /**
  * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
- * takes it). Bound to ← and ↑ in a box with `attachments`.
+ * takes it). Bound to ↑, and to the arrow that points back (`trayArrows`), in a box with `attachments`.
  */
-export const focusAttachments = Command.define({ name: "focusAttachments", keys: ["ArrowLeft", "ArrowUp"], prec: Prec.high, fallback: intoTray });
+export const focusAttachments = Command.define({ name: "focusAttachments", keys: ["ArrowUp"], prec: Prec.high, fallback: intoTray });
+
+/**
+ * The arrow pointing back along the line, ← or in right-to-left text →, runs `focusAttachments`
+ * while ↑ does: rebinding the command takes the arrow with it.
+ */
+const backInto =
+  (dir: "left" | "right"): Command =>
+  (state, dispatch, view) =>
+    !arrowIsForward(view, dir, state.selection.head) && Command.keysOf(state, focusAttachments).includes("ArrowUp") && focusAttachments(state, dispatch, view);
+
+/** ← (→ in right-to-left text) at the start of the text goes into the tray, as ↑ does. */
+export const trayArrows: Extension = Prec.high(keymap.of({ ArrowLeft: backInto("left"), ArrowRight: backInto("right") }));
 
 /*
  * Key behaviours, each binding one of the box's commands; with none, Enter sends, Shift+Enter

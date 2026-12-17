@@ -1,4 +1,4 @@
-import { type Command, deleteBackward, deleteForward, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
+import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugins, Prec, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -6,7 +6,7 @@ import { markdownRules } from "@editor-components/markdown/rules";
 
 /** Options for `pageTitle`. */
 export interface PageTitleOptions {
-  /** What an empty title shows. Default "Untitled". */
+  /** What an empty title shows, a phrase the editor's `phrases` translate. Default "Untitled". */
   placeholder?: string | undefined;
 }
 
@@ -35,10 +35,10 @@ export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
     plugins.of(
       new Plugin({
         props: {
-          decorations: ({ doc }) => {
-            const title = doc.firstChild;
+          decorations: (state) => {
+            const title = state.doc.firstChild;
             if (title?.type.name !== "title" || title.content.size) return null;
-            return DecorationSet.create(doc, [Decoration.node(0, title.nodeSize, { "data-placeholder": placeholder })]);
+            return DecorationSet.create(state.doc, [Decoration.node(0, title.nodeSize, { "data-placeholder": phrase(state, placeholder) })]);
           },
         },
       }),

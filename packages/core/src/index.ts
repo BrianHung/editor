@@ -62,6 +62,10 @@ export {
   undo,
 } from "./commands";
 
+// Words and direction: translations every part reads, and which way the text runs.
+export { phrase, type Phrases, phrases } from "./phrases";
+export { type Direction, textDirection, textDirectionAt } from "./direction";
+
 export { type AttrsOf, attrsReader } from "./attrs";
 export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic";
 export type { DiagnosticCodes } from "./diagnostic-codes";

@@ -321,7 +321,7 @@ hand-written form outside core.
 |---|---|---|---|
 | extensions/history | `HistoryOptions.groupWords` | `HistoryOptions.group: UndoGrouping` (`"nearby"`, `"burst"`, `"typing"`, `"word"`) | What one undo takes back is one named policy: a chat box undoes its last burst of typing and formatting at once, a page undoes each structural edit on its own, a composer a word at a time. |
 | basic | (none) | `BasicExtensionOptions.history` | A page sets its undo grouping without a second `history`. |
-| autocomplete | (none) | `CompletionListOptions.columns`, `UseCompletionListOptions.columns`, `Autocomplete.List`'s `columns`; `completionKeys.nextInRow`, `previousInRow` | A completion list laid out as a grid (emoji, twelve to a row): ↑ ↓ move a row and ← → an option, as named commands. |
+| autocomplete | (none) | `CompletionListOptions.columns`, `UseCompletionListOptions.columns`, `Autocomplete.List`'s `columns`; `completionKeys.nextInRow`, `previousInRow` (now `left`, `right`, see Phrases and direction) | A completion list laid out as a grid (emoji, twelve to a row): ↑ ↓ move a row and ← → an option, as named commands. |
 | emoji | `:` ranked by the store's shortcode order | exact shortcode, then shortcodes it starts, then later words it starts, then keywords; each tier by your picks, then the search engine's order | `:smi` leads with 😃 and 😄, as the apps do, rather than 😏. |
 | registry/emoji-menu | `EmojiMenu({ className })` | `EmojiMenu({ columns, limit, minQuery, matchBy, className })`, `EmojiMenuProps`, `EmojiMenuRow`, `EmojiMenuCell` | The list and a grid are parts the menu composes; how it finds emoji is `useEmojiCompletions`' options. |
 | registry/autocomplete-menu | (none) | `AutocompleteMenu.List`'s `columns` | Its options as a grid. |
@@ -556,6 +556,29 @@ other row is a change that isn't one.
 | emoji | `defineEmojiCompletions(options)`; `emojiCompletions`, the internal `CompletionSource` maker | `emojiCompletions(options)`, the extension; `emojiCompletionSource(options)`, still internal | The extension keeps the noun; the maker is named for what it returns (R20). |
 | collaboration | `defineCollaborationCursors(options)`; `collaborationCursors`, the internal plugin maker with the adapters' options | `collaborationCursors(options)`, one feature, with `collaborators` and `idleAfter`; the adapters' activity goes through an internal `cursorsWith` | One cursors feature, which `yjsCursors`, `loroCursors` and `automergeCursors` use over their binding (R20). |
 | (repo) | `defineBasicExtension({ lists: "flat" })` in tests | `flatListSetup()` from `@editor-components/test-utils` | A copy of the array with `flatList()`, as an app makes; not published. |
+
+### Phrases and direction
+
+One way to say a word in another language, as CodeMirror's `EditorState.phrases`: core's `phrases`
+facet, a record of English to the words to show, read by `phrase(state, english, ...insert)` in
+extensions, node views, plugin views and announcements, and by `usePhrase()` in React parts. The
+English at each call site is the key. The ten React-only `*Labels` contexts and every `labels` option
+go: they reached React parts only, so a node view's placeholder or a live region stayed English. And
+which way the text runs is read from the DOM (CodeMirror's `textDirection`), so the arrows, the block
+handle and menus follow `dir="rtl"`.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | (none) | `phrases`, `phrase`, `Phrases`; `textDirection`, `textDirectionAt`, `Direction` | One phrase mechanism on the state (naming R37), and the text's direction from the DOM. |
+| react | `ModeLabels` | `usePhrase()`, `Say`; `useTextDirection()` | A part says its words through the editor's `phrases`, and places itself by its direction. |
+| block-handle, code-block, composer, embed, find, link-popover, math, media, page, table (`/react`) | `BlockHandleLabels`, `CodeBlockLabels`, `ComposerLabels`, `EmbedLabels`, `FindLabels`, `LinkPopoverLabels`, `MathLabels`, `MediaLabels`, `PageHeaderLabels`, `TableControlsLabels` | removed; the same words as phrases | A second translation system that missed the document's own DOM. |
+| toc | `UseTableOfContentsOptions.labels`, `TableOfContentsLabels` | removed | The view says "Table of contents" as a phrase. |
+| extensions | `collapsibleList({ labels })`, `collapsibleHeading(options)`, `ToggleHeadingOptions`, `ToggleLabels`; `checklist({ labels })`, `ChecklistOptions`, `ChecklistLabels` | `collapsibleList({ trigger })`, `collapsibleHeading()`, `checklist()` | "Contents" and "Done" are phrases; a to-do's box is named in `toDOM` and, when translated, by a node view. |
+| extensions | `blockTypesOf(state)`: English titles | the titles and descriptions translated, the English title kept as a keyword | One translation names a block type in every menu. |
+| autocomplete | `announce` option, `CompletionAnnouncements`, `AnnouncedList`, `defaultAnnouncements` | removed; the counts are phrases (`"$1, $2 results"`) | A live region is always on and says the editor's words. |
+| autocomplete | `completionKeys.nextInRow`, `previousInRow`, `openSubmenu`, `closeSubmenu` | `completionKeys.left`, `right` | A command can't know which key ran it, so it is named for its key, as CodeMirror's `cursorCharLeft`, and goes forward or back by the text's direction. |
+| block-selection | (English count) | phrases (`"$1 blocks selected"`) | Announced in the editor's words. |
+| registry | `BlockTypeLabels`; `SlashMenu`'s `labels` | removed; `useBlockTypes()` reads `blockTypesOf` | The phrases name them. |
 
 ## Kept
 

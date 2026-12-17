@@ -1,5 +1,5 @@
 import { resolveColor } from "@editor-components/extensions/color";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import type { Heading } from "@editor-components/toc";
 import { forwardRef } from "react";
 import { type UseTableOfContentsOptions, useTableOfContents } from "./use-table-of-contents";
@@ -22,11 +22,12 @@ export const TableOfContentsView = forwardRef<HTMLElement, TableOfContentsViewPr
   ref,
 ) {
   const toc = useTableOfContents(options);
+  const say = usePhrase();
   return (
     <nav
       {...props}
       ref={ref}
-      aria-label={toc.labels.label}
+      aria-label={say("Table of contents")}
       contentEditable={false}
       data-node="table_of_contents"
       data-color={toc.color ?? undefined}
@@ -42,7 +43,7 @@ export const TableOfContentsView = forwardRef<HTMLElement, TableOfContentsViewPr
           ))}
         </div>
       ) : (
-        <p data-slot="toc-empty">{toc.labels.empty}</p>
+        <p data-slot="toc-empty">{say("Add headings to create a table of contents.")}</p>
       )}
     </nav>
   );

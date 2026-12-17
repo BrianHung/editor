@@ -1081,7 +1081,7 @@ export const completionKeys: string[][] = [
   ["`/`, `@`, `:`", "Opens the menu at the caret, filtered by what follows"],
   ["↑, ↓, Page Up, Page Down", "Moves the highlight"],
   ["Enter, Tab", "Picks the highlighted option"],
-  ["→, ←", "Opens or closes a submenu, where the menu has them"],
+  ["→, ←", "Opens or closes a submenu, where the menu has them (← opens, → closes in right-to-left text)"],
   ["Escape", "Closes the menu and keeps the text"],
   ["Ctrl+Space", "Opens the menu where the cursor is"],
 ];

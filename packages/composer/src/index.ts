@@ -4,7 +4,7 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
-import { cancelEdit, focusAttachments, newLine, sendMessage, stopReply } from "./keys";
+import { cancelEdit, focusAttachments, newLine, sendMessage, stopReply, trayArrows } from "./keys";
 import { cancelled, composerConfig, configOf, editingLast, refused, rootSettings, stopped } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
@@ -83,7 +83,7 @@ export function composer({
     newLine.keymap,
     cancelEdit.keymap,
     stopReply.keymap,
-    attachments ? focusAttachments.keymap : union(),
+    attachments ? union(focusAttachments.keymap, trayArrows) : union(),
     placeholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     Prec.high(

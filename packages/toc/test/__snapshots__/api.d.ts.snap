@@ -47,11 +47,6 @@ interface UseActiveHeadingOptions {
     line?: number | undefined;
 }
 declare function useActiveHeading({ headings: list, line }: UseActiveHeadingOptions): Heading | null;
-interface TableOfContentsLabels {
-    label: string;
-    empty: string;
-}
-declare const TableOfContentsLabels: react.Context<Partial<TableOfContentsLabels>>;
 declare function useHeadings(): readonly Heading[];
 interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
     filter?: ((heading: Heading) => boolean) | undefined;
@@ -60,7 +55,6 @@ interface UseTableOfContents {
     headings: readonly Heading[];
     minLevel: number;
     color: string | null;
-    labels: TableOfContentsLabels;
     getLinkProps: (heading: Heading) => {
         href: string;
         "data-slot": "toc-link";
@@ -82,4 +76,4 @@ declare function tableOfContents(options?: TableOfContentsViewsOptions): _editor
 declare namespace tableOfContents {
     var views: ({ component, filter }?: TableOfContentsViewsOptions) => _editor_components_core.Extension;
 }
-export { TableOfContentsLabels, TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, tableOfContents, useActiveHeading, useHeadings, useTableOfContents };
+export { TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, tableOfContents, useActiveHeading, useHeadings, useTableOfContents };

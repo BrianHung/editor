@@ -1,26 +1,24 @@
-import { Command, deleteBackward, deleteForward, Effect, enter, plugins, Prec, union } from "@editor-components/core";
+import { Command, deleteBackward, deleteForward, Effect, enter, phrase, plugins, Prec, union } from "@editor-components/core";
 import { ariaKeyShortcuts, changedMapping, changedRanges, insertParagraph, mapPos } from "@editor-components/core/internal";
 
 import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { type Folds, flipFold, isToggleAt, isToggleNode, key, type ToggleLabels, toggleFold, toggleFoldAt } from "./fold";
+import { type Folds, flipFold, isToggleAt, isToggleNode, key, toggleFold, toggleFoldAt } from "./fold";
 import { deleteEmptyBody, enterAtSummaryEnd, enterAtSummaryStart, joinBackwardAcrossToggle, joinForwardAcrossToggle, splitFoldedSummary } from "./fold-keys";
-
-const english: ToggleLabels = { toggle: "Contents" };
 
 /**
  * The arrow before a summary: a button that says whether its toggle is open, and folds it when
  * pressed; `data-empty` with nothing inside, for a style to draw it fainter.
  */
-function arrow(folded: boolean, empty: boolean, labels: ToggleLabels) {
+function arrow(folded: boolean, empty: boolean) {
   return (view: EditorView, getPos: () => number | undefined) => {
     const button = view.dom.ownerDocument.createElement("span");
     button.dataset.slot = "toggle-button";
     button.contentEditable = "false";
     button.setAttribute("role", "button");
-    button.setAttribute("aria-label", labels.toggle);
+    button.setAttribute("aria-label", phrase(view.state, "Contents"));
     button.setAttribute("aria-expanded", String(!folded));
     if (empty) button.dataset.empty = "";
     // Pressed from the keyboard on its line, as a to-do's box is: focusable, but not a tab stop, as
@@ -58,7 +56,7 @@ function emptyLine(view: EditorView, getPos: () => number | undefined) {
 }
 
 /** The decorations of the toggles from `from` to `to`: the arrows, `data-folded`, and the line in an empty open one. */
-function decorationsBetween(doc: Node, from: number, to: number, folded: ReadonlySet<number>, labels: ToggleLabels): Decoration[] {
+function decorationsBetween(doc: Node, from: number, to: number, folded: ReadonlySet<number>): Decoration[] {
   const decorations: Decoration[] = [];
   doc.nodesBetween(from, to, (node, pos, parent) => {
     if (node.isTextblock) return false;
@@ -67,7 +65,7 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
       const empty = node.childCount === 1;
       if (closed) decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-folded": "" }));
       const key = `toggle-${closed ? "closed" : "open"}${empty ? "-empty" : ""}`;
-      decorations.push(Decoration.widget(pos + 2, arrow(closed, empty, labels), { side: -1, key, ignoreSelection: true }));
+      decorations.push(Decoration.widget(pos + 2, arrow(closed, empty), { side: -1, key, ignoreSelection: true }));
       if (!closed && empty) decorations.push(Decoration.widget(pos + node.nodeSize - 1, emptyLine, { side: 1, key: "toggle-empty", ignoreSelection: true }));
     }
     return true;
@@ -80,7 +78,7 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
  * touched. Typing in a page of many blocks walks the one it is in; a page that is one long list
  * at the top level is walked whole.
  */
-function redecorate(tr: Transaction, set: DecorationSet, folded: ReadonlySet<number>, labels: ToggleLabels): DecorationSet {
+function redecorate(tr: Transaction, set: DecorationSet, folded: ReadonlySet<number>): DecorationSet {
   const { doc } = tr;
   let mapped = set.map(changedMapping(tr), doc);
   for (const range of changedRanges([tr])) {
@@ -89,7 +87,7 @@ function redecorate(tr: Transaction, set: DecorationSet, folded: ReadonlySet<num
     const from = $from.depth ? $from.before(1) : $from.pos;
     const to = $to.depth ? $to.after(1) : $to.pos;
     mapped = mapped.remove(mapped.find(from, to, () => true).filter((d) => d.from >= from && d.to <= to));
-    mapped = mapped.add(doc, decorationsBetween(doc, from, to, folded, labels));
+    mapped = mapped.add(doc, decorationsBetween(doc, from, to, folded));
   }
   return mapped;
 }
@@ -145,14 +143,13 @@ function keptFolds(tr: Transaction, folded: ReadonlySet<number>): Set<number> {
   return kept;
 }
 
-const decorateAll = (doc: Node, folded: ReadonlySet<number>, labels: ToggleLabels) =>
-  DecorationSet.create(doc, decorationsBetween(doc, 0, doc.content.size, folded, labels));
+const decorateAll = (doc: Node, folded: ReadonlySet<number>) => DecorationSet.create(doc, decorationsBetween(doc, 0, doc.content.size, folded));
 
-const foldPlugin = (labels: ToggleLabels) =>
+const foldPlugin = () =>
   new Plugin<Folds>({
     key,
     state: {
-      init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set(), labels) }),
+      init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set()) }),
       apply(tr, prev) {
         const flips = Effect.valuesOf(tr, flipFold);
         if (!tr.docChanged && !tr.selectionSet && !flips.length) return prev;
@@ -178,7 +175,7 @@ const foldPlugin = (labels: ToggleLabels) =>
         }
         if (!refold && !tr.docChanged) return prev;
         // Folding or unfolding is rare and draws every toggle again; an edit maps them.
-        const decorations = refold ? decorateAll(tr.doc, folded, labels) : redecorate(tr, prev.decorations, folded, labels);
+        const decorations = refold ? decorateAll(tr.doc, folded) : redecorate(tr, prev.decorations, folded);
         return { folded, decorations };
       },
     },
@@ -188,13 +185,12 @@ const foldPlugin = (labels: ToggleLabels) =>
   });
 
 /** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins at a toggle's edges, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
-export const folding = (labels: Partial<ToggleLabels> = {}) =>
-  Prec.high(
-    union(
-      plugins.of(foldPlugin({ ...english, ...labels })),
-      toggleFold.keymap,
-      enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
-      deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
-      deleteForward.handler(joinForwardAcrossToggle),
-    ),
-  );
+export const folding = Prec.high(
+  union(
+    plugins.of(foldPlugin()),
+    toggleFold.keymap,
+    enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
+    deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
+    deleteForward.handler(joinForwardAcrossToggle),
+  ),
+);

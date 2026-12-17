@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { union } from "@editor-components/core";
+import { phrases, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -7,7 +7,7 @@ import { undo } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { pageAttrs, pageAttrsOf } from "../src";
-import { PageHeader, PageHeaderLabels, type UsePageHeader, usePageHeader } from "../src/react";
+import { PageHeader, type UsePageHeader, usePageHeader } from "../src/react";
 
 afterEach(cleanup);
 
@@ -25,14 +25,12 @@ function Header() {
   );
 }
 
-test("a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the labels given", async () => {
+test("a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the phrases given", async () => {
   render(
-    <PageHeaderLabels.Provider value={{ coverPosition: "Position", coverPositionValue: (n) => `${n}%` }}>
-      <Editor.Root extension={union(basicSetup(), pageAttrs())}>
-        <Header />
-        <Editor.Content />
-      </Editor.Root>
-    </PageHeaderLabels.Provider>,
+    <Editor.Root extension={union(basicSetup(), pageAttrs(), phrases.of({ "Cover position": "Position", "$1% from the top": "$1%" }))}>
+      <Header />
+      <Editor.Content />
+    </Editor.Root>,
   );
   await act(async () => {});
   expect(document.querySelector("[data-slot=page-header]")!.hasAttribute("data-cover")).toBe(false);

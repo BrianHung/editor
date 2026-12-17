@@ -171,17 +171,11 @@ declare const checklistAttrsOf: (of: {
 }>;
 declare const setChecklist: Command;
 declare const toggleChecked: Command.Named;
-interface ChecklistLabels {
-    checkbox: string;
-}
-interface ChecklistOptions {
-    labels?: Partial<ChecklistLabels> | undefined;
-}
-declare function checklist({ labels }?: ChecklistOptions): _editor_components_core.Extension;
+declare function checklist(): _editor_components_core.Extension;
 declare namespace checklist {
     var markdown: _editor_components_core.Extension;
 }
-export { type ChecklistLabels, type ChecklistOptions, checklist, checklistAttrsOf, setChecklist, toggleChecked };
+export { checklist, checklistAttrsOf, setChecklist, toggleChecked };
 
 // ./click-below
 import * as _editor_components_core from "@editor-components/core";
@@ -417,9 +411,6 @@ import * as prosemirror_model from "prosemirror-model";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
-interface ToggleLabels {
-    toggle: string;
-}
 declare const flatListAttrsOf: (of: {
     readonly attrs: prosemirror_model.Attrs;
 }) => _editor_components_core.AttrsOf<{
@@ -446,18 +437,14 @@ type ItemKind = ListKind | "plain";
 declare const toggleList: ({ kind }: {
     kind: ListKind;
 }) => Command;
-interface ChecklistLabels {
-    checkbox: string;
-}
 interface FlatListOptions {
     toggleTrigger?: ">" | null | undefined;
-    labels?: Partial<ChecklistLabels & ToggleLabels> | undefined;
 }
-declare function flatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension;
+declare function flatList({ toggleTrigger }?: FlatListOptions): _editor_components_core.Extension;
 declare namespace flatList {
     var markdown: _editor_components_core.Extension;
 }
-export { type FlatListOptions, type ItemKind, type ListKind, type ToggleLabels, flatList, flatListAttrsOf, isFolded, toggleFold, toggleFoldAt, toggleList };
+export { type FlatListOptions, type ItemKind, type ListKind, flatList, flatListAttrsOf, isFolded, toggleFold, toggleFoldAt, toggleList };
 
 // ./focus-mode
 import * as _editor_components_core from "@editor-components/core";
@@ -771,21 +758,15 @@ import { EditorState } from "prosemirror-state";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
-interface ToggleLabels {
-    toggle: string;
-}
 declare const isToggleHeading: (state: EditorState, level?: number) => boolean;
 declare const setToggleHeading: ({ level }: {
     level: number;
 }) => Command;
-interface ToggleHeadingOptions {
-    labels?: Partial<ToggleLabels> | undefined;
-}
-declare function collapsibleHeading({ labels }?: ToggleHeadingOptions): _editor_components_core.Extension;
+declare function collapsibleHeading(): _editor_components_core.Extension;
 declare namespace collapsibleHeading {
     var markdown: _editor_components_core.Extension;
 }
-export { type ToggleHeadingOptions, type ToggleLabels, collapsibleHeading, isFolded, isToggleHeading, setToggleHeading, toggleFold, toggleFoldAt };
+export { collapsibleHeading, isFolded, isToggleHeading, setToggleHeading, toggleFold, toggleFoldAt };
 
 // ./toggle-list
 import * as _editor_components_core from "@editor-components/core";
@@ -794,19 +775,15 @@ import { EditorState } from "prosemirror-state";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
-interface ToggleLabels {
-    toggle: string;
-}
 declare const toggleToggleList: Command;
 interface ToggleListOptions {
     trigger?: ">" | null | undefined;
-    labels?: Partial<ToggleLabels> | undefined;
 }
-declare function collapsibleList({ trigger, labels }?: ToggleListOptions): _editor_components_core.Extension;
+declare function collapsibleList({ trigger }?: ToggleListOptions): _editor_components_core.Extension;
 declare namespace collapsibleList {
     var markdown: _editor_components_core.Extension;
 }
-export { type ToggleLabels, type ToggleListOptions, collapsibleList, isFolded, toggleFold, toggleFoldAt, toggleToggleList };
+export { type ToggleListOptions, collapsibleList, isFolded, toggleFold, toggleFoldAt, toggleToggleList };
 
 // ./trailing-node
 import * as _editor_components_core from "@editor-components/core";

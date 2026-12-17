@@ -33,7 +33,7 @@ const extension = union(basicSetup(), autocompletion({ sources: [blocks, people]
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
-Sources are a facet, so any extension can add one: `completionSource.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys, announce })` adds sources and sets the options.
+Sources are a facet, so any extension can add one: `completionSource.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -66,11 +66,10 @@ One query per source is in flight at a time. While it is, the last options stay 
 | Key | `completionKeys.` | |
 |---|---|---|
 | ↑ ↓, Page Up, Page Down | `next`, `previous`, `nextPage`, `previousPage` | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one; in a grid they move a row |
-| → ← | `nextInRow`, `previousInRow` | In a grid (`columns` over 1), move the highlight an option; in a list they move the caret |
+| ← → | `left`, `right` | In a grid (`columns` over 1), move the highlight an option; with `submenuKeys`, → opens the highlighted option's submenu and ← goes back from one; otherwise they move the caret. In right-to-left text the sides swap: ← is the next option and opens a submenu |
 | Enter, Tab | `pick` | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
 | Home, End | `keepCaret` | Kept by a list with a close option, as a menu keeps them; otherwise they move the caret and close it |
 | Escape | `close` | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
-| → ← | `openSubmenu`, `closeSubmenu` | With `submenuKeys`: open the highlighted option's submenu, and go back from one |
 | ⌃Space | `start` | Ask the sources where the cursor is |
 
 The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.keys(["Mod-Enter"])`, or take it off with `.keys([])`, and its key goes on to the editor; `Command.keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
@@ -95,7 +94,7 @@ A list that moves its own highlight, such as emoji-components' picker grid, name
 
 While a named listbox is open, the text has `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. It stays a `textbox`: it never takes `aria-expanded` or `aria-haspopup`, which a textbox doesn't allow, and its role never changes under the caret.
 
-Focus stays in the text, and screen readers follow `aria-activedescendant` on a contenteditable unreliably, so each editor has a live region of its own, out of sight and on the page from the start. As a list opens, and as typing changes its count, it says "Blocks, 12 results" or "Blocks, no results", after the list's `label` where it has one; once the highlight rests for 150ms, "Heading 2, 3 of 12". `announce: { count(count, list), option(option, index, count, list) }` says it in other words, given the list's `label` and `state`, and `announce: false` says nothing.
+Focus stays in the text, and screen readers follow `aria-activedescendant` on a contenteditable unreliably, so each editor has a live region of its own, out of sight and on the page from the start. As a list opens, and as typing changes its count, it says "Blocks, 12 results" or "Blocks, no results", after the list's `label` where it has one; once the highlight rests for 150ms, "Heading 2, 3 of 12". Those are phrases (`"$1, $2 results"`, `"$1, $2 of $3"`), translated with core's `phrases` facet.
 
 The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 
@@ -144,5 +143,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `completionOptionId`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `AnnouncedList`, `Completion`, `CompletionAnnouncements`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `completionOptionId`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
 | `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

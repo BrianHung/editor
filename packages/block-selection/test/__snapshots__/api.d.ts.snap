@@ -40,7 +40,7 @@ interface BlockSelectionOptions {
     marquee?: boolean | undefined;
     margin?: number | undefined;
     typingReplaces?: boolean | undefined;
-    announce?: ((count: number) => string) | false | undefined;
+    announce?: boolean | undefined;
 }
 declare function blockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): _editor_components_core.Extension;
 export { BlockSelection, type BlockSelectionOptions, blockSelection, isBlockSelection, keepBlockSelection };

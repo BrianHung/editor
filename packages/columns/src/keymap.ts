@@ -1,6 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
+import { arrowIsForward } from "@editor-components/core/internal";
 import { hasTitle } from "@editor-components/extensions/block-types";
 import { removeBlocks } from "./commands";
 
@@ -24,7 +25,7 @@ const arrow =
     if (!$cursor) return false;
     const depth = columnDepth($cursor);
     if (!depth) return false;
-    const forward = dir === "down" || dir === "right";
+    const forward = arrowIsForward(view, dir, $cursor.pos);
     const atEdge = forward ? $cursor.parentOffset === $cursor.parent.content.size : $cursor.parentOffset === 0;
     if (view ? !view.endOfTextblock(dir, state) : !atEdge) return false;
     // Another line in this column, in that direction: the browser goes there itself.
@@ -102,7 +103,7 @@ export const columnBackspace: Command = (state, dispatch) => {
   return true;
 };
 
-/** The arrows in columns, in reading order. */
+/** The arrows in columns, in reading order: in right-to-left text ← goes on and → goes back. */
 export const columnKeys: Record<string, Command> = {
   ArrowUp: arrow("up"),
   ArrowLeft: arrow("left"),

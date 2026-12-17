@@ -93,7 +93,7 @@ The button an empty block shows, `[data-slot=media-placeholder]`, that opens its
 
 ### Status
 
-Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads, after it failed, or when it didn't finish. Uploading, a status with `MediaLabels`' uploading, the file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
+Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads, after it failed, or when it didn't finish. Uploading, a status ("Uploading…"), the file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
 
 <PropsTable rows={api.mediaBlockStatusProps} />
 
@@ -117,7 +117,7 @@ Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while 
 
 ### Caption
 
-The caption, the node's content: a `figcaption` with `data-placeholder` (`placeholder`, or `MediaLabels`' caption) while the cursor is in an empty one.
+The caption, the node's content: a `figcaption` with `data-placeholder` (`placeholder`, or the phrase "Write a caption…") while the cursor is in an empty one.
 
 <PropsTable rows={api.mediaBlockCaptionProps} />
 

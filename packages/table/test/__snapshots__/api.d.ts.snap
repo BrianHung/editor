@@ -144,14 +144,8 @@ type controls_RootProps = RootProps;
 declare namespace controls {
     export { controls_Add as Add, type controls_AddProps as AddProps, controls_Corner as Corner, controls_Drop as Drop, controls_Grip as Grip, type controls_GripProps as GripProps, controls_Root as Root, type controls_RootProps as RootProps };
 }
-interface TableControlsLabels {
-    grip: (axis: TableAxis, index: number) => string;
-    addRow: string;
-    addColumn: string;
-}
-declare const TableControlsLabels: react.Context<Partial<TableControlsLabels>>;
 declare function table(options?: TableOptions): _editor_components_core.Extension;
 declare namespace table {
     var views: _editor_components_core.Extension;
 }
-export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, TableControlsLabels, type TableDragProps, type TableLineCommand, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };
+export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };

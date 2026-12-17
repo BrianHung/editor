@@ -1,19 +1,17 @@
 // .
 import * as react from "react";
 import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect, RefCallback } from "react";
-import { EditorMode, Extension, Content as Content$1, Command, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
+import { Extension, Content as Content$1, EditorMode, Command, Compartment, EffectType, TransactionUpdate, KeyBindings, Direction } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
 export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
     unstyled?: boolean | undefined;
 };
-type ModeLabels = Record<EditorMode, string>;
-declare const ModeLabels: react.Context<Partial<ModeLabels>>;
 declare function Content({ unstyled, as, ...given }: ContentProps): react.JSX.Element;
 interface ProviderProps {
     view: EditorView | null;
@@ -118,7 +116,10 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePortalContainer };
+type Say = (english: string, ...insert: unknown[]) => string;
+declare function usePhrase(): Say;
+declare function useTextDirection(): Direction;
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type Say, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

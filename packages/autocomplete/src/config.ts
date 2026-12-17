@@ -1,5 +1,4 @@
 import { combineConfig, Facet, type Filled } from "@editor-components/core";
-import { type CompletionAnnouncements, defaultAnnouncements } from "./announce";
 import type { CompletionSource } from "./types";
 
 /** Options for `autocompletion`. */
@@ -16,12 +15,6 @@ export interface AutocompleteOptions {
    * Escape closes the whole list. Default false.
    */
   submenuKeys?: boolean | undefined;
-  /**
-   * What a screen reader hears, from a live region of the editor's own, while a list is on screen:
-   * how many options it has as it opens ("12 results", "No results"), and the highlighted one once
-   * the highlight rests ("Heading 2, 3 of 12"). False says nothing.
-   */
-  announce?: CompletionAnnouncements | false | undefined;
 }
 
 /** The options besides the sources, each set. */
@@ -36,7 +29,7 @@ export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>
   combine: (inputs) =>
     combineConfig(
       inputs,
-      { activateOnTyping: true, closeOnBlur: true, submenuKeys: false, announce: defaultAnnouncements },
-      { activateOnTyping: first, closeOnBlur: first, submenuKeys: first, announce: first },
+      { activateOnTyping: true, closeOnBlur: true, submenuKeys: false },
+      { activateOnTyping: first, closeOnBlur: first, submenuKeys: first },
     ),
 });

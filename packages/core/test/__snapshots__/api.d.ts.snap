@@ -186,6 +186,12 @@ declare namespace mode {
 declare const setMode: (mode: EditorMode) => Command$1;
 declare function modeOf(state: EditorState): EditorMode;
 declare const isEditable: (state: EditorState) => boolean;
+type Phrases = Readonly<Record<string, string>>;
+declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
+declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
+type Direction = "ltr" | "rtl";
+declare function textDirection(view: EditorView): Direction;
+declare function textDirectionAt(view: EditorView, pos: number): Direction;
 type Named = {
     string: string;
     number: number;
@@ -273,7 +279,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type KeyBindings, type MarkComponent, type ModeOptions, type NodeAttrSpec, type NodeComponent, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, combineConfig, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, getHTML, getText, indent, inputRule, insertNode, isActive, isEditable, keymap, markComponents, markSpecs, mode, modeOf, nodeAttr, nodeComponents, nodeSpecs, nodeViews, onEffect, outdent, parseContent, plugins, redo, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type Direction, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type KeyBindings, type MarkComponent, type ModeOptions, type NodeAttrSpec, type NodeComponent, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, combineConfig, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, getHTML, getText, indent, inputRule, insertNode, isActive, isEditable, keymap, markComponents, markSpecs, mode, modeOf, nodeAttr, nodeComponents, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugins, redo, setBlockType, setContent, setMode, textDirection, textDirectionAt, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { EditorState, Command, Plugin, Transaction, Selection } from "prosemirror-state";
@@ -487,4 +493,10 @@ interface InsertParagraphOptions {
 declare const insertParagraph: (pos: number, { type, content }?: InsertParagraphOptions) => Command;
 declare function ariaKeyShortcuts(keys: readonly string[]): string;
 declare const keepsBlockMarks: Facet<boolean, boolean>;
-export { type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, allowDocChange, ariaKeyShortcuts, blockMarks, bookkeeping, changedMapping, changedRanges, directEdit, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditorError, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, setUndoGroup, skipHistory, skipsHistory, textSlice, undoGroupOf, watchCompositions };
+type Phrases = Readonly<Record<string, string>>;
+declare function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string;
+type Direction = "ltr" | "rtl";
+declare function directionOf(element: Element): Direction;
+type ArrowDirection = "left" | "right" | "up" | "down";
+declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
+export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, allowDocChange, ariaKeyShortcuts, arrowIsForward, blockMarks, bookkeeping, changedMapping, changedRanges, directEdit, directionOf, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditorError, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, setUndoGroup, skipHistory, skipsHistory, textSlice, translate, undoGroupOf, watchCompositions };

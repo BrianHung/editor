@@ -1,5 +1,5 @@
 import { type Command, indent, keymap, nodeSpecs, nodeViews, outdent, plugins, Prec, union } from "@editor-components/core";
-import { isDOMElement } from "@editor-components/core/internal";
+import { arrowIsForward, isDOMElement } from "@editor-components/core/internal";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -156,12 +156,12 @@ const arrowVertical =
     return true;
   };
 
-/** ↓ on the last line of the last row, and → at the end of the last cell, leave the table. */
+/** ↓ on the last line of the last row, and → at the end of the last cell (← in right-to-left text), leave the table. */
 const arrowOut =
-  (key: "down" | "right"): Command =>
+  (key: "down" | "left" | "right"): Command =>
   (state, dispatch, view) => {
     const at = tableEnd(state);
-    if (!at || !(key === "down" ? at.lastRow : at.atEnd)) return false;
+    if (!at || !(key === "down" ? at.lastRow : at.atEnd && arrowIsForward(view, key, state.selection.head))) return false;
     if (key === "down" && view && !view.endOfTextblock("down")) return false;
     return exitTable(state, dispatch);
   };
@@ -207,7 +207,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
         keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
-        keymap.of({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
+        keymap.of({ ArrowDown: arrowOut("down"), ArrowLeft: arrowOut("left"), ArrowRight: arrowOut("right") }),
       ),
     ),
     blockType.of({

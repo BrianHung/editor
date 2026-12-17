@@ -67,7 +67,7 @@ The parts are headless: they render no classes, and position nothing.
 | `BlockHandle.Add` | `<button>`, `data-slot="block-handle-add"` | Adds an empty block below the handle's (⌥-click, above), another item beside a list item, and puts the cursor in it. `insertText` types text into it as a person would: `"/"` opens a slash menu. |
 | `BlockHandle.Drag` | `<button>`, `data-slot="block-handle-drag"`, `data-dragging` | Drags the block. A click, not the press that may start a drag, selects the block and opens the menu. Give it `render={<Menu.Trigger />}` so the same button opens the menu. |
 
-Both take `render`, as Base UI's parts do: an element to render instead of the `<button>`, with the part's props over its own. Their words are `BlockHandleLabels` ("Add a block below", "Block options"): `<BlockHandleLabels.Provider value={{ add: "Ajouter un bloc" }}>`.
+Both take `render`, as Base UI's parts do: an element to render instead of the `<button>`, with the part's props over its own. Their names, "Add a block below" and "Block options", are phrases: translate them with core's `phrases.of({ "Add a block below": "Ajouter un bloc" })`.
 
 `useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `popupProps`, `partProps` and `dragProps`.
 
@@ -82,7 +82,7 @@ The state is plain ProseMirror: `blockHandleOf(state)` (the menu and dragging), 
 | Import | Contents |
 |---|---|
 | `@editor-components/block-handle` | `blockHandle`, `blockHandleOf`, `blockHoverOf`, `BlockHover`, `BlockHandleState`, `openBlockMenu`, `openBlockMenuAtPointer`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
-| `@editor-components/block-handle/react` | `useBlockHandle`, `BlockHandle` (`Root`, `Add`, `Drag`), `BlockHandleLabels`, `UseBlockHandle` |
+| `@editor-components/block-handle/react` | `useBlockHandle`, `BlockHandle` (`Root`, `Add`, `Drag`), `UseBlockHandle` |
 
 ## License
 

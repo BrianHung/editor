@@ -13,3 +13,5 @@ export { type EditorErrorOptions, editorError, isEditorError, logWarning } from 
 export { ariaKeyShortcuts, insertParagraph, type InsertParagraphOptions } from "./commands";
 export { blockMarks } from "./config";
 export { keepsBlockMarks } from "./node-marks";
+export { translate } from "./phrases";
+export { type ArrowDirection, arrowIsForward, directionOf } from "./direction";

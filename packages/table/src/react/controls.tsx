@@ -1,9 +1,8 @@
 import type { TableAxis } from "@editor-components/table";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { defaultAction, keepFocus } from "@editor-components/react";
+import { defaultAction, keepFocus, usePhrase } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
-import { useTableControlsLabels } from "./labels";
 import type { UseTableControls } from "./use-table-controls";
 import { editorError } from "@editor-components/core/internal";
 
@@ -43,7 +42,7 @@ export interface GripProps extends useRender.ComponentProps<"button"> {
  */
 export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axis, onClick, onMouseDown, render, ...props }, ref) {
   const { hovered: h, menu, setMenuOpen, dragging, moving, getMoveProps } = useControls("Grip");
-  const labels = useTableControlsLabels();
+  const say = usePhrase();
   const line = h && (axis === "row" ? h.row : h.column);
   const active = menu?.line.axis === axis;
   return useRender({
@@ -59,7 +58,7 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
           type: "button",
           "aria-haspopup": "menu",
           "aria-expanded": active,
-          "aria-label": line ? labels.grip(axis, line.index) : undefined,
+          "aria-label": line ? (axis === "row" ? say("Row $1 options", line.index + 1) : say("Column $1 options", line.index + 1)) : undefined,
           ...getMoveProps(axis),
         },
         props,
@@ -85,7 +84,7 @@ export interface AddProps extends useRender.ComponentProps<"button"> {
  */
 export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, onClick, onMouseDown, render, ...props }, ref) {
   const { hovered: h, append, dragging, getDragProps } = useControls("Add");
-  const labels = useTableControlsLabels();
+  const say = usePhrase();
   const lastColumn = !!h && h.column.index === h.column.count - 1;
   const near = axis === "column" ? lastColumn : !!h && h.row.index === h.row.count - 1 && !lastColumn;
   return useRender({
@@ -95,7 +94,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
     state: { axis, near, dragging: !!dragging?.includes(axis) },
     defaultTagName: "button",
     props: {
-      ...mergeProps<"button">({ type: "button", "aria-label": axis === "row" ? labels.addRow : labels.addColumn, ...getDragProps([axis]) }, props),
+      ...mergeProps<"button">({ type: "button", "aria-label": axis === "row" ? say("Add a row") : say("Add a column"), ...getDragProps([axis]) }, props),
       "data-slot": "table-add",
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, () => append(axis)),

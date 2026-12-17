@@ -2,33 +2,8 @@ import { facetValue } from "@editor-components/core";
 import { embedProvider } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
-import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
-import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState, useSyncExternalStore } from "react";
-
-/** The words embeds show; their captions take `MediaLabels`' from `@editor-components/media/react`. */
-export interface EmbedLabels {
-  /** An embed with no link yet: the button that opens its picker. */
-  addEmbed: string;
-  /** An embed whose link no provider takes: said above the link. */
-  unsupported: string;
-  /** A frame still loading, for screen readers. */
-  loading: string;
-}
-
-const english: EmbedLabels = {
-  addEmbed: "Embed a link",
-  unsupported: "This link can't be embedded",
-  loading: "Loading embed",
-};
-
-/** Other words for any of them: `<EmbedLabels.Provider value={{ … }}>`; the rest stay English. */
-export const EmbedLabels = createContext<Partial<EmbedLabels>>({});
-
-/** The words in use: the provider's, and English for the rest. */
-export function useEmbedLabels(): EmbedLabels {
-  const words = useContext(EmbedLabels);
-  return useMemo(() => ({ ...english, ...words }), [words]);
-}
+import { type NodeViewComponentProps, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { type CSSProperties, forwardRef, useMemo, useState, useSyncExternalStore } from "react";
 
 /** The narrowest and shortest a dragged frame gets, in CSS pixels. */
 const MIN_EMBED_WIDTH = 160;
@@ -42,13 +17,13 @@ const unchanging = () => () => {};
 /** The frame of a link a provider takes, or the link alone when none does. */
 function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrameAttrs> | null; loading: boolean; onLoad: (src: string) => void }) {
   const block = useMediaBlock();
-  const labels = useEmbedLabels();
+  const say = usePhrase();
   const url = block.src;
   if (!frame) {
     const href = parseEmbedURL(url)?.href;
     return (
       <div data-slot="embed-unsupported">
-        <span>{labels.unsupported}</span>
+        <span>{say("This link can't be embedded")}</span>
         {href ? (
           <a href={href} target="_blank" rel="noopener noreferrer">
             {url}
@@ -73,7 +48,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
         title={frame.title}
         allowFullScreen={frame.allow.includes("fullscreen") || undefined}
         aria-busy={loading || undefined}
-        aria-label={loading ? labels.loading : undefined}
+        aria-label={loading ? say("Loading embed") : undefined}
         onLoad={() => onLoad(frame.src)}
       />
       <MediaBlock.Shield />
@@ -88,7 +63,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  * under a `[data-slot=media-shield]` that takes the pointer while it isn't selected.
  */
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
-  const labels = useEmbedLabels();
+  const say = usePhrase();
   const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
   const providers = useEditorState((state) => facetValue(state, embedProvider));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
@@ -123,7 +98,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
       data-loading={loading ? "" : undefined}
     >
       <MediaBlock.Frame>
-        {url ? <Frame frame={frame} loading={loading} onLoad={setLoaded} /> : <MediaBlock.Placeholder>{labels.addEmbed}</MediaBlock.Placeholder>}
+        {url ? <Frame frame={frame} loading={loading} onLoad={setLoaded} /> : <MediaBlock.Placeholder>{say("Embed a link")}</MediaBlock.Placeholder>}
         {url && frame && !aspect && <MediaBlock.Resize side="bottom" />}
       </MediaBlock.Frame>
       <MediaBlock.Caption>{children}</MediaBlock.Caption>

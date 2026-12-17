@@ -4,7 +4,7 @@ import { blockType, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
-import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
+import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, taskText, todoShortcuts, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 import { checklistAttrs, checklistAttrsOf } from "./attrs";
@@ -56,23 +56,11 @@ const pressToTick = () =>
     },
   });
 
-/** Words a to-do's box has, for people who can't see it. */
-export interface ChecklistLabels {
-  /** The box's name, read with whether it is ticked. Default "Done". */
-  checkbox: string;
-}
-
-/** Options for `checklist`. */
-export interface ChecklistOptions {
-  labels?: Partial<ChecklistLabels> | undefined;
-}
-
 /**
  * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
-export function checklist({ labels }: ChecklistOptions = {}) {
-  const checkbox = labels?.checkbox ?? englishCheckbox;
+export function checklist() {
   return union(
     nodeSpecs.of({
       checklist_item: {
@@ -94,7 +82,7 @@ export function checklist({ labels }: ChecklistOptions = {}) {
         toDOM: (node) => [
           "div",
           { "data-node": "checklist_item", "data-checked": String(checklistAttrsOf(node).checked) },
-          ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkbox), contenteditable: "false" }],
+          ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkboxName), contenteditable: "false" }],
           ["div", { "data-slot": "checklist-text" }, 0],
         ],
       },
@@ -104,6 +92,7 @@ export function checklist({ labels }: ChecklistOptions = {}) {
     todoShortcuts,
     inputRule.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
     plugins.of(pressToTick()),
+    namedBoxes("checklist_item"),
     blockType.of({
       ...listTypes.task,
       group: "list",

@@ -53,6 +53,8 @@ An extension is an opaque value made of facet inputs. Everything an extension ho
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `isRemoteTransaction` (from `@editor-components/core/binding`) | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 | `attrsReader`, `AttrsOf` | Typed reads of a node's attributes from its spec, with no cast. |
+| `phrases`, `phrase`, `Phrases` | Translations of every word the packages show or announce, and a phrase in a state's words. See [Phrases](#phrases). |
+| `textDirection`, `textDirectionAt`, `Direction` | Which way the editor's text, or a line of it, runs, read from the DOM. See [Direction](#direction). |
 
 `getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
 
@@ -263,6 +265,40 @@ const ids = plugins.of(
   }),
 );
 ```
+
+## Phrases
+
+Every word the packages show or announce, from a node view's placeholder to a button's `aria-label`
+and a live region's "3 blocks selected", is a phrase, as in CodeMirror: the English is written at the
+call site and is the key, so English needs no setup and there is no catalogue of keys. A translation
+is an input to the `phrases` facet, a record of English to the words to show instead, so it reaches
+`toDOM`, node views, plugin views and announcements as well as React parts (`usePhrase()` in
+`@editor-components/react` reads the same facet). A record at a higher precedence wins; a phrase no
+record has stays English.
+
+```ts
+import { createState, phrase, phrases, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+
+const german = phrases.of({ "Add a block below": "Block darunter hinzufügen", "$1 of $2": "$1 von $2" });
+const state = createState(union(basicSetup(), german));
+
+phrase(state, "$1 of $2", 3, 12); // "3 von 12"
+```
+
+`$1`, `$2`… in a phrase are replaced by the arguments after it, a lone `$` is `$1`, and `$$` is a
+dollar sign. Inside a compartment, `compartment.reconfigure(phrases.of(…))` changes the language while the
+editor runs.
+
+## Direction
+
+Which way text runs comes from the DOM, as CodeMirror's `view.textDirection` does: a `dir`
+attribute or CSS `direction` on the editor or anything around it. `textDirection(view)` reads the
+editor's, and `textDirectionAt(view, pos)` a line's, for a block with a `dir` of its own. The
+packages read it where a side matters: ← and → that leave an equation, a captioned block, a column
+or a table, or move through a completion grid or into a submenu, go backward and forward by it (in
+right-to-left text ← goes forward, as CodeMirror's `cursorCharLeft` does), and a block's handle and
+a menu's alignment follow it (`useTextDirection()` in `@editor-components/react`).
 
 ## Diagnostics
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEditorView, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
+import { useEditorView, useIsomorphicLayoutEffect, useTextDirection, type VirtualAnchor } from "@editor-components/react";
 import { createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { tokenPx } from "@/components/ui/editor-menu";
 
@@ -59,7 +59,7 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
 
 /**
  * Where a menu at the query's `chip` opens, by its own `props` over the nearest `MenuPlacement`'s:
- * props for Base UI's `Popover.Positioner`. A `submenu` shows in the list's place: on the side the
+ * props for Base UI's `Popover.Positioner`, with the editor's `dir`. A `submenu` shows in the list's place: on the side the
  * list took, flipped or not, rather than flipping back to the preferred side because it is shorter.
  */
 export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: { chip: VirtualAnchor | null; submenu: boolean }) {
@@ -71,6 +71,8 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
   const clearance = props.clearance ?? placed.clearance ?? null;
   const sideOffset = props.sideOffset ?? placed.sideOffset;
   const alignOffset = props.alignOffset ?? placed.alignOffset;
+  // The text's direction, so the menu starts where the line does: at the chip's right edge in right-to-left text.
+  const dir = useTextDirection();
   const anchor = useMemo(() => {
     if (element) return followChip && chip ? clearOf(chip, element) : element;
     return clearance && chip ? clearOf(chip, clearance) : chip;
@@ -86,6 +88,7 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
 
   return {
     ref,
+    dir,
     anchor,
     side: (submenu && kept) || (props.side ?? placed.side ?? "bottom"),
     align: "start",

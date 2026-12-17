@@ -1,10 +1,9 @@
 import { imageAttrsOf } from "#internal";
 import { isSafeMediaSrc } from "@editor-components/media";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { forwardRef, useState } from "react";
 import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
-import { useMediaLabels } from "./labels";
 
 /** The narrowest a dragged image gets, in CSS pixels. */
 const MIN_IMAGE_WIDTH = 64;
@@ -12,11 +11,11 @@ const MIN_IMAGE_WIDTH = 64;
 /** The picture, or the file uploading into it, with its handles; while another peer uploads it, only its status; why, in its place, when its source doesn't load. */
 function Picture() {
   const block = useMediaBlock();
-  const labels = useMediaLabels();
+  const say = usePhrase();
   // The source that didn't load: a new one is tried again.
   const [broken, setBroken] = useState<string | null>(null);
   const { alt, title } = imageAttrsOf(block.node);
-  if (block.status === "empty") return <Placeholder>{labels.addImage}</Placeholder>;
+  if (block.status === "empty") return <Placeholder>{say("Add an image")}</Placeholder>;
   if (block.src && block.src === broken)
     return (
       <>
@@ -29,7 +28,7 @@ function Picture() {
       {block.src && isSafeMediaSrc(block.src, "image") && (
         <img
           src={block.src}
-          alt={block.preview ? labels.uploading : (alt ?? undefined)}
+          alt={block.preview ? say("Uploading…") : (alt ?? undefined)}
           title={title ?? undefined}
           draggable={false}
           onError={() => setBroken(block.src)}

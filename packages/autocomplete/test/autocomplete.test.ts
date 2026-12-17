@@ -1,4 +1,4 @@
-import { Command, Compartment, Effect, mode, nodeSpecs, setMode, union } from "@editor-components/core";
+import { Command, Compartment, Effect, mode, nodeSpecs, phrases, setMode, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
@@ -333,23 +333,9 @@ test("while a named list is open the text points into it and stays a textbox, an
   expect(region?.isConnected).toBe(false);
 });
 
-test("with announce: false the editor has no live region", () => {
-  current = setup(union(basicSetup(), autocompletion({ sources: [slash], announce: false })));
-  expect(document.querySelector("[data-slot=autocomplete-announcer]")).toBeNull();
-});
-
-test("an announcement in other words is given the list it is about", async () => {
+test("announcements are said in the editor's phrases", async () => {
   const { type, press, run } = (current = setup(
-    union(
-      basicSetup(),
-      autocompletion({
-        sources: [slash],
-        announce: {
-          count: (count, list) => `${count} in ${list.label}`,
-          option: (option, _index, _count, list) => `${list.label}: ${option.completion.label}`,
-        },
-      }),
-    ),
+    union(basicSetup(), autocompletion({ sources: [slash] }), phrases.of({ "$1, $2 results": "$2 in $1", "$1, $2 of $3": "$1 ($2/$3)" })),
   ));
   const said = () => document.querySelector("[data-slot=autocomplete-announcer]")?.textContent;
   type("/h");
@@ -361,7 +347,7 @@ test("an announcement in other words is given the list it is about", async () =>
     expect(said()).toBe("2 in Blocks");
     press("ArrowDown");
     vi.advanceTimersByTime(150);
-    expect(said()).toBe("Blocks: Heading 2");
+    expect(said()).toBe("Heading 2 (2/2)");
   } finally {
     vi.useRealTimers();
   }

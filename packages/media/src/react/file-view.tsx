@@ -1,8 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { forwardRef } from "react";
 import { Frame, Placeholder, Root } from "./block";
-import { useMediaLabels } from "./labels";
 import { type UseFileBlock, useFileBlock } from "./use-file";
 
 /** Props for `MediaBlock.FileRow`; its `children` follow the row's link (a menu of your own, say), once there is a file. */
@@ -31,14 +30,14 @@ export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow
 });
 
 function FileLink({ file }: { file: UseFileBlock }) {
-  const labels = useMediaLabels();
+  const say = usePhrase();
   const name = <span data-slot="file-name">{file.name}</span>;
-  if (file.status === "empty") return <Placeholder>{labels.addFile}</Placeholder>;
+  if (file.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
   if (file.status === "uploading")
     return (
       <span data-slot="file-link" role="status">
         {name}
-        <progress data-slot="file-progress" aria-label={`${labels.uploading} ${file.name}`} max={1} value={file.progress ?? undefined} />
+        <progress data-slot="file-progress" aria-label={say("Uploading $1", file.name)} max={1} value={file.progress ?? undefined} />
       </span>
     );
   if (file.status === "failed" || file.status === "stale")
@@ -46,15 +45,15 @@ function FileLink({ file }: { file: UseFileBlock }) {
       <span data-slot="file-link" data-state={file.status}>
         {name}
         <span data-slot="file-error" role="alert">
-          {file.status === "stale" ? labels.stale : labels.failed}
+          {file.status === "stale" ? say("Upload didn't finish") : say("Upload failed")}
         </span>
         {file.canRetry ? (
           <button type="button" data-slot="file-retry" disabled={!file.editable} onClick={file.retry}>
-            {labels.retry}
+            {say("Retry")}
           </button>
         ) : (
           <button type="button" data-slot="file-remove" disabled={!file.editable} onClick={file.remove}>
-            {labels.remove}
+            {say("Remove")}
           </button>
         )}
       </span>

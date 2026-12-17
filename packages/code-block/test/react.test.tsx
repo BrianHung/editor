@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { phrases, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -8,7 +8,7 @@ import { toggleCodeCaptionAt } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { afterEach, expect, test } from "vitest";
-import { CodeBlock, CodeBlockLabels, codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
+import { CodeBlock, codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
 
 afterEach(cleanup);
 
@@ -118,19 +118,20 @@ function Header() {
   );
 }
 
-test("a header's parts take a button's props, children and labels, and run handlers given to them", async () => {
+test("a header's parts take a button's props, children and translated names, and run handlers given to them", async () => {
   clicks.length = 0;
   render(
-    <CodeBlockLabels.Provider value={{ language: "Langue", wrap: "Retour à la ligne" }}>
-      <Editor.Root extension={union(basicSetup(), codeBlock.views({ header: Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
-        <Probe />
-        <Editor.Content />
-        <Menu />
-      </Editor.Root>
-    </CodeBlockLabels.Provider>,
+    <Editor.Root
+      extension={union(basicSetup(), codeBlock.views({ header: Header }), phrases.of({ "Language: $1": "Langue : $1", "Wrap code": "Retour à la ligne" }))}
+      defaultContent='<pre data-language="ts"><code>a</code></pre>'
+    >
+      <Probe />
+      <Editor.Content />
+      <Menu />
+    </Editor.Root>,
   );
   await act(async () => {});
-  const language = screen.getByRole("button", { name: "Langue: TypeScript" });
+  const language = screen.getByRole("button", { name: "Langue : TypeScript" });
   expect(language.className).toBe("lang");
   expect(language.textContent).toBe("TS");
   await act(async () => void fireEvent.click(language));

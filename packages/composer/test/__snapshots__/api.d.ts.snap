@@ -189,22 +189,6 @@ declare const composer_Stop: typeof Stop;
 declare namespace composer {
     export { composer_Attachment as Attachment, composer_AttachmentEdit as AttachmentEdit, composer_AttachmentError as AttachmentError, composer_AttachmentLines as AttachmentLines, composer_AttachmentName as AttachmentName, composer_AttachmentPreview as AttachmentPreview, composer_AttachmentProgress as AttachmentProgress, type composer_AttachmentProps as AttachmentProps, composer_AttachmentRemove as AttachmentRemove, composer_AttachmentRetry as AttachmentRetry, composer_AttachmentSize as AttachmentSize, composer_Attachments as Attachments, type composer_AttachmentsProps as AttachmentsProps, composer_Cancel as Cancel, composer_Content as Content, type composer_ContentProps as ContentProps, composer_End as End, composer_Expand as Expand, composer_Footer as Footer, composer_Header as Header, type composer_MenuAnchor as MenuAnchor, composer_Root as Root, type composer_RootProps as RootProps, composer_Send as Send, composer_Start as Start, composer_Stop as Stop };
 }
-interface ComposerLabels {
-    send: string;
-    save: string;
-    stop: string;
-    cancel: string;
-    attach: string;
-    attachments: string;
-    remove: string;
-    retry: string;
-    uploading: string;
-    failed: string;
-    expand: string;
-    edit: string;
-    lines: (count: number) => string;
-}
-declare const ComposerLabels: react.Context<Partial<ComposerLabels>>;
 interface UseComposer {
     isEmpty: boolean;
     isMultiline: boolean;
@@ -229,4 +213,4 @@ interface UseComposer {
     setContent(content: Content$1): void;
 }
 declare function useComposer(): UseComposer;
-export { composer as Composer, ComposerLabels, type UseAttachment, type UseComposer, useAttachment, useComposer };
+export { composer as Composer, type UseAttachment, type UseComposer, useAttachment, useComposer };

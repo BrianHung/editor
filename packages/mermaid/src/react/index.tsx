@@ -1,5 +1,6 @@
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { codePreviewOf, type MermaidResult, type RenderMermaidOptions, renderMermaid } from "@editor-components/mermaid";
+import { usePhrase } from "@editor-components/react";
 import { useEffect, useRef, useState } from "react";
 
 /** Props for `MermaidPreview`. */
@@ -22,8 +23,9 @@ function themeFor(element: Element | null): string {
  * The diagram of a Mermaid code block, for `codeBlock({ preview })`, redrawn once typing
  * pauses and showing its error while it can't be drawn.
  */
-export function MermaidPreview({ load, theme, delay = 300, "aria-label": label = "Diagram" }: MermaidPreviewProps) {
+export function MermaidPreview({ load, theme, delay = 300, "aria-label": label }: MermaidPreviewProps) {
   const { node } = useCodeBlock();
+  const say = usePhrase();
   const mode = codePreviewOf(node);
   const code = node.textContent;
   const ref = useRef<HTMLDivElement>(null);
@@ -59,9 +61,9 @@ export function MermaidPreview({ load, theme, delay = 300, "aria-label": label =
     <div ref={ref} data-slot="mermaid" data-mode={mode} aria-busy={result === null || undefined}>
       {result?.svg !== undefined ? (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Mermaid's own SVG, drawn at its strict security level.
-        <div data-slot="mermaid-diagram" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: result.svg }} />
+        <div data-slot="mermaid-diagram" role="img" aria-label={label ?? say("Diagram")} dangerouslySetInnerHTML={{ __html: result.svg }} />
       ) : result?.error !== undefined ? (
-        <p data-slot="mermaid-error">{result.error}</p>
+        <p data-slot="mermaid-error">{say(result.error)}</p>
       ) : null}
     </div>
   );

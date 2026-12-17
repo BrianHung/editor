@@ -1,8 +1,8 @@
 "use client";
 
-import { Composer as ComposerPrimitive, ComposerLabels, useComposer } from "@editor-components/composer/react";
-import { keepFocus } from "@editor-components/react";
-import { type ComponentProps, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
+import { keepFocus, usePhrase } from "@editor-components/react";
+import { type ComponentProps, type ReactElement, type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -92,12 +92,12 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 
 /**
  * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
- * (`useFilePicker`), drawn by the --editor-attach-* tokens. Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
+ * (`useFilePicker`), drawn by the --editor-attach-* tokens. Named "Attach files", a phrase. Not there in a box
  * that takes no files (`composer` without `attachments`).
  */
 export function Attach({ className, children, onClick, onMouseDown, ...props }: ComponentProps<typeof Button>) {
   const [pick, input] = useFilePicker();
-  const label = useContext(ComposerLabels).attach ?? "Attach files";
+  const label = usePhrase()("Attach files");
   const { canAttach } = useComposer();
   if (!canAttach) return null;
   return (

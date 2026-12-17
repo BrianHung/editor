@@ -1,7 +1,7 @@
-import { Command, plugins, Prec } from "@editor-components/core";
-import { ariaKeyShortcuts, isDOMElement } from "@editor-components/core/internal";
+import { Command, phrases, plugins, Prec } from "@editor-components/core";
+import { ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
-import type { TagParseRule } from "prosemirror-model";
+import { DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "./first-line";
 import { flatListAttrsOf } from "../flat-list/attrs";
 import { checklistAttrsOf } from "../checklist/attrs";
@@ -14,8 +14,40 @@ import { checklistAttrsOf } from "../checklist/attrs";
 /** The item's checkbox input: its first child, or first in its first paragraph or label. */
 const boxOf = (li: Element) => li.querySelector(":scope > input[type=checkbox], :scope > :is(p, label, span):first-child > input[type=checkbox]:first-child");
 
-/** What a to-do's box is called in English, for people who can't see it. */
-export const englishCheckbox = "Done";
+/** What a to-do's box is called, for people who can't see it: a phrase, as `toDOM` writes it in HTML. */
+export const checkboxName = "Done";
+
+/**
+ * Where the editor's `phrases` translate "Done", a node view drawing `name` as its `toDOM` does
+ * with its to-do box so named: `toDOM` has no state to translate with. Any change to the node's
+ * markup draws it again. In English there is no node view: `toDOM` already says it.
+ */
+export const namedBoxes = (name: string) =>
+  plugins.of((ctx) => {
+    const said = translate(ctx.facet(phrases), checkboxName, []);
+    if (said === checkboxName) return [];
+    return new Plugin({
+      props: {
+        nodeViews: {
+          [name]: (node, view) => {
+            const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, node.type.spec.toDOM?.(node) ?? ["div", 0]);
+            if (isDOMElement(dom))
+              for (const box of dom.querySelectorAll("[data-slot=checklist-box]")) if (!contentDOM?.contains(box)) box.setAttribute("aria-label", said);
+            let current: Node = node;
+            return {
+              dom,
+              contentDOM: contentDOM ?? null,
+              update: (next: Node) => {
+                if (!next.sameMarkup(current)) return false;
+                current = next;
+                return true;
+              },
+            };
+          },
+        },
+      },
+    });
+  });
 
 /** Whether a list item is a to-do. */
 export const isTaskItem = (li: Element): boolean => li.getAttribute("role") === "checkbox" || boxOf(li) !== null;

@@ -1,8 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { addBlock } from "@editor-components/extensions/block-actions";
-import { defaultAction, keepFocus, useEditorView } from "@editor-components/react";
+import { defaultAction, keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
-import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
 import { editorError } from "@editor-components/core/internal";
 
@@ -47,7 +46,7 @@ export interface AddProps extends useRender.ComponentProps<"button"> {
  */
 export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insertText, onMouseDown, onClick, render, ...props }, ref) {
   const handle = useHandle("Add");
-  const labels = useBlockHandleLabels();
+  const say = usePhrase();
   const view = useEditorView();
   return useRender({
     render,
@@ -55,7 +54,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
     defaultTagName: "button",
     props: {
       type: "button",
-      "aria-label": labels.add,
+      "aria-label": say("Add a block below"),
       "data-slot": "block-handle-add",
       ...props,
       onMouseDown: keepFocus(onMouseDown),
@@ -85,7 +84,7 @@ export type DragProps = useRender.ComponentProps<"button">;
  */
 export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onMouseDown, onDragStart, onClick, render, ...props }, ref) {
   const handle = useHandle("Drag");
-  const labels = useBlockHandleLabels();
+  const say = usePhrase();
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
   const openAtPress = useRef(false);
   return useRender({
@@ -95,7 +94,7 @@ export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onM
     defaultTagName: "button",
     props: {
       type: "button",
-      "aria-label": labels.drag,
+      "aria-label": say("Block options"),
       "data-slot": "block-handle-drag",
       ...props,
       draggable: true,

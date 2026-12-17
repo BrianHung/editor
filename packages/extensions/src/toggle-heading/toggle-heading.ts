@@ -4,7 +4,6 @@ import { InputRule } from "prosemirror-inputrules";
 import { NodeRange } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
 import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
@@ -32,19 +31,13 @@ const backspaceToHeading: Command = (state, dispatch) => {
   return unsetToggleHeading(state, dispatch);
 };
 
-/** Options for `collapsibleHeading`. */
-export interface ToggleHeadingOptions {
-  /** The arrow's name for screen readers. Shared with toggle lists: the first extension's holds. */
-  labels?: Partial<ToggleLabels> | undefined;
-}
-
 /**
  * Toggle headings: a heading whose blocks fold away under it, as a toggle list's do. `> ` at the
  * start of a heading makes it one, as does `setToggleHeading({ level })`; Enter at the end of an
  * open one starts the first block inside, ⌘Enter folds it, and Backspace at its start makes it a
  * plain heading again. Needs heading; works with or without collapsibleList.
  */
-export function collapsibleHeading({ labels }: ToggleHeadingOptions = {}) {
+export function collapsibleHeading() {
   return union(
     nodeSpecs.of({
       toggle_heading: {
@@ -55,7 +48,7 @@ export function collapsibleHeading({ labels }: ToggleHeadingOptions = {}) {
         toDOM: () => ["div", { "data-node": "toggle_heading" }, 0],
       },
     }),
-    folding(labels),
+    folding,
     deleteBackward.handler(backspaceToHeading),
     inputRule.of(
       () =>

@@ -166,7 +166,7 @@ From [Migrating from ProseMirror](https://wordgard.net/docs/prosemirror/), the
 | `inputRules({ rules })` with `InputRule` and `wrappingInputRule` | `InputRule.define(spec)`, `InputRule.wrapping(...)` and `InputRule.textblockType(...)`. A rule is itself an extension and is exported as a named part of its feature (`heading.createOnHash`). | **Copy the naming**: name each rule for what it does, and expose it as a part of its feature (R14). |
 | `keymap({ "Mod-b": cmd })` | One `KeyBinding.of({ key, run, description, group })` per binding. Each binding is an extension, `description` is a phrase, and `group` (`KeyBinding.Group.Inline`, `Block`, `History`) feeds `keyBindingHelp`. `KeyBinding.lookupByDescription` finds a key for a label. | **Copy description and group** when we build key help. We keep record keymaps (`keymap.of({...})`) and named commands. |
 | `prosemirror-collab` | `collab(config)` merged with a namespace: `collab.receive`, `collab.sendableUpdate`, `collab.hasUnsentUpdate`, `collab.getSyncedVersion`, `collab.getClientID` | **Copy the shape**: the sync feature and its functions in one namespace (R15). |
-| `prosemirror-menu`, title strings | `Menu.Button.define({ run, active, enable, label, parent, rank })`. Every string is a `PhraseSet.ref("tag")`. `phrases.translate({...})` and `translatePartial` return extensions, so translation is a facet and works outside React. | **Copy `PhraseSet`**. It is better than a React-only `Labels` context, because node views, `aria-label`s written in `toDOM`, and announcements can be translated too (R37). |
+| `prosemirror-menu`, title strings | `Menu.Button.define({ run, active, enable, label, parent, rank })`. Every string is a `PhraseSet.ref("tag")`. `phrases.translate({...})` and `translatePartial` return extensions, so translation is a facet and works outside React. | **Copy the facet, not the set.** Translation is a facet, so node views, `aria-label`s written in `toDOM`, and announcements are translated too, but the keys are CodeMirror's: the English inline (R37). |
 | `EditorView` | `Wordgard`, with async batched DOM, a drawn cursor and `Wordgard.theme` | No. This is the view. |
 
 **Copy outright:**
@@ -540,13 +540,15 @@ that Base UI and Tailwind can select it.
 *Ours:* `data-node="callout"`, `data-slot="autocomplete-item"`, `data-highlighted`. See
 api-conventions.md, `data-*` attributes.
 
-**R37. A word the interface shows comes from a `PhraseSet` named `<feature>Phrases`, translated with an
-extension.**
-*Because:* Wordgard's `PhraseSet.define({...})`, `phrases.ref("toggle_strong")` and
-`imagePhrases.translate({...})` (`wg/phrases/phraseset.ts`). The translation is a facet, so it reaches
-`toDOM`, node views and announcements, not only React. The words are on the state.
-*Ours:* `mediaPhrases.translatePartial({ caption: "Légende" })`. The `<Feature>Labels` React
-contexts read from it until they are removed.
+**R37. A word the interface shows is a phrase: its English, said through `phrase(state, english)`
+(or `usePhrase()` in React), translated by core's `phrases` facet.**
+*Because:* CodeMirror's `EditorState.phrases` and `state.phrase("Find")`: the English at the call site
+is the key, so there is no catalogue of tags to keep in step and English needs no setup. The
+translation is a facet, as Wordgard's `PhraseSet` is, so it reaches `toDOM`, node views, plugin views
+and announcements, not only React. Wordgard's per-feature sets were weighed and not copied: one flat
+record of English is what a translator fills in.
+*Ours:* `phrases.of({ "Write a caption…": "Légende", "$1 of $2": "$1 sur $2" })`. No `<Feature>Labels`
+context and no `labels` option.
 
 ### Source shape
 

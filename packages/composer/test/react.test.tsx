@@ -13,7 +13,7 @@ import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { addAttachments, continueListOnSend, composer, type SentMessage, sendMessage, sendRule } from "../src";
 import { attachText } from "../src/commands";
-import { Composer, ComposerLabels, useComposer } from "../src/react";
+import { Composer, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
@@ -368,14 +368,10 @@ test("streaming: Stop is drawn, and stops the reply; nothing sends meanwhile; da
   expect(onSend).not.toHaveBeenCalled();
 });
 
-test("Cancel is drawn only while editing; labels come from ComposerLabels", () => {
-  render(
-    <ComposerLabels.Provider value={{ send: "Envoyer" }}>
-      <Box />
-    </ComposerLabels.Provider>,
-  );
+test("Cancel is drawn only while editing", () => {
+  render(<Box />);
   expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Envoyer" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Send" })).toBeTruthy();
 });
 
 /** A part of the app's own: a picker's files into the tray. */

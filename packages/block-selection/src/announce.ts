@@ -1,10 +1,12 @@
+import { phrase } from "@editor-components/core";
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { isBlockSelection } from "./selection";
 
-export const defaultAnnounce = (count: number) => (count === 1 ? "1 block selected" : `${count} blocks selected`);
+const say = (state: EditorState, count: number) => (count === 1 ? phrase(state, "1 block selected") : phrase(state, "$1 blocks selected", count));
 
-/** A live region, out of sight, that says how many blocks are selected as the selection changes. */
-export function announcer(view: EditorView, say: (count: number) => string) {
+/** A live region, out of sight, that says how many blocks are selected as the selection changes, in the editor's words. */
+export function announcer(view: EditorView) {
   const doc = view.dom.ownerDocument;
   const region = doc.createElement("div");
   region.setAttribute("role", "status");
@@ -18,7 +20,7 @@ export function announcer(view: EditorView, say: (count: number) => string) {
       const next = isBlockSelection(selection) ? selection.blocks.length : 0;
       if (next === count) return;
       count = next;
-      region.textContent = next ? say(next) : "";
+      region.textContent = next ? say(view.state, next) : "";
     },
     destroy: () => region.remove(),
   };

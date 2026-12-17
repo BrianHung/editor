@@ -1,9 +1,8 @@
 import type { MathEditMode } from "@editor-components/math";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { type ReactNode, useMemo } from "react";
 import { renderMath } from "./render";
 import { useKatex } from "./use-katex";
-import { useMathLabels } from "./labels";
 
 /** A node view's props, with the open equation's node decoration (`data-editing`) merged in. */
 export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editing"?: MathEditMode | undefined };
@@ -16,7 +15,7 @@ export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editin
  * @internal
  */
 export function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolean) {
-  const labels = useMathLabels();
+  const say = usePhrase();
   const latex = nodeProps.node.textContent;
   const inPlace = props["data-editing"] === "in-place";
   const ready = useKatex();
@@ -24,10 +23,10 @@ export function useMath({ nodeProps, children, ...props }: MathViewProps, block:
   const rendered = useMemo(() => (ready && !empty ? renderMath(latex, block) : null), [ready, empty, latex, block]);
   let content: ReactNode = null;
   let html: string | undefined;
-  if (empty) content = <span data-slot="math-placeholder">{block ? labels.emptyBlock : labels.emptyInline}</span>;
+  if (empty) content = <span data-slot="math-placeholder">{block ? say("Add a TeX equation") : say("New equation")}</span>;
   // Until KaTeX is here, the source stands in.
   else if (!rendered) content = latex;
-  else if (rendered.error) content = <span data-slot="math-placeholder">{block ? rendered.error : labels.invalidInline}</span>;
+  else if (rendered.error) content = <span data-slot="math-placeholder">{block ? rendered.error : say("Invalid equation")}</span>;
   else html = rendered.html;
   const Tag = block ? "div" : "span";
   return {

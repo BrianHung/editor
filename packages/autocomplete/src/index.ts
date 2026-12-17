@@ -4,7 +4,6 @@ import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
 import type { CompletionSource } from "./types";
 
-export type { AnnouncedList, CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
 export { type LabelMatch, type LabelMatchRanges, matchKeyword, matchLabel } from "./match";
 export {
