@@ -153,11 +153,11 @@ export function ChatGPTComposer({
 
   // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
-  // Multiline, or under files (after their row), the text takes a row of its own and the buttons wrap under it.
+  // Multiline, or under files (after their row), the text takes a row of its own, two lines tall at least, and the buttons wrap under it.
   // Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.
   const twoRows =
     "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[10px] group-data-multiline/composer:pr-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
-    "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0";
+    "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:[--editor-min-height:var(--editor-composer-multiline-min-height,1lh)]";
 
   return (
     <StylePortal style="chatgpt">
@@ -174,8 +174,8 @@ export function ChatGPTComposer({
               upload={blobUpload}
               className="relative flex-row flex-wrap items-center border-0"
             >
-              {/* Files above the row, as ChatGPT's: a row of their own. */}
-              <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full">
+              {/* Files above the row, as ChatGPT's: a row of their own, 12px in from the box's corner, the text 25px under it. */}
+              <MessageComposer.Attachments className="order-first mx-0 mt-0 mb-[14px] basis-full">
                 {(attachment) => (attachment.pasted ? <ChatGPTPasted /> : <MessageComposer.Attachment />)}
               </MessageComposer.Attachments>
               <MessageComposer.Start className="contents">
@@ -218,12 +218,12 @@ export function ChatGPTComposer({
 
 /**
  * Pasted text as ChatGPT's chip: a black tile, its first line, and "Show in text field ›", which puts
- * it back, under it; a grey × inside the corner.
+ * it back, under it; a grey × inside the corner. 224 × 60, 14px corners, #303030 in dark, as measured.
  */
 function ChatGPTPasted() {
   return (
     <MessageComposer.PastedAttachment
-      className="max-w-56 pr-8 [--editor-attachment-remove-background:light-dark(#5d5d5d,#afafaf)] [--editor-attachment-remove-foreground:light-dark(#fff,#000)] [--editor-attachment-remove-inset:0.375rem]"
+      className="max-w-56 pr-8 [--editor-attachment-background:light-dark(#f5f5f5,#303030)] [--editor-attachment-radius:14px] [--editor-attachment-size:60px] [--editor-attachment-remove-background:light-dark(#5d5d5d,#afafaf)] [--editor-attachment-remove-foreground:light-dark(#fff,#000)] [--editor-attachment-remove-inset:0.375rem]"
       icon={
         <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
           <SFTextAlignleft size={14} />

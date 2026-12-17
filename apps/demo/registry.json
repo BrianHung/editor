@@ -1203,7 +1203,7 @@
       "title": "Link Dialog",
       "description": "A modal for a link's text and address: Add a link, or Edit with Remove, over the selection or the link at the cursor.",
       "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/link-popover", "@editor-components/react"],
-      "registryDependencies": ["@editor/init"],
+      "registryDependencies": ["@editor/init", "@editor/editor-icons"],
       "files": [
         {
           "path": "registry/link-dialog.tsx",
@@ -1538,7 +1538,6 @@
         "@base-ui/react",
         "@editor-components/autocomplete",
         "@editor-components/code-block",
-        "@editor-components/code-highlights",
         "@editor-components/composer",
         "@editor-components/core",
         "@editor-components/extensions",
@@ -1554,7 +1553,6 @@
         "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",
-        "@editor/guess-language",
         "@editor/message-composer",
         "@editor/sample-data",
         "@editor/style-portal",

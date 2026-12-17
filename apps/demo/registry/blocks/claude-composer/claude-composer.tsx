@@ -1,7 +1,5 @@
 "use client";
 
-import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
-import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
@@ -13,11 +11,9 @@ import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions } from "@editor-components/mentions";
 import { Editor, useEditorState, useFocusChange } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
-import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
-import { guessLanguage } from "@/components/guess-language";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
@@ -58,7 +54,8 @@ const claudeMessage = () =>
     claudeMentionChips,
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
-    // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts with a line after it, highlighted;
+    // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts
+    // with a line after it, in plain grey, as claude.ai doesn't colour code in its box (so no `defineCodeHighlights`);
     // undo a word at a time; **bold** and *italic* show their asterisks while the caret is in them,
     // and `code` and ~~struck~~ drop their markers.
     defineComposer({ attachments: true }),
@@ -77,8 +74,6 @@ const claudeMessage = () =>
       history: { group: undoGrouping.word },
     }),
     defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
-    // A bare fence is highlighted as what it looks like, as Claude's is.
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
   );
 
 function Voice() {
@@ -95,6 +90,15 @@ function Voice() {
 function VoiceWhileTyping() {
   const { isEmpty } = useComposer();
   return isEmpty ? null : <Voice />;
+}
+
+/** Send, ↑ in both boxes as claude.ai draws it; Voice in its place while the box is empty. */
+function Send() {
+  return (
+    <MessageComposer.Send idle={<Voice />}>
+      <SFArrowUp size={14} />
+    </MessageComposer.Send>
+  );
 }
 
 function Dictate() {
@@ -173,10 +177,7 @@ function DockedBox({ box, children }: BoxProps) {
           <Dictate />
           <Microphone />
         </span>
-        {/* ↵ in a conversation, as Claude's reply box draws it. */}
-        <MessageComposer.Send idle={<Voice />}>
-          <SFArrowTurnDownLeft size={14} />
-        </MessageComposer.Send>
+        <Send />
       </MessageComposer.End>
       <ClaudeCompletions />
       {children}
@@ -204,9 +205,7 @@ function NewChatBox({ box, children }: BoxProps) {
           <span className="hidden @max-[400px]/claude-box:contents">
             <ModelMenu />
           </span>
-          <MessageComposer.Send idle={<Voice />}>
-            <SFArrowUp size={14} />
-          </MessageComposer.Send>
+          <Send />
         </MessageComposer.End>
       </MessageComposer.Footer>
       <ClaudeCompletions />

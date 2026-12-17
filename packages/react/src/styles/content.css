@@ -450,6 +450,15 @@
     caret-color: transparent;
   }
 
+  /* The empty image ProseMirror puts after an uneditable node that ends a line, inline as
+     prosemirror-view's own CSS keeps it, over a reset's img rule (Tailwind's preflight makes images
+     blocks), so the caret after a chip stays on the chip's line rather than a line of its own. */
+  img.ProseMirror-separator {
+    display: inline;
+    border: none;
+    margin: 0;
+  }
+
   /*
    * Markers in a box, where a style sets --editor-list-markers: boxed (or boxed-bullets, bullets alone,
    * numbers left the browser's): each item's bullet, number or
@@ -1280,8 +1289,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       font-variant-numeric: var(--editor-list-number-variant);
     }
-    /* A flat list's marker is the box, and its ::before the bullet or number in it. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
+    /* A flat list's marker is the box, and its ::before the bullet or number in it. A plain item has no
+       marker, so its line stays where the blocks beside it are. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind="plain"])) {
       padding-inline-start: var(--editor-list-indent);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {

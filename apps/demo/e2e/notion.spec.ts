@@ -30,6 +30,27 @@ test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and 
   await expect(text).toBeFocused();
 });
 
+test("Shift+Tab on a toggle's first block takes it out flush with the page, the blocks after it under it, as Notion's", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("> tog");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Shift+Tab");
+  const plain = text.locator('[data-list-kind="plain"]');
+  await expect(plain.locator("p")).toHaveText(["inside", "after"]);
+  const x = async (line: string) =>
+    (await text
+      .locator("p", { hasText: new RegExp(`^${line}`) })
+      .last()
+      .boundingBox())!.x;
+  // No marker, so no marker's column: the line where the page's text is, what it took in by a toggle's text.
+  expect(await x("inside")).toBeCloseTo(await x("Launch when"), 0);
+  expect(await x("after")).toBeCloseTo(await x("tog"), 0);
+});
+
 test("text the browser writes itself, as execCommand, autofill and some input methods do, reaches the page, and Space after it runs its Markdown", async ({
   page,
 }) => {

@@ -101,6 +101,22 @@ test("ChatGPT: a pasted table stays a table; a long one is a chip", async ({ pag
   await expect(text.locator("table tr")).toHaveCount(2);
 });
 
+test("ChatGPT: a pasted URL is a globe chip with the whole address, in the text's color, 4.7px after the globe, the caret on its line", async ({ page }) => {
+  const { scene, text } = await box(page, "ChatGPT");
+  await paste(text, { "text/plain": "https://emoji.brianhung.me/docs.md" });
+  const chip = text.locator('[data-node=mention][data-kind="link"]');
+  await expect(chip).toHaveText("https://emoji.brianhung.me/docs.md");
+  // The box stays one row, as ChatGPT's (52px), the caret after the chip rather than on a line of its own.
+  expect((await scene.locator("[data-slot=message-composer]").boundingBox())!.height).toBeCloseTo(52, 0);
+  const [chipColor, textColor] = await chip.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.closest("p")!).color]);
+  expect(chipColor).toBe(textColor);
+  const [globe, address] = await Promise.all([
+    chip.locator("[data-slot=mention-icon] svg").boundingBox(),
+    chip.locator("[data-slot=mention-label]").boundingBox(),
+  ]);
+  expect(address!.x - (globe!.x + globe!.width)).toBeCloseTo(4.7, 0);
+});
+
 test("ChatGPT: a paste under 10,000 characters is text; one past it a chip with the text on its own row under it", async ({ page }) => {
   const { scene, text } = await box(page, "ChatGPT");
   await paste(text, { "text/plain": "x".repeat(6000) });
@@ -186,7 +202,7 @@ test("Claude: a reply's actions show once it has ended, and the mark only under 
   await expect(actions).toHaveCount(replies + 1);
 });
 
-test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
+test("Claude: ```js and Shift+Enter starts code in that language; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("```js");
   await expect(text.locator("pre")).toHaveCount(0);
@@ -195,7 +211,6 @@ test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `
   const code = text.locator("pre");
   await expect(code).toHaveAttribute("data-language", "javascript");
   await expect(code).toHaveText("const a = 1");
-  await expect.poll(() => code.locator("[data-code-token]").count()).toBeGreaterThan(0);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.type("> quoted");
   await expect(text.locator("blockquote")).toHaveText("quoted");
@@ -205,33 +220,18 @@ test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `
   await expect(text.locator("strong, em")).toHaveCount(0);
 });
 
-test("Claude: ``` and a space open code at once, dark in light mode as Claude's, 14/21 on One Dark's panel", async ({ page }) => {
+test("Claude: ``` and a space open code at once, dark in light mode as Claude's, 14/21 on One Dark's panel, in its plain grey", async ({ page }) => {
   const { text } = await box(page, "Claude");
-  await page.keyboard.type("``` const a = 1");
+  await page.keyboard.type('``` const a = "x"; // hi');
   const code = text.locator("pre");
-  await expect(code).toHaveText("const a = 1");
+  await expect(code).toHaveText('const a = "x"; // hi');
+  // claude.ai doesn't colour code in its box: the box has no highlighter to load.
+  await expect(code.locator("[data-code-token]")).toHaveCount(0);
   expect(await code.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color, getComputedStyle(el).borderRadius])).toEqual([
     "rgb(40, 44, 52)",
     "rgb(171, 178, 191)",
     "6px",
   ]);
-});
-
-test("Claude: a bare fence is highlighted as what it looks like, in Claude's colors: names and numbers orange, strings green, comments grey and italic", async ({
-  page,
-}) => {
-  const { text } = await box(page, "Claude");
-  await page.keyboard.type('``` const a = "x"; // hi');
-  const code = text.locator("pre");
-  await expect(code).toHaveText('const a = "x"; // hi');
-  const token = async (word: string) => {
-    const span = code.locator("[data-code-token]", { hasText: word }).first();
-    await expect(span).toBeVisible();
-    return span.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontStyle]);
-  };
-  expect(await token('"x"')).toEqual(["rgb(152, 195, 121)", "normal"]);
-  expect(await token("// hi")).toEqual(["rgb(92, 99, 112)", "italic"]);
-  expect(await token("const")).toEqual(["rgb(171, 178, 191)", "normal"]);
 });
 
 test("ChatGPT: code is highlighted as what it looks like, the fence's word kept in it", async ({ page }) => {

@@ -243,29 +243,13 @@
   }
 
   /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
-   * a dark panel in both modes, One Dark's, in 14/21, padded 8px with 16px around it; code in a line
-   * 13.5px, 1px by 4px in; a quote's rule wide and faint, its text dimmed, 16px in. */
+   * a dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't colour code there), in
+   * 14/21, padded 8px with 16px around it; code in a line 13.5px, 1px by 4px in; a quote's rule wide
+   * and faint, its text dimmed, 16px in. */
   .style-claude {
     --editor-composer-code-block-background: rgb(40 44 52);
     --editor-composer-code-block-foreground: rgb(171 178 191);
     --editor-composer-code-text: rgb(171 178 191);
-    /* As Claude colors code in its box, measured: names and numbers orange, strings green, comments
-       grey and italic; keywords, operators and calls stay the text's */
-    --editor-composer-code-comment: #5c6370;
-    --editor-composer-code-comment-font-style: italic;
-    --editor-composer-code-keyword: currentColor;
-    --editor-composer-code-operator: currentColor;
-    --editor-composer-code-punctuation: rgb(171 178 191);
-    --editor-composer-code-string: #98c379;
-    --editor-composer-code-regex: rgb(86 182 194);
-    --editor-composer-code-number: #d19a66;
-    --editor-composer-code-constant: rgb(209 154 102);
-    --editor-composer-code-function: currentColor;
-    --editor-composer-code-type: rgb(229 192 123);
-    --editor-composer-code-variable: #d19a66;
-    --editor-composer-code-property: rgb(224 108 117);
-    --editor-composer-code-attribute: rgb(209 154 102);
-    --editor-composer-code-tag: rgb(224 108 117);
     --editor-composer-code-inline-font-size: 13.5px;
     --editor-composer-code-inline-padding: 1px 4px;
     --editor-composer-code-inline-radius: 4px;

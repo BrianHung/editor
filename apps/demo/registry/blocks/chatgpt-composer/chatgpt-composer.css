@@ -13,6 +13,20 @@
     --editor-mention-icon-size: 16px;
     --editor-mention-icon-gap: 3px;
   }
+  /* A pasted link's: in the text's color, as ChatGPT's box sets its links (the globe too), the
+     address breaking anywhere at the box's edge while the globe stays with its first character. */
+  .style-chatgpt [data-node="mention"][data-kind="link"] {
+    color: inherit;
+  }
+  /* Its globe in the middle of the icon's box and of the line, as ChatGPT's. */
+  .style-chatgpt [data-node="mention"][data-kind="link"] [data-slot="mention-icon"] svg {
+    margin-inline: auto;
+    translate: 0 -1.35px;
+  }
+  .style-chatgpt [data-node="mention"][data-kind="link"] [data-slot="mention-label"] {
+    white-space: normal;
+    word-break: break-all;
+  }
 
   /* The box's buttons' hints: a dark capsule under the button, its keys in a lighter one. */
   .chatgpt-hint {

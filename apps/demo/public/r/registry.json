@@ -1584,7 +1584,8 @@
         "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
-        "@editor/init"
+        "@editor/init",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -1934,7 +1935,6 @@
         "@base-ui/react@^1.9.0",
         "@editor-components/autocomplete@1.0.0-alpha.1",
         "@editor-components/code-block@1.0.0-alpha.1",
-        "@editor-components/code-highlights@1.0.0-alpha.1",
         "@editor-components/composer@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
@@ -1950,7 +1950,6 @@
         "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",
-        "@editor/guess-language",
         "@editor/message-composer",
         "@editor/sample-data",
         "@editor/style-portal",

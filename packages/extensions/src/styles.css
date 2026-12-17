@@ -587,8 +587,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       font-variant-numeric: var(--editor-list-number-variant);
     }
-    /* A flat list's marker is the box, and its ::before the bullet or number in it. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
+    /* A flat list's marker is the box, and its ::before the bullet or number in it. A plain item has no
+       marker, so its line stays where the blocks beside it are. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind="plain"])) {
       padding-inline-start: var(--editor-list-indent);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {

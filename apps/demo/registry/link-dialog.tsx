@@ -3,6 +3,7 @@ import { linkAt, normalizeHref } from "@editor-components/extensions/link";
 import { editLink } from "@editor-components/link-popover";
 import { useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import { type FormEvent, useMemo, useRef, useState } from "react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 
 /** What the dialog edits: the text it links, where that is, and where the link goes now. */
 interface Draft {
@@ -20,7 +21,7 @@ const button = "h-9 rounded-[8px] px-3 font-bold text-[15px] disabled:opacity-40
  * "Add link" as a dialog rather than a popover by the text: `editLink` (⌘K, or wherever it is bound,
  * and a toolbar's link button) opens it over the editor with the link's text and its address, the
  * selected text (or the link at the caret) filled in. Save puts the text in, linked, as one edit;
- * Cancel or Escape leaves the text as it was. Render it inside the editor, in place of the link popover.
+ * Cancel, the header's × or Escape leaves the text as it was. Render it inside the editor, in place of the link popover.
  */
 export function LinkDialog() {
   const view = useEditorView();
@@ -62,7 +63,15 @@ export function LinkDialog() {
           finalFocus={() => view?.dom ?? true}
           className="fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-(--editor-menu-background) p-7 text-(--editor-foreground) shadow-(--editor-menu-shadow) outline-none"
         >
-          <Dialog.Title className="mb-5 font-bold text-[22px] leading-7">Add link</Dialog.Title>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <Dialog.Title className="font-bold text-[22px] leading-7">Add link</Dialog.Title>
+            <Dialog.Close
+              aria-label="Close"
+              className="-my-1 -mr-2 flex size-9 flex-none items-center justify-center rounded-[8px] text-(--editor-muted) outline-none hover:bg-(--editor-menu-highlight) hover:text-(--editor-foreground) focus-visible:shadow-[0_0_0_2px_var(--editor-focus-ring)]"
+            >
+              <EditorIcons.close aria-hidden className="size-4" />
+            </Dialog.Close>
+          </div>
           <form onSubmit={save} className="flex flex-col gap-4">
             <label className="flex flex-col gap-2 font-bold text-[15px]">
               Text

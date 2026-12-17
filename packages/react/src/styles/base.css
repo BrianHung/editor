@@ -452,6 +452,15 @@
     caret-color: transparent;
   }
 
+  /* The empty image ProseMirror puts after an uneditable node that ends a line, inline as
+     prosemirror-view's own CSS keeps it, over a reset's img rule (Tailwind's preflight makes images
+     blocks), so the caret after a chip stays on the chip's line rather than a line of its own. */
+  img.ProseMirror-separator {
+    display: inline;
+    border: none;
+    margin: 0;
+  }
+
   /*
    * Markers in a box, where a style sets --editor-list-markers: boxed (or boxed-bullets, bullets alone,
    * numbers left the browser's): each item's bullet, number or

@@ -212,18 +212,9 @@ export const pasteLinkAsChip = () =>
       }),
   );
 
-/** The site a link chip names: `chatgpt.com`. */
-function siteOf(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 /**
  * An app's chip: its icon and name in the accent color, one unit the caret steps over; a link's, a
- * globe and its site. People's mentions stay as they are.
+ * globe and its whole address, as ChatGPT's. People's mentions stay as they are.
  */
 export const chatgptMentionChips = defineMentionChips({
   kinds: {
@@ -233,7 +224,8 @@ export const chatgptMentionChips = defineMentionChips({
         return Icon && <Icon size={16} />;
       },
     },
-    link: { icon: () => <SFGlobe size={16} />, label: ({ url }) => siteOf(url ?? "") },
+    // ChatGPT's globe is 12.6px drawn in a 16px box, so the address starts 4.7px after it.
+    link: { icon: () => <SFGlobe size={12.6} />, label: ({ url }) => url },
   },
 });
 
