@@ -218,7 +218,14 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
       const declaration = prop.declarations?.[0];
       // What React's element props bring is the element's to document, not ours.
       if (!declaration || declaration.getSourceFile().fileName.includes("/node_modules/")) {
-        inherited = true;
+        // Base UI's `render`, which every part takes, is ours to point at.
+        if (prop.name === "render" && declaration?.getSourceFile().fileName.includes("@base-ui/react"))
+          rows.push({
+            name: "render",
+            type: "ReactElement | ((props, state) => ReactElement)",
+            description: "What to draw in the part's place, as Base UI's `render`.",
+          });
+        else inherited = true;
         continue;
       }
       if (spec.omit?.includes(prop.name)) continue;

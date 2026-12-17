@@ -448,6 +448,29 @@ theme variables, so no adapter stylesheet is needed.
 | react | `shadcn.css` | removed | The chrome tokens default to shadcn's variables (`var(--popover, light-dark(…))`), so a shadcn app needs no adapter and the `init` item imports one stylesheet fewer. |
 | registry | `scoped-tokens` (`scopedTokens`, `useMenuScope`) | removed | Nothing builds tokens at runtime. |
 
+### Registry on shadcn primitives
+
+The registry's items build on the user's own shadcn/ui parts, declared as `registryDependencies`
+(`button`, `separator`, `input`, `input-group`, `textarea`, `toggle`, `kbd`, `tooltip`, `popover`,
+`dropdown-menu`, `dialog`, `avatar`, `checkbox`), as shadcn's blocks do; a restyled `Button` reaches
+the toolbar. Each `ui` item is one file with `data-slot` on every part, `ref` as a prop and no
+module state. Floating parts the editor anchors (to the selection, the caret, a block) or portals
+into its container keep Base UI's positioner in the item's own file, as shadcn's `combobox` does
+for `anchor`.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| toolbar | `Toolbar.Button`'s `command` required | optional: without one it is only one of the toolbar's controls, for what it renders (`render={<EditorMenuTrigger />}`) | A menu's trigger joins the toolbar's arrow keys through the same part. |
+| extensions/color | (none) | `rememberColor(picked)`, `recentColorsOf(state)`, `applyLastColor`, `PickedColor` (`kind: "color" \| "background"`) | The colors picked lately are each editor's plugin state, not a registry module's, so two editors keep two histories and tests start clean. `applyLastColor` fails before any pick, so ⌘⇧H's own background applies. |
+| react (tokens) | (none) | `--editor-toolbar-font-weight` | A toolbar button over shadcn's `Button` keeps the toolbar's weight rather than `font-medium`. |
+| registry | `editor-menu` in five files (`editor-menu-items`, `editor-submenu`, `editor-menu-surface`, `editor-menu-focus`); `ItemContent`, `OpenSubmenu`, `highlightedMuted`, `scrollFade` exported | one `editor-menu.tsx` on the user's `dropdown-menu` (root, trigger, groups, submenus); `EditorMenuShortcut` and `EditorMenuContentProps` exported, the internals not | One readable file per item, as `dropdown-menu.tsx`. |
+| registry | `calendar` (`components/ui/calendar.tsx`, `Calendar`, `CalendarDayButton`) | `editor-calendar` (`EditorCalendar`, `EditorCalendarDayButton`) | It installed over the user's shadcn `calendar`. |
+| registry | `block-menu-parts`, `block-menu-code`, `block-menu-move-to` files of `block-menu-sections`; `page-header-pickers`, `page-settings-menu` files of `page-header`; `media-picker` a file of `media-controls` | each merged into its item's one file; `block-menu` and `autocomplete-menu` no longer re-export other items' names | One file per item, no item re-exporting another's internals. |
+| registry | `embed-provider-*`, `embed-providers` typed `registry:ui` | `registry:lib`, imported as `@/lib/<name>` | They are data, not components. |
+| registry | `rememberColor`, `useRecentColors`, `applyLastColor` in `color-menu` (module state) | from `@editor-components/extensions/color`; `useEditorState(recentColorsOf)` | No hidden module state. |
+| registry | `toolbarButton` a whole button's classes; `ToolbarSeparator` a styled `div` | `toolbarButton` the toolbar's look over `render={<Button variant="ghost" />}`; `ToolbarSeparator` renders the user's `Separator` | Build on the user's primitives. |
+| registry | `loadDirectory()` and `slackSource` in `slack-composer` (module state) | `new Directory()`, `slackSource(directory)`, `slackMessage(directory)` | Each box loads its own directory. |
+
 ## Kept
 
 | Package | Name | Reason |

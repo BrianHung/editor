@@ -4,13 +4,13 @@ import type { ComponentProps } from "react";
 
 /** docs-ui's props table, with a link to what `render` takes under any table that has it. */
 export function PropsTable({ rows }: ComponentProps<typeof Table>) {
-  const render = rows.some((row) => row.description?.includes("`RenderProp`"));
+  const render = rows.some((row) => row.name === "render");
   return (
     <>
       <Table rows={rows} />
       {render && (
         <p className="mt-2 text-[13px] text-muted-foreground">
-          <C>render</C> takes an element or a function of the part's props: <Link href="/docs/api-conventions/#render">RenderProp</Link>.
+          <C>render</C> takes an element, or a function of the part's props and state: <Link href="/docs/api-conventions/#render">Render</Link>.
         </p>
       )}
     </>

@@ -65,19 +65,21 @@ import { ColorMenu } from "@/components/ui/color-menu";
 </Toolbar.Root>;
 ```
 
-`defineLastColorKey()` makes ⌘⇧H apply the color picked last, ahead of `defineColor`'s yellow background.
+`defineLastColorKey()` makes ⌘⇧H apply the color picked last; before any pick, `defineColor`'s yellow background.
 
 ## Anatomy
 
 `ColorItems` are the menu's items alone, for a menu or submenu of your own:
 
 ```tsx
-import { setBackground, setColor } from "@editor-components/extensions/color";
-import { ColorItems, useRecentColors, useSelectionColors } from "@/components/ui/color-menu";
+import { recentColorsOf, rememberColor, setBackground, setColor } from "@editor-components/extensions/color";
+import { useEditorState } from "@editor-components/react";
+import { ColorItems, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 
 function MyColorMenu() {
   const { text, background } = useSelectionColors();
+  const recent = useEditorState(recentColorsOf);
   return (
     <EditorMenu>
       <EditorMenuTrigger>Color</EditorMenuTrigger>
@@ -85,8 +87,11 @@ function MyColorMenu() {
         <ColorItems
           text={text}
           background={background}
-          recent={useRecentColors()}
-          onText={(color) => setColor(color)(view.state, view.dispatch)}
+          recent={recent}
+          onText={(color) => {
+            rememberColor({ kind: "color", color })(view.state, view.dispatch);
+            setColor(color)(view.state, view.dispatch);
+          }}
           onBackground={(color) => setBackground(color)(view.state, view.dispatch)}
         />
       </EditorMenuContent>
@@ -95,7 +100,7 @@ function MyColorMenu() {
 }
 ```
 
-`rememberColor` notes a pick for "Last used"; `ColorSwatch` draws one color as a letter over its background.
+The colors picked lately are the editor's own state: `rememberColor` from `@editor-components/extensions/color` notes a pick for "Last used", and `recentColorsOf(state)` reads them. `ColorSwatch` draws one color as a letter over its background.
 
 ## API Reference
 
