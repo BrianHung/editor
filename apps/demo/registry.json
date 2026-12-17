@@ -71,7 +71,7 @@
       "name": "editor-tooltip",
       "type": "registry:ui",
       "title": "Editor Tooltip",
-      "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: Base UI's Tooltip, its delay, side and look from the --editor-tooltip-* tokens.",
+      "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: your shadcn Tooltip and Kbd, its delay, side and look from the --editor-tooltip-* tokens.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "kbd", "tooltip"],
       "files": [

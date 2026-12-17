@@ -107,9 +107,10 @@ export interface EditorTooltipProps {
 }
 
 /**
- * A hint over an editor button, after the pointer rests on it or the keys move focus to it: Base
- * UI's Tooltip, styled by the --editor-tooltip-* tokens, its delay, side and gap included, so each
- * style matches its app's: the keys after the label, or under it (--editor-tooltip-direction: column).
+ * A hint over an editor button, after the pointer rests on it or the keys move focus to it: your
+ * shadcn Tooltip with its keys in Kbd, styled by the --editor-tooltip-* tokens, its delay, side and
+ * gap included, so each style matches its app's: the keys after the label, or under it
+ * (--editor-tooltip-direction: column).
  */
 export function EditorTooltip({ command, ...props }: EditorTooltipProps) {
   // Only a command's keys need the editor: a hint without one works on any button.

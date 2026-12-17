@@ -240,12 +240,20 @@ try {
     return { port: server.address().port, tarball, localDep, close: () => server.close() };
   }
 
+  const pinned = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
+
   /** A shadcn app in `work/name`, not yet installed: Tailwind, components.json naming the served registry, and `page`. */
   function shadcnApp(name, { port, tarball, pm, page, overrides = tarball, dependencies = {} }) {
     const config = JSON.parse(sample("installation", "## Components", "components.json"));
     return scaffold(
       name,
-      { tailwindcss: "^4.0.0", "@tailwindcss/vite": "^4.0.0", ...dependencies },
+      // What `shadcn init --base base` installs, which shadcn's own parts import.
+      {
+        tailwindcss: "^4.0.0",
+        "@tailwindcss/vite": "^4.0.0",
+        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, pinned(name)])),
+        ...dependencies,
+      },
       {
         "vite.config.ts": VITE_TAILWIND,
         "src/index.css": '@import "tailwindcss";\n',
@@ -304,7 +312,6 @@ try {
     return found;
   }
 
-  const pinned = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
   const shadcnIn = (dir, args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
 
   const checks = {
