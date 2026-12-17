@@ -1,0 +1,129 @@
+From 87d27e0955df3d2e6fab46677ef648a876f905f5 Mon Sep 17 00:00:00 2001
+From: BrianHung <brianlhung@gmail.com>
+Date: Wed, 16 Dec 2026 20:02:54 -0800
+Subject: [PATCH] Add EditorView.readDOMChange
+
+For code that draws part of the editor's DOM itself and watches it
+with its own MutationObserver: it reads those mutations as the view's
+observer would, and leaves the DOM and its selection for that code to
+reconcile.
+---
+ src/domobserver.ts        | 10 ++++++++++
+ src/index.ts              | 12 ++++++++++++
+ test/webtest-domchange.ts | 38 +++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 59 insertions(+), 1 deletion(-)
+
+diff --git a/src/domobserver.ts b/src/domobserver.ts
+index 4b4f877..a450675 100644
+--- a/src/domobserver.ts
++++ b/src/domobserver.ts
+@@ -106,6 +106,14 @@ export class DOMObserver {
+     if (!view.docView || this.flushingSoon > -1) return
+     let mutations = this.pendingRecords()
+     if (mutations.length) this.queue = []
++    this.read(mutations, readSel, true)
++  }
++
++  // Read the given mutations as a change to the document. When `sync`
++  // is false, the DOM and its selection are left as they are
++  // afterwards, for whoever made the mutations to reconcile.
++  read(mutations: readonly MutationRecord[], readSel: boolean, sync: boolean) {
++    let {view} = this
+     if (readSel) view.domSel.read()
+ 
+     let selChange = !view.domSel.suppress && !view.domSel.synced && !!hasFocusAndSelection(view) &&
+@@ -164,6 +172,7 @@ export class DOMObserver {
+         selectionCollapsed(view.domSel.range) && (newSel = selectionFromDOM(view, view.domSel.range)) &&
+         newSel.eq(Selection.near(view.state.doc.resolve(0), 1))) {
+       view.input.lastFocus = 0
++      if (!sync) return
+       view.domSel.sync()
+       view.scrollToSelection()
+     } else if (from > -1 || selChange) {
+@@ -173,6 +182,7 @@ export class DOMObserver {
+         fixUpBadSafariComposition(view, added)
+       }
+       readDOMChange(this.view, from, to, selChange, typeOver, added)
++      if (!sync) return
+       if (view.docView && view.docView.damage) view.updateState(view.state)
+       else if (selChange) view.domSel.sync()
+     }
+diff --git a/src/index.ts b/src/index.ts
+index 2ee3a86..fffeb34 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -422,6 +422,18 @@ export class EditorView {
+     return doPaste(this, text, null, true, event || new ClipboardEvent("paste"))
+   }
+ 
++  /// Read DOM mutations that the view's own observer did not see as a
++  /// change to the document, running the usual input handling (such
++  /// as [`handleTextInput`](#view.EditorProps.handleTextInput)) and
++  /// dispatching the result. This is for code that draws part of the
++  /// editor's DOM itself and watches it with its own
++  /// `MutationObserver` (which must record `characterDataOldValue`).
++  /// The view leaves the DOM, and the DOM selection, as it finds
++  /// them, so that code can put back what it drew.
++  readDOMChange(mutations: readonly MutationRecord[]) {
++    if (this.docView) this.domObserver.read(mutations, true, false)
++  }
++
+   /// Serialize the given slice as it would be if it was copied from
+   /// this editor. Returns a DOM element that contains a
+   /// representation of the slice as its children, a textual
+diff --git a/test/webtest-domchange.ts b/test/webtest-domchange.ts
+index 0c49774..1e54f0c 100644
+--- a/test/webtest-domchange.ts
++++ b/test/webtest-domchange.ts
+@@ -2,7 +2,7 @@ import ist from "ist"
+ import {eq, doc, p, pre, h1, a, em, img as img_, br, strong, blockquote} from "prosemirror-test-builder"
+ import {EditorState, TextSelection} from "prosemirror-state"
+ import {Step} from "prosemirror-transform"
+-import {Decoration, DecorationSet} from "prosemirror-view"
++import {Decoration, DecorationSet, EditorView} from "prosemirror-view"
+ import {tempEditor, findTextNode, flush} from "./view.js"
+ 
+ const img = img_({src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="})
+@@ -543,3 +543,39 @@ describe("DOM change", () => {
+     ist(view.dom.innerHTML, `<p><span class="a">abc</span></p><p><span class="b">def</span></p>`)
+   })
+ })
++
++describe("EditorView.readDOMChange", () => {
++  function record(view: EditorView, f: () => void) {
++    let observer = new MutationObserver(() => {})
++    observer.observe(view.dom, {childList: true, characterData: true, characterDataOldValue: true, subtree: true})
++    view.domObserver.stop()
++    f()
++    let records = observer.takeRecords()
++    observer.disconnect()
++    view.domObserver.start()
++    return records
++  }
++
++  it("reads mutations the view did not observe", () => {
++    let view = tempEditor({doc: doc(p("hello"))})
++    let records = record(view, () => findTextNode(view.dom, "hello")!.nodeValue = "heLllo")
++    view.readDOMChange(records)
++    ist(view.state.doc, doc(p("heLllo")), eq)
++  })
++
++  it("runs handleTextInput", () => {
++    let seen = ""
++    let view = tempEditor({doc: doc(p("hello")), handleTextInput: (_v, _f, _t, text) => { seen = text; return false }})
++    let records = record(view, () => findTextNode(view.dom, "hello")!.nodeValue = "hellox")
++    view.readDOMChange(records)
++    ist(seen, "x")
++  })
++
++  it("leaves the DOM alone when the change isn't applied", () => {
++    let view = tempEditor({doc: doc(p("hello")), dispatchTransaction: () => {}})
++    let records = record(view, () => findTextNode(view.dom, "hello")!.nodeValue = "heLllo")
++    view.readDOMChange(records)
++    ist(view.state.doc, doc(p("hello")), eq)
++    ist(view.dom.textContent, "heLllo")
++  })
++})
+-- 
+2.54.0 (Apple Git-157)
+
