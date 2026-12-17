@@ -273,8 +273,14 @@ function textblocks(doc: Node): number {
   return count;
 }
 
-/** The tags bookkeeping wrote (`z<n>z`, which no peer types) that `content` holds. */
-const tagsIn = (content: Node | Slice) => new Set(content.content.textBetween(0, content.content.size, "\n").match(/z\d+z/g));
+/** The lines of `content` among `tags`, the ones bookkeeping wrote (`z<n>z`, which no peer types). */
+const tagsIn = (content: Node | Slice, tags: ReadonlySet<string>) =>
+  new Set(
+    content.content
+      .textBetween(0, content.content.size, "\n")
+      .split("\n")
+      .filter((line) => tags.has(line)),
+  );
 
 /**
  * Runs `actions` on `count` peers joined through `binding`: each edits on its own copy, sends what it
@@ -285,6 +291,8 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
   const peers = binding.peers(count);
   // The tags each peer moved out of the page, which its undo and redo must never bring back.
   const movedOut = peers.map(() => new Set<string>());
+  // The tags bookkeeping wrote: a line a peer has since edited (deleted a digit of) is no tag.
+  const written = new Set<string>();
   // Messages sent and not yet delivered: to whom, and what.
   const network: { to: number; update: unknown }[] = [];
   const send = (from: number) => {
@@ -338,23 +346,24 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const others = LETTERS.slice(0, count).filter((_, i) => i !== who);
             const was = view.state.doc;
             const before = others.map((letter) => countOf(was, letter));
-            const tagged = tagsIn(was);
+            const tagged = tagsIn(was, written);
             (kind === "undo" ? peer.undo : peer.redo)(view.state, view.dispatch, view);
             await settle();
             const after = others.map((letter) => countOf(view.state.doc, letter));
-            const tags = tagsIn(view.state.doc);
+            const tags = tagsIn(view.state.doc, written);
             // An undo takes back this peer's own edits: another's text can come back (this peer had deleted it), never go.
             if (kind === "undo" && after.some((n, i) => n < before[i]!))
               throw new Error(`peer ${who}'s undo took away another peer's text: ${others.join(",")} ${before} -> ${after}\n${view.state.doc}`);
-            // Nor bookkeeping, which no history holds, unless it goes with the block it was written in
+            // Nor bookkeeping, which no history holds, unless it goes with a block the undo took away
             // (Loro undoes a split by taking away the block it made). A redo may: a deletion redone
             // over the range it took takes what was written there since.
+            const joined = textblocks(view.state.doc) < textblocks(was);
             const unkept = [...tagged].filter((tag) => !tags.has(tag));
-            if (kind === "undo" && unkept.length && textblocks(view.state.doc) >= textblocks(was))
-              throw new Error(`peer ${who}'s undo took back bookkeeping: ${unkept}\n${view.state.doc}`);
-            // And what this peer moved to another page stays there.
+            if (kind === "undo" && unkept.length && !joined) throw new Error(`peer ${who}'s undo took back bookkeeping: ${unkept}\n${view.state.doc}`);
+            // And what this peer moved to another page stays there, unless it was the half of a split
+            // the undo joins back: a binding's undo of a split puts the text back where it was.
             const back = [...tags].filter((tag) => movedOut[who]!.has(tag) && !tagged.has(tag));
-            if (back.length) throw new Error(`peer ${who}'s ${kind} brought back blocks it had moved out: ${back}\n${view.state.doc}`);
+            if (back.length && !joined) throw new Error(`peer ${who}'s ${kind} brought back blocks it had moved out: ${back}\n${view.state.doc}`);
             break;
           }
           case "flip": {
@@ -362,6 +371,9 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const before = view.state.doc.textContent;
             if (!peer.undo(view.state, view.dispatch, view)) break;
             await settle();
+            // prosemirror-history spends an undo whose edit a move took away on nothing, and keeps
+            // no redo for it: the redo then is of the one before.
+            if (view.state.doc.textContent === before) break;
             peer.redo(view.state, view.dispatch, view);
             await settle();
             if (view.state.doc.textContent !== before)
@@ -376,14 +388,17 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const $block = doc.resolve(pos(b));
             const from = $block.before(1);
             const to = $block.after(1);
-            for (const tag of tagsIn(doc.slice(from, to))) movedOut[who]!.add(tag);
+            for (const tag of tagsIn(doc.slice(from, to), written)) movedOut[who]!.add(tag);
             view.dispatch(directEdit(skipHistory(view.state.tr.delete(from, to))));
             break;
           }
           case "bookkeep": {
-            // A write the editor makes on its own (an upload's address): every mode lets it in as it is, and no undo takes it back.
-            const at = pos(b);
-            if (doc.resolve(at).parent.inlineContent) view.dispatch(bookkeeping(view.state.tr.insertText(`z${index}z`, at)));
+            // A write the editor makes on its own (a block an upload resolves to): every mode lets it in
+            // as it is, and no undo takes it back. At the end of the page, so that no edit of anyone's
+            // own surrounds it, which an undo of that edit would take back with it, in any history.
+            const { paragraph } = view.state.schema.nodes;
+            written.add(`z${index}z`);
+            view.dispatch(bookkeeping(view.state.tr.insert(doc.content.size, paragraph!.create(null, view.state.schema.text(`z${index}z`)))));
             break;
           }
           case "outdent":

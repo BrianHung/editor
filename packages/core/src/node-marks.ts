@@ -13,8 +13,8 @@ import { isRemoteTransaction } from "./remote";
 // given each node's marks as an attribute too.
 
 /**
- * Whether the document's replica keeps marks on blocks (`facets.blockMarks`: a block suggested for
- * deletion). A collaboration binding whose replica can't hold them says false, and what would put
+ * Whether the document's replica keeps marks on blocks (a block suggested for deletion). A
+ * collaboration binding whose replica can't hold them says false, and what would put
  * one there (a suggestion recorded as its blocks replaced) is refused. True by default.
  */
 export const keepsBlockMarks = defineFacet<boolean, boolean>({ combine: (values) => values.every((keeps) => keeps), name: "keepsBlockMarks" });
