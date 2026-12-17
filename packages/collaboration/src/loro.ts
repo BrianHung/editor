@@ -1,5 +1,5 @@
-import { definePlugin, type Extension, union } from "@editor-components/core";
-import type { PeerID } from "loro-crdt";
+import { definePlugin, type Extension, skipsHistory, union } from "@editor-components/core";
+import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
 import {
   type CursorEphemeralStore,
   LoroEphemeralCursorPlugin,
@@ -8,20 +8,81 @@ import {
   loroSyncPluginKey,
   loroUndoPluginKey,
 } from "loro-prosemirror";
+import { Plugin, type Transaction } from "prosemirror-state";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { bindingTransactions } from "./history";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
+/** The origin this editor's writes kept out of the undo history (`skipHistory`) are committed to Loro under. */
+const SKIPPED_ORIGIN = "editor-components:skip-history";
+
+/** Whether `tr` is a write loro-prosemirror makes to Loro: it appends one after any change to the document. */
+const writes = (tr: Transaction) => tr.getMeta(loroSyncPluginKey)?.type === "doc-changed";
+
+/**
+ * Loro's undo manager records every commit not excluded by its origin, and loro-prosemirror commits
+ * each write under one origin of its own, so `addToHistory: false` would mean nothing to it: an
+ * undo would take back an upload's source, or bring back blocks moved to another page while the
+ * host keeps them. So the document the plugin writes through commits a write under
+ * `SKIPPED_ORIGIN` when every change in it skipped the history, and the undo manager of the
+ * editor's `LoroUndoPlugin` excludes that origin. A change a plugin appends counts as the one it
+ * was appended to, and one appended to what the binding drew (a block id for a peer's new block)
+ * isn't this person's to undo.
+ */
+function historyAware<D extends LoroDoc>(doc: D) {
+  let skipping = true;
+  let committing: string | undefined;
+  const commit: D["commit"] = (options) => doc.commit(committing && options ? { ...options, origin: committing } : options);
+  const written = new Proxy(doc, {
+    get(target, key) {
+      if (key === "commit") return commit;
+      const value: unknown = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const excluded = new WeakSet<UndoManager>();
+  // Before loro-prosemirror's plugin, so its state sees each change before that plugin writes it.
+  const plugin = new Plugin({
+    state: {
+      init: () => null,
+      apply(tr) {
+        const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
+        if (writes(tr)) {
+          committing = skipping ? SKIPPED_ORIGIN : undefined;
+          skipping = true;
+        } else if (tr.docChanged) {
+          skipping &&= skipsHistory(root) || root.getMeta(loroSyncPluginKey) !== undefined;
+        }
+        return null;
+      },
+    },
+    view(view) {
+      const exclude = () => {
+        const manager = loroUndoPluginKey.getState(view.state)?.undoManager;
+        if (manager && !excluded.has(manager)) {
+          excluded.add(manager);
+          manager.addExcludeOriginPrefix(SKIPPED_ORIGIN);
+        }
+      };
+      exclude();
+      return { update: exclude };
+    },
+  });
+  return { doc: written, plugin };
+}
+
 /**
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
  * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
- * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's.
+ * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's. A change kept
+ * out of the history (`skipHistory`) is kept out of that undo manager's too.
  */
 export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
+  const { doc, plugin } = historyAware(options.doc);
   return union(
-    definePlugin(LoroSyncPlugin(options)),
+    definePlugin([plugin, LoroSyncPlugin({ ...options, doc })]),
     bindingTransactions(
       (tr) => {
         const type = tr.getMeta(loroSyncPluginKey)?.type;

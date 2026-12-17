@@ -54,6 +54,8 @@ const extension = union(
 );
 ```
 
+A change kept out of the history (`skipHistory`: an upload's address, a link's title, blocks moved to another page) is kept out of `LoroUndoPlugin`'s undo too. loro-prosemirror commits every change under one origin, so `defineLoroSync` commits such a change under one of its own and has the editor's `LoroUndoPlugin` exclude it (docs/upstream/loro-prosemirror-history-origin.md).
+
 ## Automerge
 
 `defineAutomergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, its adapter pointed at the editor's own node and mark types. The plugin marks nothing on what it dispatches, so it is handed the handle through one that notes when it applies another peer's change. `defineAutomergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's, with the same handle, path and schema adapter:
