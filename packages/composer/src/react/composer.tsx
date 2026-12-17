@@ -1,0 +1,307 @@
+import { useRender } from "@base-ui/react/use-render";
+import { editorError } from "@editor-components/core/internal";
+import {
+  attachmentsOf,
+  type ComposerHandlers,
+  composerOf,
+  connectComposer,
+  isComposerEmpty,
+  isSending,
+  sendRefusalOf,
+  composerConfig,
+} from "@editor-components/composer";
+import { rootSettings } from "#internal";
+import {
+  defaultAction,
+  Editor,
+  keepFocus,
+  useCompartment,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useIsomorphicLayoutEffect,
+  useLatest,
+  usePhrase,
+  type VirtualAnchor,
+} from "@editor-components/react";
+import type { EditorState } from "prosemirror-state";
+import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
+import { focusWhenShown, useTextFocus } from "./focus";
+import { useMultiline } from "./multiline";
+
+export {
+  Attachment,
+  AttachmentEdit,
+  AttachmentError,
+  AttachmentLines,
+  AttachmentName,
+  AttachmentPreview,
+  AttachmentProgress,
+  type AttachmentProps,
+  AttachmentRemove,
+  AttachmentRetry,
+  AttachmentSize,
+  Attachments,
+  type AttachmentsProps,
+} from "./attachments";
+import { ComposerContext, isEditing, isStreaming, useComposer } from "./use-composer";
+
+/**
+ * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the
+ * whole box (a chat box's often open above it, at its edge), or an element or anchor of the app's.
+ */
+export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
+
+/** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
+export interface RootProps extends Omit<useRender.ComponentProps<"div">, "autoFocus">, ComposerHandlers {
+  /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
+  editing?: boolean | undefined;
+  /** A reply is coming in: nothing sends, `Composer.Stop` shows, and pressing it calls `onStop`. */
+  streaming?: boolean | undefined;
+  /**
+   * Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an
+   * `aria-label`; null shows none, over `composer`'s.
+   */
+  placeholder?: string | null | undefined;
+  /**
+   * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
+   * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
+   */
+  menuAnchor?: MenuAnchor | undefined;
+}
+
+const placeholderOf = (state: EditorState) => composerOf(state)?.placeholder ?? undefined;
+
+/** Handlers that each read `latest` as the box calls them, so the box sees a prop that went away as gone. */
+const latestHandlers = (latest: { readonly current: ComposerHandlers }): ComposerHandlers => ({
+  get onSend() {
+    return latest.current.onSend;
+  },
+  get onRefused() {
+    return latest.current.onRefused;
+  },
+  get onCancel() {
+    return latest.current.onCancel;
+  },
+  get onEditLast() {
+    return latest.current.onEditLast;
+  },
+  get onStop() {
+    return latest.current.onStop;
+  },
+  get onFiles() {
+    return latest.current.onFiles;
+  },
+  get upload() {
+    return latest.current.upload;
+  },
+});
+
+/**
+ * A message box's layout inside an editor with `composer()`, connecting what the box calls
+ * and setting its state as `data-*` attributes.
+ */
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
+  {
+    onSend,
+    onRefused,
+    onCancel,
+    onEditLast,
+    onStop,
+    onFiles,
+    upload,
+    editing: editingProp,
+    streaming: streamingProp,
+    placeholder: placeholderProp,
+    menuAnchor = "caret",
+    render,
+    ...props
+  },
+  ref,
+) {
+  const view = useEditorView();
+  const defined = useEditorState((state) => !!composerOf(state));
+  if (!defined) throw editorError("composer/missing-extension", "Composer.Root: put composer() in the editor's extension.");
+  // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
+  const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
+  useIsomorphicLayoutEffect(() => (view ? connectComposer(view, latestHandlers(handlers)) : undefined), [view]);
+  // The props given win over `composer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
+  useCompartment(
+    rootSettings,
+    useMemo(
+      () => composerConfig.of({ editing: editingProp, streaming: streamingProp, placeholder: placeholderProp }),
+      [editingProp, streamingProp, placeholderProp],
+    ),
+  );
+  // What the box shows: a prop at once, else the editor's settings.
+  const settings = { editing: useEditorState(isEditing), streaming: useEditorState(isStreaming), placeholder: useEditorState(placeholderOf) };
+  const editing = editingProp ?? settings.editing;
+  const streaming = streamingProp ?? settings.streaming;
+  const placeholder = placeholderProp === undefined ? settings.placeholder : (placeholderProp ?? undefined);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
+  const multiline = useMultiline(view);
+  const focused = useTextFocus();
+  const empty = useEditorState(isComposerEmpty);
+  const pending = useEditorState(isSending);
+  const refused = useEditorState((state) => sendRefusalOf(state) !== null);
+  const disabled = !useEditable();
+  const files = useEditorState((state) => attachmentsOf(state).length);
+  const [expanded, setExpanded] = useState(false);
+  // Emptied, by a send or by hand, the box goes back to its size: on becoming empty, so an empty box can still expand.
+  const [wasEmpty, setWasEmpty] = useState(empty);
+  if (empty !== wasEmpty) {
+    setWasEmpty(empty);
+    if (empty) setExpanded(false);
+  }
+  const context = useMemo(
+    () => ({ editing, streaming, placeholder, multiline, focused, expanded, setExpanded, menuAnchor: anchor }),
+    [editing, streaming, placeholder, multiline, focused, expanded, anchor],
+  );
+  const element = useRender({
+    render,
+    ref: [setBox, ref],
+    state: { empty, multiline, expanded, focused, disabled, editing, streaming, pending, refused, attachments: files },
+    props: { "data-slot": "composer", "data-menu-anchor": typeof menuAnchor === "string" ? menuAnchor : "element", ...props },
+  });
+  return <ComposerContext.Provider value={context}>{element}</ComposerContext.Provider>;
+});
+
+/** Props for `Composer.Content`: `Editor.Content`'s, with `autoFocus` that places the caret. */
+export type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
+  /**
+   * Focus the text as it mounts, as an input's `autoFocus` does: the caret at its end (`true` or
+   * `"end"`, for an edit that goes on from what was sent), or at its start (`"start"`). Read once. It
+   * tries again on each frame, for a moment, while the text can't take focus yet (laid out hidden
+   * first, in a popover that is opening).
+   */
+  autoFocus?: boolean | "start" | "end" | undefined;
+};
+
+/**
+ * The text: `Editor.Content`, named by the box's placeholder unless it has an `aria-label` of its
+ * own, and focused as it mounts with `autoFocus`. For a view you own and draw yourself, leave it out,
+ * and focus your view yourself.
+ */
+export function Content({ autoFocus, ...props }: ContentProps) {
+  const { placeholder } = useContext(ComposerContext) ?? {};
+  const view = useEditorView();
+  // Read once, as the text mounts.
+  const [focusOnMount] = useState(autoFocus);
+  useEffect(() => (view && focusOnMount ? focusWhenShown(view, focusOnMount === "start" ? "start" : "end") : undefined), [view, focusOnMount]);
+  return <Editor.Content aria-label={placeholder} {...props} />;
+}
+
+/** Above the text: a formatting toolbar, files attached, the message being replied to. */
+export const Header = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Header({ render, ...props }, ref) {
+  return useRender({ render, ref, props: { "data-slot": "composer-header", ...props } });
+});
+
+/** Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`. */
+export const Footer = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Footer({ render, ...props }, ref) {
+  return useRender({ render, ref, props: { "data-slot": "composer-footer", ...props } });
+});
+
+/** The buttons at the start: attach, formatting, emoji. */
+export const Start = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Start({ render, ...props }, ref) {
+  return useRender({ render, ref, props: { "data-slot": "composer-start", ...props } });
+});
+
+/** The buttons at the end: a model picker, then `Send`. */
+export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function End({ render, ...props }, ref) {
+  return useRender({ render, ref, props: { "data-slot": "composer-end", ...props } });
+});
+
+/**
+ * Sends the message, or saves the edit: named Send, or Save while editing. It runs
+ * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
+ * is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back
+ * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
+ * Pressing it leaves focus in the text.
+ */
+export const Send = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Send({ disabled, onMouseDown, onClick, render, ...props }, ref) {
+  const composer = useComposer();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref,
+    state: { pending: composer.isPending, refused: composer.refusal !== null },
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "composer-send",
+      "aria-label": composer.isEditing ? say("Save") : say("Send"),
+      ...props,
+      disabled: disabled || (!composer.canSend && composer.refusal === null),
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => composer.send()),
+    },
+  });
+});
+
+/**
+ * Gives the box more room, and takes it back: a toggle (`aria-pressed`) that sets `data-expanded` on
+ * `Composer.Root`, for the style to make it taller. The box goes back to its size when it is emptied,
+ * as a send leaves it. Pressing it leaves focus in the text.
+ */
+export const Expand = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Expand({ onMouseDown, onClick, render, ...props }, ref) {
+  const context = useContext(ComposerContext);
+  const say = usePhrase();
+  const expanded = context?.expanded ?? false;
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "composer-expand",
+      "aria-label": say("Expand"),
+      "aria-pressed": expanded,
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => context?.setExpanded(!expanded)),
+    },
+  });
+});
+
+/**
+ * Stops the reply coming in, `onStop`: drawn only while `Composer.Root` is `streaming`, often in
+ * Send's place. Pressing it leaves focus in the text.
+ */
+export const Stop = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Stop({ onMouseDown, onClick, render, ...props }, ref) {
+  const composer = useComposer();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref,
+    enabled: composer.isStreaming,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "composer-stop",
+      "aria-label": say("Stop"),
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => composer.stop()),
+    },
+  });
+});
+
+/** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
+export const Cancel = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Cancel({ onClick, children, render, ...props }, ref) {
+  const composer = useComposer();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref,
+    enabled: composer.isEditing,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "composer-cancel",
+      ...props,
+      onClick: defaultAction(onClick, () => composer.cancel()),
+      children: children ?? say("Cancel"),
+    },
+  });
+});

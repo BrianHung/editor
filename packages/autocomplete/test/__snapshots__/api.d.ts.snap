@@ -1,0 +1,222 @@
+// .
+import { Command, Extension, Facet } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+declare class CompletionContext {
+    readonly state: EditorState;
+    readonly pos: number;
+    readonly explicit: boolean;
+    constructor(state: EditorState, pos: number, explicit: boolean);
+    textBefore(): string;
+    matchBefore(expr: RegExp): {
+        from: number;
+        to: number;
+        text: string;
+    } | null;
+    trigger(chars: string, { spaced }?: {
+        spaced?: boolean | undefined;
+    }): {
+        from: number;
+        queryFrom: number;
+        to: number;
+        query: string;
+    } | null;
+    get aborted(): boolean;
+    addEventListener(_type: "abort", listener: () => void): void;
+    get signal(): AbortSignal;
+}
+type LabelMatchRanges = readonly (readonly [
+    number,
+    number
+])[];
+interface LabelMatch {
+    score: number;
+    ranges: LabelMatchRanges;
+}
+declare function matchLabel(label: string, query: string): LabelMatch | null;
+declare function matchKeyword(keyword: string, query: string): LabelMatch | null;
+interface CompletionSection {
+    name: string;
+    rank?: number | undefined;
+}
+interface Completion {
+    label: string;
+    displayLabel?: string | undefined;
+    detail?: string | undefined;
+    keywords?: readonly string[] | undefined;
+    boost?: number | undefined;
+    section?: string | CompletionSection | undefined;
+    apply?: string | Apply<this> | undefined;
+    submenu?: readonly Completion[] | undefined;
+}
+type Apply<C> = {
+    apply(view: EditorView, completion: C, from: number, to: number): void;
+}["apply"];
+interface CompletionResult<C extends Completion = Completion> {
+    from: number;
+    to?: number | undefined;
+    queryFrom?: number | undefined;
+    options: readonly C[];
+    validFor?: RegExp | ((query: string, from: number, to: number, state: EditorState) => boolean) | undefined;
+    filter?: boolean | undefined;
+    placeholder?: string | undefined;
+    keepEmpty?: boolean | number | undefined;
+    closeOption?: boolean | undefined;
+}
+type CompletionSource<C extends Completion = Completion> = (context: CompletionContext) => CompletionResult<C> | null | Promise<CompletionResult<C> | null>;
+interface CompletionOption<C extends Completion = Completion> {
+    completion: C;
+    match: LabelMatchRanges;
+    section: CompletionSection | null;
+    source: number;
+}
+interface AutocompleteOptions {
+    sources?: readonly CompletionSource[] | undefined;
+    activateOnTyping?: boolean | undefined;
+    closeOnBlur?: boolean | undefined;
+    submenuKeys?: boolean | undefined;
+}
+interface AutocompleteState {
+    options: readonly CompletionOption[];
+    highlighted: number;
+    pending: boolean;
+    from: number | null;
+    queryFrom: number | null;
+    placeholder: string | undefined;
+    closeOption: boolean;
+    parent: CompletionOption | null;
+    path: readonly number[];
+}
+declare const openCompletion: Command;
+declare const openCompletionWith: (trigger: string) => Command;
+declare const closeCompletion: Command;
+declare function highlightCompletion(index: number): Command;
+declare const acceptCompletion: Command;
+declare const acceptCompletionAt: (index: number) => Command;
+declare const completionOptionId: (id: string, list: Pick<AutocompleteState, "path">, index: number) => string;
+interface CompletionListOptions {
+    ifCurrent?: string | undefined;
+    ownKeys?: boolean | undefined;
+    label?: string | undefined;
+    columns?: number | undefined;
+}
+declare const setCompletionList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => Command;
+declare const completionKeys: {
+    start: Command.Named;
+    next: Command.Named;
+    previous: Command.Named;
+    left: Command.Named;
+    right: Command.Named;
+    nextPage: Command.Named;
+    previousPage: Command.Named;
+    pick: Command.Named;
+    close: Command.Named;
+    keepCaret: Command.Named;
+};
+declare function autocompleteOf(state: EditorState): AutocompleteState | null;
+declare const completionSource: Facet<CompletionSource, readonly CompletionSource[]>;
+declare function autocompletion({ sources, ...options }?: AutocompleteOptions): Extension;
+export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, autocompletion, closeCompletion, completionKeys, completionOptionId, completionSource, highlightCompletion, matchKeyword, matchLabel, openCompletion, openCompletionWith, setCompletionList };
+
+// ./react
+import * as react from "react";
+import { MouseEvent, ReactNode } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { Completion, CompletionOption, CompletionSection } from "@editor-components/autocomplete";
+import { VirtualAnchor } from "@editor-components/react";
+interface CompletionGroup<C extends Completion = Completion> {
+    section: CompletionSection | null;
+    options: {
+        option: CompletionOption<C>;
+        index: number;
+    }[];
+}
+interface UseAutocomplete<C extends Completion = Completion> {
+    open: boolean;
+    anchor: VirtualAnchor | null;
+    popupProps: {
+        "data-slot": "autocomplete-popup";
+        onMouseDown: (e: MouseEvent) => void;
+    };
+    pending: boolean;
+    options: readonly CompletionOption<C>[];
+    groups: CompletionGroup<C>[];
+    closeOption: boolean;
+    query: string;
+    highlighted: number;
+    highlightedOption: CompletionOption<C> | null;
+    parent: CompletionOption<C> | null;
+    path: readonly number[];
+    highlight: (index: number) => void;
+    accept: (index: number) => void;
+    close: () => void;
+}
+declare function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C>;
+interface RootProps<C extends Completion = Completion> {
+    value: UseAutocomplete<C>;
+    children?: ReactNode | undefined;
+}
+declare function Root<C extends Completion>({ value, children }: RootProps<C>): react.JSX.Element;
+interface ListProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
+    "aria-label": string;
+    columns?: number | undefined;
+}
+declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type RowProps = useRender.ComponentProps<"div">;
+declare const Row: react.ForwardRefExoticComponent<Omit<RowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type GroupProps = useRender.ComponentProps<"div">;
+declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type GroupLabelProps = useRender.ComponentProps<"div">;
+declare const GroupLabel: react.ForwardRefExoticComponent<Omit<GroupLabelProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface ItemProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
+    index: number;
+}
+declare const Item: react.ForwardRefExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const CloseItem: react.ForwardRefExoticComponent<Omit<Omit<ItemProps, "index">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface LabelProps extends useRender.ComponentProps<"span"> {
+    option: CompletionOption;
+}
+declare const Label: react.ForwardRefExoticComponent<Omit<LabelProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+interface StatusProps extends useRender.ComponentProps<"div"> {
+    pending?: ReactNode | undefined;
+    empty?: ReactNode | undefined;
+}
+declare const Status: react.ForwardRefExoticComponent<Omit<StatusProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const parts_CloseItem: typeof CloseItem;
+declare const parts_Group: typeof Group;
+declare const parts_GroupLabel: typeof GroupLabel;
+type parts_GroupLabelProps = GroupLabelProps;
+type parts_GroupProps = GroupProps;
+declare const parts_Item: typeof Item;
+type parts_ItemProps = ItemProps;
+declare const parts_Label: typeof Label;
+type parts_LabelProps = LabelProps;
+declare const parts_List: typeof List;
+type parts_ListProps = ListProps;
+declare const parts_Root: typeof Root;
+type parts_RootProps<C extends Completion = Completion> = RootProps<C>;
+declare const parts_Row: typeof Row;
+type parts_RowProps = RowProps;
+declare const parts_Status: typeof Status;
+type parts_StatusProps = StatusProps;
+declare namespace parts {
+    export { parts_CloseItem as CloseItem, parts_Group as Group, parts_GroupLabel as GroupLabel, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Row as Row, type parts_RowProps as RowProps, parts_Status as Status, type parts_StatusProps as StatusProps };
+}
+interface UseCompletionListOptions {
+    id: string;
+    label?: string | undefined;
+    ownKeys?: boolean | undefined;
+    columns?: number | undefined;
+}
+declare function useCompletionList({ id, label, ownKeys, columns }: UseCompletionListOptions): void;
+interface UseCompletionPreviewOptions<T> {
+    open: boolean;
+    highlighted: number;
+    preview: T | undefined;
+}
+interface CompletionPreview<T> {
+    preview: T | undefined;
+    top: number | null;
+}
+declare function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T>;
+export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };

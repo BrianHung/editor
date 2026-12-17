@@ -1,0 +1,67 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Extension, Content } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+interface Change {
+    id: string;
+    kind: "insert" | "delete" | "replace" | "format";
+    from: number;
+    to: number;
+    source: "suggestion" | "diff";
+}
+declare function changesOf(state: EditorState): readonly Change[];
+declare function currentChangeOf(state: EditorState): Change | null;
+declare const acceptChange: (id: string) => Command;
+declare const rejectChange: (id: string) => Command;
+declare const acceptAllChanges: Command;
+declare const rejectAllChanges: Command;
+declare const selectChange: (id: string) => Command;
+declare const goToChange: (direction: 1 | -1) => Command;
+declare const undoAcceptChange: Command;
+declare const redoAcceptChange: Command;
+declare function review(): Extension;
+declare function showReview(before: Content): Command;
+declare const hideReview: Command;
+declare const blocksReplacedReasons: {
+    readonly "not-invertible": "a step history can't undo";
+    readonly "cursor-in-struck": "the cursor in a struck block";
+    readonly "cursor-moved": "the cursor in another block than the edit's";
+    readonly "struck-taken": "a struck block taken into its own suggestion";
+    readonly "settles-differently": "settling unlike the edit";
+    readonly threw: "the library threw";
+};
+type BlocksReplacedReason = keyof typeof blocksReplacedReasons;
+interface ReplacedBlocks {
+    reason: BlocksReplacedReason;
+    message: string;
+    error?: Error | undefined;
+}
+declare const blocksReplaced: _editor_components_core.EffectType<ReplacedBlocks>;
+interface SuggestionsOptions {
+    generateId?: (() => string) | undefined;
+    onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
+}
+declare function suggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension;
+declare const proposeEdit: (command: Command) => Command;
+export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type SuggestionsOptions, acceptAllChanges, acceptChange, blocksReplaced, blocksReplacedReasons, changesOf, currentChangeOf, goToChange, hideReview, proposeEdit, redoAcceptChange, rejectAllChanges, rejectChange, review, selectChange, showReview, suggestions, undoAcceptChange };
+
+// ./react
+import { VirtualAnchor } from "@editor-components/react";
+import { Change } from "@editor-components/review";
+interface ReviewItem extends Change {
+    anchor: VirtualAnchor | null;
+}
+interface UseReview {
+    active: boolean;
+    changes: readonly ReviewItem[];
+    current: ReviewItem | null;
+    next: () => void;
+    previous: () => void;
+    select: (id: string) => void;
+    accept: (id: string) => void;
+    reject: (id: string) => void;
+    acceptAll: () => void;
+    rejectAll: () => void;
+}
+declare function useReview(): UseReview;
+export { type ReviewItem, type UseReview, useReview };

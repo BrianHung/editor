@@ -1,0 +1,115 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Facet } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+interface LinkPopoverState {
+    editing: boolean;
+    dismissed: boolean;
+}
+interface LinkPopoverOptions {
+    atCursor?: boolean | undefined;
+}
+declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
+declare const isLinkEditorOpen: (state: EditorState) => boolean;
+type LinkEditorHost = "popover" | "toolbar";
+declare const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost>;
+declare function linkEditorOf(state: EditorState): LinkEditorHost | null;
+declare const openLinkEditor: Command;
+declare const closeLinkEditor: Command;
+declare const closeLinkPopover: Command;
+declare const editLink: Command.Named;
+declare function linkPopover({ atCursor }?: LinkPopoverOptions): _editor_components_core.Extension;
+type LinkPreviewTarget = {
+    kind: "link";
+    href: string;
+    text: string;
+    from: number;
+    to: number;
+} | {
+    kind: "mention";
+    id: string;
+    mentionKind: string;
+    label: string;
+    pos: number;
+};
+declare function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null;
+export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, editLink, isLinkEditorOpen, linkEditorHost, linkEditorOf, linkPopover, linkPopoverOf, openLinkEditor, previewTargetAt };
+
+// ./react
+import * as react from "react";
+import { FocusEvent, ReactNode, PointerEvent } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { VirtualAnchor, CloseOptions } from "@editor-components/react";
+import { LinkPreviewTarget } from "@editor-components/link-popover";
+interface UseLinkPopover {
+    open: boolean;
+    mode: "view" | "edit";
+    href: string;
+    link: {
+        from: number;
+        to: number;
+        href: string;
+    } | null;
+    invalid: boolean;
+    editable: boolean;
+    anchor: VirtualAnchor | null;
+    setHref: (href: string) => void;
+    submit: (href?: string) => boolean;
+    remove: () => void;
+    edit: () => void;
+    close: (options?: CloseOptions) => void;
+    popupProps: {
+        ref: (element: HTMLElement | null) => void;
+        "data-slot": "link-popover";
+        "data-mode": "view" | "edit";
+        onBlur: (e: FocusEvent<HTMLElement>) => void;
+    };
+}
+declare function useLinkPopover(): UseLinkPopover;
+interface RootProps {
+    value: UseLinkPopover;
+    children?: ReactNode | undefined;
+}
+declare function Root({ value, children }: RootProps): react.JSX.Element;
+type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+    enterHref?: (() => string | undefined) | undefined;
+};
+declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+type OpenProps = Omit<useRender.ComponentProps<"a">, "href">;
+declare const Open: react.ForwardRefExoticComponent<Omit<OpenProps, "ref"> & react.RefAttributes<HTMLAnchorElement>>;
+type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
+declare const Edit: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Remove: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Copy: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+type parts_ButtonProps = ButtonProps;
+declare const parts_Copy: typeof Copy;
+declare const parts_Edit: typeof Edit;
+declare const parts_Input: typeof Input;
+type parts_InputProps = InputProps;
+declare const parts_Open: typeof Open;
+type parts_OpenProps = OpenProps;
+declare const parts_Remove: typeof Remove;
+declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
+declare namespace parts {
+    export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root, type parts_RootProps as RootProps };
+}
+interface UseLinkPreviewOptions {
+    delay?: number | undefined;
+    closeDelay?: number | undefined;
+}
+interface UseLinkPreview {
+    open: boolean;
+    target: LinkPreviewTarget | null;
+    pending: LinkPreviewTarget | null;
+    anchor: VirtualAnchor | null;
+    popupProps: {
+        "data-slot": "link-preview";
+        onPointerEnter: () => void;
+        onPointerLeave: (e: PointerEvent) => void;
+    };
+    close: () => void;
+}
+declare function useLinkPreview({ delay, closeDelay }?: UseLinkPreviewOptions): UseLinkPreview;
+export { parts as LinkPopover, type UseLinkPopover, type UseLinkPreview, type UseLinkPreviewOptions, useLinkPopover, useLinkPreview };

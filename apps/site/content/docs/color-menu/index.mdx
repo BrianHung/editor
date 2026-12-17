@@ -1,0 +1,119 @@
+---
+title: Color Menu
+description: A palette's text colors and backgrounds, as a toolbar button or as items for a menu of your own.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/color-menu.tsx?raw";
+import { ColorMenuDemo } from "@/pages/examples/color-menu/demo";
+import demo from "@/pages/examples/color-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ColorMenuDemo />
+</ComponentPreview>
+
+The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). Each color is a radio item with a swatch, checked where it is the current one, under "Text color" and "Background color", and the color picked last under "Last used". Picking one colors the selection and gives the text its focus back. Needs `color`, which `basicSetup` has. The colors are the [Color Palette](/docs/color-palette/)'s.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/color-menu" />
+
+Adds `components/ui/color-menu.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="color-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/color-menu.tsx" label="color-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="color-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { Toolbar } from "@editor-components/toolbar/react";
+import { ColorMenu } from "@/components/ui/color-menu";
+
+<Toolbar.Root aria-label="Formatting">
+  <ColorMenu />
+</Toolbar.Root>;
+```
+
+`lastColorKey()` makes ⌘⇧H apply the color picked last; before any pick, `color`'s yellow background.
+
+## Anatomy
+
+`ColorItems` are the menu's items alone, for a menu or submenu of your own:
+
+```tsx
+import { recentColorsOf, rememberColor, setBackground, setColor } from "@editor-components/extensions/color";
+import { useEditorState } from "@editor-components/react";
+import { ColorItems, useSelectionColors } from "@/components/ui/color-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
+
+function MyColorMenu() {
+  const { text, background } = useSelectionColors();
+  const recent = useEditorState(recentColorsOf);
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger>Color</EditorMenuTrigger>
+      <EditorMenuContent>
+        <ColorItems
+          text={text}
+          background={background}
+          recent={recent}
+          onText={(color) => {
+            rememberColor({ kind: "color", color })(view.state, view.dispatch);
+            setColor(color)(view.state, view.dispatch);
+          }}
+          onBackground={(color) => setBackground(color)(view.state, view.dispatch)}
+        />
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+```
+
+The colors picked lately are the editor's own state: `rememberColor` from `@editor-components/extensions/color` notes a pick for "Last used", and `recentColorsOf(state)` reads them. `ColorSwatch` draws one color as a letter over its background.
+
+## API Reference
+
+### ColorMenu
+
+<PropsTable rows={api.colorMenuProps} />
+
+### ColorItems
+
+<PropsTable rows={api.colorItemsProps} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="color-menu" />

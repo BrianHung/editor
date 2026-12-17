@@ -1,0 +1,330 @@
+import { Effect, type Filled } from "@editor-components/core";
+import { changedMapping, effectsIn } from "@editor-components/core/internal";
+
+import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
+import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
+import type { AutocompleteOptions } from "./config";
+import { type Active, type AutocompleteState, cursor, INACTIVE, PENDING, RESULT, type Request } from "./active";
+import { anchoredAtEnd, lineText } from "./context";
+import { buildOpen, reopen, submenuOf } from "./list";
+import type { CompletionResult, CompletionSource } from "./types";
+
+/*
+ * The plugin's state: where each source is, the list built from their answers, and how a
+ * transaction moves them on. Pure: asking the sources is the view's (`./view`).
+ */
+
+/** The list on screen, as `setCompletionList` names it. */
+export interface List {
+  /** The listbox's id, which the text's `aria-controls` names. */
+  id: string;
+  /** Whether it moves its own highlight and picks with its own keys. */
+  ownKeys: boolean;
+  /** Its accessible name, which announcements read. */
+  label: string | undefined;
+  /** How many options a row holds: more than one in a grid, where ↑ ↓ move a row and ← → an option. */
+  columns: number;
+}
+
+/** The plugin's state: the sources and where each is, and the list on screen. */
+export interface PluginState {
+  /** The sources, in order: the editor's when it last was configured. */
+  sources: readonly CompletionSource[];
+  /** Where each of `sources` is. */
+  active: readonly Active[];
+  open: AutocompleteState | null;
+  /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
+  dismissed: number | null;
+  /** Whether Enter or Tab was pressed while a source was still answering: it acts once the answers are in. */
+  held: boolean;
+  /** Whether an option whose `apply` is a function was just picked: its edit, next, is no typing. */
+  picked: boolean;
+  /** The list on screen; set by the React parts. */
+  list: List | null;
+  /** The lists mounted before it, oldest first: the last comes back when it goes. */
+  under: readonly List[];
+  /** The lists the open submenus opened from, outermost first. */
+  outer: readonly AutocompleteState[];
+}
+
+/** A source's answer to a request, made when the document had `at` of the request's `maps`. */
+export interface Answer {
+  request: Request;
+  at: number;
+  result: CompletionResult | null;
+}
+
+/** Ask every source, as ⌃Space does. */
+export const startEffect = Effect.define<null>();
+/** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
+export const closeEffect = Effect.define<boolean>();
+/** Highlight the option at an index. */
+export const highlightEffect = Effect.define<number>();
+/** Show the submenu of the option at an index, or go back from one (null). */
+export const submenuEffect = Effect.define<number | null>();
+/** Name the list on screen. */
+export const listEffect = Effect.define<List>();
+/** The list of this id went, or the one on screen (null): the one under it comes back. */
+export const listGoneEffect = Effect.define<string | null>();
+/** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
+export const pickedEffect = Effect.define<true>();
+/** Hold Enter or Tab until the sources answer (true), or let it go (false). */
+export const holdEffect = Effect.define<boolean>();
+/** Sources' answers to their requests. */
+export const answerEffect = Effect.define<readonly Answer[]>();
+
+export const key = new PluginKey<PluginState>("autocomplete");
+
+/** A source asked nothing. */
+const inactive: Active = { state: INACTIVE, explicit: false, result: null, request: null, maps: [] };
+/** A source to be asked (again), its last answer shown meanwhile. */
+const pending = (explicit: boolean, result: CompletionResult | null = null): Active => ({
+  state: PENDING,
+  explicit,
+  result,
+  request: { explicit },
+  maps: [],
+});
+
+/**
+ * Typing (text in at an empty cursor, or an input method rewriting the text before it) and Backspace
+ * keep a list going. An edit that leaves the cursor where it was (a collaborator's, elsewhere) is
+ * mapped. Anything else that moves the cursor closes it.
+ */
+function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace" | "mapped" | "other" | "none" {
+  // Steps that only set attributes or marks (a block's id written after typing, the suggest mode's
+  // insertion mark on what was typed) move no text, so they are no edit here.
+  const steps = tr.steps.filter((step) => !(step instanceof AttrStep || step instanceof AddMarkStep || step instanceof RemoveMarkStep));
+  if (!steps.length) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
+  if (!tr.selection.empty) return "other";
+  const { from, to, empty, head } = before.selection;
+  const step = steps.length === 1 ? steps[0] : undefined;
+  if (step instanceof ReplaceStep) {
+    const text = step.slice.size > 0 && step.slice.content.childCount <= 1 && step.slice.content.firstChild?.isText;
+    const atCursor = (step.from === from && step.to === to) || (empty && step.from < from && step.to === from);
+    if (text && atCursor) return tr.selection.head === step.from + step.slice.size ? "typing" : "other";
+    if (step.slice.size === 0 && empty && step.to === from && tr.selection.head === step.from) return "backspace";
+  }
+  // Untouched by the edit: not at an insertion point, not deleted, and still where the edit put it.
+  const mapping = changedMapping(tr);
+  const left = mapping.mapResult(head, -1);
+  const right = mapping.mapResult(head, 1);
+  return empty && !left.deleted && left.pos === right.pos && tr.selection.head === left.pos ? "mapped" : "other";
+}
+
+/** `result` mapped through a change: its range, the replaced text kept inside it. */
+function mapResult(result: CompletionResult, map: { map(pos: number, assoc?: number): number }): CompletionResult {
+  return {
+    ...result,
+    from: map.map(result.from, -1),
+    queryFrom: map.map(result.queryFrom ?? result.from, -1),
+    to: result.to === undefined ? undefined : map.map(result.to, 1),
+  };
+}
+
+/** Whether `result` still holds for the query up to `pos`, by its `validFor`, so the source needn't be asked again. */
+export function valid(result: CompletionResult, state: EditorState, pos: number): boolean {
+  const { validFor } = result;
+  if (!validFor) return false;
+  const from = result.queryFrom ?? result.from;
+  const query = lineText(state.doc, from, pos);
+  return typeof validFor === "function" ? validFor(query, from, pos, state) : anchored(validFor).test(query);
+}
+
+/** `expr` with a `^` at its start and a `$` at its end, each added where it is missing, as CodeMirror's `ensureAnchor`. */
+function anchored(expr: RegExp): RegExp {
+  const { source } = expr;
+  const start = !source.startsWith("^");
+  const end = !anchoredAtEnd(source);
+  return start || end ? new RegExp(`${start ? "^" : ""}(?:${source})${end ? "$" : ""}`, expr.flags) : expr;
+}
+
+/** Whether the cursor is still in the result's query: not back before it, over the trigger. */
+function stillIn(result: CompletionResult, pos: number): boolean {
+  return pos >= (result.queryFrom ?? result.from);
+}
+
+/**
+ * A source after `tr`'s edit (of `kind`): its answer and its request's changes mapped; asked again
+ * when typing starts or goes past what its answer is `valid` for; given up when the cursor leaves its
+ * query, or an edit other than typing moves it.
+ */
+function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transaction, state: EditorState, typing: boolean): Active {
+  if (kind === "other") return inactive;
+  let next = a;
+  if (tr.docChanged && (a.result || a.request)) {
+    const mapping = changedMapping(tr);
+    next = { ...a, result: a.result && mapResult(a.result, mapping), maps: a.request ? [...a.maps, ...mapping.maps] : a.maps };
+  }
+  if (kind === "typing" && next.state === INACTIVE && typing) return pending(false);
+  if (kind !== "none" && next.state !== INACTIVE && next.result) {
+    const pos = cursor(state);
+    if (pos === null || !stillIn(next.result, pos)) return kind === "typing" && typing ? pending(false) : inactive;
+    if (next.state === RESULT && !valid(next.result, state, pos)) return pending(next.explicit, next.result);
+  }
+  return next;
+}
+
+/**
+ * The sources' states with `answers` taken in, each mapped to this document. An answer goes to the
+ * source still waiting on its request, wherever that source now is, as CodeMirror's `RunningQuery`
+ * finds its own; an answer no source waits on is stale and dropped.
+ */
+function takeAnswers(active: readonly Active[], answers: readonly Answer[], state: EditorState, dismissed: number | null): readonly Active[] {
+  let next: Active[] | null = null;
+  for (const answer of answers) {
+    const index = (next ?? active).findIndex((a) => a.state === PENDING && a.request === answer.request);
+    const a = (next ?? active)[index];
+    if (!a) continue;
+    // The changes made since the source was asked.
+    const since = a.maps.slice(answer.at);
+    let result = answer.result;
+    if (result && since.length) result = mapResult(result, { map: (pos, assoc) => since.reduce((p, map) => map.map(p, assoc), pos) });
+    if (result && dismissed !== null && result.from === dismissed) result = null;
+    const pos = cursor(state);
+    next ??= [...active];
+    if (!result || pos === null || !stillIn(result, pos)) next[index] = inactive;
+    else if (since.length && !valid(result, state, pos)) next[index] = pending(a.explicit, result);
+    else next[index] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
+  }
+  return next ?? active;
+}
+
+/** The plugin state of a new editor: every source asked nothing, and no list. */
+export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Filled<AutocompleteOptions>): PluginState => ({
+  sources: read(state).sources,
+  active: read(state).sources.map(() => inactive),
+  open: null,
+  dismissed: null,
+  held: false,
+  picked: false,
+  list: null,
+  under: [],
+  outer: [],
+});
+
+/** What a transaction's effects change besides the list itself. */
+interface Settings {
+  active: readonly Active[];
+  dismissed: number | null;
+  held: boolean;
+  list: List | null;
+  under: readonly List[];
+}
+
+/** The sources, the dismissal, the held key and the list on screen after `tr`'s effects, in order. */
+function takeEffects(tr: Transaction, settings: Settings, open: AutocompleteState | null, state: EditorState): Settings {
+  let { active, dismissed, held, list, under } = settings;
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(startEffect)) {
+      active = active.map(() => pending(true));
+      dismissed = null;
+    } else if (effect.is(closeEffect)) {
+      if (effect.value) dismissed = open?.from ?? null;
+      active = active.map(() => inactive);
+      held = false;
+    } else if (effect.is(holdEffect)) held = effect.value;
+    else if (effect.is(listEffect)) {
+      const { id } = effect.value;
+      under = under.filter((l) => l.id !== id).concat(list && list.id !== id ? [list] : []);
+      list = effect.value;
+    } else if (effect.is(listGoneEffect)) {
+      const id = effect.value ?? list?.id;
+      if (list && list.id === id) {
+        list = under[under.length - 1] ?? null;
+        under = under.slice(0, -1);
+      } else under = under.filter((l) => l.id !== id);
+    } else if (effect.is(answerEffect)) active = takeAnswers(active, effect.value, state, dismissed);
+  }
+  return { active, dismissed, held, list, under };
+}
+
+/** The highlight and the open submenus after `tr`'s effects on the list. */
+function navigate(tr: Transaction, open: AutocompleteState | null, outer: readonly AutocompleteState[]) {
+  for (const effect of effectsIn(tr)) {
+    if (!open) break;
+    if (effect.is(highlightEffect)) {
+      if (effect.value >= 0 && effect.value < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted: effect.value };
+    } else if (effect.is(submenuEffect) && effect.value !== null) {
+      const sub = submenuOf(open, effect.value);
+      if (!sub) continue;
+      outer = [...outer, { ...open, highlighted: effect.value }];
+      open = sub;
+    } else if (effect.is(submenuEffect) && outer.length) {
+      open = outer[outer.length - 1] ?? null;
+      outer = outer.slice(0, -1);
+    }
+  }
+  return { open, outer };
+}
+
+/** Where Escape closed the list after `tr`: mapped, until anything but typing moves the cursor or it leaves the word. */
+function mapDismissed(dismissed: number | null, kind: ReturnType<typeof changeKind>, tr: Transaction, state: EditorState): number | null {
+  if (dismissed === null || kind === "other") return null;
+  const mapped = changedMapping(tr).map(dismissed, -1);
+  // The cursor back at the range's start (the trigger deleted) or before it has left the word.
+  return (cursor(state) ?? -1) <= mapped ? null : mapped;
+}
+
+/**
+ * `value` for the sources of a reconfigured editor, matched by identity, as CodeMirror's are: a source
+ * kept keeps its state, a new one starts afresh, and when any changed the list closes, its options
+ * being from sources that moved or went.
+ */
+function reconfigured(value: PluginState, sources: readonly CompletionSource[]): PluginState {
+  if (sources.length === value.sources.length && sources.every((source, i) => source === value.sources[i])) return { ...value, sources };
+  const active = sources.map((source) => value.active[value.sources.indexOf(source)] ?? inactive);
+  return { ...value, sources, active, open: null, outer: [] };
+}
+
+/**
+ * The plugin state after a transaction: which sources are to be asked again, their answers mapped
+ * and taken in, and the list built from them, with its highlight and submenus.
+ */
+export function applyAutocomplete(
+  tr: Transaction,
+  value: PluginState,
+  before: EditorState,
+  state: EditorState,
+  read: (state: EditorState) => Filled<AutocompleteOptions>,
+): PluginState {
+  const kind = value.picked && tr.docChanged ? "mapped" : changeKind(tr, before);
+  const picked = effectsIn(tr).some((effect) => effect.is(pickedEffect));
+  const { sources, activateOnTyping } = read(state);
+  if (sources !== value.sources) value = reconfigured(value, sources);
+  const settings = takeEffects(
+    tr,
+    {
+      active: value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping)),
+      dismissed: mapDismissed(value.dismissed, kind, tr, state),
+      // A held key is for the text it was pressed on: an edit or a move lets it go.
+      held: (kind === "none" || kind === "mapped") && value.held,
+      list: value.list,
+      under: value.under,
+    },
+    value.open,
+    state,
+  );
+  const changed = settings.active.some((a, i) => a !== value.active[i]);
+  let { open, outer } = value;
+  if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(settings.active, state, outer[0] ?? open), open, outer));
+  ({ open, outer } = navigate(tr, open, outer));
+  const { active, dismissed, held, list, under } = settings;
+  if (
+    !changed &&
+    open === value.open &&
+    outer === value.outer &&
+    dismissed === value.dismissed &&
+    held === value.held &&
+    picked === value.picked &&
+    list === value.list &&
+    under === value.under
+  )
+    return value;
+  return { ...value, active, open, outer, dismissed, held, picked, list, under };
+}
+
+/** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
+export function autocompleteOf(state: EditorState): AutocompleteState | null {
+  return key.getState(state)?.open ?? null;
+}

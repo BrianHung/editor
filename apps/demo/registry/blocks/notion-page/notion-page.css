@@ -1,0 +1,32 @@
+/* The page's own parts' colors, beside the look's tokens (@editor-components/react/styles/notion.css). */
+@layer editor-components.styles {
+  .style-notion {
+    /* The page's text, the top bar's buttons and the sidebar's current page */
+    --notion-ink: light-dark(#2c2c2b, #f0efed);
+    /* Notion's UI font, which the page's text takes too */
+    --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+    /* The top bar's workspace name */
+    --notion-muted: light-dark(#7d7a75, #9b9b9b);
+    /* "Edited just now" and the sidebar's section headings: Notion's tertiary text */
+    --notion-faint: light-dark(#a19e99, #9b9b9b);
+    /* The breadcrumb's / */
+    --notion-separator: light-dark(rgb(55 53 47 / 0.35), rgb(255 255 255 / 0.2));
+    --notion-page-background: light-dark(#fff, #191919);
+    --notion-sidebar-background: light-dark(#f9f8f7, #202020);
+    --notion-sidebar-color: light-dark(#5f5e59, #9b9b9b);
+    --notion-sidebar-border: light-dark(#f0efed, rgb(255 255 255 / 0.055));
+    /* The sidebar's current page and a top bar button under the pointer */
+    --notion-hover: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    /* The workspace's icon and your avatar */
+    --notion-accent: #e16259;
+    /* A toolbar button's keyboard focus */
+    --notion-focus-ring: #2383e2;
+    /* The `/` menu's previews of a callout and a code block */
+    --notion-callout-background: light-dark(#f1f1ef, #252525);
+    --notion-code-background: light-dark(#f7f6f3, #202020);
+    /* The toolbar's chevron beside Turn into */
+    --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
+    /* The toolbar's picked color swatch */
+    --notion-swatch-checked-ring: light-dark(rgb(44 44 43), rgb(95 94 89));
+  }
+}

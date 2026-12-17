@@ -1,0 +1,70 @@
+import { history, undoDepth } from "prosemirror-history";
+import { Plugin, type Transaction } from "prosemirror-state";
+import { describe, expect, test } from "vitest";
+import { Command, Compartment, createState, Facet, facetValue, nodeSpecs, plugins, union } from "../src";
+import { settle } from "../src/binding";
+
+const nodes = nodeSpecs.of({
+  doc: { content: "block+" },
+  paragraph: { content: "text*", group: "block", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
+  text: {},
+});
+
+describe("compartment.reconfigure", () => {
+  test("a change to a facet a plugin read as it was made (ctx.facet) makes the plugin again once the state settles", () => {
+    const limit = Facet.define<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
+    const slot = Compartment.define();
+    let seen = -1;
+    // A plugin that reads the facet once, as it is made, the way ctx.facet invites.
+    const reader = plugins.of((ctx) => {
+      const value = ctx.facet(limit);
+      return new Plugin({ view: () => ((seen = value), {}) });
+    });
+    const state = createState(union(nodes, reader, slot.of(limit.of(1))));
+    let next = state;
+    slot.reconfigure(limit.of(2))(state, (tr) => (next = settle(state.apply(tr))));
+    expect(facetValue(next, limit)).toBe(2);
+    next.plugins.find((p) => p.spec.view)?.spec.view?.({} as never);
+    expect(seen).toBe(2);
+  });
+
+  test("a compartment inside an extension reconfigured into another can itself be reconfigured", () => {
+    const outer = Compartment.define();
+    const inner = Compartment.define();
+    const a = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const b = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    let state = createState(union(nodes, outer.of(a.of("x"))));
+    const run = (command: Command) => command(state, (tr) => (state = settle(state.apply(tr))));
+    run(outer.reconfigure(union(a.of("y"), inner.of(b.of("1")))));
+    expect(facetValue(state, b)).toBe("1");
+    expect(inner.get(state)).toBeDefined();
+    expect(run(inner.reconfigure(b.of("2")))).toBe(true);
+    expect(facetValue(state, b)).toBe("2");
+  });
+});
+
+describe("sequence", () => {
+  test("a normalizer's addToHistory: false on its appended transaction doesn't take the whole command out of undo", () => {
+    // A normalizer, as the conventions ask one to be: local only, out of history.
+    const normalizer = plugins.of(
+      new Plugin({
+        appendTransaction(trs, _old, state) {
+          if (!trs.some((tr) => tr.docChanged)) return null;
+          const last = state.doc.lastChild;
+          if (last && last.content.size === 0) return null;
+          return state.tr.insert(state.doc.content.size, state.schema.nodes.paragraph!.create()).setMeta("addToHistory", false);
+        },
+      }),
+    );
+    const state = createState(union(nodes, normalizer, plugins.of(history())), { content: "<p>a</p>" });
+    const type: Parameters<typeof Command.sequence>[0] = (s, dispatch) => {
+      dispatch?.(s.tr.insertText("b", 2));
+      return true;
+    };
+    let next = state;
+    Command.sequence(type)(state, (tr: Transaction) => (next = state.apply(tr)));
+    expect(next.doc.textContent).toBe("ab");
+    // The typing is one undo step, as it would be dispatched on its own.
+    expect(undoDepth(next)).toBe(1);
+  });
+});

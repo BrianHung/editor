@@ -1,0 +1,8 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The docs site's static build, served at editor-components.brianhung.me.
+  "name": "editor-components-next",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./out", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "editor-components.brianhung.me", "custom_domain": true }]
+}

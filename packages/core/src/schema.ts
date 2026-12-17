@@ -1,250 +1,148 @@
-/**
- * Similar to cellAttributes.
- * https://github.com/ProseMirror/prosemirror-tables/blob/master/README.md
- */
-export interface SchemaAttributeSpec extends AttributeSpec {
-	/**
-	 * Which node or mark types should be extended.
-	 */
-	types: string[];
-	/**
-	 * Defines the way an attribute should be serialized with toDOM of types.
-	 */
-	setDOMAttr?: ((value: any, attributes: Record<string, any>) => void) | null;
-	/**
-	 * Associates DOM parser information with parseDOM of types.
-	 */
-	getFromDOM?: ((element: HTMLElement) => any | null) | null;
+import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
+import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs } from "./config";
+import { isDOMElement } from "./dom";
+import { type Facet, isInput, type Part } from "./facet";
+import { editorError } from "./diagnostic";
+
+/** The inputs to a facet, in priority order. */
+const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>
+  (groups.get(facet) ?? []).flatMap((part) => (isInput(part, facet) ? [part.value] : []));
+
+/** A running editor's schema can't grow: say so, rather than quietly leave a node out. */
+export function assertIn(schema: Schema, groups: Map<Facet<unknown, unknown>, Part[]>) {
+  const fail = (what: string) => {
+    throw editorError(
+      "core/not-in-schema",
+      `"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
+    );
+  };
+  for (const name of Object.keys(nodeSpecs.combine(valuesOf(groups, nodeSpecs)))) if (!schema.nodes[name]) fail(name);
+  for (const name of Object.keys(markSpecs.combine(valuesOf(groups, markSpecs)))) if (!schema.marks[name]) fail(name);
+  for (const { type, attr } of valuesOf(groups, nodeAttr)) {
+    if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
+    if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
+  }
 }
 
-import { AttributeSpec, Attrs, MarkSpec, NodeSpec, ParseRule, Schema, SchemaSpec } from 'prosemirror-model';
-
-/**
- * Extends parseRules with schemaAttrs when getAttrs is defined.
- * https://github.com/ProseMirror/prosemirror-tables/blob/master/src/schema.ts
- * @param parseRule
- * @param schemaAttrs
- * @returns
- */
-export function schemaAttrsParseRule(
-	parseRule: ParseRule,
-	schemaAttrs: { [key: string]: SchemaAttributeSpec }
-): ParseRule {
-	if (parseRule.style) {
-		return parseRule;
-	}
-	return {
-		...parseRule,
-		getAttrs: node => {
-			const attrs = parseRule.getAttrs ? parseRule.getAttrs(node) : parseRule.attrs;
-			if (attrs === false) {
-				return false;
-			}
-			return { ...attrs, ...getDOMAttrs(node, schemaAttrs) };
-		},
-	};
-}
-
-type MutableAttrs = Record<string, unknown>;
-
-/**
- * Similar to getCellAttrs used in parseDOM.
- */
-function getDOMAttrs(dom: HTMLElement | string, extraAttrs: Attrs): Attrs {
-	if (typeof dom === 'string') {
-		return {};
-	}
-	const result: MutableAttrs = {};
-	for (const prop in extraAttrs) {
-		const getter = extraAttrs[prop].getFromDOM;
-		const value = getter ? getter(dom) : fromHTMLString(dom.getAttribute(prop));
-		if (value != null) {
-			result[prop] = value;
-		}
-	}
-	return result;
-}
-
-export function fromHTMLString(value: any): any {
-	if (typeof value !== 'string') {
-		return value;
-	}
-	if (value.match(/^[+-]?(?:\d*\.)?\d+$/)) {
-		return Number(value);
-	}
-	if (value === 'true') {
-		return true;
-	}
-	if (value === 'false') {
-		return false;
-	}
-	return value;
+/** The schema the nodes, marks and node attributes in `groups` make. */
+export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
+  // In precedence order; a name given twice with two specs throws (`nodeSpecs`' combine).
+  const nodes = new Map<string, NodeSpec>(Object.entries(nodeSpecs.combine(valuesOf(groups, nodeSpecs))));
+  const marks = new Map<string, MarkSpec>(Object.entries(markSpecs.combine(valuesOf(groups, markSpecs))));
+  // Code marks rank last, as prosemirror-schema-basic's `code` does, so they are always innermost:
+  // HTML and Markdown write other marks around code, never inside it, where they would be its text.
+  for (const [name, spec] of [...marks].filter(([, spec]) => spec.code)) {
+    marks.delete(name);
+    marks.set(name, spec);
+  }
+  excludeOnlyPresent(marks);
+  const attrs = valuesOf(groups, nodeAttr);
+  if (!nodes.has("doc")) throw editorError("core/no-doc-node", "No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of().");
+  if (!nodes.has("text"))
+    throw editorError("core/no-text-node", "No `text` node: add doc() from @editor-components/extensions, or a `text` in nodeSpecs.of().");
+  // A test of node types needs the types: build the schema once without the attributes to ask it.
+  const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
+  const applies = (a: NodeAttrSpec, name: string, spec: NodeSpec) => {
+    if (typeof a.type !== "function") return a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
+    const type = probe?.nodes[name];
+    return !!type && a.type(type);
+  };
+  for (const [name, spec] of nodes) {
+    const own = attrs.filter((a) => applies(a, name, spec));
+    if (own.length) nodes.set(name, withAttrs(spec, own));
+  }
+  const marked = [...new Set(valuesOf<readonly string[]>(groups, blockMarks).flat())];
+  if (marked.length) {
+    // Which nodes hold blocks is known once the content expressions are read: ask a schema without them.
+    const plain = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
+    for (const [name, spec] of nodes) {
+      const type = plain.nodes[name];
+      if (!type || type.isLeaf || type.inlineContent || spec.marks === "_") continue;
+      nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...marked])].join(" ") });
+    }
+  }
+  return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
 }
 
 /**
- * Similar to setCellAttrs used in toDOM.
- * https://github.com/ProseMirror/prosemirror-tables/blob/master/src/schema.ts
- * @param node
- * @param extraAttrs
- * @returns
+ * Each mark's `excludes` cut to the marks and groups there are, so an extension can name one the
+ * editor may not have (inline code excludes links, in an editor with or without them); ProseMirror
+ * throws on a name it doesn't know. One left with none of its names excludes itself, as by default.
  */
-function setDOMAttrs(node: Node, extraAttrs: Attrs): Attrs {
-	const attrs: MutableAttrs = Object.create(null);
-	for (const prop in extraAttrs) {
-		const setter = extraAttrs[prop].setDOMAttr;
-		if (setter) setter(node.attrs[prop], attrs);
-	}
-	return attrs;
+function excludeOnlyPresent(marks: Map<string, MarkSpec>) {
+  const known = new Set([...marks.keys(), ...[...marks.values()].flatMap((spec) => spec.group?.split(" ") ?? [])]);
+  for (const [name, spec] of marks) {
+    if (!spec.excludes || spec.excludes === "_") continue;
+    const names = spec.excludes.split(" ").filter(Boolean);
+    const kept = names.filter((n) => known.has(n));
+    if (kept.length < names.length) marks.set(name, { ...spec, excludes: kept.length ? kept.join(" ") : name });
+  }
 }
 
-import type { Extension } from './extension.js';
-import type { Mark } from './mark.js';
-import type { Node } from './node.js';
-type Extensions = (Extension | Mark | Node | Plugin)[];
-
-function copy(obj: { [prop: string]: any }) {
-	let copy: { [prop: string]: any } = {};
-	for (let prop in obj) copy[prop] = obj[prop];
-	return copy;
+/** A node spec with extra attributes, read in its parse rules and written by its toDOM. */
+function withAttrs(spec: NodeSpec, extra: NodeAttrSpec[]): NodeSpec {
+  const attrs = { ...spec.attrs };
+  for (const a of extra) attrs[a.attr] = { default: a.default ?? null, ...(a.validate ? { validate: a.validate } : {}) };
+  const read = (dom: HTMLElement) => {
+    const out: Record<string, unknown> = {};
+    for (const a of extra) {
+      const value = a.parseDOM ? a.parseDOM(dom) : typeof a.toDOM === "string" ? dom.getAttribute(a.toDOM) : undefined;
+      if (value !== undefined && value !== null) out[a.attr] = value;
+    }
+    return out;
+  };
+  const parseDOM = spec.parseDOM?.map(
+    (rule): TagParseRule => ({
+      ...rule,
+      getAttrs: (dom) => {
+        const base = rule.getAttrs ? rule.getAttrs(dom) : rule.attrs;
+        if (base === false) return false;
+        return { ...base, ...read(dom) };
+      },
+    }),
+  );
+  const own = spec.toDOM;
+  const toDOM = own
+    ? (node: Node): DOMOutputSpec => {
+        const out = own(node);
+        const written: Record<string, string> = {};
+        for (const a of extra) {
+          const value = node.attrs[a.attr];
+          if (value === null || value === undefined || !a.toDOM) continue;
+          if (typeof a.toDOM === "string") written[a.toDOM] = String(value);
+          else for (const [k, v] of Object.entries(a.toDOM(value) ?? {})) written[k] = joinAttr(k, written[k], v);
+        }
+        return Object.keys(written).length ? addAttrs(out, written) : out;
+      }
+    : undefined;
+  return { ...spec, attrs, ...(parseDOM ? { parseDOM } : {}), ...(toDOM ? { toDOM } : {}) };
 }
 
-/**
- * https://github.com/ProseMirror/prosemirror-schema-list/blob/master/src/schema-list.ts
- * @param obj
- * @param props
- * @returns
- */
-function add(obj: { [prop: string]: any }, props: { [prop: string]: any }) {
-	let copy: { [prop: string]: any } = {};
-	for (let prop in obj) copy[prop] = obj[prop];
-	for (let prop in props) copy[prop] = props[prop];
-	return copy;
+/** The attributes object a DOMOutputSpec array may have second: a plain object, not a child spec or a DOM node. */
+const isAttrsObject = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" && value !== null && !Array.isArray(value) && !("nodeType" in value && value.nodeType);
+
+/** A DOMOutputSpec written as an array: `["p", attrs?, ...content]`. */
+const isArraySpec = (spec: DOMOutputSpec): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
+
+/** `spec` with `attrs` on its outer element, an array spec's or an element's; a style joins the one it has. */
+export function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec {
+  if (isArraySpec(spec)) {
+    const [tag, second, ...rest] = spec;
+    if (isAttrsObject(second)) return [tag, mergeAttrs(second, attrs), ...rest];
+    return [tag, { ...attrs }, ...(second === undefined ? [] : [second]), ...rest];
+  }
+  if (typeof spec !== "object" || spec === null) return spec;
+  const dom = "dom" in spec ? spec.dom : spec;
+  if (isDOMElement(dom)) for (const [k, v] of Object.entries(attrs)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
+  return spec;
 }
 
-/**
- * Allows for a more flexible way to create a schema from extensions.
- *
- * Similar to how tableNodes can be dynamically extended with cellAttributes.
- * https://github.com/ProseMirror/prosemirror-tables/blob/master/src/schema.ts
- *
- * TODO: use EditorState and DOMParser prop instead
- * https://prosemirror.net/docs/ref/#view.EditorProps.domParser
- *
- * @param extensions
- * @param topNode
- * @returns
- */
-export function schemaFromExtensions(extensions: Extensions, topNode: SchemaSpec['topNode']): Schema {
-	const nodes = NodeSpecs(extensions);
-	const marks = MarkSpecs(extensions);
-	const schemaAttrs = getSchemaAttrs(extensions);
-	return extendSchemaWithAttrs(new Schema({ nodes, marks, topNode }), schemaAttrs);
-}
+/** An attribute's value with another's added: styles join, so two attributes can each write one. */
+const joinAttr = (name: string, before: string | undefined, value: string) => (name === "style" && before ? `${before}; ${value}` : value);
 
-interface withAttrs {
-	schemaAttrs: Record<string, SchemaAttributeSpec>;
-}
-
-export function extendSchemaWithAttrs(schema: Schema, schemaAttrs: Record<string, SchemaAttributeSpec>): Schema {
-	let nodes = schema.spec.nodes;
-	let marks = schema.spec.marks;
-
-	nodes.forEach((type, spec) => {
-		const extraAttrs = schemaAttrs[type];
-		if (!extraAttrs) return;
-		spec = copy(spec);
-		spec.attrs = {
-			...spec.attrs,
-			...extraAttrs,
-		};
-		let rules = spec.parseDOM;
-		if (rules) spec.parseDOM = rules.map(rule => schemaAttrsParseRule(copy(rule), extraAttrs));
-		if (spec.toDOM) {
-			const toDOM = spec.toDOM;
-			spec.toDOM = node => {
-				Object.assign(node, {
-					attrs: { ...node.attrs, ...setDOMAttrs(node, extraAttrs) },
-				});
-				return toDOM(node);
-			};
-		}
-		nodes = nodes.update(type, spec);
-	});
-
-	marks.forEach((type, spec) => {
-		const extraAttrs = schemaAttrs[type];
-		if (!extraAttrs) return;
-		spec = copy(spec);
-		spec.attrs = {
-			...spec.attrs,
-			...extraAttrs,
-		};
-		let rules = spec.parseDOM;
-		if (rules) spec.parseDOM = rules.map(rule => schemaAttrsParseRule(copy(rule), extraAttrs));
-		if (spec.toDOM) {
-			const toDOM = spec.toDOM;
-			spec.toDOM = mark => {
-				Object.assign(mark, {
-					attrs: { ...mark.attrs, ...setDOMAttrs(mark, extraAttrs) },
-				});
-				return toDOM(mark);
-			};
-		}
-		marks = marks.update(type, spec);
-	});
-
-	return new Schema({
-		topNode: schema.topNodeType.name,
-		nodes,
-		marks,
-	});
-}
-
-/**
- * Aggregates schemaAttrs by their types.
- * @param extensions
- * @returns
- */
-function getSchemaAttrs(withAttrs: withAttrs[]): Record<string, SchemaAttributeSpec> {
-	const attrs = Object.create(null);
-	for (const { schemaAttrs } of withAttrs) {
-		if (schemaAttrs == null) continue;
-		for (const [name, attribute] of Object.entries(schemaAttrs)) {
-			for (const type of attribute.types) {
-				attrs[type] = {
-					...attrs[type],
-					[name]: attribute,
-				};
-			}
-		}
-	}
-	return attrs;
-}
-
-/**
- * Gather map of node schemas while maintaining order extensions were passed in.
- *
- * Ideally, end-user will know not to pass ProseMirror plugins into this function
- * because plugins do not contain node schemas.
- */
-export function NodeSpecs(nodes: Extensions): Record<string, NodeSpec> {
-	return nodes.reduce(
-		(nodes, extension) =>
-			!(extension instanceof Plugin) && extension.type === 'node' ? { ...nodes, [extension.name]: extension } : nodes,
-		Object.create(null)
-	);
-}
-
-/**
- * Gather map of mark schemas while maintaining order extensions were passed in.
- *
- * Ideally, end-user will know not to pass ProseMirror plugins into this function
- * because plugins do not contain mark schemas.
- */
-export function MarkSpecs(marks: Extensions): Record<string, MarkSpec> {
-	return marks.reduce(
-		(marks, extension) =>
-			!(extension instanceof Plugin) && extension.type === 'mark' ? { ...marks, [extension.name]: extension } : marks,
-		Object.create(null)
-	);
-}
+const mergeAttrs = (attrs: Readonly<Record<string, string>>, written: Readonly<Record<string, string>>) => {
+  const out = { ...attrs };
+  for (const [k, v] of Object.entries(written)) out[k] = joinAttr(k, out[k], v);
+  return out;
+};

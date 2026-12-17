@@ -1,0 +1,26 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@editor-components/math/katex.css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/content.css";
+@import "@editor-components/react/styles/notion.css";
+@import "@editor-components/react/styles/linear.css";
+@import "@editor-components/react/styles/slack.css";
+@import "@editor-components/react/styles/claude.css";
+@import "@editor-components/react/styles/chatgpt.css";
+/* The demo scenes' own chrome, beside the looks. */
+@import "../../../demo/src/styles/scenes.css";
+@import "@brianhung/docs-ui/styles.css";
+
+/*
+ * The tokens' defaults read this site's shadcn variables (--popover, --accent, --border, …); a
+ * style sets its own, light and dark, under its class.
+ */
+
+/* editor-components' registry, the gallery's looks and pages, read from apps/demo, and the docs' pages */
+@source "../../../demo/registry";
+@source "../../../demo/src/styles";
+@source "../../../demo/src/pages";
+@source "../../content";

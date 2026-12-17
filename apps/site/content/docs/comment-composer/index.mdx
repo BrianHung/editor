@@ -1,0 +1,146 @@
+---
+title: Comment Composer
+description: A comment box for an issue or a page, from the message composer's parts. ⌘Enter or Enter sends, and a comment opens for editing with Cancel and Save.
+---
+
+import * as api from "@/docs/api";
+import { LinearCommentDemo, NotionCommentDemo } from "@/pages/examples/comment-composer/demo";
+import demo from "@/pages/examples/comment-composer/demo.tsx?raw";
+import comment from "@/registry/comment-composer.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <LinearCommentDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-composer" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="comment-composer" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/comment-composer.tsx" label="comment-composer.tsx" code={comment} />
+</CodeTabs>
+
+<RegistryNeeds items="comment-composer" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const comment = commentComposer();
+
+<Editor.Root extension={comment}>
+  <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>;
+```
+
+It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. Like `MessageComposer`, it goes inside an editor of yours, which holds its keys and content. `commentComposer()` is that editor's extension: ⌘Enter sends and Enter starts a line (`sendOnModEnter()` and `newLineOnEnter()`). Menus open under the line.
+
+## Anatomy
+
+`CommentComposer` is the box, inside the editor's `Editor.Root`; your menus and actions go inside it:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const comment = commentComposer();
+
+<Editor.Root extension={comment}>
+  <CommentComposer actions={<button type="button">Attach</button>}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>
+```
+
+## Examples
+
+### Send on Enter, text only
+
+A comment that sends with Enter and holds no blocks, only text, marks and mentions. The editor's extension sends with Enter and narrows the schema; an extension of your own starts with `composer()`:
+
+<ComponentPreview code={demo}>
+  <NotionCommentDemo />
+</ComponentPreview>
+
+```tsx
+import { composer, sendOnEnter } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { CommentComposer } from "@/components/comment-composer";
+import { message } from "@/components/message-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const comment = union(composer(), sendOnEnter(), message({ blocks: [] }));
+
+<Editor.Root extension={comment}>
+  <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ text }) => reply(text)}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>;
+```
+
+See [Keymap](/docs/keymap/) for the keys each behavior binds.
+
+### Editing a comment
+
+```tsx
+const comment = commentComposer();
+
+<Editor.Root extension={comment} defaultContent={doc.toJSON()}>
+  <CommentComposer editing autoFocus onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
+</Editor.Root>
+```
+
+Send becomes Save, Cancel shows, and Escape cancels.
+
+## API Reference
+
+### CommentComposer
+
+<PropsTable rows={api.commentComposerProps} />
+
+### Data attributes
+
+Built on the [Composer parts](/docs/composer-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="composer" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="comment-composer" />

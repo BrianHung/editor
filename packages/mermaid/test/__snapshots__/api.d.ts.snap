@@ -1,0 +1,63 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { Node } from "prosemirror-model";
+declare function diagramSize(svg: SVGSVGElement): {
+    width: number;
+    height: number;
+};
+interface DiagramImageOptions {
+    type?: string | undefined;
+    scale?: number | undefined;
+    background?: string | undefined;
+}
+declare function downloadDiagram(svg: SVGSVGElement, { name, ...options }?: DiagramImageOptions & {
+    name?: string | undefined;
+}): Promise<void>;
+type CodePreview = "code" | "preview" | "split";
+declare function codePreviewOf(node: Node | null | undefined): CodePreview | null;
+declare const setCodePreview: (mode: CodePreview, pos?: number) => Command;
+declare function mermaid(): _editor_components_core.Extension;
+type MermaidResult = {
+    svg: string;
+    error?: undefined;
+} | {
+    svg?: undefined;
+    error: string;
+};
+interface RenderMermaidOptions {
+    load?: (() => Promise<{
+        default: MermaidApi;
+    }>) | undefined;
+    theme?: string | undefined;
+    signal?: AbortSignal | undefined;
+}
+interface MermaidApi {
+    initialize(config: Record<string, unknown>): void;
+    render(id: string, text: string): Promise<{
+        svg: string;
+    }>;
+}
+declare function renderMermaid(code: string, { load, theme, signal }?: RenderMermaidOptions): Promise<MermaidResult>;
+declare const diagramZoom: {
+    readonly min: 0.5;
+    readonly max: 4;
+    readonly step: 0.5;
+};
+declare function zoomDiagram(zoom: number, dir: -1 | 1): number;
+export { type CodePreview, type DiagramImageOptions, type MermaidApi, type MermaidResult, type RenderMermaidOptions, codePreviewOf, diagramSize, diagramZoom, downloadDiagram, mermaid, renderMermaid, setCodePreview, zoomDiagram };
+
+// ./react
+import * as react from "react";
+import { RenderMermaidOptions } from "@editor-components/mermaid";
+interface UseMermaidDiagram {
+    shown: boolean;
+    diagram: () => SVGSVGElement | null;
+}
+declare function useMermaidDiagram(): UseMermaidDiagram;
+interface MermaidPreviewProps extends RenderMermaidOptions {
+    delay?: number | undefined;
+    "aria-label"?: string | undefined;
+}
+declare function MermaidPreview({ load, theme, delay, "aria-label": label }: MermaidPreviewProps): react.JSX.Element | null;
+export { MermaidPreview, type MermaidPreviewProps, type UseMermaidDiagram, useMermaidDiagram };

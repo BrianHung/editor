@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/components/ui/*": ["../apps/demo/registry/*", "../apps/demo/src/components/ui/*"],
+      "@/components/*": ["../apps/demo/registry/*", "../apps/demo/src/components/*"],
+      "@/*": ["../apps/demo/src/*"]
+    }
+  },
+  "include": ["."]
+}

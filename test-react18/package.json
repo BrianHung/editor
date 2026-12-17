@@ -1,0 +1,17 @@
+{
+  "name": "@editor-components/react18-tests",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The packages on React 18: their types against @types/react@18, and the editor and the composer's parts rendered by React 18. The registry, like shadcn/ui's own components, is React 19.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

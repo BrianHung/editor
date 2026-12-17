@@ -1,0 +1,161 @@
+import { keydownHandler } from "prosemirror-keymap";
+import { type Command, Plugin, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+
+// The platform as prosemirror-keymap and prosemirror-view test for it; neither exports its test.
+
+const nav = typeof navigator !== "undefined" ? navigator : null;
+
+/** Whether `Mod` is ⌘ (prosemirror-keymap's test). */
+export const mac = !!nav && /Mac|iP(hone|[oa]d)/.test(nav.platform);
+
+/** Whether this is Safari's engine (prosemirror-view's test). */
+export const safari = !!nav && /Apple Computer/.test(nav.vendor);
+
+/*
+ * DOM nodes told apart by `nodeType`, as prosemirror-view does: `instanceof Element` is false for an
+ * element of another window, such as an editor's in an iframe.
+ */
+
+/** Whether `value` is a DOM node, of any window. */
+export const isDOMNode = (value: unknown): value is Node =>
+  typeof value === "object" && value !== null && "nodeType" in value && typeof value.nodeType === "number";
+
+/** Whether `value` is an element, of any window. */
+export const isDOMElement = (value: unknown): value is Element => isDOMNode(value) && value.nodeType === 1;
+
+/** Whether the IME has the key: while composing, and keyCode 229, which browsers send for the keys an IME takes. */
+const imeKey = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229;
+
+/** The keys Safari sent first after a composition ended: each commits the composed text. */
+const commits = new WeakSet<Event>();
+const watched = new WeakSet<Document>();
+
+/**
+ * Watch `doc` for the key Safari sends first, within 500ms, after `compositionend`. That key, an
+ * Enter more often than not, commits the composed text, so it is the IME's, as prosemirror-view
+ * decides for the editor's own text. The mark is made in the capture phase, before any handler
+ * asks, so every handler that asks of the same event gets the same answer. A field that takes
+ * keys of its own watches as its first key arrives, which is a composition's first key or earlier.
+ */
+export function watchCompositions(doc: Document): void {
+  if (watched.has(doc)) return;
+  watched.add(doc);
+  let endedAt = Number.NEGATIVE_INFINITY;
+  doc.addEventListener("compositionend", (event) => (endedAt = event.timeStamp), true);
+  doc.addEventListener(
+    "keydown",
+    (event) => {
+      if (safari && event.timeStamp - endedAt < 500) commits.add(event);
+      endedAt = Number.NEGATIVE_INFINITY;
+    },
+    true,
+  );
+}
+
+/**
+ * Whether a key belongs to an IME composition, from the event alone: what a text field of its own
+ * (a link's, an equation's) asks before it acts on Enter. Yes while composing, for keyCode 229, and
+ * for Safari's committing key in a document `watchCompositions` watches. The answer depends on the
+ * event only, so the app's handler and the part's agree.
+ */
+export const isComposingKey = (event: KeyboardEvent): boolean => imeKey(event) || commits.has(event);
+
+/**
+ * Whether a key in the editor's text belongs to an IME composition: while the view composes, and
+ * for the keys the IME has. Enter then is the IME's, never a split, a send or a pick. The key after
+ * `compositionend` never reaches a handler: prosemirror-view keeps it.
+ */
+export const isComposing = (view: EditorView, event: KeyboardEvent): boolean => view.composing || imeKey(event);
+
+/** prosemirror-keymap's plugin, leaving the keys of a composition to the IME. */
+export function composingKeymap(bindings: Readonly<Record<string, Command>>): Plugin {
+  const handle = keydownHandler(bindings);
+  return new Plugin({ props: { handleKeyDown: (view, event) => !isComposing(view, event) && handle(view, event) } });
+}
+
+// The prosemirror-view internals the editor drives, in one place, each checked before it is used: a
+// release that changes one makes the feature that needs it step aside rather than throw. A view with
+// `readDOMChange` (proposed upstream: docs/upstream/prosemirror-view-read-dom-change.md) is read
+// through it instead.
+
+/** A view with the proposed public way to read mutations its own observer didn't see. */
+interface PublicReader {
+  readDOMChange(mutations: readonly MutationRecord[]): void;
+}
+
+/** The view's reader of DOM changes and its record of the DOM selection, as prosemirror-view 1.x keeps them. */
+interface DOMReader {
+  domObserver: { queue: MutationRecord[]; flush(): void };
+  domSel: { sync(force?: boolean): void };
+}
+
+const isRecord = (value: unknown): value is Record<string | symbol, unknown> => typeof value === "object" && value !== null;
+
+const hasPublicReader = (view: EditorView): view is EditorView & PublicReader => typeof Reflect.get(view, "readDOMChange") === "function";
+
+function hasDOMReader(view: EditorView): view is EditorView & DOMReader {
+  const observer: unknown = Reflect.get(view, "domObserver");
+  const selection: unknown = Reflect.get(view, "domSel");
+  return (
+    isRecord(observer) && Array.isArray(observer.queue) && typeof observer.flush === "function" && isRecord(selection) && typeof selection.sync === "function"
+  );
+}
+
+/** Run `read` with `target[key]` replaced by `value`, putting back the own property (or its absence) after. */
+function swapped<T extends object, K extends keyof T>(target: T, key: K, value: T[K], read: () => void): void {
+  const own = Object.getOwnPropertyDescriptor(target, key);
+  target[key] = value;
+  try {
+    read();
+  } finally {
+    if (own) Object.defineProperty(target, key, own);
+    else Reflect.deleteProperty(target, key);
+  }
+}
+
+/**
+ * The transactions prosemirror-view makes of `mutations`, as its own observer would, held rather
+ * than dispatched, and with the DOM and its selection left as they are (the DOM the edit changed
+ * may no longer have the state's offsets). Null when this prosemirror-view can be read neither way:
+ * the caller makes the edit another way.
+ */
+export function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null {
+  const held: Transaction[] = [];
+  const hold = (tr: Transaction) => void held.push(tr);
+  if (hasPublicReader(view)) {
+    swapped(view, "dispatch", hold, () => view.readDOMChange(mutations));
+    return held;
+  }
+  if (!hasDOMReader(view)) return null;
+  const { domObserver, domSel } = view;
+  const flush = () => {
+    domObserver.queue.push(...mutations);
+    domObserver.flush();
+  };
+  swapped(view, "dispatch", hold, () => swapped(domSel, "sync", () => {}, flush));
+  return held;
+}
+
+/**
+ * Start the view's count of clicks again (`input.lastClick`), so its next press is a first click.
+ * prosemirror-view counts by the browser's `detail` from 1.44.4 and keeps no such record, so this
+ * does nothing there; it stays while react-prosemirror pins 1.44.3.
+ */
+export function restartClickCount(view: EditorView): void {
+  const input: unknown = Reflect.get(view, "input");
+  const click = isRecord(input) ? input.lastClick : null;
+  if (isRecord(click) && typeof click.time === "number") click.time = 0;
+}
+
+/** The plugin that makes a press the browser counts as a first click one to prosemirror-view too. */
+export const clickCount = new Plugin({
+  props: {
+    handleDOMEvents: {
+      mousedown(view, event) {
+        if (event.detail === 1) restartClickCount(view);
+        return false;
+      },
+    },
+  },
+});

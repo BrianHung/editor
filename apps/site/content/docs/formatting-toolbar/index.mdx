@@ -1,0 +1,205 @@
+---
+title: Formatting Toolbar
+description: Buttons for bold, italic and the other marks, as a row or over the selected text.
+---
+
+import * as api from "@/docs/api";
+import { FormattingToolbarDemo } from "@/pages/examples/formatting-toolbar/demo";
+import demo from "@/pages/examples/formatting-toolbar/demo.tsx?raw";
+import source from "@/registry/formatting-toolbar.tsx?raw";
+import toolbarButtonsSource from "@/registry/toolbar-buttons.tsx?raw";
+import toolbarMenusSource from "@/registry/toolbar-menus.tsx?raw";
+import { BubbleToolbarAbove } from "@/pages/examples/formatting-toolbar/bubble";
+import bubbleDemo from "@/pages/examples/formatting-toolbar/bubble.tsx?raw";
+import { ToolbarWithOwnButton } from "@/pages/examples/formatting-toolbar/own-button";
+import ownButtonDemo from "@/pages/examples/formatting-toolbar/own-button.tsx?raw";
+import { RestyledToolbar } from "@/pages/examples/formatting-toolbar/restyled";
+import restyledDemo from "@/pages/examples/formatting-toolbar/restyled.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <FormattingToolbarDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/formatting-toolbar" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="formatting-toolbar" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/formatting-toolbar.tsx" label="formatting-toolbar.tsx" code={source} />
+  <Code title="components/ui/toolbar-buttons.tsx" label="toolbar-buttons.tsx" code={toolbarButtonsSource} />
+  <Code title="components/ui/toolbar-menus.tsx" label="toolbar-menus.tsx" code={toolbarMenusSource} />
+</CodeTabs>
+
+<RegistryNeeds items="formatting-toolbar" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+`FormattingToolbar` is a row of mark buttons and color, or the buttons you give it. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
+
+<Editor.Root extension={extension}>
+  <FormattingToolbar />
+  <Editor.Content aria-label="Page text" />
+  <BubbleToolbar />
+</Editor.Root>;
+```
+
+Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.keys(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
+
+## Anatomy
+
+`FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
+
+```tsx
+import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
+
+<FormattingToolbar>
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+  <ToolbarSeparator />
+  <ListButtons />
+</FormattingToolbar>;
+```
+
+`ListButtons` is a button for each list the editor has: bulleted, numbered and to-do. `BlockTypeButton id="heading-2"` is one for any [block type](/docs/block-types/#block-type-ids): on while the selection is in one, and pressed again, back to text. `ColorMenu` (from `@/components/ui/color-menu`) is the color menu, given `className={toolbarButton}`. A link is `LinkButton`, not a mark: `marks={["link"]}` offers nothing.
+
+`BubbleToolbar`'s default row is its parts; give your own as its children, in any order, with your actions after them:
+
+```tsx
+import {
+  BlockMenu,
+  BubbleToolbar,
+  ClearFormattingButton,
+  CodeBlockButton,
+  EquationButton,
+  LinkButton,
+  MarkButtons,
+  QuoteButton,
+} from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
+
+<BubbleToolbar actions={<button type="button">Comment</button>}>
+  <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />
+  <MarkButtons />
+  <LinkButton onLink={openLink} />
+  <EquationButton />
+  <ClearFormattingButton />
+  <QuoteButton />
+  <CodeBlockButton />
+</BubbleToolbar>
+```
+
+A button's tooltip reads its keys from the editor: each mark's `command` is a named command, and `EditorTooltip command={toggleStrike}` shows whatever `toggleStrike.keys(["Mod-Shift-x"])` bound, so a label can't name a key that does nothing. Wrap a toolbar in `KeyNames.Provider value={{ Shift: "Shift", Enter: "Return" }}` to spell keys out. The rest go in `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s:
+
+```tsx
+import { BlockItem, BubbleToolbar, LinkButton, MarkButtons, MarkItem, ToolbarMenu } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
+
+<BubbleToolbar>
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+  <ToolbarMenu>
+    <MarkItem mark="underline" />
+    <BlockItem id="quote" />
+  </ToolbarMenu>
+</BubbleToolbar>;
+```
+
+In a message box, `FormattingToolbar collapsible` is one `Aa` button until it's pressed or the text is formatted (`*bold*` typed, a list started); then its buttons unfold in its place, the last one folding them again.
+
+## Examples
+
+### Over the selection
+
+`BubbleToolbar` is the same buttons, shown only while text is selected. `placement="above"` centres it over the selection instead of after it:
+
+<ComponentPreview code={bubbleDemo}>
+  <BubbleToolbarAbove />
+</ComponentPreview>
+
+### A button of your own
+
+`Toolbar.Button` runs any ProseMirror command and is disabled when the command wouldn't apply. Give it the registry's `toolbarButton` classes and it sits in the row like the marks:
+
+<ComponentPreview code={ownButtonDemo}>
+  <ToolbarWithOwnButton />
+</ComponentPreview>
+
+### Restyled
+
+The `--editor-toolbar-*` tokens, set on an element, restyle every toolbar inside it and nothing else: here round, larger buttons with an accent of their own.
+
+<ComponentPreview code={restyledDemo}>
+  <RestyledToolbar />
+</ComponentPreview>
+
+### Your own buttons
+
+Fewer buttons, and an action of yours:
+
+```tsx
+import { BlockMenu, BubbleToolbar, LinkButton, MarkButtons } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
+
+<BubbleToolbar onLink={openLink} actions={<button type="button">Comment</button>}>
+  <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+</BubbleToolbar>;
+```
+
+## API Reference
+
+### FormattingToolbar
+
+<PropsTable rows={api.formattingToolbarProps} />
+
+### BubbleToolbar
+
+<PropsTable rows={api.bubbleToolbarProps} />
+
+### Data attributes
+
+Built on the [Toolbar parts](/docs/toolbar-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="toolbar" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="formatting-toolbar" />

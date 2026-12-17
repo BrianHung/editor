@@ -1,0 +1,23 @@
+{
+  "functions": [
+    {
+      "file": "apps/demo/registry/link-popover.tsx",
+      "name": "EditWithSuggestions",
+      "lines": 89,
+      "why": "A field over its suggestion list, both reading one highlighted row; each row is its own part (SuggestionRow)."
+    },
+    {
+      "file": "packages/math/src/react/editor.tsx",
+      "name": "Field",
+      "lines": 83,
+      "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
+    },
+    {
+      "file": "packages/block-selection/src/index.ts",
+      "name": "blockSelection",
+      "lines": 82,
+      "why": "The extension's keymap and plugins in one union: each binding is a line, the behaviour lives in commands.ts and marquee.ts."
+    }
+  ],
+  "files": []
+}

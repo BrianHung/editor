@@ -1,0 +1,124 @@
+import { Popover } from "@base-ui/react/popover";
+import { Slider } from "@base-ui/react/slider";
+import { usePortalContainer } from "@editor-components/react";
+import { useState } from "react";
+import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
+import { efforts } from "./chatgpt-menus";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { ModelList, type ModelOption } from "@/components/ui/model-menu";
+import { HOVER, OPEN, RING } from "./chatgpt-ui";
+
+const MODELS: ModelOption[] = [
+  { id: "gpt-6.2", label: "GPT-6.2" },
+  { id: "gpt-6", label: "GPT-6" },
+  { id: "gpt-5.6", label: "GPT-5.6", description: "Leaving on December 23" },
+];
+
+/**
+ * The model button: the effort, which reads "Thinking effort" while its panel is open. The panel,
+ * just outside the box, its right edge on the button's, is the model's name over a three-stop slider; the name opens the
+ * list of models in its place.
+ */
+export function ModelPicker({
+  effort,
+  onEffortChange,
+  side,
+  finalFocus,
+}: {
+  effort: number;
+  onEffortChange: (effort: number) => void;
+  side: "top" | "bottom";
+  finalFocus: () => HTMLElement | boolean;
+}) {
+  const container = usePortalContainer();
+  const [open, onOpenChange] = useState(false);
+  const [model, setModel] = useState("gpt-6.2");
+  const [list, setList] = useState(false);
+  const change = (next: boolean) => {
+    onOpenChange(next);
+    if (!next) setList(false);
+  };
+  return (
+    <Popover.Root open={open} onOpenChange={change}>
+      <EditorTooltip label="Thinking effort" keys={["⌃", "⇧", "M"]} side="bottom" className="chatgpt-hint">
+        <Popover.Trigger
+          aria-label="Select ChatGPT model"
+          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
+        >
+          {open ? "Thinking effort" : efforts[effort]?.label}
+        </Popover.Trigger>
+      </EditorTooltip>
+      <Popover.Portal container={container}>
+        <Popover.Positioner side={side} align="end" sideOffset={8} collisionPadding={8} className="z-50">
+          <Popover.Popup
+            finalFocus={finalFocus}
+            aria-label="Thinking effort"
+            className="w-[254px] origin-(--transform-origin) rounded-2xl bg-(--chatgpt-panel-background) font-editor text-(--editor-foreground) shadow-(--chatgpt-panel-shadow) outline-none backdrop-blur-xl"
+          >
+            {list ? (
+              <ModelList
+                options={MODELS}
+                value={model}
+                onValueChange={(next) => {
+                  setModel(next);
+                  change(false);
+                }}
+                className="p-1 text-[14px] leading-5 [&_[data-slot=model-option-description]]:text-(--editor-muted) [&_[data-slot=model-option-description]]:leading-[14px]"
+                itemClassName={`min-h-9 rounded-xl px-2.5 py-1.5 ${RING} ${HOVER}`}
+              />
+            ) : (
+              <EffortSlider effort={effort} onEffortChange={onEffortChange} onOpenList={() => setList(true)} />
+            )}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+/** The effort's name, which opens the models, over a three-stop slider. */
+function EffortSlider({ effort, onEffortChange, onOpenList }: { effort: number; onEffortChange: (effort: number) => void; onOpenList: () => void }) {
+  return (
+    <div className="px-1 pt-[5px] pb-2">
+      <div className="flex justify-center">
+        <button
+          type="button"
+          aria-label="Select model"
+          onClick={onOpenList}
+          className={`flex h-[35px] items-center gap-1 rounded-lg px-1 font-medium text-[16px] ${RING} ${HOVER}`}
+        >
+          {efforts[effort]?.label}
+          <SFChevronRight aria-hidden size={9} className="text-(--editor-muted)" />
+        </button>
+      </div>
+      <Slider.Root
+        value={effort}
+        onValueChange={(value) => onEffortChange(Number(value))}
+        min={0}
+        max={efforts.length - 1}
+        step={1}
+        thumbAlignment="edge"
+        className="mt-1 px-1.5 py-0.5"
+      >
+        <Slider.Control className="relative flex h-7 w-full touch-none items-center">
+          <Slider.Track className="relative h-6 w-full overflow-hidden rounded-xl bg-[light-dark(rgb(13_13_13/0.1),rgb(237_237_237/0.1))] shadow-[inset_0_0_0_0.5px_light-dark(rgb(0_0_0/0.1),transparent)]">
+            <Slider.Indicator className="bg-[#0285ff]" />
+            {efforts.map((e, i) => (
+              <span
+                key={e.label}
+                aria-hidden
+                className={`absolute top-1/2 size-1 -translate-1/2 rounded-full ${i <= effort ? "bg-white/30" : "bg-[light-dark(rgb(143_143_143/0.5),rgb(175_175_175/0.5))]"}`}
+                style={{ left: `calc(14px + (100% - 28px) * ${i / (efforts.length - 1)})` }}
+              />
+            ))}
+          </Slider.Track>
+          <Slider.Thumb
+            aria-label="Thinking effort"
+            getAriaValueText={(_, value) => `${efforts[value]?.label}, ${value + 1} of ${efforts.length}`}
+            className="size-7 rounded-full border-[0.5px] border-[light-dark(rgb(0_0_0/0.15),rgb(255_255_255/0.2))] bg-white shadow-[0_0_2px_rgb(0_0_0/0.1)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-[#0285ff]"
+          />
+        </Slider.Control>
+      </Slider.Root>
+    </div>
+  );
+}

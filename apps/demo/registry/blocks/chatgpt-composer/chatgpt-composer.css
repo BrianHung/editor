@@ -1,0 +1,60 @@
+/* The box's own parts' colors, beside the look's tokens (@editor-components/react/styles/chatgpt.css). */
+@layer editor-components.styles {
+  .style-chatgpt {
+    /* The model's panel: lighter than the menus, and a little less round. */
+    --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
+    --chatgpt-panel-shadow: var(--editor-composer-shadow);
+    /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
+    --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
+  }
+
+  /* An app's or a link's chip: its 16px icon 3px before the name (mention-chip) */
+  .style-chatgpt [data-node="mention"]:where([data-kind="app"], [data-kind="link"]) {
+    --editor-mention-icon-size: 16px;
+    --editor-mention-icon-gap: 3px;
+  }
+  /* A pasted link's: in the text's color, as ChatGPT's box sets its links (the globe too), the
+     address breaking anywhere at the box's edge while the globe stays with its first character. */
+  .style-chatgpt [data-node="mention"][data-kind="link"] {
+    color: inherit;
+  }
+  /* Its globe in the middle of the icon's box and of the line, as ChatGPT's. */
+  .style-chatgpt [data-node="mention"][data-kind="link"] [data-slot="mention-icon"] svg {
+    margin-inline: auto;
+    translate: 0 -1.35px;
+  }
+  .style-chatgpt [data-node="mention"][data-kind="link"] [data-slot="mention-label"] {
+    white-space: normal;
+    word-break: break-all;
+  }
+
+  /* The box's buttons' hints: a dark capsule under the button, its keys in a lighter one. */
+  .chatgpt-hint {
+    --editor-tooltip-background: light-dark(#0d0d0d, #212121);
+    --editor-tooltip-foreground: light-dark(#fff, #ededed);
+    --editor-tooltip-muted: var(--editor-tooltip-foreground);
+    --editor-tooltip-radius: 16px;
+    --editor-tooltip-padding-x: 12px;
+    --editor-tooltip-padding-y: 5px;
+    --editor-tooltip-font-size: 14px;
+    --editor-tooltip-font-weight: 600;
+    --editor-tooltip-line-height: 18px;
+    --editor-tooltip-gap: 8px;
+    --editor-tooltip-shadow: 0 8px 18px rgb(15 23 42 / 0.2);
+    --editor-tooltip-key-gap: 0px;
+    --editor-tooltip-key-padding: 0px;
+    --editor-tooltip-key-height: auto;
+  }
+  .chatgpt-hint [data-slot="editor-tooltip-keys"] {
+    align-items: center;
+    height: 18px;
+    padding-inline: 6px;
+    border-radius: 8px;
+    background: light-dark(rgb(255 255 255 / 0.25), rgb(237 237 237 / 0.25));
+    letter-spacing: -0.15px;
+  }
+
+  .dark .style-chatgpt {
+    --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
+  }
+}

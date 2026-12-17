@@ -1,0 +1,22 @@
+/* The issue's own mention, beside the look's tokens (@editor-components/react/styles/linear.css): a grey pill of its status, its identifier (muted) and its title. */
+@layer editor-components.styles {
+  /* The issue's panel, a step off the page */
+  .style-linear {
+    --linear-panel: light-dark(lch(97.94 0.5 282), lch(5.52 0.4 272));
+  }
+
+  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] {
+    --editor-mention-icon-size: 15px;
+    --editor-mention-icon-gap: 4px;
+    --editor-mention-identifier-color: light-dark(lch(40 1 282), lch(62 1.2 272));
+    border-radius: 4px;
+    padding: 1.5px 4.5px 1.5px 3px;
+    background: light-dark(lch(93 0 282), lch(16 1.3 272));
+    color: light-dark(lch(20 1 282), lch(90 1.2 272));
+    font-weight: 450;
+  }
+  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
+    width: 15px;
+    height: 15px;
+  }
+}

@@ -1,0 +1,52 @@
+import { plugins, Prec } from "@editor-components/core";
+import { insertParagraph, isDOMElement, skipHistory } from "@editor-components/core/internal";
+
+import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+
+/** Options for `clickBelow`. */
+export interface ClickBelowOptions {
+  /** The block a click below the last one starts. Default `paragraph`. */
+  node?: string | undefined;
+}
+
+const key = new PluginKey("click-below");
+
+/** Whether a click at `y` is below the document's last block. */
+function isBelowLastBlock(view: EditorView, y: number) {
+  const { doc } = view.state;
+  const block = doc.lastChild && view.nodeDOM(doc.content.size - doc.lastChild.nodeSize);
+  return isDOMElement(block) && y > block.getBoundingClientRect().bottom;
+}
+
+/**
+ * A click in the space below the last block puts the cursor in an empty text block at the end: the
+ * last block, when it is one, or a new one after it. So there is always somewhere to keep writing
+ * after a toggle heading, a table or a code block, without keeping an empty paragraph at the end
+ * of every document (that is `trailingNode`).
+ */
+export function clickBelow({ node = "paragraph" }: ClickBelowOptions = {}) {
+  // Before the gap cursor's own click, which would put a gap cursor after a last table or code block.
+  return Prec.high(
+    plugins.of(
+      ({ schema }) =>
+        new Plugin({
+          key,
+          props: {
+            handleClick(view, _pos, event) {
+              const type = schema.nodes[node];
+              const { doc } = view.state;
+              const last = doc.lastChild;
+              if (!type || !last || !view.editable || event.button !== 0 || !isBelowLastBlock(view, event.clientY)) return false;
+              const end = doc.content.size;
+              if (last.type === type && last.content.size === 0) {
+                view.dispatch(skipHistory(view.state.tr.setSelection(TextSelection.create(doc, end - 1)).scrollIntoView()));
+                return true;
+              }
+              return insertParagraph(end, { type })(view.state, view.dispatch);
+            },
+          },
+        }),
+    ),
+  );
+}

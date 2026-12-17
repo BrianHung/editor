@@ -1,0 +1,4 @@
+// .
+import { Extension } from "@editor-components/core";
+declare function basicSetup(): Extension;
+export { basicSetup };

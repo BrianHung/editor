@@ -1,0 +1,74 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { NodeSpec } from "prosemirror-model";
+import { EditorState } from "prosemirror-state";
+declare const insertMathBlock: Command;
+declare const insertMathInline: Command.Named;
+declare const mathInlineSpec: NodeSpec;
+declare const mathBlockSpec: NodeSpec;
+type MathEditMode = "popover" | "in-place";
+type MathSelect = "start" | "end" | "all";
+type MathExit = "before" | "after" | "select";
+interface MathEditing {
+    pos: number;
+    block: boolean;
+    latex: string;
+    edit: MathEditMode;
+    select: MathSelect;
+}
+declare const mathOpened: _editor_components_core.EffectType<number>;
+declare const mathEditingOf: (state: EditorState) => MathEditing | null;
+interface OpenMathOptions {
+    select?: MathSelect | undefined;
+}
+declare const openMathAt: (pos: number, { select }?: OpenMathOptions) => Command;
+declare const closeMath: Command;
+declare const closeMathTo: (exit: MathExit) => Command;
+declare const setMathSource: (latex: string) => Command;
+interface MathOptions {
+    edit?: MathEditMode | undefined;
+    inline?: boolean | undefined;
+}
+declare function math({ edit, inline }?: MathOptions): _editor_components_core.Extension;
+declare namespace math {
+    var markdown: _editor_components_core.Extension;
+}
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathBlock, insertMathInline, math, mathBlockSpec, mathEditingOf, mathInlineSpec, mathOpened, openMathAt, setMathSource };
+
+// ./react
+import * as react from "react";
+import * as _base_ui_react_types from "@base-ui/react/types";
+import { useRender } from "@base-ui/react/use-render";
+import { MathExit, MathOptions } from "@editor-components/math";
+import { CloseOptions, VirtualAnchor, NodeViewComponentProps } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
+declare const Input: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"textarea", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
+declare const Done: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ErrorMessage: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"p", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLParagraphElement>>;
+declare const editor_Done: typeof Done;
+declare const editor_ErrorMessage: typeof ErrorMessage;
+declare const editor_Input: typeof Input;
+declare namespace editor {
+    export { editor_Done as Done, editor_ErrorMessage as ErrorMessage, editor_Input as Input };
+}
+interface MathCloseOptions extends CloseOptions {
+    exit?: MathExit | undefined;
+}
+interface UseMathEditor {
+    open: boolean;
+    latex: string;
+    block: boolean;
+    error: string | null;
+    setLatex: (latex: string) => void;
+    close: (options?: MathCloseOptions) => void;
+    anchor: VirtualAnchor | null;
+}
+declare function useMathEditor(): UseMathEditor;
+declare const MathInlineView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const MathBlockView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare function math(options?: MathOptions): _editor_components_core.Extension;
+declare namespace math {
+    var views: _editor_components_core.Extension;
+}
+export { MathBlockView, type MathCloseOptions, editor as MathEditor, MathInlineView, type UseMathEditor, math, useMathEditor };

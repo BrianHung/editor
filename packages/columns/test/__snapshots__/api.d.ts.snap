@@ -1,0 +1,53 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+type ColumnSide = "left" | "right";
+declare const insertColumns: (count: number) => Command;
+declare const wrapInColumns: (count: number) => Command;
+declare const setColumnWidths: (widths: readonly number[], pos?: number) => Command;
+interface PlaceBesideOptions {
+    from: number;
+    to: number;
+    target: number;
+    side: ColumnSide;
+}
+declare const placeBeside: ({ from, to, target, side }: PlaceBesideOptions) => Command;
+interface ColumnDrop {
+    pos: number;
+    side: ColumnSide;
+}
+interface ColumnWidthsPreview {
+    pos: number;
+    widths: readonly number[];
+}
+declare const columnWidthsPreviewOf: (state: EditorState) => ColumnWidthsPreview | null;
+declare const previewColumnWidths: (widths: readonly number[] | null, pos?: number) => Command;
+declare function columns(): _editor_components_core.Extension;
+declare namespace columns {
+    var markdown: _editor_components_core.Extension;
+}
+export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columnWidthsPreviewOf, columns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns };
+
+// ./react
+import { VirtualAnchor } from "@editor-components/react";
+import { PointerEvent, MouseEvent } from "react";
+interface ColumnGap {
+    pos: number;
+    index: number;
+}
+declare function useColumnResize(): UseColumnResize;
+interface UseColumnResize {
+    open: boolean;
+    gap: ColumnGap | null;
+    anchor: VirtualAnchor | null;
+    resizing: boolean;
+    handleProps: {
+        "data-slot": "column-resize";
+        "data-resizing": "" | undefined;
+        "aria-hidden": true;
+        onPointerDown: (e: PointerEvent<HTMLElement>) => void;
+        onMouseLeave: (e: MouseEvent<HTMLElement>) => void;
+    };
+}
+export { type ColumnGap, type UseColumnResize, useColumnResize };

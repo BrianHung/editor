@@ -1,0 +1,83 @@
+| TaskOwnerDueShip it |  |  |  |  |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+- [ ]  *This is a haiku: …*
+- [x]  Done task
+- Why now
+    
+    Because the audit is Friday
+    
+
+@
+
+$x^2$ $x^2$ 
+
+$a+b$
+
+$$
+E=mc^2
+$$
+
+# Paste fixture
+
+## Marks
+
+Plain, **bold**, *italic*, <u>underline</u>, ~~strike~~, `inline code` and a link.
+
+Red text, yellow highlight and off-palette purple.
+
+Red block 
+
+Yellow background block 
+
+### Lists
+
+<aside>
+💡
+
+Callout body
+
+</aside>
+
+- Bullet one
+    - Nested two
+        - Nested three
+- Bullet back
+1. First
+    1. First a
+    2. First b
+2. Second
+- [x]  Done task
+- [ ]  Open task
+
+### Table
+
+| Name | Role | Team |
+| --- | --- | --- |
+| Ada | Merged across two |  |
+| Grace | Admiral | Navy |
+|  | Teacher | Yale |
+
+### Blocks
+
+> A quoted line.
+> 
+
+```jsx
+const x = 1;
+console.log(x);
+```
+
+!Docs icon
+
+---
+
+Last paragraph.

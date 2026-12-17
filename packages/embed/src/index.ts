@@ -1,38 +1,5 @@
-import { Node, nodeInputRule } from '@brianhung/editor';
-import type { Node as PMNode } from 'prosemirror-model';
-
-export const Embed = (options?: Partial<Node>) =>
-	Node({
-		name: 'embed',
-
-		attrs: {
-			url: { default: null },
-			alt: { default: null },
-			title: { default: null },
-			align: { default: 'center' },
-		},
-		inline: false,
-		group: 'block',
-		draggable: true,
-		parseDOM: [
-			{
-				tag: 'a.embed',
-				getAttrs(a: HTMLAnchorElement) {
-					return { url: a.href };
-				},
-			},
-		],
-		toDOM(node: PMNode) {
-			return ['a', { class: 'embed', href: node.attrs.url }, node.attrs.url];
-		},
-
-		inputRules({ nodeType }) {
-			return [
-				nodeInputRule(/^embed:([^\s]*)[\s\n]$/, nodeType, match => ({
-					...(match[1] && { url: match[1] }),
-				})),
-			];
-		},
-
-		...options,
-	});
+export { convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
+export type { BookmarkMetadata, FetchBookmark } from "./plugin";
+export { type EmbedMatch, type EmbedProvider, embedProvider, genericProvider } from "./providers";
+export { type BookmarkAttrs, bookmarkSpec, type EmbedAttrs, embedSerializer, embedSpec } from "./schema";
+export { type EmbedOptions, embed } from "./embed";

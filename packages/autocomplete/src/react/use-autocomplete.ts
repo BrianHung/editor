@@ -1,0 +1,126 @@
+import { keepFocus, rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
+import { type MouseEvent, useCallback, useMemo } from "react";
+import {
+  acceptCompletionAt,
+  type AutocompleteState,
+  autocompleteOf,
+  type Completion,
+  type CompletionSection,
+  closeCompletion,
+  highlightCompletion,
+  type CompletionOption,
+} from "@editor-components/autocomplete";
+
+// The plugin keeps every source's options in one list, so the completion type an app's sources give can't come through its state.
+const optionsAs = <C extends Completion>(options: readonly CompletionOption[]): readonly CompletionOption<C>[] => options as readonly CompletionOption<C>[];
+
+/** The open list's options under their sections, in order, each with its index in the list. */
+export interface CompletionGroup<C extends Completion = Completion> {
+  section: CompletionSection | null;
+  options: { option: CompletionOption<C>; index: number }[];
+}
+
+/**
+ * The query's box: the chip a style draws the trigger and query in (`[data-autocomplete-query]`),
+ * so a list under it lines up with its edge, or the caret's box before the chip is drawn.
+ */
+function queryAnchor(view: EditorView, pos: number): VirtualAnchor {
+  return {
+    getBoundingClientRect: () => {
+      const chip = view.isDestroyed ? null : view.dom.querySelector("[data-autocomplete-query]");
+      return chip?.getBoundingClientRect() ?? rectOf(view, { from: pos, to: pos }) ?? new DOMRect();
+    },
+    contextElement: view.dom,
+  };
+}
+
+/** What `useAutocomplete` returns. */
+export interface UseAutocomplete<C extends Completion = Completion> {
+  /** Whether the list shows: options, or a source still answering. */
+  open: boolean;
+  /** The trigger and query's box: put the list under it, aligned to its start. A new value when another list opens. */
+  anchor: VirtualAnchor | null;
+  /** Spread on the popover's popup: a press anywhere in it keeps the text's focus. */
+  popupProps: { "data-slot": "autocomplete-popup"; onMouseDown: (e: MouseEvent) => void };
+  /** Whether a source is still answering; the options are its last answer. */
+  pending: boolean;
+  /** The options, in order: an option's index here is what `highlight` and `accept` take. */
+  options: readonly CompletionOption<C>[];
+  /** The options by section, each with its index in `options`, for a list with headings. */
+  groups: CompletionGroup<C>[];
+  /** Whether the list ends with an option that closes it (its source's `closeOption`), at index `options.length`. */
+  closeOption: boolean;
+  /** What has been typed after the trigger: `ad` in `@ad`. */
+  query: string;
+  /** The highlighted option's index, or -1. */
+  highlighted: number;
+  /** The highlighted option, for a preview beside the list. */
+  highlightedOption: CompletionOption<C> | null;
+  /** The option whose submenu the list shows, or null for the list itself. */
+  parent: CompletionOption<C> | null;
+  /** The index of each open submenu's option in the list it opened from, outermost first. */
+  path: readonly number[];
+  /** Highlight an option. */
+  highlight: (index: number) => void;
+  /** Pick an option, and put focus back in the text. */
+  accept: (index: number) => void;
+  /** Close the list, leaving the text as typed. */
+  close: () => void;
+}
+
+/**
+ * The open completion list, for a popover of your own: whether it is open, its options grouped by
+ * section, the highlighted one, and an `anchor` at the trigger. The list's keys stay in the text.
+ */
+export function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C> {
+  const view = useEditorView();
+  const list = useEditorState<AutocompleteState | null>(autocompleteOf, shallowEqual);
+  const query = useEditorState((state) => {
+    const at = autocompleteOf(state)?.queryFrom;
+    return at == null || at > state.selection.from ? "" : state.doc.textBetween(at, state.selection.from, "\n", "\ufffc");
+  });
+  const options = optionsAs<C>(list?.options ?? []);
+  const groups = useMemo(() => {
+    const groups: CompletionGroup<C>[] = [];
+    options.forEach((option, index) => {
+      const last = groups[groups.length - 1];
+      if (last && (last.section?.name ?? null) === (option.section?.name ?? null)) last.options.push({ option, index });
+      else groups.push({ section: option.section, options: [{ option, index }] });
+    });
+    return groups;
+  }, [options]);
+  const from = list?.from ?? null;
+  const anchor = useMemo(() => (view && from !== null ? queryAnchor(view, from) : null), [view, from]);
+  const highlight = useCallback((index: number) => void (view && highlightCompletion(index)(view.state, view.dispatch, view)), [view]);
+  const accept = useCallback(
+    (index: number) => {
+      if (!view) return;
+      acceptCompletionAt(index)(view.state, view.dispatch, view);
+      view.focus();
+    },
+    [view],
+  );
+  const close = useCallback(() => void (view && closeCompletion(view.state, view.dispatch, view)), [view]);
+  const highlighted = list?.highlighted ?? -1;
+  return {
+    open: !!list,
+    anchor,
+    popupProps,
+    pending: list?.pending ?? false,
+    options,
+    groups,
+    closeOption: list?.closeOption ?? false,
+    query,
+    highlighted,
+    highlightedOption: highlighted >= 0 ? (options[highlighted] ?? null) : null,
+    parent: list?.parent ? (optionsAs<C>([list.parent])[0] ?? null) : null,
+    path: list?.path ?? noPath,
+    highlight,
+    accept,
+    close,
+  };
+}
+
+const noPath: readonly number[] = [];
+const popupProps = { "data-slot": "autocomplete-popup", onMouseDown: keepFocus() } as const;

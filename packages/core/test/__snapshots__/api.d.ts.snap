@@ -1,0 +1,502 @@
+// .
+import { Schema, AttributeSpec, NodeType, MarkSpec, NodeSpec, Node, Attrs, MarkType, DOMSerializer } from "prosemirror-model";
+import { Command as Command$1, EditorState, Plugin, Transaction, PluginView } from "prosemirror-state";
+import { NodeViewConstructor, EditorView } from "prosemirror-view";
+import { Mappable } from "prosemirror-transform";
+import { toggleMark as toggleMark$1 } from "prosemirror-commands";
+import { InputRule } from "prosemirror-inputrules";
+interface ExtensionContext {
+    schema: Schema;
+    facet<I, O>(facet: Facet<I, O>): O;
+}
+interface Extension {
+    readonly extension?: never;
+}
+declare function union(...extensions: readonly Extension[]): Extension;
+declare const Prec: {
+    highest: (extension: Extension) => Extension;
+    high: (extension: Extension) => Extension;
+    default: (extension: Extension) => Extension;
+    low: (extension: Extension) => Extension;
+    lowest: (extension: Extension) => Extension;
+};
+interface FacetConfig<I, O> {
+    combine?(inputs: readonly I[]): O;
+    enables?: Extension | undefined;
+    name?: string | undefined;
+}
+declare class Facet<I, O = readonly I[]> {
+    static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
+    of(value: I): Extension;
+}
+type Filled<T> = {
+    [K in keyof T]-?: Exclude<T[K], undefined>;
+};
+type CombinedConfig<Options, Defaults> = {
+    [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
+};
+declare function combineConfig<Options extends object, const Defaults extends {
+    readonly [K in keyof Options]-?: unknown;
+}>(inputs: readonly Options[], defaults: Defaults, combine?: {
+    [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined>;
+}): CombinedConfig<Options, Defaults>;
+declare function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O;
+type KeyBindings = Readonly<Record<string, Command$1 | null>>;
+declare const keymap: Facet<Readonly<Record<string, Command$1 | null>> | ((ctx: ExtensionContext) => KeyBindings), readonly (Readonly<Record<string, Command$1 | null>> | ((ctx: ExtensionContext) => KeyBindings))[]>;
+type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
+declare const plugins: Facet<PluginSource, readonly PluginSource[]>;
+declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
+declare const dispatchFilter: Facet<(tr: Transaction, state: EditorState) => Transaction | null, readonly ((tr: Transaction, state: EditorState) => Transaction | null)[]>;
+interface NodeAttrSpec extends AttributeSpec {
+    type: string | ((type: NodeType) => boolean);
+    attr: string;
+    toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined) | undefined;
+    parseDOM?: ((dom: HTMLElement) => unknown) | undefined;
+}
+declare const nodeAttr: Facet<NodeAttrSpec, readonly NodeAttrSpec[]>;
+declare const nodeSpecs: Facet<Readonly<Record<string, NodeSpec>>, Readonly<Record<string, NodeSpec>>>;
+declare const markSpecs: Facet<Readonly<Record<string, MarkSpec>>, Readonly<Record<string, MarkSpec>>>;
+interface ComponentTypes {
+}
+type NodeComponent = ComponentTypes extends {
+    node: infer C;
+} ? C : unknown;
+type MarkComponent = ComponentTypes extends {
+    mark: infer C;
+} ? C : unknown;
+declare const nodeComponents: Facet<Readonly<Record<string, NodeComponent>>, Readonly<Record<string, NodeComponent>>>;
+declare const markComponents: Facet<Readonly<Record<string, MarkComponent>>, Readonly<Record<string, MarkComponent>>>;
+declare class Compartment {
+    static define(name?: string): Compartment;
+    of(extension: Extension): Extension;
+    get(state: EditorState): Extension | undefined;
+    reconfigure(extension: Extension): Command$1;
+}
+interface Components {
+    nodes: Readonly<Record<string, NodeComponent>>;
+    marks: Readonly<Record<string, MarkComponent>>;
+}
+interface ResolvedExtension {
+    schema: Schema;
+    plugins: Plugin[];
+    components: Components;
+}
+interface ResolveExtensionOptions {
+    schema?: Schema | undefined;
+    compartments?: ReadonlyMap<Compartment, Extension> | undefined;
+    state?: EditorState | undefined;
+}
+interface EffectSpec<T> {
+    map?(value: T, mapping: Mappable): T | undefined;
+}
+declare class EffectType<T> {
+    of(value: T): Effect<T>;
+}
+declare class Effect<T> {
+    readonly type: EffectType<T>;
+    readonly value: T;
+    map(mapping: Mappable): Effect<T> | undefined;
+    is<U>(type: EffectType<U>): this is Effect<U>;
+    static define<T = null>(spec?: EffectSpec<T>): EffectType<T>;
+    static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
+    static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[];
+}
+declare function sequence(...commands: Command$1[]): Command$1;
+declare function allowDocChange(tr: Transaction): Transaction;
+declare function directEdit(tr: Transaction): Transaction;
+declare const toggleMark: (type: MarkType | string, attrs?: Attrs | null, options?: Parameters<typeof toggleMark$1>[2]) => Command$1;
+declare const setBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
+declare const toggleBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
+declare const toggleWrap: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
+declare const insertNode: (type: Node | NodeType | string, attrs?: Attrs | null) => Command$1;
+declare const clearFormatting: Command$1;
+declare function isActive(state: EditorState, type: NodeType | MarkType | string, attrs?: Attrs): boolean;
+declare function define({ name, keys, prec, fallback }: Command.Options): Command.Named;
+declare function keysOf(state: EditorState, command: Command.Named): readonly string[];
+type Command = Command$1;
+declare namespace Command {
+    interface Named extends Command$1 {
+        readonly name: string;
+        readonly handlers: Facet<Command$1>;
+        handler(handler: Command$1): Extension;
+        readonly keyHandlers: Facet<Command$1>;
+        keyHandler(handler: Command$1): Extension;
+        readonly keymap: Extension;
+        keys(keys: readonly string[]): Extension;
+    }
+    interface Options {
+        name: string;
+        keys?: readonly string[] | undefined;
+        prec?: ((extension: Extension) => Extension) | undefined;
+        fallback?: Command$1 | undefined;
+    }
+}
+declare const Command: {
+    define: typeof define;
+    sequence: typeof sequence;
+    keysOf: typeof keysOf;
+};
+declare const enter: Command.Named;
+declare const deleteBackward: Command.Named;
+declare const deleteForward: Command.Named;
+declare const undo: Command.Named;
+declare const redo: Command.Named;
+declare const indent: Command.Named;
+declare const outdent: Command.Named;
+declare class ViewPlugin<V extends PluginView> {
+    static define<V extends PluginView>(create: (view: EditorView) => V): ViewPlugin<V>;
+    readonly view: (view: EditorView) => PluginView;
+    get(view: EditorView): V | null;
+}
+interface TransactionUpdate {
+    readonly view: EditorView;
+    readonly transactions: readonly Transaction[];
+    readonly startState: EditorState;
+    readonly state: EditorState;
+    readonly gap: boolean;
+}
+type TransactionListener = (update: TransactionUpdate) => void;
+declare const transactionListener: Facet<TransactionListener, readonly TransactionListener[]>;
+declare function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension;
+declare const inputRule: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
+type Content = Node | Record<string, unknown> | string;
+declare function parseContent(schema: Schema, content: Content): Node;
+interface GetHTMLOptions {
+    serializer?: DOMSerializer | undefined;
+}
+declare function getHTML(doc: Node, { serializer }?: GetHTMLOptions): string;
+declare function getText(doc: Node, separator?: string): string;
+interface CreateStateOptions {
+    schema?: Schema | undefined;
+    content?: Content | undefined;
+    selection?: "start" | "end" | undefined;
+}
+declare function createState(extension: Extension, { schema: given, content, selection }?: CreateStateOptions): EditorState;
+declare function setContent(content: Content): Command$1;
+type EditorMode = "edit" | "suggest" | "comment" | "view";
+interface ModeOptions {
+    mode?: EditorMode | undefined;
+}
+declare function mode({ mode: editorMode }?: ModeOptions): Extension;
+declare namespace mode {
+    var allowDocChange: typeof allowDocChange;
+    var directEdit: typeof directEdit;
+    var bookkeeping: (tr: Transaction) => Transaction;
+}
+declare const setMode: (mode: EditorMode) => Command$1;
+declare function modeOf(state: EditorState): EditorMode;
+declare const isEditable: (state: EditorState) => boolean;
+type Phrases = Readonly<Record<string, string>>;
+declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
+declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
+type Direction = "ltr" | "rtl";
+declare function textDirection(view: EditorView): Direction;
+declare function textDirectionAt(view: EditorView, pos: number): Direction;
+type Named = {
+    string: string;
+    number: number;
+    boolean: boolean;
+    null: null;
+    undefined: undefined;
+    object: object;
+};
+type Validated<V extends string> = V extends `${infer T}|${infer Rest}` ? Validated<T> | Validated<Rest> : V extends keyof Named ? Named[V] : unknown;
+type Widened<D> = D extends string ? string : D extends number ? number : D extends boolean ? boolean : D extends null ? unknown : D;
+type AttrType<S> = S extends {
+    readonly validate: (value: unknown) => asserts value is infer T;
+} ? T : S extends {
+    readonly validate: infer V extends string;
+} ? string extends V ? unknown : Validated<V> : S extends {
+    readonly default: infer D;
+} ? Widened<D> : unknown;
+type AttrsOf<A> = {
+    readonly [K in keyof A]: AttrType<A[K]>;
+};
+declare function attrsReader<const A extends Readonly<Record<string, AttributeSpec>>>(_attrs: A): (of: {
+    readonly attrs: Attrs;
+}) => AttrsOf<A>;
+interface DiagnosticCodes {
+    "autocomplete/outside-root": "autocomplete";
+    "autocomplete/source-failed": "autocomplete";
+    "block-handle/missing-extension": "block-handle";
+    "block-handle/outside-root": "block-handle";
+    "block-selection/invalid-json": "block-selection";
+    "block-selection/not-sibling-blocks": "block-selection";
+    "code-block/outside-block": "code-block";
+    "code-highlights/line-out-of-range": "code-highlights";
+    "code-highlights/unknown-language": "code-highlights";
+    "collaboration/missing-cursors": "collaboration";
+    "collaboration/not-in-schema": "collaboration";
+    "columns/no-block": "columns";
+    "comments/no-item": "comments";
+    "comments/range-outside-doc": "comments";
+    "composer/missing-extension": "composer";
+    "composer/no-attachment": "composer";
+    "composer/no-attachments": "composer";
+    "composer/outside-attachment": "composer";
+    "core/config-conflict": "core";
+    "core/duplicate-name": "core";
+    "core/no-doc-node": "core";
+    "core/no-dom": "core";
+    "core/no-empty-doc": "core";
+    "core/no-text-node": "core";
+    "core/no-transaction-log": "core";
+    "core/not-an-extension": "core";
+    "core/not-in-schema": "core";
+    "embed/no-block": "embed";
+    "extensions/invalid-block-width": "extensions";
+    "extensions/not-in-schema": "extensions";
+    "find/outside-root": "find";
+    "link-popover/missing-extension": "link-popover";
+    "link-popover/outside-root": "link-popover";
+    "markdown/no-rules": "markdown";
+    "math/no-equation": "math";
+    "media/invalid-align": "media";
+    "media/invalid-aspect-ratio": "media";
+    "media/invalid-width": "media";
+    "media/not-data-url": "media";
+    "media/outside-root": "media";
+    "mentions/missing-extension": "mentions";
+    "message/no-content": "message";
+    "message/no-markdown-rules": "message";
+    "message/outside-root": "message";
+    "page/invalid-attr": "page";
+    "page/outside-root": "page";
+    "react/extension-changed": "react";
+    "react/extension-under-provider": "react";
+    "react/outside-editor": "react";
+    "react/outside-node-view": "react";
+    "react/transaction-dropped": "react";
+    "review/block-marks-not-kept": "review";
+    "table/invalid-colwidth": "table";
+    "table/outside-root": "table";
+    "toc/component-with-filter": "toc";
+    "toolbar/missing-extension": "toolbar";
+}
+type DiagnosticCode = keyof DiagnosticCodes;
+interface EditorDiagnostic {
+    readonly code: DiagnosticCode;
+    readonly message: string;
+}
+type EditorError = Error & EditorDiagnostic;
+export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type Direction, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type KeyBindings, type MarkComponent, type ModeOptions, type NodeAttrSpec, type NodeComponent, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, combineConfig, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, getHTML, getText, indent, inputRule, insertNode, isActive, isEditable, keymap, markComponents, markSpecs, mode, modeOf, nodeAttr, nodeComponents, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugins, redo, setBlockType, setContent, setMode, textDirection, textDirectionAt, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+
+// ./binding
+import { EditorState, Command, Plugin, Transaction, Selection } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { Schema, Node } from "prosemirror-model";
+interface ComponentTypes {
+}
+type NodeComponent = ComponentTypes extends {
+    node: infer C;
+} ? C : unknown;
+type MarkComponent = ComponentTypes extends {
+    mark: infer C;
+} ? C : unknown;
+declare class Compartment {
+    static define(name?: string): Compartment;
+    of(extension: Extension): Extension;
+    get(state: EditorState): Extension | undefined;
+    reconfigure(extension: Extension): Command;
+}
+interface Components {
+    nodes: Readonly<Record<string, NodeComponent>>;
+    marks: Readonly<Record<string, MarkComponent>>;
+}
+interface ResolvedExtension {
+    schema: Schema;
+    plugins: Plugin[];
+    components: Components;
+}
+interface ResolveExtensionOptions {
+    schema?: Schema | undefined;
+    compartments?: ReadonlyMap<Compartment, Extension> | undefined;
+    state?: EditorState | undefined;
+}
+declare function resolveExtension(extension: Extension, { schema: existing, compartments, state }?: ResolveExtensionOptions): ResolvedExtension;
+declare function settle(state: EditorState): EditorState;
+interface Extension {
+    readonly extension?: never;
+}
+declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly string[]): Transaction;
+declare function carryOver(from: Transaction, to: Transaction, selection: Selection): Transaction;
+declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
+declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
+interface TransactionUpdate {
+    readonly view: EditorView;
+    readonly transactions: readonly Transaction[];
+    readonly startState: EditorState;
+    readonly state: EditorState;
+    readonly gap: boolean;
+}
+type TransactionListener = (update: TransactionUpdate) => void;
+declare function recordTransactions(view: EditorView, startState: EditorState, applied: {
+    state: EditorState;
+    transactions: readonly Transaction[];
+}): void;
+declare function addTransactionListener(view: EditorView, listener: TransactionListener): () => void;
+declare function filterDispatch(state: EditorState, tr: Transaction): Transaction | null;
+declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
+declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
+declare function nodeMarksAsAttrs(): Extension;
+declare function withNodeMarks(doc: Node): Node;
+export { addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, isRemoteTransaction, nodeMarksAsAttrs, readMutations, rebaseTransaction, recordTransactions, resolveExtension, settle, withNodeMarks };
+
+// ./internal
+import { Transaction, EditorState, Command } from "prosemirror-state";
+import { Mappable, Mapping } from "prosemirror-transform";
+import { EditorView } from "prosemirror-view";
+import { DOMOutputSpec, ResolvedPos, Node as Node$1, Slice, Schema, NodeType, Fragment } from "prosemirror-model";
+declare const blockMarks: Facet<readonly string[], readonly string[]>;
+interface Extension {
+    readonly extension?: never;
+}
+interface FacetConfig<I, O> {
+    combine?(inputs: readonly I[]): O;
+    enables?: Extension | undefined;
+    name?: string | undefined;
+}
+declare class Facet<I, O = readonly I[]> {
+    static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
+    of(value: I): Extension;
+}
+interface EffectSpec<T> {
+    map?(value: T, mapping: Mappable): T | undefined;
+}
+declare class EffectType<T> {
+    of(value: T): Effect<T>;
+}
+declare class Effect<T> {
+    readonly type: EffectType<T>;
+    readonly value: T;
+    map(mapping: Mappable): Effect<T> | undefined;
+    is<U>(type: EffectType<U>): this is Effect<U>;
+    static define<T = null>(spec?: EffectSpec<T>): EffectType<T>;
+    static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
+    static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[];
+}
+declare function effectsIn(tr: Transaction): readonly Effect<unknown>[];
+declare const remoteEffect: EffectType<true>;
+declare const remoteTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
+interface KeptPosition {
+    pos: number;
+    assoc: -1 | 1;
+}
+declare const keptPositions: Facet<(state: EditorState) => readonly KeptPosition[], readonly ((state: EditorState) => readonly KeptPosition[])[]>;
+declare const positionFinder: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
+declare function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null;
+declare const historyTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
+declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
+declare const skipHistory: (tr: Transaction) => Transaction;
+declare const skipsHistory: (tr: Transaction) => boolean;
+declare function imeCompositionOf(tr: Transaction): number | null;
+declare const setUndoGroup: (tr: Transaction, group: number) => Transaction;
+declare function undoGroupOf(tr: Transaction): number | null;
+declare function allowDocChange(tr: Transaction): Transaction;
+declare const isAllowedDocChange: (tr: Transaction) => boolean;
+declare function directEdit(tr: Transaction): Transaction;
+declare const isDirectEdit: (tr: Transaction) => boolean;
+declare const bookkeeping: (tr: Transaction) => Transaction;
+declare function changedMapping(tr: Transaction): Mapping;
+declare function mapPos(pos: number, mapping: Mappable): number | undefined;
+declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
+declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
+    from: number;
+    to: number;
+}[];
+declare const isDOMNode: (value: unknown) => value is Node;
+declare const isDOMElement: (value: unknown) => value is Element;
+declare function watchCompositions(doc: Document): void;
+declare const isComposingKey: (event: KeyboardEvent) => boolean;
+declare const isComposing: (view: EditorView, event: KeyboardEvent) => boolean;
+declare function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec;
+declare const randomId: () => string;
+declare const leafText: (leaf: Node$1) => string;
+declare const isInCode: ($pos: ResolvedPos) => boolean;
+declare function textSlice(schema: Schema, text: string): Slice;
+declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
+interface DiagnosticCodes {
+    "autocomplete/outside-root": "autocomplete";
+    "autocomplete/source-failed": "autocomplete";
+    "block-handle/missing-extension": "block-handle";
+    "block-handle/outside-root": "block-handle";
+    "block-selection/invalid-json": "block-selection";
+    "block-selection/not-sibling-blocks": "block-selection";
+    "code-block/outside-block": "code-block";
+    "code-highlights/line-out-of-range": "code-highlights";
+    "code-highlights/unknown-language": "code-highlights";
+    "collaboration/missing-cursors": "collaboration";
+    "collaboration/not-in-schema": "collaboration";
+    "columns/no-block": "columns";
+    "comments/no-item": "comments";
+    "comments/range-outside-doc": "comments";
+    "composer/missing-extension": "composer";
+    "composer/no-attachment": "composer";
+    "composer/no-attachments": "composer";
+    "composer/outside-attachment": "composer";
+    "core/config-conflict": "core";
+    "core/duplicate-name": "core";
+    "core/no-doc-node": "core";
+    "core/no-dom": "core";
+    "core/no-empty-doc": "core";
+    "core/no-text-node": "core";
+    "core/no-transaction-log": "core";
+    "core/not-an-extension": "core";
+    "core/not-in-schema": "core";
+    "embed/no-block": "embed";
+    "extensions/invalid-block-width": "extensions";
+    "extensions/not-in-schema": "extensions";
+    "find/outside-root": "find";
+    "link-popover/missing-extension": "link-popover";
+    "link-popover/outside-root": "link-popover";
+    "markdown/no-rules": "markdown";
+    "math/no-equation": "math";
+    "media/invalid-align": "media";
+    "media/invalid-aspect-ratio": "media";
+    "media/invalid-width": "media";
+    "media/not-data-url": "media";
+    "media/outside-root": "media";
+    "mentions/missing-extension": "mentions";
+    "message/no-content": "message";
+    "message/no-markdown-rules": "message";
+    "message/outside-root": "message";
+    "page/invalid-attr": "page";
+    "page/outside-root": "page";
+    "react/extension-changed": "react";
+    "react/extension-under-provider": "react";
+    "react/outside-editor": "react";
+    "react/outside-node-view": "react";
+    "react/transaction-dropped": "react";
+    "review/block-marks-not-kept": "review";
+    "table/invalid-colwidth": "table";
+    "table/outside-root": "table";
+    "toc/component-with-filter": "toc";
+    "toolbar/missing-extension": "toolbar";
+}
+type DiagnosticCode = keyof DiagnosticCodes;
+interface EditorDiagnostic {
+    readonly code: DiagnosticCode;
+    readonly message: string;
+}
+type EditorError = Error & EditorDiagnostic;
+interface EditorErrorOptions {
+    kind?: ErrorConstructor | RangeErrorConstructor | TypeErrorConstructor;
+    cause?: unknown;
+}
+declare function editorError(code: DiagnosticCode, message: string, { kind, cause }?: EditorErrorOptions): EditorError;
+declare function isEditorError(error: unknown, code?: DiagnosticCode): error is EditorError;
+declare function logWarning(code: DiagnosticCode, message: string): void;
+interface InsertParagraphOptions {
+    type?: NodeType | string | undefined;
+    content?: Fragment | undefined;
+}
+declare const insertParagraph: (pos: number, { type, content }?: InsertParagraphOptions) => Command;
+declare function ariaKeyShortcuts(keys: readonly string[]): string;
+declare const keepsBlockMarks: Facet<boolean, boolean>;
+type Phrases = Readonly<Record<string, string>>;
+declare function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string;
+type Direction = "ltr" | "rtl";
+declare function directionOf(element: Element): Direction;
+type ArrowDirection = "left" | "right" | "up" | "down";
+declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
+export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, allowDocChange, ariaKeyShortcuts, arrowIsForward, blockMarks, bookkeeping, changedMapping, changedRanges, directEdit, directionOf, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditorError, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, setUndoGroup, skipHistory, skipsHistory, textSlice, translate, undoGroupOf, watchCompositions };

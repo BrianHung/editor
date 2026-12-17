@@ -1,0 +1,92 @@
+[
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "inputs as unknown as O",
+    "why": "A facet without `combine` outputs its inputs: `O` defaults to `readonly I[]`, which a type parameter's default can't promise."
+  },
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "value as O",
+    "why": "`outputOf`: a map or slot that holds many facets' outputs can't keep each one's type."
+  },
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "combined as CombinedConfig<Options, Defaults>",
+    "why": "`combineConfig`: options gathered by name from `Object.entries`, whose keys TypeScript types as strings, are each the option of that name."
+  },
+  {
+    "file": "packages/core/src/content.ts",
+    "code": "stringDocument as unknown as Document",
+    "why": "`htmlDocument`: a stand-in with only the four methods DOMSerializer calls, for rendering HTML without a DOM."
+  },
+  {
+    "file": "packages/autocomplete/src/react/use-autocomplete.ts",
+    "code": "options as readonly CompletionOption<C>[]",
+    "why": "`optionsAs`: the plugin keeps every source's options in one list, so the completion type an app's sources give can't come through its state."
+  },
+  {
+    "file": "packages/markdown/src/clipboard.ts",
+    "code": "undefined as unknown as Slice",
+    "why": "`passOn`: ProseMirror tries the next clipboard parser, then its own, when one returns nothing, though `clipboardTextParser`'s type says it returns a Slice."
+  },
+  {
+    "file": "packages/markdown/src/serialize.ts",
+    "code": "MarkdownSerializerState as unknown as StateClass",
+    "why": "`SerializerState`: prosemirror-markdown exports `MarkdownSerializerState`, whose constructor its types leave out (`@internal`); `whitespaceExpeller` makes one to record where a block's marks open and close."
+  },
+  {
+    "file": "packages/markdown/src/syntax.ts",
+    "code": "state as OpenState",
+    "why": "`open`: a serializer state's writers and output, which prosemirror-markdown's types leave out (`@internal`)."
+  },
+  {
+    "file": "packages/react/src/render.ts",
+    "code": "render as (props: Record<string, unknown>) => ReactElement",
+    "why": "`callRender`: a part's element was made with its tag's props, but `ReactElement` doesn't carry their type, so `Part` takes `render`'s function form for any props and calls it with the element's."
+  },
+  {
+    "file": "packages/core/src/transaction.ts",
+    "code": "tr as unknown as { meta: Readonly<Record<string, unknown>> }",
+    "why": "`metaOf`: a transaction made in place of others (`sequence`, `rebaseTransaction`, `copyMeta`) keeps every key of their meta, which ProseMirror keeps private and a command may set under any name (`closeHistory`)."
+  },
+  {
+    "file": "packages/emoji/src/react/use-emoji-menu.ts",
+    "code": "mergeProps(props ?? {}, own) as P & O",
+    "why": "`merge`: react-aria's `mergeProps` types its result from a tuple of known props, which a getter's generic `P` can't be shown to be."
+  },
+  {
+    "file": "packages/markdown/src/parse.ts",
+    "code": "parser as unknown as { tokenHandlers: Record<string, TokenHandler> }",
+    "why": "`handlersOf`: a `MarkdownParser`'s token handlers, which prosemirror-markdown's types leave out (`@internal`); `restoreExcludedMarks` wraps a mark's so closing it puts back the marks it excluded."
+  },
+  {
+    "file": "packages/core/src/attrs.ts",
+    "code": "of.attrs as A",
+    "why": "`typedAttrs`: ProseMirror's `Attrs` is `{ [k: string]: any }`; `attrsReader` gives it the type its specs' `validate` and defaults say, the check ProseMirror makes in `node.check()`."
+  },
+  {
+    "file": "apps/demo/registry/autocomplete-menu-state.tsx",
+    "code": "list as UseAutocomplete<C>",
+    "why": "`useAutocompleteMenu<C>`: the menu's context holds the list for any completion type; the app names its sources' type, as `useAutocomplete<C>()` does (`optionsAs`)."
+  },
+  {
+    "file": "apps/demo/registry/autocomplete-menu.tsx",
+    "code": "option as CompletionOption<C>",
+    "why": "`List`'s render prop: the options are the sources' own completions, whose type the app names, as `useAutocomplete<C>()` does (`optionsAs`)."
+  },
+  {
+    "file": "apps/demo/registry/media-controls.tsx",
+    "code": "{ focusVisible: false } as FocusOptions",
+    "why": "`focusTab`: TypeScript's DOM types (5.9) don't have `focusVisible` yet; browsers take it."
+  },
+  {
+    "file": "packages/core/src/config.ts",
+    "code": "part.value as Readonly<Record<string, unknown>>",
+    "why": "`recordOf`: a part of a record facet (`nodeSpecs`, `nodeComponents`) holds a record by name, which a list of every facet's parts can't type."
+  },
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "combine as Record<string, ((a: unknown, b: unknown) => unknown) | undefined>",
+    "why": "`combineConfig`: each merge function takes its own option's values, which the options gathered by name hold."
+  }
+]

@@ -1,0 +1,105 @@
+import { useRender } from "@base-ui/react/use-render";
+import { defaultAction, keepFocus, usePhrase } from "@editor-components/react";
+import { forwardRef } from "react";
+import { useCodeBlock } from "./use-code-block";
+
+/** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
+export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
+
+/**
+ * The block's language (`[data-slot=code-language]`), which opens its language menu: disabled in a
+ * read-only editor. Children replace the label (a chevron after it, say).
+ */
+export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(function LanguageButton({ children, onMouseDown, onClick, render, ...props }, ref) {
+  const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "code-language",
+      "aria-label": say("Language: $1", label),
+      "aria-haspopup": "dialog",
+      "aria-expanded": menuOpen,
+      "aria-disabled": editable ? undefined : true,
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => setMenuOpen(!menuOpen)),
+      children: children ?? label,
+    },
+  });
+});
+
+/**
+ * Copy (`[data-slot=code-copy]`): the block's text to the clipboard, `data-copied` for a moment
+ * after. Children replace its icon, a copy icon that turns to a check.
+ */
+export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CopyButton({ children, onMouseDown, onClick, render, ...props }, ref) {
+  const { copied, copy } = useCodeBlock();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref,
+    state: { copied },
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "code-copy",
+      "aria-label": say("Copy code"),
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => copy()),
+      children: children ?? <Icon d={copied ? CHECK : COPY} />,
+    },
+  });
+});
+
+/**
+ * Wrap (`[data-slot=code-wrap]`), pressed while long lines wrap; none in a read-only editor.
+ * Children replace its icon.
+ */
+export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function WrapButton({ children, onMouseDown, onClick, render, ...props }, ref) {
+  const { editable, wrap, toggleWrap } = useCodeBlock();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref,
+    enabled: editable,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      "data-slot": "code-wrap",
+      "aria-label": say("Wrap code"),
+      "aria-pressed": wrap,
+      ...props,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, () => toggleWrap()),
+      children: children ?? <Icon d={WRAP} />,
+    },
+  });
+});
+
+const COPY =
+  "M5.5 5.5V3.75c0-.69.56-1.25 1.25-1.25h5.5c.69 0 1.25.56 1.25 1.25v5.5c0 .69-.56 1.25-1.25 1.25H10.5M3.75 5.5h5.5c.69 0 1.25.56 1.25 1.25v5.5c0 .69-.56 1.25-1.25 1.25h-5.5c-.69 0-1.25-.56-1.25-1.25v-5.5c0-.69.56-1.25 1.25-1.25Z";
+const CHECK = "m3.5 8.5 3 3 6-7";
+const WRAP = "M2.5 4h11M2.5 8h9a2 2 0 0 1 0 4H8.5m1.5-1.75L8.25 12 10 13.75M2.5 12h3";
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      aria-hidden
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}

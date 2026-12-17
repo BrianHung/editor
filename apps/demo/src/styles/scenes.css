@@ -1,0 +1,96 @@
+/*
+ * The Slack scene's sent messages, which the scene renders itself: their text as the box drew it,
+ * mentions as links, and an @channel's highlight. In the looks' layer, so the cascade is as it was
+ * beside them.
+ */
+@layer editor-components.styles {
+  .style-slack {
+    --slack-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
+    --slack-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
+  }
+
+  /* A sent message: its text as the box drew it, mentions as links. */
+  .style-slack [data-slot="message-text"] :is(code, pre) {
+    background: var(--editor-code-background);
+    font-family: var(--editor-font-mono);
+  }
+  .style-slack [data-slot="message-text"] :is(ul, ol) {
+    margin: 0;
+    padding-inline-start: 22px;
+  }
+  .style-slack [data-slot="message-text"] li :is(ul, ol) {
+    padding-inline-start: var(--editor-list-indent);
+  }
+  .style-slack [data-slot="message-text"] ul {
+    list-style-type: var(--editor-list-bullet-1);
+  }
+  .style-slack [data-slot="message-text"] ul ul {
+    list-style-type: var(--editor-list-bullet-2);
+  }
+  .style-slack [data-slot="message-text"] ul ul ul {
+    list-style-type: var(--editor-list-bullet-3);
+  }
+  .style-slack [data-slot="message-text"] ol {
+    list-style-type: var(--editor-list-number-1);
+  }
+  .style-slack [data-slot="message-text"] ol ol {
+    list-style-type: var(--editor-list-number-2);
+  }
+  .style-slack [data-slot="message-text"] ol ol ol {
+    list-style-type: var(--editor-list-number-3);
+  }
+  .style-slack [data-slot="message-text"] a {
+    color: var(--editor-link);
+  }
+  .style-slack [data-slot="message-text"] [data-node="mention"] {
+    border-radius: 3px;
+    padding: 0 2px;
+    background: var(--editor-mention-background);
+    color: var(--editor-mention-foreground);
+  }
+  .style-slack [data-slot="message-text"] [data-node="mention"][data-kind="broadcast"] {
+    background: var(--slack-broadcast-background);
+    color: var(--slack-broadcast-foreground);
+  }
+  .style-slack [data-slot="message-text"] blockquote {
+    position: relative;
+    margin-block: 4px;
+    border: 0;
+    padding-inline-start: 16px;
+  }
+  .style-slack [data-slot="message-text"] blockquote::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 4px;
+    border-radius: 8px;
+    background: light-dark(#dddddd, #b9babd);
+  }
+  .style-slack [data-slot="message-text"] hr {
+    margin-block: 8px;
+    border-block-start-color: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
+  }
+  .style-slack [data-slot="message-text"] :is(pre, code) {
+    border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
+    font-size: 12px;
+  }
+  .style-slack [data-slot="message-text"] pre {
+    margin-block: 4px;
+    border-radius: 4px;
+    padding: 8px;
+    line-height: 18px;
+  }
+  .style-slack [data-slot="message-text"] code {
+    border-radius: 3px;
+    padding: 2px 3px 1px;
+  }
+  .style-slack [data-slot="message-text"] pre code {
+    border: 0;
+    padding: 0;
+  }
+  /* Measured in Slack: a sent message's inline code is red-pink in light and orange in dark, not the box's orange. */
+  .style-slack [data-slot="message-text"] :not(pre) > code {
+    color: light-dark(#c01343, #e8912d);
+  }
+}

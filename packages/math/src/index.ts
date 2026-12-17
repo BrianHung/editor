@@ -1,17 +1,16 @@
-import { Mark } from '@brianhung/editor';
-import { InlineMathPlugin } from './inline-math-plugin';
-
-export const Math = (options?: Partial<Mark>) =>
-	Mark({
-		name: 'math',
-
-		inclusive: false,
-		toDOM: () => ['math', { spellCheck: 'false' }, 0],
-		parseDOM: [{ tag: 'math' }],
-
-		plugins() {
-			return [InlineMathPlugin()];
-		},
-
-		...options,
-	});
+export { insertMathBlock, insertMathInline } from "./commands";
+export { mathBlockSpec, mathInlineSpec } from "./schema";
+export {
+  closeMath,
+  closeMathTo,
+  type MathEditing,
+  type MathEditMode,
+  type MathExit,
+  type MathSelect,
+  mathEditingOf,
+  mathOpened,
+  type OpenMathOptions,
+  openMathAt,
+  setMathSource,
+} from "./editing";
+export { type MathOptions, math } from "./math";

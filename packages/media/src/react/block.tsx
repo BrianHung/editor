@@ -1,0 +1,254 @@
+import { useRender } from "@base-ui/react/use-render";
+import { isDOMElement } from "@editor-components/core/internal";
+import { mediaWidthCSS } from "#internal";
+import { blockWidthOf } from "@editor-components/extensions/block-width";
+import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
+import { forwardRef, type MouseEvent } from "react";
+
+import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
+
+/** Props for `MediaBlock.Root`. */
+export type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
+  MediaBlockOptions & {
+    /** Taken off the node view's props, so the `<figure>` doesn't get it; `Caption` shows the placeholder. */
+    "data-placeholder"?: string | undefined;
+  };
+
+/**
+ * A media block's `<figure>` for a node view, given the view's props but `nodeProps`, with `data-*`
+ * attributes for its state and `--editor-media-*` for its size.
+ */
+export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
+  { children, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },
+  ref,
+) {
+  const block = useMediaBlockState({ source, fill, minWidth, minHeight });
+  const style: Record<`--editor-media-${string}`, string> = {};
+  const layout = blockWidthOf(block.node);
+  const width = mediaWidthCSS(block.width);
+  if (width && !layout) style["--editor-media-width"] = width;
+  if (block.height) style["--editor-media-height"] = `${block.height}px`;
+  if (block.aspectRatio) style["--editor-media-aspect"] = String(block.aspectRatio);
+  return (
+    <MediaBlockContext.Provider value={block}>
+      <figure
+        {...props}
+        ref={ref}
+        data-slot="media-block"
+        data-node={block.node.type.name}
+        data-align={block.align}
+        data-layout={layout ?? undefined}
+        data-fill={fill ? "" : undefined}
+        data-selected={block.selected ? "" : undefined}
+        data-status={block.status}
+        data-empty={block.status === "empty" ? "" : undefined}
+        data-caption={block.node.content.size || block.inCaption ? undefined : "hidden"}
+        data-resizing={block.resizing ? "" : undefined}
+        aria-busy={block.status === "uploading" ? true : undefined}
+        style={{ ...props.style, ...style }}
+      >
+        {children}
+      </figure>
+    </MediaBlockContext.Provider>
+  );
+});
+
+/** Props for `MediaBlock.Frame`. */
+export interface FrameProps extends useRender.ComponentProps<"div"> {
+  /** Pressing it selects the block, unless the press is on a button, a link or a resize handle. Default true. */
+  selectOnPress?: boolean | undefined;
+}
+
+/**
+ * What the block shows, `[data-slot=media-frame]`: the picture, the player or the page, and the
+ * handles. A press on it selects the block whole, as clicking an atom does; from the keyboard, the
+ * arrows select it.
+ */
+export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, render, ...props }, ref) {
+  const block = useMediaBlock();
+  return useRender({
+    render,
+    ref: [block.frameRef, ref],
+    props: {
+      ...props,
+      "data-slot": "media-frame",
+      contentEditable: false,
+      onMouseDown: defaultAction(onMouseDown, (event: MouseEvent<HTMLDivElement>) => {
+        if (!selectOnPress || event.button !== 0) return;
+        if (isDOMElement(event.target) && event.target.closest("button, a, [data-slot=media-resize]")) return;
+        event.preventDefault();
+        block.select();
+      }),
+    },
+  });
+});
+
+/** Props for `MediaBlock.Resize`. */
+export interface ResizeProps extends useRender.ComponentProps<"div"> {
+  /** The side it resizes from: `left`, `right` or `bottom`. */
+  side: MediaResizeSide;
+}
+
+/**
+ * A handle to resize the block from one side, `[data-slot=media-resize][data-side]`. Not drawn
+ * while the block can't be edited, isn't showing its source, or spans the column.
+ */
+export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ side, onKeyDown, onPointerDown, render, ...props }, ref) {
+  const block = useMediaBlock();
+  const say = usePhrase();
+  const vertical = side !== "bottom";
+  return useRender({
+    render,
+    ref,
+    enabled: block.editable && block.status === "ready" && (side === "bottom" || !block.spans),
+    state: { side },
+    props: {
+      role: "separator",
+      tabIndex: 0,
+      "aria-orientation": vertical ? "vertical" : "horizontal",
+      "aria-label": vertical ? say("Resize width") : say("Resize height"),
+      "aria-valuenow": (vertical ? (typeof block.width === "number" ? block.width : null) : block.height) ?? undefined,
+      "aria-valuemin": vertical ? block.minWidth : block.minHeight,
+      ...props,
+      "data-slot": "media-resize",
+      onPointerDown: defaultAction(onPointerDown, block.startResize(side)),
+      onKeyDown: defaultAction(onKeyDown, block.resizeByKey(side)),
+    },
+  });
+});
+
+/**
+ * Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while the block isn't
+ * selected (or something is dragged over it, or it is being resized), so a click selects the block
+ * and a drop lands in the editor. Selects on click, not press: once the block is selected the shield
+ * is gone, and the release must still land on this page rather than in the frame.
+ */
+export const Shield = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Shield({ render, ...props }, ref) {
+  const block = useMediaBlock();
+  return useRender({
+    render,
+    ref,
+    enabled: !block.selected || block.dragging || block.resizing,
+    props: { ...props, "data-slot": "media-shield", "aria-hidden": true, onMouseDown: keepFocus(), onClick: block.select },
+  });
+});
+
+/** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
+export const Placeholder = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Placeholder({ render, ...props }, ref) {
+  const block = useMediaBlock();
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "button",
+    props: {
+      type: "button",
+      ...props,
+      "data-slot": "media-placeholder",
+      "aria-haspopup": "dialog",
+      "aria-expanded": block.pickerOpen,
+      disabled: !block.editable,
+      // Keep the text's focus: the picker takes it.
+      onMouseDown: keepFocus(),
+      onClick: () => block.setPickerOpen(true),
+    },
+  });
+});
+
+/**
+ * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads,
+ * after it failed, or when it didn't finish. Uploading, a status saying "Uploading…", the
+ * file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry
+ * (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on
+ * the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
+ */
+export const Status = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Status({ children, render, ...props }, ref) {
+  const block = useMediaBlock();
+  const say = usePhrase();
+  const { status } = block;
+  const uploading = status === "uploading";
+  const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
+  const content = uploading ? (
+    <>
+      <span>{say("Uploading…")}</span>
+      {!block.preview && name}
+      {block.progress !== null && <progress aria-label={say("Uploading…")} max={1} value={block.progress} />}
+    </>
+  ) : (
+    <>
+      <span role="alert">{status === "stale" ? say("Upload didn't finish") : say("Upload failed")}</span>
+      {!block.preview && name}
+      {block.canRetry ? (
+        <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
+          {say("Retry")}
+        </button>
+      ) : (
+        <button type="button" data-slot="media-remove" disabled={!block.editable} onClick={block.remove}>
+          {say("Remove")}
+        </button>
+      )}
+    </>
+  );
+  return useRender({
+    render,
+    ref,
+    enabled: uploading || status === "failed" || status === "stale",
+    props: { role: uploading ? "status" : undefined, ...props, "data-slot": "media-status", "data-state": status, children: children ?? content },
+  });
+});
+
+/**
+ * In place of a picture whose source didn't load, `[data-slot=media-error]`: "This image couldn't be
+ * loaded.", and the host it was to come from (`[data-slot=media-error-source]`). `children`
+ * replace what it says.
+ */
+export const LoadError = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function LoadError({ children, render, ...props }, ref) {
+  const block = useMediaBlock();
+  const say = usePhrase();
+  const host = hostOf(block.src);
+  return useRender({
+    render,
+    ref,
+    props: {
+      ...props,
+      "data-slot": "media-error",
+      children: children ?? (
+        <>
+          <span>{say("This image couldn't be loaded.")}</span>
+          {host && <span data-slot="media-error-source">{host}</span>}
+        </>
+      ),
+    },
+  });
+});
+
+/** The host a source is on, or null for one on no host (a `data:` or `blob:` URL). */
+function hostOf(src: string | null | undefined): string | null {
+  if (!src) return null;
+  try {
+    return new URL(src, globalThis.location?.href).host || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Props for `MediaBlock.Caption`. */
+export interface CaptionProps extends useRender.ComponentProps<"figcaption"> {
+  /** Shown while the cursor is in an empty caption. Default "Write a caption…". */
+  placeholder?: string | undefined;
+}
+
+/**
+ * The caption, the node's content: a `figcaption` holding the node view's `children`, with
+ * `data-placeholder` (`placeholder`, or "Write a caption…") while the cursor is in an empty one.
+ */
+export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ placeholder, render, ...props }, ref) {
+  const block = useMediaBlock();
+  const { contentDOMRef } = useNodeProps();
+  const say = usePhrase();
+  return useRender({
+    render,
+    ref: [contentDOMRef, ref],
+    defaultTagName: "figcaption",
+    props: { ...props, "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? say("Write a caption…")) : undefined },
+  });
+});

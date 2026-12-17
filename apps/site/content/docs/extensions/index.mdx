@@ -1,0 +1,121 @@
+---
+title: Extensions
+description: Nodes, marks, plugins and keys as values, combined with union().
+---
+
+import * as api from "@/docs/api";
+
+An extension is a value: nodes, marks, plugins and keys. `union` combines several into one. `@editor-components/core` builds them and has no UI; it works with any ProseMirror view.
+
+<PackageManagers install="@editor-components/core" />
+
+```ts title="editor.ts"
+import { createState, isActive, markSpecs, nodeSpecs, plugins, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { history } from "prosemirror-history";
+import { marks, nodes } from "prosemirror-schema-basic";
+import { EditorView } from "prosemirror-view";
+
+const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugins.of(history()));
+const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
+
+isActive(view.state, "strong");
+```
+
+`dispatchTransaction` from `@editor-components/core/binding` runs the extensions' dispatch filters and records what the view applies, so `transactionListener` and `onEffect` hear it. `Editor.Root` does both itself.
+
+## Parts
+
+Each part adds one kind of thing to the editor.
+
+<DefList rows={api.extensionParts} />
+
+## Facets and commands
+
+Extension points that any package can define, and commands that extensions add handlers to.
+
+<DefList rows={api.extensionPoints} />
+
+## Helpers
+
+Helpers take a state or a view. Commands are ProseMirror `Command`s.
+
+<DefList rows={api.helpers} />
+
+## Nodes and marks
+
+`@editor-components/extensions` has one extension per feature. `basicSetup()`, from its own package `@editor-components/basic`, includes them all, and code blocks from `@editor-components/code-block`. Feature packages depend on `extensions`, never the reverse.
+
+<PackageManagers install="@editor-components/extensions @editor-components/core" />
+
+```ts title="editor.ts"
+import { union } from "@editor-components/core";
+import { bold, toggleBold } from "@editor-components/extensions/bold";
+import { doc } from "@editor-components/extensions/doc";
+import { history } from "@editor-components/extensions/history";
+import { link } from "@editor-components/extensions/link";
+import { list } from "@editor-components/extensions/list";
+import { paragraph } from "@editor-components/extensions/paragraph";
+
+const extension = union(doc(), paragraph(), list(), bold(), link(), history());
+
+// Your editor's view: the one you made, as above, or useEditorView() under Editor.Root.
+toggleBold(view.state, view.dispatch);
+```
+
+Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `toggleBold` is one, and a command that takes arguments is a creator that returns one, `setHeading({ level: 2 })`.
+
+Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
+
+<AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
+
+Some are left out of `basicSetup()` for you to add. `typography()` turns `->` and the like into arrows and signs. `focusMode()` fades every block but the one being written in, while it is on: `setFocusMode(on)` and `toggleFocusMode` turn it on and off. Markdown in and out, and pasting Markdown, are in [`@editor-components/markdown`](/docs/markdown).
+
+### Colors
+
+`color()`, part of `basicSetup()`, gives text a color and a background, set apart. Each is stored as written: a palette's name or any CSS color. The package has no list of colors.
+
+```tsx
+import { setBackground, setColor } from "@editor-components/extensions/color";
+import { useEditorView } from "@editor-components/react";
+
+function ColorButtons() {
+  const view = useEditorView();
+  if (!view) return null;
+  return (
+    <>
+      <button type="button" onClick={() => setColor("#e03e3e")(view.state, view.dispatch)}>Red</button>
+      <button type="button" onClick={() => setBackground("yellow")(view.state, view.dispatch)}>Highlight</button>
+    </>
+  );
+}
+```
+
+`"#e03e3e"` is drawn as it is; `"yellow"` as `var(--editor-background-yellow)`.
+
+A name is drawn from CSS variables your app sets: `--editor-color-<name>` and `--editor-background-<name>`. Write them by hand, or from a palette with `paletteCSS`, which uses `light-dark()` so the `color-scheme` picks light or dark. Light and dark are never stored in the document.
+
+```ts
+import { type Palette, paletteCSS } from "@editor-components/extensions/color";
+
+const palette: Palette = {
+  red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
+};
+const css = paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
+```
+
+Pass `resolve` to `color` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `setBlockColor({ background: "gray" })` on the innermost block that takes them, the one `blockColorOf` reads. `setColor`, `setBackground` and `setBlockColor` fail when nothing would change. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
+
+`getHTML(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />` is styled by `base.css` and the packages' `styles.css` (or `content.css`). Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
+
+## React
+
+`@editor-components/react` is the parts and hooks over ProseMirror's state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
+
+<DefList rows={api.parts} />
+
+`useEditorState` re-renders a component only when its selected value changes, so a toolbar button doesn't render on every keystroke. Pass `equal` (`shallowEqual`, say) when `select` returns a new object each time.
+
+<DefList rows={api.hooks} />
+
+<AttrTable head={["Import", "Contents"]} rows={api.entryPoints} />

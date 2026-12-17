@@ -1,0 +1,95 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+export { findNext, findPrev } from "prosemirror-search";
+interface FindOptions {
+    caseSensitive: boolean;
+    wholeWord: boolean;
+    regex: boolean;
+}
+interface FindMatch {
+    from: number;
+    to: number;
+}
+interface FindState {
+    open: boolean;
+    query: string;
+    options: FindOptions;
+    matches: readonly FindMatch[];
+    current: number;
+    error: string | null;
+    replacement: string;
+}
+declare function findOf(state: EditorState): FindState;
+declare const openFind: Command;
+declare const openFindWith: (query: string) => Command;
+declare const setFindQuery: (query: string, options?: Partial<FindOptions>) => Command;
+declare const setFindReplacement: (replacement: string) => Command;
+declare const replaceMatch: Command;
+declare const replaceAllMatches: Command;
+declare const closeFind: Command;
+declare function find(): _editor_components_core.Extension;
+export { type FindMatch, type FindOptions, type FindState, closeFind, find, findOf, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement };
+
+// ./react
+import * as _base_ui_react_types from "@base-ui/react/types";
+import * as react from "react";
+import { RefObject, ReactNode, ComponentProps } from "react";
+import { Toggle as Toggle$1 } from "@base-ui/react/toggle";
+import { useRender } from "@base-ui/react/use-render";
+import { FindState, FindOptions } from "@editor-components/find";
+import { VirtualAnchor, CloseOptions } from "@editor-components/react";
+interface UseFind extends FindState {
+    anchor: VirtualAnchor | null;
+    total: number;
+    canReplace: boolean;
+    setQuery: (query: string) => void;
+    setOption: (option: keyof FindOptions, on: boolean) => void;
+    show: () => void;
+    next: () => void;
+    previous: () => void;
+    setReplacement: (replacement: string) => void;
+    replace: () => void;
+    replaceAll: () => void;
+    close: (options?: CloseOptions) => void;
+    inputRef: RefObject<HTMLInputElement | null>;
+}
+declare function useFind(): UseFind;
+interface RootProps extends useRender.ComponentProps<"div"> {
+    value: UseFind;
+    children?: ReactNode | undefined;
+}
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defaultValue" | "onChange">;
+declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const ReplaceInput: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const Count: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"span", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+type ButtonProps = Omit<useRender.ComponentProps<"button">, "disabled" | "type">;
+declare const Next: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Previous: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Replace: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ReplaceAll: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Close: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+interface ToggleProps extends Omit<ComponentProps<typeof Toggle$1>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
+    option: keyof FindOptions;
+}
+declare const Toggle: react.ForwardRefExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+type parts_ButtonProps = ButtonProps;
+declare const parts_Close: typeof Close;
+declare const parts_Count: typeof Count;
+declare const parts_Input: typeof Input;
+type parts_InputProps = InputProps;
+declare const parts_Next: typeof Next;
+declare const parts_Previous: typeof Previous;
+declare const parts_Replace: typeof Replace;
+declare const parts_ReplaceAll: typeof ReplaceAll;
+declare const parts_ReplaceInput: typeof ReplaceInput;
+declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
+declare const parts_Toggle: typeof Toggle;
+type parts_ToggleProps = ToggleProps;
+declare namespace parts {
+    export { type parts_ButtonProps as ButtonProps, parts_Close as Close, parts_Count as Count, parts_Input as Input, type parts_InputProps as InputProps, parts_Next as Next, parts_Previous as Previous, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceInput as ReplaceInput, parts_Root as Root, type parts_RootProps as RootProps, parts_Toggle as Toggle, type parts_ToggleProps as ToggleProps };
+}
+export { parts as Find, type UseFind, useFind };

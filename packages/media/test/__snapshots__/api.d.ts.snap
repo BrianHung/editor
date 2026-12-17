@@ -1,0 +1,345 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Facet, Command } from "@editor-components/core";
+import { EditorState, Transaction } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { Node } from "prosemirror-model";
+type UploadPresenceStatus = "uploading" | "failed";
+interface UploadPresenceEntry {
+    id: string;
+    status: UploadPresenceStatus;
+}
+interface UploadPresence {
+    publish(uploads: readonly UploadPresenceEntry[]): void;
+    read(): Iterable<UploadPresenceEntry> | null;
+    subscribe(changed: () => void): () => void;
+}
+declare const uploadPresence: Facet<UploadPresence, UploadPresence | undefined>;
+interface MediaUploadProgress {
+    loaded: number;
+    total: number;
+}
+interface MediaUploadOptions {
+    onProgress: (progress: MediaUploadProgress) => void;
+    signal: AbortSignal;
+}
+type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{
+    src: string;
+}>;
+declare const mediaUpload: (upload: MediaUpload) => Extension;
+declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
+    pos?: number | undefined;
+    attrs?: Record<string, unknown> | undefined;
+}): Promise<boolean>;
+declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
+declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
+interface MediaMeasureOptions {
+    ownerDocument: Document;
+    signal: AbortSignal;
+}
+interface MediaSize {
+    width: number;
+    height: number;
+}
+interface MediaBlockSpec {
+    name: string;
+    source?: string | undefined;
+    accept?: ((file: File) => boolean) | undefined;
+    upload?: MediaUpload | undefined;
+    fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
+    measure?: ((src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) | undefined;
+    naturalWidth?: boolean | undefined;
+    link?: ((url: string, state: EditorState) => Record<string, unknown> | null) | undefined;
+    claimLinks?: boolean | undefined;
+    fileURL?: ((url: string) => boolean) | undefined;
+    pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
+}
+type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
+declare const isSafeMediaSrc: (src: string, kind?: string) => boolean;
+declare const mediaBlock: (spec: MediaBlockSpec) => Extension;
+interface FileAttrs {
+    src: string;
+    name: string;
+    size: number | null;
+    mimeType: string | null;
+    upload: string | null;
+}
+type MediaAlign = "start" | "center" | "end";
+type MediaWidth = number | `${number}%` | null;
+interface MediaAttrs {
+    width: MediaWidth;
+    align: MediaAlign;
+    aspectRatio: number | null;
+}
+declare function validWidth(value: unknown): asserts value is MediaWidth;
+declare function validAlign(value: unknown): asserts value is MediaAlign;
+declare function validAspectRatio(value: unknown): asserts value is number | null;
+declare const mediaAttrs: {
+    readonly width: {
+        readonly default: null;
+        readonly validate: typeof validWidth;
+    };
+    readonly align: {
+        readonly default: "center";
+        readonly validate: typeof validAlign;
+    };
+    readonly aspectRatio: {
+        readonly default: null;
+        readonly validate: typeof validAspectRatio;
+    };
+};
+declare const mediaAttrsOf: (node: Node) => MediaAttrs;
+declare const uploadAttrs: {
+    readonly upload: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+    readonly uploadName: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+};
+declare const parseMediaSize: (value: string | null) => number | null;
+declare const parseMediaWidth: (value: string | null) => MediaWidth;
+declare const parseMediaAlign: (value: string | null) => MediaAlign;
+declare function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio">;
+declare const mediaFigureAttrs: ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">) => Record<string, string>;
+interface ImageAttrs extends MediaAttrs {
+    src: string;
+    alt: string | null;
+    title: string | null;
+    width: MediaWidth;
+    upload: string | null;
+}
+interface VideoAttrs extends MediaAttrs {
+    src: string;
+    poster: string | null;
+    title: string | null;
+    width: MediaWidth;
+    upload: string | null;
+}
+declare function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction;
+interface MediaBlockAttrs {
+    image: ImageAttrs;
+    video: VideoAttrs;
+    file: FileAttrs;
+}
+type MediaBlockAttrsOf<N extends string> = N extends keyof MediaBlockAttrs ? MediaBlockAttrs[N] : Readonly<Record<string, unknown>>;
+declare const insertMedia: <N extends string>(name: N, attrs?: Partial<MediaBlockAttrsOf<N>>) => Command;
+interface SetMediaAttrsOptions<N extends string = string> {
+    pos?: number | undefined;
+    name?: N | undefined;
+}
+declare const setMediaAttrs: <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, { pos, name }?: SetMediaAttrsOptions<N>) => Command;
+declare const setMediaAlign: (align: MediaAlign, pos?: number) => Command;
+declare const removeMedia: Command;
+declare const removeMediaAt: (pos: number) => Command;
+declare const editMediaCaption: Command;
+declare const editMediaCaptionAt: (pos: number) => Command;
+declare const toggleMediaCaption: Command;
+declare const openMediaPicker: Command;
+declare const openMediaPickerAt: (pos: number) => Command;
+declare const closeMediaPicker: Command;
+interface SetMediaLinkOptions {
+    attrs?: Readonly<Record<string, unknown>> | undefined;
+    pos?: number | undefined;
+}
+declare const setMediaLink: (url: string, { attrs, pos }?: SetMediaLinkOptions) => Command;
+declare const insertImageInline: (attrs: {
+    src: string;
+    alt?: string | null | undefined;
+    title?: string | null | undefined;
+}) => Command;
+declare function file({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace file {
+    var markdown: _editor_components_core.Extension;
+}
+declare function image({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace image {
+    var markdown: _editor_components_core.Extension;
+}
+declare function pasteMediaURL(view: EditorView, url: string): boolean;
+declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace video {
+    var markdown: _editor_components_core.Extension;
+}
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, editMediaCaption, editMediaCaptionAt, file, image, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaBlock, mediaFigureAttrs, mediaUpload, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia, uploadPresence, video };
+
+// ./react
+import * as _base_ui_react_types from "@base-ui/react/types";
+import * as react from "react";
+import { PointerEvent, KeyboardEvent, ComponentType } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
+import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
+import { Node } from "prosemirror-model";
+import * as _editor_components_core from "@editor-components/core";
+import { BlockWidth } from "@editor-components/extensions/block-width";
+type MediaResizeSide = "left" | "right" | "bottom";
+type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
+interface MediaBlockOptions {
+    source?: string | undefined;
+    fill?: boolean | undefined;
+    minWidth?: number | undefined;
+    minHeight?: number | undefined;
+}
+interface UseMediaBlock {
+    node: Node;
+    getPos: () => number;
+    selected: boolean;
+    inCaption: boolean;
+    pickerOpen: boolean;
+    editable: boolean;
+    status: MediaStatus;
+    uploadName: string | null;
+    canRetry: boolean;
+    preview: string | null;
+    progress: number | null;
+    src: string;
+    align: MediaAlign;
+    width: MediaWidth;
+    spans: boolean;
+    height: number | null;
+    aspectRatio: number | null;
+    minWidth: number;
+    minHeight: number;
+    resizing: boolean;
+    dragging: boolean;
+    select: () => void;
+    setPickerOpen: (open: boolean) => void;
+    retry: () => void;
+    remove: () => void;
+    startResize: (side: MediaResizeSide) => (event: PointerEvent<HTMLElement>) => void;
+    resizeByKey: (side: MediaResizeSide) => (event: KeyboardEvent<HTMLElement>) => void;
+    frameRef: (el: HTMLDivElement | null) => void;
+}
+declare function useMediaBlock(): UseMediaBlock;
+type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions & {
+    "data-placeholder"?: string | undefined;
+};
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
+interface FrameProps extends useRender.ComponentProps<"div"> {
+    selectOnPress?: boolean | undefined;
+}
+declare const Frame: react.ForwardRefExoticComponent<Omit<FrameProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface ResizeProps extends useRender.ComponentProps<"div"> {
+    side: MediaResizeSide;
+}
+declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Shield: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Placeholder: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Status: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const LoadError: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface CaptionProps extends useRender.ComponentProps<"figcaption"> {
+    placeholder?: string | undefined;
+}
+declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
+type FileRowProps = useRender.ComponentProps<"div">;
+declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
+declare const parts_Caption: typeof Caption;
+type parts_CaptionProps = CaptionProps;
+declare const parts_FileRow: typeof FileRow;
+type parts_FileRowProps = FileRowProps;
+declare const parts_Frame: typeof Frame;
+type parts_FrameProps = FrameProps;
+declare const parts_LoadError: typeof LoadError;
+declare const parts_Placeholder: typeof Placeholder;
+declare const parts_Resize: typeof Resize;
+type parts_ResizeProps = ResizeProps;
+declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
+declare const parts_Shield: typeof Shield;
+declare const parts_Status: typeof Status;
+declare namespace parts {
+    export { parts_Caption as Caption, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, type parts_FrameProps as FrameProps, parts_LoadError as LoadError, parts_Placeholder as Placeholder, parts_Resize as Resize, type parts_ResizeProps as ResizeProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Shield as Shield, parts_Status as Status };
+}
+interface MediaViewsOptions {
+    component?: ComponentType<NodeViewComponentProps> | undefined;
+}
+declare function file(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace file {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
+declare function image(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace image {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
+declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
+interface UseMediaToolbar {
+    open: boolean;
+    selected: boolean;
+    hovered: boolean;
+    type: string | null;
+    pos: number | null;
+    src: string;
+    align: MediaAlign;
+    width: MediaWidth;
+    layout: BlockWidth | null;
+    caption: boolean;
+    setAlign: (align: MediaAlign) => void;
+    setSize: (share: number | null) => void;
+    setWidth: (width: MediaWidth) => void;
+    setLayout: (layout: BlockWidth | null) => void;
+    toggleCaption: () => void;
+    replace: () => void;
+    remove: () => void;
+    anchor: VirtualAnchor | null;
+    popupProps: {
+        onPointerEnter: () => void;
+        onPointerLeave: () => void;
+    };
+}
+interface UseMediaOptions {
+    types?: readonly string[] | undefined;
+}
+declare function useMediaToolbar({ types }?: UseMediaOptions): UseMediaToolbar;
+interface UseMediaPicker {
+    open: boolean;
+    type: string | null;
+    pos: number | null;
+    replacing: boolean;
+    src: string;
+    accepts: (url: string) => boolean;
+    submit: (url: string, attrs?: Record<string, unknown>) => boolean;
+    upload: (file: File, attrs?: Record<string, unknown>) => void;
+    close: (options?: CloseOptions) => void;
+    anchor: VirtualAnchor | null;
+}
+declare function useMediaPicker({ types }?: UseMediaOptions): UseMediaPicker;
+interface UseFileBlock extends FileAttrs {
+    status: MediaStatus;
+    sizeLabel: string;
+    progress: number | null;
+    href: string | undefined;
+    editable: boolean;
+    pickerOpen: boolean;
+    canRetry: boolean;
+    retry: () => void;
+    download: () => void;
+    rename: (name: string) => void;
+    replace: () => void;
+    remove: () => void;
+}
+declare function useFileBlock(): UseFileBlock;
+type UseFilePicker = UseMediaPicker;
+declare const useFilePicker: () => UseFilePicker;
+interface UseImageToolbar extends UseMediaToolbar {
+    alt: string | null;
+    setAlt: (alt: string) => void;
+}
+declare function useImageToolbar(): UseImageToolbar;
+interface UseImagePicker extends UseMediaPicker {
+    alt: string | null;
+}
+declare function useImagePicker(): UseImagePicker;
+type UseVideoToolbar = UseMediaToolbar;
+declare const useVideoToolbar: () => UseVideoToolbar;
+type UseVideoPicker = UseMediaPicker;
+declare const useVideoPicker: () => UseVideoPicker;
+declare function video(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace video {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
+declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, file, image, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar, video };

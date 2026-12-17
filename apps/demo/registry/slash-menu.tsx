@@ -1,0 +1,392 @@
+"use client";
+
+import {
+  type CompletionResult,
+  type CompletionSource,
+  completionSource,
+  type CompletionOption,
+  matchKeyword,
+  matchLabel,
+} from "@editor-components/autocomplete";
+import { Command, phrase, union } from "@editor-components/core";
+import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
+import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
+import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
+import { useExtension, usePhrase } from "@editor-components/react";
+
+import type { EditorState } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type ReactNode, useMemo } from "react";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
+import { blockIcon, inOrder } from "@/components/ui/block-types";
+import { ColorSwatch, colorName } from "@/components/ui/color-menu";
+import { palette as defaultPalette } from "@/components/ui/color-palette";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { keyLabels } from "@/components/ui/editor-tooltip";
+
+/**
+ * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle
+ * lists, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an
+ * embed, columns and a table of contents. Block types the editor has that it doesn't name come last.
+ */
+export const slashOrder = [
+  "text",
+  "heading-1",
+  "heading-2",
+  "heading-3",
+  "heading-4",
+  "toggle-heading-1",
+  "toggle-heading-2",
+  "toggle-heading-3",
+  "bulleted-list",
+  "numbered-list",
+  "to-do-list",
+  "toggle-list",
+  "quote",
+  "code",
+  "callout",
+  "divider",
+  "math-block",
+  "math-inline",
+  "date",
+  "table",
+  "image",
+  "video",
+  "file",
+  "embed",
+  "columns-2",
+  "columns-3",
+  "columns-4",
+  "columns-5",
+  "table-of-contents",
+];
+
+/** The heading each group is listed under. Groups show in the order their first block comes. */
+export const slashGroups: Readonly<Record<string, string>> = {
+  text: "Basic blocks",
+  list: "Lists",
+  block: "Blocks",
+  math: "Math",
+  inline: "Inline",
+  media: "Media",
+  layout: "Layout",
+};
+
+/** A block type as a completion. */
+export interface BlockCompletion extends MenuCompletion {
+  /** Its block type's id. */
+  id: string;
+  /** What the description, under or after the label, says. */
+  description?: string | undefined;
+  /** The Markdown that makes the block, at the row's end. */
+  markdown?: string | undefined;
+}
+
+const deleteRange =
+  (from: number, to: number): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.delete(from, to));
+    return true;
+  };
+
+/** Removes the `/query` and runs the block's command, as one change: one undo takes both back. A command that doesn't apply still clears the query. */
+export const runBlock = (command: Command) => (view: EditorView, _: unknown, from: number, to: number) => {
+  if (!Command.sequence(deleteRange(from, to), command)(view.state, view.dispatch, view)) deleteRange(from, to)(view.state, view.dispatch);
+};
+
+/** A block type as a row of the `/` list, under its group: it runs `insert`, or `turnInto`. `completion` overrides any of it (the icon's size, a section of its own). */
+export function blockCompletion(type: BlockType, completion: Partial<BlockCompletion> = {}): BlockCompletion {
+  const Icon = blockIcon(type);
+  const command = type.insert ?? type.turnInto;
+  return {
+    id: type.id,
+    label: type.title,
+    keywords: type.keywords && [...type.keywords],
+    section: slashGroups[type.group] ?? type.group,
+    icon: Icon && <Icon className="size-(--editor-menu-icon-glyph-size)" />,
+    shortcut: type.keys && keyLabels(type.keys),
+    description: type.description,
+    markdown: type.markdown,
+    apply: command ? runBlock(command) : () => {},
+    ...completion,
+  };
+}
+
+/** With a query, every row is in one section, best match first, as Notion's are. */
+const FILTERED = { name: "Filtered results" };
+const filtered = (rows: readonly BlockCompletion[]) => rows.map((row) => ({ ...row, section: FILTERED }));
+
+/** How well `query` finds `row`, as the menu scores rows: by its label, else (well below) its first keyword that matches; null for not at all. */
+function scoreOf(row: BlockCompletion, query: string): number | null {
+  const label = matchLabel(row.label, query);
+  if (label) return label.score + (row.boost ?? 0) * 10;
+  const word = (row.keywords ?? []).map((k) => matchKeyword(k, query)).find(Boolean);
+  return word ? word.score - 500 + (row.boost ?? 0) * 10 : null;
+}
+
+/** The row `query` finds best, the first of equals, and its score. */
+function best(rows: readonly BlockCompletion[], query: string) {
+  let found: { row: BlockCompletion; score: number } | null = null;
+  for (const row of rows) {
+    const score = scoreOf(row, query);
+    if (score !== null && (!found || score > found.score)) found = { row, score };
+  }
+  return found;
+}
+
+/**
+ * On a line with text, the inserts and the Turn intos, the best Turn into ranked just after the best
+ * insert, as Notion's `/head` lists "Heading 1 · Turn into" second: boosted to tie with it, and
+ * given after it (ties keep the order given). The menu still ranks them, among the other sources' rows.
+ */
+function withTurnInto(found: readonly BlockCompletion[], turnInto: readonly BlockCompletion[], query: string): BlockCompletion[] {
+  const insert = best(found, query);
+  const turn = best(turnInto, query);
+  if (!insert || !turn) return [...found, ...turnInto];
+  const lifted = { ...turn.row, boost: (turn.row.boost ?? 0) + (insert.score - turn.score) / 10 };
+  const at = found.indexOf(insert.row) + 1;
+  // The other Turn intos after every insert, as Notion's: a boost below any match's score.
+  const rest = turnInto.filter((row) => row !== turn.row).map((row) => ({ ...row, boost: (row.boost ?? 0) - 1000 }));
+  return [...found.slice(0, at), lifted, ...found.slice(at), ...rest];
+}
+
+export interface SlashCompletionsOptions {
+  /** Which block types it offers; every one the editor has by default. */
+  filter?: ((type: BlockType) => boolean) | undefined;
+  /** Their order, by id: `slashOrder` by default. */
+  order?: readonly string[] | undefined;
+  /** Each block type as a row; `blockCompletion` by default. */
+  toCompletion?: ((type: BlockType) => BlockCompletion) | undefined;
+  /** Rows before the blocks while nothing is typed after `/`, from the block types offered: a Suggested section. */
+  suggested?: ((types: readonly BlockType[]) => BlockCompletion[]) | undefined;
+  /** Keep the list up when nothing matches, for the menu's `empty`: always, or for this many characters past the last match. */
+  keepEmpty?: boolean | number | undefined;
+  /** End the list with an option that closes it, for the menu's `closeOption` row. */
+  closeOption?: boolean | undefined;
+  /** Shown after `/` while nothing is typed: "Type to search". */
+  placeholder?: string | undefined;
+}
+
+/**
+ * The `/` completions: the block types the editor's extensions add (`blockTypesOf`), so a message
+ * box without tables never offers "Table". Picking one removes the `/query` and runs its command.
+ */
+export function slashCompletions({
+  filter = () => true,
+  order = slashOrder,
+  toCompletion = (type) => blockCompletion(type),
+  suggested,
+  keepEmpty,
+  closeOption,
+  placeholder,
+}: SlashCompletionsOptions = {}): CompletionSource<BlockCompletion> {
+  // The rows for each editor's block types, made once.
+  const rows = new WeakMap<
+    readonly BlockType[],
+    { blocks: BlockCompletion[]; found: BlockCompletion[]; turnInto: BlockCompletion[]; suggested: BlockCompletion[] }
+  >();
+  // The block types come in the editor's words (`blockTypesOf`), so a new translation is a new list.
+  const rowsFor = (state: EditorState) => {
+    const all = blockTypesOf(state);
+    let made = rows.get(all);
+    if (!made) {
+      const types = inOrder(all, order).filter(filter);
+      const blocks = types.map(toCompletion);
+      // On a line with text, a search also offers to turn the line itself into a kind, as Notion's does.
+      const turnInto = blocks.flatMap((row, i) => {
+        const command = !types[i]?.insert && types[i]?.turnInto;
+        return command
+          ? [
+              {
+                ...row,
+                id: `turn-into-${row.id}`,
+                keywords: [...(row.keywords ?? []), "turn into"],
+                // After the label, muted, in every look: "Heading 1 · Turn into".
+                action: phrase(state, "Turn into"),
+                // The Markdown and keys make a block; Notion's Turn into rows show neither.
+                markdown: undefined,
+                shortcut: undefined,
+                apply: runBlock(command),
+              },
+            ]
+          : [];
+      });
+      made = { blocks, found: filtered(blocks), turnInto: filtered(turnInto), suggested: suggested?.(types) ?? [] };
+      rows.set(all, made);
+    }
+    return made;
+  };
+  return (ctx) => {
+    // Spaces too, for "2 col" or "toggle h"; a query that stops matching closes the list by `keepEmpty`.
+    const at = ctx.trigger("/", { spaced: true });
+    if (!at) return null;
+    const { blocks, found, turnInto, suggested: first } = rowsFor(ctx.state);
+    const line = ctx.state.doc.resolve(at.from).parent.textContent;
+    const others = line.replace(`/${at.query}`, "").trim() !== "";
+    return {
+      from: at.from,
+      queryFrom: at.queryFrom,
+      options: at.query ? (others ? withTurnInto(found, turnInto, at.query) : found) : [...first, ...blocks],
+      // The best Turn into is lifted for this query, so asked again on every key; otherwise when the
+      // query starts or empties, for the suggested and Turn into rows to come and go.
+      validFor: (query: string) => !(at.query && others) && !query === !at.query && /^(?:\S+ )*\S*$/.test(query),
+      keepEmpty,
+      closeOption,
+      placeholder,
+    } satisfies CompletionResult<BlockCompletion>;
+  };
+}
+
+/** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
+export function BlockRow({ option }: { option: CompletionOption<BlockCompletion> }) {
+  const { icon, description, shortcut, markdown, action } = option.completion;
+  return (
+    <>
+      <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
+        {icon}
+      </span>
+      {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
+      <span className="min-w-0 flex-1 truncate">
+        <MenuLabel option={option} />
+        {action && <span className="text-editor-menu-muted"> · {action}</span>}
+        {description && (
+          <>
+            {" "}
+            <span className="truncate text-editor-menu-muted text-xs [display:var(--editor-menu-description-display)]">{description}</span>
+          </>
+        )}
+      </span>
+      {(markdown || shortcut) && (
+        <span className="ml-auto flex flex-none items-center gap-2">
+          {/* The Markdown shows unless a style sets --editor-menu-markdown-display: none; the keys only where it shows shortcuts. */}
+          {markdown && (
+            <kbd
+              aria-hidden
+              data-slot="markdown"
+              className="font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] [display:var(--editor-menu-markdown-display)]"
+            >
+              {markdown}
+            </kbd>
+          )}
+          {shortcut && (
+            <kbd
+              aria-hidden
+              data-slot="shortcut"
+              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
+            >
+              {typeof shortcut === "string" ? shortcut : shortcut.join("")}
+            </kbd>
+          )}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * Rows a `/` search adds to the blocks, ranked with them, as Notion's does: each of `palette`'s
+ * colors for the block's text or its background ("Red text", "Red background"), Duplicate and
+ * Delete. None while nothing is typed after `/`.
+ */
+export function slashActions({ palette = defaultPalette }: { palette?: Palette | undefined } = {}): CompletionSource<BlockCompletion> {
+  const kinds = [
+    { kind: "color", id: "text", swatch: (color: string) => ({ color }), set: setColor },
+    { kind: "background", id: "background", swatch: (background: string) => ({ background }), set: setBackground },
+  ] as const;
+  const rows: BlockCompletion[] = filtered([
+    ...kinds.flatMap(({ kind, id, swatch, set }) =>
+      Object.keys(palette).map((color) => ({
+        id: `${id}-${color}`,
+        label: colorName({ kind, color }, palette),
+        icon: <ColorSwatch {...swatch(color)} />,
+        apply: runBlock((state, dispatch) => {
+          const { $from } = state.selection;
+          return set(color, $from.start() < $from.end() ? { from: $from.start(), to: $from.end() } : undefined)(state, dispatch);
+        }),
+      })),
+    ),
+    {
+      id: "duplicate",
+      label: "Duplicate",
+      icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
+      shortcut: keyLabels("Mod-d"),
+      apply: runBlock(duplicateBlock),
+    },
+    {
+      id: "delete",
+      label: "Delete",
+      icon: <EditorIcons.trash className="size-(--editor-menu-icon-glyph-size)" />,
+      apply: runBlock(deleteBlock),
+    },
+  ]);
+  return (ctx) => {
+    const at = ctx.trigger("/", { spaced: true });
+    return at?.query ? { from: at.from, queryFrom: at.queryFrom, options: rows, validFor: /^(?:\S+ )*\S+$/ } : null;
+  };
+}
+
+/**
+ * Adds `slashCompletions()` to the editor while the component that calls it is mounted, for a `/`
+ * menu of your own, and with `actions`, `slashActions`.
+ * With nothing matching, the list stays open for two more characters, then closes and the text
+ * stays, as in Notion.
+ */
+export function useSlashCompletions({
+  filter,
+  actions,
+  palette,
+}: {
+  filter?: ((type: BlockType) => boolean) | undefined;
+  actions?: boolean | undefined;
+  palette?: Palette | undefined;
+} = {}) {
+  useExtension(
+    useMemo(
+      () => union(completionSource.of(slashCompletions({ filter, keepEmpty: 2 })), actions ? completionSource.of(slashActions({ palette })) : union()),
+      [filter, actions, palette],
+    ),
+  );
+}
+
+/**
+ * The `/` menu of the editor's block types, on `AutocompleteMenu`'s parts: `useSlashCompletions()`,
+ * and "No results" while nothing matches. Styled by the --editor-menu-* tokens.
+ */
+export function SlashMenu({
+  filter,
+  actions,
+  palette,
+  empty,
+  className,
+}: {
+  /** Which block types it offers; every one the editor has by default. Keep it the same between renders. */
+  filter?: ((type: BlockType) => boolean) | undefined;
+  /** Colors and block actions too, found by a search (`slashActions`): for a page, not a message. */
+  actions?: boolean | undefined;
+  /** The colors `actions` offers. Default `palette` from color-palette. */
+  palette?: Palette | undefined;
+  /** What shows when nothing matches, for two characters past the last match; Enter then closes the menu and keeps the text. */
+  empty?: ReactNode | undefined;
+  className?: string | undefined;
+}) {
+  useSlashCompletions({ filter, actions, palette });
+  const say = usePhrase();
+  return (
+    <AutocompleteMenu.Root trigger="/" openWhenEmpty>
+      <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Popup menu="blocks" className={className}>
+          <AutocompleteMenu.List<BlockCompletion> aria-label={say("Blocks")}>
+            {(option) => (
+              <AutocompleteMenu.Item>
+                <BlockRow option={option} />
+              </AutocompleteMenu.Item>
+            )}
+          </AutocompleteMenu.List>
+          <AutocompleteMenu.Empty>{empty ?? say("No results")}</AutocompleteMenu.Empty>
+        </AutocompleteMenu.Popup>
+        <AutocompleteMenu.Preview />
+      </AutocompleteMenu.Positioner>
+    </AutocompleteMenu.Root>
+  );
+}

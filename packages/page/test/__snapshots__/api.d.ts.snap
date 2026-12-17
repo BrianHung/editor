@@ -1,0 +1,69 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+interface PageTitleOptions {
+    placeholder?: string | undefined;
+}
+declare function pageTitle({ placeholder }?: PageTitleOptions): _editor_components_core.Extension;
+declare namespace pageTitle {
+    var markdown: _editor_components_core.Extension;
+}
+type PageFont = "default" | "serif" | "mono";
+declare const pageFonts: readonly PageFont[];
+interface PageAttrs {
+    fullWidth: boolean;
+    cover: string | null;
+    coverPosition: number;
+    icon: string | null;
+    font: PageFont;
+    smallText: boolean;
+}
+declare const pageAttrsOf: (state: EditorState) => PageAttrs;
+declare const setPageAttrs: (attrs: Partial<PageAttrs>) => Command;
+declare const pageTitleOf: (state: EditorState) => string | null;
+declare function pageAttrs(): _editor_components_core.Extension;
+declare namespace pageAttrs {
+    var markdown: _editor_components_core.Extension;
+}
+export { type PageAttrs, type PageFont, type PageTitleOptions, pageAttrs, pageAttrsOf, pageFonts, pageTitle, pageTitleOf, setPageAttrs };
+
+// ./react
+import * as react from "react";
+import { ReactNode } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { PageAttrs } from "@editor-components/page";
+interface UsePageAttrs extends PageAttrs {
+    set: (attrs: Partial<PageAttrs>) => boolean;
+    editable: boolean;
+}
+declare function usePageAttrs(): UsePageAttrs;
+interface UsePageHeader extends UsePageAttrs {
+    repositioning: boolean;
+    position: number;
+    reposition: () => void;
+    savePosition: () => void;
+    cancelReposition: () => void;
+    moveBy: (delta: number) => void;
+}
+declare function usePageHeader(): UsePageHeader;
+declare const isImageIcon: (icon: string) => boolean;
+interface RootProps extends useRender.ComponentProps<"div"> {
+    value: UsePageHeader;
+    children?: ReactNode | undefined;
+}
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type CoverProps = Omit<useRender.ComponentProps<"img">, "src">;
+declare const Cover: react.ForwardRefExoticComponent<Omit<CoverProps, "ref"> & react.RefAttributes<HTMLImageElement>>;
+type IconProps = useRender.ComponentProps<"span">;
+declare const Icon: react.ForwardRefExoticComponent<Omit<IconProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const parts_Cover: typeof Cover;
+type parts_CoverProps = CoverProps;
+declare const parts_Icon: typeof Icon;
+type parts_IconProps = IconProps;
+declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
+declare namespace parts {
+    export { parts_Cover as Cover, type parts_CoverProps as CoverProps, parts_Icon as Icon, type parts_IconProps as IconProps, parts_Root as Root, type parts_RootProps as RootProps };
+}
+export { parts as PageHeader, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };

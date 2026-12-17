@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+
+test("modes: viewing and commenting leave the page as it is, commenting adds comments, suggesting keeps edits as suggestions", async ({ page }) => {
+  await page.goto("/examples/modes/");
+  const text = page.getByLabel("Page in modes");
+  const status = page.locator("[data-slot=modes-status]");
+  const choose = (mode: string) => page.locator("label", { hasText: mode }).click();
+  const before = await text.textContent();
+
+  // Viewing: nothing typed, pressed, pasted or ticked changes the page; no handle and no toolbar.
+  await choose("Viewing");
+  await expect(text).toHaveAttribute("aria-readonly", "true");
+  await expect(text).toHaveAttribute("contenteditable", "false");
+  await expect(text).toHaveAttribute("aria-description", "Viewing only");
+  const paragraph = text.locator(":scope > p").first();
+  await paragraph.click();
+  await page.keyboard.type("typed");
+  for (const key of ["Enter", "Backspace", "Tab", "/"]) await page.keyboard.press(key);
+  await page.locator("[data-slot=checklist-box]").click();
+  await expect(text.locator("[data-node=checklist_item]")).toHaveAttribute("data-checked", "false");
+  await paragraph.hover();
+  await expect(page.locator("[data-slot=block-handle]")).toHaveCount(0);
+  await paragraph.dblclick();
+  await expect(page.locator("[data-slot=bubble-menu]")).toBeHidden();
+  await expect(text).toHaveText(before!);
+  // A link opens on click, in a new tab (stood in for, so the test stays offline).
+  await page.evaluate(() => {
+    const opened: unknown[][] = [];
+    Object.assign(window, { opened, open: (...args: unknown[]) => opened.push(args) && null });
+  });
+  await text.getByRole("link", { name: "ProseMirror guide" }).click();
+  expect(await page.evaluate(() => (window as unknown as { opened: unknown[][] }).opened)).toEqual([
+    ["https://prosemirror.net", "_blank", "noopener,noreferrer"],
+  ]);
+
+  // Commenting: the toolbar over selected text has Comment and nothing else.
+  await choose("Commenting");
+  await expect(text).toHaveAttribute("aria-readonly", "true");
+  await text.locator("h2").dblclick({ position: { x: 12, y: 12 } });
+  const toolbar = page.locator("[data-slot=bubble-menu]");
+  await expect(toolbar.getByRole("button")).toHaveText(["Comment"]);
+  await toolbar.getByRole("button", { name: "Comment" }).click();
+  await expect(text.locator("[data-comment]")).toHaveCount(1);
+  await expect(status).toContainText("1 comment");
+  await paragraph.click();
+  await page.keyboard.type("typed");
+  await page.keyboard.press("Enter");
+  await expect(text).toHaveText(before!);
+
+  // Suggesting: typing is kept as an insertion; editing accepts it.
+  await choose("Suggesting");
+  await expect(text).toHaveAttribute("contenteditable", "true");
+  await expect(text).not.toHaveAttribute("aria-readonly", "true");
+  await text.locator("h2").click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" soon");
+  await expect(text.locator("ins")).toHaveText(" soon");
+  await expect(status).toContainText("1 suggestion");
+  await choose("Editing");
+  await page.getByRole("button", { name: "Accept all" }).click();
+  await expect(text.locator("ins")).toHaveCount(0);
+  await expect(text.locator("h2")).toHaveText("Launch plan soon");
+});
+
+test("the block menu's Suggest edits switches the page to suggesting and back, as its mode picker shows", async ({ page }) => {
+  await page.goto("/examples/modes/");
+  const text = page.getByLabel("Page in modes");
+  const status = page.locator("[data-slot=modes-status]");
+  await text.locator(":scope > p").first().click();
+  await page.keyboard.press("ControlOrMeta+/");
+  const suggest = page.getByRole("menu", { name: "Block" }).getByRole("menuitemcheckbox", { name: "Suggest edits" });
+  await expect(suggest).toHaveAttribute("aria-checked", "false");
+  await suggest.click();
+  await expect(page.getByRole("radio", { name: "Suggesting" })).toBeChecked();
+  await text.locator(":scope > p").first().click();
+  await page.keyboard.type("new");
+  await expect(status).toContainText("1 suggestion");
+  await page.keyboard.press("ControlOrMeta+Shift+Alt+x");
+  await expect(page.getByRole("radio", { name: "Editing" })).toBeChecked();
+});

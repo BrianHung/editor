@@ -1,0 +1,194 @@
+"use client";
+
+import type { Content as DocContent, EditorMode, Extension } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import type { BlockRange } from "@editor-components/extensions/block-actions";
+import type { Palette } from "@editor-components/extensions/color";
+import type { Node } from "prosemirror-model";
+import { TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type ComponentProps, type ReactNode, useState } from "react";
+import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { EmbedControls } from "@/components/ui/embed-controls";
+import { ColumnControls } from "@/components/ui/column-controls";
+import { DatePicker } from "@/components/ui/date-picker";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { FilePicker } from "@/components/ui/file-block";
+import { ImageControls } from "@/components/ui/image-controls";
+import { PasteMenu } from "@/components/ui/paste-menu";
+import { cn } from "@/lib/utils";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { LinkPopover, type LinkSuggestion, openLink } from "@/components/ui/link-popover";
+import { LinkPreview } from "@/components/ui/link-preview";
+import { MentionMenu, type MentionSection } from "@/components/ui/mention-menu";
+import { MathEditor } from "@/components/ui/math-editor";
+import { SlashMenu } from "@/components/ui/slash-menu";
+import { TableControls } from "@/components/ui/table-controls";
+import { VideoControls } from "@/components/ui/video-controls";
+import { linkAddress } from "./page-link-address";
+import { page } from "./page-extensions";
+
+export { page, type PageOptions } from "./page-extensions";
+
+const defaultPage = page();
+
+/** A block menu's Comment from a selection's: the block's text selected, then commented on. */
+export const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
+  const { doc } = view.state;
+  view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(block.from), doc.resolve(block.to))));
+  onComment(view);
+};
+
+/** Props for `PageEditor.Root`. */
+export interface PageEditorRootProps {
+  /**
+   * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
+   * server renders the editor empty; pass JSON to render the content on the server.
+   */
+  defaultContent?: DocContent | undefined;
+  /** Your own extensions instead of `page()`. Read once. */
+  extension?: Extension | undefined;
+  /** Called with each new document. */
+  onDocChange?: ((doc: Node) => void) | undefined;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"` (needs `suggestions` from
+   * @editor-components/review in `extension`), `"comment"` (select and comment, through the
+   * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
+   */
+  mode?: EditorMode | undefined;
+  /** The page's parts, in the order they render: a header, `PageEditor.Content`, the menus and `PageEditor.Controls`. */
+  children?: ReactNode | undefined;
+}
+
+/**
+ * The page's editor, `page()`'s by default. It renders only its children: lay the page out
+ * with them, a `<PageHeader />` or a title of your own before `PageEditor.Content`, and the menus
+ * you want after it.
+ */
+function Root({ extension = defaultPage, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
+  return (
+    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
+      {children}
+    </Editor.Root>
+  );
+}
+
+/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted. */
+function Content({ className, "aria-label": label = "Page text", ...props }: ComponentProps<typeof Editor.Content>) {
+  return <Editor.Content aria-label={label} className={cn(findHighlights, className)} {...props} />;
+}
+
+/** Props for `PageEditor.Controls`. */
+export interface PageEditorControlsProps {
+  /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
+  linkSuggestions?: LinkSuggestion[] | undefined;
+  /** An image's, video's and embed's placements include Wide and Full width, past the text column (its `layout`). Default true. */
+  mediaBreakout?: boolean | undefined;
+}
+
+/**
+ * What the page's own blocks open: the link at the cursor (⌘K) and the pointer's link's address, an equation's editor, a date
+ * mention's picker, the image, video and embed toolbars, a pasted link's choices, the file picker,
+ * column, code language and table controls, and find and replace (⌘F).
+ */
+function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsProps) {
+  return (
+    <>
+      <LinkPopover atCursor={false} suggestions={linkSuggestions} />
+      <LinkPreview delay={400}>{linkAddress}</LinkPreview>
+      <MathEditor />
+      <DatePicker />
+      <ImageControls breakout={mediaBreakout} />
+      <VideoControls breakout={mediaBreakout} />
+      <EmbedControls breakout={mediaBreakout} />
+      <PasteMenu />
+      <FilePicker />
+      <ColumnControls />
+      <CodeLanguageMenu />
+      <TableControls />
+      <FindBar />
+    </>
+  );
+}
+
+export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, PageEditorControlsProps {
+  className?: string | undefined;
+  /** The text's accessible name. "Page text" by default. */
+  "aria-label"?: string | undefined;
+  /**
+   * What the `@` menu offers after the days: people and pages, each a section listed or searched
+   * for (`MentionSection`). Only days when unset.
+   */
+  mentions?: MentionSection[] | undefined;
+  /**
+   * Comment, in the toolbar and in each block's menu (the block's text selected first), opens a box
+   * under the text (`CommentPopover`), and sending calls this with the text still selected in `view`.
+   * Anchor a thread to it (`addComment` from `@editor-components/comments`).
+   */
+  onCommentSend?: CommentHandler | undefined;
+  /**
+   * Comment, in the toolbar and in each block's menu, calls this with the text selected in `view`,
+   * to open a composer of your own (a thread in the margin, say) in place of the box under the text.
+   * No Comment when neither this nor `onCommentSend` is set.
+   */
+  onComment?: ((view: EditorView) => void) | undefined;
+  /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
+  palette?: Palette | undefined;
+  /** More parts inside the editor: an `EmojiPickerButton`, a page outline. */
+  children?: ReactNode | undefined;
+}
+
+/**
+ * A page, its parts arranged as most pages have them: the text, the `/`, `@` and `:` menus, a
+ * toolbar after the selection, a handle beside each block (⌘/ for its menu) and the page's
+ * `Controls`. For a header, a title of your own, or menus of your own, arrange the parts:
+ *
+ * ```tsx
+ * <PageEditor.Root extension={page}>
+ *   <PageHeader />
+ *   <PageEditor.Content />
+ *   <MyMenus />
+ *   <BlockHandle />
+ *   <BubbleToolbar />
+ *   <PageEditor.Controls />
+ * </PageEditor.Root>
+ * ```
+ */
+function Page({
+  defaultContent,
+  extension,
+  onDocChange,
+  mode,
+  className,
+  "aria-label": label,
+  mentions,
+  onComment,
+  onCommentSend,
+  palette,
+  linkSuggestions,
+  mediaBreakout,
+  children,
+}: PageEditorProps) {
+  const [commenting, setCommenting] = useState(false);
+  const comment = onComment ?? (onCommentSend && (() => setCommenting(true)));
+  return (
+    <Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
+      <Content className={className} aria-label={label} />
+      <SlashMenu actions palette={palette} />
+      {/* Days first, then the people and pages given, as Notion's @ offers. */}
+      <MentionMenu sections={mentions} dates />
+      <BlockHandle palette={palette} onComment={comment && commentOnBlock(comment)} />
+      <EmojiMenu />
+      <BubbleToolbar onLink={openLink} onComment={comment} palette={palette} />
+      {!onComment && onCommentSend && <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={onCommentSend} />}
+      <Controls linkSuggestions={linkSuggestions} mediaBreakout={mediaBreakout} />
+      {children}
+    </Root>
+  );
+}
+
+/** The page editor, ready-made (`<PageEditor defaultContent={…} />`), and its parts. */
+export const PageEditor = Object.assign(Page, { Root, Content, Controls });

@@ -1,0 +1,92 @@
+---
+title: Table Controls
+description: The grips, add buttons and drop line around the table under the pointer.
+---
+
+import * as api from "@/docs/api";
+import { TableControlsPartsDemo } from "@/pages/examples/table-controls-parts/demo";
+import demo from "@/pages/examples/table-controls-parts/demo.tsx?raw";
+
+The controls a table shows on hover: a grip per row and column that selects, drags and opens its menu, a + after the last row and column, the corner, and the line a dragged row or column drops at. They render no styles; state is in `data-*` attributes. [Table](/docs/table/) is built on them.
+
+<ComponentPreview code={demo}>
+  <TableControlsPartsDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/table @editor-components/react @editor-components/core @base-ui/react" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { TableControls, useTableControls } from "@editor-components/table/react";
+
+function MyTableControls() {
+  const controls = useTableControls();
+  return (
+    <TableControls.Root value={controls}>
+      <TableControls.Grip axis="row" />
+      <TableControls.Grip axis="column" />
+      <TableControls.Add axis="row" />
+      <TableControls.Add axis="column" />
+      <TableControls.Corner />
+      <TableControls.Drop />
+    </TableControls.Root>
+  );
+}
+```
+
+## Hook
+
+```tsx
+import { useTableControls } from "@editor-components/table/react";
+
+const controls = useTableControls();
+```
+
+<PropsTable rows={api.useTableControlsResult} />
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.tableControlsParts} />
+
+### Root
+
+Controls over the editor's tables, from `useTableControls()`: grips for the hovered row and column and "+" bars, placed where `tableAnchor` says.
+
+<PropsTable rows={api.tableControlsRootProps} />
+
+### Grip
+
+The grip of the hovered row (axis "row") or column (axis "column"): clicked, it opens its menu; dragged, it moves its line. `data-dragging` while it's dragged.
+
+<PropsTable rows={api.tableControlsGripProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsGripData} />
+
+### Add
+
+The "+" bar that adds a row under the hovered table (axis "row") or a column at its right ("column"); dragged, it adds several, or back in removes the empty ones at the end. `data-near` while the pointer is in the last column (or the last row, outside the last column); `data-dragging` while it's dragged.
+
+<PropsTable rows={api.tableControlsAddProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsAddData} />
+
+### Drop
+
+The line between rows (or columns) a grip's drag would drop its line on, while one is dragged. Put it at `controls.moving.anchor`; hidden from assistive technology, as the drag is a pointer's.
+
+<PropsTable rows={api.tableControlsDropProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsDropData} />
+
+### Corner
+
+The hovered table's bottom-right corner, to drag out rows and columns at once (or back in, to remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. Only a pointer's: the keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
+
+<PropsTable rows={api.tableControlsCornerProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsCornerData} />

@@ -1,0 +1,45 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+interface CommentAnchor {
+    id: string;
+    from: number;
+    to: number;
+}
+interface CommentRange extends CommentAnchor {
+    orphaned: boolean;
+}
+interface CommentsState {
+    comments: readonly CommentRange[];
+    active: string | null;
+}
+declare function commentsOf(state: EditorState): CommentsState;
+declare const commentsAt: (state: EditorState, pos: number) => readonly CommentRange[];
+interface CommentsOptions {
+    onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
+}
+declare const addComment: (id: string, range?: {
+    from: number;
+    to: number;
+}) => Command;
+declare const removeComment: (id: string) => Command;
+declare const setComments: (anchors: readonly CommentAnchor[]) => Command;
+declare const setActiveComment: (id: string | null) => Command;
+declare function comments(options?: CommentsOptions): _editor_components_core.Extension;
+export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, addComment, comments, commentsAt, commentsOf, removeComment, setActiveComment, setComments };
+
+// ./react
+import { CommentRange } from "@editor-components/comments";
+import { VirtualAnchor } from "@editor-components/react";
+interface CommentRangeWithAnchor extends CommentRange {
+    anchor: VirtualAnchor | null;
+}
+interface UseComments {
+    comments: readonly CommentRangeWithAnchor[];
+    active: string | null;
+    setActive: (id: string | null) => void;
+    remove: (id: string) => void;
+}
+declare function useComments(): UseComments;
+export { type CommentRangeWithAnchor, type UseComments, useComments };

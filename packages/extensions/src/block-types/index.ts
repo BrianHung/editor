@@ -1,0 +1,122 @@
+import type { Attrs } from "prosemirror-model";
+import type { EditorState } from "prosemirror-state";
+import { type Command, Facet, facetValue, phrase, type Phrases, phrases } from "@editor-components/core";
+import { textBlockType } from "../utils/text-block";
+import { hasTitle } from "../utils/titled";
+
+export { setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
+export { hasTitle } from "../utils/titled";
+
+/**
+ * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a
+ * toolbar's block menu shows. Each extension adds its own (`heading` adds a heading of each
+ * level), so a menu that reads `blockTypesOf(state)` offers what the editor has and nothing else.
+ *
+ * It carries no look: an app draws `icon` from its own icons. Its words are phrases: `blockTypesOf`
+ * gives them as the editor's `phrases` translate them.
+ */
+export interface BlockType {
+  /**
+   * What kind of block it is, the same whichever extension makes it (a nested list's bulleted list
+   * and a flat list's are both `"bulleted-list"`), so labels, icons and an order key on it:
+   * `"text"`, `"heading-1"`, `"to-do-list"`, `"table"`. It names the kind, not a node: the node
+   * it makes is `node` and `attrs`.
+   */
+  id: string;
+  /** Its name, in English, a phrase: `"Heading 1"`. */
+  title: string;
+  /** A line on what it is, in English, a phrase: `"Big section heading."` */
+  description?: string | undefined;
+  /** The kind of block it is, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. */
+  group: string;
+  /** Other words it is found by: `["h1", "title"]`. */
+  keywords?: readonly string[] | undefined;
+  /** The icon an app draws for it, by name in the app's own set: `"heading1"`, `"bulletList"`. */
+  icon?: string | undefined;
+  /** What typed at a line's start makes it: `"##"`, `"-"`, `"[]"`. */
+  markdown?: string | undefined;
+  /** The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. */
+  keys?: string | undefined;
+  /**
+   * The node it makes, by its schema name: `"heading"`, `"bullet_list"`, `"list"` for a flat list's
+   * every kind. With `attrs`, it says which block this is in the document, for an app that maps
+   * block types to its own. Every type the packages add has one; an entry of yours that only runs a
+   * command (opens the `@` menu) may leave it out.
+   */
+  node?: string | undefined;
+  /** The attributes that tell this kind from others of the same node: `{ level: 1 }`, a flat list's `{ kind: "task" }`. */
+  attrs?: Attrs | undefined;
+  /** Inserts one at the selection: what `/` runs. Without it, `/` runs `turnInto`. */
+  insert?: Command | undefined;
+  /** Makes the selected blocks this kind, from any block (`turnInto`): what "Turn into" runs. Without it, "Turn into" doesn't offer it. */
+  turnInto?: Command | undefined;
+  /** Whether the selection is in one. */
+  isActive?: ((state: EditorState) => boolean) | undefined;
+}
+
+/** The kinds of block an editor offers, from its extensions, highest priority first. */
+export const blockType: Facet<BlockType> = Facet.define<BlockType>({ name: "blockTypes" });
+
+/** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
+const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
+
+/** Each list of block types in each translation's words, as `blockTypesOf` gives it. */
+const inWords = new WeakMap<readonly BlockType[], WeakMap<readonly Phrases[], readonly BlockType[]>>();
+
+/** `type` in the words of `state`'s editor; its English title stays one of its keywords, so a search in English still finds it. */
+function translated(state: EditorState, type: BlockType): BlockType {
+  const title = phrase(state, type.title);
+  const description = type.description && phrase(state, type.description);
+  if (title === type.title && description === type.description) return type;
+  return { ...type, title, description, keywords: [...(type.keywords ?? []), type.title] };
+}
+
+/**
+ * The kinds of block the editor of `state` offers: its extensions' (`blockType`), and Text first
+ * whenever the schema has a `paragraph` and no extension gave it a type, with their titles and
+ * descriptions as its `phrases` translate them. The same list for the same configuration, so a
+ * selector that reads it re-renders only when it changes.
+ */
+export function blockTypesOf(state: EditorState): readonly BlockType[] {
+  const types = facetValue(state, blockType);
+  let list = types;
+  if (state.schema.nodes.paragraph && !types.some((type) => type.node === "paragraph")) {
+    list = withText.get(types) ?? [textBlockType, ...types];
+    withText.set(types, list);
+  }
+  const records = facetValue(state, phrases);
+  if (!records.length) return list;
+  let byWords = inWords.get(list);
+  if (!byWords) inWords.set(list, (byWords = new WeakMap()));
+  let said = byWords.get(records);
+  if (!said) byWords.set(records, (said = list.map((type) => translated(state, type))));
+  return said;
+}
+
+/**
+ * The kind of block the selection is in, of `types` (by default every kind the editor offers): the
+ * wrapper whose title it is (a list item's line, a toggle heading's heading), then its textblock
+ * when that isn't a plain paragraph (a heading in a quote), then the wrapper nearest it (a quote, a
+ * callout), then its paragraph.
+ */
+export function blockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
+  const { $from } = state.selection;
+  const textblock = $from.parent;
+  const active = types.filter((type) => type.isActive?.(state));
+  const own = active.find((type) => type.node === textblock.type.name);
+  const title = $from.depth > 0 && $from.index(-1) === 0 && hasTitle($from.node(-1));
+  const plain = textblock.type === state.schema.topNodeType.contentMatch.defaultType;
+  if (own && !title && !plain) return own;
+  let nearest: BlockType | undefined;
+  let deepest = -1;
+  for (const type of active) {
+    if (type === own) continue;
+    for (let depth = $from.depth - 1; depth > deepest; depth--) {
+      if ($from.node(depth).type.name !== type.node) continue;
+      nearest = type;
+      deepest = depth;
+      break;
+    }
+  }
+  return nearest ?? own;
+}

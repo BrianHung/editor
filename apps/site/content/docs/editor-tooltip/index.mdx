@@ -1,0 +1,92 @@
+---
+title: Editor Tooltip
+description: A hint over an editor button, with its keys in boxes.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/editor-tooltip.tsx?raw";
+import { EditorTooltipDemo } from "@/pages/examples/editor-tooltip/demo";
+import demo from "@/pages/examples/editor-tooltip/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EditorTooltipDemo />
+</ComponentPreview>
+
+Shows after the pointer rests on a button, or the keys move focus to it: your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip) with its keys in [Kbd](https://ui.shadcn.com/docs/components/kbd), its delay, side, gap and look set by the `--editor-tooltip-*` tokens, so each style can match its app's. The toolbars, the [Block Handle](/docs/block-handle/), the [Editor Menu](/docs/editor-menu/)'s triggers and the media controls use it. The button keeps its own `aria-label`; `keys` become its `aria-keyshortcuts`.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-tooltip" />
+
+Adds `components/ui/editor-tooltip.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="editor-tooltip" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/editor-tooltip.tsx" label="editor-tooltip.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="editor-tooltip" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+
+<EditorTooltip label="Bold" keys={["⌘", "B"]}>
+  <button type="button" aria-label="Bold">
+    <EditorIcons.bold className="size-4" />
+  </button>
+</EditorTooltip>;
+```
+
+## Anatomy
+
+One part around one button. In `label`, a `<b>` marks the words to stand out:
+
+```tsx
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+
+<EditorTooltip label={<><b>Drag</b> to move</>}>
+  <button type="button" aria-label="Drag" />
+</EditorTooltip>;
+```
+
+A host's own buttons can have hints of their own look beside the editor's: give `className` a class that sets `--editor-tooltip-*` tokens, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
+
+## API Reference
+
+<PropsTable rows={api.editorTooltipProps} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="editor-tooltip" />
