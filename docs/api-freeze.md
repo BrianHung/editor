@@ -557,6 +557,28 @@ other row is a change that isn't one.
 | collaboration | `defineCollaborationCursors(options)`; `collaborationCursors`, the internal plugin maker with the adapters' options | `collaborationCursors(options)`, one feature, with `collaborators` and `idleAfter`; the adapters' activity goes through an internal `cursorsWith` | One cursors feature, which `yjsCursors`, `loroCursors` and `automergeCursors` use over their binding (R20). |
 | (repo) | `defineBasicExtension({ lists: "flat" })` in tests | `flatListSetup()` from `@editor-components/test-utils` | A copy of the array with `flatList()`, as an app makes; not published. |
 
+### Audit rubric 1: parts as members, an owned undo history
+
+A feature's parts are members of the feature, as Wordgard's `heading.keys` and `codeBlock.spec`
+are: what was a top-level `<feature>AttrsOf`, `<feature>Spec` or `<feature>Keys` is reached through
+the feature itself, so an entry exports the feature and its commands. 668 exports became 599.
+
+| Package | Before | After | Why |
+|---|---|---|---|
+| code-block | `codeBlockAttrsOf`, `codeBlockSpec`, `codeCaptionSpec`, `codeFigureSpec`, `leaveCodeOnTripleEnter`, `leaveCodeOnClosingFence`, `leaveCodeOnArrowDown`, `codeLanguages`, `codeLanguageLabel`, `normalizeCodeLanguage`, `targetCodeBlock` | `codeBlock.attrsOf`, `.spec`, `.captionSpec`, `.figureSpec`, `.leaveOnTripleEnter`, `.leaveOnClosingFence`, `.leaveOnArrowDown`, `.languages`, `.languageLabel`, `.normalizeLanguage`, `.target` | Members of the feature. |
+| extensions | `calloutAttrsOf`, `checklistAttrsOf`, `colorAttrsOf`, `colorSerializer`, `flatListAttrsOf`, `headingAttrsOf`, `linkAttrsOf`, `isSafeURL`, `normalizeHref`, `orderedListAttrsOf`, `defaultTypographyRules` | `callout.attrsOf`, `checklist.attrsOf`, `color.attrsOf`, `color.serializer`, `flatList.attrsOf`, `heading.attrsOf`, `link.attrsOf`, `link.isSafeURL`, `link.normalizeHref`, `list.orderedAttrsOf`, `typography.defaultRules` | Members. The palette helpers (`paletteCSS`, `matchPalette`, `resolveColor`) stay top-level: apps name a `color` of their own beside them. |
+| autocomplete | `completionKeys`, `matchLabel`, `matchKeyword`, `completionOptionId` | `autocompletion.keys`, `.matchLabel`, `.matchKeyword`, `.optionId` | Members. |
+| composer | `sendOnEnter`, `sendOnModEnter`, `newLineOnEnter`, `newLineOnShiftEnter`, `cancelOnEscape`, `recallOnArrows`, `editLastOnArrowUp`, `continueListOnSend`, `pasteAsAttachment` | `composer.sendOnEnter()` and the rest | The box's key bindings and behaviours, beside it. |
+| character-count | `countText` | `characterCount.countText` | Member. |
+| embed, math, mentions, toc | `embedSpec`, `bookmarkSpec`, `embedSerializer`, `genericEmbedProvider`, `mathBlockSpec`, `mathInlineSpec`, `mentionAttrsOf`, `mentionSpec`, `defaultMentionKinds`, `tableOfContentsAttrsOf`, `tableOfContentsSpec` | `embed.spec`, `.bookmarkSpec`, `.serializer`, `.genericProvider`, `math.blockSpec`, `.inlineSpec`, `mentions.attrsOf`, `.spec`, `.defaultKinds`, `tableOfContents.attrsOf`, `.spec` | Members. |
+| mentions/dates | `dateMentionAttrs`, `dateFormats`, `isDateFormat`, `dateLabel`, `dayAndTime`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `firstDayOfWeek`, `dateSuggestions` | `dateMentions.attrsFor`, `.formats`, `.isFormat`, `.label`, `.dayAndTime`, `.formatRange`, `.formatLong`, `.fromISO`, `.toISO`, `.firstDayOfWeek`, `.suggestions` | Members of the `/dates` feature. |
+| media | `mediaAttrs`, `mediaAttrsOf`, `mediaFigureAttrs`, `parseMediaAlign`, `parseMediaFigure`, `parseMediaSize`, `parseMediaWidth`, `uploadAttrs`, `isSafeMediaSrc` | `mediaBlock.attrs`, `.attrsOf`, `.figureAttrs`, `.parseAlign`, `.parseFigure`, `.parseSize`, `.parseWidth`, `.uploadAttrs`, `.isSafeSrc` | Members. |
+| page | `pageFonts` | `pageAttrs.fonts` | Member. |
+| extensions | `undoGrouping`; prosemirror-history's `closeHistory`, `undoDepth`, `redoDepth` | `history.grouping`; `history.isolate(tr, side)`, `history.join(tr)`, `history.skip(tr)`, `history.undoDepth(state)`, `history.redoDepth(state)`; `undo`, `redo` from core | `history()` is its own plugin, prosemirror-history's branch underneath (`history/branch.ts`, credited), so a step is grouped by what it asks (`isolate`, `join`) rather than by prosemirror-history's `composition` and `appendedTransaction` metas. prosemirror-history is no longer a peer of any package. |
+| core | `setUndoGroup`, `undoGroupOf`, `historyComposition` (internal) | `history.join`, `history.isolate` | Grouping is the history's. |
+| core | `Effect.define<T>()`, `Effect.define({ map })` | `Effect.define<T>({ name })`, `Effect.define({ name, map })` | A name to debug by, as Wordgard's `Effect.define({ name })`; an effect prints as `Effect:<name>`. |
+| core | `ExtensionContext.facet(f)` in any input | `facet.compute(deps, (ctx) => …)`, whose `ctx.facet` reads only `deps` | CodeMirror's `facet.compute`: an input derived from other facets declares them. A facet made `static: true` (node specs, views) refuses one. `enables` takes `(self) => extension` for a facet that computes from itself. |
+
 ## Kept
 
 | Package | Name | Reason |
@@ -567,15 +589,12 @@ other row is a change that isn't one.
 | core | `leafText`, `randomId` | Used across packages (block ids, composer, media, review); small and stable. |
 | math | `closeMath`, `closeMathTo(exit)` | A command with no arguments is a value, and a creator always takes one (`check-commands`). |
 | markdown | `Token`, `StateCore`, `MarkdownSerializer`, `MarkdownSerializerState` | Type-only exports that rule authors need. |
-| mentions | `dateValueOf` | The reader of a date mention, as `mentionAttrsOf` is of the others. |
-| media | `isSafeMediaSrc`, `mediaAttrs`, `uploadAttrs` | Documented for custom media blocks; attribute maps, not node specs. |
+| mentions | `dateValueOf` | The reader of a date mention, as `mentions.attrsOf` is of the others. |
 | mermaid | `renderMermaid` | Draws a diagram without React, for servers and exports. |
 | react | `shallowEqual` | It is `useEditorState`'s `equal` argument. |
 | extensions/toggle-list | `toggleToggleList` | `toggle` plus the node `toggle_list`, as `toggleBulletList` is; `toggleToggle` would read as folding (`toggleFold`), and core's `toggleBlockType` doesn't wrap lists. |
 | extensions | `changedNodes`, `formatFileSize` | Mentions, media and composer use them. |
 | collaboration | `collaboratorsOf`, `yjsPositions` | Documented in the README: the reader of who is here, and positions under y-prosemirror. |
-| code-block | `targetCodeBlock` | Mermaid calls it. |
-| mentions/dates | `dateFormats`, `dayAndTime`, `firstDayOfWeek`, `formatLongDate`, `fromISODate`, `toISODate`, `isDateFormat`, `dateLabel`, `formatDateRange` | The `/dates` entry, not the mentions barrel: the registry's date picker and a date view of your own draw with them. |
 | composer | `recallPreviousMessage`, `recallNextMessage` | Named commands a host rebinds, as `editLastMessage` is. |
 | table | `TableDragProps` | What `getDragProps`/`getMoveProps` return, not a part's props. |
 | mermaid/react | `MermaidPreview` | A whole view given to `defineCodeBlockViews({ preview })`, kept beside the node views. |
