@@ -325,7 +325,65 @@ type AttrsOf<A> = {
 declare function attrsReader<const A extends Readonly<Record<string, AttributeSpec>>>(_attrs: A): (of: {
     readonly attrs: Attrs;
 }) => AttrsOf<A>;
-type DiagnosticCode = `${string}/${string}`;
+interface DiagnosticCodes {
+    "autocomplete/outside-root": "autocomplete";
+    "autocomplete/source-failed": "autocomplete";
+    "block-handle/missing-extension": "block-handle";
+    "block-handle/outside-root": "block-handle";
+    "block-selection/invalid-json": "block-selection";
+    "block-selection/not-sibling-blocks": "block-selection";
+    "code-block/outside-block": "code-block";
+    "code-highlights/line-out-of-range": "code-highlights";
+    "code-highlights/unknown-language": "code-highlights";
+    "collaboration/missing-cursors": "collaboration";
+    "collaboration/not-in-schema": "collaboration";
+    "columns/no-block": "columns";
+    "comments/no-item": "comments";
+    "comments/range-outside-doc": "comments";
+    "composer/missing-extension": "composer";
+    "composer/no-attachment": "composer";
+    "composer/no-attachments": "composer";
+    "composer/outside-attachment": "composer";
+    "core/cant-reconfigure": "core";
+    "core/cant-swap": "core";
+    "core/no-doc-node": "core";
+    "core/no-dom": "core";
+    "core/no-empty-doc": "core";
+    "core/no-text-node": "core";
+    "core/no-transaction-log": "core";
+    "core/not-an-extension": "core";
+    "core/not-in-schema": "core";
+    "embed/no-block": "embed";
+    "extensions/invalid-block-width": "extensions";
+    "extensions/no-markdown-writer": "extensions";
+    "extensions/not-in-schema": "extensions";
+    "find/outside-root": "find";
+    "link-popover/missing-extension": "link-popover";
+    "link-popover/outside-root": "link-popover";
+    "markdown/no-rules": "markdown";
+    "math/no-equation": "math";
+    "media/invalid-align": "media";
+    "media/invalid-aspect-ratio": "media";
+    "media/invalid-width": "media";
+    "media/not-data-url": "media";
+    "media/outside-root": "media";
+    "mentions/missing-extension": "mentions";
+    "message/no-content": "message";
+    "message/no-markdown-rules": "message";
+    "message/outside-root": "message";
+    "page/invalid-attr": "page";
+    "page/outside-root": "page";
+    "react/extension-changed": "react";
+    "react/extension-under-provider": "react";
+    "react/outside-editor": "react";
+    "react/outside-node-view": "react";
+    "react/transaction-dropped": "react";
+    "table/invalid-colwidth": "table";
+    "table/outside-root": "table";
+    "toc/component-with-filter": "toc";
+    "toolbar/missing-extension": "toolbar";
+}
+type DiagnosticCode = keyof DiagnosticCodes;
 interface EditorDiagnostic {
     readonly code: DiagnosticCode;
     readonly message: string;
@@ -338,7 +396,7 @@ interface EditorErrorOptions {
 declare function editorError(code: DiagnosticCode, message: string, { kind, cause }?: EditorErrorOptions): EditorError;
 declare function isEditorError(error: unknown, code?: DiagnosticCode): error is EditorError;
 declare function logWarning(code: DiagnosticCode, message: string): void;
-export { type AttrType, type AttrsOf, type CombinedConfig, type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorErrorOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, changedMapping, changedRanges, clearFormatting, combineConfig, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, editorError, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, historyTransactions, imeCompositionOf, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isEditable, isEditorError, isInCode, isRemoteTransaction, isUndoRedo, keptPositions, keysOf, leafText, logWarning, mapPos, mapPosOrNull, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, setUndoGroup, skipHistory, skipsHistory, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, undoGroupOf, union, watchCompositions, withPriority, wrapIn };
+export { type AttrType, type AttrsOf, type CombinedConfig, type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorErrorOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, changedMapping, changedRanges, clearFormatting, combineConfig, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, editorError, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, historyTransactions, imeCompositionOf, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isEditable, isEditorError, isInCode, isRemoteTransaction, isUndoRedo, keptPositions, keysOf, leafText, logWarning, mapPos, mapPosOrNull, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, setUndoGroup, skipHistory, skipsHistory, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, undoGroupOf, union, watchCompositions, withPriority, wrapIn };
 
 // ./binding
 import { EditorState, Transaction, Selection } from "prosemirror-state";

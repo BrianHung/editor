@@ -2,12 +2,14 @@
 // `editorError(code, message)` and every warning `logWarning(code, message)`, so a test or a log can
 // switch on its code (docs/api-conventions.md, "Diagnostics"). A code is `<package>/<what>` in
 // kebab-case, named for the package that raises it, and keeps one kind of error. The table of codes in
-// that section is written from the sources: `--write` rewrites it, and a stale one fails.
+// that section, and core's `DiagnosticCodes` (each code, by the package that raises it), are written
+// from the sources: `--write` rewrites them, and a stale one fails.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
 const DOC = "docs/api-conventions.md";
+const CODES = "packages/core/src/diagnostic-codes.ts";
 const START = "<!-- diagnostics:start -->";
 const END = "<!-- diagnostics:end -->";
 /** Where a raw throw or log is the point: the helpers themselves. */
@@ -83,15 +85,43 @@ for (const file of files) {
 const cell = (text) => text.replaceAll("|", "\\|").replaceAll("\n", " ");
 const rows = [...codes].sort(([a], [b]) => a.localeCompare(b)).map(([code, { kind, message }]) => `| \`${code}\` | ${kind} | ${cell(message)} |`);
 const table = ["| Code | Raised as | Message |", "| --- | --- | --- |", ...rows].join("\n");
+const write = process.argv.includes("--write");
+/** `file` as it should read: rewritten with `--write`, and a problem when stale. */
+function expect(file, written, what) {
+  if (write) writeFileSync(file, written);
+  else if (written !== readFileSync(file, "utf8")) problems.push(`${file}'s ${what} is stale: run node scripts/check-diagnostics.mjs --write`);
+}
+
 const doc = readFileSync(DOC, "utf8");
 const start = doc.indexOf(START);
 const end = doc.indexOf(END);
 if (start < 0 || end < start) problems.push(`${DOC} has no ${START} … ${END} section for the table`);
-else {
-  const written = `${doc.slice(0, start + START.length)}\n${table}\n${doc.slice(end)}`;
-  if (process.argv.includes("--write")) writeFileSync(DOC, written);
-  else if (written !== doc) problems.push(`${DOC}'s table of diagnostics is stale: run node scripts/check-diagnostics.mjs --write`);
+else expect(DOC, `${doc.slice(0, start + START.length)}\n${table}\n${doc.slice(end)}`, "table of diagnostics");
+
+const entries = [...codes.keys()].sort().map((code) => `  "${code}": "${CODE.exec(code)[1]}";`);
+expect(
+  CODES,
+  `// Written by scripts/check-diagnostics.mjs --write, from the codes the packages raise.
+
+/**
+ * Every diagnostic code, by the package that raises it: \`DiagnosticCode\` is one of its keys, so a
+ * code autocompletes and a misspelt one doesn't compile. Another package adds its own by declaration
+ * merging:
+ *
+ * \`\`\`ts
+ * declare module "@editor-components/core" {
+ *   interface DiagnosticCodes {
+ *     "wiki/bad-block": "wiki";
+ *   }
+ * }
+ * \`\`\`
+ */
+export interface DiagnosticCodes {
+${entries.join("\n")}
 }
+`,
+  "DiagnosticCodes",
+);
 
 if (problems.length) {
   console.error(problems.join("\n"));
