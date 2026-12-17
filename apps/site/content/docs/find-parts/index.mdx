@@ -15,7 +15,7 @@ The parts of a find bar over `defineFind()`: the query and replacement fields, t
 
 ## Installation
 
-<PackageManagers install="@editor-components/find @editor-components/react @editor-components/core react-aria react-stately @react-aria/live-announcer" />
+<PackageManagers install="@editor-components/find @editor-components/react @editor-components/core @base-ui/react" />
 
 ## Anatomy
 
@@ -123,7 +123,7 @@ Closes find and gives the text its focus back, with the current match selected.
 
 ### Toggle
 
-Turns an option on and off: a toggle button, with `aria-pressed` and `data-selected` while on.
+Turns an option on and off: Base UI's `Toggle`, with `aria-pressed`, `data-pressed` and `data-selected` while on.
 
 <PropsTable rows={api.findToggleProps} />
 

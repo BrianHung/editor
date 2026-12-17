@@ -139,7 +139,7 @@ function BoldButton() {
 
 ## Render
 
-Every part that draws an element takes `render`, as Base UI's. Its type is `RenderProp<T>`, for the part's tag `T`: an element of yours, drawn in the part's place with its props merged over (class names joined, styles merged, both handlers and both refs kept), or a function of the part's props, `(props: ComponentPropsWithRef<T>) => ReactElement`:
+Every part that draws an element is built with Base UI's `useRender`, so it takes `render` as Base UI's parts do, typed `useRender.ComponentProps<T>` for the part's tag `T`: an element of yours, drawn in the part's place with its props merged over (class names joined, styles merged, both handlers and both refs kept), or a function of the part's props and state, `(props, state) => ReactElement`:
 
 ```tsx
 import { Composer } from "@editor-components/composer/react";
@@ -149,7 +149,7 @@ import { Button } from "@/components/ui/button";
 <Composer.Send render={(props) => <Button {...props} size="icon" />} />;
 ```
 
-Unlike Base UI's, the function takes no `state`. A part's state is on its element as `data-*` attributes, which `props` carries, and in its hook.
+A part's state is also on its element as `data-*` attributes, a flag present (`data-empty=""`) while it holds, and in its hook.
 
 ## Popovers
 

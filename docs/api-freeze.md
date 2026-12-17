@@ -418,6 +418,21 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 | math | An equation with a space or a digit after it written as HTML | always `$…$`, read as pandoc reads it; a digit after it written as a reference | One syntax, which other tools read. |
 | extensions/flat-list | `ListKind` included `"plain"`, so `toggleList({ kind: "plain" })` compiled and did nothing | `ListKind` is the four kinds a command makes; `ItemKind = ListKind \| "plain"` is what an item holds | No command makes a plain item, so none takes one. A bare plain item a merge leaves is tidied by the next edit in it, not on receipt, where every peer's lift would merge into copies of its line. |
 
+### Headless parts on Base UI
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react | `Part`, `PartProps`, `PartTag`, `RenderProp` | removed; parts are built with Base UI's `useRender` and `mergeProps`, their props `useRender.ComponentProps<T>` | One way to take `render`, Base UI's own: its function form gets `(props, state)`, and a part's state is written as `data-*` from one `state` object. |
+| react | (none) | `defaultAction(handler, action)` | The app's handler, then the part's action unless it was prevented: the one shape every button part had written by hand. |
+| composer | `data-empty="true"` and the other root and Send flags | `data-empty=""`, a bare flag | As every other part's state and Base UI's. |
+| toolbar | `Root`, `Group`, `Separator` on React Aria's `useToolbar` and `useSeparator`; `RootProps` with `aria-orientation` | Base UI's `Toolbar.Root`, `Toolbar.Group`, `Toolbar.Separator` (`orientation`, `loopFocus`); `Button` is Base UI's `Toolbar.Button`, `focusableWhenDisabled`, inside a `Root`; `GroupProps` exported | Roving focus that returns to the last button, from the primitives the registry already composes. |
+| find | `Toggle` a React Aria toggle button; the count announced by `@react-aria/live-announcer`; `Root` a `useLandmark` | `Toggle` is Base UI's `Toggle` (`data-pressed` beside `data-selected`); the count is a polite live region in `Root`; `Root` is `role="search"` | No React Aria for one toggle and an announcement; a search landmark is native. |
+| link-popover | `Input` on `useTextField`; `Open` on `useLink`; buttons on `useButton`, no `onClick` | plain elements through `useRender`; the buttons take `onClick`, run before their action and able to prevent it | The same handler order as every other part. |
+| page | the cover's drag on React Aria's `useMove` | a pointer-capture drag; ArrowUp and ArrowDown move it, Enter keeps it and Escape puts it back | One gesture, no dependency for it. |
+| table | `mergeProps` from React Aria | Base UI's `mergeProps` | |
+| emoji | prop getters merge as React Aria's `mergeProps` | as Base UI's: both handlers run, the caller's ref kept | |
+| emoji, find, link-popover, page, table, toolbar | peers `react-aria`, `react-stately`, `@react-aria/live-announcer` | peer `@base-ui/react` (optional, as `react` is), as every package with React parts now has | |
+
 ## Kept
 
 | Package | Name | Reason |

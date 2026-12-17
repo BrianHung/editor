@@ -5,10 +5,10 @@ Links' interface for an `@editor-components/react` editor: a popover to open, co
 ## Installation
 
 ```bash
-npm install @editor-components/link-popover @editor-components/react @editor-components/core @editor-components/extensions react-aria
+npm install @editor-components/link-popover @editor-components/react @editor-components/core @editor-components/extensions @base-ui/react
 ```
 
-`react-aria` is a peer, so an app that already uses React Aria keeps one copy.
+`@base-ui/react` is a peer, so an app that already uses Base UI keeps one copy.
 
 ## Usage
 
@@ -66,7 +66,7 @@ The popover has two modes. In `"view"` mode the cursor rests in a link, focus st
 
 `useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized (`example.com` becomes `https://example.com`); one that isn't a link, such as `javascript:`, is refused and sets `invalid`. `LinkPopover.Open` renders nothing for such an href.
 
-The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on React Aria's `useTextField`, `useLink` and `useButton`, and render no styles. Replace their words with `<LinkPopoverLabels.Provider value={{ edit: "Modifier" }}>`.
+The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on Base UI's `useRender`, so each takes `render`, and render no styles. Replace their words with `<LinkPopoverLabels.Provider value={{ edit: "Modifier" }}>`.
 
 The editor's state is plain ProseMirror: `isLinkEditorOpen(state)`, `openLinkEditor`, `closeLinkEditor` and `closeLinkPopover`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
 

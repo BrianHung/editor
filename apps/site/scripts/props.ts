@@ -272,10 +272,19 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
       parts.push([`\`${name}\``, about]);
       out[`${key}${part.name}Props`] = rowsOf(checker.getTypeOfSymbolAtLocation(props, declaration), { from, type: name, rest: "its element's" });
       const data = new Map<string, string>();
+      // Base UI's `useRender` writes each key of `state` as `data-<key>`.
+      const inState = (node: ts.Node) =>
+        ts.isObjectLiteralExpression(node.parent) && ts.isPropertyAssignment(node.parent.parent) && node.parent.parent.name.getText() === "state";
       const visit = (node: ts.Node) => {
-        const attr = ts.isJsxAttribute(node) ? node.name.getText() : ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name) ? node.name.text : "";
+        const attr = ts.isJsxAttribute(node)
+          ? node.name.getText()
+          : (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) && inState(node)
+            ? `data-${node.name.getText().toLowerCase()}`
+            : ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name)
+              ? node.name.text
+              : "";
         if (attr.startsWith("data-") && !data.has(attr)) {
-          const init = ts.isJsxAttribute(node) ? node.initializer : (node as ts.PropertyAssignment).initializer;
+          const init = ts.isJsxAttribute(node) || ts.isPropertyAssignment(node) ? node.initializer : undefined;
           const literal = init && ts.isStringLiteral(init) ? init.text : undefined;
           const said = DATA[`${name}.${attr}`] ?? DATA[`${namespace}.${attr}`] ?? DATA[attr];
           if (attr === "data-slot" && literal) data.set(attr, `\`${literal}\`. ${said}`);

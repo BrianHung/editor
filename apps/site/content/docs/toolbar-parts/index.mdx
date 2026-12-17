@@ -15,7 +15,7 @@ A row of controls with WAI-ARIA's toolbar keys: arrows move between them, Tab le
 
 ## Installation
 
-<PackageManagers install="@editor-components/toolbar @editor-components/react @editor-components/core react-aria" />
+<PackageManagers install="@editor-components/toolbar @editor-components/react @editor-components/core @base-ui/react" />
 
 ## Anatomy
 
@@ -65,7 +65,7 @@ A pressed button is `[data-active]`, and one whose command doesn't apply is `[da
 
 ### Root
 
-A row of controls: React Aria's toolbar. Give it an `aria-label`.
+A row of controls: Base UI's `Toolbar.Root`, so Tab leaves it and coming back returns to the button last focused. Give it an `aria-label`. Keys typed in a field inside it stay with the field.
 
 <PropsTable rows={api.toolbarRootProps} />
 
@@ -73,7 +73,7 @@ A row of controls: React Aria's toolbar. Give it an `aria-label`.
 
 ### Group
 
-Controls that belong together, inside a `Root`: `role="group"`, named by its `aria-label`.
+Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role="group"`, named by its `aria-label`.
 
 <PropsTable rows={api.toolbarGroupProps} />
 
@@ -81,7 +81,7 @@ Controls that belong together, inside a `Root`: `role="group"`, named by its `ar
 
 ### Button
 
-Runs a command on the view. Pressing it never takes focus or the selection from the text, so the command acts on what is selected. When the command doesn't apply, or the mode can't edit (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is `aria-disabled`, not `disabled`, so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
+Runs a command on the view. Pressing it never takes focus or the selection from the text, so the command acts on what is selected. When the command doesn't apply, or the mode can't edit (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is `aria-disabled`, not `disabled`, so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends. Inside a `Root` it is Base UI's `Toolbar.Button`, `focusableWhenDisabled`.
 
 <PropsTable rows={api.toolbarButtonProps} />
 
@@ -105,7 +105,7 @@ Turns the selected blocks into a type, pressed while they are that type.
 
 ### Separator
 
-A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction.
+A line between groups of buttons: Base UI's `Toolbar.Separator`, across the toolbar's direction.
 
 <PropsTable rows={api.toolbarSeparatorProps} />
 
