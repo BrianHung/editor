@@ -6,7 +6,8 @@ packages already do.
 
 What things are called (features as bare nouns, `Facet.define`, `nodeSpecs.of`, commands, effects,
 hooks, tokens) is in [naming.md](./naming.md), which wins where the two disagree. Its rename table
-lists every `define*` and its new name.
+lists every `define*` and its new name. [rubric.md](./rubric.md) is how audits score the code
+against both notes.
 
 ## Entries
 

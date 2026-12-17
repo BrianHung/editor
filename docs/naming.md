@@ -3,6 +3,7 @@
 How every `@editor-components/*` package names things. [api-conventions.md](./api-conventions.md)
 says how the API is shaped (options, commands, events, parts). This note says what things are
 called. Where the two disagree, this note wins, and the rename table at the end lists what changes.
+[rubric.md](./rubric.md) is how audits score the code against both.
 
 The bar is **Marijn-quality code underneath and Tiptap-grade ergonomics on top**. The rules come from
 reading CodeMirror 6 (`@codemirror/state`, `view`, `commands`, `language`, `autocomplete`, `search`,
