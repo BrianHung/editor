@@ -347,7 +347,10 @@ for (const e of map.entries) {
         why = `${lacking.length} imports of ${e.old} can't reach \`${e.facet}\` (${lacking[0]}): export it there`;
         break;
       }
-      why = takes === "missing" ? `no exported facet \`${e.facet}\` yet (v3-marijn exports it)` : `\`${e.facet}.of\` takes something else than ${e.old} did`;
+      why =
+        takes === "missing"
+          ? `no exported facet \`${e.facet}\` yet`
+          : `\`${e.facet}.of\` takes another input than ${e.old} did (one entry, not a record?): make them agree, then run again`;
       break;
     }
     case "define":
