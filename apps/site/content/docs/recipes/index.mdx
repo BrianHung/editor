@@ -140,6 +140,7 @@ Other changes work the same way:
 - **Pastes and files.** `composer.pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
 - **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
 - **Undo.** `message({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
+- **Words.** `phrases.of({ Send: "Senden" })` in the block's extension says its buttons, menus and announcements in your language. See [Translating the editor](/docs/translating/).
 
 To change the look instead, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
 

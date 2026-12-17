@@ -1,10 +1,9 @@
 import { mediaBlock } from "@editor-components/media";
 import { videoAttrsOf } from "#internal";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
-import { useMediaLabels } from "./labels";
 
 /** The narrowest a dragged video gets, in CSS pixels. */
 const MIN_VIDEO_WIDTH = 160;
@@ -12,9 +11,9 @@ const MIN_VIDEO_WIDTH = 160;
 /** The player, or the file uploading into it, with its handles; while another peer uploads it, only its status. */
 function Player() {
   const block = useMediaBlock();
-  const labels = useMediaLabels();
+  const say = usePhrase();
   const { poster, title } = videoAttrsOf(block.node);
-  if (block.status === "empty") return <Placeholder>{labels.addVideo}</Placeholder>;
+  if (block.status === "empty") return <Placeholder>{say("Embed or upload a video")}</Placeholder>;
   return (
     <>
       {mediaBlock.isSafeSrc(block.src, "video") && (
@@ -22,7 +21,7 @@ function Player() {
         <video
           src={block.src}
           poster={poster && mediaBlock.isSafeSrc(poster, "image") ? poster : undefined}
-          title={block.preview ? labels.uploading : (title ?? undefined)}
+          title={block.preview ? say("Uploading…") : (title ?? undefined)}
           controls
           preload="metadata"
           playsInline

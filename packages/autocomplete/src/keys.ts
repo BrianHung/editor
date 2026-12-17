@@ -1,5 +1,5 @@
 import { Command, facetValue, Prec } from "@editor-components/core";
-import { isComposing } from "@editor-components/core/internal";
+import { arrowIsForward, isComposing } from "@editor-components/core/internal";
 
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -35,14 +35,29 @@ const withSubmenuKeys =
   (state, dispatch, view) =>
     !!openList(state) && !ownsKeys(state) && facetValue(state, config).submenuKeys && command(state, dispatch, view);
 
+/**
+ * ← or → over an open list: in a grid, the option on that side; with submenu keys, into the
+ * highlighted option's submenu toward the line's end, and back out toward its start. Sides follow
+ * the text's direction, so in right-to-left text ← is the next option and opens a submenu.
+ */
+const sideways =
+  (dir: "left" | "right"): Command =>
+  (state, dispatch, view) => {
+    const forward = arrowIsForward(view, dir, state.selection.head);
+    return (
+      inGrid(moveCompletionHighlight(forward ? 1 : -1))(state, dispatch, view) ||
+      withSubmenuKeys(forward ? openCompletionSubmenu() : closeCompletionSubmenu)(state, dispatch, view)
+    );
+  };
+
 const command = (name: string, keys: readonly string[], fallback: Command): Command.Named => Command.define({ name, keys, prec: Prec.highest, fallback });
 
 export const completionKeys = {
   start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),
   next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1, "row"))),
   previous: command("previousCompletion", ["ArrowUp"], whileOpen(moveCompletionHighlight(-1, "row"))),
-  nextInRow: command("nextCompletionInRow", ["ArrowRight"], inGrid(moveCompletionHighlight(1))),
-  previousInRow: command("previousCompletionInRow", ["ArrowLeft"], inGrid(moveCompletionHighlight(-1))),
+  left: command("completionLeft", ["ArrowLeft"], sideways("left")),
+  right: command("completionRight", ["ArrowRight"], sideways("right")),
   nextPage: command("nextCompletionPage", ["PageDown"], whileOpen(moveCompletionHighlight(1, "page"))),
   previousPage: command("previousCompletionPage", ["PageUp"], whileOpen(moveCompletionHighlight(-1, "page"))),
   pick: command(
@@ -59,8 +74,6 @@ export const completionKeys = {
     (state, dispatch, view) =>
       (facetValue(state, config).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
   ),
-  openSubmenu: command("openCompletionSubmenu", ["ArrowRight"], withSubmenuKeys(openCompletionSubmenu())),
-  closeSubmenu: command("closeCompletionSubmenu", ["ArrowLeft"], withSubmenuKeys(closeCompletionSubmenu)),
   keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
 } satisfies Record<string, Command.Named>;
 

@@ -72,9 +72,4 @@ type parts_RootProps = RootProps;
 declare namespace parts {
     export { parts_Add as Add, type parts_AddProps as AddProps, parts_Drag as Drag, type parts_DragProps as DragProps, parts_Root as Root, type parts_RootProps as RootProps };
 }
-interface BlockHandleLabels {
-    add: string;
-    drag: string;
-}
-declare const BlockHandleLabels: react.Context<Partial<BlockHandleLabels>>;
-export { parts as BlockHandle, BlockHandleLabels, type UseBlockHandle, useBlockHandle };
+export { parts as BlockHandle, type UseBlockHandle, useBlockHandle };

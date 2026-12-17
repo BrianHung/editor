@@ -1,8 +1,7 @@
 import { type Command, Effect } from "@editor-components/core";
-import { isDOMElement } from "@editor-components/core/internal";
+import { arrowIsForward } from "@editor-components/core/internal";
 import { undoInputRule } from "prosemirror-inputrules";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
 import { closeMath, closeMathTo, isMath, mathEditModeOf, openMathAt, openOf, setOpen } from "./editing";
 
 /** Take out the equation at `pos`: an inline one goes, a block one becomes an empty line, the cursor there. */
@@ -24,15 +23,6 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
   return true;
 }
 
-/** Whether the line at `pos` runs right to left, so the arrow keys swap their sides. */
-function rtl(view: EditorView | undefined, pos: number) {
-  const win = view?.dom.ownerDocument.defaultView;
-  if (!view || !win) return false;
-  const { node } = view.domAtPos(pos);
-  const element = isDOMElement(node) ? node : node.parentNode;
-  return isDOMElement(element) && win.getComputedStyle(element).direction === "rtl";
-}
-
 /**
  * An arrow key, by the cursor: next to an inline equation it opens it from that side (the cursor at
  * its source's near end); at the edge of an equation's source it leaves on that side. In place, an
@@ -46,7 +36,7 @@ export const mathArrow =
     if (!(selection instanceof TextSelection) || !selection.empty) return false;
     const $cursor = selection.$from;
     const horizontal = dir === "left" || dir === "right";
-    const forward = horizontal ? (dir === "right") !== rtl(view, $cursor.pos) : dir === "down";
+    const forward = arrowIsForward(view, dir, $cursor.pos);
     if (isMath($cursor.parent)) {
       const atEdge = horizontal
         ? $cursor.parentOffset === (forward ? $cursor.parent.content.size : 0)

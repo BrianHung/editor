@@ -82,7 +82,7 @@ import { currentChoice, useBlockChoices, useBlockTypes } from "@/components/ui/b
 
 ## Block type ids
 
-A type's `id` names the kind of block, whichever extension makes it: a nested list's bulleted list and a flat list's are both `bulleted-list`. `useBlockChoices({ ids })`, `looks`, `BlockTypeLabels` and the Formatting Toolbar's `BlockTypeButton` take these:
+A type's `id` names the kind of block, whichever extension makes it: a nested list's bulleted list and a flat list's are both `bulleted-list`. `useBlockChoices({ ids })`, `looks` and the Formatting Toolbar's `BlockTypeButton` take these:
 
 | Id | Block | From |
 | --- | --- | --- |
@@ -106,17 +106,13 @@ A type's `id` names the kind of block, whichever extension makes it: a nested li
 
 ## Anatomy
 
-Words of your own for the block types, such as a translation, come from a provider around the editor:
+A block type's title and description are [phrases](/docs/translating/): a translation of "Heading 1" in the editor's `phrases` names it in every menu that lists it, and the English title still finds it.
 
 ```tsx
-import { Editor } from "@editor-components/react";
-import { BlockTypeLabels } from "@/components/ui/block-types";
+import { basicSetup } from "@editor-components/basic";
+import { phrases, union } from "@editor-components/core";
 
-<BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>
-  <Editor.Root extension={extension}>
-    <Editor.Content aria-label="Page text" />
-  </Editor.Root>
-</BlockTypeLabels.Provider>;
+const extension = union(basicSetup(), phrases.of({ "Heading 1": "Titre 1" }));
 ```
 
 A style that names some types its own way passes `looks`, keyed by id, to `useBlockChoices({ looks })`: a label, a shortcut or an icon in place of the default.

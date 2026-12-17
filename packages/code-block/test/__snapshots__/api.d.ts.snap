@@ -72,21 +72,13 @@ declare namespace codeBlock {
 export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
-import * as react from "react";
-import { ComponentType } from "react";
 import { Node } from "prosemirror-model";
 import { CodeLanguage, CodeBlockOptions } from "@editor-components/code-block";
 import { CloseOptions, VirtualAnchor } from "@editor-components/react";
+import * as react from "react";
+import { ComponentType } from "react";
 import { useRender } from "@base-ui/react/use-render";
 import * as _editor_components_core from "@editor-components/core";
-interface CodeBlockLabels {
-    plainText: string;
-    language: string;
-    copy: string;
-    wrap: string;
-    captionPlaceholder: string;
-}
-declare const CodeBlockLabels: react.Context<Partial<CodeBlockLabels>>;
 interface UseCodeBlock {
     node: Node;
     language: string;
@@ -138,4 +130,4 @@ declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewOptions): _
 declare namespace codeBlock {
     var views: ({ header, preview, lineNumbers }?: CodeBlockViewOptions) => _editor_components_core.Extension;
 }
-export { parts as CodeBlock, CodeBlockHeader, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };
+export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };

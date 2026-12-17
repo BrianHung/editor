@@ -6,7 +6,6 @@ import type { CompletionSource } from "./types";
 import { matchLabel, matchKeyword } from "./match";
 import { completionOptionId } from "./commands";
 
-export type { AnnouncedList, CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
 export type { LabelMatch, LabelMatchRanges } from "./match";
 export {

@@ -7,7 +7,7 @@ import { forwardRef } from "react";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { blockHandle } from "../src";
-import { BlockHandle, BlockHandleLabels, type UseBlockHandle, useBlockHandle } from "../src/react";
+import { BlockHandle, type UseBlockHandle, useBlockHandle } from "../src/react";
 
 afterEach(cleanup);
 // jsdom lays out no text: the view, scrolling to a cursor in text, measures a range.
@@ -102,18 +102,4 @@ test("Drag renders the app's element and selects on click", async () => {
     fireEvent.click(drag, { detail: 1 });
   });
   expect(handle.menuOpen).toBe(true);
-});
-
-test("the parts' words come from BlockHandleLabels", async () => {
-  render(
-    <BlockHandleLabels.Provider value={{ add: "Ajouter un bloc", drag: "Options du bloc" }}>
-      <Editor.Root extension={extension} defaultContent="<p>un</p>">
-        <Editor.Content />
-        <Handle />
-      </Editor.Root>
-    </BlockHandleLabels.Provider>,
-  );
-  await act(async () => {});
-  expect(screen.getByRole("button", { name: "Ajouter un bloc" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Options du bloc" })).toBeTruthy();
 });

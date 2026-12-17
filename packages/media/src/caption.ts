@@ -1,6 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
+import { arrowIsForward } from "@editor-components/core/internal";
 import type { EditorView } from "prosemirror-view";
 
 /*
@@ -31,7 +32,7 @@ type Dir = "up" | "down" | "left" | "right" | "backward";
 function atEdge(state: EditorState, view: EditorView | undefined, dir: Dir) {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor) return null;
-  const forward = dir === "down" || dir === "right";
+  const forward = dir !== "backward" && arrowIsForward(view, dir, $cursor.pos);
   const edge = forward ? $cursor.parentOffset === $cursor.parent.content.size : $cursor.parentOffset === 0;
   if (view ? !view.endOfTextblock(dir, state) : !edge) return null;
   return $cursor;
@@ -58,7 +59,7 @@ export function captionedBlockKeys(
   const arrow =
     (dir: Dir): Command =>
     (state, dispatch, view) => {
-      const forward = dir === "down" || dir === "right";
+      const forward = dir !== "backward" && arrowIsForward(view, dir, state.selection.head);
       const { selection } = state;
       if (selection instanceof NodeSelection && test(selection.node)) {
         const { node, from, to } = selection;

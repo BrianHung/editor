@@ -48,11 +48,6 @@ interface UsePageHeader extends UsePageAttrs {
 }
 declare function usePageHeader(): UsePageHeader;
 declare const isImageIcon: (icon: string) => boolean;
-interface PageHeaderLabels {
-    coverPosition: string;
-    coverPositionValue: (percent: number) => string;
-}
-declare const PageHeaderLabels: react.Context<Partial<PageHeaderLabels>>;
 interface RootProps extends useRender.ComponentProps<"div"> {
     value: UsePageHeader;
     children?: ReactNode | undefined;
@@ -71,4 +66,4 @@ type parts_RootProps = RootProps;
 declare namespace parts {
     export { parts_Cover as Cover, type parts_CoverProps as CoverProps, parts_Icon as Icon, type parts_IconProps as IconProps, parts_Root as Root, type parts_RootProps as RootProps };
 }
-export { parts as PageHeader, PageHeaderLabels, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };
+export { parts as PageHeader, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };

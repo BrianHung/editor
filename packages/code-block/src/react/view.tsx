@@ -7,9 +7,8 @@ import {
   codeBlock,
 } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
-import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
 import { type ComponentType, forwardRef, useCallback } from "react";
-import { useCodeBlockLabels } from "./labels";
 import { CodeBlockHeader } from "./header";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
 
@@ -18,7 +17,7 @@ function useCodeBlockState(): UseCodeBlock {
   const { node, getPos } = useNodeProps();
   const view = useEditorView();
   const editable = useEditable();
-  const labels = useCodeBlockLabels();
+  const say = usePhrase();
   const { language, wrap } = codeBlock.attrsOf(node);
   const captioned = useEditorState((state) => {
     const pos = getPos();
@@ -56,7 +55,7 @@ function useCodeBlockState(): UseCodeBlock {
   return {
     node,
     language,
-    label: codeBlock.languageLabel(language) || labels.plainText,
+    label: codeBlock.languageLabel(language) || say("Plain text"),
     editable,
     menuOpen,
     setMenuOpen,

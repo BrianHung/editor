@@ -66,7 +66,7 @@ The popover has two modes. In `"view"` mode the cursor rests in a link, focus st
 
 `useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized (`example.com` becomes `https://example.com`); one that isn't a link, such as `javascript:`, is refused and sets `invalid`. `LinkPopover.Open` renders nothing for such an href.
 
-The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on Base UI's `useRender`, so each takes `render`, and render no styles. Replace their words with `<LinkPopoverLabels.Provider value={{ edit: "Modifier" }}>`.
+The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on Base UI's `useRender`, so each takes `render`, and render no styles. Their words are phrases, translated with core's `phrases` facet: `phrases.of({ "Edit link": "Modifier le lien" })`.
 
 The editor's state is plain ProseMirror: `isLinkEditorOpen(state)`, `openLinkEditor`, `closeLinkEditor` and `closeLinkPopover`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
 
@@ -92,7 +92,7 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 | Import | Contents |
 |---|---|
 | `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
-| `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
+| `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License
 

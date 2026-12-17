@@ -33,26 +33,13 @@ declare function find(): _editor_components_core.Extension;
 export { type FindMatch, type FindOptions, type FindState, closeFind, find, findOf, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement };
 
 // ./react
+import * as _base_ui_react_types from "@base-ui/react/types";
 import * as react from "react";
 import { RefObject, ReactNode, ComponentProps } from "react";
-import * as _base_ui_react_types from "@base-ui/react/types";
 import { Toggle as Toggle$1 } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
 import { FindState, FindOptions } from "@editor-components/find";
 import { VirtualAnchor, CloseOptions } from "@editor-components/react";
-interface FindLabels {
-    find: string;
-    replace: string;
-    replaceAll: string;
-    next: string;
-    previous: string;
-    close: string;
-    caseSensitive: string;
-    wholeWord: string;
-    regex: string;
-    count: (current: number, total: number) => string;
-}
-declare const FindLabels: react.Context<Partial<FindLabels>>;
 interface UseFind extends FindState {
     anchor: VirtualAnchor | null;
     total: number;
@@ -105,4 +92,4 @@ type parts_ToggleProps = ToggleProps;
 declare namespace parts {
     export { type parts_ButtonProps as ButtonProps, parts_Close as Close, parts_Count as Count, parts_Input as Input, type parts_InputProps as InputProps, parts_Next as Next, parts_Previous as Previous, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceInput as ReplaceInput, parts_Root as Root, type parts_RootProps as RootProps, parts_Toggle as Toggle, type parts_ToggleProps as ToggleProps };
 }
-export { parts as Find, FindLabels, type UseFind, useFind };
+export { parts as Find, type UseFind, useFind };

@@ -3,7 +3,6 @@ import { type Heading, headingsOf, scrollToHeading, type ScrollToHeadingOptions,
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { type CSSProperties, type MouseEvent, useCallback, useMemo } from "react";
-import { type TableOfContentsLabels, useTableOfContentsLabels } from "./labels";
 
 /** How far a link sits in, as `--editor-toc-depth`. */
 const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth });
@@ -30,7 +29,6 @@ export interface UseTableOfContents {
   minLevel: number;
   /** The block's text color as stored (a palette's name or a CSS color), or null. */
   color: string | null;
-  labels: TableOfContentsLabels;
   /** Props for a heading's link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. */
   getLinkProps: (heading: Heading) => {
     href: string;
@@ -53,7 +51,6 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
   const all = useHeadings();
   const filter = options?.filter;
   const list = useMemo(() => (filter ? all.filter((h) => filter(h)) : all), [all, filter]);
-  const labels = useTableOfContentsLabels();
   useStopEvent((_view, event) => isDOMElement(event.target) && !!event.target.closest("[data-slot=toc-link]"));
   const minLevel = list.reduce((min, h) => Math.min(min, h.level), Number.POSITIVE_INFINITY);
   const getLinkProps = useCallback(
@@ -72,5 +69,5 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
     [view, minLevel, options],
   );
   const { color } = tableOfContents.attrsOf(block.node);
-  return { headings: list, minLevel, color, labels, getLinkProps };
+  return { headings: list, minLevel, color, getLinkProps };
 }

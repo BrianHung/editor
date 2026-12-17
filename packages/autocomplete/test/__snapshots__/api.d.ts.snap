@@ -82,20 +82,11 @@ interface AutocompleteState {
     parent: CompletionOption | null;
     path: readonly number[];
 }
-interface AnnouncedList {
-    label: string | undefined;
-    state: AutocompleteState;
-}
-interface CompletionAnnouncements {
-    count(count: number, list: AnnouncedList): string;
-    option(option: CompletionOption, index: number, count: number, list: AnnouncedList): string;
-}
 interface AutocompleteOptions {
     sources?: readonly CompletionSource[] | undefined;
     activateOnTyping?: boolean | undefined;
     closeOnBlur?: boolean | undefined;
     submenuKeys?: boolean | undefined;
-    announce?: CompletionAnnouncements | false | undefined;
 }
 declare const openCompletion: Command;
 declare const openCompletionWith: (trigger: string) => Command;
@@ -118,21 +109,19 @@ declare namespace autocompletion {
         start: _editor_components_core.Command.Named;
         next: _editor_components_core.Command.Named;
         previous: _editor_components_core.Command.Named;
-        nextInRow: _editor_components_core.Command.Named;
-        previousInRow: _editor_components_core.Command.Named;
+        left: _editor_components_core.Command.Named;
+        right: _editor_components_core.Command.Named;
         nextPage: _editor_components_core.Command.Named;
         previousPage: _editor_components_core.Command.Named;
         pick: _editor_components_core.Command.Named;
         close: _editor_components_core.Command.Named;
-        openSubmenu: _editor_components_core.Command.Named;
-        closeSubmenu: _editor_components_core.Command.Named;
         keepCaret: _editor_components_core.Command.Named;
     };
     var matchLabel: typeof matchLabel;
     var matchKeyword: typeof matchKeyword;
     var optionId: (id: string, list: Pick<AutocompleteState, "path">, index: number) => string;
 }
-export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, autocompletion, closeCompletion, completionSource, highlightCompletion, openCompletion, openCompletionWith, setCompletionList };
+export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, autocompletion, closeCompletion, completionSource, highlightCompletion, openCompletion, openCompletionWith, setCompletionList };
 
 // ./react
 import * as react from "react";

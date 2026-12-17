@@ -21,12 +21,12 @@ import {
   useEditorView,
   useIsomorphicLayoutEffect,
   useLatest,
+  usePhrase,
   type VirtualAnchor,
 } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
 import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { focusWhenShown, useTextFocus } from "./focus";
-import { useComposerLabels } from "./labels";
 import { useMultiline } from "./multiline";
 
 export {
@@ -213,7 +213,7 @@ export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(f
 });
 
 /**
- * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs
+ * Sends the message, or saves the edit: named Send, or Save while editing. It runs
  * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
  * is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
@@ -221,7 +221,7 @@ export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(f
  */
 export const Send = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Send({ disabled, onMouseDown, onClick, render, ...props }, ref) {
   const composer = useComposer();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -230,7 +230,7 @@ export const Send = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
     props: {
       type: "button",
       "data-slot": "composer-send",
-      "aria-label": composer.isEditing ? labels.save : labels.send,
+      "aria-label": composer.isEditing ? say("Save") : say("Send"),
       ...props,
       disabled: disabled || (!composer.canSend && composer.refusal === null),
       onMouseDown: keepFocus(onMouseDown),
@@ -246,7 +246,7 @@ export const Send = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
  */
 export const Expand = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Expand({ onMouseDown, onClick, render, ...props }, ref) {
   const context = useContext(ComposerContext);
-  const labels = useComposerLabels();
+  const say = usePhrase();
   const expanded = context?.expanded ?? false;
   return useRender({
     render,
@@ -255,7 +255,7 @@ export const Expand = forwardRef<HTMLButtonElement, useRender.ComponentProps<"bu
     props: {
       type: "button",
       "data-slot": "composer-expand",
-      "aria-label": labels.expand,
+      "aria-label": say("Expand"),
       "aria-pressed": expanded,
       ...props,
       onMouseDown: keepFocus(onMouseDown),
@@ -270,7 +270,7 @@ export const Expand = forwardRef<HTMLButtonElement, useRender.ComponentProps<"bu
  */
 export const Stop = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Stop({ onMouseDown, onClick, render, ...props }, ref) {
   const composer = useComposer();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -279,7 +279,7 @@ export const Stop = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
     props: {
       type: "button",
       "data-slot": "composer-stop",
-      "aria-label": labels.stop,
+      "aria-label": say("Stop"),
       ...props,
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, () => composer.stop()),
@@ -290,7 +290,7 @@ export const Stop = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
 /** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
 export const Cancel = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Cancel({ onClick, children, render, ...props }, ref) {
   const composer = useComposer();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -301,7 +301,7 @@ export const Cancel = forwardRef<HTMLButtonElement, useRender.ComponentProps<"bu
       "data-slot": "composer-cancel",
       ...props,
       onClick: defaultAction(onClick, () => composer.cancel()),
-      children: children ?? labels.cancel,
+      children: children ?? say("Cancel"),
     },
   });
 });

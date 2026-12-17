@@ -1,6 +1,15 @@
 import { useRender } from "@base-ui/react/use-render";
 import { type Command, deleteBackward, redo, undo } from "@editor-components/core";
-import { defaultAction, fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, useIsomorphicLayoutEffect } from "@editor-components/react";
+import {
+  defaultAction,
+  fieldKeyDown,
+  keepFocus,
+  useEditorState,
+  useEditorView,
+  useEffectListener,
+  useIsomorphicLayoutEffect,
+  usePhrase,
+} from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
@@ -115,11 +124,9 @@ const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onCha
 });
 
 /** Closes the equation, as Enter does. */
-export const Done = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Done(
-  { children = "Done", onClick, onMouseDown, render, ...props },
-  ref,
-) {
+export const Done = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Done({ children, onClick, onMouseDown, render, ...props }, ref) {
   const { close } = useMathEditor();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -131,7 +138,7 @@ export const Done = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
       // Keep focus in the input, so the click isn't first a blur that closes the popover.
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, () => close()),
-      children,
+      children: children ?? say("Done"),
     },
   });
 });

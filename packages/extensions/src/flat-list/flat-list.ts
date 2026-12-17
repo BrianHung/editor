@@ -19,11 +19,9 @@ import { joinAfterList } from "../utils/list";
 import { indentList, outdentList, withFlatList, type ListKind, toggleList } from "./commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorState } from "prosemirror-state";
-import type { ChecklistLabels } from "../checklist";
-import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
 import { flatListMarkdown } from "./markdown";
-import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
+import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
@@ -44,8 +42,8 @@ function listKindOf(state: EditorState): ListKind | null {
  * What an item's marker holds: a to-do's box, which the list's own mousedown ticks. Other kinds'
  * markers are drawn in CSS, in the same box; a toggle's arrow is its fold's.
  */
-const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
-  flatListAttrsOf(node).kind === "task" ? [["span", checkboxAttrs(flatListAttrsOf(node).checked, labels.checkbox)]] : [];
+const markers = (node: Node): DOMOutputSpec[] =>
+  flatListAttrsOf(node).kind === "task" ? [["span", checkboxAttrs(flatListAttrsOf(node).checked, checkboxName)]] : [];
 
 /**
  * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
@@ -100,16 +98,13 @@ function listInputRule(regexp: RegExp, getAttrs: ListAttributes | ListInputRuleA
 export interface FlatListOptions {
   /** What typing makes a toggle: `> ` by default, or null for nothing, leaving `> ` to a quote. */
   toggleTrigger?: ">" | null | undefined;
-  /** Words a to-do's box and a toggle's arrow have, for people who can't see them. */
-  labels?: Partial<ChecklistLabels & ToggleLabels> | undefined;
 }
 
 /**
  * Lists with one `list` node per item, from prosemirror-flat-list: each item a bullet, ordered,
  * task or toggle, holding any blocks, its first one its line.
  */
-export function flatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) {
-  const checkbox = { checkbox: labels?.checkbox ?? englishCheckbox };
+export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
   const spec = createListSpec();
   return union(
     nodeSpecs.of({
@@ -117,13 +112,14 @@ export function flatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) 
         ...spec,
         attrs: flatListAttrs,
         parseDOM: [...parseRules, ...(spec.parseDOM ?? [])],
-        toDOM: (node) => listToDOM({ node, getMarkers: (n) => markers(n, checkbox), getAttributes: attributesOf }),
+        toDOM: (node) => listToDOM({ node, getMarkers: markers, getAttributes: attributesOf }),
       },
     }),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
     plugins.of(createListEventPlugin()),
-    folding(labels),
+    folding,
+    namedBoxes("list"),
     enter.handler(splitPlainLine),
     enter.handler(keepingPlainItems(createSplitListCommand({ strict: true }))),
     deleteBackward.handler(keepingPlainItems(joinListUp)),

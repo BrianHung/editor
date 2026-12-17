@@ -1,6 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
 import type { Command } from "@editor-components/core";
-import { editorError, isDOMElement } from "@editor-components/core/internal";
+import { directionOf, editorError, isDOMElement } from "@editor-components/core/internal";
 
 import {
   type Attachment as AttachmentValue,
@@ -11,12 +11,11 @@ import {
   trayFocusRequested,
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
-import { defaultAction, keepFocus, useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
+import { defaultAction, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
 import { nameOf, useAttachmentFile, useAttachmentProgress } from "./attachment-stores";
-import { useComposerLabels } from "./labels";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];
 
@@ -34,13 +33,13 @@ export interface AttachmentsProps extends Omit<useRender.ComponentProps<"div">, 
 
 /**
  * The tray: the files that go with the message, as a list, drawn only while there are any. From the
- * start of the text, ← or ↑ goes into it, to the last file (`focusAttachments`); in it the arrows, Home and End move
+ * start of the text, ↑ or the arrow pointing back (← or, in right-to-left text, →) goes into it, to the last file (`focusAttachments`); in it the arrows, Home and End move
  * between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to
  * the text. Each item is a `Composer.Attachment`.
  */
 export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function Attachments({ children, onKeyDown, render, ...props }, ref) {
   const view = useEditorView();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   const attachments = useEditorState(attachmentsOf);
   const tray = useRef<HTMLDivElement | null>(null);
   // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file. Not inside the
@@ -55,12 +54,16 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
     // Keys on an item, not on its buttons.
     if (event.defaultPrevented || !view || at < 0 || event.target !== item) return;
     const go = (to: number) => (to >= all.length ? toText(view) : all[Math.max(0, to)]?.focus());
+    // The files run along the line, so in right-to-left text → goes back and ← on.
+    const back = directionOf(item) === "rtl" ? "ArrowRight" : "ArrowLeft";
     switch (event.key) {
       case "ArrowLeft":
+      case "ArrowRight":
+        go(event.key === back ? at - 1 : at + 1);
+        break;
       case "ArrowUp":
         go(at - 1);
         break;
-      case "ArrowRight":
       case "ArrowDown":
         go(at + 1);
         break;
@@ -96,7 +99,7 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
     enabled: attachments.length > 0,
     props: {
       role: "list",
-      "aria-label": labels.attachments,
+      "aria-label": say("Attachments"),
       "data-slot": "composer-attachments",
       ...props,
       onKeyDown: keyDown,
@@ -241,13 +244,17 @@ export const AttachmentSize = forwardRef<HTMLSpanElement, useRender.ComponentPro
 /** How many lines a text file has, `400 lines`, once it is read; nothing for other files. */
 export const AttachmentLines = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function AttachmentLines({ render, ...props }, ref) {
   const { lines } = useAttachment();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
     enabled: lines !== null,
     defaultTagName: "span",
-    props: { "data-slot": "composer-attachment-lines", ...props, children: lines !== null && labels.lines(lines) },
+    props: {
+      "data-slot": "composer-attachment-lines",
+      ...props,
+      children: lines !== null && (lines === 1 ? say("1 line") : say("$1 lines", lines.toLocaleString())),
+    },
   });
 });
 
@@ -255,26 +262,26 @@ export const AttachmentLines = forwardRef<HTMLSpanElement, useRender.ComponentPr
 export const AttachmentProgress = forwardRef<HTMLProgressElement, useRender.ComponentProps<"progress">>(function AttachmentProgress({ render, ...props }, ref) {
   const { attachment, name } = useAttachment();
   const progress = useAttachmentProgress(attachment);
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
     enabled: attachment.status === "uploading",
     defaultTagName: "progress",
-    props: { "data-slot": "composer-attachment-progress", "aria-label": `${labels.uploading} ${name}`, max: 1, value: progress ?? undefined, ...props },
+    props: { "data-slot": "composer-attachment-progress", "aria-label": say("Uploading $1", name), max: 1, value: progress ?? undefined, ...props },
   });
 });
 
 /** Says the upload failed, as an alert; drawn only then. */
 export const AttachmentError = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function AttachmentError({ children, render, ...props }, ref) {
   const { attachment } = useAttachment();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
     enabled: attachment.status === "failed",
     defaultTagName: "span",
-    props: { role: "alert", "data-slot": "composer-attachment-error", ...props, children: children ?? labels.failed },
+    props: { role: "alert", "data-slot": "composer-attachment-error", ...props, children: children ?? say("Upload failed") },
   });
 });
 
@@ -284,7 +291,7 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, useRender.Component
   ref,
 ) {
   const { attachment, name, retry } = useAttachment();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -293,10 +300,10 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, useRender.Component
     props: {
       type: "button",
       "data-slot": "composer-attachment-retry",
-      "aria-label": `${labels.retry} ${name}`,
+      "aria-label": say("Retry $1", name),
       ...props,
       onClick: defaultAction(onClick, retry),
-      children: children ?? labels.retry,
+      children: children ?? say("Retry"),
     },
   });
 });
@@ -307,7 +314,7 @@ export const AttachmentEdit = forwardRef<HTMLButtonElement, useRender.ComponentP
   ref,
 ) {
   const { attachment, name, text, edit } = useAttachment();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -316,11 +323,11 @@ export const AttachmentEdit = forwardRef<HTMLButtonElement, useRender.ComponentP
     props: {
       type: "button",
       "data-slot": "composer-attachment-edit",
-      "aria-label": `${labels.edit} ${name}`,
+      "aria-label": say("Edit $1", name),
       ...props,
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, edit),
-      children: children ?? labels.edit,
+      children: children ?? say("Edit"),
     },
   });
 });
@@ -331,7 +338,7 @@ export const AttachmentRemove = forwardRef<HTMLButtonElement, useRender.Componen
   ref,
 ) {
   const { name, remove } = useAttachment();
-  const labels = useComposerLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -339,11 +346,11 @@ export const AttachmentRemove = forwardRef<HTMLButtonElement, useRender.Componen
     props: {
       type: "button",
       "data-slot": "composer-attachment-remove",
-      "aria-label": `${labels.remove} ${name}`,
+      "aria-label": say("Remove $1", name),
       ...props,
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, remove),
-      children: children ?? labels.remove,
+      children: children ?? say("Remove"),
     },
   });
 });

@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { type Command, Facet, facetValue } from "@editor-components/core";
+import { type Command, Facet, facetValue, phrase, type Phrases, phrases } from "@editor-components/core";
 import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/titled";
 
@@ -12,7 +12,8 @@ export { hasTitle } from "../utils/titled";
  * toolbar's block menu shows. Each extension adds its own (`heading` adds a heading of each
  * level), so a menu that reads `blockTypesOf(state)` offers what the editor has and nothing else.
  *
- * It carries no look: an app draws `icon` from its own icons, and may say `title` in its own words.
+ * It carries no look: an app draws `icon` from its own icons. Its words are phrases: `blockTypesOf`
+ * gives them as the editor's `phrases` translate them.
  */
 export interface BlockType {
   /**
@@ -22,9 +23,9 @@ export interface BlockType {
    * it makes is `node` and `attrs`.
    */
   id: string;
-  /** Its name, in English: `"Heading 1"`. */
+  /** Its name, in English, a phrase: `"Heading 1"`. */
   title: string;
-  /** A line on what it is, in English: `"Big section heading."` */
+  /** A line on what it is, in English, a phrase: `"Big section heading."` */
   description?: string | undefined;
   /** The kind of block it is, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. */
   group: string;
@@ -59,17 +60,37 @@ export const blockType: Facet<BlockType> = Facet.define<BlockType>({ name: "bloc
 /** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
 const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
 
+/** Each list of block types in each translation's words, as `blockTypesOf` gives it. */
+const inWords = new WeakMap<readonly BlockType[], WeakMap<readonly Phrases[], readonly BlockType[]>>();
+
+/** `type` in the words of `state`'s editor; its English title stays one of its keywords, so a search in English still finds it. */
+function translated(state: EditorState, type: BlockType): BlockType {
+  const title = phrase(state, type.title);
+  const description = type.description && phrase(state, type.description);
+  if (title === type.title && description === type.description) return type;
+  return { ...type, title, description, keywords: [...(type.keywords ?? []), type.title] };
+}
+
 /**
  * The kinds of block the editor of `state` offers: its extensions' (`blockType`), and Text first
- * whenever the schema has a `paragraph` and no extension gave it a type. The same list for the
- * same configuration, so a selector that reads it re-renders only when it changes.
+ * whenever the schema has a `paragraph` and no extension gave it a type, with their titles and
+ * descriptions as its `phrases` translate them. The same list for the same configuration, so a
+ * selector that reads it re-renders only when it changes.
  */
 export function blockTypesOf(state: EditorState): readonly BlockType[] {
   const types = facetValue(state, blockType);
-  if (!state.schema.nodes.paragraph || types.some((type) => type.node === "paragraph")) return types;
-  let list = withText.get(types);
-  if (!list) withText.set(types, (list = [textBlockType, ...types]));
-  return list;
+  let list = types;
+  if (state.schema.nodes.paragraph && !types.some((type) => type.node === "paragraph")) {
+    list = withText.get(types) ?? [textBlockType, ...types];
+    withText.set(types, list);
+  }
+  const records = facetValue(state, phrases);
+  if (!records.length) return list;
+  let byWords = inWords.get(list);
+  if (!byWords) inWords.set(list, (byWords = new WeakMap()));
+  let said = byWords.get(records);
+  if (!said) byWords.set(records, (said = list.map((type) => translated(state, type))));
+  return said;
 }
 
 /**

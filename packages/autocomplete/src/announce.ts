@@ -1,31 +1,29 @@
+import { phrase } from "@editor-components/core";
+import type { EditorState } from "prosemirror-state";
 import type { AutocompleteState } from "./active";
 import type { CompletionOption } from "./types";
 
 /** The list an announcement is about: its name, and what it shows. */
-export interface AnnouncedList {
+interface AnnouncedList {
   /** The listbox's `aria-label` ("Blocks"), or a submenu's option label, as `setCompletionList` was given it. */
   label: string | undefined;
   state: AutocompleteState;
 }
 
-/**
- * What a screen reader hears of the list, from a live region of the editor's own: the text keeps
- * focus, and `aria-activedescendant` on a contenteditable is followed unreliably, so the list says
- * how many options it has and which one is highlighted.
- */
-export interface CompletionAnnouncements {
-  /** As a list opens, and as typing changes how many options it has: "Blocks, 12 results", "Blocks, no results". */
-  count(count: number, list: AnnouncedList): string;
-  /** As the highlight comes to rest on an option: "Heading 2, 3 of 12". */
-  option(option: CompletionOption, index: number, count: number, list: AnnouncedList): string;
+/** What a screen reader hears as a list opens, and as typing changes how many options it has: "Blocks, 12 results", "No results". */
+function countText(state: EditorState, count: number, label: string | undefined): string {
+  if (label)
+    return count === 0
+      ? phrase(state, "$1, no results", label)
+      : count === 1
+        ? phrase(state, "$1, 1 result", label)
+        : phrase(state, "$1, $2 results", label, count);
+  return count === 0 ? phrase(state, "No results") : count === 1 ? phrase(state, "1 result") : phrase(state, "$1 results", count);
 }
 
-const results = (count: number) => (count === 0 ? "no results" : count === 1 ? "1 result" : `${count} results`);
-
-export const defaultAnnouncements: CompletionAnnouncements = {
-  count: (count, { label }) => (label ? `${label}, ${results(count)}` : results(count).replace(/^n/, "N")),
-  option: (option, index, count) => `${option.completion.displayLabel ?? option.completion.label}, ${index + 1} of ${count}`,
-};
+/** What a screen reader hears as the highlight comes to rest on an option: "Heading 2, 3 of 12". */
+const optionText = (state: EditorState, option: CompletionOption, index: number, count: number) =>
+  phrase(state, "$1, $2 of $3", option.completion.displayLabel ?? option.completion.label, index + 1, count);
 
 /** How long the highlight rests before it is said, so arrowing past options says only the last. */
 const DELAY = 150;
@@ -39,6 +37,9 @@ interface Heard {
 }
 
 /**
+ * What a screen reader hears of the list, from a live region of the editor's own: the text keeps
+ * focus, and `aria-activedescendant` on a contenteditable is followed unreliably, so the list says
+ * how many options it has and which one is highlighted, in the words of the editor's `phrases`.
  * An editor's live region: out of sight, on the page from the time the editor announces (`announce`), so
  * a screen reader is already listening to it when a list opens.
  */
@@ -55,8 +56,8 @@ export class Announcer {
     doc.body.append(this.region);
   }
 
-  /** Say what changed in the list on screen (null while none is). */
-  update(list: AnnouncedList | null, say: CompletionAnnouncements) {
+  /** Say what changed in the list on screen (null while none is), in the words of `state`'s editor. */
+  update(list: AnnouncedList | null, state: EditorState) {
     if (!list) {
       if (this.heard) this.say("");
       this.heard = null;
@@ -69,8 +70,8 @@ export class Announcer {
     const was = this.heard;
     this.heard = heard;
     const option = open.options[heard.highlighted];
-    if (!was || was.label !== heard.label || was.count !== heard.count || was.path !== heard.path) this.say(say.count(heard.count, list));
-    else if (was.highlighted !== heard.highlighted && option) this.say(say.option(option, heard.highlighted, heard.count, list));
+    if (!was || was.label !== heard.label || was.count !== heard.count || was.path !== heard.path) this.say(countText(state, heard.count, list.label));
+    else if (was.highlighted !== heard.highlighted && option) this.say(optionText(state, option, heard.highlighted, heard.count));
   }
 
   /**

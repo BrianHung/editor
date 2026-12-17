@@ -8,7 +8,6 @@ export { file } from "./file";
 export { FileView } from "./file-view";
 export { image } from "./image";
 export { ImageView } from "./image-view";
-export { MediaLabels } from "./labels";
 export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-file";
 export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-image";
 export { type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";

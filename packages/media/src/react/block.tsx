@@ -2,9 +2,8 @@ import { useRender } from "@base-ui/react/use-render";
 import { isDOMElement } from "@editor-components/core/internal";
 import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
-import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
+import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
 import { forwardRef, type MouseEvent } from "react";
-import { useMediaLabels } from "./labels";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
 
@@ -96,7 +95,7 @@ export interface ResizeProps extends useRender.ComponentProps<"div"> {
  */
 export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ side, onKeyDown, onPointerDown, render, ...props }, ref) {
   const block = useMediaBlock();
-  const labels = useMediaLabels();
+  const say = usePhrase();
   const vertical = side !== "bottom";
   return useRender({
     render,
@@ -107,7 +106,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
       role: "separator",
       tabIndex: 0,
       "aria-orientation": vertical ? "vertical" : "horizontal",
-      "aria-label": vertical ? labels.resizeWidth : labels.resizeHeight,
+      "aria-label": vertical ? say("Resize width") : say("Resize height"),
       "aria-valuenow": (vertical ? (typeof block.width === "number" ? block.width : null) : block.height) ?? undefined,
       "aria-valuemin": vertical ? block.minWidth : block.minHeight,
       ...props,
@@ -157,34 +156,34 @@ export const Placeholder = forwardRef<HTMLButtonElement, useRender.ComponentProp
 
 /**
  * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads,
- * after it failed, or when it didn't finish. Uploading, a status with `MediaLabels`' uploading, the
+ * after it failed, or when it didn't finish. Uploading, a status saying "Uploading…", the
  * file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry
  * (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on
  * the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
  */
 export const Status = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Status({ children, render, ...props }, ref) {
   const block = useMediaBlock();
-  const labels = useMediaLabels();
+  const say = usePhrase();
   const { status } = block;
   const uploading = status === "uploading";
   const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
   const content = uploading ? (
     <>
-      <span>{labels.uploading}</span>
+      <span>{say("Uploading…")}</span>
       {!block.preview && name}
-      {block.progress !== null && <progress aria-label={labels.uploading} max={1} value={block.progress} />}
+      {block.progress !== null && <progress aria-label={say("Uploading…")} max={1} value={block.progress} />}
     </>
   ) : (
     <>
-      <span role="alert">{status === "stale" ? labels.stale : labels.failed}</span>
+      <span role="alert">{status === "stale" ? say("Upload didn't finish") : say("Upload failed")}</span>
       {!block.preview && name}
       {block.canRetry ? (
         <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
-          {labels.retry}
+          {say("Retry")}
         </button>
       ) : (
         <button type="button" data-slot="media-remove" disabled={!block.editable} onClick={block.remove}>
-          {labels.remove}
+          {say("Remove")}
         </button>
       )}
     </>
@@ -198,13 +197,13 @@ export const Status = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">
 });
 
 /**
- * In place of a picture whose source didn't load, `[data-slot=media-error]`: `MediaLabels`'
- * loadFailed, and the host it was to come from (`[data-slot=media-error-source]`). `children`
+ * In place of a picture whose source didn't load, `[data-slot=media-error]`: "This image couldn't be
+ * loaded.", and the host it was to come from (`[data-slot=media-error-source]`). `children`
  * replace what it says.
  */
 export const LoadError = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function LoadError({ children, render, ...props }, ref) {
   const block = useMediaBlock();
-  const labels = useMediaLabels();
+  const say = usePhrase();
   const host = hostOf(block.src);
   return useRender({
     render,
@@ -214,7 +213,7 @@ export const LoadError = forwardRef<HTMLDivElement, useRender.ComponentProps<"di
       "data-slot": "media-error",
       children: children ?? (
         <>
-          <span>{labels.loadFailed}</span>
+          <span>{say("This image couldn't be loaded.")}</span>
           {host && <span data-slot="media-error-source">{host}</span>}
         </>
       ),
@@ -234,22 +233,22 @@ function hostOf(src: string | null | undefined): string | null {
 
 /** Props for `MediaBlock.Caption`. */
 export interface CaptionProps extends useRender.ComponentProps<"figcaption"> {
-  /** Shown while the cursor is in an empty caption. Default `MediaLabels`' caption. */
+  /** Shown while the cursor is in an empty caption. Default "Write a caption…". */
   placeholder?: string | undefined;
 }
 
 /**
  * The caption, the node's content: a `figcaption` holding the node view's `children`, with
- * `data-placeholder` (`placeholder`, or `MediaLabels`' caption) while the cursor is in an empty one.
+ * `data-placeholder` (`placeholder`, or "Write a caption…") while the cursor is in an empty one.
  */
 export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ placeholder, render, ...props }, ref) {
   const block = useMediaBlock();
   const { contentDOMRef } = useNodeProps();
-  const labels = useMediaLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref: [contentDOMRef, ref],
     defaultTagName: "figcaption",
-    props: { ...props, "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined },
+    props: { ...props, "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? say("Write a caption…")) : undefined },
   });
 });

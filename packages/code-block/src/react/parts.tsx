@@ -1,7 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
-import { defaultAction, keepFocus } from "@editor-components/react";
+import { defaultAction, keepFocus, usePhrase } from "@editor-components/react";
 import { forwardRef } from "react";
-import { useCodeBlockLabels } from "./labels";
 import { useCodeBlock } from "./use-code-block";
 
 /** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
@@ -13,7 +12,7 @@ export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
  */
 export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(function LanguageButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
-  const labels = useCodeBlockLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -21,7 +20,7 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
     props: {
       type: "button",
       "data-slot": "code-language",
-      "aria-label": `${labels.language}: ${label}`,
+      "aria-label": say("Language: $1", label),
       "aria-haspopup": "dialog",
       "aria-expanded": menuOpen,
       "aria-disabled": editable ? undefined : true,
@@ -39,7 +38,7 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
  */
 export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CopyButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { copied, copy } = useCodeBlock();
-  const labels = useCodeBlockLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -48,7 +47,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function Co
     props: {
       type: "button",
       "data-slot": "code-copy",
-      "aria-label": labels.copy,
+      "aria-label": say("Copy code"),
       ...props,
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, () => copy()),
@@ -63,7 +62,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function Co
  */
 export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function WrapButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { editable, wrap, toggleWrap } = useCodeBlock();
-  const labels = useCodeBlockLabels();
+  const say = usePhrase();
   return useRender({
     render,
     ref,
@@ -72,7 +71,7 @@ export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function Wr
     props: {
       type: "button",
       "data-slot": "code-wrap",
-      "aria-label": labels.wrap,
+      "aria-label": say("Wrap code"),
       "aria-pressed": wrap,
       ...props,
       onMouseDown: keepFocus(onMouseDown),

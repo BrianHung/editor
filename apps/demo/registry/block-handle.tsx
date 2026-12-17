@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useExtension, usePortalContainer, useTextDirection } from "@editor-components/react";
 import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
 import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState } from "@/components/ui/block-menu-state";
@@ -47,8 +47,8 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
 }
 
 /**
- * The handle in a Base UI popover at the left of the block under the pointer, centred on its first
- * line, never flipped to its right. It fades in and out by --editor-handle-duration and -easing (at
+ * The handle in a Base UI popover at the start of the block under the pointer (its left, or its
+ * right in right-to-left text), centred on its first line, never flipped to the other side. It fades in and out by --editor-handle-duration and -easing (at
  * once by default); moving to another block it fades out where it was, then shows at the new block
  * at once. The gap to the text (--editor-handle-offset) is its own padding, so the pointer crossing
  * it stays on the handle. `data-slot="block-handle"`.
@@ -58,12 +58,14 @@ function Positioner({ className, children }: { className?: string | undefined; c
   const popup = useRef<HTMLDivElement>(null);
   const moving = useHandleMove(handle, popup);
   const container = usePortalContainer();
+  const dir = useTextDirection();
   return (
     <Popover.Root open={handle.open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={moving.anchor}
-          side="left"
+          dir={dir}
+          side={dir === "rtl" ? "right" : "left"}
           align="center"
           collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
           className="z-30"
@@ -78,7 +80,7 @@ function Positioner({ className, children }: { className?: string | undefined; c
             role="presentation"
             className={cn(
               // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
-              "flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
+              "flex items-center pe-[var(--editor-handle-offset,4px)] font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
               "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
               className,
             )}
@@ -203,15 +205,16 @@ function Drag({ className }: { className?: string | undefined }) {
 }
 
 /**
- * The menu's popup, to the handle's left, filtered by its search field: put `BlockMenuItems` in it, or
+ * The menu's popup, at the handle's start side, filtered by its search field: put `BlockMenuItems` in it, or
  * items of your own (`EditorMenuItem`s; `useBlockMenu().block` is the block). Moving the pointer
  * onto it, or a submenu, keeps the handle.
  */
 function MenuContent(props: EditorMenuContentProps) {
   const handle = useHandle("MenuContent");
   const parts = useContext(MenuParts);
+  const rtl = useTextDirection() === "rtl";
   if (!parts) throw new Error("<BlockHandle.MenuContent> must be inside <BlockHandle.Menu>.");
-  return <BlockMenuContent {...handle.partProps} side="left" align="center" {...props} focus={parts.focus} filter={parts.filter} />;
+  return <BlockMenuContent {...handle.partProps} side={rtl ? "right" : "left"} align="center" {...props} focus={parts.focus} filter={parts.filter} />;
 }
 
 export interface BlockHandleProps extends BlockMenuItemsProps {

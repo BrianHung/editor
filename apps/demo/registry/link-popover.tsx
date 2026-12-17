@@ -2,11 +2,11 @@
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
-import { LinkPopover as Parts, LinkPopoverLabels, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
+import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
-import { isComposingKey, keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePortalContainer } from "@editor-components/react";
+import { isComposingKey, keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePhrase, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useContext, useId, useMemo, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { Input } from "@/components/ui/input";
@@ -61,9 +61,9 @@ const editsInToolbar = (state: EditorState) => linkEditorOf(state) === "toolbar"
 export interface ToolbarLinkFieldProps {
   /** The toolbar's buttons, shown while no link is being edited. */
   children: ReactNode;
-  /** The field while it is empty. Default `LinkPopoverLabels`' `placeholder`. */
+  /** The field while it is empty. Default "Paste or type a link". */
   placeholder?: string | undefined;
-  /** The back button's name for screen readers. Default `"Back"`. */
+  /** The back button's name for screen readers. Default "Back". */
   backLabel?: string | undefined;
 }
 
@@ -72,7 +72,7 @@ export interface ToolbarLinkFieldProps {
  * in it, and its Link button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather
  * than opening the popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
  */
-export function ToolbarLinkField({ children, placeholder, backLabel = "Back" }: ToolbarLinkFieldProps) {
+export function ToolbarLinkField({ children, placeholder, backLabel }: ToolbarLinkFieldProps) {
   useExtension(holdsLinkField);
   const editing = useEditorState(editsInToolbar);
   return editing ? <InlineLinkField placeholder={placeholder} backLabel={backLabel} /> : children;
@@ -80,17 +80,17 @@ export function ToolbarLinkField({ children, placeholder, backLabel = "Back" }: 
 
 function InlineLinkField({ placeholder, backLabel }: Omit<ToolbarLinkFieldProps, "children">) {
   const link = useLinkPopover();
-  const labels = useContext(LinkPopoverLabels);
+  const say = usePhrase();
   return (
     <Parts.Root value={link}>
       <div
         {...link.popupProps}
         data-slot="link-field"
         role="group"
-        aria-label={labels.field ?? "Link"}
+        aria-label={say("Link")}
         className="flex w-[min(var(--editor-link-popover-width),var(--available-width))] items-center gap-1"
       >
-        <Button variant="ghost" aria-label={backLabel} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
+        <Button variant="ghost" aria-label={backLabel ?? say("Back")} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
           <EditorIcons.chevronLeft aria-hidden className="size-(--editor-toolbar-icon-size)" />
         </Button>
         <Parts.Input render={<Input />} className={field} placeholder={placeholder} />

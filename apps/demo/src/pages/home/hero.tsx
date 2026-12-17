@@ -45,7 +45,7 @@ export function Hero() {
             </SceneBoundary>
           </ClientOnly>
         </SceneFlush.Provider>
-        <div className="border-t border-border bg-code">
+        <div dir="ltr" className="border-t border-border bg-code">
           <div className="flex h-10 items-center gap-2 pr-1.5 pl-4">
             <Tabs
               label="File"

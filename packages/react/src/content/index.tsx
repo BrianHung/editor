@@ -1,7 +1,8 @@
 import type { EditorMode } from "@editor-components/core";
 import { ProseMirrorDoc, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
-import { type ComponentProps, createContext, useContext } from "react";
+import type { ComponentProps } from "react";
 import { useMode } from "../hooks";
+import { usePhrase } from "../phrase";
 
 /** Props for `Editor.Content`: `ProseMirrorDoc`'s, and `unstyled`. */
 export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
@@ -16,18 +17,12 @@ export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
 };
 
 /** What the text says, to assistive technology, about each mode (its `aria-description`); empty says nothing. */
-export type ModeLabels = Record<EditorMode, string>;
-
-/** The English words. */
-const english: ModeLabels = {
+const descriptions: Record<EditorMode, string> = {
   edit: "",
   suggest: "Suggesting: edits are kept as suggestions",
   comment: "Commenting: select text to comment on it",
   view: "Viewing only",
 };
-
-/** Other words for any of the modes: `<ModeLabels.Provider value={{ view: "Lecture seule" }}>`; the rest stay English. */
-export const ModeLabels = createContext<Partial<ModeLabels>>({});
 
 /**
  * The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`,
@@ -36,7 +31,8 @@ export const ModeLabels = createContext<Partial<ModeLabels>>({});
 export function Content({ unstyled, as, ...given }: ContentProps) {
   const props = as ? { as, ...given } : given;
   const mode = useMode();
-  const description = (useContext(ModeLabels)[mode] ?? english[mode]) || undefined;
+  const say = usePhrase();
+  const description = descriptions[mode] ? say(descriptions[mode]) : undefined;
   const unstyledAttr = unstyled || undefined;
   if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />;
   return (

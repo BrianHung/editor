@@ -2,7 +2,7 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
-import { useEditorView, useMergedRef, usePortalContainer } from "@editor-components/react";
+import { useEditorView, useMergedRef, usePortalContainer, useTextDirection } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   DropdownMenu,
@@ -177,7 +177,9 @@ function EditorMenuContent({
   const popupRef = useMergedRef(useScrollFade(), ref);
   return (
     <DropdownMenuPortal container={usePortalContainer()}>
+      {/* The editor's direction, so `align="start"` and the menu's text follow it out of the editor. */}
       <MenuPrimitive.Positioner
+        dir={useTextDirection()}
         side={side}
         align={align}
         alignOffset={alignOffset}

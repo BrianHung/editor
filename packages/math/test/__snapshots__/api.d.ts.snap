@@ -52,12 +52,6 @@ declare const editor_Input: typeof Input;
 declare namespace editor {
     export { editor_Done as Done, editor_ErrorMessage as ErrorMessage, editor_Input as Input };
 }
-interface MathLabels {
-    emptyInline: string;
-    emptyBlock: string;
-    invalidInline: string;
-}
-declare const MathLabels: react.Context<Partial<MathLabels>>;
 interface MathCloseOptions extends CloseOptions {
     exit?: MathExit | undefined;
 }
@@ -77,4 +71,4 @@ declare function math(options?: MathOptions): _editor_components_core.Extension;
 declare namespace math {
     var views: _editor_components_core.Extension;
 }
-export { MathBlockView, type MathCloseOptions, editor as MathEditor, MathInlineView, MathLabels, type UseMathEditor, math, useMathEditor };
+export { MathBlockView, type MathCloseOptions, editor as MathEditor, MathInlineView, type UseMathEditor, math, useMathEditor };

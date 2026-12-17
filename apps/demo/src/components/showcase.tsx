@@ -66,7 +66,7 @@ export function CodeBlock({ code, lang = "tsx", className }: { code: string; lan
   // Plain until its language arrives, in the same box, so nothing moves.
   if (html === undefined)
     return (
-      <div className={classes}>
+      <div className={classes} dir="ltr">
         <pre>
           <code>{text}</code>
         </pre>
@@ -75,6 +75,7 @@ export function CodeBlock({ code, lang = "tsx", className }: { code: string; lan
   return (
     <div
       className={classes}
+      dir="ltr"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: the highlighter's HTML, of the site's own code
       dangerouslySetInnerHTML={{ __html: html }}
     />

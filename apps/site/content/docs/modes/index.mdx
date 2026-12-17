@@ -46,7 +46,7 @@ A single `filterTransaction` enforces the mode, whatever dispatched the change: 
 - another peer's edits (`isRemoteTransaction` from `@editor-components/core/binding`), so in comment and view the document still follows the others;
 - a change marked `mode.allowDocChange(tr)`: the app's own, such as loading a newer version.
 
-In comment and view the text is not editable (`contenteditable="false"`) but keeps a `tabindex`, so it takes focus and its text can be selected and copied. It has `aria-readonly="true"`, every mode puts `data-mode` on it, and `Editor.Content` describes the mode with `aria-description`, in words from `ModeLabels`.
+In comment and view the text is not editable (`contenteditable="false"`) but keeps a `tabindex`, so it takes focus and its text can be selected and copied. It has `aria-readonly="true"`, every mode puts `data-mode` on it, and `Editor.Content` describes the mode with `aria-description`, a [phrase](/docs/translating/) ("Viewing only").
 
 ## Commenting
 

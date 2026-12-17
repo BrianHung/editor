@@ -22,7 +22,8 @@ export function BlockCode({ files }: { files: readonly BlockFile[] }) {
   const file = files.find((f) => f.name === name) ?? files[0];
   if (!file) return null;
   return (
-    <div className="flex max-h-[520px] min-h-0 border-t border-border bg-code max-md:flex-col">
+    // Code and its file names read left to right on a right-to-left page, as the editor's code blocks do.
+    <div dir="ltr" className="flex max-h-[520px] min-h-0 border-t border-border bg-code max-md:flex-col">
       <nav aria-label="Files" className="flex flex-none flex-col gap-px overflow-auto border-border p-2 max-md:border-b md:w-56 md:border-r">
         {files.map((f) => (
           <button

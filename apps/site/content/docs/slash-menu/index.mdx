@@ -153,18 +153,16 @@ The menu's `--editor-menu-*` tokens restyle it: smaller icons, no descriptions o
 
 ### Fewer blocks
 
-`filter` offers some of them, and `BlockTypeLabels` says them in other words:
+`filter` offers some of them; the editor's [phrases](/docs/translating/) say them in other words:
 
 ```tsx
 import type { BlockType } from "@editor-components/extensions/block-types";
-import { BlockTypeLabels } from "@/components/ui/block-types";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 const noMath = (type: BlockType) => type.group !== "math";
+// In the editor's extension: phrases.of({ "Heading 1": "Titre 1" })
 
-<BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>
-  <SlashMenu filter={noMath} />
-</BlockTypeLabels.Provider>;
+<SlashMenu filter={noMath} />;
 ```
 
 ## API Reference

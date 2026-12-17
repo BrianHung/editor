@@ -26,6 +26,12 @@
   editor-components.styles;
 
 @layer editor-components.code-block {
+  /* Code reads left to right in right-to-left text too, its punctuation where it was typed. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre > code) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
   /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
      shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {

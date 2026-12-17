@@ -267,21 +267,6 @@ declare namespace image {
     var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
 }
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-interface MediaLabels {
-    caption: string;
-    uploading: string;
-    failed: string;
-    loadFailed: string;
-    retry: string;
-    stale: string;
-    remove: string;
-    resizeWidth: string;
-    resizeHeight: string;
-    addImage: string;
-    addVideo: string;
-    addFile: string;
-}
-declare const MediaLabels: react.Context<Partial<MediaLabels>>;
 interface UseMediaToolbar {
     open: boolean;
     selected: boolean;
@@ -358,4 +343,4 @@ declare namespace video {
     var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
 }
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, file, image, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar, video };
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, file, image, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar, video };

@@ -132,7 +132,7 @@ The buttons at the end: a model picker, then `Send`.
 
 ### Send
 
-Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
+Sends the message, or saves the edit: named Send, or Save while editing ([phrases](/docs/translating/)). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
 
 <PropsTable rows={api.composerSendProps} />
 
@@ -148,7 +148,7 @@ Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while edi
 
 ### Stop
 
-Stops a streaming reply: `onStop`, as the `stopReply` command does. Drawn only while `streaming` is set, when the box doesn't send; put it where Send goes. Named "Stop" (`ComposerLabels`); pressing it leaves focus in the text.
+Stops a streaming reply: `onStop`, as the `stopReply` command does. Drawn only while `streaming` is set, when the box doesn't send; put it where Send goes. Named "Stop"; pressing it leaves focus in the text.
 
 <PropsTable rows={api.composerStopProps} />
 

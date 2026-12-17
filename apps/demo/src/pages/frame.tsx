@@ -21,6 +21,18 @@ dark.addEventListener("change", () => {
   requestAnimationFrame(() => still.remove());
 });
 if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("apple");
+// `?dir=rtl` lays every page out right to left, as a page in Arabic or Hebrew is: the editors read
+// their direction from the DOM, so their arrows, handles and menus follow it.
+const rtl = new URLSearchParams(location.search).get("dir") === "rtl";
+if (rtl) document.documentElement.dir = "rtl";
+
+/** This page's address in the other direction. */
+function otherDirection(): string {
+  const url = new URL(location.href);
+  if (rtl) url.searchParams.delete("dir");
+  else url.searchParams.set("dir", "rtl");
+  return url.pathname + url.search + url.hash;
+}
 
 const PAGES = [
   { href: "/", label: "Home" },
@@ -50,6 +62,9 @@ export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean 
               {p.label}
             </a>
           ))}
+          <a href={otherDirection()} className="ms-auto text-muted-foreground hover:text-foreground">
+            {rtl ? "Left to right" : "Right to left"}
+          </a>
         </nav>
         {page}
       </main>

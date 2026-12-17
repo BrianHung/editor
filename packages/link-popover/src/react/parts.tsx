@@ -1,8 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext, useEffect, useRef } from "react";
 import { link } from "@editor-components/extensions/link";
-import { defaultAction, fieldKeyDown, useCopy } from "@editor-components/react";
-import { useLinkPopoverLabels } from "./labels";
+import { defaultAction, fieldKeyDown, useCopy, usePhrase } from "@editor-components/react";
 import type { UseLinkPopover } from "./use-link-popover";
 import { editorError } from "@editor-components/core/internal";
 
@@ -40,7 +39,7 @@ export type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defa
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ enterHref, onKeyDown, render, ...props }, forwarded) {
   const popover = usePopover("Input");
-  const labels = useLinkPopoverLabels();
+  const say = usePhrase();
   const ref = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -52,8 +51,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ e
     state: { invalid: popover.invalid },
     defaultTagName: "input",
     props: {
-      "aria-label": labels.field,
-      placeholder: labels.placeholder,
+      "aria-label": say("Link"),
+      placeholder: say("Paste or type a link"),
       autoComplete: "off",
       autoCapitalize: "off",
       autoCorrect: "off",
@@ -101,37 +100,36 @@ export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
 
 interface ActionProps extends ButtonProps {
   slot: string;
+  /** Its name and text, in English: a phrase. */
   label: string;
   action: () => void;
 }
 
 const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ slot, label, action, onClick, children, render, ...props }, ref) {
+  const name = usePhrase()(label);
   return useRender({
     render,
     ref,
     defaultTagName: "button",
-    props: { type: "button", "aria-label": label, ...props, "data-slot": slot, onClick: defaultAction(onClick, action), children: children ?? label },
+    props: { type: "button", "aria-label": name, ...props, "data-slot": slot, onClick: defaultAction(onClick, action), children: children ?? name },
   });
 });
 
 /** Switches to edit mode. Disabled in an editor that can't be changed. */
 export const Edit = forwardRef<HTMLButtonElement, ButtonProps>(function Edit({ disabled, ...props }, ref) {
   const popover = usePopover("Edit");
-  const labels = useLinkPopoverLabels();
-  return <Action {...props} ref={ref} slot="link-popover-edit" label={labels.edit} action={popover.edit} disabled={disabled || !popover.editable} />;
+  return <Action {...props} ref={ref} slot="link-popover-edit" label="Edit link" action={popover.edit} disabled={disabled || !popover.editable} />;
 });
 
 /** Takes the link off, all of it. Disabled in an editor that can't be changed. */
 export const Remove = forwardRef<HTMLButtonElement, ButtonProps>(function Remove({ disabled, ...props }, ref) {
   const popover = usePopover("Remove");
-  const labels = useLinkPopoverLabels();
-  return <Action {...props} ref={ref} slot="link-popover-remove" label={labels.remove} action={popover.remove} disabled={disabled || !popover.editable} />;
+  return <Action {...props} ref={ref} slot="link-popover-remove" label="Remove link" action={popover.remove} disabled={disabled || !popover.editable} />;
 });
 
 /** Copies the href. `data-copied` for two seconds after. */
 export const Copy = forwardRef<HTMLButtonElement, ButtonProps>(function Copy({ disabled, ...props }, ref) {
   const popover = usePopover("Copy");
-  const labels = useLinkPopoverLabels();
   const href = popover.link?.href ?? popover.href;
   const { copied, copy } = useCopy({ duration: 2000 });
   return (
@@ -139,7 +137,7 @@ export const Copy = forwardRef<HTMLButtonElement, ButtonProps>(function Copy({ d
       {...props}
       ref={ref}
       slot="link-popover-copy"
-      label={labels.copy}
+      label="Copy link"
       action={() => copy(href)}
       disabled={disabled || !href}
       data-copied={copied || undefined}

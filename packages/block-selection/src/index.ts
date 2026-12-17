@@ -5,7 +5,7 @@ import { changedMapping } from "@editor-components/core/internal";
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { announcer, defaultAnnounce } from "./announce";
+import { announcer } from "./announce";
 import {
   clearBlockSelection,
   deleteBlockSelection,
@@ -38,10 +38,10 @@ export interface BlockSelectionOptions {
    */
   typingReplaces?: boolean | undefined;
   /**
-   * What a screen reader hears as blocks are selected, since the text's own selection is hidden:
-   * "3 blocks selected" by default. False says nothing.
+   * Whether a screen reader hears how many blocks are selected, since the text's own selection is
+   * hidden: "3 blocks selected", in the words of the editor's `phrases`. Default true.
    */
-  announce?: ((count: number) => string) | false | undefined;
+  announce?: boolean | undefined;
 }
 
 /**
@@ -49,7 +49,7 @@ export interface BlockSelectionOptions {
  * the margin and a drag or Shift-click from one block into another, which Delete deletes, copy
  * takes whole and `data-block-selected` marks, as it marks a block selected as a node.
  */
-export function blockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
+export function blockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = true }: BlockSelectionOptions = {}) {
   return union(
     plugins.of(
       new Plugin<SelectionBookmark | null>({
@@ -104,7 +104,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         },
         view(view) {
           const drag = box ? marquee(view, margin) : null;
-          const status = announce ? announcer(view, announce) : null;
+          const status = announce ? announcer(view) : null;
           const input = guardInput(view, typingReplaces);
           return {
             update: (view) => status?.update(view),

@@ -10,6 +10,7 @@ import {
   newLine,
   sendMessage,
   stopReply,
+  trayArrows,
   sendOnEnter,
   sendOnModEnter,
   newLineOnEnter,
@@ -90,7 +91,7 @@ export function composer({
     newLine.keymap,
     cancelEdit.keymap,
     stopReply.keymap,
-    attachments ? focusAttachments.keymap : union(),
+    attachments ? union(focusAttachments.keymap, trayArrows) : union(),
     placeholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     Prec.high(

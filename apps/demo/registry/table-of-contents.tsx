@@ -1,7 +1,7 @@
 "use client";
 
 import { resolveColor } from "@editor-components/extensions/color";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { tableOfContents, useTableOfContents } from "@editor-components/toc/react";
 import { cn } from "@/lib/utils";
 
@@ -12,12 +12,13 @@ import { cn } from "@/lib/utils";
  */
 export function TableOfContents({ nodeProps: _block, children: _, className, ...props }: NodeViewComponentProps) {
   const toc = useTableOfContents();
+  const say = usePhrase();
   const style = toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style;
   return (
     <nav
       {...props}
       style={style}
-      aria-label={toc.labels.label}
+      aria-label={say("Table of contents")}
       contentEditable={false}
       data-slot="table-of-contents"
       data-node="table_of_contents"
@@ -48,7 +49,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
         </div>
       ) : (
         <p data-slot="toc-empty" className="m-0 px-0.5 py-[3px]">
-          {toc.labels.empty}
+          {say("Add headings to create a table of contents.")}
         </p>
       )}
     </nav>

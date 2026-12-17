@@ -29,4 +29,5 @@ export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/intern
 export { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
 export { type SetRef, useMergedRef } from "./merged-ref";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
-export { ModeLabels } from "./content";
+export { type Say, usePhrase } from "./phrase";
+export { useTextDirection } from "./direction";

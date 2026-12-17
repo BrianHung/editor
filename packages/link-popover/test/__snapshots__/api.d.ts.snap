@@ -95,14 +95,6 @@ type parts_RootProps = RootProps;
 declare namespace parts {
     export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root, type parts_RootProps as RootProps };
 }
-interface LinkPopoverLabels {
-    field: string;
-    placeholder: string;
-    edit: string;
-    remove: string;
-    copy: string;
-}
-declare const LinkPopoverLabels: react.Context<Partial<LinkPopoverLabels>>;
 interface UseLinkPreviewOptions {
     delay?: number | undefined;
     closeDelay?: number | undefined;
@@ -120,4 +112,4 @@ interface UseLinkPreview {
     close: () => void;
 }
 declare function useLinkPreview({ delay, closeDelay }?: UseLinkPreviewOptions): UseLinkPreview;
-export { parts as LinkPopover, LinkPopoverLabels, type UseLinkPopover, type UseLinkPreview, type UseLinkPreviewOptions, useLinkPopover, useLinkPreview };
+export { parts as LinkPopover, type UseLinkPopover, type UseLinkPreview, type UseLinkPreviewOptions, useLinkPopover, useLinkPreview };

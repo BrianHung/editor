@@ -2,7 +2,6 @@ import { inputRule, nodeSpecs, union } from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { isItemOf } from "../utils/list";
-import type { ToggleLabels } from "./fold";
 import { folding } from "./fold-plugin";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
@@ -14,8 +13,6 @@ import { toggleToggleList } from "./commands";
 export interface ToggleListOptions {
   /** What typing makes a toggle list: `> ` by default, or null for nothing, leaving `> ` to a quote. */
   trigger?: ">" | null | undefined;
-  /** The arrow's name for screen readers. Shared with toggle headings: the first extension's holds. */
-  labels?: Partial<ToggleLabels> | undefined;
 }
 
 /**
@@ -24,7 +21,7 @@ export interface ToggleListOptions {
  * list; an item's first block is its summary and the rest folds away. The arrow before a summary is
  * a button with `aria-expanded`; ⌘Enter in a summary folds it too.
  */
-export function collapsibleList({ trigger = ">", labels }: ToggleListOptions = {}) {
+export function collapsibleList({ trigger = ">" }: ToggleListOptions = {}) {
   return union(
     nodeSpecs.of({
       toggle_list: {
@@ -35,7 +32,7 @@ export function collapsibleList({ trigger = ">", labels }: ToggleListOptions = {
         toDOM: () => ["ul", { "data-node": "toggle_list" }, 0],
       },
     }),
-    folding(labels),
+    folding,
     trigger ? inputRule.of(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
     blockType.of({
       ...listTypes.toggle,

@@ -78,12 +78,6 @@ interface UseEmbedToolbar extends UseMediaToolbar {
     canConvert: boolean;
 }
 declare function useEmbedToolbar(): UseEmbedToolbar;
-interface EmbedLabels {
-    addEmbed: string;
-    unsupported: string;
-    loading: string;
-}
-declare const EmbedLabels: react.Context<Partial<EmbedLabels>>;
 type Props = NodeViewComponentProps & {
     "data-placeholder"?: string | undefined;
 };
@@ -97,4 +91,4 @@ declare function embed(options?: EmbedOptions & EmbedViewsOptions): _editor_comp
 declare namespace embed {
     var views: ({ component, bookmark }?: EmbedViewsOptions) => _editor_components_core.Extension;
 }
-export { BookmarkView, EmbedLabels, EmbedView, type EmbedViewsOptions, type UseEmbedPicker, type UseEmbedToolbar, embed, useEmbedPicker, useEmbedToolbar };
+export { BookmarkView, EmbedView, type EmbedViewsOptions, type UseEmbedPicker, type UseEmbedToolbar, embed, useEmbedPicker, useEmbedToolbar };
