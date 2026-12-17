@@ -2,7 +2,7 @@
 
 import { Field } from "@base-ui/react/field";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { defineFileViews, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
+import { file, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePortalContainer } from "@editor-components/react";
 import { type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -181,5 +181,5 @@ export function FilePicker({ className }: { className?: string | undefined }) {
 
 /** Draws the `file` block with `FileBlock`. Add with `file()`, and put `<FilePicker />` in the editor. */
 export function fileBlock() {
-  return defineFileViews({ component: FileBlock });
+  return file.views({ component: FileBlock });
 }

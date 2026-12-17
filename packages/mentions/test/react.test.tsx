@@ -6,9 +6,7 @@ import { renderToString } from "react-dom/server";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { mentions } from "../src";
-import { dateMentions } from "../src/dates";
-import { defineDateMentionViews, defineMentionViews, useDatePicker } from "../src/react";
+import { dateMentions, mentions, useDatePicker } from "../src/react";
 import { useToday } from "../src/react/use-today";
 
 afterEach(cleanup);
@@ -22,10 +20,7 @@ function Probe() {
 
 test("MentionView shows the prefix and label, its state as data-*, and data-selected while selected", async () => {
   render(
-    <Editor.Root
-      extension={union(basicSetup(), mentions(), defineMentionViews())}
-      defaultContent='<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada</span></p>'
-    >
+    <Editor.Root extension={union(basicSetup(), mentions())} defaultContent='<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada</span></p>'>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -46,7 +41,7 @@ test("MentionView shows the prefix and label, its state as data-*, and data-sele
 test("a page mention with no label yet shows its url, as its HTML and plain text do", async () => {
   render(
     <Editor.Root
-      extension={union(basicSetup(), mentions(), defineMentionViews())}
+      extension={union(basicSetup(), mentions())}
       defaultContent='<p><span data-node="mention" data-kind="page" data-id="p1" data-url="https://example.com/plan"></span></p>'
     >
       <Editor.Content />
@@ -62,7 +57,7 @@ test("a date mention shows its day relative to today, in the locale, and changes
   try {
     render(
       <Editor.Root
-        extension={union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }), defineDateMentionViews())}
+        extension={union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }))}
         defaultContent='<p><span data-node="mention" data-kind="date" data-id="2026-12-10" data-date="2026-12-10">@December 10, 2026</span> <span data-node="mention" data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
       >
         <Editor.Content />
@@ -89,7 +84,7 @@ test("a date mention shows its day relative to today, in the locale, and changes
 test("without date mentions, MentionView shows a date as written out, and it opens nothing", async () => {
   render(
     <Editor.Root
-      extension={union(basicSetup(), mentions(), defineMentionViews())}
+      extension={union(basicSetup(), mentions())}
       defaultContent='<p><span data-node="mention" data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
     >
       <Editor.Content />

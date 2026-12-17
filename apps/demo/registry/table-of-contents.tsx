@@ -2,7 +2,7 @@
 
 import { resolveColor } from "@editor-components/extensions/color";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
+import { tableOfContents, useTableOfContents } from "@editor-components/toc/react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,5 +57,5 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
 
 /** Draws the `table_of_contents` block with `TableOfContents`. Add with `tableOfContents()`. */
 export function tableOfContentsBlock() {
-  return defineTableOfContentsViews({ component: TableOfContents });
+  return tableOfContents.views({ component: TableOfContents });
 }

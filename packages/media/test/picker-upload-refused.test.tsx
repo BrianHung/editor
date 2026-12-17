@@ -4,8 +4,8 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { image, openMediaPickerAt } from "../src";
-import { defineImageViews, type UseMediaPicker, useMediaPicker } from "../src/react";
+import { openMediaPickerAt } from "../src";
+import { image, type UseMediaPicker, useMediaPicker } from "../src/react";
 
 afterEach(cleanup);
 
@@ -21,7 +21,7 @@ function Probe() {
 test("the picker's upload of a file the block refuses changes nothing: its attributes go in only with the file", async () => {
   render(
     <Editor.Root
-      extension={union(basicSetup(), image(), defineImageViews())}
+      extension={union(basicSetup(), image())}
       defaultContent='<figure><img src="https://a.example/a.png" alt="A chart"><figcaption></figcaption></figure>'
     >
       <Probe />

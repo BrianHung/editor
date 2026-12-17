@@ -7,8 +7,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { math, type MathEditMode, mathEditingOf, openMathAt } from "../src";
-import { defineMathViews, MathEditor, useMathEditor } from "../src/react";
+import { type MathEditMode, mathEditingOf, openMathAt } from "../src";
+import { math, MathEditor, useMathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
 
 afterEach(cleanup);
@@ -35,7 +35,7 @@ function Popover() {
 
 async function mount(content: string, edit: MathEditMode = "popover", inline = true) {
   render(
-    <Editor.Root extension={union(basicSetup(), math({ edit, inline }), defineMathViews())} defaultContent={content}>
+    <Editor.Root extension={union(basicSetup(), math({ edit, inline }))} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />

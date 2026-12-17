@@ -1,10 +1,9 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { expect, test } from "vitest";
-import { defineExtensionsMarkdown } from "../src/markdown";
 
-const markdown = markdownOf(createState(union(basicSetup(), defineExtensionsMarkdown())));
+const markdown = markdownOf(createState(basicSetup()));
 
 /**
  * How much longer `work` takes on four times the input: the fastest of seven runs of each, taken in

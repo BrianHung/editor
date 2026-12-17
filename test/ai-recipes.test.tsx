@@ -1,9 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { composer } from "@editor-components/composer";
 import { type EditorMode, type Extension, union } from "@editor-components/core";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { pageTitle } from "@editor-components/page";
-import { definePageMarkdown } from "@editor-components/page/markdown";
 import { Editor, useEditorView } from "@editor-components/react";
 import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -25,7 +23,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
-const page = (): Extension => union(pageTitle(), definePageMarkdown(), basicSetup(), defineExtensionsMarkdown());
+const page = (): Extension => union(pageTitle(), basicSetup());
 
 /** An editor on `html` with "two" selected in its last paragraph. */
 function selectingTwo(extension: Extension, html: string) {
@@ -48,7 +46,7 @@ test("Ask AI's Replace keeps the paragraph around the selection on a page with a
 });
 
 test("Ask AI leaves the selection when the reply is empty", () => {
-  const { view, doc, destroy } = selectingTwo(union(basicSetup(), defineExtensionsMarkdown()), "<p>one two three</p>");
+  const { view, doc, destroy } = selectingTwo(basicSetup(), "<p>one two three</p>");
   insertMarkdown(view, "", "replace");
   insertMarkdown(view, "  \n", "below");
   expect(doc()).toBe('doc(paragraph("one two three"))');
@@ -72,7 +70,7 @@ function Grab({ onView }: { onView: (view: EditorView) => void }) {
 
 function AskAi({ mode, onView }: { mode: EditorMode; onView: (view: EditorView) => void }) {
   return (
-    <Editor.Root extension={union(basicSetup(), defineExtensionsMarkdown())} defaultContent="<p>one two three</p>" mode={mode}>
+    <Editor.Root extension={basicSetup()} defaultContent="<p>one two three</p>" mode={mode}>
       <Editor.Content />
       <Grab onView={onView} />
       <AiEdit transport={mockChatTransport({ reply: () => "2", delay: 0 })}>

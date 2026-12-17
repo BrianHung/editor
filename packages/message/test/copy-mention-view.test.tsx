@@ -1,7 +1,6 @@
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { mentions } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { mentions } from "@editor-components/mentions/react";
 import { cleanup, render } from "@testing-library/react";
 import { DOMParser } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
@@ -10,7 +9,7 @@ import { Message } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(basicSetup(), mentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions());
 const { schema } = createState(extension);
 
 /** Copy the whole paragraph of a message drawn with the mention views, and paste the HTML back. */

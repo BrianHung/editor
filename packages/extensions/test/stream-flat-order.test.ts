@@ -1,13 +1,12 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf, streamMarkdown } from "@editor-components/markdown";
 import { expect, test } from "vitest";
-import { defineExtensionsMarkdown } from "../src/markdown";
 
 // The flat-list rule drops markdown-it's list tokens, so the stream's `blockLines` sees each item as
 // a top-level block and settles it alone: a run of numbers read an item at a time loses its restart.
 
-const md = markdownOf(createState(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown())));
+const md = markdownOf(createState(basicSetup({ lists: "flat" })));
 const text = "1. a\n2. b\n\n\n1) c\n\nz\n";
 
 test("a streamed flat numbered list that starts again reads as the whole text does", () => {

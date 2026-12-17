@@ -1,12 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
 import { expect, test } from "vitest";
 import { embed } from "../src";
-import { defineEmbedMarkdown } from "../src/markdown";
 
-const markdown = markdownOf(createState(union(basicSetup(), embed(), defineExtensionsMarkdown(), defineEmbedMarkdown())));
+const markdown = markdownOf(createState(union(basicSetup(), embed())));
 
 test("an embed's width, height or alignment the schema refuses is read as the default, so the document is valid", () => {
   const doc = markdown.parse(':::embed{url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" width="abc%" height="-3" align="banana"}\n:::\n');

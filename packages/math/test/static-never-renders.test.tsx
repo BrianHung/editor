@@ -3,13 +3,12 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { math } from "../src";
-import { defineMathViews } from "../src/react";
+import { math } from "../src/react";
 import { loadKatex } from "../src/react/render";
 
 afterEach(cleanup);
 
-const extension = union(basicSetup(), math(), defineMathViews());
+const extension = union(basicSetup(), math());
 const content = {
   type: "doc",
   content: [

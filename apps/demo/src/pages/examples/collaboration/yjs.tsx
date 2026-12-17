@@ -1,8 +1,8 @@
 import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
 import { keymap, parseContent, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { file, image, mediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
-import { defineImageViews } from "@editor-components/media/react";
+import { file, mediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
+import { image } from "@editor-components/media/react";
 import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
@@ -108,7 +108,6 @@ function yjs(r: Replica, seed?: string) {
   return union(
     basicSetup(),
     image(),
-    defineImageViews(),
     file(),
     fileBlock(),
     mediaUpload(upload),

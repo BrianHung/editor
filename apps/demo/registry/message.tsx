@@ -1,10 +1,7 @@
 "use client";
 
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineCodeBlockViews } from "@editor-components/code-block/react";
+import { codeBlock } from "@editor-components/code-block/react";
 import { union } from "@editor-components/core";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
 import { Message as MessagePrimitive } from "@editor-components/message/react";
 import type { ComponentProps } from "react";
 import { message, type MessageOptions } from "@/components/message-composer";
@@ -17,13 +14,7 @@ import { cn } from "@/lib/utils";
  * every message drawn with it shares its schema.
  */
 export function messageView(options: MessageOptions = {}) {
-  return union(
-    message(options),
-    defineCodeBlockViews(),
-    defineExtensionsMarkdown(),
-    defineCodeBlockMarkdown(),
-    defineMentionsMarkdown({ kinds: options.mentions?.kinds }),
-  );
+  return union(message(options), codeBlock.views());
 }
 
 export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Root> {

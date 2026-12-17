@@ -165,7 +165,7 @@ export function ImageToolbar({ className, breakout = false }: { className?: stri
   );
 }
 
-/** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `image()` and `defineImageViews()` from `@editor-components/media`. */
+/** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `image()` from `@editor-components/media/react`. */
 export function ImageControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
   return (
     <>

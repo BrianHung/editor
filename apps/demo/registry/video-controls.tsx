@@ -64,7 +64,7 @@ export function VideoToolbar({ className, breakout = false }: { className?: stri
   );
 }
 
-/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `video()` and `defineVideoViews()` from `@editor-components/media`. */
+/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `video()` from `@editor-components/media/react`. */
 export function VideoControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
   return (
     <>

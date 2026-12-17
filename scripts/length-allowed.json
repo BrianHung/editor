@@ -13,12 +13,6 @@
       "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
     },
     {
-      "file": "apps/demo/registry/page-extensions.ts",
-      "name": "page",
-      "lines": 89,
-      "why": "The page's extension list, one entry a line: long because a page has every block, not because it does much."
-    },
-    {
       "file": "packages/block-selection/src/index.ts",
       "name": "blockSelection",
       "lines": 89,

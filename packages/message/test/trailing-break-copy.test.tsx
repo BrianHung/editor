@@ -1,7 +1,6 @@
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { mentions } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { mentions } from "@editor-components/mentions/react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { copyOf } from "../src";
@@ -9,7 +8,7 @@ import { Message } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(basicSetup(), mentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions());
 const { schema } = createState(extension);
 
 test("a block ending in a mention, copied from a message, gains no line break from the view's trailing <br>", () => {

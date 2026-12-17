@@ -4,8 +4,7 @@ import { Editor } from "@editor-components/react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
-import { embed } from "../src";
-import { defineEmbedViews } from "../src/react";
+import { embed } from "../src/react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -15,7 +14,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const extension = union(basicSetup(), embed(), defineEmbedViews());
+const extension = union(basicSetup(), embed());
 
 async function mount(content: string) {
   const place = document.body.appendChild(document.createElement("div"));

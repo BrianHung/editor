@@ -1,6 +1,4 @@
-import { codeBlock } from "@editor-components/code-block";
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineCodeBlockViews } from "@editor-components/code-block/react";
+import { codeBlock } from "@editor-components/code-block/react";
 import { createState, union } from "@editor-components/core";
 import { resolveExtension } from "@editor-components/core/binding";
 import { bold } from "@editor-components/extensions/bold";
@@ -10,12 +8,9 @@ import { hardBreak } from "@editor-components/extensions/hard-break";
 import { italic } from "@editor-components/extensions/italic";
 import { link } from "@editor-components/extensions/link";
 import { list } from "@editor-components/extensions/list";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { markdownOf } from "@editor-components/markdown";
-import { mentions } from "@editor-components/mentions";
-import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { mentions } from "@editor-components/mentions/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
@@ -25,23 +20,7 @@ import { Message, useMessage } from "../src/react";
 afterEach(cleanup);
 
 /** A chat's message: the composer's nodes and marks, mentions and code blocks drawn by their views, and their Markdown. */
-const extension = union(
-  doc(),
-  paragraph(),
-  list(),
-  codeBlock(),
-  defineCodeBlockViews(),
-  hardBreak(),
-  bold(),
-  italic(),
-  code(),
-  link(),
-  mentions(),
-  defineMentionViews(),
-  defineExtensionsMarkdown(),
-  defineCodeBlockMarkdown(),
-  defineMentionsMarkdown(),
-);
+const extension = union(doc(), paragraph(), list(), codeBlock(), hardBreak(), bold(), italic(), code(), link(), mentions());
 
 const REPLY = [
   "Rename the branch with `git branch -m new` and ask @Ada:",

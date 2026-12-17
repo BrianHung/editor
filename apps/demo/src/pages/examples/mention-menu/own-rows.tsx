@@ -1,15 +1,14 @@
 import { completionSource } from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import { mentions } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { mentions } from "@editor-components/mentions/react";
 import { Editor, useExtension } from "@editor-components/react";
 import { useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { MenuLabel } from "@/components/ui/autocomplete-row";
 import { type MentionCompletion, type Mentionable, mentionCompletions } from "@/components/ui/mention-menu";
 
-const extension = union(basicSetup(), mentions(), defineMentionViews());
+const extension = union(basicSetup(), mentions());
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "ada@example.com", badge: "Owner" },

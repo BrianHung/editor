@@ -1,7 +1,7 @@
 import { blockIds } from "@editor-components/block-ids";
 import { blockSelection } from "@editor-components/block-selection";
 import type { CodeBlockOptions } from "@editor-components/code-block";
-import { defineCodeBlockViews } from "@editor-components/code-block/react";
+import { codeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { columns } from "@editor-components/columns";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
@@ -14,32 +14,21 @@ import { matchPalette } from "@editor-components/extensions/color";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { typography } from "@editor-components/extensions/typography";
 import { basicSetup } from "@editor-components/basic";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownCopy, markdownPaste } from "@editor-components/markdown";
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
-import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
-import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
-import { defineMathMarkdown } from "@editor-components/math/markdown";
-import { defineMediaMarkdown } from "@editor-components/media/markdown";
-import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
-import { definePageMarkdown } from "@editor-components/page/markdown";
-import { defineTableMarkdown } from "@editor-components/table/markdown";
-import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Palette } from "@editor-components/extensions/color";
-import { embed, type EmbedOptions } from "@editor-components/embed";
-import { defineEmbedViews } from "@editor-components/embed/react";
+import type { EmbedOptions } from "@editor-components/embed";
+import { embed } from "@editor-components/embed/react";
 import { emoji } from "@editor-components/emoji";
 import { mentions, type MentionsOptions } from "@editor-components/mentions";
 import { mermaid } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
-import { dateMentions } from "@editor-components/mentions/dates";
-import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { dateMentions } from "@editor-components/mentions/react";
 import { find } from "@editor-components/find";
-import { file, image, video, type MediaFileOptions } from "@editor-components/media";
-import { defineImageViews, defineVideoViews } from "@editor-components/media/react";
-import { math, type MathOptions } from "@editor-components/math";
+import { file, type MediaFileOptions } from "@editor-components/media";
+import { image, video } from "@editor-components/media/react";
+import type { MathOptions } from "@editor-components/math";
 import { pageAttrs, pageTitle } from "@editor-components/page";
-import { defineMathViews } from "@editor-components/math/react";
+import { math } from "@editor-components/math/react";
 import { table } from "@editor-components/table";
 import { tableOfContents, isHeading } from "@editor-components/toc";
 import type { EditorState } from "prosemirror-state";
@@ -107,7 +96,7 @@ export function page({
   blockSelection: blockSelectionOption = true,
   title,
   blockquote,
-  codeBlock,
+  codeBlock: codeBlockOption,
   blockKeys,
   math: mathOption,
   palette = defaultPalette,
@@ -120,7 +109,7 @@ export function page({
       ...basic,
       blockquote: { ...blockquote, enter: blockquote?.enter ?? "leave" },
       // A new code block starts in the language picked last, as Notion's do.
-      codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlock },
+      codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlockOption },
       // Tab nests a block in the one above it, a toggle, quote or list, as Notion's does.
       blockKeys: { tabNests: true, ...blockKeys },
       color: { paste: matchPalette(palette), blocks: ["paragraph", "heading"] },
@@ -132,23 +121,13 @@ export function page({
     title === undefined ? union() : pageTitle({ placeholder: title }),
     lastColorKey(),
     blockSelectionOption ? blockSelection() : union(),
-    // Each block's Markdown: pasted Markdown becomes blocks, and what is copied is Markdown as plain text.
-    defineExtensionsMarkdown(),
-    defineCodeBlockMarkdown(),
-    defineTableMarkdown(),
-    defineMathMarkdown(),
-    defineMediaMarkdown(),
-    defineEmbedMarkdown(),
-    defineColumnsMarkdown(),
-    defineMentionsMarkdown({ kinds: mentionItems?.kinds }),
-    defineTableOfContentsMarkdown(),
-    definePageMarkdown(),
+    // Pasted Markdown becomes blocks, by each block's own rules, and what is copied is Markdown as plain text.
     markdownPaste(),
     markdownCopy(),
     // -> becomes →.
     typography(),
     // Line numbers show where a style sets --editor-code-line-numbers-display.
-    defineCodeBlockViews({ header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
+    codeBlock.views({ header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     mermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
@@ -156,23 +135,18 @@ export function page({
     table(),
     find(),
     math(mathOption),
-    defineMathViews(),
     image(images),
-    defineImageViews(),
     video(videos),
-    defineVideoViews(),
     // Any other file pasted or dropped is a file block, after images.
     file(),
     fileBlock(),
     // A link given to a video's picker, or pasted on its own line, can become an embed, from the sites `embeds.providers` names.
     embed(embeds),
-    defineEmbedViews(),
     columns(),
     emoji(),
     mentions(mentionItems),
     // Dates: the @ list's days, /date, and the picker a date mention opens.
     dateMentions(),
-    defineDateMentionViews(),
     // Each block's id, for links to it; at least each heading's, for the table of contents' links.
     blockIds(blockIdsOption ? {} : { types: isHeading }),
     tableOfContents(),

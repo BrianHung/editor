@@ -1,35 +1,35 @@
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock } from "@editor-components/code-block";
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { columns } from "@editor-components/columns";
-import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
 import { createState, type Extension, union } from "@editor-components/core";
-import { callout } from "@editor-components/extensions/callout";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { markdownOf } from "@editor-components/markdown";
 import { embed } from "@editor-components/embed";
-import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
+import { callout } from "@editor-components/extensions/callout";
+import { checklist } from "@editor-components/extensions/checklist";
+import { flatList } from "@editor-components/extensions/flat-list";
+import { collapsibleHeading } from "@editor-components/extensions/toggle-heading";
+import { collapsibleList } from "@editor-components/extensions/toggle-list";
+import { markdownOf } from "@editor-components/markdown";
 import { image, video } from "@editor-components/media";
-import { defineMediaMarkdown } from "@editor-components/media/markdown";
 import type { Node, NodeType } from "prosemirror-model";
 import { describe, expect, test } from "vitest";
 
 // Markdown rules that rewrite tokens run in the order their extensions are added: each must read
-// the others' tokens, whatever that order is.
+// the others' tokens, whatever that order is. A feature's `markdown`, put before the features, moves
+// its rules to that place in the order.
 const parts = [callout(), columns(), codeBlock(), image(), video(), embed()];
 const rules: [string, () => Extension][] = [
-  ["extensions", defineExtensionsMarkdown],
-  ["columns", defineColumnsMarkdown],
-  ["code", defineCodeBlockMarkdown],
-  ["media", defineMediaMarkdown],
-  ["embed", defineEmbedMarkdown],
+  ["extensions", () => union(checklist.markdown, collapsibleList.markdown, collapsibleHeading.markdown, flatList.markdown, callout.markdown)],
+  ["columns", () => columns.markdown],
+  ["code", () => codeBlock.markdown()],
+  ["media", () => union(image.markdown, video.markdown)],
+  ["embed", () => embed.markdown],
 ];
 const orders = (items: typeof rules): (typeof rules)[] =>
   items.length < 2 ? [items] : items.flatMap((item, i) => orders([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]));
 const formatsOf = (lists: "nested" | "flat") =>
   orders(rules).map((order) => ({
     name: order.map(([name]) => name).join(", "),
-    markdown: markdownOf(createState(union(basicSetup({ lists }), ...parts, ...order.map(([, define]) => define())))),
+    markdown: markdownOf(createState(union(...order.map(([, rule]) => rule()), basicSetup({ lists }), ...parts))),
   }));
 const formats = formatsOf("nested");
 

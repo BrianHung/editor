@@ -1,11 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import type { Node, Schema } from "prosemirror-model";
 import { describe, expect, test } from "vitest";
-import { defineExtensionsMarkdown } from "../src/markdown";
 
-const state = createState(union(basicSetup(), defineExtensionsMarkdown()));
+const state = createState(basicSetup());
 const markdown = markdownOf(state);
 
 /** A seeded random number in [0, 1) (mulberry32). */

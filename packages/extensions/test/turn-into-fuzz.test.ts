@@ -8,7 +8,6 @@ import { EditorState, TextSelection, type Transaction } from "prosemirror-state"
 import { describe, expect, test } from "vitest";
 import { callout } from "../src/callout";
 import { table } from "@editor-components/table";
-import { defineExtensionsMarkdown } from "../src/markdown";
 
 /** A seeded random number in [0, 1) (mulberry32). */
 const seeded = (seed: number) => () => {
@@ -191,7 +190,7 @@ describe("turnInto, fuzzed over every block type", () => {
 });
 
 describe("turnInto, a block already the kind with others", () => {
-  const extension = union(basicSetup(), callout(), defineExtensionsMarkdown());
+  const extension = union(basicSetup(), callout());
   const turn = (id: string) => blockTypesOf(createState(extension)).find((type) => type.id === id)!.turnInto!;
 
   test("a peer typing in the paragraph while it joins the bullet before it keeps the typing, in the list", () => {

@@ -1,14 +1,9 @@
-import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { callout } from "@editor-components/extensions/callout";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownCopy, markdownPaste, markdownOf } from "@editor-components/markdown";
-import { math } from "@editor-components/math";
-import { defineMathMarkdown } from "@editor-components/math/markdown";
-import { defineMathViews } from "@editor-components/math/react";
+import { math } from "@editor-components/math/react";
 import { table } from "@editor-components/table";
-import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 
@@ -17,12 +12,7 @@ const extension = union(
   callout(),
   table(),
   math(),
-  defineMathViews(),
-  // Each package's Markdown, then pasting Markdown and copying as Markdown.
-  defineExtensionsMarkdown(),
-  defineCodeBlockMarkdown(),
-  defineTableMarkdown(),
-  defineMathMarkdown(),
+  // Pasting Markdown and copying as Markdown, by each feature's own rules.
   markdownPaste(),
   markdownCopy(),
 );

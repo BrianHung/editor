@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
-import { embed, type FetchBookmark } from "@editor-components/embed";
-import { defineEmbedViews } from "@editor-components/embed/react";
+import type { FetchBookmark } from "@editor-components/embed";
+import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -29,7 +29,7 @@ const fetchBookmark: FetchBookmark = async (url) => pages[url] ?? null;
 // copied in to edit, or write your own `EmbedProvider`.
 const providers = [youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x];
 
-const extension = union(basicSetup(), embed({ providers, fetchBookmark }), defineEmbedViews());
+const extension = union(basicSetup(), embed({ providers, fetchBookmark }));
 
 const content = `
   <figure data-node="embed" data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"><figcaption>Big Buck Bunny, from the Blender Foundation.</figcaption></figure>

@@ -1,10 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
-import { codeBlock } from "@editor-components/code-block";
-import { defineCodeBlockViews, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
+import { codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { createState, type Extension, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
-import { image } from "@editor-components/media";
-import { defineImageViews, useImageToolbar } from "@editor-components/media/react";
+import { image, useImageToolbar } from "@editor-components/media/react";
 import { copyOf } from "@editor-components/message";
 import { pageAttrs } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -119,7 +117,7 @@ function ImageProbe() {
 
 async function imageValue(content: string) {
   const result = await renderIn(
-    <Editor.Root extension={union(basicSetup(), image(), defineImageViews())} defaultContent={content}>
+    <Editor.Root extension={union(basicSetup(), image())} defaultContent={content}>
       <ImageProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -156,7 +154,7 @@ test("media: hovering the frame's image shows its toolbar, and a size is a share
   const win = frame();
   win.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof win.matchMedia;
   const { container } = render(
-    <Editor.Root extension={union(basicSetup(), image(), defineImageViews())} defaultContent='<figure><img src="/a.png"><figcaption></figcaption></figure>'>
+    <Editor.Root extension={union(basicSetup(), image())} defaultContent='<figure><img src="/a.png"><figcaption></figcaption></figure>'>
       <ImageProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -181,7 +179,7 @@ function Menu() {
 
 test("code-block: the language menu in the frame opens at its button", async () => {
   const { container } = await renderIn(
-    <Editor.Root extension={union(basicSetup(), codeBlock(), defineCodeBlockViews())} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+    <Editor.Root extension={union(basicSetup(), codeBlock())} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
       <Editor.Content />
       <Menu />
     </Editor.Root>,

@@ -1,12 +1,12 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { math, type MathEditMode } from "@editor-components/math";
-import { defineMathViews } from "@editor-components/math/react";
+import type { MathEditMode } from "@editor-components/math";
+import { math } from "@editor-components/math/react";
 import { Editor } from "@editor-components/react";
 import { MathEditor } from "@/components/ui/math-editor";
 import "@editor-components/math/katex.css";
 
-const extension = (edit: MathEditMode) => union(basicSetup(), math({ edit }), defineMathViews());
+const extension = (edit: MathEditMode) => union(basicSetup(), math({ edit }));
 const popover = extension("popover");
 const inPlace = extension("in-place");
 
@@ -35,7 +35,7 @@ export function MathInPlaceDemo() {
   );
 }
 
-const blocksOnly = union(basicSetup(), math({ inline: false }), defineMathViews());
+const blocksOnly = union(basicSetup(), math({ inline: false }));
 
 /** Block equations only, for a document that can't hold an inline node with text of its own. */
 export function MathBlockDemo() {

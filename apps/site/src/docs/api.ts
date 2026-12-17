@@ -880,8 +880,8 @@ export const tocTokens: string[][] = [
 
 export const tocReact: [string, string][] = [
   [
-    "defineTableOfContentsViews({ component?, filter? })",
-    "Draws the block with React: `TableOfContentsView`, which `styles.css` draws, listing the headings `filter` keeps, or your own.",
+    "tableOfContents({ component?, filter? })",
+    "The block, drawn with React: `TableOfContentsView`, which `styles.css` draws, listing the headings `filter` keeps, or your own.",
   ],
   [
     "useTableOfContents({ filter?, behavior? })",
@@ -916,19 +916,16 @@ export const fileCommands: [string, string][] = [
 ];
 
 export const markdownEntries: string[][] = [
-  [
-    "`@editor-components/extensions/markdown`",
-    "`defineExtensionsMarkdown()`: every node and mark in extensions, or each alone, such as `defineListMarkdown()`",
-  ],
-  ["`@editor-components/code-block/markdown`", "`defineCodeBlockMarkdown()`: code blocks and Mermaid"],
-  ["`@editor-components/math/markdown`", "`defineMathMarkdown()`"],
-  ["`@editor-components/table/markdown`", "`defineTableMarkdown()`"],
-  ["`@editor-components/media/markdown`", "`defineMediaMarkdown()`: images, videos and files"],
-  ["`@editor-components/embed/markdown`", "`defineEmbedMarkdown()`: embeds and bookmarks"],
-  ["`@editor-components/mentions/markdown`", "`defineMentionsMarkdown({ kinds? })`"],
-  ["`@editor-components/columns/markdown`", "`defineColumnsMarkdown()`"],
-  ["`@editor-components/toc/markdown`", "`defineTableOfContentsMarkdown()`"],
-  ["`@editor-components/page/markdown`", "`definePageMarkdown()`: the title and settings, as front matter"],
+  ["`heading.markdown`, `list.markdown`…", "Each node and mark in `@editor-components/extensions`, which its feature includes"],
+  ["`codeBlock.markdown({ captions? })`", "Code blocks and Mermaid"],
+  ["`math.markdown`", "Equations"],
+  ["`table.markdown`", "Tables"],
+  ["`image.markdown`, `video.markdown`, `file.markdown`", "Images, videos and files"],
+  ["`embed.markdown`", "Embeds and bookmarks"],
+  ["`mentions.markdown({ kinds? })`", "Mentions"],
+  ["`columns.markdown`", "Columns"],
+  ["`tableOfContents.markdown`", "A table of contents"],
+  ["`pageTitle.markdown`, `pageAttrs.markdown`", "The title and settings, as front matter"],
 ];
 
 export const markdownNodes: string[][] = [

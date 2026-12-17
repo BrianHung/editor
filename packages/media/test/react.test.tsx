@@ -6,8 +6,8 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { image, defineUploadPresence, type UploadPresenceEntry } from "../src";
-import { defineImageViews, useImageToolbar } from "../src/react";
+import { defineUploadPresence, type UploadPresenceEntry } from "../src";
+import { image, useImageToolbar } from "../src/react";
 import { useDragging } from "../src/react/dragging";
 
 afterEach(cleanup);
@@ -29,7 +29,7 @@ const presence = defineUploadPresence({
   },
 });
 
-const extension = union(basicSetup(), image(), defineImageViews(), presence);
+const extension = union(basicSetup(), image(), presence);
 
 let view: EditorView;
 let toolbar: ReturnType<typeof useImageToolbar>;

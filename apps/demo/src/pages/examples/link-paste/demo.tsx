@@ -1,9 +1,8 @@
 import { union } from "@editor-components/core";
-import { embed } from "@editor-components/embed";
-import { defineEmbedViews } from "@editor-components/embed/react";
+import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
-import { mentions, type LinkMetadata, type ResolveLink } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import type { LinkMetadata, ResolveLink } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
 import { providers } from "@/lib/embed-providers";
@@ -21,7 +20,7 @@ const resolveLink: ResolveLink = (url, signal) =>
     signal.addEventListener("abort", () => clearTimeout(timer));
   });
 
-const extension = union(basicSetup(), mentions({ resolveLink }), defineMentionViews(), embed({ providers }), defineEmbedViews());
+const extension = union(basicSetup(), mentions({ resolveLink }), embed({ providers }));
 
 const content = `
   <p>Copy <code>https://prosemirror.net/</code> and paste it here, or on the empty line below: the menu offers a mention, the link, a bookmark or an embed.</p>

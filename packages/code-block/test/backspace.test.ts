@@ -1,13 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { codeBlockToParagraph, setCodeCaption } from "../src";
-import { defineCodeBlockMarkdown } from "../src/markdown";
 
 const extension = basicSetup();
 
@@ -42,7 +40,7 @@ test("an empty caption goes with the figure", () => {
 test("what it makes reads back from Markdown", () => {
   const t = captioned("cap");
   t.press("Backspace");
-  const markdown = markdownOf(createState(union(extension, defineExtensionsMarkdown(), defineCodeBlockMarkdown())));
+  const markdown = markdownOf(createState(extension));
   expect(markdown.parse(markdown.serialize(t.view.state.doc)).toString()).toBe(t.doc());
   t.destroy();
 });

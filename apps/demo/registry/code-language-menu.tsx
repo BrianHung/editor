@@ -51,7 +51,7 @@ export function CodeHeaderWrap() {
 /**
  * A code block's header: the language at the start, which opens `CodeLanguageMenu`, and Copy and
  * Wrap at the end as icon buttons with tooltips, shown while the block is hovered or focused. Pass
- * it to `defineCodeBlockViews({ header: CodeHeader })`, or compose the parts with your own.
+ * it to `codeBlock.views({ header: CodeHeader })`, or compose the parts with your own.
  */
 export function CodeHeader() {
   return (
@@ -93,7 +93,7 @@ export function rememberCodeLanguage(language: string) {
 
 /**
  * A code block's language menu: a Base UI combobox under the block's language button, searching as
- * you type. Needs `defineCodeBlockViews()`. Styled as the other menus, by the --editor-menu-* tokens
+ * you type. Needs `codeBlock.views()`. Styled as the other menus, by the --editor-menu-* tokens
  * (surface, rows, highlight, motion), and its own --editor-language-* ones: its width, height and
  * gap from the button, the search field, rows and check.
  */

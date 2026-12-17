@@ -4,11 +4,11 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { undo } from "prosemirror-history";
-import { codeBlock, toggleCodeCaptionAt } from "@editor-components/code-block";
+import { toggleCodeCaptionAt } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { afterEach, expect, test } from "vitest";
-import { CodeBlock, CodeBlockLabels, defineCodeBlockViews, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
+import { CodeBlock, CodeBlockLabels, codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
 
 afterEach(cleanup);
 
@@ -28,7 +28,7 @@ function Menu() {
 
 async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>', editable = true) {
   render(
-    <Editor.Root extension={union(basicSetup(), defineCodeBlockViews())} defaultContent={content} mode={editable ? "edit" : "view"}>
+    <Editor.Root extension={union(basicSetup(), codeBlock.views())} defaultContent={content} mode={editable ? "edit" : "view"}>
       <Probe />
       <Editor.Content />
       <Menu />
@@ -122,7 +122,7 @@ test("a header's parts take a button's props, children and labels, and run handl
   clicks.length = 0;
   render(
     <CodeBlockLabels.Provider value={{ language: "Langue", wrap: "Retour à la ligne" }}>
-      <Editor.Root extension={union(basicSetup(), defineCodeBlockViews({ header: Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+      <Editor.Root extension={union(basicSetup(), codeBlock.views({ header: Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
         <Probe />
         <Editor.Content />
         <Menu />
@@ -143,7 +143,7 @@ test("a header's parts take a button's props, children and labels, and run handl
 
 test("with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added", async () => {
   render(
-    <Editor.Root extension={union(basicSetup(), defineCodeBlockViews({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
+    <Editor.Root extension={union(basicSetup(), codeBlock.views({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -158,7 +158,7 @@ test("with lineNumbers, a gutter numbers each line, outside the code, and keeps 
 });
 
 test("the views draw a block in an editor whose code blocks have no captions", async () => {
-  const plain = union(doc(), paragraph(), codeBlock({ captions: false }), defineCodeBlockViews());
+  const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
   const { container } = render(
     <Editor.Root extension={plain} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>
       <Probe />

@@ -1,11 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { continueList, continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
-import { defineExtensionsMarkdown } from "../src/markdown";
 import { toggleFoldAt, toggleToggleList } from "../src/toggle-list";
 import { liftAtLineStart } from "../src/utils/lift";
 import { indentListItem, outdentListItem } from "../src/utils/list";
@@ -119,7 +118,7 @@ describe("Backspace at an item's start makes it text where it is", () => {
     const { after, undone } = backspace(start);
     expect(after.eq(made)).toBe(true);
     expect(undone.eq(start)).toBe(true);
-    const markdown = markdownOf(createState(union(extension, defineExtensionsMarkdown())));
+    const markdown = markdownOf(createState(extension));
     expect(markdown.parse(markdown.serialize(after)).toString()).toBe(made.toString());
   });
 

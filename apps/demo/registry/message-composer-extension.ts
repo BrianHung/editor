@@ -18,8 +18,8 @@ import { selectionSync } from "@editor-components/extensions/selection-sync";
 import { strike } from "@editor-components/extensions/strike";
 import { underline } from "@editor-components/extensions/underline";
 import { emoji } from "@editor-components/emoji";
-import { mentions, type MentionsOptions } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import type { MentionsOptions } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions/react";
 
 /** A block a message can hold beyond paragraphs: lists, quotes, code blocks and headings. */
 export type MessageBlock = "list" | "quote" | "code" | "heading";
@@ -84,7 +84,6 @@ export function message({
     link(),
     emoji(),
     mentions(mentionItems),
-    defineMentionViews(),
     // Copied out a line per block, as Shift+Enter makes them; a pasted table, with no tables, as `tableText`.
     clipboard({ plainText: "lines", tableText }),
     history(historyOption),

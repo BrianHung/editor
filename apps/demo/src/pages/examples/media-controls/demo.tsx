@@ -1,11 +1,10 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { image } from "@editor-components/media";
-import { defineImageViews, useImageToolbar } from "@editor-components/media/react";
+import { image, useImageToolbar } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";
 import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar } from "@/components/ui/media-controls";
 
-const extension = union(basicSetup(), image(), defineImageViews());
+const extension = union(basicSetup(), image());
 
 /** A toolbar of three of the parts, for an image block: align, caption and delete. */
 function ImageToolbar() {
