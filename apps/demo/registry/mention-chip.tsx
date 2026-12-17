@@ -46,8 +46,9 @@ function MentionChip({ ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTM
 
 /**
  * Mentions drawn as an app's chips: `MentionView`'s slots, with each kind's own icon and label.
- * Over the default mention views, so it goes beside `mentions`.
+ * At the highest precedence, so it replaces `mentions`' and `dateMentions`' views (which is high)
+ * wherever it goes.
  */
 export function mentionChips(options: MentionChipsOptions): Extension {
-  return union(chipOptions.of(options), Prec.high(nodeComponents.of({ mention: MentionChip })));
+  return union(chipOptions.of(options), Prec.highest(nodeComponents.of({ mention: MentionChip })));
 }
