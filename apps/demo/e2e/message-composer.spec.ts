@@ -233,17 +233,17 @@ test.describe("in an editor of the app's", () => {
     await text.scrollIntoViewIfNeeded();
     await expect(text).toHaveAttribute("aria-placeholder", "Describe the issue");
     await expect(text.locator("[data-placeholder]")).toHaveAttribute("data-placeholder", "Describe the issue");
-    await expect(box).toHaveAttribute("data-empty", "true");
+    await expect(box).toHaveAttribute("data-empty", "");
     const send = box.getByRole("button", { name: "Send" });
     await expect(send).toBeDisabled();
     await text.click();
     await page.keyboard.type("Steps to reproduce");
     await expect(box).not.toHaveAttribute("data-empty");
-    await expect(box).toHaveAttribute("data-focused", "true");
+    await expect(box).toHaveAttribute("data-focused", "");
     await send.click();
     await expect(page.getByTestId("sent").filter({ hasText: "Steps to reproduce" })).toBeVisible();
     await expect(text).toHaveText("");
-    await expect(box).toHaveAttribute("data-empty", "true");
+    await expect(box).toHaveAttribute("data-empty", "");
   });
 
   test("a schema of the app's: the message goes out in it", async ({ page }) => {

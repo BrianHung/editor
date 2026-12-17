@@ -153,20 +153,22 @@ Streamdown's root sets `space-y-4`. `StreamdownReply` replaces it with the messa
 import { markdownSlice } from "@editor-components/markdown";
 import { useCommand } from "@editor-components/react";
 import { useComposer } from "@/components/message-composer";
+import { Button } from "@/components/ui/button";
 
 function CopyToComposer({ markdown: reply }: { markdown: string }) {
   const run = useCommand();
   const { focus } = useComposer();
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="sm"
       onClick={() => {
         run((state, dispatch) => (dispatch?.(state.tr.replaceSelection(markdownSlice(state, reply)).scrollIntoView()), true));
         focus();
       }}
     >
       Copy to composer
-    </button>
+    </Button>
   );
 }
 ```

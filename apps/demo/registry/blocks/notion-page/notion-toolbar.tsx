@@ -114,11 +114,11 @@ function MoreButton() {
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       <Hint label="More">
-        <EditorMenuTrigger aria-label="More formatting" className={button}>
+        <Toolbar.Button render={<EditorMenuTrigger />} aria-label="More formatting" className={button}>
           <span className={glyph}>
             <EditorIcons.more className="size-[18px]" />
           </span>
-        </EditorMenuTrigger>
+        </Toolbar.Button>
       </Hint>
       <EditorMenuContent {...partProps} aria-label="More formatting" sideOffset={4} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         {marks.map((m) => (
@@ -208,7 +208,7 @@ function ColorButton() {
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       <Hint label="Text color">
-        <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} className={button}>
+        <Toolbar.Button render={<EditorMenuTrigger />} aria-label={current ? `Color: ${current}` : "Color"} className={button}>
           <span
             aria-hidden
             className="flex size-5 items-center justify-center rounded-[6px] font-medium text-[12px] shadow-[inset_0_0_0_1px_var(--ring)]"
@@ -216,7 +216,7 @@ function ColorButton() {
           >
             A
           </span>
-        </EditorMenuTrigger>
+        </Toolbar.Button>
       </Hint>
       <EditorMenuContent
         {...partProps}

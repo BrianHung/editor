@@ -8,7 +8,7 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import { type ChatStatus, type ChatTransport, isTextUIPart, type UIMessage } from "ai";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, useMenuFilter } from "@/components/editor-menu";
 import { defineMessageView, Message } from "@/components/message";
 import { toolbarButton } from "@/components/ui/formatting-toolbar";
@@ -127,16 +127,17 @@ function Root({ transport, edits = aiEdits, children }: AiEditProps) {
             {...filter.popup}
           >
             {asked && (
-              <div className="max-h-72 overflow-y-auto px-(--editor-menu-item-padding-x) py-1">
+              <div data-slot="ai-edit-reply" className="max-h-72 overflow-y-auto px-(--editor-menu-item-padding-x) py-1">
                 <Message extension={replies} markdown={reply} streaming={busy} />
               </div>
             )}
             {error && (
-              <p role="alert" className="px-(--editor-menu-item-padding-x) py-1 text-editor-menu-muted">
+              <p data-slot="ai-edit-error" role="alert" className="px-(--editor-menu-item-padding-x) py-1 text-editor-menu-muted">
                 {error.message || "Something went wrong."}
               </p>
             )}
             <Menu.Input
+              data-slot="ai-edit-input"
               aria-label="Instruction"
               placeholder={asked ? "Tell AI what to do next…" : "Ask AI to edit…"}
               autoComplete="off"
@@ -177,7 +178,7 @@ function Root({ transport, edits = aiEdits, children }: AiEditProps) {
 }
 
 /** "Ask AI", for the formatting toolbar's `actions`: opens the menu on the selection, where the text can be edited. */
-function Trigger({ className }: { className?: string | undefined }) {
+function Trigger({ className, ...props }: Omit<ComponentProps<typeof Toolbar.Button>, "command">) {
   const context = useContext(AiEditContext);
   if (!context) throw new Error("AiEdit.Trigger must be inside AiEdit.");
   const { open } = context;
@@ -190,7 +191,13 @@ function Trigger({ className }: { className?: string | undefined }) {
     [open],
   );
   return (
-    <Toolbar.Button render={<Button variant="ghost" />} className={cn(toolbarButton, "px-2 font-medium", className)} command={command}>
+    <Toolbar.Button
+      data-slot="ai-edit-trigger"
+      render={<Button variant="ghost" />}
+      className={cn(toolbarButton, "px-2 font-medium", className)}
+      command={command}
+      {...props}
+    >
       Ask AI
     </Toolbar.Button>
   );

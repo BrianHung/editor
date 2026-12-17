@@ -1,13 +1,14 @@
 "use client";
 
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { defineComposer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Composer, ComposerLabels } from "@editor-components/composer/react";
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentRef, forwardRef, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
@@ -53,10 +54,17 @@ function CommentSend() {
  * with `editing` and the comment as the editor's `defaultContent` it has Cancel and Save, and Escape
  * cancels.
  */
-export const CommentComposer = forwardRef<ComponentRef<typeof MessageComposer>, CommentComposerProps>(function CommentComposer(
-  { menuSide = "bottom", attached, actions, autoFocus, leading, layout = "stacked", className, children, ...props },
-  ref,
-) {
+export function CommentComposer({
+  menuSide = "bottom",
+  attached,
+  actions,
+  autoFocus,
+  leading,
+  layout = "stacked",
+  className,
+  children,
+  ...props
+}: CommentComposerProps) {
   const end = (
     <MessageComposer.End className={cn("gap-1", layout === "row" && "self-end")}>
       {actions}
@@ -65,13 +73,7 @@ export const CommentComposer = forwardRef<ComponentRef<typeof MessageComposer>, 
     </MessageComposer.End>
   );
   return (
-    <MessageComposer
-      ref={ref}
-      menuSide={menuSide}
-      data-layout={layout}
-      className={cn(layout === "row" && "flex-row flex-wrap items-end", className)}
-      {...props}
-    >
+    <MessageComposer menuSide={menuSide} data-layout={layout} className={cn(layout === "row" && "flex-row flex-wrap items-end", className)} {...props}>
       {attached && <MessageComposer.Header className={cn(layout === "row" && "basis-full")}>{attached}</MessageComposer.Header>}
       {layout === "row" && leading && (
         <span data-slot="comment-composer-leading" className="flex h-lh flex-none items-center self-start">
@@ -90,7 +92,7 @@ export const CommentComposer = forwardRef<ComponentRef<typeof MessageComposer>, 
       {children}
     </MessageComposer>
   );
-});
+}
 
 /** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
 export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown;
@@ -144,18 +146,18 @@ export function CommentPopover({
     if (refocus) view?.focus();
   };
   return (
-    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
+    <Popover open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner
           anchor={anchor}
           side="bottom"
           align={align}
           sideOffset={sideOffset}
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="z-50"
+          className="isolate z-50"
         >
-          <Popover.Popup
+          <PopoverPrimitive.Popup
             aria-label="Comment"
             data-slot="comment-popover"
             finalFocus={false}
@@ -176,9 +178,9 @@ export function CommentPopover({
                 {children}
               </CommentComposer>
             </Editor.Root>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }

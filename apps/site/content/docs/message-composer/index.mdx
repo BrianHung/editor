@@ -143,6 +143,8 @@ import { MessageComposer } from "@/components/message-composer";
 
 <AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
 
+Send, Stop, Cancel, Attach and Expand are your shadcn `Button` (`components/ui/button`), rendered through the headless part, with the `--editor-send-*` tokens over its variant. Restyle them as you would any `Button`: a `className` merges over theirs.
+
 ## Examples
 
 ### A control of your own

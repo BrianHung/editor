@@ -2,7 +2,8 @@
 
 import { Composer as ComposerPrimitive, ComposerLabels, useComposer } from "@editor-components/composer/react";
 import { keepFocus } from "@editor-components/react";
-import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -11,8 +12,14 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
   idle?: ReactNode | undefined;
 }
 
-const SEND =
-  "inline-flex h-(--editor-send-size) min-w-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97]";
+/** An icon of yours keeps its own size inside `Button`, which otherwise makes an unsized one 16px. */
+const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
+
+/** Send's look over your shadcn `Button`: sized, rounded and filled by the --editor-send-* tokens. */
+const SEND = `${OWN_ICON_SIZE} h-(--editor-send-size) min-w-(--editor-send-size) flex-none rounded-(--editor-send-radius) border-0 bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out hover:bg-editor-send-background active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0`;
+
+/** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
+const QUIET = "text-(--editor-muted) hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground) dark:hover:bg-(--editor-toolbar-hover)";
 
 /**
  * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
@@ -20,19 +27,16 @@ const SEND =
  * `<Send>{t("save")}</Send>`) makes it as wide as its content. While a reply streams, `Stop` in its
  * place, with its look.
  */
-export const Send = forwardRef<ComponentRef<typeof ComposerPrimitive.Send>, MessageComposerSendProps>(function Send(
-  { className, idle, children, ...props },
-  ref,
-) {
+export function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
   const { isEmpty, isStreaming } = useComposer();
-  if (isStreaming) return <Stop ref={ref} className={className} />;
+  if (isStreaming) return <Stop className={className} ref={props.ref} />;
   if (idle && isEmpty) return idle;
   return (
     <ComposerPrimitive.Send
-      ref={ref}
+      render={<Button />}
       className={cn(
         SEND,
-        "disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
+        "disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:opacity-100 disabled:[display:var(--editor-send-disabled-display)]",
         "px-3 font-medium text-[13px] has-[>svg:only-child]:w-[var(--editor-send-width,var(--editor-send-size))] has-[>svg:only-child]:px-0",
         className,
       )}
@@ -41,36 +45,27 @@ export const Send = forwardRef<ComponentRef<typeof ComposerPrimitive.Send>, Mess
       {children ?? <EditorIcons.send className="size-(--editor-send-icon-size)" />}
     </ComposerPrimitive.Send>
   );
-});
+}
 
 /** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
-export const Stop = forwardRef<ComponentRef<typeof ComposerPrimitive.Stop>, ComponentProps<typeof ComposerPrimitive.Stop>>(function Stop(
-  { className, children, ...props },
-  ref,
-) {
+export function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
   return (
-    <ComposerPrimitive.Stop ref={ref} className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))]", className)} {...props}>
+    <ComposerPrimitive.Stop render={<Button />} className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))] px-0", className)} {...props}>
       {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
     </ComposerPrimitive.Stop>
   );
-});
+}
 
-/** Cancel, while editing: a quiet button with its words. */
-export const Cancel = forwardRef<ComponentRef<typeof ComposerPrimitive.Cancel>, ComponentProps<typeof ComposerPrimitive.Cancel>>(function Cancel(
-  { className, ...props },
-  ref,
-) {
+/** Cancel, while editing: your ghost `Button` with its words. */
+export function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Cancel>) {
   return (
     <ComposerPrimitive.Cancel
-      ref={ref}
-      className={cn(
-        "inline-flex h-(--editor-send-size) items-center rounded-editor-send px-2.5 font-medium text-(--editor-muted) text-[13px] hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground)",
-        className,
-      )}
+      render={<Button variant="ghost" />}
+      className={cn("h-(--editor-send-size) rounded-(--editor-send-radius) border-0 px-2.5 font-medium text-[13px]", QUIET, className)}
       {...props}
     />
   );
-});
+}
 
 /**
  * A hidden file input whose files go to the box's tray, and what opens it: for an attach button or
@@ -100,19 +95,22 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
  * (`useFilePicker`), drawn by the --editor-attach-* tokens. Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
  * that takes no files (`defineComposer` without `attachments`).
  */
-export const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(function Attach({ className, children, onClick, onMouseDown, ...props }, ref) {
+export function Attach({ className, children, onClick, onMouseDown, ...props }: ComponentProps<typeof Button>) {
   const [pick, input] = useFilePicker();
   const label = useContext(ComposerLabels).attach ?? "Attach files";
   const { canAttach } = useComposer();
   if (!canAttach) return null;
   return (
     <>
-      <button
-        ref={ref}
-        type="button"
+      <Button
+        data-slot="message-composer-attach"
+        variant="ghost"
+        size="icon"
         aria-label={label}
         className={cn(
-          "inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-[var(--editor-attach-radius,var(--editor-send-radius))] bg-(--editor-attach-background) text-(--editor-muted) hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover))] hover:text-(--editor-foreground)",
+          OWN_ICON_SIZE,
+          "size-(--editor-send-size) flex-none rounded-[var(--editor-attach-radius,var(--editor-send-radius))] border-0 bg-(--editor-attach-background) hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover))] dark:hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover))]",
+          "text-(--editor-muted) hover:text-(--editor-foreground)",
           className,
         )}
         {...props}
@@ -123,8 +121,8 @@ export const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(fu
         }}
       >
         {children ?? <EditorIcons.plus className="size-4" />}
-      </button>
+      </Button>
       {input}
     </>
   );
-});
+}

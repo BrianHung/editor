@@ -3,6 +3,8 @@
   .style-notion {
     /* The page's text, the top bar's buttons and the sidebar's current page */
     --notion-ink: light-dark(#2c2c2b, #f0efed);
+    /* Notion's UI font, which the page's text takes too */
+    --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
     /* The top bar's workspace name */
     --notion-muted: light-dark(#7d7a75, #9b9b9b);
     /* "Edited just now" and the sidebar's section headings: Notion's tertiary text */

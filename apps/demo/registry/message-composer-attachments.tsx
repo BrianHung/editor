@@ -1,7 +1,7 @@
 "use client";
 
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
-import { type ComponentProps, type ComponentRef, forwardRef, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -10,15 +10,13 @@ import { cn } from "@/lib/utils";
  * only while there are any. From the start of the text, ← goes into it, and Backspace removes the
  * file there.
  */
-export const Attachments = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachments>, ComponentProps<typeof ComposerPrimitive.Attachments>>(
-  function Attachments({ className, children, ...props }, ref) {
-    return (
-      <ComposerPrimitive.Attachments ref={ref} className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)} {...props}>
-        {children ?? (() => <Attachment />)}
-      </ComposerPrimitive.Attachments>
-    );
-  },
-);
+export function Attachments({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Attachments>) {
+  return (
+    <ComposerPrimitive.Attachments className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)} {...props}>
+      {children ?? (() => <Attachment />)}
+    </ComposerPrimitive.Attachments>
+  );
+}
 
 interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
   /** Before the name, for a file that isn't an image: a file's tile by default; null for none. */
@@ -39,13 +37,9 @@ const FILE_TILE = (
 );
 
 /** A file's card in the tray, for `Attachment` and `PastedAttachment`: its preview, name, `meta`, progress, retry and remove. */
-const AttachmentCard = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>, AttachmentCardProps>(function AttachmentCard(
-  { className, icon = FILE_TILE, meta, action, ...props },
-  ref,
-) {
+function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }: AttachmentCardProps) {
   return (
     <ComposerPrimitive.Attachment
-      ref={ref}
       className={cn(
         "group/attachment relative flex h-(--editor-attachment-size) flex-none items-center gap-2 rounded-editor-attachment border border-editor-attachment-border bg-editor-attachment-background text-left outline-none focus-visible:editor-focus-ring",
         "max-w-60 pr-3 pl-2 data-image:w-(--editor-attachment-size) data-image:max-w-none data-image:p-0",
@@ -69,29 +63,26 @@ const AttachmentCard = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachme
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
   );
-});
+}
 
 /**
  * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
  * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
  * corner, shows on hover and focus, and always where there is no hover.
  */
-export const Attachment = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>, ComponentProps<typeof ComposerPrimitive.Attachment>>(
-  function Attachment(props, ref) {
-    return (
-      <AttachmentCard
-        ref={ref}
-        meta={
-          <>
-            <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
-            <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
-          </>
-        }
-        {...props}
-      />
-    );
-  },
-);
+export function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+  return (
+    <AttachmentCard
+      meta={
+        <>
+          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
+          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
+        </>
+      }
+      {...props}
+    />
+  );
+}
 
 export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
   /** Before the name: a file's tile by default; null for none. */
@@ -109,13 +100,9 @@ export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPri
  * this block's are. Put it in `Attachments`' children for a pasted file:
  * `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
  */
-export const PastedAttachment = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>, PastedAttachmentProps>(function PastedAttachment(
-  { icon, meta, action, ...props },
-  ref,
-) {
+export function PastedAttachment({ icon, meta, action, ...props }: PastedAttachmentProps) {
   return (
     <AttachmentCard
-      ref={ref}
       icon={icon}
       meta={
         meta ?? (
@@ -135,4 +122,4 @@ export const PastedAttachment = forwardRef<ComponentRef<typeof ComposerPrimitive
       {...props}
     />
   );
-});
+}

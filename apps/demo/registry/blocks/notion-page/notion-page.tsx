@@ -40,8 +40,6 @@ import { NotionMenus, notionMentions } from "./notion-menus";
 import { NotionToolbar } from "./notion-toolbar";
 import "./notion-page.css";
 
-const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
-
 const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
 
 // The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
@@ -114,8 +112,7 @@ export function NotionPage() {
     <StylePortal style="notion" palette={notionPalette}>
       <div
         data-style="notion"
-        className="style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink)"
-        style={{ fontFamily: FONT }}
+        className="style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)"
       >
         <Sidebar moved={moved} />
         <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">

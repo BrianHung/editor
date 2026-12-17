@@ -1,4 +1,4 @@
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { defineComposer, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
 import { defineMessageView, Message } from "@/components/message";
+import { Popover } from "@/components/ui/popover";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
@@ -59,18 +60,19 @@ function ActiveThread({ threads, onReply, avatar }: Pick<CommentThreadsProps, "t
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   return (
-    <Popover.Root open={!!thread} onOpenChange={(open) => !open && setActive(null)}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
+    <Popover open={!!thread} onOpenChange={(open) => !open && setActive(null)}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner
           anchor={comment?.anchor}
           side="bottom"
           align="start"
           sideOffset={8}
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="z-50"
+          className="isolate z-50"
         >
-          <Popover.Popup
+          <PopoverPrimitive.Popup
+            data-slot="comment-thread"
             aria-label="Comments"
             initialFocus={false}
             finalFocus={false}
@@ -78,8 +80,8 @@ function ActiveThread({ threads, onReply, avatar }: Pick<CommentThreadsProps, "t
           >
             {thread?.map(({ author, message }, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: a thread only grows at its end.
-              <article key={i} aria-label={`Comment by ${author}`} className="flex flex-col gap-1">
-                <header className="flex items-center gap-2">
+              <article key={i} data-slot="comment" aria-label={`Comment by ${author}`} className="flex flex-col gap-1">
+                <header data-slot="comment-header" className="flex items-center gap-2">
                   {avatar(author)}
                   <span className="font-medium">{author}</span>
                   <span className="text-editor-menu-muted text-xs">Just now</span>
@@ -92,10 +94,10 @@ function ActiveThread({ threads, onReply, avatar }: Pick<CommentThreadsProps, "t
                 <CommentComposer placeholder="Reply…" onSend={(message) => onReply(comment.id, message)} />
               </Editor.Root>
             )}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }
 
@@ -154,11 +156,17 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
   if (!container) return null;
   // In the page's scroller, so the counts scroll with their blocks.
   return createPortal(
-    <div aria-label="Comments in the margin" role="group" className="pointer-events-none absolute inset-x-0 top-0 hidden @min-[640px]:block">
+    <div
+      data-slot="comment-margin"
+      aria-label="Comments in the margin"
+      role="group"
+      className="pointer-events-none absolute inset-x-0 top-0 hidden @min-[640px]:block"
+    >
       {markers.map((marker) => (
         <button
           key={marker.ids[0] ?? "draft"}
           type="button"
+          data-slot="comment-marker"
           aria-label={`${marker.count} ${marker.count === 1 ? "comment" : "comments"}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setActive(marker.ids[0] ?? null)}

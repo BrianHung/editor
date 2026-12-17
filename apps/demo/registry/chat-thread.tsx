@@ -73,7 +73,7 @@ export interface SentFilesLook {
 export function SentFiles({ files, icon, kind, className }: SentFilesLook & { files: readonly SentAttachment[] | undefined }) {
   if (!files?.length) return null;
   return (
-    <ul aria-label="Files sent" className="flex flex-wrap justify-end gap-2 self-end">
+    <ul data-slot="sent-files" aria-label="Files sent" className="flex flex-wrap justify-end gap-2 self-end">
       {files.map((file) => {
         const name = (file.pasted && file.text?.split("\n").find((line) => line.trim())) || file.name;
         return (
@@ -114,16 +114,16 @@ export function ChatThread({ messages, extension, files, replyFooter }: ChatThre
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages]);
   return (
-    <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4">
+    <div ref={list} data-slot="chat-thread" className="min-h-0 flex-1 overflow-y-auto px-4">
       <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
         {messages.map((m, index) =>
           m.role === "user" ? (
-            <div key={m.id} className="flex flex-col gap-2">
+            <div key={m.id} data-slot="chat-thread-turn" data-role="user" className="flex flex-col gap-2">
               <SentFiles files={m.files} {...files} />
               {hasText(m) && <Message variant="bubble" extension={extension} content={m.doc} markdown={m.markdown} />}
             </div>
           ) : (
-            <div key={m.id}>
+            <div key={m.id} data-slot="chat-thread-turn" data-role="assistant">
               <Message extension={extension} markdown={m.markdown ?? ""} streaming={m.streaming} />
               {replyFooter?.(m, index === messages.length - 1)}
             </div>

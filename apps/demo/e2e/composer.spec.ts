@@ -37,7 +37,7 @@ for (const { name, viewport } of sizes)
         await expect(region.getByRole("button", { name: "Select ChatGPT model" })).toBeVisible({ visible: !phone });
         await region.getByLabel("Ask ChatGPT").click();
         await page.keyboard.type("A prompt long enough to run past the end of the first line of the box, ".repeat(phone ? 1 : 2));
-        await expect(composer).toHaveAttribute("data-multiline", "true");
+        await expect(composer).toHaveAttribute("data-multiline", "");
         const [text, plus] = [
           (await region.getByLabel("Ask ChatGPT").boundingBox())!,
           (await region.getByRole("button", { name: "Add files and more" }).boundingBox())!,
@@ -70,7 +70,7 @@ for (const { name, viewport } of sizes)
         await page.keyboard.type("From the box");
         await page.keyboard.press("Enter");
         await expect(region.getByText("From the box")).toBeVisible();
-        await expect(composer).toHaveAttribute("data-empty", "true");
+        await expect(composer).toHaveAttribute("data-empty", "");
       });
 
       test("Linear: ⌘Enter sends a comment; Enter starts a line", async ({ page }) => {
@@ -80,10 +80,10 @@ for (const { name, viewport } of sizes)
         await page.keyboard.type("First line");
         await page.keyboard.press("Enter");
         await page.keyboard.type("second");
-        await expect(composer).toHaveAttribute("data-multiline", "true");
+        await expect(composer).toHaveAttribute("data-multiline", "");
         await page.keyboard.press("ControlOrMeta+Enter");
         await expect(region.getByText("second")).toBeVisible();
-        await expect(composer).toHaveAttribute("data-empty", "true");
+        await expect(composer).toHaveAttribute("data-empty", "");
       });
 
       test("Notion and Linear comments: Edit opens the comment in a box with Cancel and Save; Escape cancels", async ({ page }) => {

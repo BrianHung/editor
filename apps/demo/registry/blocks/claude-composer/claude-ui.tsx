@@ -1,11 +1,11 @@
 import type { SFIconProps } from "sf-symbols-lib/monochrome";
 import type { ComponentType, ReactNode } from "react";
-import { lightDark as ld } from "@/components/ui/style-portal";
 
 export type Icon = ComponentType<SFIconProps>;
 
-export const TEXT = ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)");
-export const MUTED = ld("rgb(0 0 0 / 0.6)", "rgb(255 255 255 / 0.57)");
+/** The box's text, and its quieter labels (claude-composer.css). */
+export const TEXT = "text-(--claude-text)";
+export const MUTED = "text-(--claude-muted)";
 export const HOVER = "hover:bg-(--claude-button-hover)";
 
 /** Hover fills it; pressed, or open and hovered, fills it darker. */

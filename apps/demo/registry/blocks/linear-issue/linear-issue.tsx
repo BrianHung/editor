@@ -19,7 +19,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 import { palette } from "@/components/ui/color-palette";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { lightDark as ld, StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar as Avatar } from "@/components/ui/user-avatar";
 import { LinearMenus, linearMentionView } from "./linear-menus";
 import { LinearToolbar, linearKeys } from "./linear-toolbar";
@@ -63,7 +63,6 @@ const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 const commentExtension = union(defineComposer(), linearMentionView, linearKeys, sendOnModEnter(), newLineOnEnter(), defineMessage());
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
-const PANEL = ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)");
 const TITLE = "text-(--editor-menu-foreground)";
 const MUTED = "text-(--editor-menu-muted)";
 const DIVIDER = "border-(--editor-border)";
@@ -96,11 +95,7 @@ const COMMENTS: Comment[] = [
 export function LinearIssue() {
   return (
     <StylePortal style="linear" palette={palette}>
-      <div
-        data-style="linear"
-        className="style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground)"
-        style={{ background: PANEL }}
-      >
+      <div data-style="linear" className="style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground) bg-(--linear-panel)">
         <Breadcrumb />
         <div className="flex min-h-0 flex-1">
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">

@@ -38,7 +38,7 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   await page.keyboard.type("see @");
   const list = page.getByRole("listbox", { name: "Mention suggestions" });
   await expect(list.getByRole("group", { name: "Artifacts" })).toBeVisible();
-  await expect(list.getByRole("option").first()).toHaveAttribute("data-highlighted", "true");
+  await expect(list.getByRole("option").first()).toHaveAttribute("data-highlighted", "");
   // As measured in Claude: its left edge on the `@`'s, its bottom a pixel over the line.
   const at = await box.evaluate((el) => {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -56,7 +56,7 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   expect(Math.abs(card.x - at!.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(card.y + card.height - (at!.y - 1))).toBeLessThanOrEqual(1);
   await page.keyboard.press("ArrowDown");
-  await expect(list.getByRole("option", { name: "Winter mood board" })).toHaveAttribute("data-highlighted", "true");
+  await expect(list.getByRole("option", { name: "Winter mood board" })).toHaveAttribute("data-highlighted", "");
   await page.keyboard.press("Enter");
   await expect(box.locator("[data-node=mention][data-kind='page']")).toHaveText("Winter mood board");
   await page.keyboard.type("x");

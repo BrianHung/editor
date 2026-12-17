@@ -1,6 +1,9 @@
 /* The box's own parts' colors, beside the look's tokens (@editor-components/react/styles/claude.css). */
 @layer editor-components.styles {
   .style-claude {
+    /* The box's text and its quieter labels */
+    --claude-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --claude-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
     --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
     --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
     --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);

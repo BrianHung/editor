@@ -83,7 +83,7 @@ const ACTIONS = [SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThu
 const replyFooter = (m: ChatTurn, last: boolean) => (
   <>
     {!m.streaming && (
-      <div data-slot="reply-actions" className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
+      <div data-slot="reply-actions" className={`-ml-1.5 mt-2 flex items-center ${MUTED}`} aria-hidden>
         {ACTIONS.map((Icon, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
           <span key={i} className={`flex size-6 items-center justify-center rounded-[6px] ${HOVER}`}>
@@ -104,15 +104,13 @@ const replyFooter = (m: ChatTurn, last: boolean) => (
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
   const { messages, send, stop, streaming } = useSimulatedChat(view === "chat" ? CONVERSATION : [], REPLY);
   return (
-    <SceneFrame label="Claude" styleId="claude" className="flex-row" style={{ background: ld("#fff", "#191919"), borderColor: BORDER, color: TEXT }}>
+    <SceneFrame label="Claude" styleId="claude" className={`flex-row ${TEXT}`} style={{ background: ld("#fff", "#191919"), borderColor: BORDER }}>
       <Sidebar />
       {messages.length ? (
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex h-12 shrink-0 items-center gap-1.5 px-4 text-[14px]" aria-hidden>
-            <span className="truncate" style={{ color: TEXT }}>
-              Launch checklist
-            </span>
-            <SFChevronDown size={9} style={{ color: MUTED }} />
+            <span className={`truncate ${TEXT}`}>Launch checklist</span>
+            <SFChevronDown size={9} className={MUTED} />
             <span className="ml-auto flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 text-[14px]">
               <SFSquareAndArrowUp size={14} />
               Share
@@ -126,7 +124,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefi
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-4 pb-16">
           <div className="flex w-full max-w-[656px] flex-col items-center gap-6">
-            <h2 className="flex items-center gap-2.5 text-[32px] leading-[1.2] tracking-[-0.013em]" style={{ color: TEXT, fontFamily: SERIF, fontWeight: 360 }}>
+            <h2 className={`flex items-center gap-2.5 text-[32px] leading-[1.2] tracking-[-0.013em] ${TEXT}`} style={{ fontFamily: SERIF, fontWeight: 360 }}>
               <Spark size={30} />
               What can I help you with?
             </h2>
@@ -156,7 +154,7 @@ function Sidebar() {
       style={{ background: ld("#fafafa", "#1f1f1f"), borderRight: `0.5px solid ${BORDER}` }}
     >
       <div className="flex h-10 items-center gap-2 px-2.5 text-[18px]" style={{ fontFamily: SERIF, fontWeight: 500 }}>
-        <SFSidebarLeft size={15} style={{ color: MUTED }} />
+        <SFSidebarLeft size={15} className={MUTED} />
         Claude
       </div>
       {NAV.map(({ label, icon: Icon }, i) => (
@@ -165,9 +163,7 @@ function Sidebar() {
           {label}
         </div>
       ))}
-      <div className="mt-5 px-2.5 pb-1 text-[12px]" style={{ color: MUTED, fontWeight: 480 }}>
-        Recents
-      </div>
+      <div className={`mt-5 px-2.5 pb-1 font-[480] text-[12px] ${MUTED}`}>Recents</div>
       {RECENTS.map((r) => (
         <div key={r} className={row}>
           <span className="truncate">{r}</span>

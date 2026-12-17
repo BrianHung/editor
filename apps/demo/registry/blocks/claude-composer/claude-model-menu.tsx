@@ -92,7 +92,7 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
   return (
     <EditorMenu>
       <EditorMenuTrigger aria-label={`Model: ${label} ${effort}`} className={button}>
-        {label} <span style={{ color: MUTED }}>{effort}</span>
+        {label} <span className={MUTED}>{effort}</span>
       </EditorMenuTrigger>
       <EditorMenuContent side={side} align="end" className="w-[305px]">
         <ModelMenuItems options={MODELS} value={model} onValueChange={setModel} itemClassName={CHOICE} />
@@ -167,7 +167,7 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
 /** Under a conversation's box: the note on the left, the model and mode on the right. */
 export function ClaudeTools() {
   return (
-    <div className="flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px]" style={{ color: TEXT }}>
+    <div className={`flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px] ${TEXT}`}>
       {/* Too narrow for the note, it goes, as it does in Claude's narrow view. */}
       <span className="flex-1 font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>
         Claude is AI and can make mistakes.

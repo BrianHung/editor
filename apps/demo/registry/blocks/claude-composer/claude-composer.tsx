@@ -114,7 +114,7 @@ function Dictate() {
 function Microphone() {
   return (
     <EditorTooltip label="Microphone" side="top" className={TIP}>
-      <button type="button" aria-label="Microphone" className={cn(BUTTON, "-ml-1.5 h-7 w-3.5 rounded-[8px]")} style={{ color: MUTED }}>
+      <button type="button" aria-label="Microphone" className={cn(BUTTON, "-ml-1.5 h-7 w-3.5 rounded-[8px]", MUTED)}>
         <SFChevronDown size={8} />
       </button>
     </EditorTooltip>
@@ -166,12 +166,12 @@ function DockedBox({ box, children }: BoxProps) {
     >
       {/* Files above the line, on a row of their own while there are any. */}
       <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full">{pastedOrFile}</MessageComposer.Attachments>
-      <MessageComposer.Start className="flex-none" style={{ color: TEXT }}>
+      <MessageComposer.Start className={`flex-none ${TEXT}`}>
         <UploadingAddMenu />
       </MessageComposer.Start>
       {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
       <MessageComposer.Content className="py-[3.5px] pr-1.5 pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full" />
-      <MessageComposer.End className="gap-2 group-data-multiline/composer:ml-auto" style={{ color: TEXT }}>
+      <MessageComposer.End className={`gap-2 group-data-multiline/composer:ml-auto ${TEXT}`}>
         <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
           <VoiceWhileTyping />
           <Dictate />
@@ -192,7 +192,7 @@ function NewChatBox({ box, children }: BoxProps) {
       <MessageComposer.Attachments className="mx-1">{pastedOrFile}</MessageComposer.Attachments>
       <MessageComposer.Content className="pt-[3.3px]" />
       <MessageComposer.Footer>
-        <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
+        <MessageComposer.Start className={`gap-2 ${TEXT}`}>
           <UploadingAddMenu />
           {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
           <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
@@ -201,7 +201,7 @@ function NewChatBox({ box, children }: BoxProps) {
             <Microphone />
           </span>
         </MessageComposer.Start>
-        <MessageComposer.End className="gap-1" style={{ color: TEXT }}>
+        <MessageComposer.End className={`gap-1 ${TEXT}`}>
           <span className="hidden @max-[400px]/claude-box:contents">
             <ModelMenu />
           </span>
@@ -233,7 +233,7 @@ export function ClaudeComposer({ docked, ...props }: ClaudeBoxProps) {
         <ClaudeBox {...props} />
         <div className="flex items-center px-1.5 font-[435] text-[14px]">
           <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
-            Project <SFChevronDown size={9} style={{ color: MUTED }} />
+            Project <SFChevronDown size={9} className={MUTED} />
           </span>
           <span className="ml-auto flex items-center gap-0.5">
             {/* On a phone the model is in the box's row. */}

@@ -6,9 +6,10 @@ import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
 import { Editor, useCommand, useEditorState, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
-import { type ReactNode, useRef } from "react";
+import { type ComponentProps, type ReactNode, useRef } from "react";
 import { defineMessageView, Message } from "@/components/message";
 import { MessageComposer, useComposer } from "@/components/message-composer";
+import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -51,9 +52,10 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
   }, [turns, status, error]);
   return (
     <Editor.Root extension={composer}>
-      <div className={cn("flex min-h-0 flex-col gap-4", className)}>
+      <div data-slot="ai-chat" className={cn("flex min-h-0 flex-col gap-4", className)}>
         <div
           ref={log}
+          data-slot="ai-chat-log"
           role="log"
           aria-label="Conversation"
           onScroll={(e) => {
@@ -67,7 +69,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
             if (turn.role === "user") return <UserTurn key={turn.id} text={text} files={turn.parts.filter((part) => part.type === "file")} />;
             const streaming = busy && i === turns.length - 1;
             return (
-              <div key={turn.id} className="group/reply flex flex-col gap-1">
+              <div key={turn.id} data-slot="ai-chat-reply" className="group/reply flex flex-col gap-1">
                 {renderReply ? renderReply(text, streaming) : <Message extension={messages} markdown={text} streaming={streaming} />}
                 {!streaming && text && (
                   <CopyToComposer
@@ -79,15 +81,11 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
             );
           })}
           {error && (
-            <div role="alert" className="flex items-center gap-2 text-(--editor-muted) text-[13px]">
+            <div data-slot="ai-chat-error" role="alert" className="flex items-center gap-2 text-(--editor-muted) text-[13px]">
               Something went wrong.
-              <button
-                type="button"
-                onClick={() => regenerate()}
-                className="rounded-md px-2 py-1 font-medium text-(--editor-foreground) hover:bg-(--editor-toolbar-hover)"
-              >
+              <Button variant="ghost" size="sm" onClick={() => regenerate()}>
                 Try again
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -99,7 +97,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
 
 function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
   return (
-    <div className="flex flex-col items-end gap-1.5">
+    <div data-slot="ai-chat-turn" className="flex flex-col items-end gap-1.5">
       {files.length > 0 && (
         <div className="flex flex-wrap justify-end gap-1.5">
           {files.map((file, i) =>
@@ -166,23 +164,24 @@ export async function filePart({ file, src, type, name, preview }: SentAttachmen
  * Puts a reply in the message box as a paste of its Markdown is: its lists, quotes and code as nodes,
  * a table as its Markdown. In an empty box it is the draft; otherwise it goes in at the cursor. Inside `AiChat`.
  */
-export function CopyToComposer({ markdown: reply, className }: { markdown: string; className?: string | undefined }) {
+export function CopyToComposer({ markdown: reply, className, onClick, ...props }: ComponentProps<typeof Button> & { markdown: string }) {
   const run = useCommand();
   const { focus } = useComposer();
   return (
-    <button
-      type="button"
-      onClick={() => {
+    <Button
+      data-slot="copy-to-composer"
+      variant="ghost"
+      size="sm"
+      className={cn("text-(--editor-muted) transition-opacity", className)}
+      onClick={(event) => {
+        onClick?.(event);
         run((state, dispatch) => (dispatch?.(state.tr.replaceSelection(markdownSlice(state, reply)).scrollIntoView()), true));
         focus();
       }}
-      className={cn(
-        "inline-flex h-7 items-center gap-1 rounded-md px-2 text-(--editor-muted) text-[13px] transition-opacity hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground)",
-        className,
-      )}
+      {...props}
     >
-      <EditorIcons.copy className="size-3.5" />
+      <EditorIcons.copy />
       Copy to composer
-    </button>
+    </Button>
   );
 }
