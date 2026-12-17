@@ -192,12 +192,15 @@ export function flatten(extension: Extension, contents: ReadonlyMap<Compartment,
       if (!byNameFacets.has(part.facet)) return part;
       const given = names.get(part.facet) ?? new Map<string, number>();
       names.set(part.facet, given);
-      const record = Object.keys(part.value as Readonly<Record<string, unknown>>);
+      const record = Object.keys(recordOf(part));
       const hidden = record.filter((name) => (given.get(name) ?? level) > level);
       for (const name of record) if (!given.has(name)) given.set(name, level);
       return hidden.length ? without(part, hidden) : part;
     });
 }
+
+/** A record facet's input, which `byNameFacets` holds only facets of records for. */
+const recordOf = (part: Part): Readonly<Record<string, unknown>> => part.value as Readonly<Record<string, unknown>>;
 
 /** Parts with some names left out, one per part and names, so a configuration made again finds the same part. */
 const shadowed = new WeakMap<Part, Map<string, Part>>();
@@ -208,7 +211,7 @@ function without(part: Part, hidden: readonly string[]): Part {
   shadowed.set(part, made);
   let out = made.get(key);
   if (!out) {
-    const value = Object.fromEntries(Object.entries(part.value as Readonly<Record<string, unknown>>).filter(([name]) => !hidden.includes(name)));
+    const value = Object.fromEntries(Object.entries(recordOf(part)).filter(([name]) => !hidden.includes(name)));
     out = { facet: part.facet, value };
     made.set(key, out);
   }

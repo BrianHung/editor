@@ -20,11 +20,6 @@
     "why": "`htmlDocument`: a stand-in with only the four methods DOMSerializer calls, for rendering HTML without a DOM."
   },
   {
-    "file": "packages/core/src/config.ts",
-    "code": "schema as Schema<NodesOf<E>, MarksOf<E>>",
-    "why": "`typed`: an extension's node and mark names are in its type only, so the schema made from them can't be shown to have them."
-  },
-  {
     "file": "packages/autocomplete/src/react/use-autocomplete.ts",
     "code": "options as readonly CompletionOption<C>[]",
     "why": "`optionsAs`: the plugin keeps every source's options in one list, so the completion type an app's sources give can't come through its state."
@@ -83,5 +78,15 @@
     "file": "apps/demo/registry/media-controls.tsx",
     "code": "{ focusVisible: false } as FocusOptions",
     "why": "`focusTab`: TypeScript's DOM types (5.9) don't have `focusVisible` yet; browsers take it."
+  },
+  {
+    "file": "packages/core/src/config.ts",
+    "code": "part.value as Readonly<Record<string, unknown>>",
+    "why": "`recordOf`: a part of a record facet (`nodeSpecs`, `nodeComponents`) holds a record by name, which a list of every facet's parts can't type."
+  },
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "combine as Record<string, ((a: unknown, b: unknown) => unknown) | undefined>",
+    "why": "`combineConfig`: each merge function takes its own option's values, which the options gathered by name hold."
   }
 ]
