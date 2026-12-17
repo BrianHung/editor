@@ -1,6 +1,6 @@
 // .
-import { Extension } from "@editor-components/core";
-import { EditorState, Command } from "prosemirror-state";
+import { Extension, Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 interface CollaboratorIdentity {
     id: string;
     name: string;
@@ -14,10 +14,10 @@ interface CollaborationCursorsOptions {
     collaborators?: readonly Collaborator[] | undefined;
     idleAfter?: number | undefined;
 }
-declare const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension;
+declare function collaborationCursors({ collaborators, idleAfter }?: CollaborationCursorsOptions): Extension;
 declare function setCollaborators(collaborators: readonly Collaborator[]): Command;
 declare function collaboratorsOf(state: EditorState): readonly Collaborator[] | null;
-export { type CollaborationCursorsOptions, type Collaborator, type CollaboratorIdentity, collaboratorsOf, defineCollaborationCursors, setCollaborators };
+export { type CollaborationCursorsOptions, type Collaborator, type CollaboratorIdentity, collaborationCursors, collaboratorsOf, setCollaborators };
 
 // ./yjs
 import { Extension } from "@editor-components/core";
@@ -25,7 +25,7 @@ import { ySyncPlugin } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
-declare function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension;
+declare function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension;
 interface YjsCursorsOptions {
     awareness: Awareness;
     user?: {
@@ -34,14 +34,14 @@ interface YjsCursorsOptions {
     } | undefined;
     idleAfter?: number | undefined;
 }
-declare function defineYjsCursors({ awareness, user, idleAfter }: YjsCursorsOptions): Extension;
-declare function defineYjsPositions(): Extension;
-export { type YjsCursorsOptions, type YjsSyncOptions, defineYjsCursors, defineYjsPositions, defineYjsSync };
+declare function yjsCursors({ awareness, user, idleAfter }: YjsCursorsOptions): Extension;
+declare function yjsPositions(): Extension;
+export { type YjsCursorsOptions, type YjsSyncOptions, yjsCursors, yjsPositions, yjsSync };
 
 // ./loro
 import { Extension } from "@editor-components/core";
 import { CursorEphemeralStore, LoroSyncPluginProps } from "loro-prosemirror";
-declare function defineLoroSync(options: LoroSyncPluginProps): Extension;
+declare function loroSync(options: LoroSyncPluginProps): Extension;
 interface LoroCursorsOptions {
     store: CursorEphemeralStore;
     user?: {
@@ -50,8 +50,8 @@ interface LoroCursorsOptions {
     } | undefined;
     idleAfter?: number | undefined;
 }
-declare function defineLoroCursors({ store, user, idleAfter }: LoroCursorsOptions): Extension;
-export { type LoroCursorsOptions, defineLoroCursors, defineLoroSync };
+declare function loroCursors({ store, user, idleAfter }: LoroCursorsOptions): Extension;
+export { type LoroCursorsOptions, loroCursors, loroSync };
 
 // ./automerge
 import * as A from "@automerge/automerge/slim";
@@ -100,14 +100,14 @@ interface AutomergeCursorsOptions {
     } | undefined;
     idleAfter?: number | undefined;
 }
-declare function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter }: AutomergeCursorsOptions): Extension;
+declare function automergeCursors({ handle, path, adapter, presence, user, idleAfter }: AutomergeCursorsOptions): Extension;
 interface AutomergeSyncOptions<T = unknown> {
     handle: DocHandle<T>;
     path: A.Prop[];
     adapter: SchemaAdapter;
 }
-declare function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension;
-export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type AutomergeDocHandle, type AutomergePresence, type AutomergePresenceEvent, type AutomergeSyncOptions, defineAutomergeCursors, defineAutomergeSync };
+declare function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension;
+export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type AutomergeDocHandle, type AutomergePresence, type AutomergePresenceEvent, type AutomergeSyncOptions, automergeCursors, automergeSync };
 
 // ./react
 import { Collaborator } from "@editor-components/collaboration";

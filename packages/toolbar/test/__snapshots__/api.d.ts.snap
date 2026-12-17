@@ -1,15 +1,16 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { SelectionBookmark, EditorState, Command } from "prosemirror-state";
+import { Command } from "@editor-components/core";
+import { SelectionBookmark, EditorState } from "prosemirror-state";
 interface BubbleMenuState {
     dismissed: SelectionBookmark | null;
 }
 declare const toolbarFocusRequested: _editor_components_core.EffectType<null>;
 declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
 declare const closeBubbleMenu: Command;
-declare const focusToolbar: _editor_components_core.NamedCommand;
-declare function defineBubbleMenu(): _editor_components_core.Extension<never, never>;
-export { type BubbleMenuState, bubbleMenuOf, closeBubbleMenu, defineBubbleMenu, focusToolbar, toolbarFocusRequested };
+declare const focusToolbar: Command.Named;
+declare function bubbleMenu(): _editor_components_core.Extension;
+export { type BubbleMenuState, bubbleMenu, bubbleMenuOf, closeBubbleMenu, focusToolbar, toolbarFocusRequested };
 
 // ./react
 import * as react from "react";
@@ -17,8 +18,9 @@ import { ComponentProps, RefCallback, KeyboardEvent } from "react";
 import * as _base_ui_react_toolbar from "@base-ui/react/toolbar";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { useRender } from "@base-ui/react/use-render";
+import { Command } from "@editor-components/core";
 import { Attrs } from "prosemirror-model";
-import { Command, EditorState } from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import { VirtualAnchor } from "@editor-components/react";
 type RootProps = ComponentProps<typeof Toolbar.Root>;
 type GroupProps = ComponentProps<typeof Toolbar.Group>;

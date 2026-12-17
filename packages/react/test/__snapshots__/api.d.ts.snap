@@ -1,12 +1,13 @@
 // .
 import * as react from "react";
 import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect, RefCallback } from "react";
-import { EditorMode, Extension, Content as Content$1, Priority, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
+import { EditorMode, Extension, Content as Content$1, Command, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
-import { EditorState, Transaction, Command } from "prosemirror-state";
+import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
 import { Schema, Node } from "prosemirror-model";
+export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
     unstyled?: boolean | undefined;
@@ -29,7 +30,7 @@ interface RootProps {
     mode?: EditorMode | undefined;
     children?: ReactNode | undefined;
 }
-declare function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode, children }: RootProps): react.JSX.Element;
+declare function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode, children }: RootProps): react.JSX.Element;
 interface StaticProps {
     extension: Extension;
     schema?: Schema | undefined;
@@ -59,9 +60,9 @@ declare function useCommand(): (command: Command) => boolean;
 declare function useCommandEffect(make: () => Command | null | undefined, deps: DependencyList): void;
 declare function useExtension(extension: Extension | null | undefined): void;
 interface UseKeymapOptions {
-    priority?: Priority | undefined;
+    prec?: ((extension: Extension) => Extension) | undefined;
 }
-declare function useKeymap(keys: KeyBindings, { priority }?: UseKeymapOptions): void;
+declare function useKeymap(keys: KeyBindings, { prec }?: UseKeymapOptions): void;
 declare function useCompartment(compartment: Compartment, extension: Extension): void;
 declare function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void;
 declare function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void;
@@ -73,8 +74,6 @@ declare module "@editor-components/core" {
 }
 type NodeProps = NodeViewComponentProps["nodeProps"];
 declare function useNodeProps(): NodeProps;
-declare function defineNodeComponents(components: Readonly<Record<string, ComponentType<NodeViewComponentProps>>>): Extension;
-declare function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension;
 interface VirtualAnchor {
     getBoundingClientRect: () => DOMRect;
     contextElement?: Element | undefined;
@@ -119,7 +118,7 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, defineMarkComponents, defineNodeComponents, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePortalContainer };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePortalContainer };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

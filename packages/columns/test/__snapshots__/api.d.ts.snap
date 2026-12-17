@@ -1,6 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, EditorState } from "prosemirror-state";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 type ColumnSide = "left" | "right";
 declare const insertColumns: (count: number) => Command;
 declare const wrapInColumns: (count: number) => Command;
@@ -22,8 +23,11 @@ interface ColumnWidthsPreview {
 }
 declare const columnWidthsPreviewOf: (state: EditorState) => ColumnWidthsPreview | null;
 declare const previewColumnWidths: (widths: readonly number[] | null, pos?: number) => Command;
-declare function defineColumns(): _editor_components_core.Extension<"column_list" | "column", never>;
-export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns };
+declare function columns(): _editor_components_core.Extension;
+declare namespace columns {
+    var markdown: _editor_components_core.Extension;
+}
+export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columnWidthsPreviewOf, columns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns };
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";
@@ -47,8 +51,3 @@ interface UseColumnResize {
     };
 }
 export { type ColumnGap, type UseColumnResize, useColumnResize };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-declare const defineColumnsMarkdown: () => _editor_components_core.Extension<never, never>;
-export { defineColumnsMarkdown };

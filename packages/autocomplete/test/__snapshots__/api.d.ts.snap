@@ -1,7 +1,6 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { NamedCommand, Extension } from "@editor-components/core";
-import { EditorState, Command } from "prosemirror-state";
+import { Command, Extension, Facet } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 declare class CompletionContext {
     readonly state: EditorState;
@@ -112,23 +111,23 @@ interface CompletionListOptions {
 }
 declare const setCompletionList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => Command;
 declare const completionKeys: {
-    start: NamedCommand;
-    next: NamedCommand;
-    previous: NamedCommand;
-    nextInRow: NamedCommand;
-    previousInRow: NamedCommand;
-    nextPage: NamedCommand;
-    previousPage: NamedCommand;
-    pick: NamedCommand;
-    close: NamedCommand;
-    openSubmenu: NamedCommand;
-    closeSubmenu: NamedCommand;
-    keepCaret: NamedCommand;
+    start: Command.Named;
+    next: Command.Named;
+    previous: Command.Named;
+    nextInRow: Command.Named;
+    previousInRow: Command.Named;
+    nextPage: Command.Named;
+    previousPage: Command.Named;
+    pick: Command.Named;
+    close: Command.Named;
+    openSubmenu: Command.Named;
+    closeSubmenu: Command.Named;
+    keepCaret: Command.Named;
 };
 declare function autocompleteOf(state: EditorState): AutocompleteState | null;
-declare const completionSources: _editor_components_core.Facet<CompletionSource, readonly CompletionSource[]>;
-declare function defineAutocomplete({ sources, ...options }?: AutocompleteOptions): Extension;
-export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, closeCompletion, completionKeys, completionOptionId, completionSources, defineAutocomplete, highlightCompletion, matchKeyword, matchLabel, openCompletion, openCompletionWith, setCompletionList };
+declare const completionSource: Facet<CompletionSource, readonly CompletionSource[]>;
+declare function autocompletion({ sources, ...options }?: AutocompleteOptions): Extension;
+export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, autocompletion, closeCompletion, completionKeys, completionOptionId, completionSource, highlightCompletion, matchKeyword, matchLabel, openCompletion, openCompletionWith, setCompletionList };
 
 // ./react
 import * as react from "react";

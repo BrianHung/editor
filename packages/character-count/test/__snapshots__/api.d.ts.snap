@@ -21,8 +21,8 @@ interface CharacterCountState extends CharacterCount {
     maxWords: number | null;
 }
 declare function characterCountOf(state: EditorState): CharacterCountState;
-declare function defineCharacterCount(options?: CharacterCountOptions): Extension;
-export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCountOf, countText, defineCharacterCount, selectionCountOf };
+declare function characterCount(options?: CharacterCountOptions): Extension;
+export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCount, characterCountOf, countText, selectionCountOf };
 
 // ./react
 import { CharacterCountState } from "@editor-components/character-count";

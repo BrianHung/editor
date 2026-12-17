@@ -1,6 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
+import { Command } from "@editor-components/core";
 type TableAxis = "row" | "column";
 interface TableResize {
     row?: number | undefined;
@@ -43,17 +43,21 @@ interface TableOptions {
     minColumnWidth?: number | undefined;
     stickyHeader?: boolean | undefined;
 }
-declare function defineTable({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension<"table" | "table_row" | "table_cell" | "table_header", never>;
-export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, toggleTableHeader };
+declare function table({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension;
+declare namespace table {
+    var markdown: _editor_components_core.Extension;
+}
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, table, toggleTableHeader };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";
 import * as react from "react";
 import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
-import { TableAxis, TableLine } from "@editor-components/table";
+import { TableAxis, TableLine, TableOptions } from "@editor-components/table";
 import { useRender } from "@base-ui/react/use-render";
 import { VirtualAnchor } from "@editor-components/react";
-import { Command } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
 interface HoveredTable {
     pos: number;
     rect: DOMRect;
@@ -146,9 +150,8 @@ interface TableControlsLabels {
     addColumn: string;
 }
 declare const TableControlsLabels: react.Context<Partial<TableControlsLabels>>;
-export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, TableControlsLabels, type TableDragProps, type TableLineCommand, type TableMenuChange, type TableMove, type UseTableControls, tableAnchor, useTableControls };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-declare const defineTableMarkdown: () => _editor_components_core.Extension<never, never>;
-export { defineTableMarkdown };
+declare function table(options?: TableOptions): _editor_components_core.Extension;
+declare namespace table {
+    var views: _editor_components_core.Extension;
+}
+export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, TableControlsLabels, type TableDragProps, type TableLineCommand, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };

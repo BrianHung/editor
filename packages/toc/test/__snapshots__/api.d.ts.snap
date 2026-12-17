@@ -1,8 +1,9 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
 import { NodeType, NodeSpec } from "prosemirror-model";
-import { EditorState, Command } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 interface Heading {
     readonly id: string | null;
     readonly level: number;
@@ -29,15 +30,18 @@ declare const tableOfContentsAttrsOf: (of: {
 declare const tableOfContentsSpec: NodeSpec;
 declare const insertTableOfContents: Command;
 declare const setTableOfContentsColor: (color: string | null, pos?: number) => Command;
-declare function defineTableOfContents(): _editor_components_core.Extension<"table_of_contents", never>;
-export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, defineTableOfContents, headingPosOf, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContentsAttrsOf, tableOfContentsSpec };
+declare function tableOfContents(): _editor_components_core.Extension;
+declare namespace tableOfContents {
+    var markdown: _editor_components_core.Extension;
+}
+export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, headingPosOf, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContents, tableOfContentsAttrsOf, tableOfContentsSpec };
 
 // ./react
-import * as _editor_components_core from "@editor-components/core";
-import { NodeViewComponentProps } from "@editor-components/react";
 import { Heading, ScrollToHeadingOptions } from "@editor-components/toc";
 import * as react from "react";
 import { CSSProperties, MouseEvent, ComponentType } from "react";
+import { NodeViewComponentProps } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
 interface UseActiveHeadingOptions {
     headings: readonly Heading[];
     line?: number | undefined;
@@ -74,10 +78,8 @@ interface TableOfContentsViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
     filter?: ((heading: Heading) => boolean) | undefined;
 }
-declare function defineTableOfContentsViews({ component, filter }?: TableOfContentsViewsOptions): _editor_components_core.Extension<never, never>;
-export { TableOfContentsLabels, TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, defineTableOfContentsViews, useActiveHeading, useHeadings, useTableOfContents };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-declare const defineTableOfContentsMarkdown: () => _editor_components_core.Extension<never, never>;
-export { defineTableOfContentsMarkdown };
+declare function tableOfContents(options?: TableOfContentsViewsOptions): _editor_components_core.Extension;
+declare namespace tableOfContents {
+    var views: ({ component, filter }?: TableOfContentsViewsOptions) => _editor_components_core.Extension;
+}
+export { TableOfContentsLabels, TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, tableOfContents, useActiveHeading, useHeadings, useTableOfContents };

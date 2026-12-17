@@ -1,15 +1,15 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Extension } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
 import { NodeSpec, Node } from "prosemirror-model";
-import { Command, EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Extension } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 declare const codeFigureSpec: NodeSpec;
 declare const codeCaptionSpec: NodeSpec;
 declare const setCodeCaption: (caption: string | null, pos?: number) => Command;
-declare const toggleCodeCaption: _editor_components_core.NamedCommand;
+declare const toggleCodeCaption: Command.Named;
 declare const toggleCodeCaptionAt: (pos: number) => Command;
-declare const exitCodeCaption: _editor_components_core.NamedCommand;
+declare const exitCodeCaption: Command.Named;
 declare function targetCodeBlock(state: EditorState, pos?: number): {
     pos: number;
     node: Node;
@@ -27,8 +27,8 @@ declare const codeBlockAttrsOf: (of: {
     };
 }>;
 declare const codeBlockSpec: NodeSpec;
-declare const setCodeBlock: _editor_components_core.NamedCommand;
-declare const exitCodeBlock: _editor_components_core.NamedCommand;
+declare const setCodeBlock: Command.Named;
+declare const exitCodeBlock: Command.Named;
 declare const setCodeLanguage: (language: string, pos?: number) => Command;
 declare const indentCodeLines: (unit: string) => Command;
 declare const indentCode: Command;
@@ -53,6 +53,9 @@ declare const closeCodeLanguageMenu: Command;
 declare const setCodeWrap: (wrap: boolean, pos?: number) => Command;
 declare const toggleCodeWrap: Command;
 declare const toggleCodeWrapAt: (pos: number) => Command;
+declare const leaveCodeOnTripleEnter: () => Extension;
+declare const leaveCodeOnClosingFence: () => Extension;
+declare const leaveCodeOnArrowDown: () => Extension;
 interface CodeBlockOptions {
     defaultLanguage?: string | (() => string) | undefined;
     pasteFromEditor?: "code" | "lines" | undefined;
@@ -61,20 +64,20 @@ interface CodeBlockOptions {
     indentUnit?: string | null | undefined;
     captions?: boolean | undefined;
 }
-declare const leaveCodeOnTripleEnter: () => Extension;
-declare const leaveCodeOnClosingFence: () => Extension;
-declare const leaveCodeOnArrowDown: () => Extension;
-declare function defineCodeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension<"code_block" | "code_figure" | "code_caption", never>;
-export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockAttrsOf, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguageLabel, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, leaveCodeOnArrowDown, leaveCodeOnClosingFence, leaveCodeOnTripleEnter, newlineKeepingIndent, normalizeCodeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+declare function codeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension;
+declare namespace codeBlock {
+    var markdown: ({ captions }?: Pick<CodeBlockOptions, "captions">) => Extension;
+}
+export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockAttrsOf, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguageLabel, codeLanguages, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, leaveCodeOnArrowDown, leaveCodeOnClosingFence, leaveCodeOnTripleEnter, newlineKeepingIndent, normalizeCodeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
-import * as _editor_components_core from "@editor-components/core";
 import * as react from "react";
 import { ComponentType } from "react";
 import { Node } from "prosemirror-model";
-import { CodeLanguage } from "@editor-components/code-block";
+import { CodeLanguage, CodeBlockOptions } from "@editor-components/code-block";
 import { CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { useRender } from "@base-ui/react/use-render";
+import * as _editor_components_core from "@editor-components/core";
 interface CodeBlockLabels {
     plainText: string;
     language: string;
@@ -130,13 +133,8 @@ interface CodeBlockViewOptions {
     preview?: ComponentType | undefined;
     lineNumbers?: boolean | undefined;
 }
-declare function defineCodeBlockViews({ header, preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
-export { parts as CodeBlock, CodeBlockHeader, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-interface CodeBlockMarkdownOptions {
-    captions?: boolean | undefined;
+declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewOptions): _editor_components_core.Extension;
+declare namespace codeBlock {
+    var views: ({ header, preview, lineNumbers }?: CodeBlockViewOptions) => _editor_components_core.Extension;
 }
-declare const defineCodeBlockMarkdown: ({ captions }?: CodeBlockMarkdownOptions) => _editor_components_core.Extension<never, never>;
-export { type CodeBlockMarkdownOptions, defineCodeBlockMarkdown };
+export { parts as CodeBlock, CodeBlockHeader, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };

@@ -1,7 +1,6 @@
 // .
-import { Filled, Extension } from "@editor-components/core";
+import { Filled, Command, Extension } from "@editor-components/core";
 import { Node, NodeSpec } from "prosemirror-model";
-import { Command } from "prosemirror-state";
 declare const mentionAttrsOf: (node: Node) => Filled<MentionAttrs>;
 interface MentionAttrs {
     id: string;
@@ -25,17 +24,17 @@ interface MentionSpecOptions {
     selectable?: boolean | undefined;
 }
 declare function mentionSpec({ kinds, selectable }?: MentionSpecOptions): NodeSpec;
+declare const insertMention: (attrs: MentionAttrs, range?: {
+    from: number;
+    to: number;
+}) => Command;
+declare const unmentionBackward: Command;
 interface LinkMetadata {
     title: string;
     icon?: string | null | undefined;
 }
 type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
 type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
-declare const insertMention: (attrs: MentionAttrs, range?: {
-    from: number;
-    to: number;
-}) => Command;
-declare const unmentionBackward: Command;
 interface MentionsOptions {
     kinds?: Record<string, MentionKind> | undefined;
     resolvePage?: ResolvePage | undefined;
@@ -43,13 +42,16 @@ interface MentionsOptions {
     backspace?: "delete" | "select" | "text" | undefined;
     selectable?: boolean | undefined;
 }
-declare function defineMentions({ kinds, resolvePage, resolveLink, backspace, selectable, }?: MentionsOptions): Extension<"mention", never>;
-export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionSpec, unmentionBackward };
+declare function mentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): Extension;
+declare namespace mentions {
+    var markdown: ({ kinds }?: Pick<MentionsOptions, "kinds">) => Extension;
+}
+export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, insertMention, mentionAttrsOf, mentionSpec, mentions, unmentionBackward };
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";
-import { Filled } from "@editor-components/core";
-import { EditorState, Command } from "prosemirror-state";
+import { Filled, Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import { MentionAttrs } from "@editor-components/mentions";
 declare function toISODate(date: Date): string;
@@ -123,17 +125,17 @@ declare const insertToday: Command;
 interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
-declare function defineDateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension<never, never>;
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, openDatePickerAt, setMentionDate, toISODate };
+declare function dateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension;
+export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, dateMentions, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, openDatePickerAt, setMentionDate, toISODate };
 
 // ./react
-import * as _editor_components_core from "@editor-components/core";
-import { Filled } from "@editor-components/core";
 import * as react from "react";
 import { FocusEvent, ReactNode } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
+import { Filled } from "@editor-components/core";
+import { MentionsOptions } from "@editor-components/mentions";
 declare const DateMentionView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare function defineDateMentionViews(): _editor_components_core.Extension<never, never>;
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
 interface DateValue {
     date: string;
@@ -158,6 +160,13 @@ type DateChange = {
 } | {
     timeZone: string | null;
 };
+interface DateMentionsOptions {
+    locale?: Intl.LocalesArgument | undefined;
+}
+declare function dateMentions(options?: DateMentionsOptions): _editor_components_core.Extension;
+declare namespace dateMentions {
+    var views: _editor_components_core.Extension;
+}
 interface UseDatePicker {
     open: boolean;
     value: Filled<DateValue> | null;
@@ -182,14 +191,8 @@ type MentionViewProps = NodeViewComponentProps & {
     labelElement?: ReactNode | undefined;
 };
 declare const MentionView: react.ForwardRefExoticComponent<Omit<MentionViewProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare function defineMentionViews(): _editor_components_core.Extension<never, never>;
-export { DateMentionView, MentionView, type MentionViewProps, type UseDatePicker, defineDateMentionViews, defineMentionViews, useDatePicker };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-import { MentionKind } from "@editor-components/mentions";
-interface MentionsMarkdownOptions {
-    kinds?: Record<string, MentionKind> | undefined;
+declare function mentions(options?: MentionsOptions): _editor_components_core.Extension;
+declare namespace mentions {
+    var views: _editor_components_core.Extension;
 }
-declare const defineMentionsMarkdown: ({ kinds }?: MentionsMarkdownOptions) => _editor_components_core.Extension<never, never>;
-export { type MentionsMarkdownOptions, defineMentionsMarkdown };
+export { DateMentionView, MentionView, type MentionViewProps, type UseDatePicker, dateMentions, mentions, useDatePicker };

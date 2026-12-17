@@ -95,8 +95,8 @@ declare const codeTokens: {
 };
 type CodeToken = keyof typeof codeTokens;
 declare const cssVariablesTheme: CodeTheme;
-declare function defineCodeHighlights(options: CodeHighlightsOptions): Extension;
-export { type CodeHighlighter, type CodeHighlightsOptions, type CodeLexer, type CodeTheme, type CodeToken, cssVariablesTheme, defineCodeHighlights };
+declare function codeHighlights(options: CodeHighlightsOptions): Extension;
+export { type CodeHighlighter, type CodeHighlightsOptions, type CodeLexer, type CodeTheme, type CodeToken, codeHighlights, cssVariablesTheme };
 
 // ./languages
 interface CodeLexer {

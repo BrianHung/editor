@@ -1,7 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
 import { EmojiRecord, EmojiStore } from "@emoji-components/core";
-import { Command } from "prosemirror-state";
 import { Completion } from "@editor-components/autocomplete";
 declare const insertEmoji: (emoji: string, range?: {
     from: number;
@@ -30,13 +30,13 @@ interface EmojiCompletionsOptions {
     rank?: EmojiRank | undefined;
     keywords?: EmojiKeywords | undefined;
 }
-declare function defineEmojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension<never, never>;
+declare function emojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension;
 interface EmojiOptions {
     store?: EmojiStore | undefined;
     lazy?: boolean | undefined;
 }
-declare function defineEmoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension<never, never>;
-export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRank, defineEmoji, defineEmojiCompletions, insertEmoji };
+declare function emoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension;
+export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRank, emoji, emojiCompletions, insertEmoji };
 
 // ./react
 import { EmojiCompletionsOptions } from "@editor-components/emoji";

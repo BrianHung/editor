@@ -1,6 +1,14 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { EditorState, Command } from "prosemirror-state";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+interface PageTitleOptions {
+    placeholder?: string | undefined;
+}
+declare function pageTitle({ placeholder }?: PageTitleOptions): _editor_components_core.Extension;
+declare namespace pageTitle {
+    var markdown: _editor_components_core.Extension;
+}
 type PageFont = "default" | "serif" | "mono";
 declare const pageFonts: readonly PageFont[];
 interface PageAttrs {
@@ -11,15 +19,14 @@ interface PageAttrs {
     font: PageFont;
     smallText: boolean;
 }
-interface PageTitleOptions {
-    placeholder?: string | undefined;
-}
-declare function definePageTitle({ placeholder }?: PageTitleOptions): _editor_components_core.Extension<"doc" | "title", never>;
-declare const pageTitleOf: (state: EditorState) => string | null;
 declare const pageAttrsOf: (state: EditorState) => PageAttrs;
 declare const setPageAttrs: (attrs: Partial<PageAttrs>) => Command;
-declare function definePageAttrs(): _editor_components_core.Extension<never, never>;
-export { type PageAttrs, type PageFont, type PageTitleOptions, definePageAttrs, definePageTitle, pageAttrsOf, pageFonts, pageTitleOf, setPageAttrs };
+declare const pageTitleOf: (state: EditorState) => string | null;
+declare function pageAttrs(): _editor_components_core.Extension;
+declare namespace pageAttrs {
+    var markdown: _editor_components_core.Extension;
+}
+export { type PageAttrs, type PageFont, type PageTitleOptions, pageAttrs, pageAttrsOf, pageFonts, pageTitle, pageTitleOf, setPageAttrs };
 
 // ./react
 import * as react from "react";
@@ -65,8 +72,3 @@ declare namespace parts {
     export { parts_Cover as Cover, type parts_CoverProps as CoverProps, parts_Icon as Icon, type parts_IconProps as IconProps, parts_Root as Root, type parts_RootProps as RootProps };
 }
 export { parts as PageHeader, PageHeaderLabels, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-declare const definePageMarkdown: () => _editor_components_core.Extension<never, never>;
-export { definePageMarkdown };

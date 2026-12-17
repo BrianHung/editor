@@ -1,18 +1,16 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Extension } from "@editor-components/core";
-import { MarkdownSerializer, ParseSpec, MarkdownParser, MarkdownSerializerState } from "prosemirror-markdown";
-export { MarkdownSerializer, MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
-import { Node, Schema, Slice, Mark } from "prosemirror-model";
+import { MarkdownSerializer, ParseSpec, MarkdownParser } from "prosemirror-markdown";
+export { MarkdownSerializer } from "prosemirror-markdown";
+import { Node, Schema, Slice } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
-import { MarkdownIt, Token } from "markdown-it";
-export { StateCore, Token } from "markdown-it";
+import { MarkdownIt } from "markdown-it";
 interface MarkdownPasteOptions {
     test?: ((text: string) => boolean) | undefined;
 }
 declare const looksLikeMarkdown: (text: string) => boolean;
-declare function defineMarkdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension<never, never>;
-declare function defineMarkdownCopy(): _editor_components_core.Extension<never, never>;
+declare function markdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension;
+declare function markdownCopy(): _editor_components_core.Extension;
 type NodeSerializer = MarkdownSerializer["nodes"][string];
 type MarkSerializerSpec = MarkdownSerializer["marks"][string];
 type MarkdownItPlugin = (md: MarkdownIt) => void;
@@ -30,8 +28,6 @@ interface MarkdownRule {
     escapeAfter?: Readonly<Record<string, RegExp>> | undefined;
     frontMatter?: FrontMatterRule | undefined;
 }
-declare const markdownRules: _editor_components_core.Facet<MarkdownRule, readonly MarkdownRule[]>;
-declare const defineMarkdown: (rule: MarkdownRule) => Extension;
 declare class Markdown {
     readonly schema: Schema;
     readonly serializer: MarkdownSerializer;
@@ -42,17 +38,22 @@ declare class Markdown {
 }
 declare function markdownOf(state: EditorState): Markdown;
 declare const markdownSlice: (state: EditorState, text: string) => Slice;
-type Flank = "space" | "punctuation" | "word" | "other";
-declare function delimiterFlanks(state: MarkdownSerializerState, mark: Mark, parent: Node, index: number): {
-    open: [
-        Flank,
-        Flank
-    ];
-    close: [
-        Flank,
-        Flank
-    ];
-} | null;
+interface MarkdownStream {
+    readonly text: string;
+    readonly doc: Node;
+    push(chunk: string): Node;
+    done(): Node;
+}
+declare function streamMarkdown(markdown: Markdown): MarkdownStream;
+export { Markdown, type MarkdownPasteOptions, type MarkdownStream, looksLikeMarkdown, markdownCopy, markdownOf, markdownPaste, markdownSlice, streamMarkdown };
+
+// ./rules
+import { Facet } from "@editor-components/core";
+import { Token, MarkdownIt } from "markdown-it";
+export { StateCore, Token } from "markdown-it";
+import { MarkdownSerializerState, MarkdownSerializer, ParseSpec } from "prosemirror-markdown";
+export { MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
+import { Node, Mark } from "prosemirror-model";
 type AttrValue = string | number | boolean | null | undefined;
 declare function formatAttrs(attrs: Readonly<Record<string, AttrValue>>): string;
 declare function parseAttrs(text: string): Record<string, string>;
@@ -71,11 +72,33 @@ declare function closedBefore(state: MarkdownSerializerState): string;
 declare const skipBlankLine: (state: MarkdownSerializerState) => void;
 declare function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string;
 declare function writeContainer(state: MarkdownSerializerState, node: Node, name: string, attrs: Readonly<Record<string, AttrValue>>, body?: (state: MarkdownSerializerState) => void): void;
-interface MarkdownStream {
-    readonly text: string;
-    readonly doc: Node;
-    push(chunk: string): Node;
-    done(): Node;
+type Flank = "space" | "punctuation" | "word" | "other";
+declare function delimiterFlanks(state: MarkdownSerializerState, mark: Mark, parent: Node, index: number): {
+    open: [
+        Flank,
+        Flank
+    ];
+    close: [
+        Flank,
+        Flank
+    ];
+} | null;
+type NodeSerializer = MarkdownSerializer["nodes"][string];
+type MarkSerializerSpec = MarkdownSerializer["marks"][string];
+type MarkdownItPlugin = (md: MarkdownIt) => void;
+interface FrontMatterRule {
+    write?: ((doc: Node) => Readonly<Record<string, unknown>> | null) | undefined;
+    read?: ((doc: Node, data: Readonly<Record<string, unknown>>) => Node) | undefined;
 }
-declare function streamMarkdown(markdown: Markdown): MarkdownStream;
-export { type AttrValue, type Flank, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closedBefore, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, skipBlankLine, streamMarkdown, tokenAttrs, writeContainer };
+interface MarkdownRule {
+    nodes?: Readonly<Record<string, NodeSerializer>> | undefined;
+    containers?: Readonly<Record<string, true | ((node: Node) => boolean)>> | undefined;
+    marks?: Readonly<Record<string, MarkSerializerSpec>> | undefined;
+    tokens?: Readonly<Record<string, ParseSpec>> | undefined;
+    plugins?: readonly MarkdownItPlugin[] | undefined;
+    escape?: RegExp | undefined;
+    escapeAfter?: Readonly<Record<string, RegExp>> | undefined;
+    frontMatter?: FrontMatterRule | undefined;
+}
+declare const markdownRules: Facet<MarkdownRule, readonly MarkdownRule[]>;
+export { type AttrValue, type Flank, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, type MarkdownItPlugin, type MarkdownRule, type NodeSerializer, closedBefore, closingToken, container, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, markdownRules, parseAttrs, skipBlankLine, tokenAttrs, writeContainer };

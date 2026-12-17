@@ -1,31 +1,4 @@
 // .
-import { Extension, NodesOf, MarksOf } from "@editor-components/core";
-import { BlockKeysOptions } from "@editor-components/extensions/block-keys";
-import { BlockquoteOptions } from "@editor-components/extensions/blockquote";
-import { ClipboardOptions } from "@editor-components/extensions/clipboard";
-import { CodeBlockOptions } from "@editor-components/code-block";
-import { ColorOptions } from "@editor-components/extensions/color";
-import { HistoryOptions } from "@editor-components/extensions/history";
-interface BasicExtensionOptions {
-    blockquote?: BlockquoteOptions | undefined;
-    codeBlock?: CodeBlockOptions | undefined;
-    blockKeys?: BlockKeysOptions | undefined;
-    color?: ColorOptions | undefined;
-    clipboard?: ClipboardOptions | undefined;
-    lists?: "nested" | "flat" | undefined;
-    history?: HistoryOptions | undefined;
-}
-declare const blocksBeforeLists: () => Extension<"doc" | "text" | "paragraph" | "heading", never>;
-declare const rest: ({ blockquote, codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) => Extension<"blockquote" | "toggle_heading" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
-declare const flatLists: (toggleTrigger: ">" | null) => Extension<"list", never>;
-declare const nestedLists: (toggleTrigger: ">" | null) => Extension<"bullet_list" | "ordered_list" | "list_item" | "toggle_list" | "checklist_item", never>;
-type Parts<Lists> = ReturnType<typeof blocksBeforeLists> | ReturnType<typeof rest> | (Lists extends "flat" ? ReturnType<typeof flatLists> : ReturnType<typeof nestedLists>);
-type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> = Extension<NodesOf<Parts<Lists>>, MarksOf<Parts<Lists>>>;
-declare function defineBasicExtension(options: BasicExtensionOptions & {
-    lists: "flat";
-}): BasicExtension<"flat">;
-declare function defineBasicExtension(options?: BasicExtensionOptions & {
-    lists?: "nested" | undefined;
-}): BasicExtension<"nested">;
-declare function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
-export { type BasicExtension, type BasicExtensionOptions, defineBasicExtension };
+import { Extension } from "@editor-components/core";
+declare function basicSetup(): Extension;
+export { basicSetup };

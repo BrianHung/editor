@@ -1,7 +1,7 @@
 // .
-import { Command, EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { Extension, Content } from "@editor-components/core";
+import { Command, Extension, Content } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 interface Change {
     id: string;
     kind: "insert" | "delete" | "replace" | "format";
@@ -19,7 +19,7 @@ declare const selectChange: (id: string) => Command;
 declare const goToChange: (direction: 1 | -1) => Command;
 declare const undoAcceptChange: Command;
 declare const redoAcceptChange: Command;
-declare function defineReview(): Extension;
+declare function review(): Extension;
 declare function showReview(before: Content): Command;
 declare const hideReview: Command;
 declare const blocksReplacedReasons: {
@@ -41,9 +41,9 @@ interface SuggestionsOptions {
     generateId?: (() => string) | undefined;
     onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
 }
-declare function defineSuggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension<never, "insertion" | "deletion" | "modification">;
+declare function suggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension;
 declare const proposeEdit: (command: Command) => Command;
-export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type SuggestionsOptions, acceptAllChanges, acceptChange, blocksReplaced, blocksReplacedReasons, changesOf, currentChangeOf, defineReview, defineSuggestions, goToChange, hideReview, proposeEdit, redoAcceptChange, rejectAllChanges, rejectChange, selectChange, showReview, undoAcceptChange };
+export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type SuggestionsOptions, acceptAllChanges, acceptChange, blocksReplaced, blocksReplacedReasons, changesOf, currentChangeOf, goToChange, hideReview, proposeEdit, redoAcceptChange, rejectAllChanges, rejectChange, review, selectChange, showReview, suggestions, undoAcceptChange };
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";

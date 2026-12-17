@@ -1,6 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, EditorState } from "prosemirror-state";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 export { findNext, findPrev } from "prosemirror-search";
 interface FindOptions {
     caseSensitive: boolean;
@@ -28,8 +29,8 @@ declare const setFindReplacement: (replacement: string) => Command;
 declare const replaceMatch: Command;
 declare const replaceAllMatches: Command;
 declare const closeFind: Command;
-declare function defineFind(): _editor_components_core.Extension<never, never>;
-export { type FindMatch, type FindOptions, type FindState, closeFind, defineFind, findOf, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement };
+declare function find(): _editor_components_core.Extension;
+export { type FindMatch, type FindOptions, type FindState, closeFind, find, findOf, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement };
 
 // ./react
 import * as react from "react";

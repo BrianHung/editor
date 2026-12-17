@@ -1,7 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Extension } from "@editor-components/core";
-import { EditorState, Command, Transaction } from "prosemirror-state";
+import { Extension, Facet, Command } from "@editor-components/core";
+import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { Node } from "prosemirror-model";
 type UploadPresenceStatus = "uploading" | "failed";
@@ -14,7 +14,7 @@ interface UploadPresence {
     read(): Iterable<UploadPresenceEntry> | null;
     subscribe(changed: () => void): () => void;
 }
-declare const defineUploadPresence: (presence: UploadPresence) => Extension;
+declare const uploadPresence: Facet<UploadPresence, UploadPresence | undefined>;
 interface MediaUploadProgress {
     loaded: number;
     total: number;
@@ -26,7 +26,7 @@ interface MediaUploadOptions {
 type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{
     src: string;
 }>;
-declare const defineMediaUpload: (upload: MediaUpload) => Extension;
+declare const mediaUpload: (upload: MediaUpload) => Extension;
 declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
     pos?: number | undefined;
     attrs?: Record<string, unknown> | undefined;
@@ -56,7 +56,7 @@ interface MediaBlockSpec {
 }
 type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 declare const isSafeMediaSrc: (src: string, kind?: string) => boolean;
-declare const defineMediaBlock: (spec: MediaBlockSpec) => Extension;
+declare const mediaBlock: (spec: MediaBlockSpec) => Extension;
 interface FileAttrs {
     src: string;
     name: string;
@@ -64,7 +64,6 @@ interface FileAttrs {
     mimeType: string | null;
     upload: string | null;
 }
-declare function defineFile({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension<"file", never>;
 type MediaAlign = "start" | "center" | "end";
 type MediaWidth = number | `${number}%` | null;
 interface MediaAttrs {
@@ -112,12 +111,6 @@ interface ImageAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
-declare function defineImage({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension<"image" | "image_inline", never>;
-declare const insertImageInline: (attrs: {
-    src: string;
-    alt?: string | null | undefined;
-    title?: string | null | undefined;
-}) => Command;
 interface VideoAttrs extends MediaAttrs {
     src: string;
     poster: string | null;
@@ -125,7 +118,6 @@ interface VideoAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
-declare function defineVideo({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension<"video", never>;
 declare function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction;
 interface MediaBlockAttrs {
     image: ImageAttrs;
@@ -153,8 +145,25 @@ interface SetMediaLinkOptions {
     pos?: number | undefined;
 }
 declare const setMediaLink: (url: string, { attrs, pos }?: SetMediaLinkOptions) => Command;
+declare const insertImageInline: (attrs: {
+    src: string;
+    alt?: string | null | undefined;
+    title?: string | null | undefined;
+}) => Command;
+declare function file({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace file {
+    var markdown: _editor_components_core.Extension;
+}
+declare function image({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace image {
+    var markdown: _editor_components_core.Extension;
+}
 declare function pasteMediaURL(view: EditorView, url: string): boolean;
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
+declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace video {
+    var markdown: _editor_components_core.Extension;
+}
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, editMediaCaption, editMediaCaptionAt, file, image, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaBlock, mediaFigureAttrs, mediaUpload, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia, uploadPresence, video };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";
@@ -162,7 +171,7 @@ import * as react from "react";
 import { PointerEvent, KeyboardEvent, ComponentType } from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
-import { MediaAlign, MediaWidth, FileAttrs } from "@editor-components/media";
+import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { BlockWidth } from "@editor-components/extensions/block-width";
@@ -225,13 +234,9 @@ interface CaptionProps extends useRender.ComponentProps<"figcaption"> {
     placeholder?: string | undefined;
 }
 declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
-interface MediaViewsOptions {
-    component?: ComponentType<NodeViewComponentProps> | undefined;
-}
 type FileRowProps = useRender.ComponentProps<"div">;
 declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineFileViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
 declare const parts_Caption: typeof Caption;
 type parts_CaptionProps = CaptionProps;
 declare const parts_FileRow: typeof FileRow;
@@ -249,8 +254,18 @@ declare const parts_Status: typeof Status;
 declare namespace parts {
     export { parts_Caption as Caption, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, type parts_FrameProps as FrameProps, parts_LoadError as LoadError, parts_Placeholder as Placeholder, parts_Resize as Resize, type parts_ResizeProps as ResizeProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Shield as Shield, parts_Status as Status };
 }
+interface MediaViewsOptions {
+    component?: ComponentType<NodeViewComponentProps> | undefined;
+}
+declare function file(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace file {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
+declare function image(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace image {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineImageViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
 interface MediaLabels {
     caption: string;
     uploading: string;
@@ -337,11 +352,9 @@ type UseVideoToolbar = UseMediaToolbar;
 declare const useVideoToolbar: () => UseVideoToolbar;
 type UseVideoPicker = UseMediaPicker;
 declare const useVideoPicker: () => UseVideoPicker;
+declare function video(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace video {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineVideoViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, defineFileViews, defineImageViews, defineVideoViews, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar };
-
-// ./markdown
-import * as _editor_components_core from "@editor-components/core";
-declare const defineMediaMarkdown: () => _editor_components_core.Extension<never, never>;
-export { defineMediaMarkdown };
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, file, image, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar, video };

@@ -7,10 +7,10 @@ interface BlockIdsOptions {
     generateId?: (() => string) | undefined;
 }
 declare const blockIdOf: (node: Node) => string | null;
-declare function defineBlockIds({ types, generateId }?: BlockIdsOptions): Extension;
+declare function blockIds({ types, generateId }?: BlockIdsOptions): Extension;
 declare function findBlock(state: EditorState, id: string): {
     node: Node;
     pos: number;
 } | null;
 declare function blockIdAt(state: EditorState, pos?: number): string | null;
-export { type BlockIdsOptions, blockIdAt, blockIdOf, defineBlockIds, findBlock };
+export { type BlockIdsOptions, blockIdAt, blockIdOf, blockIds, findBlock };

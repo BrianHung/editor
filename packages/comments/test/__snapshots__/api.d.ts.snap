@@ -1,6 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, EditorState } from "prosemirror-state";
+import { Command } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 interface CommentAnchor {
     id: string;
     from: number;
@@ -25,8 +26,8 @@ declare const addComment: (id: string, range?: {
 declare const removeComment: (id: string) => Command;
 declare const setComments: (anchors: readonly CommentAnchor[]) => Command;
 declare const setActiveComment: (id: string | null) => Command;
-declare function defineComments(options?: CommentsOptions): _editor_components_core.Extension<never, never>;
-export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, addComment, commentsAt, commentsOf, defineComments, removeComment, setActiveComment, setComments };
+declare function comments(options?: CommentsOptions): _editor_components_core.Extension;
+export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, addComment, comments, commentsAt, commentsOf, removeComment, setActiveComment, setComments };
 
 // ./react
 import { CommentRange } from "@editor-components/comments";
