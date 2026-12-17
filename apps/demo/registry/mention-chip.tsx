@@ -46,7 +46,7 @@ function MentionChip({ ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTM
 
 /**
  * Mentions drawn as an app's chips: `MentionView`'s slots, with each kind's own icon and label.
- * At the highest precedence, so it replaces `mentions`' and `dateMentions`' views (which is high)
+ * At the highest precedence, so it replaces `mentions`' view and `dateMentions`' (itself high)
  * wherever it goes.
  */
 export function mentionChips(options: MentionChipsOptions): Extension {
