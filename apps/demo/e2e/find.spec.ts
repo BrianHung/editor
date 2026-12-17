@@ -11,7 +11,7 @@ test("⌘F finds in the page: Enter and ⌘G step through, Replace changes one, 
   const find = page.getByRole("searchbox", { name: "Find" });
   await expect(find).toBeFocused();
   await page.keyboard.type("apple");
-  const count = page.getByRole("search", { name: "Find" }).getByText(/of/);
+  const count = page.getByRole("search", { name: "Find" }).locator("[data-slot=find-count]"); // not the live region, which says it after a pause
   await expect(count).toHaveText(/^1 of \d+$/);
   const total = Number((await count.textContent())!.split(" of ")[1]);
   await page.keyboard.press("Enter");
@@ -44,7 +44,7 @@ test("Notion's find bar sits 16px in from the frame's top right; ⌘G from the t
   await page.keyboard.press("ControlOrMeta+f");
   await page.keyboard.type("kiwi");
   const bar = page.getByRole("dialog", { name: "Find and replace" });
-  const count = page.getByRole("search", { name: "Find" }).getByText(/of/);
+  const count = page.getByRole("search", { name: "Find" }).locator("[data-slot=find-count]"); // not the live region, which says it after a pause
   const frame = await text.evaluate((el) => {
     let at = el.parentElement;
     while (at && !/auto|scroll/.test(getComputedStyle(at).overflowY)) at = at.parentElement;
