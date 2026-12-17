@@ -69,8 +69,8 @@ const measure = (page: Page) =>
 test("content.css's new tokens default to what it drew before", async ({ page }) => {
   await blocks(page);
   expect(await measure(page)).toEqual({
-    // 1.5px, which Chrome computes as a whole pixel.
-    box: "16px 1px rgb(23, 23, 23) 3.2px",
+    // 1.5px, which Chrome computes as a whole pixel; the colors are the page's shadcn --foreground and --border.
+    box: "16px 1px oklch(0.145 0 0) 3.2px",
     gap: "8px",
     check: "block 100%",
     glyph: "tick",
@@ -80,7 +80,7 @@ test("content.css's new tokens default to what it drew before", async ({ page })
     wraps: false,
     whiteSpace: "pre",
     link: "3px auto 1",
-    divider: "rgb(229, 229, 229) 12px",
+    divider: "oklch(0.922 0 0) 12px",
     code: "1.36px 4.08px 3.4px",
     // The page's tab size: Tailwind's preflight sets 4.
     pre: "16px 4",
