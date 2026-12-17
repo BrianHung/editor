@@ -23,9 +23,12 @@ export {
   type SetMediaLinkOptions,
   setMediaLink,
   toggleMediaCaption,
+  insertImageInline,
 } from "./commands";
-export { file, type FileAttrs } from "./file";
-export { image, type ImageAttrs, insertImageInline } from "./image";
+export { file } from "./file";
+export type { FileAttrs } from "./file-schema";
+export { image } from "./image";
+export type { ImageAttrs } from "./image-schema";
 export { pasteMediaURL } from "./paste";
 export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./spec";
 export {
@@ -44,4 +47,5 @@ export {
 export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./upload";
 export { replaceMedia, retryMediaUpload, uploadMedia } from "./upload";
 export { mediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./upload";
-export { video, type VideoAttrs } from "./video";
+export { video } from "./video";
+export type { VideoAttrs } from "./video-schema";

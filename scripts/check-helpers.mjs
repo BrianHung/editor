@@ -42,7 +42,7 @@ const attrProbes = new Map([
   ["packages/media/src/schema.ts", "`textAttr` and the like: a source or an upload any media block may name"],
   ["packages/mermaid/src/index.ts", "`codePreviewOf`: the preview mermaid adds to code blocks, when it is there"],
   ["packages/code-highlights/src/draw.ts", "`languageOf`: any node of code, a code block's or an equation's"],
-  ["packages/toc/src/index.ts", "`headingOf`: any heading type, with the id blockIds adds"],
+  ["packages/toc/src/headings.ts", "`headingOf`: any heading type, with the id blockIds adds"],
   ["packages/page/src/title.ts", "a heading's level, read without depending on the extensions package"],
   ["packages/code-block/src/markdown.ts", "the preview mermaid adds to code blocks, written back without depending on the mermaid package"],
   ["packages/review/src/diff.ts", "the id blockIds adds to any block type"],

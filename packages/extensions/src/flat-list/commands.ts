@@ -1,4 +1,4 @@
-import { createDedentListCommand, createIndentListCommand, isListNode } from "prosemirror-flat-list";
+import { createDedentListCommand, createIndentListCommand, createToggleListCommand, isListNode } from "prosemirror-flat-list";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
@@ -87,3 +87,19 @@ export const outdentList: Command = withFlatList((state, dispatch, view) => {
   if (tr) dispatch?.(unwrapBare(tr));
   return true;
 });
+
+/** The kinds of list a command makes: prosemirror-flat-list's own, each with its marker. */
+export type ListKind = "bullet" | "ordered" | "task" | "toggle";
+
+/**
+ * The kinds of item a flat list holds: a list's, and `"plain"`, a block with blocks under it and no
+ * marker, which Shift+Tab leaves when a block leaves an item taking the blocks after it. No command
+ * makes one, as no list is plain.
+ */
+export type ItemKind = ListKind | "plain";
+
+/**
+ * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
+ * they already are, take them out of their list (⌘⇧8, ⌘⇧7).
+ */
+export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatList(createToggleListCommand({ kind }));

@@ -1,14 +1,4 @@
-import { nodeComponents, Prec, union } from "@editor-components/core";
-import {
-  type DateMentionsOptions,
-  type DateValue,
-  dateLabel,
-  dateMentions as baseDateMentions,
-  datePickerOf,
-  dateValueOf,
-  formatDateRange,
-  mentionLocaleOf,
-} from "@editor-components/mentions/dates";
+import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, mentionLocaleOf } from "@editor-components/mentions/dates";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { forwardRef } from "react";
 import { useToday } from "./use-today";
@@ -56,14 +46,3 @@ export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProp
   if (!date) return <MentionView {...props} ref={ref} />;
   return <MentionView {...props} ref={ref} role="button" aria-haspopup="dialog" aria-expanded={expanded} labelElement={<RelativeDate value={date} />} />;
 });
-
-/** `dateMentions()` from `@editor-components/mentions/dates`, drawn with React (`dateMentions.views`). */
-export function dateMentions(options: DateMentionsOptions = {}) {
-  return union(baseDateMentions(options), dateMentions.views);
-}
-
-/**
- * Mentions drawn by `DateMentionView`: dates relative to today, every other kind as `MentionView`
- * draws it. Above `mentions.views`, which it replaces.
- */
-dateMentions.views = Prec.high(nodeComponents.of({ mention: DateMentionView }));

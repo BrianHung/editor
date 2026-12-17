@@ -1,11 +1,3 @@
-import { deleteBackward, type Extension, inputRule, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
-import { pasteLinkChoice } from "@editor-components/extensions/link";
-import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
-import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
-import { pageLinkRule, type ResolvePage } from "./rules";
-import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
-import { mentionsMarkdown } from "./markdown";
-
 export { insertMention, unmentionBackward } from "./commands";
 export type { LinkMetadata, ResolveLink } from "./links";
 export type { ResolvePage } from "./rules";
@@ -17,54 +9,4 @@ export {
   mentionAttrsOf,
   mentionSpec,
 } from "./schema";
-
-/** Options for `mentions`. */
-export interface MentionsOptions {
-  /** How each kind reads as plain text. Defaults to `@` before people, groups and dates, `#` before channels, and nothing before the rest. */
-  kinds?: Record<string, MentionKind> | undefined;
-  /** Turn a typed `[[Title]]` into a mention of the page this finds. Without it, `[[` is text. */
-  resolvePage?: ResolvePage | undefined;
-  /**
-   * Looks up a web page's title and icon, for mentions of it. With it, a web address pasted over no
-   * selection offers "Mention" in the paste menu (`pasteLinkChoice`): a chip with the site's icon and
-   * the page's title, showing the address's host until this answers and the address if it fails.
-   * It may answer at once or with a promise.
-   */
-  resolveLink?: ResolveLink | undefined;
-  /**
-   * What Backspace just after a mention does: `"delete"` it whole (the default), `"select"` it so the
-   * next Backspace deletes it, or turn it back into `"text"`, less its last character.
-   */
-  backspace?: "delete" | "select" | "text" | undefined;
-  /**
-   * Whether a mention can be the selected node, as a click selects it. When false, the caret only
-   * steps over it. Default true.
-   */
-  selectable?: boolean | undefined;
-}
-
-/**
- * Mentions of people, pages, issues, channels, dates, web pages or any kind of your own: the `mention` node, and Backspace after one deleting it whole
- * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
- * `insertMention` from an `@` completion. With `resolveLink`, a pasted web address can become a
- * mention of its page, from the paste menu. Dates, their picker and their words are
- * `dateMentions()` from `@editor-components/mentions/dates`, so an app without them doesn't load them.
- */
-export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink, backspace = "delete", selectable = true }: MentionsOptions = {}): Extension {
-  const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: unmentionBackward }[backspace];
-  return union(
-    nodeSpecs.of({ mention: mentionSpec({ kinds, selectable }) }),
-    resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
-    Prec.high(deleteBackward.handler(press)),
-    plugins.of(openLinkMentions()),
-    resolveLink ? union(pasteLinkChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
-    mentions.markdown({ kinds }),
-  );
-}
-
-/**
- * Mentions have no Markdown, so each is the HTML it writes, with its attributes:
- * `<span data-node="mention" data-id="u1" data-kind="person" data-label="Ada">@Ada</span>`. A renderer
- * shows the text, `@Ada`, and reading it back keeps what the mention points at.
- */
-mentions.markdown = mentionsMarkdown;
+export { type MentionsOptions, mentions } from "./mentions";

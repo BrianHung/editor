@@ -12,4 +12,4 @@ export {
   Shield,
   Status,
 } from "./block";
-export { FileRow, type FileRowProps } from "./file";
+export { FileRow, type FileRowProps } from "./file-view";

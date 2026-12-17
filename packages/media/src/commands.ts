@@ -5,10 +5,10 @@ import { type EditorState, NodeSelection, Selection, TextSelection, type Transac
 import { insertPoint } from "prosemirror-transform";
 import { isMedia, mediaBlocks, mediaSourceOf, mediaSpec } from "./spec";
 import { type CaptionedBlock, captionedBlockAt } from "./caption";
-import type { FileAttrs } from "./file";
-import type { ImageAttrs } from "./image";
+import type { FileAttrs } from "./file-schema";
+import type { ImageAttrs } from "./image-schema";
 import type { MediaAlign, MediaAttrs } from "./schema";
-import type { VideoAttrs } from "./video";
+import type { VideoAttrs } from "./video-schema";
 import { mediaPickerOf, setMediaPicker } from "./upload";
 
 /**
@@ -266,3 +266,14 @@ export const acceptsMediaLink = (state: EditorState, url: string, pos?: number):
   const at = pos ?? mediaPickerOf(state);
   return at !== null && !!mediaLinkTarget(state, at, url);
 };
+
+/** An image in the line, in place of the selection. */
+export const insertImageInline =
+  (attrs: { src: string; alt?: string | null | undefined; title?: string | null | undefined }): Command =>
+  (state, dispatch) => {
+    const type = state.schema.nodes.image_inline;
+    const { $from, $to } = state.selection;
+    if (!type || !$from.sameParent($to) || !$from.parent.inlineContent || !$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
+    dispatch?.(state.tr.replaceSelectionWith(type.create(attrs)).scrollIntoView());
+    return true;
+  };

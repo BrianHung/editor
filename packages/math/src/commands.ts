@@ -1,4 +1,4 @@
-import type { Command } from "@editor-components/core";
+import { Command, Prec } from "@editor-components/core";
 import { isInCode } from "@editor-components/core/internal";
 import { NodeSelection } from "prosemirror-state";
 import { enterMathIn, mathEditModeOf } from "./editing";
@@ -47,3 +47,10 @@ export const insertMathBlock: Command = (state, dispatch) => {
   dispatch(enterMathIn(tr, at, inline ? "end" : "start", mathEditModeOf(state)).scrollIntoView());
   return true;
 };
+
+/**
+ * The selected text in a line as an inline equation's source, or a new empty one open for editing: ⌘⌥E.
+ * A toolbar button runs it too, with the same handlers. Move it with `insertMathInline.keys(keys)`,
+ * or take it off with `insertMathInline.keys([])`.
+ */
+export const insertMathInline = Command.define({ name: "insertMathInline", keys: ["Mod-Alt-e"], prec: Prec.high, fallback: mathInlineFromSelection });

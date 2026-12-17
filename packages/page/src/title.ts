@@ -1,6 +1,6 @@
 import { type Command, deleteBackward, deleteForward, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type EditorState, Plugin, TextSelection } from "prosemirror-state";
+import { Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { markdownRules } from "@editor-components/markdown/rules";
 
@@ -82,12 +82,6 @@ const joinTitle =
     }
     return true;
   };
-
-/** The page's title as text, or null when the page has no title node (no `pageTitle`). */
-export const pageTitleOf = (state: EditorState): string | null => {
-  const first = state.doc.firstChild;
-  return first?.type.name === "title" ? first.textContent : null;
-};
 
 /** The document with `title` as its title's text, or the title it has when `title` is undefined. */
 function withTitle(doc: Node, title: string | undefined): Node {

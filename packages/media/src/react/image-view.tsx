@@ -1,12 +1,10 @@
-import { nodeComponents, union } from "@editor-components/core";
 import { imageAttrsOf } from "#internal";
-import { isSafeMediaSrc, type MediaFileOptions, image as baseImage } from "@editor-components/media";
+import { isSafeMediaSrc } from "@editor-components/media";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef, useState } from "react";
 import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
 import { useMediaLabels } from "./labels";
-import type { MediaViewsOptions } from "./views";
 
 /** The narrowest a dragged image gets, in CSS pixels. */
 const MIN_IMAGE_WIDTH = 64;
@@ -61,15 +59,3 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
     </Root>
   );
 });
-
-/** `image()` from the root entry, drawn with React (`image.views`). */
-export function image(options: MediaFileOptions & MediaViewsOptions = {}) {
-  return union(baseImage(options), image.views(options));
-}
-
-/**
- * Images drawn with React: `ImageView`, or a view of your own (`component`) built on `MediaBlock`'s
- * parts. Build the toolbar and picker from `useImageToolbar` and
- * `useImagePicker`. Images in a line keep their plain `<img>`.
- */
-image.views = ({ component = ImageView }: MediaViewsOptions = {}) => nodeComponents.of({ image: component });
