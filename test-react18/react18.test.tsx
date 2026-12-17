@@ -41,7 +41,7 @@ afterEach(async () => {
   expect(warnings).toEqual([]);
 });
 
-const composerExtension = union(basicSetup(), composer());
+const extension = union(basicSetup(), composer());
 
 test("runs on React 18", () => {
   expect(version).toMatch(/^18\./);
@@ -49,7 +49,7 @@ test("runs on React 18", () => {
 
 test("the editor renders its text", async () => {
   const page = await mount(
-    <Editor.Root extension={composerExtension} defaultContent="<p>Hello</p>">
+    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
       <Editor.Content aria-label="Page text" />
     </Editor.Root>,
   );
@@ -62,7 +62,7 @@ test("the composer's parts render and forward refs", async () => {
   const box = createRef<HTMLDivElement>();
   const send = createRef<HTMLButtonElement>();
   const page = await mount(
-    <Editor.Root extension={composerExtension} defaultContent="<p>Hi</p>">
+    <Editor.Root extension={extension} defaultContent="<p>Hi</p>">
       <Composer.Root ref={box}>
         <Composer.Content />
         <Composer.Footer>

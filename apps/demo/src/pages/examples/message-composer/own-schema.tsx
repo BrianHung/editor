@@ -36,12 +36,12 @@ const appSchema = new Schema({
 
 /** A box in the app's own schema: `Editor.Root`'s `schema`, and the message sent in it. */
 export function OwnSchemaDemo() {
-  const [messageText] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => union(composer(), message()));
   const [sent, setSent] = React.useState<string[]>([]);
   const record = ({ text, doc }: SentMessage) => setSent((s) => [...s, `${text}${doc.type.schema === appSchema ? " (in the app's schema)" : ""}`]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <Editor.Root extension={messageText} schema={appSchema}>
+      <Editor.Root extension={extension} schema={appSchema}>
         <MessageComposer placeholder="Message in the app's schema" onSend={record}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

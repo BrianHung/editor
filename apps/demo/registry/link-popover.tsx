@@ -21,7 +21,7 @@ const field =
 const button =
   "group size-(--editor-toolbar-button-size) flex-none rounded-(--editor-toolbar-button-radius) border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground disabled:opacity-40 dark:hover:bg-editor-toolbar-hover";
 
-const linkPopoverExtension = linkPopover();
+const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
 const ALIGNS = ["start", "center", "end"] as const;
 
@@ -47,7 +47,7 @@ export interface LinkSuggestion {
  * Enter or a click links to the highlighted one.
  */
 export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
-  useExtension(atCursor ? linkPopoverExtension : editOnly);
+  useExtension(atCursor ? followsCursor : editOnly);
   const ready = useEditorState((state) => linkPopoverOf(state) !== null);
   // One part edits a link at a time: while a toolbar holds the field, the popover and its focus watch go.
   const inToolbar = useEditorState(editsInToolbar);

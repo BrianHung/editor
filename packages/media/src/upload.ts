@@ -154,7 +154,7 @@ export interface MediaUploadOptions {
 export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const mediaUploadExtension: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
+const appUpload: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });
@@ -164,7 +164,7 @@ const mediaUploadExtension: Facet<MediaUpload, MediaUpload | undefined> = Facet.
  * its own: `mediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
  * Without one, files become `data:` URLs.
  */
-export const mediaUpload = (upload: MediaUpload): Extension => mediaUploadExtension.of(upload);
+export const mediaUpload = (upload: MediaUpload): Extension => appUpload.of(upload);
 
 /** A file as a `data:` URL: the upload when the app has none. */
 const readAsDataURL: MediaUpload = (file, { signal }) =>
@@ -184,7 +184,7 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
   });
 
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
-export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, mediaUploadExtension) ?? readAsDataURL;
+export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, appUpload) ?? readAsDataURL;
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for

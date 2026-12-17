@@ -20,7 +20,7 @@ const has = (builder: Builder | undefined): Builder => {
   if (!builder) throw new Error("Not in the schema");
   return builder;
 };
-const calloutValue = has(builders.callout);
+const calloutNode = has(builders.callout);
 const todo = has(builders.checklist_item);
 const code = has(builders.code_block);
 const toggleList = has(builders.toggle_list);
@@ -72,7 +72,7 @@ describe("turnInto", () => {
     apply(extension, doc(ol(li(p("<a>a"))), p("b<b>")), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
     apply(extension, doc(toggleList(li(p("<a>a"))), p("b<b>")), blockType("toggle-list"), doc(toggleList(li(p("<a>a")), li(p("b<b>")))));
     apply(extension, doc(quote(p("<a>a")), p("b<b>")), blockType("quote"), doc(quote(p("<a>a"), p("b<b>"))));
-    apply(extension, doc(calloutValue(p("<a>a")), p("b<b>")), blockType("callout"), doc(calloutValue(p("<a>a"), p("b<b>"))));
+    apply(extension, doc(calloutNode(p("<a>a")), p("b<b>")), blockType("callout"), doc(calloutNode(p("<a>a"), p("b<b>"))));
     // Before it too, and on both sides; a quote isn't nested in a quote.
     apply(extension, doc(p("<a>a"), ul(li(p("b"))), p("c<b>")), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b")), li(p("c<b>")))));
     apply(extension, doc(p("<a>a"), quote(p("b<b>"))), blockType("quote"), doc(quote(p("<a>a"), p("b<b>"))));
@@ -91,15 +91,15 @@ describe("turnInto", () => {
   test("blocks in a quote or callout further up stay in it, and the blocks after them join it", () => {
     apply(
       extension,
-      doc(quote(calloutValue(calloutValue(h2("<a>t0"), h2("t1")), todo("t2"))), p("t3<b>")),
+      doc(quote(calloutNode(calloutNode(h2("<a>t0"), h2("t1")), todo("t2"))), p("t3<b>")),
       blockType("quote"),
-      doc(quote(calloutValue(calloutValue(h2("<a>t0"), h2("t1")), todo("t2")), p("t3<b>"))),
+      doc(quote(calloutNode(calloutNode(h2("<a>t0"), h2("t1")), todo("t2")), p("t3<b>"))),
     );
     apply(
       extension,
-      doc(calloutValue(quote(toggleHeading(h1("<a>t0")), code("t1"))), code("t2"), h2("t3<b>")),
+      doc(calloutNode(quote(toggleHeading(h1("<a>t0")), code("t1"))), code("t2"), h2("t3<b>")),
       blockType("callout"),
-      doc(calloutValue(quote(toggleHeading(h1("<a>t0")), code("t1")), code("t2"), h2("t3<b>"))),
+      doc(calloutNode(quote(toggleHeading(h1("<a>t0")), code("t1")), code("t2"), h2("t3<b>"))),
     );
   });
 
@@ -113,7 +113,7 @@ describe("turnInto", () => {
   test("a toggle heading in a list item, made a quote or a callout, isn't taken for a list item: the heading leaves it for one, under the item", () => {
     for (const [id, wrap] of [
       ["quote", quote],
-      ["callout", calloutValue],
+      ["callout", calloutNode],
     ] as const) {
       apply(extension, doc(ul(li(p("a"), toggleHeading(h1("<a>b"))))), blockType(id), doc(ul(li(p("a"), wrap(h1("<a>b"))))));
     }
@@ -168,9 +168,9 @@ describe("turnInto", () => {
   test("a quote in a callout is left at once, the rest of each staying", () =>
     apply(
       extension,
-      doc(calloutValue(quote(p("x"), p("<a>q")), p("y"))),
+      doc(calloutNode(quote(p("x"), p("<a>q")), p("y"))),
       turnInto(setHeading({ level: 1 })),
-      doc(calloutValue(quote(p("x"))), h1("<a>q"), calloutValue(p("y"))),
+      doc(calloutNode(quote(p("x"))), h1("<a>q"), calloutNode(p("y"))),
     ));
 
   test("an item in a quote takes its children out with it", () =>
@@ -212,7 +212,7 @@ describe("turnInto", () => {
     );
     apply(extension, doc(quote(h1("<a>q"))), blockType("heading-1"), doc(h1("<a>q")));
     apply(extension, doc(quote(todo("<a>x"))), blockType("to-do-list"), doc(todo("<a>x")));
-    apply(extension, doc(calloutValue(todo("<a>x"))), blockType("to-do-list"), doc(todo("<a>x")));
+    apply(extension, doc(calloutNode(todo("<a>x"))), blockType("to-do-list"), doc(todo("<a>x")));
     apply(extension, doc(quote(code("<a>x"))), blockType("code"), doc(code("<a>x")));
   });
 
@@ -273,7 +273,7 @@ describe("turnInto", () => {
       quote(p("e"), p("f")),
       h1("g"),
       toggleList(li(p("h"), p("h1"))),
-      calloutValue(p("i")),
+      calloutNode(p("i")),
       p("j"),
     );
     const ids = blockTypesOf(stateOf(extension, doc(p()))).flatMap((each) => (each.turnInto ? [each.id] : []));
@@ -363,7 +363,7 @@ describe("turnInto keeps an item at its level and its block's id", () => {
     apply(extension, doc(ul(li(p("a"), ol(li(p("<a>b")))))), blockType("numbered-list"), null);
     apply(extension, doc(ul(li(p("a"), toggleList(li(p("<a>b")))))), blockType("toggle-list"), null);
     apply(extension, doc(quote(p("<a>q"))), blockType("quote"), null);
-    apply(extension, doc(calloutValue(p("<a>q"))), blockType("callout"), null);
+    apply(extension, doc(calloutNode(p("<a>q"))), blockType("callout"), null);
     apply(flat, flatNested(bullet(f.p("<a>b"))), flatType("bulleted-list"), null);
     for (const kind of ["ordered", "task", "toggle"] as const) {
       const id = { ordered: "numbered-list", task: "to-do-list", toggle: "toggle-list" }[kind];

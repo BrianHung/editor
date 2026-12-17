@@ -13,13 +13,14 @@ const need = (name: string): Builder => {
   if (!builder) throw new Error(`No ${name} in the schema`);
   return builder;
 };
-const mathValue = need("math_inline");
+const mathInline = need("math_inline");
 const block = need("math_block");
 
 describe("insertMathInline", () => {
-  test("makes the selected text an equation's source", () => apply(extension, doc(p("a <a>x^2<b> b")), insertMathInline, doc(p("a ", mathValue("x^2"), " b"))));
+  test("makes the selected text an equation's source", () =>
+    apply(extension, doc(p("a <a>x^2<b> b")), insertMathInline, doc(p("a ", mathInline("x^2"), " b"))));
 
-  test("puts an empty equation in at the cursor", () => apply(extension, doc(p("a<a>b")), insertMathInline, doc(p("a", mathValue(), "b"))));
+  test("puts an empty equation in at the cursor", () => apply(extension, doc(p("a<a>b")), insertMathInline, doc(p("a", mathInline(), "b"))));
 
   test("fails in code, and across lines", () => {
     apply(extension, doc(pre("x<a>")), insertMathInline, null);
@@ -38,12 +39,12 @@ describe("open equations", () => {
   test("openMathAt fails where there is no equation", () => apply(extension, doc(p("x<a>")), openMathAt(1), null));
 
   test("closeMath and setMathSource fail with no equation open", () => {
-    apply(extension, doc(p("a", mathValue("x"), "<a>")), closeMath, null);
-    apply(extension, doc(p("a", mathValue("x"), "<a>")), setMathSource("y"), null);
+    apply(extension, doc(p("a", mathInline("x"), "<a>")), closeMath, null);
+    apply(extension, doc(p("a", mathInline("x"), "<a>")), setMathSource("y"), null);
   });
 
   test("setMathSource fails on the source the equation has", () => {
-    let state = stateOf(extension, doc(p("a", mathValue("x"), "<a>")));
+    let state = stateOf(extension, doc(p("a", mathInline("x"), "<a>")));
     openMathAt(2)(state, (tr) => (state = state.apply(tr)));
     expect(setMathSource("x")(state, () => expect.unreachable())).toBe(false);
     expect(setMathSource("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);

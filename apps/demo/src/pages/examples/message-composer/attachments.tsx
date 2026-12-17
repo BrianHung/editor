@@ -38,7 +38,7 @@ const upload: MediaUpload = (file, { onProgress, signal }) =>
  */
 export function AttachmentsDemo() {
   const [sent, setSent] = React.useState<{ text: string; files: string[] }[]>([]);
-  const [messageText] = React.useState(() => union(composer({ attachments: true }), message()));
+  const [extension] = React.useState(() => union(composer({ attachments: true }), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((message, i) => (
@@ -47,7 +47,7 @@ export function AttachmentsDemo() {
           {[message.text, ...message.files.map((name) => `📎 ${name}`)].filter(Boolean).join("\n")}
         </p>
       ))}
-      <Editor.Root extension={messageText}>
+      <Editor.Root extension={extension}>
         <MessageComposer
           placeholder="Message, or paste a file"
           upload={upload}

@@ -28,7 +28,7 @@ type Anchor = (typeof ANCHORS)[number]["value"];
 export function MenuAnchorDemo() {
   const [anchor, setAnchor] = React.useState<Anchor>("caret");
   const [strip, setStrip] = React.useState<HTMLDivElement | null>(null);
-  const [messageText] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => union(composer(), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3 pt-40">
       <div ref={setStrip} data-testid="anchor-element" className="flex items-center justify-between gap-2 self-end rounded-lg border border-dashed px-2 py-1">
@@ -46,7 +46,7 @@ export function MenuAnchorDemo() {
           ))}
         </ToggleGroup>
       </div>
-      <Editor.Root extension={messageText}>
+      <Editor.Root extension={extension}>
         <MessageComposer placeholder="Type / or @" menuAnchor={anchor === "element" ? (strip ?? "caret") : anchor}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

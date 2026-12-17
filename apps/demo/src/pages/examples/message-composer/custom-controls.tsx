@@ -43,7 +43,7 @@ function SlashButton() {
 export function CustomControlsDemo() {
   const [tone, setTone] = React.useState("Plain");
   const [sent, setSent] = React.useState<string[]>([]);
-  const [messageText] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => union(composer(), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((text, i) => (
@@ -52,7 +52,7 @@ export function CustomControlsDemo() {
           {text}
         </p>
       ))}
-      <Editor.Root extension={messageText}>
+      <Editor.Root extension={extension}>
         <MessageComposer placeholder="Write a reply" onSend={({ text }) => setSent((s) => [...s, `${text} (${tone})`])}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

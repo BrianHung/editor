@@ -276,17 +276,17 @@ test("a sticky header taken away and given back before a frame is drawn still fo
   const rects = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     return DOMRect.fromRect(this.tagName === "TABLE" ? { y: -50, height: 200 } : { y: 0, height: 20 });
   });
-  const tableValue = () => v.dom.querySelector("table")!;
+  const tableElement = () => v.dom.querySelector("table")!;
   const frame = () => vi.advanceTimersToNextFrame();
   frame();
-  expect(tableValue().getAttribute("style")).toContain("--editor-table-header-offset: 50px");
+  expect(tableElement().getAttribute("style")).toContain("--editor-table-header-offset: 50px");
   // Off and on again in one task, with a measure already asked for.
   window.dispatchEvent(new Event("scroll"));
   toggleTableHeader(0, "row")(v.state, v.dispatch);
-  expect(tableValue().hasAttribute("data-stuck")).toBe(false);
+  expect(tableElement().hasAttribute("data-stuck")).toBe(false);
   toggleTableHeader(0, "row")(v.state, v.dispatch);
   frame();
-  expect(tableValue().hasAttribute("data-stuck")).toBe(true);
+  expect(tableElement().hasAttribute("data-stuck")).toBe(true);
   rects.mockRestore();
   place.remove();
 });

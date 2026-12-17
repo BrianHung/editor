@@ -15,10 +15,10 @@ beforeAll(() => {
 });
 
 let view: EditorView;
-let reviewState: UseReview;
+let reviewer: UseReview;
 function Probe() {
   view = useEditorView()!;
-  reviewState = useReview();
+  reviewer = useReview();
   return null;
 }
 
@@ -30,21 +30,21 @@ test("useReview steps through the changes, wrapping around, and anchors each to 
     </Editor.Root>,
   );
   await act(async () => {});
-  expect(reviewState.active).toBe(false);
+  expect(reviewer.active).toBe(false);
   act(() => void showReview("<p>One</p><p>Two</p><p>Three</p>")(view.state, view.dispatch));
-  expect(reviewState.changes.map((c) => c.kind)).toEqual(["replace", "insert"]);
+  expect(reviewer.changes.map((c) => c.kind)).toEqual(["replace", "insert"]);
 
-  act(() => reviewState.next());
-  expect(reviewState.current?.kind).toBe("replace");
-  act(() => reviewState.next());
-  expect(reviewState.current?.kind).toBe("insert");
-  act(() => reviewState.next());
-  expect(reviewState.current?.kind).toBe("replace");
-  act(() => reviewState.previous());
-  expect(reviewState.current?.kind).toBe("insert");
+  act(() => reviewer.next());
+  expect(reviewer.current?.kind).toBe("replace");
+  act(() => reviewer.next());
+  expect(reviewer.current?.kind).toBe("insert");
+  act(() => reviewer.next());
+  expect(reviewer.current?.kind).toBe("replace");
+  act(() => reviewer.previous());
+  expect(reviewer.current?.kind).toBe("insert");
 
-  const anchor = reviewState.current!.anchor!;
+  const anchor = reviewer.current!.anchor!;
   expect(anchor.contextElement).toBe(view.dom);
-  act(() => reviewState.accept(reviewState.current!.id));
-  expect(reviewState.changes.map((c) => c.kind)).toEqual(["replace"]);
+  act(() => reviewer.accept(reviewer.current!.id));
+  expect(reviewer.changes.map((c) => c.kind)).toEqual(["replace"]);
 });

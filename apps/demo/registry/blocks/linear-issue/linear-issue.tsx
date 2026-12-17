@@ -27,7 +27,7 @@ import "./linear-issue.css";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
-const pageExtension = union(
+const issueDescription = union(
   // A quote goes on line by line until an empty one, as Linear's does.
   // A code block starts as plain text, made by ``` and a space, which it takes, as Linear's is.
   page({
@@ -116,7 +116,7 @@ function Description() {
   return (
     <>
       <div className={`mt-6 ${BODY}`}>
-        <PageEditor.Root defaultContent={DESCRIPTION} extension={pageExtension}>
+        <PageEditor.Root defaultContent={DESCRIPTION} extension={issueDescription}>
           <PageEditor.Content aria-label="Issue description" />
           <BlockHandle palette={palette} />
           {/* Linear's `:` list: twelve rows, found by name and keyword, in its order. */}

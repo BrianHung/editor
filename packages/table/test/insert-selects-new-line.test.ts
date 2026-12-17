@@ -10,7 +10,7 @@ const extension = union(basicSetup(), table());
 const {
   doc,
   p,
-  table: tableValue,
+  table: tableNode,
   table_row: tr,
   table_cell: td,
 } = tagged<"table" | "table_row" | "table_cell">(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
@@ -29,7 +29,7 @@ test.each([
   ["before", { axis: "row", index: 1 }],
   ["after", { axis: "column", index: 0 }],
 ] as const)("insertTableLine %s %o selects the new, empty line", (side, line) => {
-  let state = stateOf(extension, doc(tableValue(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
+  let state = stateOf(extension, doc(tableNode(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
   insertTableLine(0, line, side)(state, (t) => (state = state.apply(t)));
   expect(selectedCells(state)).toEqual(["", ""]);
 });

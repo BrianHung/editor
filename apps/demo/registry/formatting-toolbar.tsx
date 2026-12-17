@@ -149,7 +149,7 @@ export interface BubbleToolbarProps {
   children?: ReactNode | undefined;
 }
 
-const bubbleMenuExtension = bubbleMenu();
+const extension = bubbleMenu();
 
 /** Comment on the selection, ⌘⇧M: `BubbleToolbar`'s `onComment`. Move it with `commentOnSelection.keys(keys)`. */
 export const commentOnSelection = Command.define({ name: "commentOnSelection", keys: ["Mod-Shift-m"], prec: Prec.default });
@@ -161,7 +161,7 @@ export const commentOnSelection = Command.define({ name: "commentOnSelection", k
  * the arrows move along it, and Escape goes back. Adds `bubbleMenu` while mounted.
  */
 export function BubbleToolbar(props: BubbleToolbarProps) {
-  useExtension(bubbleMenuExtension);
+  useExtension(extension);
   const onComment = useLatest(props.onComment);
   const keys = useMemo(
     () =>

@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 export const mediaButton =
   "h-6 min-w-6 gap-1 rounded-[4px] border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-menu-muted aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover dark:hover:bg-editor-toolbar-hover";
 
-const bubbleMenuExtension = bubbleMenu();
+const extension = bubbleMenu();
 
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
@@ -47,7 +47,7 @@ const bubbleMenuExtension = bubbleMenu();
  * `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
-  useExtension(bubbleMenuExtension);
+  useExtension(extension);
   const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
   return ready ? <MediaToolbarPopup {...props} /> : null;
 }

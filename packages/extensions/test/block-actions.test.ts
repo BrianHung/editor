@@ -226,13 +226,13 @@ describe("colors", () => {
     current.run(setBlockColor({ background: "gray" }));
     current.select(4, 5);
     current.run(setColor("gray"));
-    const { doc: docNode, schema } = current.view.state;
-    const html = getHTML(docNode, { serializer: colorSerializer(schema, { palette, scheme: "dark" }) });
+    const { doc: content, schema } = current.view.state;
+    const html = getHTML(content, { serializer: colorSerializer(schema, { palette, scheme: "dark" }) });
     expect(html).toBe(
       '<p style="text-align: center; background-color: rgb(47, 47, 47);" data-background="gray">x</p><p><span data-color="gray" style="color: rgb(120, 119, 116);">y</span></p>',
     );
     // The editor's own HTML is as it was.
-    expect(getHTML(docNode)).toContain("var(--editor-background-gray)");
+    expect(getHTML(content)).toContain("var(--editor-background-gray)");
   });
 
   test("subscript and superscript replace each other", () => {

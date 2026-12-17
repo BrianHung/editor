@@ -13,7 +13,7 @@ const node = (name: string): Builder => {
   if (!builder) throw new Error(`No ${name} in the schema`);
   return builder;
 };
-const tableValue = node("table");
+const tableNode = node("table");
 const tr = node("table_row");
 const td = node("table_cell");
 const th = node("table_header");
@@ -21,7 +21,7 @@ const th = node("table_header");
 const c = (text: string) => (text ? td(text) : td());
 const h = (text: string) => (text ? th(text) : th());
 /** A table of one row per array, a cell per string, and a paragraph after it. */
-const grid = (...rows: string[][]) => doc(tableValue(...rows.map((row) => tr(...row.map(c)))), p());
+const grid = (...rows: string[][]) => doc(tableNode(...rows.map((row) => tr(...row.map(c)))), p());
 
 describe("insertTableLine, duplicateTableLine, clearTableLine and deleteTableLine", () => {
   test("inserts a row after", () =>
@@ -40,7 +40,7 @@ describe("insertTableLine, duplicateTableLine, clearTableLine and deleteTableLin
   test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), deleteTableLine(0, { axis: "column", index: 0 }), null));
 
   test("inserts nothing above a header row", () =>
-    apply(extension, doc(tableValue(tr(h("a")), tr(c("b"))), p()), insertTableLine(0, { axis: "row", index: 0 }, "before"), null));
+    apply(extension, doc(tableNode(tr(h("a")), tr(c("b"))), p()), insertTableLine(0, { axis: "row", index: 0 }, "before"), null));
 });
 
 describe("resizeTable", () => {
@@ -53,14 +53,14 @@ describe("resizeTable", () => {
 
 describe("toggleTableHeader", () => {
   test("makes the first row header cells", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), toggleTableHeader(0, "row"), doc(tableValue(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
+    apply(extension, grid(["a", "b"], ["c", "d"]), toggleTableHeader(0, "row"), doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
 
   test("turning the column off keeps the corner while the row is a header", () =>
     apply(
       extension,
-      doc(tableValue(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
+      doc(tableNode(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
       toggleTableHeader(0, "column"),
-      doc(tableValue(tr(h("a"), h("b")), tr(c("c"), c("d"))), p()),
+      doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p()),
     ));
 });
 
@@ -68,33 +68,33 @@ describe("table line commands under merged cells", () => {
   test("clears only the column a rowspan starts in", () =>
     apply(
       extension,
-      doc(tableValue(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
+      doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
       clearTableLine(0, { axis: "column", index: 0 }),
-      doc(tableValue(tr(td({ rowspan: 2 }), td("b")), tr(td("c"))), p()),
+      doc(tableNode(tr(td({ rowspan: 2 }), td("b")), tr(td("c"))), p()),
     ));
 
   test("deletes the column a rowspan starts in", () =>
     apply(
       extension,
-      doc(tableValue(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
+      doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
       deleteTableLine(0, { axis: "column", index: 0 }),
-      doc(tableValue(tr(td("b")), tr(td("c"))), p()),
+      doc(tableNode(tr(td("b")), tr(td("c"))), p()),
     ));
 
   // The line takes in the merged cell's whole span, as prosemirror-tables' `rowSelection` does.
   test("clears a row and the merged cell reaching into it, not the rows that cell spans", () =>
     apply(
       extension,
-      doc(tableValue(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
+      doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
       clearTableLine(0, { axis: "row", index: 1 }),
-      doc(tableValue(tr(td("a"), td({ rowspan: 2 })), tr(td())), p("z")),
+      doc(tableNode(tr(td("a"), td({ rowspan: 2 })), tr(td())), p("z")),
     ));
 
   test("selects a row whose last column a rowspan covers", () =>
     apply(
       extension,
-      doc(tableValue(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
+      doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
       selectTableLine(0, { axis: "row", index: 1 }),
-      doc(tableValue(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
+      doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
     ));
 });

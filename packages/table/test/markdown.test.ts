@@ -16,7 +16,7 @@ const node = (name: string): Builder => {
   return builder;
 };
 const { doc } = builders;
-const [tableValue, tr, td, th, code, link, mathValue] = [
+const [tableNode, tr, td, th, code, link, mathInline] = [
   node("table"),
   node("table_row"),
   node("table_cell"),
@@ -27,14 +27,14 @@ const [tableValue, tr, td, th, code, link, mathValue] = [
 ];
 
 /** A table of a header row and one row of `cells`. */
-const withRow = (...cells: (string | Node)[]) => doc(tableValue(tr(...cells.map((_, i) => th(`h${i}`))), tr(...cells.map((c) => td(c)))));
+const withRow = (...cells: (string | Node)[]) => doc(tableNode(tr(...cells.map((_, i) => th(`h${i}`))), tr(...cells.map((c) => td(c)))));
 const roundTrip = (d: Node) => markdown.parse(markdown.serialize(d));
 
 test("a | in a cell's code, link address or equation is escaped, so the cells after it stay", () => {
   for (const d of [
     withRow(code("a|b"), "z"),
     withRow(link({ href: "https://a.com/?q=a|b" }, "x"), "y"),
-    withRow(mathValue("|x|"), "b"),
+    withRow(mathInline("|x|"), "b"),
     withRow("a|b", "z"),
     withRow("a\\|b", "z"),
     withRow(code("a\\|"), "z"),

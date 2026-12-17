@@ -187,7 +187,7 @@ function TypeOnMount({ text }: { text: string }) {
   return null;
 }
 
-const pageExtension = page();
+const nestedPage = page();
 const flatPage = page({ lists: "flat" });
 
 /** The `@` menu with what the style's own lists: users and issues, people and pages. */
@@ -298,7 +298,7 @@ export function GalleryPage() {
           files={registryFiles("formatting-toolbar")}
           appStyle={appStyle}
         >
-          <Editor.Root extension={pageExtension} defaultContent={SAMPLES.toolbar}>
+          <Editor.Root extension={nestedPage} defaultContent={SAMPLES.toolbar}>
             <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) shadow-editor-menu" />
             <Editor.Content aria-label={`${appStyle.label} formatting sample`} />
           </Editor.Root>
@@ -346,9 +346,9 @@ export function GalleryPage() {
 
 /** The message box of a style that has none of its own: the text, and send under it. */
 function PlainComposer({ children, ...props }: StyleComposerProps) {
-  const [messageText] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => union(composer(), message()));
   return (
-    <Editor.Root extension={messageText}>
+    <Editor.Root extension={extension}>
       <MessageComposer {...props}>
         <MessageComposer.Content />
         <MessageComposer.Footer>

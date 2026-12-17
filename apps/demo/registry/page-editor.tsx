@@ -33,7 +33,7 @@ import { page } from "./page-extensions";
 
 export { page, type PageOptions } from "./page-extensions";
 
-const pageExtension = page();
+const defaultPage = page();
 
 /** A block menu's Comment from a selection's: the block's text selected, then commented on. */
 export const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
@@ -68,7 +68,7 @@ export interface PageEditorRootProps {
  * with them, a `<PageHeader />` or a title of your own before `PageEditor.Content`, and the menus
  * you want after it.
  */
-function Root({ extension = pageExtension, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
+function Root({ extension = defaultPage, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       {children}

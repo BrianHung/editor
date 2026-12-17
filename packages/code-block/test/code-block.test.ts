@@ -70,13 +70,13 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
 });
 
 test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc: docValue } = (current = setup(union(doc(), paragraph(), codeBlock(), leaveCodeOnTripleEnter())));
+  const { type, press, doc: outline } = (current = setup(union(doc(), paragraph(), codeBlock(), leaveCodeOnTripleEnter())));
   type("```a");
   press("Enter");
   press("Enter");
   press("Enter");
   type("b");
-  expect(docValue()).toBe('doc(code_block("a"), paragraph("b"))');
+  expect(outline()).toBe('doc(code_block("a"), paragraph("b"))');
 });
 
 /** Paragraphs and code blocks, with `options`. */
@@ -184,11 +184,11 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
 });
 
 test("indentCodeLines indents each line the selection touches at its start, the caret's alone too", () => {
-  const { type, doc: docValue, run, select } = (current = setup(union(doc(), paragraph(), codeBlock())));
+  const { type, doc: outline, run, select } = (current = setup(union(doc(), paragraph(), codeBlock())));
   type("```ab");
   select(2);
   expect(run(indentCodeLines("\t"))).toBe(true);
-  expect(docValue()).toBe('doc(code_block("\\tab"))');
+  expect(outline()).toBe('doc(code_block("\\tab"))');
   expect(current.view.state.selection.from).toBe(3);
 });
 
@@ -406,7 +406,7 @@ test("a language named like an Object member is a language like any other", () =
 
 test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code", () => {
   const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
-  const { view, select, press, doc: docValue, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
+  const { view, select, press, doc: outline, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
   expect(view.state.schema.nodes.code_figure).toBeUndefined();
   expect(view.state.schema.nodes.code_caption).toBeUndefined();
   select(2);
@@ -415,7 +415,7 @@ test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing
   expect(run(setCodeCaption("Setup"))).toBe(false);
   expect(view.state.doc.toString()).not.toContain("code_caption");
   press("Mod-Enter");
-  expect(docValue()).toBe('doc(code_block("x"), paragraph)');
+  expect(outline()).toBe('doc(code_block("x"), paragraph)');
   // A figure in pasted HTML comes in as its code.
   const pasted = setup(plain, '<figure data-node="code_figure"><pre><code>y</code></pre><figcaption>Setup</figcaption></figure>');
   expect(pasted.view.state.doc.firstChild?.type.name).toBe("code_block");

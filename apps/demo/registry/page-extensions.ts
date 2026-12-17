@@ -112,12 +112,12 @@ export interface PageOptions {
  */
 export function page({
   placeholder: placeholderText = "Write, or type '/' for commands…",
-  mentions: mentionItems,
+  mentions: mentionOptions,
   images,
   videos,
   embeds,
-  blockIds: blockIdsOption = true,
-  blockSelection: blockSelectionOption = true,
+  blockIds: idsOnEveryBlock = true,
+  blockSelection: selectsBlocks = true,
   title,
   blockquote: quoteOptions,
   lists = "nested",
@@ -170,7 +170,7 @@ export function page({
     callout(),
     title === undefined ? union() : pageTitle({ placeholder: title }),
     lastColorKey(),
-    blockSelectionOption ? blockSelection() : union(),
+    selectsBlocks ? blockSelection() : union(),
     // Pasted Markdown becomes blocks, by each block's own rules, and what is copied is Markdown as plain text.
     markdownPaste(),
     markdownCopy(),
@@ -192,11 +192,11 @@ export function page({
     embed(embeds),
     columns(),
     emoji(),
-    mentions(mentionItems),
+    mentions(mentionOptions),
     // Dates: the @ list's days, /date, and the picker a date mention opens.
     dateMentions(),
     // Each block's id, for links to it; at least each heading's, for the table of contents' links.
-    blockIds(blockIdsOption ? {} : { types: isHeading }),
+    blockIds(idsOnEveryBlock ? {} : { types: isHeading }),
     tableOfContents(),
     tableOfContentsBlock(),
     // The title shows its own placeholder, and a table's cells, as in Notion, none.

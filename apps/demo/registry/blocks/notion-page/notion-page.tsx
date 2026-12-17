@@ -47,7 +47,7 @@ const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> fo
 // the arrows step over it rather than select it. Its lists are flat, as Notion's are: an item of any
 // kind holds any blocks. Tab nests a block in a list, toggle or quote above it; under a paragraph it
 // does nothing, as the page has no indented paragraphs.
-const pageExtension = page({
+const notionPage = page({
   mentions: { selectable: false },
   placeholder: "Press / to insert blocks",
   title: "New page",
@@ -61,7 +61,7 @@ const pageExtension = page({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(pageExtension, comments(), suggestions(), notionPaste());
+const extension = union(notionPage, comments(), suggestions(), notionPaste());
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -146,7 +146,7 @@ function Page({
     setThreads((all) => new Map(all).set(id, [...(all.get(id) ?? []), { author: lastEdited().name, message }]));
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
-    const doc = parseContent(resolveExtension(pageExtension).schema, CONTENT).toJSON();
+    const doc = parseContent(resolveExtension(notionPage).schema, CONTENT).toJSON();
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (

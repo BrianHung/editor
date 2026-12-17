@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 /** Every turn is drawn with this, and the box writes the same nodes, so a reply copied into it arrives as it was shown. */
 const messages = messageView();
-const composerExtension = union(composer({ attachments: true }), messages);
+const chatBox = union(composer({ attachments: true }), messages);
 
 const textOf = (message: UIMessage) =>
   message.parts
@@ -51,7 +51,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
     if (log.current && atEnd.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, status, error]);
   return (
-    <Editor.Root extension={composerExtension}>
+    <Editor.Root extension={chatBox}>
       <div data-slot="ai-chat" className={cn("flex min-h-0 flex-col gap-4", className)}>
         <div
           ref={log}

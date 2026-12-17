@@ -115,7 +115,7 @@ function ImageProbe() {
   return null;
 }
 
-async function imageValue(content: string) {
+async function mountImage(content: string) {
   const result = await renderIn(
     <Editor.Root extension={union(basicSetup(), image())} defaultContent={content}>
       <ImageProbe />
@@ -128,7 +128,7 @@ async function imageValue(content: string) {
 }
 
 test("media: a button in the frame's image doesn't select it; a press on the image does", async () => {
-  const { container } = await imageValue('<figure><img src="/a.png"><figcaption></figcaption></figure>');
+  const { container } = await mountImage('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   const frameDiv = container.querySelector("[data-slot=media-frame]");
   const button = frameDiv?.ownerDocument.createElement("button");
   if (!frameDiv || !button) throw new Error("No frame");
@@ -140,7 +140,7 @@ test("media: a button in the frame's image doesn't select it; a press on the ima
 });
 
 test("media: a key pressed in a control in the frame's image is the control's, not the editor's", async () => {
-  const { container } = await imageValue('<figure><img src="/a.png"><figcaption></figcaption></figure>');
+  const { container } = await mountImage('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   fireEvent.mouseDown(container.querySelector("img")!, { button: 0 });
   const frameDiv = container.querySelector("[data-slot=media-frame]");
   const input = frameDiv?.ownerDocument.createElement("input");

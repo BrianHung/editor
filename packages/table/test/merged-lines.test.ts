@@ -8,7 +8,7 @@ const extension = union(basicSetup(), table());
 const {
   doc,
   p,
-  table: tableValue,
+  table: tableNode,
   table_row: tr,
   table_cell: td,
   table_header: th,
@@ -20,10 +20,10 @@ const {
 test("clearing a row leaves the cells of the next row a rowspan reaches", () =>
   apply(
     extension,
-    doc(tableValue(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
+    doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
     clearTableLine(0, { axis: "row", index: 0 }),
-    doc(tableValue(tr(td({ rowspan: 2 }), td()), tr(td("c"))), p()),
+    doc(tableNode(tr(td({ rowspan: 2 }), td()), tr(td("c"))), p()),
   ));
 
 test("nothing goes in before a header row, even from a row merged into it", () =>
-  apply(extension, doc(tableValue(tr(th({ rowspan: 2 }, "a"), th("b")), tr(td("c"))), p()), insertTableLine(0, { axis: "row", index: 1 }, "before"), null));
+  apply(extension, doc(tableNode(tr(th({ rowspan: 2 }, "a"), th("b")), tr(td("c"))), p()), insertTableLine(0, { axis: "row", index: 1 }, "before"), null));

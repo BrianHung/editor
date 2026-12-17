@@ -142,9 +142,9 @@ describe("web addresses in pasted text", () => {
   });
 
   test("stay text without autolink", () => {
-    const { view, doc: docValue, select } = (current = setup(union(doc(), paragraph(), link({ autolink: false })), "<p>a</p>"));
+    const { view, doc: outline, select } = (current = setup(union(doc(), paragraph(), link({ autolink: false })), "<p>a</p>"));
     select(2);
     pasteEvent(view, " https://example.com/a");
-    expect(docValue()).toBe('doc(paragraph("a https://example.com/a"))');
+    expect(outline()).toBe('doc(paragraph("a https://example.com/a"))');
   });
 });

@@ -9,7 +9,7 @@ const extension = union(basicSetup(), table());
 const {
   doc,
   p,
-  table: tableValue,
+  table: tableNode,
   table_row: tr,
   table_cell: td,
 } = tagged<"table" | "table_row" | "table_cell">(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
@@ -21,7 +21,7 @@ test.each([
   [10, 13],
   [13, 10],
 ])("Tab with the last row cell-selected (anchor %i, head %i) goes into the added row", (anchor, head) => {
-  const ed = setup(extension, doc(tableValue(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
+  const ed = setup(extension, doc(tableNode(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
   const { doc: d } = ed.view.state;
   ed.view.dispatch(ed.view.state.tr.setSelection(new CellSelection(d.resolve(anchor), d.resolve(head))));
   expect(ed.press("Tab")).toBe(true);

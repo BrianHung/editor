@@ -53,13 +53,13 @@ describe("turnInto with quotes, callouts and columns", () => {
     (type: string) =>
     (...c: Node[]) =>
       nodes[type]!.create(null, c);
-  const [doc, ul, ol, quote, calloutValue, row, column] = ["doc", "bullet_list", "ordered_list", "blockquote", "callout", "column_list", "column"].map(make);
+  const [doc, ul, ol, quote, calloutNode, row, column] = ["doc", "bullet_list", "ordered_list", "blockquote", "callout", "column_list", "column"].map(make);
 
   test("blocks under a quote or callout, past an item or a column, stay in it; the blocks after them join it", () => {
     for (const [before, from, to, id, after] of [
       [doc!(quote!(ul!(li(p("t0"), ul!(li(p("t1")), li(p("t2")))), li(p("t3")))), todo("t4")), 12, 32, "quote", "blockquote(bullet_list"],
-      [doc!(calloutValue!(row!(column!(calloutValue!(code("t0"), todo("t1"))), column!(h("t2")))), p("t3")), 7, 24, "callout", "callout(column_list"],
-      [doc!(calloutValue!(ol!(li(p("t0"), quote!(p("t1"))), li(p("t2")))), code("t3")), 5, 24, "callout", "callout(ordered_list"],
+      [doc!(calloutNode!(row!(column!(calloutNode!(code("t0"), todo("t1"))), column!(h("t2")))), p("t3")), 7, 24, "callout", "callout(column_list"],
+      [doc!(calloutNode!(ol!(li(p("t0"), quote!(p("t1"))), li(p("t2")))), code("t3")), 5, 24, "callout", "callout(ordered_list"],
     ] as const) {
       let state = stateOf(before, from, to);
       expect(
@@ -82,7 +82,7 @@ describe("turnInto with quotes, callouts and columns", () => {
         doc!(
           ul!(li(p("t0"), quote!(row!(column!(todo("t1")), column!(p("t2"), h1("t3"))), code("t4")))),
           todo("t5"),
-          quote!(calloutValue!(todo("t6")), code("t7")),
+          quote!(calloutNode!(todo("t6")), code("t7")),
         ),
         22,
         46,
@@ -138,7 +138,7 @@ describe("turnInto with quotes, callouts and columns", () => {
       }
       if (r < 0.72 && !inColumn)
         return row!(column!(block(depth + 1, true)), column!(block(depth + 1, true), ...(random() < 0.5 ? [block(depth + 1, true)] : [])));
-      return pick([quote!, calloutValue!])(block(depth + 1, inColumn), ...(random() < 0.6 ? [block(depth + 1, inColumn)] : []));
+      return pick([quote!, calloutNode!])(block(depth + 1, inColumn), ...(random() < 0.6 ? [block(depth + 1, inColumn)] : []));
     };
     const into = { quote: "blockquote", callout: "callout", "bulleted-list": "bullet_list", "numbered-list": "ordered_list" } as const;
     for (let round = 0; round < 600; round++) {

@@ -88,7 +88,7 @@ describe("rules through the facet", () => {
 test("code blocks without captions read a fence's caption as the code alone, and write none", () => {
   const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
   const markdown = markdownFor(plain);
-  const docNode = markdown.parse('```ts {caption="Setup"}\nlet x\n```\n');
-  expect(docNode.toString()).toBe('doc(code_block("let x"))');
-  expect(markdown.serialize(docNode)).toBe("```typescript\nlet x\n```\n");
+  const parsed = markdown.parse('```ts {caption="Setup"}\nlet x\n```\n');
+  expect(parsed.toString()).toBe('doc(code_block("let x"))');
+  expect(markdown.serialize(parsed)).toBe("```typescript\nlet x\n```\n");
 });

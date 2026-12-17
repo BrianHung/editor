@@ -59,11 +59,11 @@ export interface MessageOptions {
  * behaviour beside it moves them: `union(composer(), sendOnModEnter(), newLineOnEnter(), message())`.
  */
 export function message({
-  mentions: mentionItems,
+  mentions: mentionOptions,
   blocks = ["list", "quote", "code"],
-  code: source,
+  code: codeBlockOptions,
   leaveCode = union(leaveCodeOnTripleEnter(), leaveCodeOnArrowDown()),
-  history: historyOption,
+  history: historyOptions,
   tableText,
   inlineSyntax = "markdown",
 }: MessageOptions = {}) {
@@ -73,7 +73,7 @@ export function message({
     paragraph(),
     blocks.includes("list") ? list() : union(),
     blocks.includes("quote") ? blockquote() : union(),
-    blocks.includes("code") ? union(codeBlock(source), leaveCode) : union(),
+    blocks.includes("code") ? union(codeBlock(codeBlockOptions), leaveCode) : union(),
     blocks.includes("heading") ? heading({ levels: 3 }) : union(),
     hardBreak(),
     bold({ delimiters: chat ? ["**", "*"] : ["**"] }),
@@ -83,10 +83,10 @@ export function message({
     code(),
     link(),
     emoji(),
-    mentions(mentionItems),
+    mentions(mentionOptions),
     // Copied out a line per block, as Shift+Enter makes them; a pasted table, with no tables, as `tableText`.
     clipboard({ plainText: "lines", tableText }),
-    history(historyOption),
+    history(historyOptions),
     selectionSync(),
     // A cursor before a code block that starts the message.
     gapCursor(),

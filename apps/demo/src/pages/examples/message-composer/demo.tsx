@@ -79,7 +79,7 @@ function SlashButton() {
 export function MessageComposerDemo() {
   const [model, setModel] = React.useState("Balanced");
   const [messages, setMessages] = React.useState<string[]>([]);
-  const [messageText] = React.useState(() => union(composer({ attachments: true }), message()));
+  const [extension] = React.useState(() => union(composer({ attachments: true }), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {messages.map((text, i) => (
@@ -88,7 +88,7 @@ export function MessageComposerDemo() {
           {text}
         </p>
       ))}
-      <Editor.Root extension={messageText}>
+      <Editor.Root extension={extension}>
         <MessageComposer
           placeholder="Message"
           upload={upload}

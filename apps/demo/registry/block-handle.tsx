@@ -14,7 +14,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-const blockHandleExtension = blockHandle();
+const extension = blockHandle();
 
 const handleButton =
   "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-toolbar-hover";
@@ -32,7 +32,7 @@ function useHandle(part: string): UseBlockHandle {
  * (`useBlockHandle`). Adds `blockHandle` while mounted, and renders its parts once it is in.
  */
 function Root({ children }: { children?: ReactNode | undefined }) {
-  useExtension(blockHandleExtension);
+  useExtension(extension);
   const ready = useEditorState((state) => blockHandleOf(state) !== null);
   return ready ? <Ready>{children}</Ready> : null;
 }
