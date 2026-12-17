@@ -3,7 +3,7 @@ import { mode, modeOf } from "@editor-components/core";
 import { imeCompositionOf, skipHistory } from "@editor-components/core/internal";
 
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Mapping, ReplaceStep, type Step } from "prosemirror-transform";
 import { type Node, Slice } from "prosemirror-model";
@@ -17,7 +17,8 @@ export const isComposed = (tr: Transaction) => imeCompositionOf(tr) !== null;
  * apart from the edits before it and after it: its record takes back what it composed and maps over
  * whatever a peer did meanwhile, and only within one step does an undo map that back exactly.
  */
-export const composedAsTyped = (tr: Transaction, state: EditorState): Transaction => mode.allowDocChange(composingKey.getState(state) ? tr : closeHistory(tr));
+export const composedAsTyped = (tr: Transaction, state: EditorState): Transaction =>
+  mode.allowDocChange(composingKey.getState(state) ? tr : history.isolate(tr, "before"));
 
 /** A step made since a composition began: the document it applies to, and whether the IME made it. */
 interface Made {
@@ -26,10 +27,9 @@ interface Made {
   composed: boolean;
 }
 
-/** A composition the suggest mode let through: the steps since it began, and its last transaction. */
+/** A composition the suggest mode let through: the steps since it began. */
 interface Composing {
   steps: readonly Made[];
-  last: Transaction;
 }
 
 const composingKey = new PluginKey<Composing | null>("suggestedComposition");
@@ -42,7 +42,7 @@ const composingKey = new PluginKey<Composing | null>("suggestedComposition");
  * A composed step whose text a peer deleted meanwhile has nothing to take back and stays deleted. Null
  * when one taken back can't go in again, which leaves the text as typed rather than lose it.
  */
-function recordComposition(state: EditorState, { steps, last }: Composing): Transaction | null {
+function recordComposition(state: EditorState, { steps }: Composing): Transaction | null {
   const n = steps.length;
   // From each step's document to the one now, then through what is taken back and what goes in again.
   const mapping = new Mapping(steps.map(({ step }) => step.getMap()));
@@ -77,9 +77,9 @@ function recordComposition(state: EditorState, { steps, last }: Composing): Tran
   const proposal = asProposal(edit, base);
   for (const step of proposal.steps) tr.step(step);
   tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
-  // One undo event with the composition, though a peer's edit came after it. Refused, the record
+  // One undo step with the composition, though a peer's edit came after it. Refused, the record
   // takes back what was composed, and undo has nothing of either to take back.
-  if (proposal.docChanged) tr.setMeta("appendedTransaction", last);
+  if (proposal.docChanged) history.join(tr);
   else skipHistory(tr);
   return mode.allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
 }
@@ -115,9 +115,9 @@ export const compositionPlugin = () =>
       init: () => null,
       apply(tr, value, old) {
         if (tr.getMeta(composingKey) === null) return null;
-        if (!value) return isComposed(tr) && tr.docChanged && modeOf(old) === "suggest" ? { steps: following([], tr), last: tr } : null;
+        if (!value) return isComposed(tr) && tr.docChanged && modeOf(old) === "suggest" ? { steps: following([], tr) } : null;
         if (!tr.docChanged) return value;
-        return { steps: following(value.steps, tr), last: isComposed(tr) ? tr : value.last };
+        return { steps: following(value.steps, tr) };
       },
     },
     view: (view) => ({
@@ -127,8 +127,8 @@ export const compositionPlugin = () =>
         queueMicrotask(() => {
           const value = composingKey.getState(view.state);
           if (view.isDestroyed || view.composing || !value) return;
-          view.dispatch(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null));
-          view.dispatch(closeHistory(view.state.tr));
+          // The composition's step is closed after its record, so the next edit starts one.
+          view.dispatch(history.isolate(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null), "after"));
         });
       },
     }),

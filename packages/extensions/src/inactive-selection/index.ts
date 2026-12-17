@@ -6,7 +6,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 
 const key = new PluginKey<boolean>("inactive-selection");
 /** Whether the text has focus. */
-const setFocused = Effect.define<boolean>();
+const setFocused = Effect.define<boolean>({ name: "setFocused" });
 
 /**
  * Keeps selected text visible while focus is elsewhere: in a link field, a color menu, a comment.

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type CompletionResult,
-  type CompletionSource,
-  completionSource,
-  type CompletionOption,
-  matchKeyword,
-  matchLabel,
-} from "@editor-components/autocomplete";
+import { type CompletionResult, type CompletionSource, completionSource, type CompletionOption, autocompletion } from "@editor-components/autocomplete";
 import { Command, union } from "@editor-components/core";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
@@ -118,9 +111,9 @@ const filtered = (rows: readonly BlockCompletion[]) => rows.map((row) => ({ ...r
 
 /** How well `query` finds `row`, as the menu scores rows: by its label, else (well below) its first keyword that matches; null for not at all. */
 function scoreOf(row: BlockCompletion, query: string): number | null {
-  const label = matchLabel(row.label, query);
+  const label = autocompletion.matchLabel(row.label, query);
   if (label) return label.score + (row.boost ?? 0) * 10;
-  const word = (row.keywords ?? []).map((k) => matchKeyword(k, query)).find(Boolean);
+  const word = (row.keywords ?? []).map((k) => autocompletion.matchKeyword(k, query)).find(Boolean);
   return word ? word.score - 500 + (row.boost ?? 0) * 10 : null;
 }
 

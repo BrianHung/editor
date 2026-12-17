@@ -1,4 +1,4 @@
-import { type MediaAttrs, type MediaWidth, mediaAttrs, mediaFigureAttrs, parseMediaFigure, parseMediaSize, parseMediaWidth } from "@editor-components/media";
+import { type MediaAttrs, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { attrsReader } from "@editor-components/core";
 import { type AttributeSpec, type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
 import {
@@ -53,7 +53,7 @@ export const linkedURLOf = (node: Node): string => urlAttrsOf(node).url;
 
 const embedAttrs = {
   ...urlAttrs,
-  ...mediaAttrs,
+  ...mediaBlock.attrs,
   height: { default: null, validate: "number|null" },
 } as const satisfies Record<string, AttributeSpec>;
 
@@ -73,7 +73,6 @@ export const bookmarkAttrsOf: (node: Node) => BookmarkAttrs = attrsReader(bookma
 
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
-/** A page from another site in a frame, with its caption as content: `<figure data-node="embed">`. */
 export const embedSpec: NodeSpec = {
   group: "block",
   content: "inline*",
@@ -92,9 +91,9 @@ export const embedSpec: NodeSpec = {
         return {
           // The stored frame is never trusted: only its address is kept, as the link.
           url: parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? safe(frame?.getAttribute("src") ?? null) ?? "",
-          width: parseMediaWidth(dom.getAttribute("data-width")),
-          height: parseMediaSize(dom.getAttribute("data-height")),
-          ...parseMediaFigure(dom),
+          width: mediaBlock.parseWidth(dom.getAttribute("data-width")),
+          height: mediaBlock.parseSize(dom.getAttribute("data-height")),
+          ...mediaBlock.parseFigure(dom),
         };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
@@ -103,7 +102,7 @@ export const embedSpec: NodeSpec = {
       tag: "iframe[src]",
       getAttrs: (dom) => {
         const url = safe(dom.getAttribute("src"));
-        return url ? { url, width: parseMediaWidth(dom.getAttribute("width")), height: parseMediaSize(dom.getAttribute("height")) } : false;
+        return url ? { url, width: mediaBlock.parseWidth(dom.getAttribute("width")), height: mediaBlock.parseSize(dom.getAttribute("height")) } : false;
       },
     },
   ],
@@ -115,7 +114,7 @@ export const embedSpec: NodeSpec = {
 function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
   const attrs = embedAttrsOf(node);
   const { url, width, height } = attrs;
-  const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaFigureAttrs(attrs) };
+  const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaBlock.figureAttrs(attrs) };
   if (resolved) figure["data-provider"] = resolved.provider.name;
   if (width) figure["data-width"] = String(width);
   if (height) figure["data-height"] = String(height);
@@ -135,15 +134,10 @@ function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
   return frame ? ["figure", figure, frame, ["figcaption", 0]] : ["figure", figure, ["figcaption", 0]];
 }
 
-/**
- * `base` with embeds framed by what `providers` make of each link, for saved HTML. The schema's own
- * `toDOM` writes an embed's link and box, with no frame.
- */
 export function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer {
   return new DOMSerializer({ ...base.nodes, embed: (node) => embedDOM(node, resolveEmbed(embedAttrsOf(node).url, providers)) }, base.marks);
 }
 
-/** A link as a card, with its caption as content: `<figure data-node="bookmark">`. */
 export const bookmarkSpec: NodeSpec = {
   group: "block",
   content: "inline*",

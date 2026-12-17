@@ -28,9 +28,9 @@ type PluginState = { editing: boolean; dismissed: Range | null; atCursor: boolea
 
 const key = new PluginKey<PluginState>("link-popover");
 /** Open or close the link editor. */
-const setEditing = Effect.define<boolean>();
+const setEditing = Effect.define<boolean>({ name: "setEditing" });
 /** The link the popover was closed for, or null. */
-const setDismissed = Effect.define<Range | null>();
+const setDismissed = Effect.define<Range | null>({ name: "setDismissed" });
 
 /** A transaction of the popover's alone, outside the history. */
 const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(Effect.add(state.tr, ...effects));

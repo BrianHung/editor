@@ -19,7 +19,7 @@ import {
 } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, type Node } from "prosemirror-model";
-import { redoDepth, undoDepth } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import type { EditorView } from "prosemirror-view";
 import { AllSelection, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { CellSelection, mergeCells, splitCell, TableMap } from "prosemirror-tables";
@@ -309,7 +309,7 @@ export function executePage(actions: Action[]) {
     // Block ids are given at the first edit, outside the history: make one that changes nothing, so the page starts with them.
     view.dispatch(skipHistory(view.state.tr.insertText("x", 1).delete(1, 2)));
     const start = view.state.doc;
-    if (undoDepth(view.state) > 0) throw new Error("giving the blocks ids added an undo step");
+    if (history.undoDepth(view.state) > 0) throw new Error("giving the blocks ids added an undo step");
     checkValid(view.state);
     checkIds(start);
     for (const [index, action] of actions.entries()) {
@@ -328,13 +328,15 @@ export function executePage(actions: Action[]) {
     // Every edit undone gives back the page as it was, and as many redone, as it is.
     const ended = view.state;
     const end = ended.doc;
-    const redos = redoDepth(view.state);
+    const redos = history.redoDepth(view.state);
     let undone = 0;
-    while (undoDepth(view.state) > 0 && undone < 500) {
-      const depth = undoDepth(view.state);
+    while (history.undoDepth(view.state) > 0 && undone < 500) {
+      const depth = history.undoDepth(view.state);
       if (!press(view, "Mod-z")) throw new Error(`undo refused with ${depth} to go`);
-      if (undoDepth(view.state) !== depth - 1 || redoDepth(view.state) !== redos + undone + 1)
-        throw new Error(`an undo left ${undoDepth(view.state)} to undo and ${redoDepth(view.state)} to redo, from ${depth} and ${redos + undone}`);
+      if (history.undoDepth(view.state) !== depth - 1 || history.redoDepth(view.state) !== redos + undone + 1)
+        throw new Error(
+          `an undo left ${history.undoDepth(view.state)} to undo and ${history.redoDepth(view.state)} to redo, from ${depth} and ${redos + undone}`,
+        );
       undone++;
     }
     if (!view.state.doc.eq(start)) throw new Error(`undo-all doesn't return to the start: ${difference(start, view.state.doc)}`);
@@ -400,7 +402,7 @@ function checkStep(before: EditorState, after: EditorState, action: Action) {
   if (indents(action)) checkPlainItems(before.doc, after.doc);
   checkRoundTrips(after);
   // What isn't an edit adds no undo step: an appended transaction doesn't reach the history unless it means to.
-  if (NOT_EDITS.has(action.kind) && undoDepth(after) > undoDepth(before))
+  if (NOT_EDITS.has(action.kind) && history.undoDepth(after) > history.undoDepth(before))
     throw new Error(`a ${action.kind}, not an edit, added an undo step${after.doc.eq(before.doc) ? "" : ", and changed the document"}`);
   if (action.kind === "storm" && !after.doc.eq(before.doc))
     throw new Error(`undoing and redoing as often doesn't return to the document: ${difference(before.doc, after.doc)}`);

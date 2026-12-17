@@ -99,6 +99,7 @@ render(stream.done());
 ## The clipboard
 
 ```ts
+import { union } from "@editor-components/core";
 import { markdownCopy, markdownPaste } from "@editor-components/markdown";
 
 union(extension, markdownPaste(), markdownCopy());

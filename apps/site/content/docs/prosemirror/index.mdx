@@ -29,17 +29,17 @@ toggleBold(view.state, view.dispatch);
 
 ## A schema you already have
 
-Pass your schema as an option, `resolveExtension(extension, { schema })`, and it returns the extension's plugins for it, without making a schema of its own. The node specs are exported, each named `<node>Spec`, so you can add them to yours: `mathInlineSpec` and `mathBlockSpec` from `@editor-components/math`, `mentionSpec` from `@editor-components/mentions`, `codeBlockSpec` from `@editor-components/code-block`.
+Pass your schema as an option, `resolveExtension(extension, { schema })`, and it returns the extension's plugins for it, without making a schema of its own. The node specs are exported, each named `<node>Spec`, so you can add them to yours: `math.inlineSpec` and `math.blockSpec` from `@editor-components/math`, `mentions.spec` from `@editor-components/mentions`, `codeBlock.spec` from `@editor-components/code-block`.
 
 ```ts title="editor.ts"
 import { resolveExtension } from "@editor-components/core/binding";
-import { math, insertMathInline, mathBlockSpec, mathInlineSpec } from "@editor-components/math";
+import { math, insertMathInline } from "@editor-components/math";
 import { Schema } from "prosemirror-model";
 import { schema as basic } from "prosemirror-schema-basic";
 import { EditorState } from "prosemirror-state";
 
 const schema = new Schema({
-  nodes: basic.spec.nodes.append({ math_inline: mathInlineSpec, math_block: mathBlockSpec }),
+  nodes: basic.spec.nodes.append({ math_inline: math.inlineSpec, math_block: math.blockSpec }),
   marks: basic.spec.marks,
 });
 const { plugins } = resolveExtension(math(), { schema });
@@ -69,7 +69,7 @@ Tiptap is ProseMirror underneath, so an extension's plugins work in a Tiptap `Ex
 
 ```ts title="math.ts"
 import { resolveExtension } from "@editor-components/core/binding";
-import { math, insertMathInline, mathBlockSpec, mathInlineSpec } from "@editor-components/math";
+import { math, insertMathInline } from "@editor-components/math";
 import { Editor, Extension, Node } from "@tiptap/core";
 import type { NodeSpec } from "@tiptap/pm/model";
 
@@ -90,7 +90,7 @@ const extension = math();
 
 export const MathExtension = Extension.create({
   name: "math",
-  addExtensions: () => [fromSpec("math_inline", mathInlineSpec), fromSpec("math_block", mathBlockSpec)],
+  addExtensions: () => [fromSpec("math_inline", math.inlineSpec), fromSpec("math_block", math.blockSpec)],
   addProseMirrorPlugins() {
     return resolveExtension(extension, { schema: this.editor.schema }).plugins;
   },

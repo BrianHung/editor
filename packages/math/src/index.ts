@@ -1,5 +1,4 @@
 export { insertMathBlock, insertMathInline } from "./commands";
-export { mathBlockSpec, mathInlineSpec } from "./schema";
 export {
   closeMath,
   closeMathTo,

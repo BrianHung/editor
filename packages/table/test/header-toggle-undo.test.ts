@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { type Builder, setup, tagged } from "@editor-components/test-utils";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import { expect, test } from "vitest";
 import { table, toggleTableHeader } from "../src";
 

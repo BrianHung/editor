@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { pageAttrs, pageAttrsOf } from "../src";

@@ -240,8 +240,8 @@ test("changedMapping: two changes far apart in one whole-document replace are tw
 
 test("an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried", () => {
   const state = createState(basics(), { content: "<p>hello world</p>" });
-  const at = Effect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
-  const plain = Effect.define<number>();
+  const at = Effect.define<number>({ name: "at", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const plain = Effect.define<number>({ name: "plain" });
   const tr = state.tr.insertText("Oh, ", 1);
   expect(mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
   expect(mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
@@ -259,7 +259,7 @@ test("rebaseTransaction: steps and effects over what was applied since; its meta
     plugins.of(() => history()),
   );
   const state = createState(extension, { content: "<p>hello world</p>" });
-  const at = Effect.define<number>({ map: (pos, mapping) => mapping.map(pos) });
+  const at = Effect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
   const { state: now, transactions } = state.applyTransaction(typed);
   const stale = Effect.add(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
@@ -419,8 +419,8 @@ test("textSlice makes a paragraph a line, blank lines kept, open to join the tex
 });
 
 test("effects: typed values a transaction carries, read back by their kind, in order", () => {
-  const open = Effect.define<number>();
-  const close = Effect.define<null>();
+  const open = Effect.define<number>({ name: "open" });
+  const close = Effect.define<null>({ name: "close" });
   const state = createState(basics());
   const tr = Effect.add(state.tr, open.of(1), close.of(null));
   Effect.add(tr, open.of(2));

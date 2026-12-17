@@ -24,7 +24,7 @@ draws right.
 
 ### Repro
 
-```ts
+```ts fragment
 const [ada, bob] = [peer(), peer()]; // each an EditorView with syncPlugin over its own copy
 bob.view.dispatch(bob.view.state.tr.addMark(4, 8, schema.marks.strong.create()));
 ada.view.dispatch(ada.view.state.tr.insertText("a", 14));

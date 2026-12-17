@@ -153,7 +153,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("a sequence carries each command's selection, stored marks and effects", () => {
     const view = make();
-    const ping = Effect.define<string>();
+    const ping = Effect.define<string>({ name: "ping" });
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
       state: createState(

@@ -1,12 +1,10 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import { NodeSpec } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
+import * as prosemirror_model from "prosemirror-model";
 declare const insertMathBlock: Command;
 declare const insertMathInline: Command.Named;
-declare const mathInlineSpec: NodeSpec;
-declare const mathBlockSpec: NodeSpec;
 type MathEditMode = "popover" | "in-place";
 type MathSelect = "start" | "end" | "all";
 type MathExit = "before" | "after" | "select";
@@ -33,8 +31,10 @@ interface MathOptions {
 declare function math({ edit, inline }?: MathOptions): _editor_components_core.Extension;
 declare namespace math {
     var markdown: _editor_components_core.Extension;
+    var blockSpec: prosemirror_model.NodeSpec;
+    var inlineSpec: prosemirror_model.NodeSpec;
 }
-export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathBlock, insertMathInline, math, mathBlockSpec, mathEditingOf, mathInlineSpec, mathOpened, openMathAt, setMathSource };
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathBlock, insertMathInline, math, mathEditingOf, mathOpened, openMathAt, setMathSource };
 
 // ./react
 import * as react from "react";

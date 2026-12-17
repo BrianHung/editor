@@ -18,7 +18,7 @@ import {
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { toggleBold } from "@editor-components/extensions/bold";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { basicSetup } from "@editor-components/basic";
@@ -503,8 +503,8 @@ test("two transactions made before React drew the first both land, in order: the
 });
 
 test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
-  const typed = Effect.define<string>();
-  const marked = Effect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = Effect.define<string>({ name: "typed" });
+  const marked = Effect.define<number>({ name: "marked", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root
@@ -555,7 +555,7 @@ test("Mod-z pressed before React drew what was just typed: the stale undo is dro
     view.dispatch(view.state.tr.insertText("a", 1));
   });
   await act(async () => {
-    view.dispatch(later(closeHistory(view.state.tr.insertText("x", 2))));
+    view.dispatch(later(history.isolate(view.state.tr.insertText("x", 2), "before")));
     // The undo is made from the state the view still shows, with the history from before "x":
     // rebased, it would put that history back and lose "x" from it.
     fireEvent.keyDown(view.dom, { key: "z", ctrlKey: true });
@@ -607,7 +607,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   expect(view.state.doc.textContent).toBe("xhi");
 });
 
-const labelled = Effect.define<string>();
+const labelled = Effect.define<string>({ name: "labelled" });
 
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
@@ -760,7 +760,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
 });
 
 /** An event for `useEffectListener`, and what its listeners heard. */
-const ping = Effect.define<number>();
+const ping = Effect.define<number>({ name: "ping" });
 const heard: string[] = [];
 function Listener({ name }: { name: string }) {
   useEffectListener(ping, (value) => heard.push(`${name} ${value}`));

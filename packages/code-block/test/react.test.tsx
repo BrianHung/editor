@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import { toggleCodeCaptionAt } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";

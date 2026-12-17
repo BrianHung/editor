@@ -4,7 +4,6 @@ import { setBlockTypeKeepingAttrs } from "../block-types";
 
 export const headingAttrs = { level: { default: 1, validate: "number" } } as const satisfies Record<string, AttributeSpec>;
 
-/** A heading's `level`, 1 to 6. */
 export const headingAttrsOf = attrsReader(headingAttrs);
 
 /** Make the selected textblocks headings of `level`. */

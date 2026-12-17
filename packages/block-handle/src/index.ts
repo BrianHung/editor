@@ -19,8 +19,8 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 /** The block handle's state, or null in an editor without `blockHandle`. */
 export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const setMenu = Effect.define<BlockHandleState["menu"]>();
-const setDragging = Effect.define<boolean>();
+const setMenu = Effect.define<BlockHandleState["menu"]>({ name: "setMenu" });
+const setDragging = Effect.define<boolean>({ name: "setDragging" });
 
 function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
   let { menu, dragging } = value;

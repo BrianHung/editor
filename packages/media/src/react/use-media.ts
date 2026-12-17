@@ -3,12 +3,12 @@ import {
   closeMediaPicker,
   editMediaCaptionAt,
   type MediaAlign,
-  mediaAttrsOf,
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
   setMediaAttrs,
   setMediaLink,
+  mediaBlock,
 } from "@editor-components/media";
 import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, replaceMediaWith, selectedMediaOf, spansWidth } from "#internal";
 import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
@@ -157,8 +157,8 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
         hovered: !!hovered && !!view && view.nodeDOM(pos) === hovered,
         type: node.type.name,
         src,
-        align: mediaAttrsOf(node).align,
-        width: mediaAttrsOf(node).width,
+        align: mediaBlock.attrsOf(node).align,
+        width: mediaBlock.attrsOf(node).width,
         layout: blockWidthOf(node),
         caption: inCaption || node.content.size > 0,
         inCaption,

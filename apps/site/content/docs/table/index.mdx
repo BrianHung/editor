@@ -80,7 +80,7 @@ import { TableControls } from "@/components/ui/table-controls";
 const extension = union(basicSetup(), table());
 ```
 
-```tsx
+```tsx fragment
 <Editor.Root extension={extension}>
   <Editor.Content aria-label="Page text" />
   <TableControls />
@@ -89,7 +89,7 @@ const extension = union(basicSetup(), table());
 
 Insert a table with a command, from a button or a slash menu item:
 
-```ts
+```ts fragment
 insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 

@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defaultMentionKinds } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
@@ -31,7 +31,7 @@ function Spark({ size }: { size: number }) {
 }
 
 /** Messages as the box writes them: its lists, code and chips; a reply's Markdown, and code blocks with Copy. */
-const VIEW = union(claudeMentionChips, messageView({ mentions: { kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }));
+const VIEW = union(claudeMentionChips, messageView({ mentions: { kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }));
 
 const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "Can you turn my launch notes into a short checklist?" },

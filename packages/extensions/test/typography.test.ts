@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { doc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break";
 import { paragraph } from "../src/paragraph";
-import { type TypographyOptions, type TypographyRule, defaultTypographyRules, typography } from "../src/typography";
+import { type TypographyOptions, type TypographyRule, typography } from "../src/typography";
 import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -13,9 +13,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 /** The default groups and `more`. */
-const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...defaultTypographyRules, ...more] });
+const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...typography.defaultRules, ...more] });
 /** The default groups but `less`. */
-const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: defaultTypographyRules.filter((rule) => !less.includes(rule)) });
+const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: typography.defaultRules.filter((rule) => !less.includes(rule)) });
 
 const page = (options?: TypographyOptions, content = "<p></p>") => (current = setup(union(basicSetup(), typography(options)), content));
 const typed = (text: string, options?: TypographyOptions) => {

@@ -43,15 +43,48 @@ describe("facets", () => {
   });
 });
 
-describe("reading facets while plugins are made", () => {
-  test("a plugin reads them while it is made", () => {
+describe("computed inputs", () => {
+  test("a plugin computed from a facet reads its value", () => {
     let bound: string[] = [];
-    const help = plugins.of((ctx) => {
+    const help = plugins.compute([keymap], (ctx) => {
       bound = ctx.facet(keymap).flatMap((k) => Object.keys(k));
       return [];
     });
     resolveExtension(union(base, help, keymap.of({ "Mod-b": () => true }), keymap.of({ "Mod-i": () => true })));
     expect(bound).toEqual(["Mod-b", "Mod-i"]);
+  });
+
+  test("a facet's input computed from another follows it", () => {
+    const names = Facet.define<string>();
+    const count = Facet.define<number, number>({ combine: (inputs) => inputs.reduce((a, b) => a + b, 0) });
+    const state = createState(
+      union(
+        base,
+        count.compute([names], (ctx) => ctx.facet(names).length),
+        names.of("a"),
+        names.of("b"),
+        count.of(10),
+      ),
+    );
+    expect(facetValue(state, count)).toBe(12);
+  });
+
+  test("reading a facet it doesn't depend on throws", () => {
+    const names = Facet.define<string>();
+    const other = Facet.define<string>();
+    const count = Facet.define<number>();
+    expect(() =>
+      createState(
+        union(
+          base,
+          count.compute([names], (ctx) => ctx.facet(other).length),
+        ),
+      ),
+    ).toThrow(expect.objectContaining({ code: "core/undeclared-facet" }));
+  });
+
+  test("a static facet's inputs can't be computed", () => {
+    expect(() => nodeSpecs.compute([], () => ({}))).toThrow(expect.objectContaining({ code: "core/static-facet" }));
   });
 });
 
@@ -127,7 +160,7 @@ describe("compartments", () => {
     const names = Facet.define<string>();
     const slot = Compartment.define();
     const seen: (readonly string[])[] = [];
-    const reader = plugins.of((ctx) => {
+    const reader = plugins.compute([names], (ctx) => {
       seen.push(ctx.facet(names));
       return [];
     });

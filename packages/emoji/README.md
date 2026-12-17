@@ -88,7 +88,7 @@ Until the data has loaded, shortcodes stay as text and searches return nothing.
 
 The `:` list, ready from the first `:xx`, with no code of yours: as the component mounts, it supplies emoji-components' store to the editor (the one the picker uses), so the list can open even with `emoji({ lazy: true })`, whose data then loads on that first query; and `options` (`limit`, `minQuery`, `matchBy`, `rank`, `keywords`) say how the list offers emoji, over `emojiCompletions`' own options, set again whenever they change (not an edit), so a look can change them live. Under `Editor.Root` it adds the `:` completions to the editor's autocomplete while mounted. Under `Editor.Provider`, whose plugins are the view's owner's, put `emojiCompletions()` in the view's state and call the hook all the same: it adds no second source, and sets the store and its options in that one's editor. Mount it where it stays mounted (beside the box, not in a menu drawn only while the list is open). Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`, or `useEmojiMenu()`.
 
-```tsx
+```tsx fragment
 // A view you own: the source in its state, the store and the look's options from the hook.
 const state = createState(union(message(), emoji({ lazy: true }), emojiCompletions()));
 
@@ -102,7 +102,7 @@ function EmojiCompletions({ look }: { look: "list" | "grid" }) {
 
 The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiMenu`, declared here in the shape of emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `EmojiMenuAnchor` at the `:`), and the prop getters, which merge your props as Base UI's `mergeProps` does), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Call `useEmojiCompletions()` beside it, where it stays mounted. For a view you own, render the menu under `Editor.Provider` and put `emoji()` and `emojiCompletions()` in the view's state:
 
-```tsx
+```tsx fragment
 function ComposerEmojiMenu() {
   const menu = useEmojiMenu();
   return <EmojiSuggestions {...menu} />;
@@ -116,7 +116,7 @@ function ComposerEmojiMenu() {
 
 A menu that navigates itself, such as emoji-components' picker grid with `keyboardTarget`, passes `ownKeys: true`: the autocomplete leaves it the arrows, Enter and Tab (see `setCompletionList` in `@editor-components/autocomplete`), keeps Escape, and the grid picks with `insert`. For a Notion-style grid that finds emoji by name, give the view `emojiCompletions({ matchBy: "search", limit: 200 })`:
 
-```tsx
+```tsx fragment
 function ComposerEmojiGrid() {
   const view = useEditorView();
   const menu = useEmojiMenu({ ownKeys: true });

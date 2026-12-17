@@ -1,6 +1,6 @@
 "use client";
 
-import { codeLanguageLabel, normalizeCodeLanguage } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { useCopy } from "@editor-components/react";
 import { Streamdown, type StreamdownProps } from "streamdown";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -8,7 +8,7 @@ import { EditorIcons } from "@/components/ui/editor-icons";
 /** A fenced block drawn as a message's is: our code block header, with its language and Copy, over the code. */
 function CodeBlock({ language, code }: { language: string; code: string }) {
   const { copied, copy } = useCopy();
-  const label = codeLanguageLabel(language) || "Plain text";
+  const label = codeBlock.languageLabel(language) || "Plain text";
   return (
     <pre data-language={language || undefined}>
       <div data-slot="code-header">
@@ -65,7 +65,7 @@ export const streamdownComponents: StreamdownProps["components"] = {
     if (code?.type !== "element") return null;
     const [, language = ""] = /language-([^\s,]+)/.exec(String(code.properties.className ?? "")) ?? [];
     const text = code.children.map((child) => (child.type === "text" ? child.value : "")).join("");
-    return <CodeBlock language={normalizeCodeLanguage(language)} code={text.replace(/\n$/, "")} />;
+    return <CodeBlock language={codeBlock.normalizeLanguage(language)} code={text.replace(/\n$/, "")} />;
   },
 };
 

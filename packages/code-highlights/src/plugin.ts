@@ -32,9 +32,9 @@ interface HighlightState {
 
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = Effect.define<CodeHighlighter>();
+const loadedEffect = Effect.define<CodeHighlighter>({ name: "loadedEffect" });
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
-const paintEffect = Effect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
+const paintEffect = Effect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>({ name: "paintEffect" });
 
 function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokenizers()): HighlightState {
   const { highlights, theme, guessLanguage: guess } = config;

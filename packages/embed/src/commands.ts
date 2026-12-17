@@ -2,7 +2,7 @@ import { type Command, facetValue } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 
 import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import type { Attrs, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import type { PastedLink } from "@editor-components/extensions/link";
@@ -65,7 +65,7 @@ export const pasteAs =
     if (!type || (kind === "embed" && (!resolved || resolved.provider.name === genericProvider.name))) return false;
     const url = parseEmbedURL(link.url)?.href;
     if (!url || !$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return false;
-    dispatch?.(convertBlock(closeHistory(state.tr), $line.before(), type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView());
+    dispatch?.(convertBlock(history.isolate(state.tr, "before"), $line.before(), type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView());
     return true;
   };
 
@@ -80,6 +80,6 @@ export const convertEmbed =
     if (!node || !isCaptioned(node) || !type || node.type === type || !url) return false;
     const resolved = to === "embed" ? resolveIn(state, url) : null;
     if (to === "embed" && !resolved) return false;
-    dispatch?.(convertBlock(closeHistory(state.tr), at, type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView());
+    dispatch?.(convertBlock(history.isolate(state.tr, "before"), at, type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView());
     return true;
   };

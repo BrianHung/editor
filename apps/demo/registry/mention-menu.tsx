@@ -9,7 +9,7 @@ import {
 } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { type MentionAttrs, insertMention } from "@editor-components/mentions";
-import { dateMentionAttrs, dateSuggestions, formatLongDate, mentionLocaleOf } from "@editor-components/mentions/dates";
+import { mentionLocaleOf, dateMentions } from "@editor-components/mentions/dates";
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useRef } from "react";
@@ -170,9 +170,9 @@ export function dateCompletions({
       queryFrom: at.queryFrom,
       // Asked again as the query changes: the days are worked out from it, not filtered.
       filter: false,
-      options: dateSuggestions(at.query, { locale }).flatMap(({ label, date }) => {
-        const attrs = dateMentionAttrs(date);
-        const long = formatLongDate(date, { locale });
+      options: dateMentions.suggestions(at.query, { locale }).flatMap(({ label, date }) => {
+        const attrs = dateMentions.attrsFor(date);
+        const long = dateMentions.formatLong(date, { locale });
         return attrs
           ? [{ label, section, mention: { id: date, kind: "date", label, detail: label === long ? undefined : long }, apply: applyMention(attrs) }]
           : [];

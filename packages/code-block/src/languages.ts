@@ -4,7 +4,6 @@ export interface CodeLanguage {
   label: string;
 }
 
-/** Languages a code block's menu offers. Ids are Shiki's and highlight.js's common ones. */
 export const codeLanguages: readonly CodeLanguage[] = [
   { id: "", label: "Plain text" },
   { id: "bash", label: "Shell" },
@@ -63,10 +62,6 @@ const ALIASES = new Map<string, string>([
   ["txt", ""],
 ]);
 
-/**
- * A language as stored: lower case, with its alias resolved ("TS" is "typescript"), and any run of
- * characters a fence's info string can't hold as one word (a space, a backtick, a `{`) as a hyphen.
- */
 export const normalizeCodeLanguage = (language: string | null | undefined): string => {
   const id = (language ?? "")
     .trim()
@@ -75,5 +70,4 @@ export const normalizeCodeLanguage = (language: string | null | undefined): stri
   return ALIASES.get(id) ?? id;
 };
 
-/** What a header shows for a language: its label, or the id itself for one not in the list. */
 export const codeLanguageLabel = (id: string): string => codeLanguages.find((l) => l.id === id)?.label ?? id;

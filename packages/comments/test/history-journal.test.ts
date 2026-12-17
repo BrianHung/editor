@@ -1,6 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
-import { closeHistory, redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { splitBlock } from "prosemirror-commands";
 import { describe, expect, test } from "vitest";
@@ -18,7 +19,7 @@ const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, 
 
 /** Enter over a selection, as splitBlock does it: one transaction that deletes then splits. */
 const enterOver = (state: EditorState, from: number, to: number, close: boolean) => {
-  const selected = state.apply((close ? closeHistory(state.tr) : state.tr).setSelection(TextSelection.create(state.doc, from, to)));
+  const selected = state.apply((close ? history.isolate(state.tr, "before") : state.tr).setSelection(TextSelection.create(state.doc, from, to)));
   return run(selected, splitBlock);
 };
 
@@ -74,7 +75,7 @@ test("random edits replacing a selection (Enter, typing), grouped or not, undo b
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(6))] ?? a;
       const kind = random(2);
       log.push(`${kind ? "type" : "enter"} ${a}-${b}`);
-      const base = close ? closeHistory(state.tr) : state.tr;
+      const base = close ? history.isolate(state.tr, "before") : state.tr;
       state = apply(state, base.setSelection(TextSelection.create(state.doc, a, b)));
       if (kind === 0) state = run(state, splitBlock);
       else state = apply(state, state.tr.insertText("Q"));

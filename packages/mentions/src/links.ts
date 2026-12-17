@@ -3,7 +3,7 @@ import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedRanges } from "@editor-components/core/internal";
 
 import { changedNodes } from "@editor-components/extensions/changes";
-import { isSafeURL } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { Plugin, type PluginView, TextSelection } from "prosemirror-state";
@@ -33,7 +33,7 @@ export const isLinkMention = (node: Node | null | undefined): node is Node => no
  * address in plain text. Null for an address that isn't a web one.
  */
 export const linkMention = (url: string): MentionAttrs | null =>
-  /^https?:\/\//i.test(url) && isSafeURL(url) ? { id: url, kind: "link", label: "", url } : null;
+  /^https?:\/\//i.test(url) && link.isSafeURL(url) ? { id: url, kind: "link", label: "", url } : null;
 
 /** The paste menu's "Mention": the pasted link becomes a mention of its page, the cursor after it. */
 export const linkMentionChoice: PasteLinkChoice = {
@@ -70,7 +70,7 @@ function waiting(doc: Node, ranges: { from: number; to: number }[]): string[] {
 }
 
 /** An icon kept only as an `https:` address. */
-const iconOf = (icon: unknown) => (typeof icon === "string" && /^https:\/\//i.test(icon.trim()) && isSafeURL(icon.trim()) ? icon.trim() : null);
+const iconOf = (icon: unknown) => (typeof icon === "string" && /^https:\/\//i.test(icon.trim()) && link.isSafeURL(icon.trim()) ? icon.trim() : null);
 
 /**
  * Every mention of `url` still without a title gets the page's, or its address when there is none,
@@ -145,7 +145,7 @@ export const openLinkMentions = () =>
     props: {
       handleClickOn(view, _pos, node, _nodePos, event, direct) {
         const url = isLinkMention(node) ? mentionAttrsOf(node).url : null;
-        if (view.editable || !direct || event.button !== 0 || !url || !isSafeURL(url)) return false;
+        if (view.editable || !direct || event.button !== 0 || !url || !link.isSafeURL(url)) return false;
         view.dom.ownerDocument.defaultView?.open(url, "_blank", "noopener,noreferrer");
         return true;
       },

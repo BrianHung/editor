@@ -23,10 +23,10 @@ export interface ColumnWidthsPreview {
   widths: readonly number[];
 }
 
-const setDrop = Effect.define<ColumnDrop | null>();
-const setPreview = Effect.define<ColumnWidthsPreview | null>();
+const setDrop = Effect.define<ColumnDrop | null>({ name: "setDrop" });
+const setPreview = Effect.define<ColumnWidthsPreview | null>({ name: "setPreview" });
 /** On the transaction that repaired every row. */
-const repaired = Effect.define<null>();
+const repaired = Effect.define<null>({ name: "repaired" });
 
 export const columnsKey = new PluginKey<ColumnsState>("columns");
 

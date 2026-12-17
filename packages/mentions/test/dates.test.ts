@@ -8,30 +8,13 @@ import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  closeDatePicker,
-  dateLabel,
-  dateMentionAttrs,
-  datePickerOf,
-  dateSuggestions,
-  dateValueOf,
-  dayAndTime,
-  dateMentions,
-  firstDayOfWeek,
-  formatDateRange,
-  formatLongDate,
-  fromISODate,
-  insertDateMention,
-  insertToday,
-  setMentionDate,
-  toISODate,
-} from "../src/dates";
+import { closeDatePicker, datePickerOf, dateValueOf, dateMentions, insertDateMention, insertToday, setMentionDate } from "../src/dates";
 import { fromISODateTime, normalizeDate, toISODateTime } from "../src/dates/dates";
 import { parseDate } from "../src/dates/parse";
 
 /** A date as one line, its range with an arrow ("Today 3:00 PM → Dec 12 5:00 PM"). */
-function formatDate(...args: Parameters<typeof formatDateRange>): string {
-  const { start, end } = formatDateRange(...args);
+function formatDate(...args: Parameters<typeof dateMentions.formatRange>): string {
+  const { start, end } = dateMentions.formatRange(...args);
   return end === null ? start : `${start} → ${end}`;
 }
 import { hasDatePicker } from "#internal";
@@ -43,10 +26,10 @@ const today = "2026-12-09";
 
 describe("dates", () => {
   test("ISO days in and out, local and calendar-checked", () => {
-    expect(toISODate(new Date(2026, 0, 5))).toBe("2026-01-05");
-    expect(fromISODate("2026-12-09")?.getDate()).toBe(9);
-    expect(fromISODate("2026-02-30")).toBeNull();
-    expect(fromISODate("Dec 9")).toBeNull();
+    expect(dateMentions.toISO(new Date(2026, 0, 5))).toBe("2026-01-05");
+    expect(dateMentions.fromISO("2026-12-09")?.getDate()).toBe(9);
+    expect(dateMentions.fromISO("2026-02-30")).toBeNull();
+    expect(dateMentions.fromISO("Dec 9")).toBeNull();
   });
 
   test("words for days: relative, weekdays, next and last, counts, months and ISO", () => {
@@ -60,7 +43,7 @@ describe("dates", () => {
   });
 
   test("next friday is in next week, counted from the locale's first day, and never the coming one", () => {
-    expect([firstDayOfWeek("en-US"), firstDayOfWeek("fr-FR")]).toEqual([0, 1]);
+    expect([dateMentions.firstDayOfWeek("en-US"), dateMentions.firstDayOfWeek("fr-FR")]).toEqual([0, 1]);
     const next = (text: string, on: string, locale: string) => parseDate(text, { today: on, locale });
     // On Wednesday the 9th: next week's Friday, the 18th, in either week.
     expect([next("next friday", today, "en-US"), next("next friday", today, "fr-FR")]).toEqual(["2026-12-18", "2026-12-18"]);
@@ -98,7 +81,7 @@ describe("dates", () => {
     ]);
     expect([read("in 99999 days"), read("in 99999 weeks")]).toEqual(["2300-09-23", "3943-06-16"]);
     expect([read("1e1 dec"), read("dec 5 99999")]).toEqual([null, null]);
-    expect(() => dateSuggestions("in 200000000 days", { today })).not.toThrow();
+    expect(() => dateMentions.suggestions("in 200000000 days", { today })).not.toThrow();
   });
 
   test("shown relative to today, in the locale", () => {
@@ -107,14 +90,14 @@ describe("dates", () => {
     expect(formatDate("2027-01-20", { today, locale: "en-US" })).toBe("Jan 20, 2027");
     expect(formatDate("2026-12-10", { today, locale: "fr" })).toBe("Demain");
     expect(formatDate("2026-12-12", { today, locale: "de" })).toBe("12. Dez.");
-    expect(formatLongDate("2026-12-25", { locale: "en-US" })).toBe("December 25, 2026");
-    expect(formatLongDate("2026-12-25", { locale: "fr" })).toBe("25 décembre 2026");
+    expect(dateMentions.formatLong("2026-12-25", { locale: "en-US" })).toBe("December 25, 2026");
+    expect(dateMentions.formatLong("2026-12-25", { locale: "fr" })).toBe("25 décembre 2026");
     // The label a mention stores is the same whoever writes it.
-    expect(dateLabel("2026-12-05")).toBe("December 5, 2026");
+    expect(dateMentions.label("2026-12-05")).toBe("December 5, 2026");
   });
 
   test("the @ list's days: Today and Tomorrow, then what the query starts or names", () => {
-    const suggest = (query: string) => dateSuggestions(query, { today, locale: "en-US" }).map((s) => `${s.label} ${s.date}`);
+    const suggest = (query: string) => dateMentions.suggestions(query, { today, locale: "en-US" }).map((s) => `${s.label} ${s.date}`);
     expect(suggest("")).toEqual(["Today 2026-12-09", "Tomorrow 2026-12-10"]);
     expect(suggest("tom")).toEqual(["Tomorrow 2026-12-10"]);
     expect(suggest("next f")).toEqual(["Friday, Dec 18 2026-12-18"]);
@@ -122,8 +105,8 @@ describe("dates", () => {
     expect(suggest("t")).toEqual([]);
     expect(suggest("ada")).toEqual([]);
     // In the locale, from Intl; the words typed stay English.
-    expect(dateSuggestions("", { today, locale: "fr" }).map((s) => s.label)).toEqual(["Aujourd’hui", "Demain"]);
-    expect(dateSuggestions("next f", { today, locale: "fr" }).map((s) => s.label)).toEqual(["vendredi 18 déc."]);
+    expect(dateMentions.suggestions("", { today, locale: "fr" }).map((s) => s.label)).toEqual(["Aujourd’hui", "Demain"]);
+    expect(dateMentions.suggestions("next f", { today, locale: "fr" }).map((s) => s.label)).toEqual(["vendredi 18 déc."]);
   });
 });
 
@@ -146,9 +129,9 @@ describe("times, ranges and formats", () => {
     // A time needs its offset, and is to the minute.
     expect([fromISODateTime("2026-12-10T15:00"), fromISODateTime("2026-12-10T15:00:00Z"), fromISODateTime("2026-02-30T15:00Z")]).toEqual([null, null, null]);
     // The day it is on depends on where it is read; a day is the same everywhere.
-    expect(dayAndTime("2026-12-10T23:30Z", "Asia/Tokyo")).toEqual({ day: "2026-12-11", time: "08:30" });
-    expect(dayAndTime("2026-12-10T23:30Z", LA)).toEqual({ day: "2026-12-10", time: "15:30" });
-    expect(dayAndTime("2026-12-10", "Asia/Tokyo")).toEqual({ day: "2026-12-10", time: null });
+    expect(dateMentions.dayAndTime("2026-12-10T23:30Z", "Asia/Tokyo")).toEqual({ day: "2026-12-11", time: "08:30" });
+    expect(dateMentions.dayAndTime("2026-12-10T23:30Z", LA)).toEqual({ day: "2026-12-10", time: "15:30" });
+    expect(dateMentions.dayAndTime("2026-12-10", "Asia/Tokyo")).toEqual({ day: "2026-12-10", time: null });
   });
 
   test("a value is checked and put in one form: an end of the same kind, after the start", () => {
@@ -173,7 +156,7 @@ describe("times, ranges and formats", () => {
     // An end on the same day shows its time alone.
     expect(show({ date: "2026-12-09T15:00-08:00", end: "2026-12-09T16:00-08:00", timeZone: LA })).toBe("Today 3:00 PM → 4:00 PM PST");
     expect(show({ date: "2026-12-09", end: "2026-12-12" })).toBe("Today → Dec 12");
-    expect(formatDateRange({ date: "2026-12-09", end: "2026-12-12" }, { today, locale: "en-US" })).toEqual({ start: "Today", end: "Dec 12" });
+    expect(dateMentions.formatRange({ date: "2026-12-09", end: "2026-12-12" }, { today, locale: "en-US" })).toEqual({ start: "Today", end: "Dec 12" });
     // Late on the 9th in Los Angeles is the 10th in Tokyo: which day it is depends on the zone.
     const late = { date: "2026-12-09T23:30-08:00", timeZone: "Asia/Tokyo" };
     expect([show(late, "2026-12-09"), show(late, "2026-12-10"), show(late, "2026-12-11")]).toEqual([
@@ -195,12 +178,12 @@ describe("times, ranges and formats", () => {
   });
 
   test("the label, its plain text, is English and the same whoever writes it, at the offset it was written with", () => {
-    expect(dateLabel({ date: "2026-12-09T15:00-08:00", end: "2026-12-12T17:30-08:00" })).toBe(
+    expect(dateMentions.label({ date: "2026-12-09T15:00-08:00", end: "2026-12-12T17:30-08:00" })).toBe(
       "December 9, 2026 3:00 PM UTC-8 → December 12, 2026 5:30 PM UTC-8",
     );
-    expect(dateLabel("2026-12-09T00:05+05:30")).toBe("December 9, 2026 12:05 AM UTC+5:30");
-    expect(dateLabel("2026-12-09T12:00Z")).toBe("December 9, 2026 12:00 PM UTC");
-    expect(dateLabel({ date: "2026-12-09", end: "2026-12-12" })).toBe("December 9, 2026 → December 12, 2026");
+    expect(dateMentions.label("2026-12-09T00:05+05:30")).toBe("December 9, 2026 12:05 AM UTC+5:30");
+    expect(dateMentions.label("2026-12-09T12:00Z")).toBe("December 9, 2026 12:00 PM UTC");
+    expect(dateMentions.label({ date: "2026-12-09", end: "2026-12-12" })).toBe("December 9, 2026 → December 12, 2026");
   });
 });
 
@@ -255,7 +238,7 @@ describe("date mentions", () => {
     expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
     const back = page(html);
     expect(back.view.state.doc.child(0).child(1).attrs).toEqual(view.state.doc.child(0).child(1).attrs);
-    expect(dateMentionAttrs("2026-12-25")).toEqual({
+    expect(dateMentions.attrsFor("2026-12-25")).toEqual({
       id: "2026-12-25",
       kind: "date",
       label: "December 25, 2026",
@@ -264,14 +247,14 @@ describe("date mentions", () => {
       timeZone: null,
       format: null,
     });
-    expect(dateMentionAttrs("2026-02-30")).toBeNull();
+    expect(dateMentions.attrsFor("2026-02-30")).toBeNull();
   });
 
   test("insertToday puts in the day it runs on, with its picker open, as /date does", () => {
     const { view, run, select } = page();
     select(4);
     run(insertToday);
-    const day = toISODate(new Date());
+    const day = dateMentions.toISO(new Date());
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ kind: "date", date: day });
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: day });
   });

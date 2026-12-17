@@ -11,14 +11,9 @@ import {
   indentCodeLines,
   closeCodeLanguageMenu,
   codeBlock,
-  leaveCodeOnArrowDown,
-  leaveCodeOnClosingFence,
-  leaveCodeOnTripleEnter,
   deleteCodeBlockAt,
   exitCodeBlock,
   exitCodeCaption,
-  codeLanguageLabel,
-  normalizeCodeLanguage,
   openCodeLanguageMenu,
   openCodeLanguageMenuAt,
   setCodeBlock,
@@ -69,8 +64,8 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
-test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc: outline } = (current = setup(union(doc(), paragraph(), codeBlock(), leaveCodeOnTripleEnter())));
+test("with codeBlock.leaveOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
+  const { type, press, doc: outline } = (current = setup(union(doc(), paragraph(), codeBlock(), codeBlock.leaveOnTripleEnter())));
   type("```a");
   press("Enter");
   press("Enter");
@@ -83,8 +78,8 @@ test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end lea
 const plain = (options?: Parameters<typeof codeBlock>[0], content?: string, ...ways: Extension[]) =>
   (current = setup(union(doc(), paragraph(), codeBlock(options), ...ways), content));
 
-test("with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
-  const { type, press, doc } = plain({}, undefined, leaveCodeOnClosingFence());
+test("with codeBlock.leaveOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
+  const { type, press, doc } = plain({}, undefined, codeBlock.leaveOnClosingFence());
   type("```a");
   press("Enter");
   type("```");
@@ -98,7 +93,7 @@ test("with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the blo
   other.press("Enter");
   expect(other.doc()).toBe('doc(code_block("a\\n```\\n"))');
   // A block of only the fence goes, a paragraph in its place.
-  const only = plain({}, undefined, leaveCodeOnClosingFence());
+  const only = plain({}, undefined, codeBlock.leaveOnClosingFence());
   only.type("```");
   only.type("```");
   only.press("Enter");
@@ -146,7 +141,7 @@ test('with fenceOn "space", ``` and a space open a block at once, in the languag
 });
 
 test("lineAfterFence: a fence's block at the end gets an empty line after it, which leaving the block moves to", () => {
-  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true }, undefined, leaveCodeOnClosingFence());
+  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true }, undefined, codeBlock.leaveOnClosingFence());
   type("``` a");
   expect(doc()).toBe('doc(code_block("a"), paragraph)');
   press("Enter");
@@ -201,13 +196,13 @@ test("indentCodeLines indents every line a selection touches, and undoes as one"
   expect(view.state.doc.textContent).toBe("ab\ncd\nef");
 });
 
-test("with leaveCodeOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
-  const { type, press, doc } = plain({}, undefined, leaveCodeOnArrowDown());
+test("with codeBlock.leaveOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
+  const { type, press, doc } = plain({}, undefined, codeBlock.leaveOnArrowDown());
   type("```a");
   expect(press("ArrowDown")).toBe(true);
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
-  const other = plain({}, undefined, leaveCodeOnArrowDown());
+  const other = plain({}, undefined, codeBlock.leaveOnArrowDown());
   other.type("```a");
   other.press("Enter");
   other.type("c");
@@ -372,13 +367,13 @@ test("Delete at the end of captioned code joins nothing, and ⌘Enter leaves the
   expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
 });
 
-test("codeLanguageLabel and normalizeCodeLanguage are the package's own, for a header of yours", () => {
-  expect(normalizeCodeLanguage(" TS ")).toBe("typescript");
-  expect(normalizeCodeLanguage("text")).toBe("");
-  expect(normalizeCodeLanguage(null)).toBe("");
-  expect(codeLanguageLabel("typescript")).toBe("TypeScript");
+test("codeBlock.languageLabel and codeBlock.normalizeLanguage are the package's own, for a header of yours", () => {
+  expect(codeBlock.normalizeLanguage(" TS ")).toBe("typescript");
+  expect(codeBlock.normalizeLanguage("text")).toBe("");
+  expect(codeBlock.normalizeLanguage(null)).toBe("");
+  expect(codeBlock.languageLabel("typescript")).toBe("TypeScript");
   // One not in the list is called by its id.
-  expect(codeLanguageLabel("zig-ish")).toBe("zig-ish");
+  expect(codeBlock.languageLabel("zig-ish")).toBe("zig-ish");
 });
 
 test("the package's keys are named commands, so a host moves or takes off each one", () => {
@@ -399,7 +394,7 @@ test("the package's keys are named commands, so a host moves or takes off each o
 });
 
 test("a language named like an Object member is a language like any other", () => {
-  for (const name of ["constructor", "__proto__", "toString"]) expect(normalizeCodeLanguage(name)).toBe(name.toLowerCase());
+  for (const name of ["constructor", "__proto__", "toString"]) expect(codeBlock.normalizeLanguage(name)).toBe(name.toLowerCase());
   const { doc } = page('<pre data-language="constructor"><code>x</code></pre><pre data-language="__proto__"><code>y</code></pre>');
   expect(doc()).toBe('doc(code_block("x"), code_block("y"))');
 });

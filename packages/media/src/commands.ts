@@ -1,5 +1,5 @@
 import { type Command, facetValue } from "@editor-components/core";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
@@ -254,7 +254,7 @@ export const setMediaLink =
         tr = state.tr.setNodeMarkup(at, undefined, { ...node.attrs, ...reset, ...next });
       } else {
         const kept = Object.fromEntries(["width", "align", "layout"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));
-        tr = closeHistory(state.tr).replaceWith(at, at + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
+        tr = history.isolate(state.tr, "before").replaceWith(at, at + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
       }
       dispatch(setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, at)), null).scrollIntoView());
     }

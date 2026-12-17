@@ -20,7 +20,7 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Attrs } from "prosemirror-model";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { codeBlockToParagraph, exitCodeBlock, indentCodeWith, makeCodeBlock, newlineKeepingIndent, outdentCodeWith, setCodeBlock } from "./commands";
-import { normalizeCodeLanguage } from "./languages";
+import { normalizeCodeLanguage, codeLanguages, codeLanguageLabel } from "./languages";
 import { languageMenuPlugin } from "./menu";
 import {
   codeCaptionSpec,
@@ -34,8 +34,9 @@ import {
   toggleSelectedCodeCaption,
 } from "./caption";
 import { vscodePastePlugin } from "./paste";
-import { codeBlockSpec } from "./schema";
+import { codeBlockSpec, codeBlockAttrsOf, targetCodeBlock } from "./schema";
 import { codeBlockMarkdown } from "./markdown";
+import { leaveCodeOnTripleEnter, leaveCodeOnClosingFence, leaveCodeOnArrowDown } from "./keys";
 
 /**
  * The fence from `start` to `end` goes, and its line becomes a code block. It stays the same block:
@@ -182,3 +183,52 @@ function defineCaptions() {
  * `{wrap caption="…"}`. With `captions: false`, a fence's caption is dropped.
  */
 codeBlock.markdown = codeBlockMarkdown;
+
+/** A code block's `language` ('' for plain text) and whether its long lines `wrap`. */
+codeBlock.attrsOf = codeBlockAttrsOf;
+
+/**
+ * A block of code in a language (`attrs.language`, '' for plain text), with no marks. `wrap` says
+ * whether long lines wrap or scroll. A caption puts it in a `code_figure` (see `codeFigureSpec`).
+ */
+codeBlock.spec = codeBlockSpec;
+
+/** The words under a code block, in its figure: plain text, no marks. */
+codeBlock.captionSpec = codeCaptionSpec;
+
+/**
+ * A code block with a caption under it: `<figure data-node="code_figure">`, the code and then the
+ * caption. It is what sits on the page, so it takes the block's width (`layout`). Its sides isolate,
+ * so Backspace and Delete never join the code or the caption with what is around them.
+ */
+codeBlock.figureSpec = codeFigureSpec;
+
+/**
+ * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
+ * Above the block's own Enter, which would start a third.
+ */
+codeBlock.leaveOnTripleEnter = leaveCodeOnTripleEnter;
+
+/** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). */
+codeBlock.leaveOnClosingFence = leaveCodeOnClosingFence;
+
+/** ↓ on the last line of a block that ends the document starts a paragraph after it (`leaveCodeBelow`). */
+codeBlock.leaveOnArrowDown = leaveCodeOnArrowDown;
+
+/** Languages a code block's menu offers. Ids are Shiki's and highlight.js's common ones. */
+codeBlock.languages = codeLanguages;
+
+/** What a header shows for a language: its label, or the id itself for one not in the list. */
+codeBlock.languageLabel = codeLanguageLabel;
+
+/**
+ * A language as stored: lower case, with its alias resolved ("TS" is "typescript"), and any run of
+ * characters a fence's info string can't hold as one word (a space, a backtick, a `{`) as a hyphen.
+ */
+codeBlock.normalizeLanguage = normalizeCodeLanguage;
+
+/**
+ * The code block a command acts on: the one at `pos` (or the one in the figure at `pos`), or without
+ * `pos` the one the selection is in or has selected, its caption and its figure (`code_figure`) included.
+ */
+codeBlock.target = targetCodeBlock;

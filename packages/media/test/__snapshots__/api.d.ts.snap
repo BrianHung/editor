@@ -1,9 +1,18 @@
 // .
+import * as prosemirror_model from "prosemirror-model";
+import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Facet, Command } from "@editor-components/core";
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { Node } from "prosemirror-model";
+type MediaAlign = "start" | "center" | "end";
+type MediaWidth = number | `${number}%` | null;
+interface MediaAttrs {
+    width: MediaWidth;
+    align: MediaAlign;
+    aspectRatio: number | null;
+}
+declare function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio">;
 type UploadPresenceStatus = "uploading" | "failed";
 interface UploadPresenceEntry {
     id: string;
@@ -55,8 +64,40 @@ interface MediaBlockSpec {
     pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
 }
 type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
-declare const isSafeMediaSrc: (src: string, kind?: string) => boolean;
-declare const mediaBlock: (spec: MediaBlockSpec) => Extension;
+declare const mediaBlock: {
+    (spec: MediaBlockSpec): Extension;
+    attrs: {
+        readonly width: {
+            readonly default: null;
+            readonly validate: (value: unknown) => asserts value is MediaWidth;
+        };
+        readonly align: {
+            readonly default: "center";
+            readonly validate: (value: unknown) => asserts value is MediaAlign;
+        };
+        readonly aspectRatio: {
+            readonly default: null;
+            readonly validate: (value: unknown) => asserts value is number | null;
+        };
+    };
+    attrsOf: (node: prosemirror_model.Node) => MediaAttrs;
+    figureAttrs: ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">) => Record<string, string>;
+    parseAlign: (value: string | null) => MediaAlign;
+    parseFigure: typeof parseMediaFigure;
+    parseSize: (value: string | null) => number | null;
+    parseWidth: (value: string | null) => MediaWidth;
+    uploadAttrs: {
+        readonly upload: {
+            readonly default: null;
+            readonly validate: "string|null";
+        };
+        readonly uploadName: {
+            readonly default: null;
+            readonly validate: "string|null";
+        };
+    };
+    isSafeSrc: (src: string, kind?: string) => boolean;
+};
 interface FileAttrs {
     src: string;
     name: string;
@@ -64,46 +105,6 @@ interface FileAttrs {
     mimeType: string | null;
     upload: string | null;
 }
-type MediaAlign = "start" | "center" | "end";
-type MediaWidth = number | `${number}%` | null;
-interface MediaAttrs {
-    width: MediaWidth;
-    align: MediaAlign;
-    aspectRatio: number | null;
-}
-declare function validWidth(value: unknown): asserts value is MediaWidth;
-declare function validAlign(value: unknown): asserts value is MediaAlign;
-declare function validAspectRatio(value: unknown): asserts value is number | null;
-declare const mediaAttrs: {
-    readonly width: {
-        readonly default: null;
-        readonly validate: typeof validWidth;
-    };
-    readonly align: {
-        readonly default: "center";
-        readonly validate: typeof validAlign;
-    };
-    readonly aspectRatio: {
-        readonly default: null;
-        readonly validate: typeof validAspectRatio;
-    };
-};
-declare const mediaAttrsOf: (node: Node) => MediaAttrs;
-declare const uploadAttrs: {
-    readonly upload: {
-        readonly default: null;
-        readonly validate: "string|null";
-    };
-    readonly uploadName: {
-        readonly default: null;
-        readonly validate: "string|null";
-    };
-};
-declare const parseMediaSize: (value: string | null) => number | null;
-declare const parseMediaWidth: (value: string | null) => MediaWidth;
-declare const parseMediaAlign: (value: string | null) => MediaAlign;
-declare function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio">;
-declare const mediaFigureAttrs: ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">) => Record<string, string>;
 interface ImageAttrs extends MediaAttrs {
     src: string;
     alt: string | null;
@@ -163,7 +164,7 @@ declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _ed
 declare namespace video {
     var markdown: _editor_components_core.Extension;
 }
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, editMediaCaption, editMediaCaptionAt, file, image, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaBlock, mediaFigureAttrs, mediaUpload, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia, uploadPresence, video };
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, editMediaCaption, editMediaCaptionAt, file, image, insertImageInline, insertMedia, mediaBlock, mediaUpload, openMediaPicker, openMediaPickerAt, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadMedia, uploadPresence, video };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

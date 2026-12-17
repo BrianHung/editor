@@ -13,10 +13,6 @@ export interface SafeURLOptions {
 
 const LINK_SCHEMES = ["http", "https", "mailto", "tel"];
 
-/**
- * Whether a URL is safe to keep and hand to a browser: one of `schemes`, a `data:` URL of an
- * allowed type, or a relative one, its scheme read as a browser reads it.
- */
 export function isSafeURL(url: string, { schemes = LINK_SCHEMES, data, relative = true }: SafeURLOptions = {}): boolean {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.
   const read = url.replace(/[\u0000- \u007f]/g, "");

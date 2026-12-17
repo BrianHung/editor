@@ -1,7 +1,7 @@
 "use client";
 
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
-import { codeBlockAttrsOf } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { Command, keymap, modeOf, setMode } from "@editor-components/core";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
@@ -221,7 +221,7 @@ export function useBlockInfo(block: BlockRange) {
     const top = state.doc.nodeAt(block.from);
     const node = codeOf(top);
     const text = state.doc.textBetween(block.from, Math.min(block.to, state.doc.content.size), " ", " ");
-    const attrs = node?.type.name === "code_block" ? codeBlockAttrsOf(node) : null;
+    const attrs = node?.type.name === "code_block" ? codeBlock.attrsOf(node) : null;
     return {
       code: !!node?.type.spec.code,
       wrap: attrs?.wrap ?? false,

@@ -3,7 +3,7 @@ import { Compartment, type EditorMode, Effect, mode, plugins, setMode, undo, uni
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { setup } from "@editor-components/test-utils";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { type Node, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
@@ -207,7 +207,7 @@ test("a second replacement that succeeds undoes back to the block's own file, in
   const finishes: ((src: string) => void)[] = [];
   const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
   const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
-  view.dispatch(closeHistory(view.state.tr));
+  view.dispatch(history.isolate(view.state.tr, "before"));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
   void replaceMedia(view, pdf("first.pdf"), 0);
   await vi.advanceTimersByTimeAsync(16);

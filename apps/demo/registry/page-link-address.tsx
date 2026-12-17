@@ -1,6 +1,6 @@
 "use client";
 
-import { linkAttrsOf } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { keepFocus, useEditorView } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
@@ -20,7 +20,7 @@ function linkNear(doc: Node, href: string, pos: number): number | null {
   doc.descendants((node, at) => {
     if (
       node.isText &&
-      node.marks.some((mark) => mark.type.name === "link" && linkAttrsOf(mark).href === href) &&
+      node.marks.some((mark) => mark.type.name === "link" && link.attrsOf(mark).href === href) &&
       (found === null || Math.abs(at - pos) < Math.abs(found - pos))
     )
       found = at;

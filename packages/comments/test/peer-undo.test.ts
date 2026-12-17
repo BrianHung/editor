@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { markSpecs, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import { splitBlock } from "prosemirror-commands";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { addComment, commentsOf, comments } from "../src";

@@ -374,7 +374,7 @@ reasons live here.
   end of a document at once don't each add one.
 - **Safe URLs.** A scheme is read as a browser reads it: browsers drop tabs and newlines anywhere in
   a URL, and spaces and control characters at its ends, so `java\tscript:` is `javascript:`. Every
-  URL the packages write into the DOM passes `isSafeURL` first.
+  URL the packages write into the DOM passes `link.isSafeURL` first.
 - **Invisible characters.** A space each is an element, so past about 10,000 positions they are drawn
   only on screen and a screen either side, following scrolls; a transaction maps the rest and redraws
   only the blocks it wrote there.

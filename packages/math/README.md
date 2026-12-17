@@ -60,7 +60,7 @@ export function Page() {
 
 `math({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no "Inline equation" in `/` menus. It is for a host whose documents can't hold an inline node with text of its own (a CRDT that stores a line as text with marks). Dollars in a line stay text, pasted inline math comes in as its TeX, and with the Markdown rules `$x^2$` reads back as that text, dollars and all. The equations are one feature with one editing state, so it is an option of `math` rather than a second extension; its views (`math.views`) draw whichever nodes the schema has.
 
-```ts
+```ts fragment
 const extension = union(basicSetup(), math({ inline: false }));
 ```
 

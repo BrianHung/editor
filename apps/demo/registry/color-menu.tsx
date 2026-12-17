@@ -7,11 +7,11 @@ import {
   colorOf,
   type Palette,
   type PickedColor,
-  paletteLabel,
-  resolveColor,
   setBackground,
   setColor,
   toggleHighlight,
+  resolveColor,
+  paletteLabel,
 } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";

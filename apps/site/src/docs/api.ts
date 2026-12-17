@@ -75,7 +75,7 @@ export const extensionParts: [string, string][] = [
 export const extensionPoints: [string, string][] = [
   [
     "Facet.define<Input, Output>({ combine, enables })",
-    "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration, so a plugin being made reads it with `ctx.facet(facet)`.",
+    "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration; `facet.compute(deps, (ctx) => …)` adds an input computed from other facets' values.",
   ],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   [

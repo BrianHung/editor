@@ -61,7 +61,7 @@ interface Lookups {
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 
 /** A link's lookup settled, with a card or without one. */
-const bookmarkSettled = Effect.define<string>();
+const bookmarkSettled = Effect.define<string>({ name: "bookmarkSettled" });
 
 /** Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. */
 export function isBookmarkPending(state: EditorState, url: string): boolean {

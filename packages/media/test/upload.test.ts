@@ -3,7 +3,8 @@ import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
-import { closeHistory, redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -191,7 +192,7 @@ test("a failed upload keeps its block, still marked, with Retry on its uploader'
 test("replacing a block's file is one undo step that gives back the old file, name and address together", async () => {
   const { upload, calls } = controlled();
   const { view, run } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
-  view.dispatch(closeHistory(view.state.tr));
+  view.dispatch(history.isolate(view.state.tr, "before"));
   const done = replaceMedia(view, pdf(), 0);
   await settled();
   expect(calls).toHaveLength(1);

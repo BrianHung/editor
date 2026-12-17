@@ -1,7 +1,7 @@
 "use client";
 
-import { leaveCodeOnTripleEnter } from "@editor-components/code-block";
-import { composer, newLineOnEnter, type SentMessage, sendOnModEnter } from "@editor-components/composer";
+import { codeBlock } from "@editor-components/code-block";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
@@ -37,7 +37,7 @@ const issueDescription = union(
     codeBlock: { defaultLanguage: "", fenceOn: "space" },
     palette,
   }),
-  leaveCodeOnTripleEnter(),
+  codeBlock.leaveOnTripleEnter(),
   linearMentionView,
   linearKeys,
 );
@@ -60,7 +60,7 @@ const EMOJI_RANK = [
 const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 // Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
-const commentExtension = union(composer(), linearMentionView, linearKeys, sendOnModEnter(), newLineOnEnter(), message());
+const commentExtension = union(composer(), linearMentionView, linearKeys, composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
 const TITLE = "text-(--editor-menu-foreground)";

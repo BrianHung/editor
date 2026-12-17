@@ -13,7 +13,6 @@ import {
   attachmentFilesOf,
   attachmentsOf,
   cancelEdit,
-  cancelOnEscape,
   canSend,
   type ComposerConfig,
   composerConfig,
@@ -21,24 +20,16 @@ import {
   composerOf,
   type ComposerOptions,
   connectComposer,
-  continueListOnSend,
   convertAttachmentToText,
   composer,
-  pasteAsAttachment,
   editLastMessage,
-  editLastOnArrowUp,
   focusAttachments,
   isComposerEmpty,
   isSending,
   newLine,
-  newLineOnEnter,
-  newLineOnShiftEnter,
-  recallOnArrows,
   removeAttachment,
   retryAttachment,
   sendMessage,
-  sendOnEnter,
-  sendOnModEnter,
   sendRefusalOf,
   sendRule,
   type SentMessage,
@@ -341,9 +332,9 @@ test("a menu takes Enter first: it picks, and nothing is sent", async () => {
   expect(texts(onSend)).toEqual(["hi Ada"]);
 });
 
-test("sendOnEnter: Enter and ⌘Enter send, as with no behaviour", async () => {
+test("composer.sendOnEnter: Enter and ⌘Enter send, as with no behaviour", async () => {
   const onSend = sender();
-  const { type, press } = box({ onSend }, sendOnEnter());
+  const { type, press } = box({ onSend }, composer.sendOnEnter());
   type("a");
   press("Enter");
   await settle();
@@ -353,9 +344,9 @@ test("sendOnEnter: Enter and ⌘Enter send, as with no behaviour", async () => {
   expect(texts(onSend)).toEqual(["a", "b"]);
 });
 
-test("sendOnModEnter: ⌘Enter sends, and Enter is the text's", async () => {
+test("composer.sendOnModEnter: ⌘Enter sends, and Enter is the text's", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, sendOnModEnter());
+  const { view, type, press } = box({ onSend }, composer.sendOnModEnter());
   type("one");
   press("Enter");
   type("two");
@@ -366,9 +357,9 @@ test("sendOnModEnter: ⌘Enter sends, and Enter is the text's", async () => {
   expect(texts(onSend)).toEqual(["one\ntwo"]);
 });
 
-test("newLineOnShiftEnter: Shift+Enter starts a line, and in a list the next item", () => {
+test("composer.newLineOnShiftEnter: Shift+Enter starts a line, and in a list the next item", () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, newLineOnShiftEnter());
+  const { view, type, press } = box({ onSend }, composer.newLineOnShiftEnter());
   type("a");
   press("Shift-Enter");
   expect(view.state.doc.childCount).toBe(2);
@@ -380,9 +371,9 @@ test("newLineOnShiftEnter: Shift+Enter starts a line, and in a list the next ite
   expect(onSend).not.toHaveBeenCalled();
 });
 
-test("sendOnModEnter with newLineOnEnter: Enter and Shift+Enter start a line, in a list the next item", async () => {
+test("composer.sendOnModEnter with composer.newLineOnEnter: Enter and Shift+Enter start a line, in a list the next item", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, sendOnModEnter(), newLineOnEnter());
+  const { view, type, press } = box({ onSend }, composer.sendOnModEnter(), composer.newLineOnEnter());
   type("one");
   press("Enter");
   type("two");
@@ -399,16 +390,16 @@ test("sendOnModEnter with newLineOnEnter: Enter and Shift+Enter start a line, in
   expect(texts(onSend)).toEqual(["one\ntwo\nx\ny"]);
 });
 
-test("cancelOnEscape: Escape cancels an edit", () => {
+test("composer.cancelOnEscape: Escape cancels an edit", () => {
   const onCancel = vi.fn();
-  const { press } = box({ onCancel, editing: true }, cancelOnEscape());
+  const { press } = box({ onCancel, editing: true }, composer.cancelOnEscape());
   expect(press("Escape")).toBe(true);
   expect(onCancel).toHaveBeenCalledTimes(1);
 });
 
-test("continueListOnSend: in a list Enter starts the next item and leaves the list from an empty one; out of one it sends", async () => {
+test("composer.continueListOnSend: in a list Enter starts the next item and leaves the list from an empty one; out of one it sends", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, continueListOnSend());
+  const { view, type, press } = box({ onSend }, composer.continueListOnSend());
   type("- one");
   press("Enter");
   type("two");
@@ -423,9 +414,9 @@ test("continueListOnSend: in a list Enter starts the next item and leaves the li
   expect(texts(onSend)).toEqual(["one\ntwo\nafter"]);
 });
 
-test("editLastOnArrowUp: ↑ in an empty box edits the last message; with text it is the caret's", async () => {
+test("composer.editLastOnArrowUp: ↑ in an empty box edits the last message; with text it is the caret's", async () => {
   const onEditLast = vi.fn();
-  const { view, type, press } = box({ onEditLast }, editLastOnArrowUp());
+  const { view, type, press } = box({ onEditLast }, composer.editLastOnArrowUp());
   type("draft");
   // With text, editLast doesn't apply, so ↑ goes on to the caret.
   expect(editLastMessage(view.state, undefined, view)).toBe(false);
@@ -435,17 +426,17 @@ test("editLastOnArrowUp: ↑ in an empty box edits the last message; with text i
   expect(onEditLast).toHaveBeenCalledTimes(1);
 });
 
-test("without editLastOnArrowUp, or without onEditLast, ↑ is the caret's", () => {
+test("without composer.editLastOnArrowUp, or without onEditLast, ↑ is the caret's", () => {
   const plain = box({ onEditLast: vi.fn() });
   expect(plain.press("ArrowUp")).toBe(false);
   plain.destroy();
-  const { press } = box({}, editLastOnArrowUp());
+  const { press } = box({}, composer.editLastOnArrowUp());
   expect(press("ArrowUp")).toBe(false);
 });
 
-test("recallOnArrows: ↑ in an empty box brings back the messages sent from it, newest first; ↓ goes back down to an empty box", async () => {
+test("composer.recallOnArrows: ↑ in an empty box brings back the messages sent from it, newest first; ↓ goes back down to an empty box", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, recallOnArrows());
+  const { view, type, press } = box({ onSend }, composer.recallOnArrows());
   const text = () => view.state.doc.textContent;
   // Nothing sent yet: ↑ is the caret's.
   expect(press("ArrowUp")).toBe(false);
@@ -474,8 +465,8 @@ test("recallOnArrows: ↑ in an empty box brings back the messages sent from it,
   expect(text()).toBe("second!");
 });
 
-test("recallOnArrows leaves ↑ to the tray while it has files, and to the caret while editing", async () => {
-  const { view, type, press, run } = box({ attachments: true }, recallOnArrows());
+test("composer.recallOnArrows leaves ↑ to the tray while it has files, and to the caret while editing", async () => {
+  const { view, type, press, run } = box({ attachments: true }, composer.recallOnArrows());
   type("sent");
   press("Enter");
   await settle();
@@ -499,8 +490,8 @@ test("a key that does nothing above the box's keymaps is swallowed: neither a co
 
 test("a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
   const onSend = sender();
-  // ⌘Enter and Alt+Enter send: a bind above sendOnModEnter's wins.
-  const moved = box({ onSend }, sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])));
+  // ⌘Enter and Alt+Enter send: a bind above composer.sendOnModEnter's wins.
+  const moved = box({ onSend }, composer.sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])));
   moved.type("a");
   moved.press("Enter");
   expect(moved.view.state.doc.childCount).toBe(2);
@@ -509,7 +500,7 @@ test("a behaviour's key is moved with bind above it, unbound with bind([]), or t
   expect(texts(onSend)).toEqual(["a"]);
   moved.destroy();
   // Shift+Enter is no new line: the hard break below it gets the key.
-  const off = box({}, newLineOnShiftEnter(), Prec.high(newLine.keys([])));
+  const off = box({}, composer.newLineOnShiftEnter(), Prec.high(newLine.keys([])));
   off.type("a");
   off.press("Shift-Enter");
   expect(off.view.state.doc.childCount).toBe(1);
@@ -576,9 +567,9 @@ test("placeholderDecoration: false keeps the placeholder as the text's aria-plac
   expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
 });
 
-test("continueListOnSend is the keys' only: sendMessage run another way (a button) sends from a list", async () => {
+test("composer.continueListOnSend is the keys' only: sendMessage run another way (a button) sends from a list", async () => {
   const onSend = sender();
-  const { view, type, press, run } = box({ onSend }, continueListOnSend());
+  const { view, type, press, run } = box({ onSend }, composer.continueListOnSend());
   type("- one");
   press("Enter");
   expect(view.state.doc.child(0).childCount).toBe(2);
@@ -734,7 +725,7 @@ function pasteText(view: ReturnType<typeof box>["view"], text: string) {
 
 test("text pasted at the threshold or longer goes to the tray as a file the app reads; shorter text goes in the box", async () => {
   const onSend = sender();
-  const { view, run } = box({ attachments: true, onSend }, pasteAsAttachment({ minLength: 20 }));
+  const { view, run } = box({ attachments: true, onSend }, composer.pasteAsAttachment({ minLength: 20 }));
   pasteText(view, "short");
   expect(view.state.doc.textContent).toBe("short");
   const long = "first line of a log\nsecond\nthird";
@@ -752,11 +743,11 @@ test("text pasted at the threshold or longer goes to the tray as a file the app 
 });
 
 test("without a tray, or under the default threshold of 5,000 characters, a long paste stays text", () => {
-  const plain = box({}, pasteAsAttachment());
+  const plain = box({}, composer.pasteAsAttachment());
   pasteText(plain.view, "x".repeat(6000));
   expect(plain.view.state.doc.textContent).toHaveLength(6000);
   current?.destroy();
-  const { view } = box({ attachments: true }, pasteAsAttachment());
+  const { view } = box({ attachments: true }, composer.pasteAsAttachment());
   pasteText(view, "x".repeat(4999));
   expect(attachmentsOf(view.state)).toEqual([]);
   pasteText(view, "y".repeat(5000));
@@ -764,7 +755,7 @@ test("without a tray, or under the default threshold of 5,000 characters, a long
 });
 
 test("a table pasted into a box without tables is measured as the Markdown table it becomes: over the threshold, it goes to the tray", () => {
-  const { view } = box({ attachments: true }, pasteAsAttachment({ minLength: 40 }));
+  const { view } = box({ attachments: true }, composer.pasteAsAttachment({ minLength: 40 }));
   const pasteHTML = (html: string) => {
     const event = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
     Object.defineProperty(event, "clipboardData", {
@@ -785,7 +776,7 @@ test("a table pasted into a box without tables is measured as the Markdown table
 
 test("a long paste goes to onFiles when the app keeps files", () => {
   const onFiles = vi.fn();
-  const { view } = box({ attachments: true, onFiles }, pasteAsAttachment({ minLength: 3 }));
+  const { view } = box({ attachments: true, onFiles }, composer.pasteAsAttachment({ minLength: 3 }));
   pasteText(view, "long");
   expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "Pasted text.txt", size: 4 })]);
   expect(attachmentsOf(view.state)).toEqual([]);
@@ -831,7 +822,7 @@ test("a long paste of code from VS Code goes to the tray, whichever order the ex
     view.dom.dispatchEvent(event);
   };
   for (const order of ["after", "before"]) {
-    const paste = pasteAsAttachment({ minLength: 20 });
+    const paste = composer.pasteAsAttachment({ minLength: 20 });
     current = setup(
       order === "after" ? union(composer({ attachments: true }), basicSetup(), paste) : union(paste, composer({ attachments: true }), basicSetup()),
     );

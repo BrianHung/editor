@@ -16,7 +16,7 @@ describe("compartment.reconfigure", () => {
     const slot = Compartment.define();
     let seen = -1;
     // A plugin that reads the facet once, as it is made, the way ctx.facet invites.
-    const reader = plugins.of((ctx) => {
+    const reader = plugins.compute([limit], (ctx) => {
       const value = ctx.facet(limit);
       return new Plugin({ view: () => ((seen = value), {}) });
     });

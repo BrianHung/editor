@@ -4,12 +4,6 @@ import type { EditorState } from "prosemirror-state";
 import { canMark } from "../utils/marks";
 import { isSafeURL } from "./url";
 
-/**
- * What someone typed into a link field, as an href to keep, or null when it isn't one. Bare domains
- * get `https://` (`example.com/a` is `https://example.com/a`), an email address gets `mailto:`,
- * relative links (`/docs`, `#top`, `./a`) stay as they are, and anything `isSafeURL` refuses
- * (`javascript:`) is null.
- */
 export function normalizeHref(input: string): string | null {
   const text = input.trim();
   if (!text || /\s/.test(text)) return null;
@@ -45,7 +39,6 @@ export function linkAt(state: EditorState, range: { from: number; to: number } =
 
 export const linkAttrs = { href: { validate: "string" }, title: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
 
-/** A link's `href` and `title`. */
 export const linkAttrsOf = attrsReader(linkAttrs);
 
 /** A block's runs of text carrying one link each. */

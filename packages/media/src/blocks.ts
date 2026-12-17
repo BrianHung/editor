@@ -2,13 +2,14 @@ import { type Command, deleteBackward, enter, type Extension, keymap, plugins, P
 import { pasteOneLine } from "@editor-components/core/internal";
 
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
-import { isSafeURL } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { mediaKeys } from "./keymap";
 import { isCopiedImage } from "./paste";
 import { measureMedia, mediaPlugin } from "./plugin";
 import { isMedia, type MediaBlockSpec, mediaBlocks, specFor } from "./spec";
 import { uploadMedia } from "./upload";
+import { mediaAttrs, mediaAttrsOf, mediaFigureAttrs, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, uploadAttrs } from "./schema";
 
 /**
  * Whether `text` is a lone link to a file of this kind: an `http(s)` URL ending in one of
@@ -26,14 +27,8 @@ const MEDIA_SCHEMES = ["http", "https", "blob"];
 /** `data:` types a browser runs as a page or a script, which a download link never takes. */
 const ACTIVE = /^(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[\w.+-]+\/(?:x-)?(?:java|ecma)script)$/;
 
-/**
- * Whether a media block may load or link to `src`: a relative address, `http(s)`, `blob:`, or a
- * `data:` URL. With a `kind` (`"image"`, `"video"`), only a `data:` URL of that kind; without one (a
- * file's link), one of any type that doesn't run as a page (no HTML, SVG, XML or script). Anything
- * else, such as `javascript:`, is dropped. The link extension's `isSafeURL` reads it.
- */
 export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
-  isSafeURL(src, { schemes: MEDIA_SCHEMES, data: kind ? [`${kind}/`] : (type) => !ACTIVE.test(type) });
+  link.isSafeURL(src, { schemes: MEDIA_SCHEMES, data: kind ? [`${kind}/`] : (type) => !ACTIVE.test(type) });
 
 /**
  * Files pasted or dropped that a media block takes: each uploads into a new block. A copied web
@@ -63,7 +58,7 @@ const mediaBase: Extension =
     union(
       plugins.of(() => mediaPlugin()),
       measureMedia,
-      keymap.of((ctx) => {
+      keymap.compute([mediaBlocks], (ctx) => {
         const names = new Set(ctx.facet(mediaBlocks).map((spec) => spec.name));
         return mediaKeys((node) => names.has(node.type.name)).keys;
       }),
@@ -81,3 +76,35 @@ const mediaBase: Extension =
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
  */
 export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlocks.of(spec), mediaBase);
+
+/** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
+mediaBlock.attrs = mediaAttrs;
+
+/** A media block's `width`, `align` and `aspectRatio`. */
+mediaBlock.attrsOf = mediaAttrsOf;
+
+/** A block's `align` and `aspectRatio` as its figure's `data-align` and `data-aspect-ratio`. */
+mediaBlock.figureAttrs = mediaFigureAttrs;
+
+/** An alignment from an attribute, or `"center"` for anything else. */
+mediaBlock.parseAlign = parseMediaAlign;
+
+/** A block's `align` and `aspectRatio` from its figure's `data-align` and `data-aspect-ratio`. */
+mediaBlock.parseFigure = parseMediaFigure;
+
+/** A positive number from an attribute, rounded to whole pixels, or `null`. */
+mediaBlock.parseSize = parseMediaSize;
+
+/** A width from an attribute: a percentage as it is (`"100%"`), else pixels, or `null`. */
+mediaBlock.parseWidth = parseMediaWidth;
+
+/** `upload` and `uploadName`, what a block keeps of an upload into it, so every peer sees it. */
+mediaBlock.uploadAttrs = uploadAttrs;
+
+/**
+ * Whether a media block may load or link to `src`: a relative address, `http(s)`, `blob:`, or a
+ * `data:` URL. With a `kind` (`"image"`, `"video"`), only a `data:` URL of that kind; without one (a
+ * file's link), one of any type that doesn't run as a page (no HTML, SVG, XML or script). Anything
+ * else, such as `javascript:`, is dropped. The link extension's `link.isSafeURL` reads it.
+ */
+mediaBlock.isSafeSrc = isSafeMediaSrc;

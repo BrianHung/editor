@@ -7,7 +7,8 @@
 //
 // It also fails when a helper other packages import brings its feature along: a feature's members
 // (`link.markdown = …`) are statements a bundler keeps, so a feature lives in a file of its own, and
-// a helper bundled alone must take nothing from such a file.
+// a helper bundled alone must take nothing from such a file. A feature's parts (`heading.attrsOf`)
+// come with it, as Wordgard's do; the helpers here are the ones that aren't parts.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,12 +18,9 @@ const SOURCE = "@editor-components/source";
 const MEMBER = /^[a-zA-Z]+\.(markdown|views) = /m;
 /** Helpers other packages import without their feature: `[entry, name]`. */
 const HELPERS = [
-  ["@editor-components/extensions/link", "isSafeURL"],
-  ["@editor-components/extensions/heading", "headingAttrsOf"],
   ["@editor-components/extensions/color", "resolveColor"],
   ["@editor-components/extensions/list", "continueOrLeaveList"],
   ["@editor-components/extensions/toggle-list", "isFolded"],
-  ["@editor-components/code-block", "codeBlockAttrsOf"],
   ["@editor-components/mentions", "insertMention"],
 ];
 const PARSER = /node_modules\/(markdown-it|prosemirror-markdown)\//;

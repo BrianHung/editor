@@ -32,7 +32,6 @@ const mentionAttrs = {
   format: optional,
 } as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
 
-/** A mention's attributes, typed. */
 export const mentionAttrsOf: (node: Node) => Filled<MentionAttrs> = attrsReader(mentionAttrs);
 
 /**
@@ -67,7 +66,6 @@ export interface MentionKind {
   prefix: string;
 }
 
-/** People, groups and dates read as `@Ada`, channels as `#general`, and everything else as its label. */
 export const defaultMentionKinds: Record<string, MentionKind> = {
   person: { prefix: "@" },
   group: { prefix: "@" },
@@ -114,13 +112,6 @@ export function mentionDOMAttrs(node: Node): Record<string, string> {
   return attrs;
 }
 
-/**
- * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
- * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-node="mention" data-kind data-id>@<span data-slot="mention-label">label</span></span>`, with
- * `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set, and
- * an empty `data-label` when it has no label and shows its address; as plain text, `@label`.
- * The `@` is its kind's prefix.
- */
 export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: MentionSpecOptions = {}): NodeSpec {
   const text = (attrs: MentionAttrs) => mentionText(attrs, kinds);
   return {

@@ -31,21 +31,21 @@ export interface Upload {
 }
 
 /** Uploads started. */
-export const addUploads = Effect.define<readonly Upload[]>();
+export const addUploads = Effect.define<readonly Upload[]>({ name: "addUploads" });
 /** How far an upload has got. A transaction carries one for each upload that moved. */
-export const uploadProgress = Effect.define<{ id: string; progress: number }>();
+export const uploadProgress = Effect.define<{ id: string; progress: number }>({ name: "uploadProgress" });
 /** An upload failed, by id. */
-export const uploadFailed = Effect.define<string>();
+export const uploadFailed = Effect.define<string>({ name: "uploadFailed" });
 /** A failed upload is tried again, by id. */
-export const uploadRetried = Effect.define<string>();
+export const uploadRetried = Effect.define<string>({ name: "uploadRetried" });
 /** An upload over, with what it gave its block (`settle`). */
-export const uploadDone = Effect.define<{ id: string; settle?: Record<string, unknown> | undefined }>();
+export const uploadDone = Effect.define<{ id: string; settle?: Record<string, unknown> | undefined }>({ name: "uploadDone" });
 /** What an upload gave its block, to give it again if an undone block comes back (redo). */
-export const uploadSettled = Effect.define<{ id: string; attrs: Record<string, unknown> }>();
+export const uploadSettled = Effect.define<{ id: string; attrs: Record<string, unknown> }>({ name: "uploadSettled" });
 /** Open the picker of the block at a position, or close it (null). */
-export const pickerEffect = Effect.define<number | null>({ map: mapPosOrNull });
+export const pickerEffect = Effect.define<number | null>({ name: "pickerEffect", map: mapPosOrNull });
 /** What other peers' presence says they are uploading, by id. */
-export const peerUploads = Effect.define<ReadonlyMap<string, UploadPresenceStatus>>();
+export const peerUploads = Effect.define<ReadonlyMap<string, UploadPresenceStatus>>({ name: "peerUploads" });
 
 export interface MediaState {
   /** Uploads this peer runs, and failed ones it can retry. */

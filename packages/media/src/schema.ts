@@ -77,17 +77,14 @@ function validAspectRatio(value: unknown): asserts value is number | null {
     throw editorError("media/invalid-aspect-ratio", `Unknown media aspect ratio: ${String(value)}`, { kind: RangeError });
 }
 
-/** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
 export const mediaAttrs = {
   width: { default: null, validate: validWidth },
   align: { default: "center", validate: validAlign },
   aspectRatio: { default: null, validate: validAspectRatio },
 } as const satisfies Record<keyof MediaAttrs, AttributeSpec>;
 
-/** A media block's `width`, `align` and `aspectRatio`. */
 export const mediaAttrsOf: (node: Node) => MediaAttrs = attrsReader(mediaAttrs);
 
-/** `upload` and `uploadName`, what a block keeps of an upload into it, so every peer sees it. */
 export const uploadAttrs = {
   upload: { default: null, validate: "string|null" },
   uploadName: { default: null, validate: "string|null" },
@@ -108,28 +105,23 @@ export function uploadDOMAttrs(node: Node): Record<string, string> {
 /** A block's `upload` and `uploadName` from its element's `data-upload` and `data-upload-name`. */
 export const parseUpload = (dom: Element) => ({ upload: dom.getAttribute("data-upload"), uploadName: dom.getAttribute("data-upload-name") });
 
-/** A positive number from an attribute, rounded to whole pixels, or `null`. */
 export const parseMediaSize = (value: string | null): number | null => {
   const n = value === null ? Number.NaN : Math.round(Number.parseFloat(value));
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-/** A width from an attribute: a percentage as it is (`"100%"`), else pixels, or `null`. */
 export const parseMediaWidth = (value: string | null): MediaWidth => {
   const trimmed = value?.trim() ?? null;
   return isPercent(trimmed) ? trimmed : parseMediaSize(trimmed);
 };
 
-/** An alignment from an attribute, or `"center"` for anything else. */
 export const parseMediaAlign = (value: string | null): MediaAlign => (isMediaAlign(value) ? value : "center");
 
-/** A block's `align` and `aspectRatio` from its figure's `data-align` and `data-aspect-ratio`. */
 export function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio"> {
   const ratio = Number.parseFloat(dom.getAttribute("data-aspect-ratio") ?? "");
   return { align: parseMediaAlign(dom.getAttribute("data-align")), aspectRatio: ratio > 0 ? ratio : null };
 }
 
-/** A block's `align` and `aspectRatio` as its figure's `data-align` and `data-aspect-ratio`. */
 export const mediaFigureAttrs = ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">): Record<string, string> =>
   aspectRatio ? { "data-align": align, "data-aspect-ratio": String(aspectRatio) } : { "data-align": align };
 

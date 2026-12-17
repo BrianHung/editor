@@ -1,5 +1,5 @@
 import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
-import { isSafeURL } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
@@ -11,7 +11,7 @@ import { blockquote, toggleBlockquote } from "../src/blockquote";
 import { callout } from "../src/callout";
 import { doc } from "../src/doc";
 import { focusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
-import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
+import { linkAt, removeLink, setLink } from "../src/link";
 import { heading } from "../src/heading";
 import { continueOrLeaveList, list, toggleBulletList, toggleOrderedList } from "../src/list";
 import { paragraph } from "../src/paragraph";
@@ -420,8 +420,8 @@ describe("links", () => {
 
   test("only web, mail, phone and relative hrefs are kept, however a script link is written", () => {
     for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", " \u0001javascript:alert(1)", "data:text/html,x", ""])
-      expect(isSafeURL(bad)).toBe(false);
-    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeURL(good)).toBe(true);
+      expect(link.isSafeURL(bad)).toBe(false);
+    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(link.isSafeURL(good)).toBe(true);
     const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="java&#9;script:alert(1)">y</a> <a href="/docs">z</a></p>');
     expect(doc()).toBe('doc(paragraph("x y ", link("z")))');
     select(1, 2);
@@ -429,12 +429,12 @@ describe("links", () => {
     expect(view.dom.querySelectorAll("a")).toHaveLength(1);
   });
 
-  test("normalizeHref adds https:// to bare domains and mailto: to addresses, and rejects script links", () => {
-    expect(normalizeHref(" example.com/docs ")).toBe("https://example.com/docs");
-    expect(normalizeHref("localhost:3000")).toBe("https://localhost:3000");
-    expect(normalizeHref("ada@example.com")).toBe("mailto:ada@example.com");
-    expect(normalizeHref("/docs#top")).toBe("/docs#top");
-    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "two words", "", "guide"]) expect(normalizeHref(bad)).toBe(null);
+  test("link.normalizeHref adds https:// to bare domains and mailto: to addresses, and rejects script links", () => {
+    expect(link.normalizeHref(" example.com/docs ")).toBe("https://example.com/docs");
+    expect(link.normalizeHref("localhost:3000")).toBe("https://localhost:3000");
+    expect(link.normalizeHref("ada@example.com")).toBe("mailto:ada@example.com");
+    expect(link.normalizeHref("/docs#top")).toBe("/docs#top");
+    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "two words", "", "guide"]) expect(link.normalizeHref(bad)).toBe(null);
   });
 });
 

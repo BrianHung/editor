@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { addAttachments, continueListOnSend, composer, type SentMessage, sendMessage, sendRule } from "../src";
+import { addAttachments, composer, type SentMessage, sendMessage, sendRule } from "../src";
 import { attachText } from "../src/commands";
 import { Composer, ComposerLabels, useComposer } from "../src/react";
 
@@ -221,9 +221,9 @@ test("useComposer().send() says whether the message went", async () => {
   expect(sent).toEqual([false, true]);
 });
 
-test("in a list with continueListOnSend, Enter starts an item and the Send button sends", async () => {
+test("in a list with composer.continueListOnSend, Enter starts an item and the Send button sends", async () => {
   const onSend = vi.fn();
-  render(<Box onSend={onSend} more={continueListOnSend()} defaultContent="<ul><li><p>one</p></li></ul>" />);
+  render(<Box onSend={onSend} more={composer.continueListOnSend()} defaultContent="<ul><li><p>one</p></li></ul>" />);
   act(() => view.dispatch(view.state.tr.setSelection(Selection.atEnd(view.state.doc))));
   fireEvent.keyDown(view.dom, { key: "Enter" });
   await settle();

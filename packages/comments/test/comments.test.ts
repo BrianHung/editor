@@ -3,7 +3,7 @@ import { dispatchTransaction } from "@editor-components/core/binding";
 import { TextSelection } from "prosemirror-state";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers } from "@editor-components/test-utils";
-import { redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { addComment, type CommentRange, commentsAt, commentsOf, comments, removeComment, setActiveComment, setComments } from "../src";

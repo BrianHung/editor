@@ -1,4 +1,4 @@
-import { codeBlockAttrsOf, targetCodeBlock } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { type Command, nodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 
@@ -12,7 +12,7 @@ const MODES: readonly CodePreview[] = ["code", "preview", "split"];
 const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mode === value);
 
 /** Whether `node` is a code block in Mermaid: a `code_block`, the node `mermaid` gives a `preview`. */
-const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && codeBlockAttrsOf(node).language === "mermaid";
+const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && codeBlock.attrsOf(node).language === "mermaid";
 
 /** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
 export function codePreviewOf(node: Node | null | undefined): CodePreview | null {
@@ -22,13 +22,13 @@ export function codePreviewOf(node: Node | null | undefined): CodePreview | null
 
 /**
  * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
- * the selection's (`targetCodeBlock`). Fails when it shows that already, or the schema has no
+ * the selection's (`codeBlock.target`). Fails when it shows that already, or the schema has no
  * `preview` to set (no `mermaid`).
  */
 export const setCodePreview =
   (mode: CodePreview, pos?: number): Command =>
   (state, dispatch) => {
-    const block = targetCodeBlock(state, pos);
+    const block = codeBlock.target(state, pos);
     const shown = codePreviewOf(block?.node);
     // Without mermaid the block has no `preview` to set, and the step would change nothing.
     if (!block || !shown || shown === mode || !("preview" in block.node.attrs)) return false;

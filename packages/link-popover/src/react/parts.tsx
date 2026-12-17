@@ -1,6 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
 import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext, useEffect, useRef } from "react";
-import { isSafeURL, normalizeHref } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { defaultAction, fieldKeyDown, useCopy } from "@editor-components/react";
 import { useLinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
@@ -82,15 +82,15 @@ export type OpenProps = Omit<useRender.ComponentProps<"a">, "href">;
 
 /**
  * The link itself, opening in a new tab. Its text is the href unless you give children. Renders
- * nothing for an href `isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
+ * nothing for an href `link.isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
  */
 export const Open = forwardRef<HTMLAnchorElement, OpenProps>(function Open({ children, render, ...props }, ref) {
   const popover = usePopover("Open");
-  const href = popover.link?.href ?? (popover.href ? normalizeHref(popover.href) : null);
+  const href = popover.link?.href ?? (popover.href ? link.normalizeHref(popover.href) : null);
   return useRender({
     render,
     ref,
-    enabled: !!href && isSafeURL(href),
+    enabled: !!href && link.isSafeURL(href),
     defaultTagName: "a",
     props: { target: "_blank", rel: "noopener noreferrer", ...props, href: href ?? undefined, "data-slot": "link-popover-open", children: children ?? href },
   });

@@ -107,7 +107,7 @@ export interface Target {
   behavior: ScrollBehavior;
 }
 
-export const setTarget = Effect.define<Target>();
+export const setTarget = Effect.define<Target>({ name: "setTarget" });
 
 /**
  * Go to a heading, one of `headingsOf(state)` or the heading with that id: the cursor at its start,
@@ -133,14 +133,8 @@ export interface TableOfContentsAttrs {
 
 const tocAttrs = { color: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
 
-/** A table of contents' text `color`, a palette's name or a CSS color, or null for the page's. */
 export const tableOfContentsAttrsOf = attrsReader(tocAttrs);
 
-/**
- * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
- * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
- * (`tableOfContents()` from `@editor-components/toc/react`) fills it in.
- */
 export const tableOfContentsSpec: NodeSpec = {
   group: "block",
   atom: true,

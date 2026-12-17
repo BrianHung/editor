@@ -4,7 +4,7 @@ import { historyTransactions, remoteTransactions, skipHistory, skipsHistory } fr
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 
 /** Marks a binding's drawing of this editor's own undo or redo. */
-const undone = Effect.define<true>();
+const undone = Effect.define<true>({ name: "undone" });
 
 /**
  * Whose a binding's transactions are. A CRDT binding draws another peer's change and its undo

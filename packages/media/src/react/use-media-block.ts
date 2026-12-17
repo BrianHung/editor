@@ -4,12 +4,12 @@ import { editorError, isDOMNode } from "@editor-components/core/internal";
 import {
   closeMediaPicker,
   type MediaAlign,
-  mediaAttrsOf,
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
   retryMediaUpload,
   setMediaAttrs,
+  mediaBlock,
 } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
@@ -156,7 +156,7 @@ export function useMediaBlockState({
     return !!frame.current && isDOMNode(event.target) && frame.current.contains(event.target);
   });
 
-  const { width, align, aspectRatio } = mediaAttrsOf(node);
+  const { width, align, aspectRatio } = mediaBlock.attrsOf(node);
   // An embed has a height of its own; other blocks take theirs from their width and shape.
   const height = optionalNumberAttr(node, "height");
   const spans = spansWidth(node.attrs);

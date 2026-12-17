@@ -1,6 +1,6 @@
 import { createState, type Extension, nodeAttr, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -90,7 +90,7 @@ const lineCommands = {
 
 test("Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells", () => {
   const { view, type, press } = setup(union(basicSetup(), table(), marksCells), grid([["a", "b"]]));
-  view.dispatch(closeHistory(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6))));
+  view.dispatch(history.isolate(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6)), "before"));
   press("Tab");
   type("new");
   expect(cells(view)).toEqual([
@@ -243,7 +243,7 @@ test("resizeTable adds rows and columns in one undo step, and removes only empty
       ["", ""],
     ]),
   );
-  view.dispatch(closeHistory(view.state.tr));
+  view.dispatch(history.isolate(view.state.tr, "before"));
   expect(resizeTable(0, { row: 1, column: 2 })(view.state, view.dispatch)).toBe(true);
   expect(cells(view).map((r) => r.length)).toEqual([4, 4, 4, 4]);
   press("Mod-z");

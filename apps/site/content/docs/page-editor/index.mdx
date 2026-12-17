@@ -74,7 +74,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/), with `@i
 import { PageEditor } from "@/components/page-editor";
 ```
 
-```tsx
+```tsx fragment
 <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
 ```
 
@@ -238,7 +238,7 @@ export function Page() {
 
 `onComment` opens a composer of your own in its place, a thread in the margin say. It is called with the view, the text to comment on selected:
 
-```tsx
+```tsx fragment
 <PageEditor onComment={(view) => openThread(view.state.selection)} />
 ```
 

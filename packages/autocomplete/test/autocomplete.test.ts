@@ -13,12 +13,10 @@ import {
   type Completion,
   type CompletionContext,
   CompletionContext as Context,
-  completionKeys,
   type CompletionResult,
   type CompletionSource,
   completionSource,
   autocompletion,
-  matchLabel,
   openCompletion,
   openCompletionWith,
   setCompletionList,
@@ -631,7 +629,7 @@ test("openCompletionWith(trigger) types the trigger, after a space past a word, 
 });
 
 test("the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list", async () => {
-  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), completionKeys.pick.keys(["Mod-Enter"]), completionKeys.next.keys([])));
+  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), autocompletion.keys.pick.keys(["Mod-Enter"]), autocompletion.keys.next.keys([])));
   const { view, type, press } = current;
   type("/h");
   await settle();
@@ -640,12 +638,12 @@ test("the list's keys are named commands: one can be rebound or taken off, and i
   expect(press("ArrowDown")).toBe(false);
   expect(highlighted(view.state)).toBe("Heading 1");
   // Enter and Tab no longer pick; Mod-Enter does, the key the list names for a hint.
-  expect(Command.keysOf(view.state, completionKeys.pick)).toEqual(["Mod-Enter"]);
-  expect(Command.keysOf(view.state, completionKeys.next)).toEqual([]);
+  expect(Command.keysOf(view.state, autocompletion.keys.pick)).toEqual(["Mod-Enter"]);
+  expect(Command.keysOf(view.state, autocompletion.keys.next)).toEqual([]);
   press("Tab");
   expect(text(view)).toBe("/h");
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
-  expect(completionKeys.pick(view.state)).toBe(true);
+  expect(autocompletion.keys.pick(view.state)).toBe(true);
 });
 
 test("Enter on an open list that is waiting with nothing to pick waits for the answer, then picks", async () => {
@@ -765,11 +763,11 @@ test("trigger is null in inline code, and matchBefore reads an escaped $ ending 
   other.destroy();
 });
 
-test("matchLabel ranges index the label, whose letters may lower-case to more than one", () => {
-  const found = matchLabel("İstanbul", "stan");
+test("autocompletion.matchLabel ranges index the label, whose letters may lower-case to more than one", () => {
+  const found = autocompletion.matchLabel("İstanbul", "stan");
   const [from, to] = found?.ranges[0] ?? [0, 0];
   expect("İstanbul".slice(from, to)).toBe("stan");
-  expect(matchLabel("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
+  expect(autocompletion.matchLabel("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
 });
 
 test("a list that goes brings back the one it was mounted over, so a grid kept mounted keeps its keys", async () => {

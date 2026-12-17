@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core/internal";
-import { closeCodeLanguageMenu, codeBlockAttrsOf, type CodeLanguage, codeLanguageLabel, codeLanguages, setCodeLanguage } from "@editor-components/code-block";
+import { closeCodeLanguageMenu, type CodeLanguage, setCodeLanguage, codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
@@ -25,20 +25,20 @@ export interface UseCodeLanguageMenu {
 
 /** Options for `useCodeLanguageMenu`. */
 export interface UseCodeLanguageMenuOptions {
-  /** What the menu offers. Default `codeLanguages`. */
+  /** What the menu offers. Default `codeBlock.languages`. */
   languages?: readonly CodeLanguage[] | undefined;
   /** Hears each choice, to start the next block in it. */
   onPick?: ((language: string) => void) | undefined;
 }
 
 /** The language menu open in the nearest `<Editor.Root>`. */
-export function useCodeLanguageMenu({ languages = codeLanguages, onPick }: UseCodeLanguageMenuOptions = {}): UseCodeLanguageMenu {
+export function useCodeLanguageMenu({ languages = codeBlock.languages, onPick }: UseCodeLanguageMenuOptions = {}): UseCodeLanguageMenu {
   const view = useEditorView();
   const open = useEditorState(
     (state) => {
       const pos = codeLanguageMenuOf(state);
       const node = pos === null ? null : state.doc.nodeAt(pos);
-      return pos === null || !node ? null : { pos, language: codeBlockAttrsOf(node).language };
+      return pos === null || !node ? null : { pos, language: codeBlock.attrsOf(node).language };
     },
     (a, b) => a?.pos === b?.pos && a?.language === b?.language,
   );
@@ -46,7 +46,7 @@ export function useCodeLanguageMenu({ languages = codeLanguages, onPick }: UseCo
   const language = open?.language ?? "";
   // One the list lacks (pasted, or set by an agent) still shows, at the top.
   const offered = useMemo(
-    () => (language && !languages.some((l) => l.id === language) ? [{ id: language, label: codeLanguageLabel(language) }, ...languages] : languages),
+    () => (language && !languages.some((l) => l.id === language) ? [{ id: language, label: codeBlock.languageLabel(language) }, ...languages] : languages),
     [languages, language],
   );
   const close = useCallback(

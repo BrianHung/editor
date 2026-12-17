@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { collabPeers } from "@editor-components/test-utils";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";

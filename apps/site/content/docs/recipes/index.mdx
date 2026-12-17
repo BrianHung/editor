@@ -86,7 +86,7 @@ export function Channel() {
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
 
 export function Chat() {
-  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReplying} />;
 }
 ```
 
@@ -98,7 +98,7 @@ The same props as ChatGPT's, and `docked`: in a conversation the box is one line
 import { ClaudeComposer } from "@/components/claude-composer";
 
 export function Chat() {
-  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReplying} />;
 }
 ```
 
@@ -115,19 +115,19 @@ The app-specific code is short. It is the app's menus, its colors as tokens in `
 
 ## Change what it does
 
-A block's behaviour is the extensions in its main file, each one a named behaviour with options. To make Slack's box send with ⌘Enter, replace `sendOnEnter()` with `sendOnModEnter()`:
+A block's behaviour is the extensions in its main file, each one a named behaviour with options. To make Slack's box send with ⌘Enter, replace `composer.sendOnEnter()` with `composer.sendOnModEnter()`:
 
 ```tsx title="components/slack-composer.tsx"
-import { continueListOnSend, composer, editLastOnArrowUp, newLineOnShiftEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 export function slackMessage() {
   return union(
     composer({ attachments: true }),
-    sendOnModEnter(),
-    newLineOnShiftEnter(),
-    continueListOnSend(),
-    editLastOnArrowUp(),
+    composer.sendOnModEnter(),
+    composer.newLineOnShiftEnter(),
+    composer.continueListOnSend(),
+    composer.editLastOnArrowUp(),
     // …the rest as it was
   );
 }
@@ -137,7 +137,7 @@ Other changes work the same way:
 
 - **Keys.** Each command's `.keys([...])` sets its keys, such as `toggleStrike.keys(["Mod-Shift-x"])`. `keymap.of` adds keys of your own.
 - **Menus.** `slashActions({ palette })` builds the `/` menu's color actions from your palette. An `@` menu's sections come from a search function, so point it at your API.
-- **Pastes and files.** `pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
+- **Pastes and files.** `composer.pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
 - **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
 - **Undo.** `message({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
 

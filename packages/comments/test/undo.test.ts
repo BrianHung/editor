@@ -1,7 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
-import { closeHistory, redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -51,7 +52,7 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
   for (const [name, from, to] of cases)
     test(name, () => {
       const before = start("0123456789abc", 3, 8);
-      const cut = apply(before, closeHistory(before.tr).delete(from, to));
+      const cut = apply(before, history.isolate(before.tr, "before").delete(from, to));
       const undone = run(cut, undo);
       expect(anchor(undone)).toEqual({ from: 3, to: 8, orphaned: false });
       expect(drawn(undone)).toBe("23456");
@@ -78,8 +79,8 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
 
   test("text typed at its edge and then undone and redone stays outside it", () => {
     let state = start("0123456789abc", 3, 8);
-    state = apply(state, closeHistory(state.tr).delete(6, 10));
-    state = apply(state, closeHistory(state.tr).insertText("wxyz", 6));
+    state = apply(state, history.isolate(state.tr, "before").delete(6, 10));
+    state = apply(state, history.isolate(state.tr, "before").insertText("wxyz", 6));
     state = run(run(state, undo), redo);
     expect(anchor(state)).toEqual({ from: 3, to: 6, orphaned: false });
     expect(drawn(state)).toBe("234");
@@ -87,7 +88,7 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
 
   test("an anchor loaded where it was keeps what undo needs; moved, it doesn't", () => {
     let state = start("0123456789abc", 3, 8);
-    state = apply(state, closeHistory(state.tr).delete(5, 10));
+    state = apply(state, history.isolate(state.tr, "before").delete(5, 10));
     const kept = run(state, setComments(commentsOf(state).comments));
     expect(anchor(run(kept, undo))).toEqual({ from: 3, to: 8, orphaned: false });
     const moved = run(state, addComment("c", { from: 1, to: 5 }));
@@ -113,7 +114,7 @@ test("random cuts, typing and type-overs, all undone, leave the comment where it
       const a = 1 + random(size);
       const b = Math.min(size, a + random(6));
       const kind = random(3);
-      let tr = closeHistory(state.tr);
+      let tr = history.isolate(state.tr, "before");
       if (kind === 0 && a < b) tr = tr.delete(a, b);
       else if (kind === 1) tr = tr.insertText("tu", a);
       else tr = tr.insertText("V", a, b);
@@ -150,7 +151,7 @@ test("with two peers, the one that undoes has the comment back whole, for the ot
   };
   a!.edit(command(addComment("c", { from: 3, to: 8 })));
   b!.edit(command(setComments([{ id: "c", from: 3, to: 8 }])));
-  a!.edit((state) => closeHistory(state.tr).delete(5, 10));
+  a!.edit((state) => history.isolate(state.tr, "before").delete(5, 10));
   sync();
   // Peer b types inside the comment meanwhile.
   b!.edit((state) => state.tr.insertText("+", 4));
@@ -167,8 +168,8 @@ test("with two peers, the one that undoes has the comment back whole, for the ot
 describe("undo puts an end back where an edit took it from, by position", () => {
   test("a delete at the start, then Enter at the cut, undone twice", () => {
     let state = start("de fgh", 1, 6);
-    state = apply(state, closeHistory(state.tr).delete(1, 3));
-    state = apply(state, closeHistory(state.tr).split(1));
+    state = apply(state, history.isolate(state.tr, "before").delete(1, 3));
+    state = apply(state, history.isolate(state.tr, "before").split(1));
     state = run(run(state, undo), undo);
     expect(state.doc.textContent).toBe("de fgh");
     expect(anchor(state)).toEqual({ from: 1, to: 6, orphaned: false });
@@ -193,7 +194,7 @@ describe("undo puts an end back where an edit took it from, by position", () => 
       let state = createState(extension, { content: "<p>abc abc</p><p>def</p>" });
       state = run(state, addComment("c", { from: 5, to: 7 }));
       const before = anchor(state);
-      state = apply(state, closeHistory(state.tr).delete(from, Math.min(to, state.doc.content.size)));
+      state = apply(state, history.isolate(state.tr, "before").delete(from, Math.min(to, state.doc.content.size)));
       state = run(state, undo);
       expect(anchor(state), `${from}-${to}`).toEqual(before);
     }
@@ -226,7 +227,7 @@ test("random cuts, typing, Enter, joins and deletes across paragraphs, each undo
       const at = textAt();
       const a = at[random(at.length)] ?? 1;
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(8))] ?? a;
-      let tr = closeHistory(state.tr);
+      let tr = history.isolate(state.tr, "before");
       const kind = random(4);
       if (kind === 0 && a < b) tr = tr.delete(a, b);
       else if (kind === 1) tr = tr.insertText("xy", a);

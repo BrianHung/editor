@@ -3,7 +3,7 @@ import { pasteLinkChoice } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
 import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
 import { pageLinkRule, type ResolvePage } from "./rules";
-import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
+import { defaultMentionKinds, type MentionKind, mentionSpec, mentionAttrsOf } from "./schema";
 import { mentionsMarkdown } from "./markdown";
 
 /** Options for `mentions`. */
@@ -56,3 +56,18 @@ export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink
  * shows the text, `@Ada`, and reading it back keeps what the mention points at.
  */
 mentions.markdown = mentionsMarkdown;
+
+/** A mention's attributes, typed. */
+mentions.attrsOf = mentionAttrsOf;
+
+/**
+ * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
+ * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-node="mention" data-kind data-id>@<span data-slot="mention-label">label</span></span>`, with
+ * `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set, and
+ * an empty `data-label` when it has no label and shows its address; as plain text, `@label`.
+ * The `@` is its kind's prefix.
+ */
+mentions.spec = mentionSpec;
+
+/** People, groups and dates read as `@Ada`, channels as `#general`, and everything else as its label. */
+mentions.defaultKinds = defaultMentionKinds;

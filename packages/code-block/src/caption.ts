@@ -11,11 +11,6 @@ import { blockWidthOf } from "@editor-components/extensions/block-width";
  * they undo, sync and select as any other text does.
  */
 
-/**
- * A code block with a caption under it: `<figure data-node="code_figure">`, the code and then the
- * caption. It is what sits on the page, so it takes the block's width (`layout`). Its sides isolate,
- * so Backspace and Delete never join the code or the caption with what is around them.
- */
 export const codeFigureSpec: NodeSpec = {
   content: "code_block code_caption",
   group: "block",
@@ -29,7 +24,6 @@ export const codeFigureSpec: NodeSpec = {
   toDOM: () => ["figure", { "data-node": "code_figure" }, 0],
 };
 
-/** The words under a code block, in its figure: plain text, no marks. */
 export const codeCaptionSpec: NodeSpec = {
   content: "text*",
   marks: "",

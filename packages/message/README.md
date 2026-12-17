@@ -17,9 +17,25 @@ Make the message's extension once, outside the component: the composer's nodes a
 ```tsx
 import { codeBlock } from "@editor-components/code-block/react";
 import { union } from "@editor-components/core";
+import { bold } from "@editor-components/extensions/bold";
+import { code } from "@editor-components/extensions/code";
+import { doc } from "@editor-components/extensions/doc";
+import { italic } from "@editor-components/extensions/italic";
+import { link } from "@editor-components/extensions/link";
+import { list } from "@editor-components/extensions/list";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { Message } from "@editor-components/message/react";
+import type { Node } from "prosemirror-model";
 
-const view = union(messageSchema, codeBlock.views());
+/** A message's nodes and marks, as the box that wrote it has them; `/react`'s `codeBlock` draws a header with Copy. */
+const view = union(doc(), paragraph(), list(), bold(), italic(), code(), link(), codeBlock());
+
+interface Turn {
+  id: string;
+  doc?: Node;
+  markdown?: string;
+  streaming: boolean;
+}
 
 function Conversation({ turns }: { turns: Turn[] }) {
   return turns.map((turn) => (

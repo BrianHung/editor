@@ -163,3 +163,6 @@ const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "attr
 
 /** A flat list's items as Markdown's lists, toggles in a `:::toggle` container. */
 flatList.markdown = flatListMarkdown;
+
+/** A flat list item's `kind` (an `ItemKind`), its `order` when it starts a numbering again, and a to-do's `checked`. */
+flatList.attrsOf = flatListAttrsOf;

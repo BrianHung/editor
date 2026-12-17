@@ -3,8 +3,11 @@ import { type Mappable, Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
 import { Facet, facetValue } from "./facet";
 
-/** How an effect's value moves through a change: undefined when the change deletes it. */
+/** What `Effect.define` makes an effect type from. */
 export interface EffectSpec<T> {
+  /** The type's name, for debugging: `toString` and error messages show it. */
+  name: string;
+  /** How a value moves through a change: undefined when the change deletes it. Without it, values are kept as they are. */
   map?(value: T, mapping: Mappable): T | undefined;
 }
 
@@ -19,6 +22,10 @@ export class EffectType<T> {
   /** An effect of this type holding `value`. */
   of(value: T): Effect<T> {
     return new Effect(this, value);
+  }
+
+  toString(): string {
+    return `Effect:${this.spec.name}`;
   }
 }
 
@@ -43,8 +50,8 @@ export class Effect<T> {
     return own === type;
   }
 
-  /** Define a new effect type. Without `map`, values are kept as they are through changes. */
-  static define<T = null>(spec: EffectSpec<T> = {}): EffectType<T> {
+  /** Define a new effect type: `Effect.define<boolean>({ name: "setOpen" })`. */
+  static define<T = null>(spec: EffectSpec<T>): EffectType<T> {
     return new EffectType(spec);
   }
 
@@ -203,7 +210,7 @@ export function sequence(...commands: Command[]): Command {
 // Another peer's edits, told apart from this editor's own.
 
 /** The effect that marks a transaction as another peer's edit. */
-export const remoteEffect = Effect.define<true>();
+export const remoteEffect = Effect.define<true>({ name: "remoteEffect" });
 
 /** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
 export const remoteTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransactions" });
@@ -246,15 +253,10 @@ export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: nu
   return null;
 }
 
-// What an undo history reads from a transaction. The view numbers an IME's compositions from 1 in
-// the `composition` meta, and prosemirror-history merges the edits that share a value of it. An undo
-// group is a meta of its own, which only `historyComposition` turns into a `composition` value, below
-// -1 where neither the view nor the history's reset (-1) writes, and only on a transaction no IME
-// made: so a grouping can never make an IME's text look like anyone else's. Only this module reads or
-// sets `composition` (`check-helpers`).
+// What an undo history reads from a transaction: whether to record it, and the view's IME composition.
 
 /**
- * Tests that tell undo and redo apart from other edits: prosemirror-history's (`history` adds
+ * Tests that tell undo and redo apart from other edits: the history's (`history` adds
  * it) and a collaboration binding's own undo manager's (`yjsSync`, `loroSync`).
  */
 export const historyTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "historyTransactions" });
@@ -288,31 +290,8 @@ export function imeCompositionOf(tr: Transaction): number | null {
   return typeof id === "number" && id > 0 ? id : null;
 }
 
-const undoGroupKey = new PluginKey<number>("undoGroup");
-
-/**
- * Put `tr` in undo group `group` (0 or more): prosemirror-history undoes the edits of one group,
- * made one after another, together, wherever each is. Returns the transaction.
- */
-export const setUndoGroup = (tr: Transaction, group: number): Transaction => tr.setMeta(undoGroupKey, group);
-
-/** The undo group `setUndoGroup` put `tr` in, or null. */
-export function undoGroupOf(tr: Transaction): number | null {
-  const group: unknown = tr.getMeta(undoGroupKey);
-  return typeof group === "number" ? group : null;
-}
-
-/**
- * `tr` with its undo group where prosemirror-history reads it, once every dispatch filter has run.
- * An IME's text keeps the view's number, which the history merges by on its own.
- */
-export function historyComposition(tr: Transaction): Transaction {
-  const group = undoGroupOf(tr);
-  return group === null || imeCompositionOf(tr) !== null ? tr : tr.setMeta("composition", -2 - group);
-}
-
 /** Lets a local change through in any mode. */
-const allowed = Effect.define<true>();
+const allowed = Effect.define<true>({ name: "allowed" });
 
 /**
  * Let `tr` through the mode's guard in every mode, `"comment"` and `"view"` too. It is still the
@@ -327,7 +306,7 @@ export function allowDocChange(tr: Transaction): Transaction {
 export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
 
 /** Marks a change that goes in as it is, never as a suggestion. */
-const direct = Effect.define<true>();
+const direct = Effect.define<true>({ name: "direct" });
 
 /**
  * Mark `tr` as an edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as

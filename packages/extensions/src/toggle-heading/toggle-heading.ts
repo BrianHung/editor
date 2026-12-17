@@ -8,7 +8,7 @@ import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
 import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
-import { headingAttrsOf } from "../heading";
+import { headingAttrsOf } from "../heading/commands";
 import { toggleHeadingAt, isToggleHeading, wrapInToggleHeading, setToggleHeading } from "./commands";
 
 /** Make the toggle heading at the cursor a plain heading again: what was inside follows it. */

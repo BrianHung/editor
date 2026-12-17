@@ -13,7 +13,7 @@ const nodes = nodeSpecs.of({
   text: {},
 });
 
-const ping = Effect.define<string>();
+const ping = Effect.define<string>({ name: "ping" });
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());

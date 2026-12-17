@@ -6,7 +6,7 @@ import { toggleItalic } from "@editor-components/extensions/italic";
 import { toggleStrike } from "@editor-components/extensions/strike";
 import { toggleUnderline } from "@editor-components/extensions/underline";
 import { editLink } from "@editor-components/link-popover";
-import { type PickedColor, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
+import { type PickedColor, recentColorsOf, rememberColor, setBackground, setColor, resolveColor, paletteLabel } from "@editor-components/extensions/color";
 import { toggleSubscript } from "@editor-components/extensions/subscript";
 import { toggleSuperscript } from "@editor-components/extensions/superscript";
 import { insertMathInline } from "@editor-components/math";

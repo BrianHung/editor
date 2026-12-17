@@ -34,6 +34,7 @@ export interface DiagnosticCodes {
   "composer/outside-attachment": "composer";
   "core/config-conflict": "core";
   "core/duplicate-name": "core";
+  "core/facet-cycle": "core";
   "core/no-doc-node": "core";
   "core/no-dom": "core";
   "core/no-empty-doc": "core";
@@ -41,6 +42,8 @@ export interface DiagnosticCodes {
   "core/no-transaction-log": "core";
   "core/not-an-extension": "core";
   "core/not-in-schema": "core";
+  "core/static-facet": "core";
+  "core/undeclared-facet": "core";
   "embed/no-block": "embed";
   "extensions/invalid-block-width": "extensions";
   "extensions/not-in-schema": "extensions";

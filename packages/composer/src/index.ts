@@ -4,31 +4,38 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
-import { cancelEdit, focusAttachments, newLine, sendMessage, stopReply } from "./keys";
+import {
+  cancelEdit,
+  focusAttachments,
+  newLine,
+  sendMessage,
+  stopReply,
+  sendOnEnter,
+  sendOnModEnter,
+  newLineOnEnter,
+  newLineOnShiftEnter,
+  cancelOnEscape,
+  recallOnArrows,
+  editLastOnArrowUp,
+  continueListOnSend,
+} from "./keys";
 import { cancelled, composerConfig, configOf, editingLast, refused, rootSettings, stopped } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
+import { pasteAsAttachment } from "./paste";
 
 export { addAttachments, convertAttachmentToText, canSend, removeAttachment, retryAttachment } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
-export { pasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
+export type { PasteAsAttachmentOptions } from "./paste";
 export {
   cancelEdit,
-  cancelOnEscape,
-  continueListOnSend,
   editLastMessage,
-  editLastOnArrowUp,
   focusAttachments,
   newLine,
-  newLineOnEnter,
-  newLineOnShiftEnter,
   recallNextMessage,
-  recallOnArrows,
   recallPreviousMessage,
   sendMessage,
-  sendOnEnter,
-  sendOnModEnter,
   stopReply,
 } from "./keys";
 export { attachmentsOf, composerConfig, composerOf, isComposerEmpty, isSending, sendRefusalOf, sendRule, trayFocusRequested } from "./state";
@@ -94,3 +101,36 @@ export function composer({
     ),
   );
 }
+
+/** Enter sends, and ⌘Enter (Ctrl+Enter) too. The default. */
+composer.sendOnEnter = sendOnEnter;
+/** ⌘Enter (Ctrl+Enter) sends, and Enter is the text's: pair it with `newLineOnEnter()`. */
+composer.sendOnModEnter = sendOnModEnter;
+/** Enter starts a line, and Shift+Enter too, for a box that sends on ⌘Enter (`sendOnModEnter()`). */
+composer.newLineOnEnter = newLineOnEnter;
+/** Shift+Enter starts a line: the next list item, a line in code, else a new paragraph. The default. */
+composer.newLineOnShiftEnter = newLineOnShiftEnter;
+/** Escape leaves an edit without saving (`onCancel`), and is the editor's own otherwise. The default. */
+composer.cancelOnEscape = cancelOnEscape;
+/**
+ * ↑ in an empty box brings back the last message sent from it, and again, on its first line, the
+ * one before; ↓ on its last line goes forward, to an empty box after the newest. A message recalled
+ * and changed is a draft, whose arrows move the caret.
+ */
+composer.recallOnArrows = recallOnArrows;
+/** ↑ in an empty box opens your last message to edit (`onEditLast`); with text, or without `onEditLast`, it moves the caret. */
+composer.editLastOnArrowUp = editLastOnArrowUp;
+/**
+ * In a list, the keys that send and start a line both start the next item, and on an empty item
+ * leave the whole list; out of a list, they send and start a line as ever. The Send button still
+ * sends: it is the send key's only (`sendMessage.keyHandler`).
+ */
+composer.continueListOnSend = continueListOnSend;
+/**
+ * Text pasted at `minLength` characters or more goes to the tray as a text file, `Pasted text.txt`,
+ * instead of into the box, as chat apps take a long paste; the app's `onFiles` takes it when it keeps
+ * files itself, as a plain file, with no `pasted` mark. A table pasted into a box without tables is
+ * measured, and attached, as the text it becomes. Needs `composer({ attachments: true })`; how the chip looks is the tray's
+ * (`data-pasted`, `AttachmentLines`, `AttachmentEdit`).
+ */
+composer.pasteAsAttachment = pasteAsAttachment;

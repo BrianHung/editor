@@ -22,7 +22,7 @@ import { doc } from "@editor-components/extensions/doc";
 import { dropIndicator } from "@editor-components/extensions/drop-indicator";
 import { gapCursor } from "@editor-components/extensions/gap-cursor";
 import { hardBreak } from "@editor-components/extensions/hard-break";
-import { heading, headingAttrsOf } from "@editor-components/extensions/heading";
+import { heading } from "@editor-components/extensions/heading";
 import { history, type HistoryOptions } from "@editor-components/extensions/history";
 import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { inactiveSelection } from "@editor-components/extensions/inactive-selection";
@@ -62,7 +62,7 @@ import { lastColorKey } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { fileBlock } from "@/components/ui/file-block";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
-import { flatList, flatListAttrsOf } from "@editor-components/extensions/flat-list";
+import { flatList } from "@editor-components/extensions/flat-list";
 import { CodeHeader } from "./page-code-header";
 
 export interface PageOptions {
@@ -99,7 +99,7 @@ export interface PageOptions {
   math?: MathOptions | undefined;
   /** Options for the page's keys (`blockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests: false` for Tab not to nest a block in the one above (on by default). */
   blockKeys?: BlockKeysOptions | undefined;
-  /** Options for undo (`history`): `group: undoGrouping.typing` for every edit but typing to undo on its own. */
+  /** Options for undo (`history`): `group: history.grouping.typing` for every edit but typing to undo on its own. */
   history?: HistoryOptions | undefined;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
   palette?: Palette | undefined;
@@ -193,7 +193,7 @@ const pagePlaceholder = (text: string) =>
   placeholder({
     text: (block, state) => {
       if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
-      return block.type === "heading" ? `Heading ${headingAttrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? text);
+      return block.type === "heading" ? `Heading ${heading.attrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? text);
     },
   });
 
@@ -213,6 +213,6 @@ function itemPlaceholder(type: string, state: EditorState): string | null {
   const { $from } = state.selection;
   if ($from.depth < 2 || $from.index(-1) !== 0) return null;
   const item = $from.node(-1);
-  const kind = item.type.name === "list" ? flatListAttrsOf(item).kind : item.type.name === "list_item" ? $from.node(-2).type.name : "";
+  const kind = item.type.name === "list" ? flatList.attrsOf(item).kind : item.type.name === "list_item" ? $from.node(-2).type.name : "";
   return ITEM_PLACEHOLDERS[kind] ?? null;
 }

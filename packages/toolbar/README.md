@@ -66,7 +66,7 @@ The toolbar shows while text outside code is selected and the editor or the tool
 
 `useBubblePlacement(menu, { placement, offset, dock })` says where it goes, as a positioner's props (`anchor`, `side`, `align`, `sideOffset`, `collisionBoundary`): `"after"` the selection (the default), `"above"` it, or `"beside"` the text column, level with the selection, while what the text scrolls in has room for the popup's width (measured again as it changes), and after the selection where it hasn't. Where `dock` matches (a phone, `"(max-width: 639px)"`, by default) it docks at the foot of the visual viewport, above the keyboard. `hidesWithAnchor` says whether to hide it once the selection scrolls away; spread `ref` on the popup.
 
-```tsx
+```tsx fragment
 const menu = useBubbleMenu();
 const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu, { placement: "beside" });
 ```

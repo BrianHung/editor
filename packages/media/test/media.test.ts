@@ -10,7 +10,6 @@ import {
   type MediaMeasureOptions,
   type MediaSize,
   type MediaUpload,
-  mediaAttrs,
   openMediaPickerAt,
   replaceMedia,
   setMediaLink,
@@ -37,7 +36,7 @@ const audio = nodeSpecs.of({
     content: "inline*",
     isolating: true,
     selectable: true,
-    attrs: { src: { default: "" }, ...mediaAttrs, upload: { default: null } },
+    attrs: { src: { default: "" }, ...mediaBlock.attrs, upload: { default: null } },
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });

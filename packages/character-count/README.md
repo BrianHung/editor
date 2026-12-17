@@ -11,11 +11,11 @@ npm install @editor-components/character-count
 ## Counting
 
 ```ts
-import { countText, selectionCountOf } from "@editor-components/character-count";
+import { selectionCountOf, characterCount } from "@editor-components/character-count";
 
-countText(state.doc); // { characters: 42, words: 8 }
+characterCount.countText(state.doc); // { characters: 42, words: 8 }
 selectionCountOf(state); // the same, for what is selected
-countText(state.doc, { from, to }); // the same, for a range
+characterCount.countText(state.doc, { from, to }); // the same, for a range
 ```
 
 Counting is a pure function of the document and needs no extension. A whole document's count is kept until the document changes.
@@ -28,6 +28,8 @@ Counting is a pure function of the document and needs no extension. A whole docu
 ## Limits
 
 ```ts
+import { union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { characterCount } from "@editor-components/character-count";
 
 const extension = union(basicSetup(), characterCount({ maxCharacters: 280 }));

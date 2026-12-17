@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defaultMentionKinds } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
@@ -24,7 +24,7 @@ const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git br
 /** Messages as the box writes them: its blocks and mentions, an app as its chip; replies' Markdown and code blocks with Copy. */
 const VIEW = union(
   chatgptMentionChips,
-  messageView({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
+  messageView({ mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
 );
 
 const CONVERSATION: ChatTurn[] = [

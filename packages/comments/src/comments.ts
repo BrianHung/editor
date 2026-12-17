@@ -24,13 +24,13 @@ interface PluginState extends CommentsState {
 }
 
 /** Replace every anchor with these. */
-const setEffect = Effect.define<readonly CommentAnchor[]>({ map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
+const setEffect = Effect.define<readonly CommentAnchor[]>({ name: "setEffect", map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
 /** Anchor a comment, or move one with the same id. */
-const addEffect = Effect.define<CommentAnchor>({ map: mapAnchor });
+const addEffect = Effect.define<CommentAnchor>({ name: "addEffect", map: mapAnchor });
 /** Remove a comment's anchor, by id. */
-const removeEffect = Effect.define<string>();
+const removeEffect = Effect.define<string>({ name: "removeEffect" });
 /** Make a comment active, or none (null). */
-const activeEffect = Effect.define<string | null>();
+const activeEffect = Effect.define<string | null>({ name: "activeEffect" });
 
 const key = new PluginKey<PluginState>("comments");
 const empty: CommentsState = { comments: [], active: null };

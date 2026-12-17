@@ -3,7 +3,7 @@ import { characterCountOf, characterCount } from "@editor-components/character-c
 import { type Command, createState, deleteBackward, enter, type Extension, mode, redo, toggleMark, undo, union } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
-import { history, type UndoGrouping, undoGrouping } from "@editor-components/extensions/history";
+import { history, type UndoGrouping } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
@@ -29,7 +29,7 @@ const LIMIT = 16;
 const DELAY = 500;
 
 /** The built-in groupings, and one of your own that undoes every edit with the one before. */
-const GROUPINGS: Record<string, UndoGrouping> = { ...undoGrouping, always: () => "join" };
+const GROUPINGS: Record<string, UndoGrouping> = { ...history.grouping, always: () => "join" };
 
 const EDITS: Record<string, Command> = {
   type: (state, dispatch) => (dispatch?.(state.tr.insertText("a")), true),

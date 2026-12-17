@@ -120,3 +120,9 @@ const defineInlineMath = () =>
  * ending in `$$` is a ```` ```math ```` fence.
  */
 math.markdown = mathMarkdown;
+
+/** Math on its own line, displayed and centered; otherwise as `mathInlineSpec`. Its source can span lines. */
+math.blockSpec = mathBlockSpec;
+
+/** Math inside a line, its TeX source the node's text: a `code` atom, rendered in HTML as a span holding the source. */
+math.inlineSpec = mathInlineSpec;

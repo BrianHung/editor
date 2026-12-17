@@ -42,7 +42,7 @@ export interface ReplacedBlocks {
  * On the transaction that records an edit as its blocks replaced, heard once it is applied:
  * `onEffect(blocksReplaced, (why) => log(why.reason))`.
  */
-export const blocksReplaced = Effect.define<ReplacedBlocks>();
+export const blocksReplaced = Effect.define<ReplacedBlocks>({ name: "blocksReplaced" });
 
 /**
  * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps

@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { mode, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { mentions, mentionAttrsOf } from "../src";
+import { mentions } from "../src";
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -16,7 +16,7 @@ for (const editorMode of ["view", "comment", "suggest"] as const) {
     const { view, destroy } = setup(union(basicSetup(), mode({ mode: editorMode }), mentions({ resolveLink })), DOC);
     await vi.runAllTimersAsync();
     const node = view.state.doc.firstChild!.lastChild!;
-    expect(mentionAttrsOf(node).label).toBe("ProseMirror Guide");
+    expect(mentions.attrsOf(node).label).toBe("ProseMirror Guide");
     destroy();
   });
 }

@@ -3,23 +3,23 @@ import { type AutocompleteOptions, config } from "./config";
 import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
 import type { CompletionSource } from "./types";
+import { matchLabel, matchKeyword } from "./match";
+import { completionOptionId } from "./commands";
 
 export type { AnnouncedList, CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
-export { type LabelMatch, type LabelMatchRanges, matchKeyword, matchLabel } from "./match";
+export type { LabelMatch, LabelMatchRanges } from "./match";
 export {
   acceptCompletion,
   acceptCompletionAt,
   closeCompletion,
   type CompletionListOptions,
-  completionOptionId,
   highlightCompletion,
   openCompletion,
   openCompletionWith,
   setCompletionList,
 } from "./commands";
 export type { AutocompleteOptions } from "./config";
-export { completionKeys } from "./keys";
 export type { AutocompleteState } from "./active";
 export { autocompleteOf } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, CompletionOption } from "./types";
@@ -51,3 +51,29 @@ export const completionSource = Facet.define<CompletionSource>({ name: "completi
 export function autocompletion({ sources = [], ...options }: AutocompleteOptions = {}): Extension {
   return union(config.of(options), plugin, ...sources.map((source) => completionSource.of(source)));
 }
+
+/**
+ * The open list's keys as named commands, bound above the editor's own as CodeMirror's
+ * `completionKeymap` is: `start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`,
+ * `openSubmenu`, `closeSubmenu`, `keepCaret`, and in a grid `nextInRow` and `previousInRow`.
+ */
+autocompletion.keys = completionKeys;
+
+/**
+ * How well `query` matches `label`, or null: a prefix scores highest, then the start of a later
+ * word ("list" in "Bulleted list"), then anywhere, then the query's letters in order at word starts
+ * ("bl" for "Bulleted list"). Case is ignored. Shorter labels win ties.
+ */
+autocompletion.matchLabel = matchLabel;
+
+/**
+ * How well `query` matches one of an option's keywords, or null: as `matchLabel`, but only from the
+ * start of a word, so "red" finds no "unordered" (an alias the reader never sees).
+ */
+autocompletion.matchKeyword = matchKeyword;
+
+/**
+ * The id of the option at `index` in `list`, in the listbox `id`: `${id}-${index}`, with the
+ * indexes of the open submenus' options before it (`${id}-3-0`), so each list's options have their own.
+ */
+autocompletion.optionId = completionOptionId;

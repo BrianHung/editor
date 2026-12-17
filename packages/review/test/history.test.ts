@@ -2,7 +2,7 @@ import { type Command, type EditorMode, mode, Prec, redo, setMode, undo, union }
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
-import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -267,16 +267,16 @@ test("past the history's depth, an accept still undoes after the edits made sinc
   const { run, view } = current;
   const end = () => view.state.doc.content.size - 1;
   run(showReview("<p>Hello world</p><p>Other</p>"));
-  for (let i = 0; i < 230; i++) view.dispatch(closeHistory(view.state.tr.insertText("a", end())));
+  for (let i = 0; i < 230; i++) view.dispatch(history.isolate(view.state.tr.insertText("a", end()), "before"));
   run(acceptChange("changed:0:0"));
-  for (let i = 0; i < 21; i++) view.dispatch(closeHistory(view.state.tr.insertText("b", end())));
+  for (let i = 0; i < 21; i++) view.dispatch(history.isolate(view.state.tr.insertText("b", end()), "before"));
   for (let left = 20; left >= 0; left--) {
     run(undo);
     expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}${"b".repeat(left)}`);
     expect(ids()).not.toContain("changed:0:0");
   }
   // On through what the history kept of the edits before it, then the accept.
-  while (undoDepth(view.state) > 0) {
+  while (history.undoDepth(view.state) > 0) {
     run(undo);
     expect(ids()).not.toContain("changed:0:0");
   }
@@ -295,9 +295,9 @@ test("with prosemirror-collab, a local edit a peer's change drops from the histo
     for (let i = 0; i <= index; i++) pos += s.doc.child(i).nodeSize;
     return pos - 1;
   };
-  a!.edit((s) => closeHistory(s.tr.insertText("X", endOf(2)(s))));
+  a!.edit((s) => history.isolate(s.tr.insertText("X", endOf(2)(s)), "before"));
   on(a!, acceptChange("changed:0:0"));
-  a!.edit((s) => closeHistory(s.tr.insertText("Y", endOf(1)(s))));
+  a!.edit((s) => history.isolate(s.tr.insertText("Y", endOf(1)(s)), "before"));
   // b takes out the paragraph X went into: X's step no longer applies, and a's history drops it.
   b!.edit((s) => s.tr.delete(endOf(2)(s) - 6, endOf(2)(s) + 1));
   sync();
@@ -329,7 +329,7 @@ test("random accepts, edits, undos and redos: an accept is never taken back by â
     for (let i = 0; i < 40; i++) {
       const where = `round ${round}, step ${i}`;
       const review = reviewOf(view.state)!;
-      const [depth, redone] = [undoDepth(view.state), redoDepth(view.state)];
+      const [depth, redone] = [history.undoDepth(view.state), history.redoDepth(view.state)];
       const changes = changesOf(view.state);
       const choice = random(6);
       if (choice === 0 && changes.length) run(acceptChange(changes[random(changes.length)]!.id));
@@ -345,11 +345,11 @@ test("random accepts, edits, undos and redos: an accept is never taken back by â
         // An accept.
         made.push(depth);
       } else if (after.done.length < review.done.length) {
-        if (choice === 3) expect(undoDepth(view.state), where).toBeLessThanOrEqual(made.at(-1)!);
+        if (choice === 3) expect(history.undoDepth(view.state), where).toBeLessThanOrEqual(made.at(-1)!);
         made.pop();
         takenBack.push(redone);
       } else if (after.undone.length < review.undone.length && after.done.length > review.done.length) {
-        if (choice === 4) expect(redoDepth(view.state), where).toBeLessThanOrEqual(takenBack.at(-1)!);
+        if (choice === 4) expect(history.redoDepth(view.state), where).toBeLessThanOrEqual(takenBack.at(-1)!);
         takenBack.pop();
         made.push(depth);
       }

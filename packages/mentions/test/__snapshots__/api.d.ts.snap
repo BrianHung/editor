@@ -1,7 +1,8 @@
 // .
-import { Filled, Command, Extension } from "@editor-components/core";
-import { Node, NodeSpec } from "prosemirror-model";
-declare const mentionAttrsOf: (node: Node) => Filled<MentionAttrs>;
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Extension } from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
+import { NodeSpec } from "prosemirror-model";
 interface MentionAttrs {
     id: string;
     kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {}) | undefined;
@@ -18,7 +19,6 @@ interface MentionAttrs {
 interface MentionKind {
     prefix: string;
 }
-declare const defaultMentionKinds: Record<string, MentionKind>;
 interface MentionSpecOptions {
     kinds?: Record<string, MentionKind> | undefined;
     selectable?: boolean | undefined;
@@ -45,15 +45,17 @@ interface MentionsOptions {
 declare function mentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): Extension;
 declare namespace mentions {
     var markdown: ({ kinds }?: Pick<MentionsOptions, "kinds">) => Extension;
+    var attrsOf: (node: prosemirror_model.Node) => _editor_components_core.Filled<MentionAttrs>;
+    var spec: typeof mentionSpec;
+    var defaultKinds: Record<string, MentionKind>;
 }
-export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, insertMention, mentionAttrsOf, mentionSpec, mentions, unmentionBackward };
+export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, insertMention, mentions, unmentionBackward };
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";
 import { Filled, Command } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 import { Node } from "prosemirror-model";
-import { MentionAttrs } from "@editor-components/mentions";
 declare function toISODate(date: Date): string;
 declare function fromISODate(iso: string): Date | null;
 interface DateOptions {
@@ -66,8 +68,6 @@ declare function dayAndTime(iso: string, timeZone?: string): {
     time: string | null;
 } | null;
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
-declare const dateFormats: readonly DateFormat[];
-declare const isDateFormat: (value: unknown) => value is DateFormat;
 interface DateValue {
     date: string;
     end?: string | null | undefined;
@@ -86,12 +86,24 @@ interface DateSuggestion {
     date: string;
 }
 declare function dateSuggestions(query: string, { today, locale }?: DateOptions): DateSuggestion[];
+interface MentionAttrs {
+    id: string;
+    kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {}) | undefined;
+    label: string;
+    icon?: string | null | undefined;
+    identifier?: string | null | undefined;
+    status?: string | null | undefined;
+    url?: string | null | undefined;
+    date?: string | null | undefined;
+    end?: string | null | undefined;
+    timeZone?: string | null | undefined;
+    format?: string | null | undefined;
+}
 declare const mentionLocaleOf: (state: EditorState) => Intl.LocalesArgument;
 interface DatePicker extends Filled<DateValue> {
     pos: number;
 }
 declare function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null;
-declare const dateMentionAttrs: (value: string | DateValue) => MentionAttrs | null;
 declare const datePickerOf: (state: EditorState) => DatePicker | null;
 declare const openDatePickerAt: (pos: number) => Command;
 declare const closeDatePicker: Command;
@@ -126,7 +138,20 @@ interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
 declare function dateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension;
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, dateMentions, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, openDatePickerAt, setMentionDate, toISODate };
+declare namespace dateMentions {
+    var attrsFor: (value: string | DateValue) => MentionAttrs | null;
+    var formats: readonly DateFormat[];
+    var isFormat: (value: unknown) => value is DateFormat;
+    var label: typeof dateLabel;
+    var dayAndTime: typeof dayAndTime;
+    var formatRange: typeof formatDateRange;
+    var formatLong: typeof formatLongDate;
+    var fromISO: typeof fromISODate;
+    var toISO: typeof toISODate;
+    var firstDayOfWeek: typeof firstDayOfWeek;
+    var suggestions: typeof dateSuggestions;
+}
+export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateMentions, datePickerOf, dateValueOf, insertDateMention, insertToday, mentionLocaleOf, openDatePickerAt, setMentionDate };
 
 // ./react
 import * as react from "react";

@@ -16,19 +16,10 @@ const fold = (text: string) =>
     return lower.length === ch.length ? lower : lower.slice(0, ch.length);
   });
 
-/**
- * How well `query` matches `label`, or null: a prefix scores highest, then the start of a later
- * word ("list" in "Bulleted list"), then anywhere, then the query's letters in order at word starts
- * ("bl" for "Bulleted list"). Case is ignored. Shorter labels win ties.
- */
 export function matchLabel(label: string, query: string): LabelMatch | null {
   return match(label, query, true);
 }
 
-/**
- * How well `query` matches one of an option's keywords, or null: as `matchLabel`, but only from the
- * start of a word, so "red" finds no "unordered" (an alias the reader never sees).
- */
 export function matchKeyword(keyword: string, query: string): LabelMatch | null {
   return match(keyword, query, false);
 }

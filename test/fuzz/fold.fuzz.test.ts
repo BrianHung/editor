@@ -5,7 +5,7 @@ import { moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
-import { closeHistory, undoDepth } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "./kit";
@@ -186,7 +186,7 @@ function execute(lists: Lists) {
         const state = view.state;
         const visible = visibleText(state);
         // Each edit is its own undo step.
-        view.updateState(view.state.apply(closeHistory(view.state.tr)));
+        view.updateState(view.state.apply(history.isolate(view.state.tr, "before")));
         if (action.kind === "undo") {
           const expected = undone.pop();
           undo(view.state, view.dispatch, view);
@@ -228,7 +228,7 @@ function execute(lists: Lists) {
               );
           }
           // An undo step to check: what the history recorded, a step that changed nothing included.
-          if (undoDepth(view.state) > undoDepth(placed)) undone.push(placed.doc);
+          if (history.undoDepth(view.state) > history.undoDepth(placed)) undone.push(placed.doc);
           // A folded toggle a range reached is the range's to change; one a cursor is beside keeps its
           // hidden body. A paste into a summary splits what holds the body, as a range does.
           const reached = (from: number, to: number) => {

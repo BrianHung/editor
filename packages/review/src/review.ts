@@ -2,7 +2,7 @@ import { type Command, type Content, Effect, type Extension, parseContent, plugi
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isUndoRedo, skipsHistory } from "@editor-components/core/internal";
 
-import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
@@ -64,17 +64,17 @@ interface Accepted {
 type Move = { to: Node } | "undo" | "redo";
 
 /** Compare against this document, or stop the review (null). */
-const setBase = Effect.define<Node | null>();
+const setBase = Effect.define<Node | null>({ name: "setBase" });
 /** Move the base, with where the document's history was then, read before the move (`placed`). */
-const moveBase = Effect.define<{ move: Move; doc: Node; undo: number; redo: number }>();
+const moveBase = Effect.define<{ move: Move; doc: Node; undo: number; redo: number }>({ name: "moveBase" });
 
 /** The effect moving the base in `state`: what it reads of the history is read here, so the plugins' order doesn't matter. */
-export const placed = (state: EditorState, move: Move) => moveBase.of({ move, doc: state.doc, undo: undoDepth(state), redo: redoDepth(state) });
+export const placed = (state: EditorState, move: Move) => moveBase.of({ move, doc: state.doc, undo: history.undoDepth(state), redo: history.redoDepth(state) });
 
 /** Whether `state` is back where `accepted` was made or taken back, its history at `depth`. */
 const isAt = (accepted: Accepted | undefined, state: EditorState, depth: number) => !!accepted && accepted.at.depth === depth && accepted.at.doc.eq(state.doc);
 /** Make a change current, by id, or none (null). */
-const setCurrent = Effect.define<string | null>();
+const setCurrent = Effect.define<string | null>({ name: "setCurrent" });
 
 const key = new PluginKey<Shown | null>("review");
 
@@ -236,14 +236,14 @@ function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Sh
  */
 export const undoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.done.length) return false;
-  dispatch?.(closeHistory(Effect.add(state.tr, placed(state, "undo"))));
+  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "undo")), "before"));
   return true;
 };
 
 /** Accept again what `undoAcceptChange` took back, until an edit is made. */
 export const redoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.undone.length) return false;
-  dispatch?.(closeHistory(Effect.add(state.tr, placed(state, "redo"))));
+  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "redo")), "before"));
   return true;
 };
 
@@ -254,14 +254,14 @@ export const redoAcceptChange: Command = (state, dispatch) => {
  */
 const undoKey: Command = (state, dispatch, view) => {
   const review = reviewOf(state);
-  const depth = undoDepth(state);
+  const depth = history.undoDepth(state);
   return !!review && (review.keys.undo || isAt(review.done.at(-1), state, depth) || depth === 0) && undoAcceptChange(state, dispatch, view);
 };
 
 /** ⌘⇧Z: `redoAcceptChange`, as ⌘Z goes to `undoAcceptChange`. */
 const redoKey: Command = (state, dispatch, view) => {
   const review = reviewOf(state);
-  const depth = redoDepth(state);
+  const depth = history.redoDepth(state);
   return !!review && (review.keys.redo || isAt(review.undone.at(-1), state, depth) || depth === 0) && redoAcceptChange(state, dispatch, view);
 };
 

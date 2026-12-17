@@ -1,5 +1,5 @@
 import { type Command, Effect } from "@editor-components/core";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { type Node, Slice } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
 import {
@@ -168,7 +168,7 @@ const onLine =
     if (dispatch) {
       const tr = state.tr.setSelection(selection);
       edit(tr, rect);
-      dispatch(closeHistory(tr));
+      dispatch(history.isolate(tr, "before"));
     }
     return true;
   };
@@ -234,7 +234,7 @@ export const resizeTable =
       const tr = resizeTransaction(state, tablePos, by);
       // Made, it is no longer previewed.
       if (previewKey.getState(state)) Effect.add(tr, setPreview.of(null));
-      dispatch(closeHistory(tr));
+      dispatch(history.isolate(tr, "before"));
     }
     return true;
   };
@@ -260,7 +260,7 @@ export const toggleTableHeader =
         const cell = table.nodeAt(pos);
         if (cell) tr.setNodeMarkup(tablePos + 1 + pos, type, cell.attrs);
       }
-      dispatch(closeHistory(tr));
+      dispatch(history.isolate(tr, "before"));
     }
     return true;
   };

@@ -135,7 +135,7 @@ The site's styles, each measured from the app it is named for, ship as styleshee
 @import "@editor-components/react/styles/notion.css";
 ```
 
-```tsx
+```tsx fragment
 <div className="style-notion">
   <Editor.Root extension={extension}>
     <Editor.Content />
@@ -155,7 +155,7 @@ Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each t
 @import "@editor-components/react/theme.css";
 ```
 
-```tsx
+```tsx fragment
 <Editor.Content className="font-editor text-editor-foreground" />
 ```
 
@@ -164,6 +164,7 @@ Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each t
 `@editor-components/react/tokens.stylex` defines the same variables, with the same defaults, through `stylex.defineVars`. Read a token by its name:
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import * as stylex from "@stylexjs/stylex";
 import { tokens } from "@editor-components/react/tokens.stylex";
 

@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { collabPeers, setup } from "@editor-components/test-utils";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { Fragment, type Node, Slice } from "prosemirror-model";
 import { AllSelection, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { findWrapping, liftTarget } from "prosemirror-transform";
@@ -231,7 +231,7 @@ test("random edits, then their suggestions settled one at a time in random order
       if (kind === 0) tr.insertText("ny", a, b);
       else if (kind === 1) {
         view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, tr.doc.resolve(a).start())));
-        deleteBackward(view.state, (made) => view.dispatch(closeHistory(made)));
+        deleteBackward(view.state, (made) => view.dispatch(history.isolate(made, "before")));
         continue;
       } else if (kind === 2) tr.setBlockType(a, b, schema.nodes.heading!, { level: 1 });
       else if (kind === 3) {
@@ -241,7 +241,7 @@ test("random edits, then their suggestions settled one at a time in random order
       } else if (kind === 4 && a < b) tr.removeMark(a, b, schema.marks.strong!);
       else if (kind === 5) tr.split(a);
       else if (kind === 6) tr.setBlockType(a, b, schema.nodes.code_block!);
-      if (tr.docChanged) view.dispatch(closeHistory(tr));
+      if (tr.docChanged) view.dispatch(history.isolate(tr, "before"));
     }
     const suggested = inMode(view.state, "edit");
     const where = `round ${round}: ${html} as ${view.state.doc}`;
@@ -381,7 +381,7 @@ test("random edits across blocks in the suggest mode (typing, deletes, marks, sp
       }
       if (!tr.docChanged) continue;
       const before = view.state.doc;
-      view.dispatch(closeHistory(tr));
+      view.dispatch(history.isolate(tr, "before"));
       const { selection } = view.state;
       if (view.state.doc.eq(before) && selection instanceof NodeSelection && selection.node.marks.some((mark) => mark.type.name === "deletion")) {
         refused++;

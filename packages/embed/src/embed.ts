@@ -6,7 +6,7 @@ import { mediaBlock, insertMedia } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProvider, genericProvider } from "./providers";
-import { bookmarkSpec, embedSpec } from "./schema";
+import { bookmarkSpec, embedSpec, embedSerializer } from "./schema";
 import { embedMarkdown } from "./markdown";
 
 /** Options for `embed`. */
@@ -82,3 +82,18 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
 
 /** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */
 embed.markdown = embedMarkdown;
+
+/** A page from another site in a frame, with its caption as content: `<figure data-node="embed">`. */
+embed.spec = embedSpec;
+
+/** A link as a card, with its caption as content: `<figure data-node="bookmark">`. */
+embed.bookmarkSpec = bookmarkSpec;
+
+/**
+ * `base` with embeds framed by what `providers` make of each link, for saved HTML. The schema's own
+ * `toDOM` writes an embed's link and box, with no frame.
+ */
+embed.serializer = embedSerializer;
+
+/** A provider that frames any `https:` page, with scripts, its own storage and popups only. */
+embed.genericProvider = genericProvider;

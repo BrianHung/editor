@@ -125,16 +125,6 @@ import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
 declare const toggleCallout: Command;
-declare const calloutAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly icon: {
-        readonly validate: "string";
-    };
-    readonly color: {
-        readonly validate: "string";
-    };
-}>;
 interface CalloutAttrs {
     icon: string;
     color: string;
@@ -143,8 +133,18 @@ type CalloutOptions = Partial<CalloutAttrs>;
 declare function callout({ icon, color }?: CalloutOptions): _editor_components_core.Extension;
 declare namespace callout {
     var markdown: _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly icon: {
+            readonly validate: "string";
+        };
+        readonly color: {
+            readonly validate: "string";
+        };
+    }>;
 }
-export { type CalloutAttrs, type CalloutOptions, callout, calloutAttrsOf, toggleCallout };
+export { type CalloutAttrs, type CalloutOptions, callout, toggleCallout };
 
 // ./changes
 import { Node } from "prosemirror-model";
@@ -161,14 +161,6 @@ export { changedNodes };
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
-declare const checklistAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly checked: {
-        readonly default: false;
-        readonly validate: "boolean";
-    };
-}>;
 declare const setChecklist: Command;
 declare const toggleChecked: Command.Named;
 interface ChecklistLabels {
@@ -180,8 +172,16 @@ interface ChecklistOptions {
 declare function checklist({ labels }?: ChecklistOptions): _editor_components_core.Extension;
 declare namespace checklist {
     var markdown: _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly checked: {
+            readonly default: false;
+            readonly validate: "boolean";
+        };
+    }>;
 }
-export { type ChecklistLabels, type ChecklistOptions, checklist, checklistAttrsOf, setChecklist, toggleChecked };
+export { type ChecklistLabels, type ChecklistOptions, checklist, setChecklist, toggleChecked };
 
 // ./click-below
 import * as _editor_components_core from "@editor-components/core";
@@ -312,18 +312,6 @@ import { Schema, DOMSerializer } from "prosemirror-model";
 type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 declare const resolveColor: ColorResolver;
-declare const colorAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly color: {
-        readonly default: null;
-        readonly validate: "string|null";
-    };
-    readonly background: {
-        readonly default: null;
-        readonly validate: "string|null";
-    };
-}>;
 interface ColorAttrs {
     color: string | null;
     background: string | null;
@@ -376,8 +364,21 @@ interface ColorOptions {
 declare function color({ resolve, paste, blocks, highlight }?: ColorOptions): _editor_components_core.Extension;
 declare namespace color {
     var markdown: ({ highlight }?: Pick<ColorOptions, "highlight">) => _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly color: {
+            readonly default: null;
+            readonly validate: "string|null";
+        };
+        readonly background: {
+            readonly default: null;
+            readonly validate: "string|null";
+        };
+    }>;
+    var serializer: typeof colorSerializer;
 }
-export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, type PickedColor, applyLastColor, backgroundOf, blockColorOf, color, colorAttrsOf, colorOf, colorSerializer, matchPalette, paletteCSS, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
+export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, type PickedColor, applyLastColor, backgroundOf, blockColorOf, color, colorOf, matchPalette, paletteCSS, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
 
 // ./doc
 import * as _editor_components_core from "@editor-components/core";
@@ -420,27 +421,6 @@ declare const toggleFold: Command.Named;
 interface ToggleLabels {
     toggle: string;
 }
-declare const flatListAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly kind: {
-        readonly default: "bullet";
-        readonly splittable: true;
-        readonly validate: "string";
-    };
-    readonly order: {
-        readonly default: null;
-        readonly validate: "number|null";
-    };
-    readonly checked: {
-        readonly default: false;
-        readonly validate: "boolean";
-    };
-    readonly collapsed: {
-        readonly default: false;
-        readonly validate: "boolean";
-    };
-}>;
 type ListKind = "bullet" | "ordered" | "task" | "toggle";
 type ItemKind = ListKind | "plain";
 declare const toggleList: ({ kind }: {
@@ -456,8 +436,29 @@ interface FlatListOptions {
 declare function flatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension;
 declare namespace flatList {
     var markdown: _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly kind: {
+            readonly default: "bullet";
+            readonly splittable: true;
+            readonly validate: "string";
+        };
+        readonly order: {
+            readonly default: null;
+            readonly validate: "number|null";
+        };
+        readonly checked: {
+            readonly default: false;
+            readonly validate: "boolean";
+        };
+        readonly collapsed: {
+            readonly default: false;
+            readonly validate: "boolean";
+        };
+    }>;
 }
-export { type FlatListOptions, type ItemKind, type ListKind, type ToggleLabels, flatList, flatListAttrsOf, isFolded, toggleFold, toggleFoldAt, toggleList };
+export { type FlatListOptions, type ItemKind, type ListKind, type ToggleLabels, flatList, isFolded, toggleFold, toggleFoldAt, toggleList };
 
 // ./focus-mode
 import * as _editor_components_core from "@editor-components/core";
@@ -491,14 +492,6 @@ export { hardBreak, insertHardBreak };
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
-declare const headingAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly level: {
-        readonly default: 1;
-        readonly validate: "number";
-    };
-}>;
 declare const setHeading: (attrs: {
     level: number;
 }) => Command;
@@ -511,12 +504,21 @@ interface HeadingOptions {
 declare function heading(options?: HeadingOptions): _editor_components_core.Extension;
 declare namespace heading {
     var markdown: _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly level: {
+            readonly default: 1;
+            readonly validate: "number";
+        };
+    }>;
 }
-export { type HeadingOptions, heading, headingAttrsOf, setHeading, toggleHeading };
+export { type HeadingOptions, heading, setHeading, toggleHeading };
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
 import { Transaction, EditorState } from "prosemirror-state";
+type HistoryIsolation = "before" | "after" | true;
 interface UndoEdit {
     tr: Transaction;
     state: EditorState;
@@ -524,19 +526,26 @@ interface UndoEdit {
     delay: number;
 }
 type UndoGrouping = (edit: UndoEdit) => "join" | "split" | "nearby";
-declare const undoGrouping: {
-    readonly nearby: () => "nearby";
-    readonly burst: ({ tr, previous, delay }: UndoEdit) => "join" | "split";
-    readonly typing: ({ tr, previous }: UndoEdit) => "split" | "nearby";
-    readonly word: ({ tr, state }: UndoEdit) => "split" | "nearby";
-};
 interface HistoryOptions {
     depth?: number | undefined;
     newGroupDelay?: number | undefined;
     group?: UndoGrouping | undefined;
 }
 declare function history({ depth, newGroupDelay, group }?: HistoryOptions): _editor_components_core.Extension;
-export { type HistoryOptions, type UndoEdit, type UndoGrouping, history, undoGrouping };
+declare namespace history {
+    var isolate: (tr: Transaction, side?: HistoryIsolation) => Transaction;
+    var join: (tr: Transaction) => Transaction;
+    var skip: (tr: Transaction) => Transaction;
+    var undoDepth: (state: EditorState) => number;
+    var redoDepth: (state: EditorState) => number;
+    var grouping: {
+        readonly nearby: () => "nearby";
+        readonly burst: ({ tr, previous, delay }: UndoEdit) => "join" | "split";
+        readonly typing: ({ tr, previous }: UndoEdit) => "split" | "nearby";
+        readonly word: ({ tr, state }: UndoEdit) => "split" | "nearby";
+    };
+}
+export { type HistoryIsolation, type HistoryOptions, type UndoEdit, type UndoGrouping, history };
 
 // ./horizontal-rule
 import * as _editor_components_core from "@editor-components/core";
@@ -619,17 +628,6 @@ declare function linkAt(state: EditorState, range?: {
     from: number;
     to: number;
 }): LinkRange | null;
-declare const linkAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly href: {
-        readonly validate: "string";
-    };
-    readonly title: {
-        readonly default: null;
-        readonly validate: "string|null";
-    };
-}>;
 interface SetLinkOptions {
     title?: string | null | undefined;
 }
@@ -641,34 +639,47 @@ interface LinkOptions {
 declare function link({ autolink }?: LinkOptions): _editor_components_core.Extension;
 declare namespace link {
     var markdown: _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly href: {
+            readonly validate: "string";
+        };
+        readonly title: {
+            readonly default: null;
+            readonly validate: "string|null";
+        };
+    }>;
+    var isSafeURL: typeof isSafeURL;
+    var normalizeHref: typeof normalizeHref;
 }
-export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, isSafeURL, link, linkAt, linkAttrsOf, normalizeHref, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf, removeLink, setLink };
+export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, link, linkAt, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf, removeLink, setLink };
 
 // ./list
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import * as prosemirror_model from "prosemirror-model";
+import { Attrs } from "prosemirror-model";
 declare const toggleBulletList: Command.Named;
 declare const toggleOrderedList: Command.Named;
 declare const continueList: Command;
 declare const continueOrLeaveList: Command;
-declare const orderedListAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly order: {
-        readonly default: 1;
-        readonly validate: "number";
-    };
-    readonly tight: {
-        readonly default: true;
-        readonly validate: "boolean";
-    };
-}>;
 declare function list(): _editor_components_core.Extension;
 declare namespace list {
     var markdown: _editor_components_core.Extension;
+    var orderedAttrsOf: (of: {
+        readonly attrs: Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly order: {
+            readonly default: 1;
+            readonly validate: "number";
+        };
+        readonly tight: {
+            readonly default: true;
+            readonly validate: "boolean";
+        };
+    }>;
 }
-export { continueList, continueOrLeaveList, list, orderedListAttrsOf, toggleBulletList, toggleOrderedList };
+export { continueList, continueOrLeaveList, list, toggleBulletList, toggleOrderedList };
 
 // ./markdown-marks
 import * as _editor_components_core from "@editor-components/core";
@@ -824,6 +835,9 @@ interface TypographyOptions {
     rules?: readonly TypographyRule[] | undefined;
 }
 declare function typography({ rules }?: TypographyOptions): _editor_components_core.Extension;
+declare namespace typography {
+    var defaultRules: readonly TypographyRule[];
+}
 export { type TypographyOptions, type TypographyRule, defaultTypographyRules, typography };
 
 // ./underline

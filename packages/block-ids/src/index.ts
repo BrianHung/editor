@@ -58,7 +58,7 @@ export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {})
 }
 
 /** On the transaction that gave every block its id: the document is complete. */
-const assigned = Effect.define<null>();
+const assigned = Effect.define<null>({ name: "assigned" });
 
 function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => string): Plugin<IdsState> {
   const clean: IdsState = { stale: false, carriers };

@@ -4,7 +4,7 @@ import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { codeBlock, leaveCodeOnClosingFence, leaveCodeOnTripleEnter } from "../src";
+import { codeBlock } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -12,8 +12,8 @@ const plain = (way: Extension) => (current = setup(union(doc(), paragraph(), cod
 
 // Enter keeps the line's indent, so in indented code the blank lines are "  ", never "\n\n":
 // triple Enter never leaves.
-test("leaveCodeOnTripleEnter() leaves indented code too", () => {
-  const { type, press, doc } = plain(leaveCodeOnTripleEnter());
+test("codeBlock.leaveOnTripleEnter() leaves indented code too", () => {
+  const { type, press, doc } = plain(codeBlock.leaveOnTripleEnter());
   type("```a");
   press("Enter");
   type("  b");
@@ -25,8 +25,8 @@ test("leaveCodeOnTripleEnter() leaves indented code too", () => {
 });
 
 // Likewise a closing fence typed on an auto-indented line (Markdown allows up to three spaces).
-test("leaveCodeOnClosingFence() leaves on a fence typed on an indented line", () => {
-  const { type, press, doc } = plain(leaveCodeOnClosingFence());
+test("codeBlock.leaveOnClosingFence() leaves on a fence typed on an indented line", () => {
+  const { type, press, doc } = plain(codeBlock.leaveOnClosingFence());
   type("```a");
   press("Enter");
   type("  b");
