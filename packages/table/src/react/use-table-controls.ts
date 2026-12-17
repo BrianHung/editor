@@ -8,7 +8,7 @@ import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
-import { defineTablePreviewViews } from "./preview";
+import { previewViews } from "./preview";
 import { useTableMove } from "./use-table-move";
 import { useTableResize } from "./use-table-resize";
 
@@ -25,9 +25,6 @@ function selectedCells(state: EditorState, tablePos: number): Rect | null {
 
 /** Where a line is in a rectangle of cells: rows count from its top, columns from its left. */
 const lineStart = (rect: Rect, axis: TableAxis) => (axis === "row" ? rect.top : rect.left);
-
-/** The preview's widgets as React elements, one extension for every hook. */
-const previewViews = defineTablePreviewViews();
 
 /**
  * A row's or column's menu, open: which line, and the grip it hangs from. The hook keeps its table's

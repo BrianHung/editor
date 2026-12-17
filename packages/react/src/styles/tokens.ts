@@ -271,7 +271,7 @@ const groups = [
     {
       name: "--editor-code-line-numbers-display",
       value: "none",
-      doc: "With defineCodeBlockViews({ lineNumbers }): hidden unless a style shows them (block).",
+      doc: "With codeBlock({ lineNumbers }) from /react: hidden unless a style shows them (block).",
     },
     { name: "--editor-code-gutter-gap", value: "1rem", doc: "The room between them and the code." },
     { name: "--editor-code-line-number-foreground", fallback: "--editor-muted" },

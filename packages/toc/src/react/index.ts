@@ -1,6 +1,6 @@
-import { nodeComponents } from "@editor-components/core";
-import { type NodeViewComponentProps } from "@editor-components/react";
-import type { Heading } from "@editor-components/toc";
+import { nodeComponents, union } from "@editor-components/core";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { type Heading, tableOfContents as baseTableOfContents } from "@editor-components/toc";
 import type { ComponentType } from "react";
 import { filteredTableOfContentsView, TableOfContentsView } from "./view";
 import { editorError } from "@editor-components/core/internal";
@@ -10,7 +10,7 @@ export { TableOfContentsLabels } from "./labels";
 export { type UseTableOfContents, type UseTableOfContentsOptions, useHeadings, useTableOfContents } from "./use-table-of-contents";
 export { TableOfContentsView, type TableOfContentsViewProps } from "./view";
 
-/** Options for `defineTableOfContentsViews`. */
+/** Options for `tableOfContents.views`. */
 export interface TableOfContentsViewsOptions {
   /** The block's view: a component of your own built on `useTableOfContents`. Default `TableOfContentsView`. */
   component?: ComponentType<NodeViewComponentProps> | undefined;
@@ -21,9 +21,14 @@ export interface TableOfContentsViewsOptions {
   filter?: ((heading: Heading) => boolean) | undefined;
 }
 
-/** Draw the `table_of_contents` block with React. Add with `tableOfContents()`. */
-export function defineTableOfContentsViews({ component, filter }: TableOfContentsViewsOptions = {}) {
-  if (component && filter)
-    throw editorError("toc/component-with-filter", "defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents.");
-  return nodeComponents.of({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
+/** `tableOfContents()` from the root entry, drawn with React (`tableOfContents.views`). */
+export function tableOfContents(options: TableOfContentsViewsOptions = {}) {
+  return union(baseTableOfContents(), tableOfContents.views(options));
 }
+
+/** The `table_of_contents` block drawn with React. */
+tableOfContents.views = ({ component, filter }: TableOfContentsViewsOptions = {}) => {
+  if (component && filter)
+    throw editorError("toc/component-with-filter", "tableOfContents.views: a component of your own takes its filter through useTableOfContents.");
+  return nodeComponents.of({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
+};

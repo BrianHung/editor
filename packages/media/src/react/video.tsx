@@ -1,7 +1,7 @@
-import { nodeComponents } from "@editor-components/core";
-import { isSafeMediaSrc } from "@editor-components/media";
+import { nodeComponents, union } from "@editor-components/core";
+import { isSafeMediaSrc, type MediaFileOptions, video as baseVideo } from "@editor-components/media";
 import { videoAttrsOf } from "#internal";
-import { type NodeViewComponentProps } from "@editor-components/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
@@ -56,10 +56,13 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
   );
 });
 
+/** `video()` from the root entry, drawn with React (`video.views`). */
+export function video(options: MediaFileOptions & MediaViewsOptions = {}) {
+  return union(baseVideo(options), video.views(options));
+}
+
 /**
  * Videos drawn with React: `VideoView`, or a view of your own (`component`) built on `MediaBlock`'s
- * parts. Add with `video()`; build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
+ * parts. Build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
  */
-export function defineVideoViews({ component = VideoView }: MediaViewsOptions = {}) {
-  return nodeComponents.of({ video: component });
-}
+video.views = ({ component = VideoView }: MediaViewsOptions = {}) => nodeComponents.of({ video: component });

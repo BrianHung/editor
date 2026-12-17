@@ -10,7 +10,7 @@ const empty = (
   </p>
 );
 
-/** The part a widget's spec carries, from `defineTablePreviewViews`. */
+/** The part a widget's spec carries, from `previewViews`. */
 function partOf(spec: unknown): TablePreviewPart | null {
   const part = typeof spec === "object" && spec !== null && "part" in spec ? spec.part : null;
   if (typeof part !== "object" || part === null) return null;
@@ -46,5 +46,5 @@ const Part = forwardRef<HTMLTableRowElement & HTMLTableCellElement, WidgetViewCo
   );
 });
 
-/** A table's resize preview (`previewTableResize`) drawn by React, for an editor on `@editor-components/react`. `useTableControls` adds it. */
-export const defineTablePreviewViews = () => tablePreviewWidget.of((pos, part, spec) => widget(pos, Part, { ...spec, part, ignoreSelection: true }));
+/** A table's resize preview (`previewTableResize`) drawn by React, for an editor on `@editor-components/react`. */
+export const previewViews = tablePreviewWidget.of((pos, part, spec) => widget(pos, Part, { ...spec, part, ignoreSelection: true }));

@@ -1,4 +1,5 @@
-import { nodeComponents } from "@editor-components/core";
+import { nodeComponents, union } from "@editor-components/core";
+import { codeBlock as baseCodeBlock, type CodeBlockOptions } from "@editor-components/code-block";
 import type { ComponentType } from "react";
 import { CodeCaptionView } from "./caption";
 import { codeBlockView } from "./view";
@@ -9,7 +10,7 @@ export { type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, useCodeLangu
 export * as CodeBlock from "./parts";
 export { CodeBlockHeader } from "./header";
 
-/** Options for `defineCodeBlockViews`. */
+/** Options for `codeBlock.views`. */
 export interface CodeBlockViewOptions {
   /** Your own header, drawn from `useCodeBlock()`; `CodeBlockHeader` by default. */
   header?: ComponentType | undefined;
@@ -22,12 +23,16 @@ export interface CodeBlockViewOptions {
   lineNumbers?: boolean | undefined;
 }
 
+/** `codeBlock()` from the root entry, drawn with React (`codeBlock.views`). */
+export function codeBlock(options: CodeBlockOptions & CodeBlockViewOptions = {}) {
+  return union(baseCodeBlock(options), codeBlock.views(options));
+}
+
 /**
  * Code blocks drawn with a header: the language, which opens the language menu (see
  * `useCodeLanguageMenu`), Copy and Wrap; and a block's caption, showing a placeholder while empty. Pass
  * `header` to draw your own from `useCodeBlock()`, `preview` for what shows under the code, and
  * `lineNumbers` for a gutter of line numbers.
  */
-export function defineCodeBlockViews({ header, preview, lineNumbers = false }: CodeBlockViewOptions = {}) {
-  return nodeComponents.of({ code_block: codeBlockView(header, preview, lineNumbers), code_caption: CodeCaptionView });
-}
+codeBlock.views = ({ header, preview, lineNumbers = false }: CodeBlockViewOptions = {}) =>
+  nodeComponents.of({ code_block: codeBlockView(header, preview, lineNumbers), code_caption: CodeCaptionView });

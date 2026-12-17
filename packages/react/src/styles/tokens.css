@@ -275,7 +275,7 @@
        Without it, 0.375rem. */
 
     /* # A code block's line numbers */
-    /* With defineCodeBlockViews({ lineNumbers }): hidden unless a style shows them (block). */
+    /* With codeBlock({ lineNumbers }) from /react: hidden unless a style shows them (block). */
     --editor-code-line-numbers-display: none;
     /* The room between them and the code. */
     --editor-code-gutter-gap: 1rem;
