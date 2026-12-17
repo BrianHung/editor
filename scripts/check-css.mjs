@@ -26,17 +26,13 @@ const code = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/
   .filter((file) => /\.(tsx?|css)$/.test(file) && !file.endsWith("tokens.stylex.ts"));
 for (const file of code)
   for (const name of undeclaredTokens(readFileSync(`${root}/${file}`, "utf8"), isEditorToken, { comments: !file.endsWith(".css") }))
-    problems.push(
-      name.startsWith("--editor-outer-")
-        ? `${file}: names ${name}, which the registry's scopedTokens builds for itself; set the part's scoped token`
-        : `${file}: names ${name}, which the token manifest (packages/react/src/styles/tokens.ts) doesn't declare`,
-    );
+    problems.push(`${file}: names ${name}, which the token manifest (packages/react/src/styles/tokens.ts) doesn't declare`);
 
 // Both ways: a token is one a part, the registry or theme.css uses (the looks and the demo only set
 // them), and each read anywhere falls back to what the manifest declares.
 const declared = new Map(tokenGroups.flatMap((group) => group.tokens.map((token) => [token.name, token])));
 const isLook = (file) =>
-  /^packages\/react\/src\/styles\/(notion|linear|slack|claude|chatgpt|shadcn|tokens|content)\.css$/.test(file) || file.startsWith("apps/demo/src/");
+  /^packages\/react\/src\/styles\/(notion|linear|slack|claude|chatgpt|tokens|content)\.css$/.test(file) || file.startsWith("apps/demo/src/");
 // Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it.
 const usedIn = new Map([...declared.keys()].map((name) => [name, new Set()]));
 for (const file of [...code, ...stylesheets().map((sheet) => relative(root, sheet.path)), "packages/react/src/styles/theme.css"]) {

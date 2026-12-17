@@ -2,10 +2,8 @@
 
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { useMergedRef } from "@editor-components/react";
-import { composerScopedTokens } from "@editor-components/react/tokens";
 import { type ComponentProps, type ComponentRef, forwardRef, type ReactNode, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
-import { scopedTokens } from "@/components/ui/scoped-tokens";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
@@ -30,9 +28,6 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
   docked?: boolean | undefined;
 }
 
-// A list's items keep a little air, unless a style says otherwise.
-const composerScope = scopedTokens(["composer"], composerScopedTokens, { "list-item-gap": "0.125rem" });
-
 /**
  * A message box, inside an editor whose extension has `defineComposer()` and `defineMessage()`:
  * `<Editor.Root extension={message}>`, or `<Editor.Provider>` for a view you own. It draws the box,
@@ -44,7 +39,7 @@ const composerScope = scopedTokens(["composer"], composerScopedTokens, { "list-i
  * against `menuAnchor`.
  */
 const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComposerProps>(function Root(
-  { className, menuSide = "top", emoji = true, docked, style, children, ...props },
+  { className, menuSide = "top", emoji = true, docked, children, ...props },
   ref,
 ) {
   // Menus above the text open above the whole box, not over its top edge.
@@ -59,7 +54,6 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
         "group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer transition-[border-color,box-shadow] duration-(--editor-composer-duration) ease-(--editor-composer-easing) focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
         className,
       )}
-      style={{ ...composerScope.outer, ...style }}
       {...props}
     >
       <MenuPlacement side={menuSide} clearance={menuSide === "top" ? box : null}>
@@ -86,13 +80,12 @@ function MenuAnchorPlacement({ children }: { children: ReactNode }) {
 
 /** The text, at least --editor-composer-multiline-min-height tall (1lh) once it has a row to itself, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, ComponentProps<typeof ComposerPrimitive.Content>>(function Content(
-  { className, style, ...props },
+  { className, ...props },
   ref,
 ) {
   return (
     <ComposerPrimitive.Content
       ref={ref}
-      style={{ ...composerScope.inner, ...style }}
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does.
       className={cn(
         "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] group-data-multiline/composer:[--editor-min-height:var(--editor-composer-multiline-min-height,1lh)] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset) [scrollbar-width:thin] [scrollbar-color:var(--editor-composer-scrollbar-color,auto)]",

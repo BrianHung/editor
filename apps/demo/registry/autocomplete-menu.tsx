@@ -8,7 +8,6 @@ import { type ComponentProps, type ComponentRef, createContext, Fragment, forwar
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuEnter, menuItem, useScrollFade } from "@/components/ui/editor-menu";
-import { useMenuScope } from "@/components/ui/scoped-tokens";
 import { type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { cn } from "@/lib/utils";
 
@@ -80,27 +79,22 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
  * its list scrolling with faded edges where a style fades them. Put it in `Positioner`, or in a
  * popover of your own. `data-slot="autocomplete-menu"`.
  */
-const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Popup({ menu, className, style, ...props }, forwarded) {
+const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Popup({ menu, className, ...props }, forwarded) {
   const { setCard } = useAutocompleteMenuState("Popup");
-  const scope = useMenuScope(menu);
   const fade = useScrollFade(scrollingList);
   const ref = useMergedRef(useMergedRef(setCard, fade), forwarded);
-  // The box around the card keeps the menu tokens around it, whichever popover holds it, for the card's own (`useMenuScope`).
   return (
-    <div className="contents" style={scope.outer}>
-      <div
-        data-slot="autocomplete-menu"
-        data-menu={menu}
-        {...props}
-        ref={ref}
-        style={{ ...scope.inner, ...style }}
-        className={cn(
-          "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-          "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
-          className,
-        )}
-      />
-    </div>
+    <div
+      data-slot="autocomplete-menu"
+      data-menu={menu}
+      {...props}
+      ref={ref}
+      className={cn(
+        "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
+        "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
+        className,
+      )}
+    />
   );
 });
 

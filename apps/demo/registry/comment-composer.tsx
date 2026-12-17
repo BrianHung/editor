@@ -5,15 +5,10 @@ import { defineComposer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, 
 import { type Composer, ComposerLabels } from "@editor-components/composer/react";
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
-import { commentPopoverScopedTokens } from "@editor-components/react/tokens";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentRef, forwardRef, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
-import { scopedTokens } from "@/components/ui/scoped-tokens";
 import { cn } from "@/lib/utils";
-
-/** Tokens the popover can set for what is in it, as --editor-comment-popover-font-size: its box and text. */
-const commentScope = scopedTokens(["comment-popover"], commentPopoverScopedTokens);
 
 /**
  * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, made once
@@ -159,12 +154,10 @@ export function CommentPopover({
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
-          style={commentScope.outer}
         >
           <Popover.Popup
             aria-label="Comment"
             data-slot="comment-popover"
-            style={commentScope.inner}
             finalFocus={false}
             className={cn("w-[min(var(--available-width),var(--editor-comment-composer-width,24rem))] outline-none", className)}
           >

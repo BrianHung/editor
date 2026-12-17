@@ -36,12 +36,11 @@ Every item needs `@editor/init`, which the CLI adds with the first one: `@editor
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
 @import "@editor-components/react/content.css";
 @import "@editor-components/math/katex.css";
 ```
 
-`shadcn.css` points the tokens at your shadcn/ui theme, so the editor follows its light and dark colors. `content.css` is every package's styles in one file, which suits the page editor, as it uses most of them; with fewer packages, import only theirs (below). `katex.css`, which `@editor/math-editor` adds, is for equations. Without the CLI, copy these lines yourself: the `@layer` line first in the file, before `@import "tailwindcss"`, and the imports after shadcn/ui's own. [Styling](/docs/styling/) describes each file, and how to style the editor with plain CSS or StyleX instead.
+The tokens' defaults read your shadcn/ui theme's variables (`--popover`, `--accent`, `--border`, `--radius`), so the editor follows its light and dark colors. `content.css` is every package's styles in one file, which suits the page editor, as it uses most of them; with fewer packages, import only theirs (below). `katex.css`, which `@editor/math-editor` adds, is for equations. Without the CLI, copy these lines yourself: the `@layer` line first in the file, before `@import "tailwindcss"`, and the imports after shadcn/ui's own. [Styling](/docs/styling/) describes each file, and how to style the editor with plain CSS or StyleX instead.
 
 ```tsx title="app/page.tsx"
 import { PageEditor } from "@/components/page-editor";

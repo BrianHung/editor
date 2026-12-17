@@ -105,18 +105,18 @@ import { Autocomplete } from "@editor-components/autocomplete/react";
 
 ### shadcn/ui
 
-`shadcn.css` points the tokens at shadcn/ui's theme variables, `--background`, `--popover`, `--primary` and the rest, so the editor follows your theme and its `.dark` class:
+Where shadcn/ui has a variable for the same thing, a token's default reads it: the menus' `--popover`, `--accent` and `--border`, the message box's `--input` and `--ring`, the send button's `--primary`, the corners' `--radius`. So the editor follows your theme and its `.dark` class with no more CSS, and a page without shadcn/ui gets the fallback in each default.
+
+A part's own tokens are plain CSS on the part, which you can read and change: a menu by its `data-menu`, a message box by its `data-slot`.
 
 ```css title="app/globals.css"
-@layer theme, base, components, editor-components, utilities;
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
-@import "@editor-components/react/content.css";
+[data-menu="people"] {
+  --editor-menu-width: 22rem;
+}
+[data-slot="message-composer"] {
+  --editor-h1-size: 18px;
+}
 ```
-
-Like `tokens.css`, it sets only custom properties, on `:where(:root)`, in the `editor-components.tokens` layer. Import it after `tokens.css`.
 
 The components in the [registry](/docs/registry/) install the same way shadcn/ui's do: the CLI copies their source, written with these utilities, into `components/ui`, where it is yours to change.
 

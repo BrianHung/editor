@@ -28,7 +28,7 @@
   "files": [
     {
       "file": "packages/react/src/styles/tokens.ts",
-      "lines": 1210,
+      "lines": 1096,
       "why": "The component tokens, one table: each a line, data rather than code."
     },
     {

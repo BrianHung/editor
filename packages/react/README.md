@@ -47,11 +47,10 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 |---|---|
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `defaultAction`, `fieldKeyDown`, `FieldKeyEvent`, `useMergedRef`, `SetRef`, `useLatest`, `useIsomorphicLayoutEffect`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `shallowEqual`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
-| `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type; and the families a scoped part builds (`menuScopedTokens` under any menu's name, `composerScopedTokens`, `commentPopoverScopedTokens`) |
+| `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
 | `/content.css` | `base.css` and every package's `styles.css` in one file |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
-| `/shadcn.css` | The tokens from a shadcn/ui theme |
 | `/styles/notion.css`, `/styles/linear.css`, `/styles/slack.css`, `/styles/claude.css`, `/styles/chatgpt.css` | A style measured from each app, under `.style-<name>` |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
@@ -110,7 +109,7 @@ Every rule is in a cascade layer under `editor-components`, so CSS of yours that
 
 | Layer | What |
 |---|---|
-| `editor-components.tokens` | `tokens.css` and `shadcn.css` |
+| `editor-components.tokens` | `tokens.css` |
 | `editor-components.base` | `base.css` |
 | `editor-components.<package>` | That package's `styles.css`: `editor-components.table`, `editor-components.media`, … |
 | `editor-components.styles` | The styles below |

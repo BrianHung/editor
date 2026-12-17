@@ -34,7 +34,6 @@ export const featurePackages = () => LAYERS.filter((layer) => existsSync(join(ro
 export function stylesheets() {
   return [
     { path: join(styles, "tokens.css"), layer: "tokens" },
-    { path: join(styles, "shadcn.css"), layer: "tokens" },
     { path: join(styles, "base.css"), layer: "base", part: true },
     ...featurePackages().map((layer) => ({ path: join(root, "packages", layer, "src/styles.css"), layer, part: true })),
     ...LOOKS.map((look) => ({ path: join(styles, `${look}.css`), layer: "styles", look })),
@@ -228,7 +227,8 @@ export function lintStylesheet(text, { layer, part = false, look }) {
 
 /**
  * A look is tokens alone: inside its layer, only `.style-<id>` (or `.dark .style-<id>`, or
- * `[data-style=<id>]`) blocks, each setting --editor-* custom properties, in @media if need be, and the
+ * `[data-style=<id>]`) blocks, or one of those before a part's `[data-menu=…]` or `[data-slot=…]`
+ * (a part's own tokens), each setting --editor-* custom properties, in @media if need be, and the
  * @font-face rules its fonts name. Anything a look needs that tokens can't say yet is a new token, with
  * its default where the component reads it.
  */
@@ -249,7 +249,8 @@ function lintLook(nodes, look) {
     for (const rule of node.nodes) {
       if (rule.type === "comment" || (rule.type === "block" && rule.prelude.startsWith("@font-face"))) continue;
       const selector = (rule.prelude ?? rule.property ?? "").replace(/\s+/g, " ").trim();
-      if (rule.type !== "block" || !roots.has(selector))
+      const [root, part] = selector.split(/ (?=(?::where\()?\[data-(?:menu|slot)=)/);
+      if (rule.type !== "block" || !roots.has(root) || (part !== undefined && !/^(?::where\()?\[data-(?:menu|slot)="[\w-]+"\]\)?$/.test(part)))
         problems.push(`has \`${selector.slice(0, 80)}\`: a look's rules are its root, .style-${look}, setting --editor-* tokens`);
       else tokens(rule.nodes, selector);
     }

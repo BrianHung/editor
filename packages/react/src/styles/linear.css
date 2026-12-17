@@ -203,27 +203,30 @@
   .style-linear {
     --editor-toolbar-menu-width: 200px;
     --editor-toolbar-menu-min-width: 0px;
-    --editor-toolbar-menu-radius: 8px;
-    --editor-toolbar-menu-item-height: 28px;
-    --editor-toolbar-menu-item-padding-x: 8px;
-    --editor-toolbar-menu-item-radius: 4px;
-    --editor-toolbar-menu-font-weight: 500;
-    --editor-toolbar-menu-shortcut-gap: 4px;
-    --editor-toolbar-menu-key-size: 20px;
-    --editor-toolbar-menu-key-border: 0.5px solid var(--editor-menu-border);
-    --editor-toolbar-menu-key-radius: 4px;
+  }
+
+  .style-linear [data-menu="toolbar"] {
+    --editor-menu-radius: 8px;
+    --editor-menu-item-height: 28px;
+    --editor-menu-item-padding-x: 8px;
+    --editor-menu-item-radius: 4px;
+    --editor-menu-font-weight: 500;
+    --editor-menu-shortcut-gap: 4px;
+    --editor-menu-key-size: 20px;
+    --editor-menu-key-border: 0.5px solid var(--editor-menu-border);
+    --editor-menu-key-radius: 4px;
   }
 
   /* Linear draws its `/` menu without a shadow. */
-  .style-linear {
-    --editor-blocks-menu-shadow: none;
+  .style-linear [data-menu="blocks"] {
+    --editor-menu-shadow: none;
   }
 
   /* The `@` menu: wider, with its sections' headings. */
-  .style-linear {
-    --editor-people-menu-width: 350px;
-    --editor-people-menu-group-label-display: block;
-    --editor-people-menu-group-label-padding: 9px 10px 4.6px;
+  .style-linear [data-menu="people"] {
+    --editor-menu-width: 350px;
+    --editor-menu-group-label-display: block;
+    --editor-menu-group-label-padding: 9px 10px 4.6px;
   }
 
   /* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */

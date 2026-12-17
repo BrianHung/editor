@@ -15,8 +15,8 @@
 @import "@brianhung/docs-ui/styles.css";
 
 /*
- * No shadcn.css: it resolves the editor's tokens from the site theme once, at :root, so a style
- * couldn't take its own light and dark. The tokens' defaults follow color-scheme instead.
+ * The tokens' defaults read this site's shadcn variables (--popover, --accent, --border, …); a
+ * style sets its own, light and dark, under its class.
  */
 
 /* editor-components' registry, the gallery's looks and pages, read from apps/demo, and the docs' pages */

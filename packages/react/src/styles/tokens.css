@@ -1,7 +1,8 @@
 /* Generated from tokens.ts by `npm run gen:tokens -w @editor-components/react`; edit that file, not
    this one. The editor's style, as component tokens. Every part reads these; set any of them on an
-   ancestor (or :root) to restyle it. Defaults follow the light or dark color scheme. Every token is
-   in the `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins. */
+   ancestor (or :root) to restyle it. Defaults read shadcn/ui's theme variables where the page has
+   them, and otherwise follow the light or dark color scheme. Every token is in the
+   `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins. */
 @layer editor-components.tokens,
   editor-components.base,
   editor-components.toc,
@@ -27,11 +28,11 @@
   :where(:root) {
     /* # Colors */
     /* The text's color. */
-    --editor-foreground: light-dark(#171717, #fafafa);
+    --editor-foreground: var(--foreground, light-dark(#171717, #fafafa));
     /* Quieter text: hints, captions, icons. */
-    --editor-muted: light-dark(#737373, #a3a3a3);
+    --editor-muted: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     /* What is chosen or active: a checked box, a drop line, a progress bar. */
-    --editor-accent: light-dark(#2563eb, #60a5fa);
+    --editor-accent: var(--primary, light-dark(#2563eb, #60a5fa));
     /* An error's text: a diagram that doesn't parse. */
     --editor-error: light-dark(#b91c1c, #f87171);
     /* --editor-background (unset): The page's background, for a part drawn in its color. */
@@ -44,9 +45,9 @@
 
     /* # Borders and corners */
     /* Lines: a table's rules, a divider, a switch's track. */
-    --editor-border: light-dark(#e5e5e5, #2e2e2e);
+    --editor-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
     /* A box's corners: a code block's, a callout's. */
-    --editor-radius: 6px;
+    --editor-radius: calc(var(--radius, 8px) - 2px);
 
     /* # Type */
     /* --font-sans is Tailwind's theme variable, when the page has it. */
@@ -202,7 +203,7 @@
 
     /* # Code */
     /* Code's fill, in a line and in a block. */
-    --editor-code-background: light-dark(#f5f5f5, #262626);
+    --editor-code-background: var(--muted, light-dark(#f5f5f5, #262626));
     --editor-code-foreground: currentColor;
 
     /* # Code in a line */
@@ -732,12 +733,12 @@
     /* --editor-collab-color (unset): Each person's color, which the part sets. */
 
     /* # Menus: `/`, `@`, the bubble toolbar */
-    --editor-menu-background: light-dark(#ffffff, #171717);
-    --editor-menu-foreground: light-dark(#171717, #fafafa);
-    --editor-menu-muted: light-dark(#737373, #a3a3a3);
-    --editor-menu-border: light-dark(#e5e5e5, #2e2e2e);
+    --editor-menu-background: var(--popover, light-dark(#ffffff, #171717));
+    --editor-menu-foreground: var(--popover-foreground, light-dark(#171717, #fafafa));
+    --editor-menu-muted: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    --editor-menu-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
     --editor-menu-border-width: 1px;
-    --editor-menu-radius: 10px;
+    --editor-menu-radius: var(--radius, 10px);
     --editor-menu-shadow: var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
     /* Around a menu's rows, above and below. */
     --editor-menu-padding-block: 0.25rem;
@@ -755,8 +756,8 @@
 
     /* # A menu's highlighted row */
     /* The row the keys are on. */
-    --editor-menu-highlight: light-dark(#f5f5f5, #2a2a2a);
-    --editor-menu-highlight-foreground: currentColor;
+    --editor-menu-highlight: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    --editor-menu-highlight-foreground: var(--accent-foreground, currentColor);
     /* The letters a result matched. */
     --editor-menu-match-color: inherit;
     --editor-menu-match-weight: inherit;
@@ -779,7 +780,7 @@
     --editor-menu-item-padding-x: 0.5rem;
     /* Between a row's icon, label and the rest. */
     --editor-menu-item-gap: 0.5rem;
-    --editor-menu-item-radius: 6px;
+    --editor-menu-item-radius: calc(var(--radius, 10px) - 4px);
     /* Between rows. */
     --editor-menu-item-spacing: 0px;
     /* Between an item's label and its description, after a space. */
@@ -801,9 +802,9 @@
     /* # A menu's icons */
     /* A `/` menu option's icon box. */
     --editor-menu-icon-size: 2.5rem;
-    --editor-menu-icon-background: light-dark(#ffffff, #171717);
-    --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
-    --editor-menu-icon-radius: 6px;
+    --editor-menu-icon-background: var(--background, light-dark(#ffffff, #171717));
+    --editor-menu-icon-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
+    --editor-menu-icon-radius: calc(var(--radius, 10px) - 4px);
     /* The glyph in it. */
     --editor-menu-icon-glyph-size: 1.1rem;
     /* --editor-menu-item-icon-size (unset; falls back to --editor-menu-icon-glyph-size): Any other
@@ -951,6 +952,7 @@
     /* # A code block's language menu */
     --editor-language-menu-width: 12rem;
     --editor-language-menu-offset: 4px;
+    /* --editor-language-menu-max-height (unset): Without it, 15rem. */
     --editor-language-item-height: 1.75rem;
     --editor-language-item-padding-x: 0.5rem;
     --editor-language-check-size: 1rem;
@@ -963,6 +965,10 @@
        menu's padding, none below. */
     /* --editor-block-menu-footer-padding (unset): Around its footer. Without it, 0.25rem by the
        row's side padding. */
+    /* --editor-color-menu-width (unset): Its Color submenu's width. Without it, as wide as its
+       rows. */
+    /* --editor-turn-into-menu-width (unset): Its Turn into submenu's width. */
+    /* --editor-turn-into-menu-max-height (unset): How tall Turn into grows before it scrolls. */
 
     /* # The link popover under a link */
     --editor-link-popover-width: 22rem;
@@ -1055,15 +1061,16 @@
     /* --editor-toolbar-shadow (unset; falls back to --editor-menu-shadow). */
     /* --editor-toolbar-padding (unset; falls back to --editor-menu-padding-block). */
     /* --editor-toolbar-menu-min-width (unset): The least width of the selection toolbar's menus. */
+    /* --editor-toolbar-menu-width (unset): Their width. Without it, as wide as their rows. */
 
     /* # A toolbar's buttons */
     --editor-toolbar-button-size: 1.75rem;
     --editor-toolbar-button-radius: 8px;
     --editor-toolbar-icon-size: 1rem;
-    --editor-toolbar-hover: light-dark(#f5f5f5, #2a2a2a);
+    --editor-toolbar-hover: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     /* A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two
        differ. */
-    --editor-toolbar-active: currentColor;
+    --editor-toolbar-active: var(--accent-foreground, currentColor);
     --editor-toolbar-active-background: light-dark(#e8e8e8, #383838);
     /* How fast the hover and pressed fills come and go. */
     --editor-toolbar-button-duration: 150ms;
@@ -1082,11 +1089,11 @@
     --editor-find-inset: 8px;
 
     /* # The message box */
-    --editor-composer-background: light-dark(#ffffff, #171717);
-    --editor-composer-border: light-dark(#e5e5e5, #2e2e2e);
+    --editor-composer-background: var(--background, light-dark(#ffffff, #171717));
+    --editor-composer-border: var(--input, light-dark(#e5e5e5, #2e2e2e));
     --editor-composer-border-width: 1px;
-    --editor-composer-focus-border: light-dark(#d4d4d4, #404040);
-    --editor-composer-radius: 12px;
+    --editor-composer-focus-border: var(--ring, light-dark(#d4d4d4, #404040));
+    --editor-composer-radius: var(--radius, 12px);
     --editor-composer-shadow: none;
     --editor-composer-padding: 0.75rem;
     --editor-composer-gap: 0.5rem;
@@ -1110,10 +1117,10 @@
     /* --editor-comment-composer-width (unset): Its width under the selection. Without it, 24rem. */
 
     /* # The message box's send button */
-    --editor-send-background: light-dark(#171717, #fafafa);
-    --editor-send-foreground: light-dark(#fafafa, #171717);
-    --editor-send-disabled-background: light-dark(#f5f5f5, #262626);
-    --editor-send-disabled-foreground: light-dark(#a3a3a3, #737373);
+    --editor-send-background: var(--primary, light-dark(#171717, #fafafa));
+    --editor-send-foreground: var(--primary-foreground, light-dark(#fafafa, #171717));
+    --editor-send-disabled-background: var(--muted, light-dark(#f5f5f5, #262626));
+    --editor-send-disabled-foreground: var(--muted-foreground, light-dark(#a3a3a3, #737373));
     /* `none` hides it while there is nothing to send. */
     --editor-send-disabled-display: inline-flex;
     --editor-send-radius: 9999px;
@@ -1186,8 +1193,8 @@
     /* --editor-mention-margin-inline (unset). */
 
     /* # People's pictures, in a mention and in the `@` menu */
-    --editor-avatar-background: light-dark(#f5f5f5, #262626);
-    --editor-avatar-foreground: light-dark(#171717, #fafafa);
+    --editor-avatar-background: var(--muted, light-dark(#f5f5f5, #262626));
+    --editor-avatar-foreground: var(--foreground, light-dark(#171717, #fafafa));
     --editor-avatar-radius: 4px;
 
     /* # A mention of a page */

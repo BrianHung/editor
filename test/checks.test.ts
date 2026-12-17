@@ -71,8 +71,8 @@ const copied = { ...node.attrs, level: 2 };`;
   expect(attrsReads("fixture.ts", source).map((found) => found.line)).toEqual([2, 3, 4]);
 });
 
-test("a token the manifest doesn't declare fails, in a look or in a part, and one built from a family passes", () => {
-  const css = ".style-x { --editor-menu-acent: red; color: var(--editor-foreground, var(--editor-block-menu-item-height)); }";
+test("a token the manifest doesn't declare fails, in a look or in a part", () => {
+  const css = ".style-x { --editor-menu-acent: red; color: var(--editor-foreground, var(--editor-block-menu-width)); }";
   expect(undeclaredTokens(css, isEditorToken)).toEqual(["--editor-menu-acent"]);
   expect(undeclaredTokens('const style = { "--editor-toolbar-disabled": "1" }; // --editor-foo-bar', isEditorToken, { comments: true })).toEqual([
     "--editor-foo-bar",

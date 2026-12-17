@@ -171,43 +171,43 @@
   }
 
   /* Its menus (paragraph, schedule): 28px rows 24px in, highlighted in its blue, 12px above and below, 4px corners. */
-  .style-slack {
-    --editor-action-menu-radius: 4px;
-    --editor-action-menu-padding-block: 12px;
-    --editor-action-menu-item-height: 28px;
-    --editor-action-menu-item-padding-x: 24px;
-    --editor-action-menu-hover: light-dark(#1264a3, #0a77a7);
-    --editor-action-menu-highlight: light-dark(#1264a3, #0a77a7);
-    --editor-action-menu-hover-foreground: #fff;
-    --editor-action-menu-highlight-foreground: #fff;
-    --editor-action-menu-separator-margin: 8px;
+  .style-slack :where([data-slot="editor-menu-content"]) {
+    --editor-menu-radius: 4px;
+    --editor-menu-padding-block: 12px;
+    --editor-menu-item-height: 28px;
+    --editor-menu-item-padding-x: 24px;
+    --editor-menu-hover: light-dark(#1264a3, #0a77a7);
+    --editor-menu-highlight: light-dark(#1264a3, #0a77a7);
+    --editor-menu-hover-foreground: #fff;
+    --editor-menu-highlight-foreground: #fff;
+    --editor-menu-separator-margin: 8px;
   }
 
   /* The `@` and `#` menus: at least 420px. */
-  .style-slack {
-    --editor-people-menu-width: 26.25rem;
+  .style-slack [data-menu="people"] {
+    --editor-menu-width: 26.25rem;
   }
 
   /* The people menu doesn't mark what matched; the emoji menu does. */
-  .style-slack {
-    --editor-people-menu-match-background: none;
-    --editor-people-menu-match-color: currentColor;
+  .style-slack [data-menu="people"] {
+    --editor-menu-match-background: none;
+    --editor-menu-match-color: currentColor;
   }
 
   /* Blocks in the text, as Slack's message box draws them. */
-  .style-slack {
-    --editor-composer-h1-size: 18px;
-    --editor-composer-h2-size: 15px;
-    --editor-composer-h3-size: 15px;
-    --editor-composer-heading-weight: 900;
+  .style-slack [data-slot="message-composer"] {
+    --editor-h1-size: 18px;
+    --editor-h2-size: 15px;
+    --editor-h3-size: 15px;
+    --editor-heading-weight: 900;
   }
-  .style-slack {
-    --editor-composer-heading-line-height: var(--editor-line-height);
-    --editor-composer-h1-margin-start: 0px;
-    --editor-composer-h2-margin-start: 15px;
-    --editor-composer-h3-margin-start: 15px;
-    --editor-composer-heading-margin-end: 4px;
-    --editor-composer-h3-weight: 700;
+  .style-slack [data-slot="message-composer"] {
+    --editor-heading-line-height: var(--editor-line-height);
+    --editor-h1-margin-start: 0px;
+    --editor-h2-margin-start: 15px;
+    --editor-h3-margin-start: 15px;
+    --editor-heading-margin-end: 4px;
+    --editor-h3-weight: 700;
   }
 
   /* A quote 16px in past a 4px rounded bar; a divider 8px from what's around it; code 12px in a 1px

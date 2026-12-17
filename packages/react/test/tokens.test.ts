@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { CSS, STYLEX, tokensCss, tokensStylex } from "../scripts/gen-tokens";
 import { editorTokens, isEditorToken, tokenGroups } from "../src/styles/tokens";
@@ -10,11 +9,9 @@ test("tokens.css and tokens.stylex.ts are written from the manifest: run `npm ru
   expect(readFileSync(STYLEX, "utf8")).toBe(tokensStylex());
 });
 
-test("a scoped part's tokens are tokens, under any menu's name, and a name nothing declares isn't", () => {
+test("a token is a name the manifest declares", () => {
   expect(isEditorToken("--editor-foreground")).toBe(true);
-  expect(isEditorToken("--editor-block-menu-item-height")).toBe(true);
-  expect(isEditorToken("--editor-my-own-menu-item-height")).toBe(true);
-  expect(isEditorToken("--editor-outer-menu-item-height")).toBe(false);
+  expect(isEditorToken("--editor-my-own-menu-item-height")).toBe(false);
   expect(isEditorToken("--editor-menu-accent")).toBe(false);
   expect(editorTokens.size).toBe(new Set(editorTokens).size);
 });
@@ -25,8 +22,6 @@ test("a scoped part's tokens are tokens, under any menu's name, and a name nothi
 test("no default is set from another token", () => {
   const copies = tokenGroups.flatMap((group) => group.tokens).filter((token) => token.value?.includes("var(--editor-"));
   expect(copies).toEqual([]);
-  const shadcn = readFileSync(join(dirname(CSS), "shadcn.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  expect([...shadcn.matchAll(/(--editor-[\w-]+)\s*:\s*([^;]*var\(--editor-[^;]*);/g)].map((match) => match[1])).toEqual([]);
 });
 
 test("a token falls back only to another token in the manifest, and never round to itself", () => {

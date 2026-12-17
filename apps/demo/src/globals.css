@@ -32,8 +32,8 @@
 @import "./styles/scenes.css";
 
 /*
- * No shadcn.css: it resolves the editor's tokens from the site theme once, at :root, so a style
- * couldn't take its own light and dark. The tokens' defaults follow color-scheme instead.
+ * The tokens' defaults read this site's shadcn variables (--popover, --accent, --border, …); a
+ * style sets its own, light and dark, under its class.
  */
 
 @source "../registry";

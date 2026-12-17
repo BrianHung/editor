@@ -55,8 +55,9 @@ CSS tokens for the style, and components you copy into your project and own.
    - The React package ships behaviour, ARIA and `data-*` state, with no classes.
    - The style is CSS variables: `tokens.css` sets each with a light and dark default, `base.css`
      styles the text from them with no specificity and each package's `styles.css` what it draws,
-     `theme.css` makes them Tailwind utilities, and `shadcn.css` takes them from a shadcn theme. A
-     style is a dozen tokens. Every rule is in a cascade layer under `editor-components`, so an
+     `theme.css` makes them Tailwind utilities, and the chrome's defaults read shadcn's theme
+     variables (`--popover`, `--accent`, `--border`) where the page has them. A style is a dozen
+     tokens, and a part's own are plain CSS on its `data-slot` or `data-menu`. Every rule is in a cascade layer under `editor-components`, so an
      app's own CSS wins without fighting specificity or import order.
    - Components are in a shadcn registry, written with the token utilities. You copy them into your
      app and change them freely, as with shadcn/ui.
@@ -418,7 +419,7 @@ features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](READ
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolveExtension`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `recordTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
 | `@editor-components/markdown` | Markdown in and out, from each package's rules | any JS |
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css`, `shadcn.css` | React |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css` | React |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`) | any JS |
 | Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry and a `styles.css` | any JS, React for `/react` |
 | `@editor-components/basic` | `defineBasicExtension()`: the extensions with code blocks, in one | any JS |

@@ -28,6 +28,11 @@
   editor-components.styles;
 
 @layer editor-components.message {
+  /* A message box's list items keep a little air, unless a style sets its own on [data-slot=message-composer]. */
+  :where([data-slot="message-composer"]) {
+    --editor-list-item-gap: 0.125rem;
+  }
+
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
     font-family: var(--editor-message-font, var(--editor-font));
     font-size: var(--editor-message-font-size, var(--editor-font-size));

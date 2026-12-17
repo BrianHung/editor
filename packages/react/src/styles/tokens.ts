@@ -4,7 +4,9 @@
  * gen:tokens -w @editor-components/react`). `npm run check` refuses a token a stylesheet, look or
  * part names that isn't here, a token here that no part reads or sets, and a read whose fallback
  * isn't the one declared. It is public API: a token here is one you can set, and keeps its meaning.
- * What the registry's parts build for themselves (--editor-outer-*) isn't, and no look may set it.
+ *
+ * Where shadcn/ui has a variable for the same thing (--popover, --accent, --border, --radius), the
+ * default reads it, so the editor takes your shadcn theme; its fallback is the look for a page without one.
  *
  * A group is the tokens a part reads together, under a heading that names none of them; each token's
  * doc names only its group-mates, and the generator writes what a token falls back to, so neither
@@ -36,9 +38,13 @@ const group = <const Name extends TokenName>(heading: string, tokens: readonly T
 
 const groups = [
   group("Colors", [
-    { name: "--editor-foreground", value: "light-dark(#171717, #fafafa)", doc: "The text's color." },
-    { name: "--editor-muted", value: "light-dark(#737373, #a3a3a3)", doc: "Quieter text: hints, captions, icons." },
-    { name: "--editor-accent", value: "light-dark(#2563eb, #60a5fa)", doc: "What is chosen or active: a checked box, a drop line, a progress bar." },
+    { name: "--editor-foreground", value: "var(--foreground, light-dark(#171717, #fafafa))", doc: "The text's color." },
+    { name: "--editor-muted", value: "var(--muted-foreground, light-dark(#737373, #a3a3a3))", doc: "Quieter text: hints, captions, icons." },
+    {
+      name: "--editor-accent",
+      value: "var(--primary, light-dark(#2563eb, #60a5fa))",
+      doc: "What is chosen or active: a checked box, a drop line, a progress bar.",
+    },
     { name: "--editor-error", value: "light-dark(#b91c1c, #f87171)", doc: "An error's text: a diagram that doesn't parse." },
     { name: "--editor-background", doc: "The page's background, for a part drawn in its color." },
     {
@@ -53,8 +59,8 @@ const groups = [
     { name: "--editor-selection-background", doc: "Selected text while the editor has focus. Without it, the page's own ::selection, or the browser's." },
   ]),
   group("Borders and corners", [
-    { name: "--editor-border", value: "light-dark(#e5e5e5, #2e2e2e)", doc: "Lines: a table's rules, a divider, a switch's track." },
-    { name: "--editor-radius", value: "6px", doc: "A box's corners: a code block's, a callout's." },
+    { name: "--editor-border", value: "var(--border, light-dark(#e5e5e5, #2e2e2e))", doc: "Lines: a table's rules, a divider, a switch's track." },
+    { name: "--editor-radius", value: "calc(var(--radius, 8px) - 2px)", doc: "A box's corners: a code block's, a callout's." },
   ]),
   group("Type", [
     {
@@ -199,7 +205,7 @@ const groups = [
     { name: "--editor-divider", fallback: "--editor-border", doc: "The line's color." },
   ]),
   group("Code", [
-    { name: "--editor-code-background", value: "light-dark(#f5f5f5, #262626)", doc: "Code's fill, in a line and in a block." },
+    { name: "--editor-code-background", value: "var(--muted, light-dark(#f5f5f5, #262626))", doc: "Code's fill, in a line and in a block." },
     { name: "--editor-code-foreground", value: "currentColor" },
   ]),
   group("Code in a line", [
@@ -650,12 +656,12 @@ const groups = [
     { name: "--editor-collab-color", doc: "Each person's color, which the part sets." },
   ]),
   group("Menus: `/`, `@`, the bubble toolbar", [
-    { name: "--editor-menu-background", value: "light-dark(#ffffff, #171717)" },
-    { name: "--editor-menu-foreground", value: "light-dark(#171717, #fafafa)" },
-    { name: "--editor-menu-muted", value: "light-dark(#737373, #a3a3a3)" },
-    { name: "--editor-menu-border", value: "light-dark(#e5e5e5, #2e2e2e)" },
+    { name: "--editor-menu-background", value: "var(--popover, light-dark(#ffffff, #171717))" },
+    { name: "--editor-menu-foreground", value: "var(--popover-foreground, light-dark(#171717, #fafafa))" },
+    { name: "--editor-menu-muted", value: "var(--muted-foreground, light-dark(#737373, #a3a3a3))" },
+    { name: "--editor-menu-border", value: "var(--border, light-dark(#e5e5e5, #2e2e2e))" },
     { name: "--editor-menu-border-width", value: "1px" },
-    { name: "--editor-menu-radius", value: "10px" },
+    { name: "--editor-menu-radius", value: "var(--radius, 10px)" },
     { name: "--editor-menu-shadow", value: "var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1))" },
     { name: "--editor-menu-padding-block", value: "0.25rem", doc: "Around a menu's rows, above and below." },
     { name: "--editor-menu-padding-inline", value: "0.25rem", doc: "At their sides." },
@@ -671,8 +677,8 @@ const groups = [
     { name: "--editor-menu-separator-color", fallback: "--editor-menu-border", doc: "The line between groups." },
   ]),
   group("A menu's highlighted row", [
-    { name: "--editor-menu-highlight", value: "light-dark(#f5f5f5, #2a2a2a)", doc: "The row the keys are on." },
-    { name: "--editor-menu-highlight-foreground", value: "currentColor" },
+    { name: "--editor-menu-highlight", value: "var(--accent, light-dark(#f5f5f5, #2a2a2a))", doc: "The row the keys are on." },
+    { name: "--editor-menu-highlight-foreground", value: "var(--accent-foreground, currentColor)" },
     { name: "--editor-menu-match-color", value: "inherit", doc: "The letters a result matched." },
     { name: "--editor-menu-match-weight", value: "inherit" },
     { name: "--editor-menu-match-background", value: "transparent" },
@@ -689,7 +695,7 @@ const groups = [
     { name: "--editor-menu-item-height", value: "1.75rem" },
     { name: "--editor-menu-item-padding-x", value: "0.5rem" },
     { name: "--editor-menu-item-gap", value: "0.5rem", doc: "Between a row's icon, label and the rest." },
-    { name: "--editor-menu-item-radius", value: "6px" },
+    { name: "--editor-menu-item-radius", value: "calc(var(--radius, 10px) - 4px)" },
     { name: "--editor-menu-item-spacing", value: "0px", doc: "Between rows." },
     { name: "--editor-menu-description-gap", value: "0.25rem", doc: "Between an item's label and its description, after a space." },
     { name: "--editor-menu-description-display", value: "block", doc: "Whether an item shows its description." },
@@ -704,9 +710,9 @@ const groups = [
   ]),
   group("A menu's icons", [
     { name: "--editor-menu-icon-size", value: "2.5rem", doc: "A `/` menu option's icon box." },
-    { name: "--editor-menu-icon-background", value: "light-dark(#ffffff, #171717)" },
-    { name: "--editor-menu-icon-border", value: "light-dark(#e5e5e5, #2e2e2e)" },
-    { name: "--editor-menu-icon-radius", value: "6px" },
+    { name: "--editor-menu-icon-background", value: "var(--background, light-dark(#ffffff, #171717))" },
+    { name: "--editor-menu-icon-border", value: "var(--border, light-dark(#e5e5e5, #2e2e2e))" },
+    { name: "--editor-menu-icon-radius", value: "calc(var(--radius, 10px) - 4px)" },
     { name: "--editor-menu-icon-glyph-size", value: "1.1rem", doc: "The glyph in it." },
     { name: "--editor-menu-item-icon-size", fallback: "--editor-menu-icon-glyph-size", doc: "Any other menu item's icon box." },
     { name: "--editor-menu-icon-foreground", fallback: "--editor-menu-muted" },
@@ -838,6 +844,7 @@ const groups = [
   group("A code block's language menu", [
     { name: "--editor-language-menu-width", value: "12rem" },
     { name: "--editor-language-menu-offset", value: "4px" },
+    { name: "--editor-language-menu-max-height", doc: "Without it, 15rem." },
     { name: "--editor-language-item-height", value: "1.75rem" },
     { name: "--editor-language-item-padding-x", value: "0.5rem" },
     { name: "--editor-language-check-size", value: "1rem" },
@@ -847,6 +854,9 @@ const groups = [
     { name: "--editor-block-menu-icon-size", value: "1rem", doc: "Its options' icons." },
     { name: "--editor-block-menu-search-margin", doc: "The room around its search field. Without it, the menu's padding, none below." },
     { name: "--editor-block-menu-footer-padding", doc: "Around its footer. Without it, 0.25rem by the row's side padding." },
+    { name: "--editor-color-menu-width", doc: "Its Color submenu's width. Without it, as wide as its rows." },
+    { name: "--editor-turn-into-menu-width", doc: "Its Turn into submenu's width." },
+    { name: "--editor-turn-into-menu-max-height", doc: "How tall Turn into grows before it scrolls." },
   ]),
   group("The link popover under a link", [
     { name: "--editor-link-popover-width", value: "22rem" },
@@ -932,15 +942,16 @@ const groups = [
     { name: "--editor-toolbar-shadow", fallback: "--editor-menu-shadow" },
     { name: "--editor-toolbar-padding", fallback: "--editor-menu-padding-block" },
     { name: "--editor-toolbar-menu-min-width", doc: "The least width of the selection toolbar's menus." },
+    { name: "--editor-toolbar-menu-width", doc: "Their width. Without it, as wide as their rows." },
   ]),
   group("A toolbar's buttons", [
     { name: "--editor-toolbar-button-size", value: "1.75rem" },
     { name: "--editor-toolbar-button-radius", value: "8px" },
     { name: "--editor-toolbar-icon-size", value: "1rem" },
-    { name: "--editor-toolbar-hover", value: "light-dark(#f5f5f5, #2a2a2a)" },
+    { name: "--editor-toolbar-hover", value: "var(--accent, light-dark(#f5f5f5, #2a2a2a))" },
     {
       name: "--editor-toolbar-active",
-      value: "currentColor",
+      value: "var(--accent-foreground, currentColor)",
       doc: "A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two differ.",
     },
     { name: "--editor-toolbar-active-background", value: "light-dark(#e8e8e8, #383838)" },
@@ -956,11 +967,11 @@ const groups = [
   ]),
   group("The find bar", [{ name: "--editor-find-inset", value: "8px", doc: "How far in from the top right corner of the frame the text scrolls in." }]),
   group("The message box", [
-    { name: "--editor-composer-background", value: "light-dark(#ffffff, #171717)" },
-    { name: "--editor-composer-border", value: "light-dark(#e5e5e5, #2e2e2e)" },
+    { name: "--editor-composer-background", value: "var(--background, light-dark(#ffffff, #171717))" },
+    { name: "--editor-composer-border", value: "var(--input, light-dark(#e5e5e5, #2e2e2e))" },
     { name: "--editor-composer-border-width", value: "1px" },
-    { name: "--editor-composer-focus-border", value: "light-dark(#d4d4d4, #404040)" },
-    { name: "--editor-composer-radius", value: "12px" },
+    { name: "--editor-composer-focus-border", value: "var(--ring, light-dark(#d4d4d4, #404040))" },
+    { name: "--editor-composer-radius", value: "var(--radius, 12px)" },
     { name: "--editor-composer-shadow", value: "none" },
     { name: "--editor-composer-padding", value: "0.75rem" },
     { name: "--editor-composer-gap", value: "0.5rem" },
@@ -977,10 +988,10 @@ const groups = [
   ]),
   group("A comment box", [{ name: "--editor-comment-composer-width", doc: "Its width under the selection. Without it, 24rem." }]),
   group("The message box's send button", [
-    { name: "--editor-send-background", value: "light-dark(#171717, #fafafa)" },
-    { name: "--editor-send-foreground", value: "light-dark(#fafafa, #171717)" },
-    { name: "--editor-send-disabled-background", value: "light-dark(#f5f5f5, #262626)" },
-    { name: "--editor-send-disabled-foreground", value: "light-dark(#a3a3a3, #737373)" },
+    { name: "--editor-send-background", value: "var(--primary, light-dark(#171717, #fafafa))" },
+    { name: "--editor-send-foreground", value: "var(--primary-foreground, light-dark(#fafafa, #171717))" },
+    { name: "--editor-send-disabled-background", value: "var(--muted, light-dark(#f5f5f5, #262626))" },
+    { name: "--editor-send-disabled-foreground", value: "var(--muted-foreground, light-dark(#a3a3a3, #737373))" },
     { name: "--editor-send-disabled-display", value: "inline-flex", doc: "`none` hides it while there is nothing to send." },
     { name: "--editor-send-radius", value: "9999px" },
     { name: "--editor-send-size", value: "2rem" },
@@ -1045,8 +1056,8 @@ const groups = [
     { name: "--editor-mention-margin-inline" },
   ]),
   group("People's pictures, in a mention and in the `@` menu", [
-    { name: "--editor-avatar-background", value: "light-dark(#f5f5f5, #262626)" },
-    { name: "--editor-avatar-foreground", value: "light-dark(#171717, #fafafa)" },
+    { name: "--editor-avatar-background", value: "var(--muted, light-dark(#f5f5f5, #262626))" },
+    { name: "--editor-avatar-foreground", value: "var(--foreground, light-dark(#171717, #fafafa))" },
     { name: "--editor-avatar-radius", value: "4px" },
   ]),
   group("A mention of a page", [
@@ -1074,137 +1085,12 @@ const groups = [
 /** Every token, in groups, in the order tokens.css sets them. */
 export const tokenGroups: readonly TokenGroup[] = groups;
 
-/** The menu tokens a menu can set for itself by its name (`data-menu`), as --editor-<name>-menu-item-height; a Base UI menu also by --editor-action-menu-*. */
-export const menuScopedTokens = [
-  "menu-origin",
-  "menu-width",
-  "menu-max-height",
-  "menu-radius",
-  "menu-shadow",
-  "menu-padding-block",
-  "menu-font-weight",
-  "menu-item-height",
-  "menu-item-padding-x",
-  "menu-item-padding-y",
-  "menu-item-radius",
-  "menu-item-icon-size",
-  "menu-hover",
-  "menu-hover-foreground",
-  "menu-highlight",
-  "menu-highlight-foreground",
-  "menu-label-padding",
-  "menu-group-label-display",
-  "menu-group-label-padding",
-  "menu-separator-margin",
-  "menu-separator-margin-after",
-  "menu-shortcut-gap",
-  "menu-key-size",
-  "menu-key-border",
-  "menu-key-radius",
-  "menu-match-background",
-  "menu-match-color",
-  "menu-swatch-size",
-  "menu-swatch-radius",
-  "menu-swatch-font-size",
-] as const;
-
-/** The text's tokens a message box can set for itself, as --editor-composer-h1-size. */
-export const composerScopedTokens = [
-  "h1-size",
-  "h2-size",
-  "h3-size",
-  "h1-line-height",
-  "heading-line-height",
-  "h1-weight",
-  "h2-weight",
-  "h3-weight",
-  "heading-weight",
-  "h1-margin-start",
-  "h2-margin-start",
-  "h3-margin-start",
-  "heading-margin-end",
-  "list-indent",
-  "list-item-gap",
-  "list-run-gap",
-  "quote-border",
-  "quote-foreground",
-  "quote-padding",
-  "code-inline-background",
-  "code-inline-font-size",
-  "code-inline-padding",
-  "code-inline-radius",
-  "code-block-background",
-  "code-block-foreground",
-  "code-block-radius",
-  "code-block-font-size",
-  "code-block-line-height",
-  "code-block-padding-block",
-  "code-block-padding-inline",
-  "code-block-margin-block",
-  "code-block-margin-inline-end",
-  "code-block-first-margin-start",
-  "code-text",
-  "code-text-line-height",
-  "code-comment",
-  "code-comment-font-style",
-  "code-keyword",
-  "code-operator",
-  "code-punctuation",
-  "code-string",
-  "code-regex",
-  "code-number",
-  "code-constant",
-  "code-function",
-  "code-type",
-  "code-variable",
-  "code-property",
-  "code-attribute",
-  "code-tag",
-] as const;
-
-/** The tokens a comment popover can set for what is in it, as --editor-comment-popover-font-size. */
-export const commentPopoverScopedTokens = [
-  "font-size",
-  "block-padding-block",
-  "block-padding-inline",
-  "composer-background",
-  "composer-border",
-  "composer-focus-border",
-  "composer-radius",
-  "composer-shadow",
-  "composer-padding",
-  "composer-gap",
-  "composer-text-inset",
-  "send-size",
-  "send-icon-size",
-  "send-background",
-  "send-foreground",
-  "send-disabled-background",
-  "send-disabled-foreground",
-  "menu-shadow",
-  "menu-width",
-  "menu-max-height",
-  "menu-item-height",
-] as const;
-
 type Declared = (typeof groups)[number] extends TokenGroup<infer Name> ? Name : never;
-/** A menu's own value of a menu token, for its name (`data-menu`), as --editor-block-menu-item-height. */
-type MenuScoped = `--editor-${string}-${(typeof menuScopedTokens)[number]}`;
-type ComposerScoped = `--editor-composer-${(typeof composerScopedTokens)[number]}`;
-type CommentPopoverScoped = `--editor-comment-popover-${(typeof commentPopoverScopedTokens)[number]}`;
-
 /** An --editor-* token. */
-export type EditorToken = Declared | MenuScoped | ComposerScoped | CommentPopoverScoped;
+export type EditorToken = Declared;
 
-/** Every token but a menu's own (`MenuScoped`), which any menu name makes. */
-export const editorTokens: ReadonlySet<string> = new Set<string>([
-  ...groups.flatMap((group) => group.tokens.map((token) => token.name)),
-  ...composerScopedTokens.map((token) => `--editor-composer-${token}`),
-  ...commentPopoverScopedTokens.map((token) => `--editor-comment-popover-${token}`),
-]);
-
-// Any menu name but `outer`, the registry's own name for the value around a scoped part.
-const menuScoped = new RegExp(`^--editor-(?!outer-)[a-z][a-z0-9-]*-(?:${menuScopedTokens.join("|")})$`);
+/** Every token. */
+export const editorTokens: ReadonlySet<string> = new Set<string>(groups.flatMap((group) => group.tokens.map((token) => token.name)));
 
 /** Whether `name` is a token. */
-export const isEditorToken = (name: string): name is EditorToken => editorTokens.has(name) || menuScoped.test(name);
+export const isEditorToken = (name: string): name is EditorToken => editorTokens.has(name);

@@ -433,6 +433,21 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 | emoji | prop getters merge as React Aria's `mergeProps` | as Base UI's: both handlers run, the caller's ref kept | |
 | emoji, find, link-popover, page, table, toolbar | peers `react-aria`, `react-stately`, `@react-aria/live-announcer` | peer `@base-ui/react` (optional, as `react` is), as every package with React parts now has | |
 
+### Static tokens
+
+A part's own tokens are plain CSS on the part, which a user can read and edit in their stylesheet,
+not inline styles a registry hook computes at runtime; and the chrome's defaults read shadcn/ui's
+theme variables, so no adapter stylesheet is needed.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react (tokens) | `menuScopedTokens`, `--editor-<name>-menu-*` under any menu's name, `--editor-action-menu-*` | removed: `[data-menu="<name>"] { --editor-menu-* }`, `[data-slot="editor-menu-content"]` for every Base UI menu | A selector the user owns instead of fallback chains built in JavaScript; `isEditorToken` no longer accepts any `*-menu-*` name. |
+| react (tokens) | `composerScopedTokens`, `--editor-composer-h1-size` and the rest of the text's tokens | removed: `[data-slot="message-composer"] { --editor-h1-size }` | The same tokens the page reads, set on the box. |
+| react (tokens) | `commentPopoverScopedTokens`, `--editor-comment-popover-*` | removed: `[data-slot="comment-popover"] { --editor-composer-background }` | Same. |
+| react (tokens) | (read through a scope) | `--editor-color-menu-width`, `--editor-turn-into-menu-width`, `--editor-turn-into-menu-max-height`, `--editor-toolbar-menu-width`, `--editor-language-menu-max-height` | Parts read them by name, so they are declared tokens. |
+| react | `shadcn.css` | removed | The chrome tokens default to shadcn's variables (`var(--popover, light-dark(…))`), so a shadcn app needs no adapter and the `init` item imports one stylesheet fewer. |
+| registry | `scoped-tokens` (`scopedTokens`, `useMenuScope`) | removed | Nothing builds tokens at runtime. |
+
 ## Kept
 
 | Package | Name | Reason |

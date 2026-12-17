@@ -21,7 +21,6 @@
         "@layer theme, base, components, editor-components, utilities": {},
         "@import \"@editor-components/react/tokens.css\"": {},
         "@import \"@editor-components/react/theme.css\"": {},
-        "@import \"@editor-components/react/shadcn.css\"": {},
         "@import \"@editor-components/react/content.css\"": {}
       },
       "files": []
@@ -55,26 +54,12 @@
       ]
     },
     {
-      "name": "scoped-tokens",
-      "type": "registry:ui",
-      "title": "Scoped Tokens",
-      "description": "scopedTokens() and useMenuScope(): a part's tokens under its own name (--editor-<name>-menu-*, --editor-composer-*), falling back to the value around it.",
-      "dependencies": ["@editor-components/react"],
-      "registryDependencies": ["@editor/init"],
-      "files": [
-        {
-          "path": "registry/scoped-tokens.ts",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "@editor/editor-tooltip", "@editor/scoped-tokens"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "@editor/editor-tooltip"],
       "files": [
         {
           "path": "registry/editor-menu.tsx",
@@ -166,8 +151,7 @@
         "@editor/autocomplete-menu-state",
         "@editor/autocomplete-row",
         "@editor/editor-menu",
-        "@editor/menu-placement",
-        "@editor/scoped-tokens"
+        "@editor/menu-placement"
       ],
       "files": [
         {
@@ -971,8 +955,7 @@
         "@editor/autocomplete-menu",
         "@editor/emoji-menu",
         "@editor/link-popover",
-        "@editor/editor-icons",
-        "@editor/scoped-tokens"
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -999,7 +982,7 @@
       "title": "Comment Composer",
       "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save. CommentPopover opens one under an editor's selection, for a comment on it.",
       "dependencies": ["@base-ui/react", "@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-view"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message-composer", "@editor/scoped-tokens"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message-composer"],
       "files": [
         {
           "path": "registry/comment-composer.tsx",

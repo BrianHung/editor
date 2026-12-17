@@ -58,7 +58,6 @@ export const entryPoints: string[][] = [
   ["`@editor-components/react/content.css`", "`base.css` and every package's `styles.css` in one file"],
   ["`@editor-components/<package>/styles.css`", "What that package draws, in its own layer (see Styling)"],
   ["`@editor-components/react/theme.css`", "Tailwind v4 utilities for the tokens"],
-  ["`@editor-components/react/shadcn.css`", "The tokens from a shadcn/ui theme"],
 ];
 
 export const extensionParts: [string, string][] = [
@@ -784,7 +783,6 @@ export const styleSheets: string[][] = [
   ],
   ["`content.css`", "`base.css` and every package's `styles.css`", "The same, for every package at once"],
   ["`theme.css`", "Tailwind v4 `@theme inline` entries", "Nothing until a class such as `bg-editor-menu-background` is used"],
-  ["`shadcn.css`", "Only custom properties, on `:where(:root)`", "Nothing. Points the tokens at shadcn/ui's variables"],
   ["`tokens.stylex`", "`stylex.defineVars`, compiled by StyleX", "Nothing. Use in place of `tokens.css`"],
 ];
 
@@ -816,7 +814,7 @@ export const packageStyleSheets: string[][] = [
 ];
 
 export const styleLayers: string[][] = [
-  ["`editor-components.tokens`", "`tokens.css` and `shadcn.css`"],
+  ["`editor-components.tokens`", "`tokens.css`"],
   ["`editor-components.base`", "`base.css`"],
   ["`editor-components.<package>`", "That package's `styles.css`: `editor-components.table`, `editor-components.media`, `editor-components.extensions`, …"],
   ["`editor-components.styles`", "The looks: `@editor-components/react/styles/<name>.css`"],
