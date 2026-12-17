@@ -1,6 +1,5 @@
 import {
-  skipHistory,
-  allowDocChange,
+  bookkeeping,
   changedRanges,
   definePlugin,
   type Extension,
@@ -92,8 +91,8 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: title || url, icon: title ? iconOf(meta?.icon) : null });
     }
   });
-  // The page's title isn't the reader's edit: no mode refuses it, as a bookmark's card isn't refused.
-  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
+  // The page's title isn't the reader's edit, as a bookmark's card isn't.
+  if (tr.docChanged) view.dispatch(bookkeeping(tr));
 }
 
 /** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */

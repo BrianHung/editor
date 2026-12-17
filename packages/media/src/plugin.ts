@@ -1,7 +1,7 @@
 import {
   skipHistory,
   addEffects,
-  allowDocChange,
+  bookkeeping,
   changedMapping,
   changedRanges,
   effectsIn,
@@ -191,7 +191,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
     if (spec && textAttr(node, spec.source ?? "src") === src && mediaAttrsOf(node).aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
+  if (tr.docChanged) view.dispatch(bookkeeping(tr));
 }
 
 const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undefined, b: ReadonlyMap<string, UploadPresenceStatus>) =>
@@ -336,7 +336,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         const attrs = settledAttrs(media, optionalTextAttr(node, "upload"));
         if (attrs) setAttrs(tr, pos, attrs);
       });
-      return tr.docChanged ? skipHistory(allowDocChange(tr)) : null;
+      return tr.docChanged ? bookkeeping(tr) : null;
     },
     view: mediaViews.view,
     props: {

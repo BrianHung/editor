@@ -4,7 +4,7 @@ import {
   defineMarks,
   definePlugin,
   facets,
-  isAllowedDocChange,
+  isDirectEdit,
   isUndoRedo,
   isRemoteTransaction,
   modeOf,
@@ -42,11 +42,11 @@ const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) 
 
 /**
  * What the suggest mode dispatches in place of `tr`: a local edit rewritten as suggestions. An undo
- * or redo goes through as it is, taking back or putting again what was suggested; so does a change
- * the app makes on its own (`allowDocChange`: an upload's address going in), which isn't the person's.
+ * or redo goes through as it is, taking back or putting again what was suggested; so does an edit
+ * that can't be a suggestion (`directEdit`: an upload's address going in, a move to another page).
  */
 const suggest = (tr: Transaction, state: EditorState) => {
-  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isAllowedDocChange(tr)) return tr;
+  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
   return isUndoRedo(tr, state) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
 };
@@ -72,14 +72,14 @@ export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsO
 /**
  * Run `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits
  * what the reader types, not what the app proposes, and a suggestion changes nothing until it is
- * accepted. An edit the command marks `allowDocChange` goes through as it is, as the suggest mode
+ * accepted. An edit the command marks `directEdit` goes through as it is, as the suggest mode
  * lets it. Without `defineSuggestions`, it returns false.
  */
 export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
     if (!state.schema.marks.insertion) return false;
-    return command(state, dispatch && ((tr) => dispatch(tr.docChanged && !isAllowedDocChange(tr) ? asProposal(tr, state) : tr)), view);
+    return command(state, dispatch && ((tr) => dispatch(tr.docChanged && !isDirectEdit(tr) ? asProposal(tr, state) : tr)), view);
   };
 
 // Settling makes a change, which only the `"edit"` mode lets through, so the commands below make

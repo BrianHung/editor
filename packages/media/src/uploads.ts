@@ -1,4 +1,4 @@
-import { skipHistory, addEffects, allowDocChange, type Effect, facetValue } from "@editor-components/core";
+import { addEffects, allowDocChange, bookkeeping, directEdit, type Effect, facetValue, skipHistory } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -40,12 +40,6 @@ export const setAttrs = (tr: Transaction, pos: number, attrs: Record<string, unk
   for (const [name, value] of Object.entries(attrs)) if (node && name in node.attrs) tr.setNodeAttribute(pos, name, value);
   return tr;
 };
-
-/**
- * A write an upload makes on its own (its shape, its source going in, its marker coming off): never
- * the person's, so no mode refuses it and none records it as a suggestion, and undo skips it.
- */
-export const bookkeeping = (tr: Transaction) => skipHistory(allowDocChange(tr));
 
 /** What the uploads have said since the last flush, to write in one transaction for every upload. */
 interface Said {
@@ -235,8 +229,8 @@ export class Uploads {
     const { view } = this;
     if (effects.length) view.dispatch(addEffects(tr.docChanged ? bookkeeping(tr) : skipHistory(tr), ...effects));
     if (!replaced.length) return;
-    // The person's own step, in history, but no mode they switched to while it ran refuses it.
-    const next = allowDocChange(view.state.tr);
+    // The person's own step, in history, but no mode they switched to while it ran refuses it or records it.
+    const next = directEdit(allowDocChange(view.state.tr));
     for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
     view.dispatch(next);
   }

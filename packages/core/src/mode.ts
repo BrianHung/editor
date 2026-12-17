@@ -4,7 +4,7 @@ import { defineCompartment } from "./compartment";
 import { type Extension, Priority, union, withPriority } from "./extension";
 import { addEffects, defineEffect, effectValues } from "./effect";
 import { defineFacet, facets, facetValue } from "./facet";
-import { isUndoRedo } from "./history";
+import { isUndoRedo, skipHistory } from "./history";
 import { isRemoteTransaction } from "./remote";
 
 /**
@@ -15,6 +15,9 @@ export type EditorMode = "edit" | "suggest" | "comment" | "view";
 
 /** Lets a local change through in any mode. */
 const allowed = defineEffect<true>();
+
+/** Marks a change that goes in as it is, never as a suggestion. */
+const direct = defineEffect<true>();
 
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
@@ -41,13 +44,36 @@ function allows(state: EditorState, tr: Transaction): boolean {
 const unrecorded = (tr: Transaction, state: EditorState): Transaction | null =>
   modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) && !isUndoRedo(tr, state) ? null : tr;
 
-/** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
+/**
+ * Let `tr` through the mode's guard in every mode, `"comment"` and `"view"` too. It is still the
+ * person's edit: the suggest mode records it as a suggestion unless it is also a `directEdit`.
+ * Returns `tr`.
+ */
 export function allowDocChange(tr: Transaction): Transaction {
   return addEffects(tr, allowed.of(true));
 }
 
 /** Whether `tr` is marked with `allowDocChange`. */
 export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
+
+/**
+ * Mark `tr` as an edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as
+ * it is (a move to another page, whose rejected deletion would leave the blocks in both places).
+ * It passes the mode's guard only with `allowDocChange` too. Returns `tr`.
+ */
+export function directEdit(tr: Transaction): Transaction {
+  return addEffects(tr, direct.of(true));
+}
+
+/** Whether `tr` is marked with `directEdit`. */
+export const isDirectEdit = (tr: Transaction): boolean => effectValues(tr, direct).length > 0;
+
+/**
+ * Mark `tr` as the app's own bookkeeping (an upload's source going in, a link's title): every mode
+ * lets it through (`allowDocChange`), none records it as a suggestion (`directEdit`), and no undo
+ * takes it back (`skipHistory`). Returns `tr`.
+ */
+export const bookkeeping = (tr: Transaction): Transaction => skipHistory(directEdit(allowDocChange(tr)));
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
 const guard = new Plugin({

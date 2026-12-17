@@ -1,7 +1,6 @@
 import {
-  skipHistory,
   addEffects,
-  allowDocChange,
+  bookkeeping,
   changedMapping,
   changedRanges,
   defineEffect,
@@ -104,8 +103,8 @@ const lookupViews = new ViewPlugin((): PluginView => {
         // Null when the lookup failed: the card stays as it was.
         const settle = (meta: BookmarkMetadata | null) => {
           if (view.isDestroyed) return;
-          // The editor's own write, not the person's: every mode lets it through, and undo skips it.
-          const tr = skipHistory(allowDocChange(view.state.tr));
+          // The editor's own write, not the person's.
+          const tr = bookkeeping(view.state.tr);
           if (meta) fill(tr, url, meta);
           view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
         };

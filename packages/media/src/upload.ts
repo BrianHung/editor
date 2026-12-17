@@ -1,11 +1,11 @@
-import { skipHistory, addEffects, isEditable, randomId } from "@editor-components/core";
+import { addEffects, bookkeeping, isEditable, randomId, skipHistory } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";
 import { uploadsOf } from "./plugin";
 import { mediaSpec, specFor } from "./spec";
 import { addUploads, mediaKey, type Upload, uploadAt, uploadOf, uploadDone, uploadRetried } from "./state";
-import { bookkeeping, holdersOf, marker, setAttrs, type Uploads } from "./uploads";
+import { holdersOf, marker, setAttrs, type Uploads } from "./uploads";
 
 /* Uploading files into media blocks: new blocks for dropped and pasted files, a block's source, a retry. */
 

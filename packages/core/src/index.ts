@@ -25,7 +25,19 @@ export {
   type SetEffectType,
 } from "./effect";
 export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
-export { allowDocChange, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
+export {
+  allowDocChange,
+  bookkeeping,
+  defineMode,
+  directEdit,
+  type EditorMode,
+  isAllowedDocChange,
+  isDirectEdit,
+  isEditable,
+  type ModeOptions,
+  modeOf,
+  setMode,
+} from "./mode";
 export {
   type CombinedConfig,
   type ComponentTypes,
