@@ -1,7 +1,7 @@
 import { hasRule } from "@mdit/helper";
 import { container as mditContainer } from "@mdit/plugin-container";
-import MarkdownIt, { type StateCore, type Token } from "markdown-it";
-import { MarkdownSerializerState } from "prosemirror-markdown";
+import type { StateCore, Token } from "markdown-it";
+import type { MarkdownSerializerState } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
 import type { MarkdownItPlugin, MarkSerializerSpec, NodeSerializer } from "./rules";
 
@@ -15,14 +15,38 @@ import type { MarkdownItPlugin, MarkSerializerSpec, NodeSerializer } from "./rul
  *   `<span data-node="mention">`. GitHub and other renderers show it as HTML.
  */
 
-let utils: ReturnType<typeof MarkdownIt>["utils"] | undefined;
-const util = () => (utils ??= MarkdownIt().utils);
-
+const ESCAPED: Readonly<Record<string, string>> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "\\": "&#92;",
+  "}": "&#125;",
+  "`": "&#96;",
+  "\n": "&#10;",
+};
 /**
  * A value escaped for a quoted attribute: HTML's escapes, and `}` and line breaks as references, so
  * it stays inside its braces and line; and `\\` as one, which `parseAttrs` reads as an escape.
  */
-const escapeValue = (value: string) => util().escapeHtml(value).replace(/\\/g, "&#92;").replace(/}/g, "&#125;").replace(/`/g, "&#96;").replace(/\n/g, "&#10;");
+const escapeValue = (value: string) => value.replace(/[&<>"\\}`\n]/g, (char) => ESCAPED[char] ?? char);
+
+const NAMED: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const UNESCAPE = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])|&(?:#x([\da-f]{1,6})|#(\d{1,7})|([a-z]+));/gi;
+
+/**
+ * `text` with its backslash escapes and character references read, as markdown-it reads an
+ * attribute's value. Of the named references, only XML's five are read (the writer makes no
+ * others): markdown-it's table of them isn't loaded for the rest.
+ */
+function unescapeValue(text: string): string {
+  return text.replace(UNESCAPE, (all, escaped?: string, hex?: string, decimal?: string, name?: string) => {
+    if (escaped) return escaped;
+    if (name) return NAMED[name] ?? all;
+    const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
+    return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : all;
+  });
+}
 
 /** A value an attribute is written with: a string or number as it is, `true` as the bare name, and `false`, `null` and `undefined` left out. */
 export type AttrValue = string | number | boolean | null | undefined;
@@ -45,7 +69,7 @@ const ATTR = /([\w-]+)(?:="([^"]*)"|=([^\s"}]+))?/g;
 export function parseAttrs(text: string): Record<string, string> {
   const inside = /\{([^}]*)\}\s*$/.exec(text)?.[1] ?? "";
   const out: Record<string, string> = {};
-  for (const [, name = "", quoted, bare] of inside.matchAll(ATTR)) out[name] = util().unescapeAll(quoted ?? bare ?? "");
+  for (const [, name = "", quoted, bare] of inside.matchAll(ATTR)) out[name] = unescapeValue(quoted ?? bare ?? "");
   return out;
 }
 
@@ -133,7 +157,7 @@ function startTag(html: string): { tag: string; attrs: Record<string, string>; e
   const [, name, list = "", close] = START.exec(html.trim()) ?? [];
   if (!name) return null;
   const attrs: Record<string, string> = {};
-  for (const [, attr = "", a, b, c] of list.matchAll(HTML_ATTR)) attrs[attr.toLowerCase()] = util().unescapeAll(a ?? b ?? c ?? "");
+  for (const [, attr = "", a, b, c] of list.matchAll(HTML_ATTR)) attrs[attr.toLowerCase()] = unescapeValue(a ?? b ?? c ?? "");
   const tag = name.toLowerCase();
   return { tag, attrs, empty: !!close || VOID.has(tag) };
 }
@@ -203,31 +227,24 @@ function isContainerFor(state: MarkdownSerializerState): (node: Node) => boolean
   return typeof containers === "function" ? (node) => containers(node) === true : () => false;
 }
 
-/** The parts of a `MarkdownSerializerState` its types leave out (`@internal`): its writers and what it wrote. */
-interface OpenState extends MarkdownSerializerState {
+/** The class of a `MarkdownSerializerState`, with the constructor its types leave out: the serializer makes one per document this way. */
+export type StateClass = new (nodes: OpenState["nodes"], marks: OpenState["marks"], options: MarkdownSerializerState["options"]) => OpenState;
+
+/** The parts of a `MarkdownSerializerState` its types leave out (`@internal`): its class, its writers and what it wrote. */
+export interface OpenState extends MarkdownSerializerState {
+  readonly constructor: StateClass;
   readonly nodes: Record<string, NodeSerializer>;
   readonly marks: Record<string, MarkSerializerSpec>;
   readonly out: string;
   /** The textblock being written: its Markdown so far, each mark delimiter in it, and whether it starts a line. */
   readonly inlineContext: { text: string; markup: readonly { from: number; to: number; open: boolean }[]; start: boolean } | null;
+  /** Whether the link being written is an autolink, `<https://…>`, whose text isn't escaped. */
+  inAutolink: boolean | undefined;
   flushClose(size?: number): void;
 }
 
-/**
- * `MarkdownSerializerState`, which prosemirror-markdown exports, with the constructor and the
- * fields its types leave out: the serializer makes one per document this way.
- */
-export const SerializerState = MarkdownSerializerState as unknown as new (
-  nodes: OpenState["nodes"],
-  marks: OpenState["marks"],
-  options: MarkdownSerializerState["options"],
-) => OpenState;
-
-/** `state`, with its writers (see `OpenState`). */
-const open = (state: MarkdownSerializerState): OpenState => state as OpenState;
-
-/** The node and mark writers `state` writes with. */
-export const writersOf = (state: MarkdownSerializerState): Pick<OpenState, "nodes" | "marks"> => open(state);
+/** `state`, with what its types leave out (see `OpenState`). */
+export const open = (state: MarkdownSerializerState): OpenState => state as OpenState;
 
 /** Whether what is written next in a textblock starts a line of the output, with no delimiter or text before it there. */
 export function startsLine(state: MarkdownSerializerState): boolean {
@@ -269,10 +286,11 @@ export const skipBlankLine = (state: MarkdownSerializerState): void => open(stat
  * `escaping` is left out, so nothing is escaped twice.
  */
 export function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string {
-  const { nodes, marks } = open(state);
+  const { constructor: State, nodes, marks } = open(state);
   const extra = state.options.escapeExtraCharacters;
   const quoted = escaping.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
-  const inner = new SerializerState(nodes, marks, {
+  // Made from `state`'s class, as importing prosemirror-markdown's loads markdown-it.
+  const inner = new State(nodes, marks, {
     ...state.options,
     ...(extra && { escapeExtraCharacters: new RegExp(`(?!${quoted})(?:${extra.source})`, "g") }),
   });

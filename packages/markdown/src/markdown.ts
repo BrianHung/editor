@@ -108,7 +108,8 @@ const built = new WeakMap<readonly MarkdownRule[], Markdown>();
  */
 export function markdownOf(state: EditorState): Markdown {
   const rules = facetValue(state, markdownRules);
-  if (!rules.length) throw editorError("markdown/no-rules", "This editor has no Markdown rules. Add each package's define*Markdown() to its extension.");
+  if (!rules.length)
+    throw editorError("markdown/no-rules", "This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRules.of`.");
   let markdown = built.get(rules);
   if (!markdown || markdown.schema !== state.schema) built.set(rules, (markdown = new Markdown(state.schema, rules)));
   return markdown;

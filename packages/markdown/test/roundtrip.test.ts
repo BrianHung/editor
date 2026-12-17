@@ -1,6 +1,6 @@
 import MarkdownIt from "markdown-it";
 import { describe, expect, test } from "vitest";
-import { closingToken } from "../src";
+import { closingToken } from "../src/rules";
 import { builders, markdown, roundTrips } from "./setup";
 
 const { n, m, text, doc, p } = builders();

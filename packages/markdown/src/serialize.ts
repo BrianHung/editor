@@ -1,8 +1,8 @@
-import type { MarkdownSerializer } from "prosemirror-markdown";
+import { type MarkdownSerializer, MarkdownSerializerState } from "prosemirror-markdown";
 import { Fragment, type Mark, type Node } from "prosemirror-model";
 import { type Marker, markersOf } from "./markers";
 import type { MarkdownRule, NodeSerializer } from "./rules";
-import { startsLine } from "./syntax";
+import { type StateClass, startsLine } from "./syntax";
 
 /** A pattern for `word` in either case, a letter at a time: `[hH][tT][tT][pP]`. */
 const anyCase = (word: string) => [...word].map((c) => `[${c}${c.toUpperCase()}]`).join("");
@@ -128,6 +128,9 @@ function expelOnce(block: Node, markers: readonly Marker[], verbatim: (mark: Mar
   return changed ? Fragment.fromArray(children) : null;
 }
 
+/** `MarkdownSerializerState`, with the constructor its types leave out (`@internal`). */
+const SerializerState = MarkdownSerializerState as unknown as StateClass;
+
 /**
  * Moves whitespace out of the marks wherever prosemirror-markdown's writer would move it
  * (`expelEnclosingWhitespace`), as Markdown can't keep it inside (`**a **` is no emphasis). The
@@ -137,7 +140,7 @@ function expelOnce(block: Node, markers: readonly Marker[], verbatim: (mark: Mar
  * it writes as it is: what it writes reads back to that document, which writes the same.
  */
 export function whitespaceExpeller({ nodes, marks, options }: MarkdownSerializer): (doc: Node) => Node {
-  const markers = (block: Node) => markersOf(nodes, marks, options, block) ?? [];
+  const markers = (block: Node) => markersOf(SerializerState, nodes, marks, options, block) ?? [];
   const verbatim = (mark: Mark) => marks[mark.type.name]?.escape === false;
   const expel = (node: Node): Node => {
     if (node.isLeaf) return node;

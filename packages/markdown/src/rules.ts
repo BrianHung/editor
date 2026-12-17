@@ -51,3 +51,23 @@ export interface MarkdownRule {
 
 /** Markdown rules, highest priority first. The first rule for a node, mark or token is the one used. */
 export const markdownRules = Facet.define<MarkdownRule>({ name: "markdownRules" });
+
+export { delimiterFlanks, type Flank } from "./markers";
+export {
+  type AttrValue,
+  closedBefore,
+  closingToken,
+  container,
+  formatAttrs,
+  type HtmlElementOptions,
+  htmlElement,
+  htmlTag,
+  inlineMarkdown,
+  leafContainer,
+  parseAttrs,
+  skipBlankLine,
+  tokenAttrs,
+  writeContainer,
+} from "./syntax";
+export type { MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
+export type { StateCore, Token } from "markdown-it";

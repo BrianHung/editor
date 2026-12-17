@@ -1,8 +1,6 @@
 import { describe, test } from "vitest";
 import { builders, markdownFor, same } from "./setup";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 
 const { n, m, text, doc, p } = builders();
 
@@ -41,7 +39,7 @@ describe("lists", () => {
 });
 
 describe("flat lists", () => {
-  const flat = markdownFor(union(basicSetup({ lists: "flat" }), defineExtensionsMarkdown()));
+  const flat = markdownFor(basicSetup({ lists: "flat" }));
   const f = builders(flat.schema);
   const item = (kind: string, ...children: Parameters<typeof f.p>) => f.n("list", { kind }, f.p(...children));
 

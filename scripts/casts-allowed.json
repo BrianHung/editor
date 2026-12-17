@@ -35,9 +35,9 @@
     "why": "`passOn`: ProseMirror tries the next clipboard parser, then its own, when one returns nothing, though `clipboardTextParser`'s type says it returns a Slice."
   },
   {
-    "file": "packages/markdown/src/syntax.ts",
-    "code": "MarkdownSerializerState as unknown as new ( nodes: OpenState[\"nodes\"], marks: OpenState[\"marks\"], options: MarkdownSerializerState[\"options\"], ) => OpenState",
-    "why": "`SerializerState`: prosemirror-markdown exports `MarkdownSerializerState`, whose constructor its types leave out (`@internal`); `inlineMarkdown` makes one to write a node's inline content to a string."
+    "file": "packages/markdown/src/serialize.ts",
+    "code": "MarkdownSerializerState as unknown as StateClass",
+    "why": "`SerializerState`: prosemirror-markdown exports `MarkdownSerializerState`, whose constructor its types leave out (`@internal`); `whitespaceExpeller` makes one to record where a block's marks open and close."
   },
   {
     "file": "packages/markdown/src/syntax.ts",

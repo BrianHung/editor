@@ -1,7 +1,7 @@
 import type { MarkdownSerializerState } from "prosemirror-markdown";
 import type { Mark, Node } from "prosemirror-model";
 import type { MarkSerializerSpec, NodeSerializer } from "./rules";
-import { SerializerState, writersOf, writtenBefore } from "./syntax";
+import { open, type StateClass, writtenBefore } from "./syntax";
 
 /** A mark the writer opens or closes before the child of the textblock at `index`, and whether its delimiter moves whitespace out of it. */
 export interface Marker {
@@ -43,11 +43,13 @@ function recorderFor(marks: Readonly<Record<string, MarkSerializerSpec>>): Recor
 }
 
 /**
- * The marks the writers open and close writing `block`'s inline content, in the order they write
- * them, or null while they are being recorded (a writer asking from inside the recording). The order
- * depends on the marks alone, never on which delimiter a writer chooses.
+ * The marks the writers open and close writing `block`'s inline content (with a state of class
+ * `State`), in the order they write them, or null while they are being recorded (a writer asking
+ * from inside the recording). The order depends on the marks alone, never on which delimiter a
+ * writer chooses.
  */
 export function markersOf(
+  State: StateClass,
   nodes: Readonly<Record<string, NodeSerializer>>,
   marks: Readonly<Record<string, MarkSerializerSpec>>,
   options: MarkdownSerializerState["options"],
@@ -60,7 +62,7 @@ export function markersOf(
     recorder.block = block;
     recorder.sink = [];
     try {
-      new SerializerState(nodes, recorder.marks, options).renderInline(block);
+      new State(nodes, recorder.marks, options).renderInline(block);
     } finally {
       recorder.block = null;
     }
@@ -106,8 +108,8 @@ export function delimiterFlanks(
   parent: Node,
   index: number,
 ): { open: [Flank, Flank]; close: [Flank, Flank] } | null {
-  const { nodes, marks } = writersOf(state);
-  const markers = markersOf(nodes, marks, state.options, parent);
+  const { constructor: State, nodes, marks } = open(state);
+  const markers = markersOf(State, nodes, marks, state.options, parent);
   if (!markers) return null;
   const hardBreak = state.options.hardBreakNodeName ?? "hard_break";
   const opened = markers.findIndex((m) => m.open && m.index === index && m.mark.eq(mark));

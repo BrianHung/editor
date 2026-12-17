@@ -1,3 +1,4 @@
 import { defineConfig } from "tsup";
 
-export default defineConfig([{ entry: ["src/index.ts"], format: ["esm"], dts: true, sourcemap: true }]);
+// One build, so the facet both entries use is one shared chunk.
+export default defineConfig([{ entry: ["src/index.ts", "src/rules.ts"], format: ["esm"], dts: true, sourcemap: true, splitting: true }]);
