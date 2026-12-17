@@ -371,8 +371,8 @@ export function resolveExtension(
     { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components },
     applySwaps,
   );
-  pluginList.push(built.plugin);
-  const out = firstOfEachKey(pluginList);
+  // First, so its state, which `facetValue` reads, is applied before the plugins that read it in theirs.
+  const out = firstOfEachKey([built.plugin, ...pluginList]);
   built.plugins = out;
   return { schema, plugins: out, components };
 }

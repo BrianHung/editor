@@ -1,6 +1,6 @@
 import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { combineConfig, Command, Compartment, createState, Facet, facetValue, keymap, markSpecs, nodeSpecs, plugins, Prec, union } from "../src";
+import { combineConfig, Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union } from "../src";
 import { resolveExtension, settle } from "../src/binding";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
@@ -83,6 +83,16 @@ describe("compartments", () => {
     expect(held && mode.reconfigure(held)(next)).toBe(false);
     expect(facetValue(run(next, mode.reconfigure(label.of("edit"))), label)).toBe("edit");
     expect(Compartment.define().reconfigure(label.of("x"))(state)).toBe(false);
+  });
+
+  test("a plugin's state reads the reconfigured value in the transaction that reconfigures it", () => {
+    const mode = Compartment.define();
+    const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const reader = plugins.of(
+      new Plugin({ state: { init: (_, state) => facetValue(state, label), apply: (_tr, _value, _old, state) => facetValue(state, label) } }),
+    );
+    const state = run(createState(union(base, reader, mode.of(label.of("edit")))), mode.reconfigure(label.of("view")));
+    expect(state.plugins.map((p) => p.getState(state))).toContain("view");
   });
 
   test("a configuration made again starts from what transactions reconfigured", () => {
