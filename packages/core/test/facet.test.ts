@@ -1,8 +1,7 @@
-import type { Schema } from "prosemirror-model";
 import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { combineConfig, Command, Compartment, createState, Facet, facetValue, keymap, markSpecs, nodeSpecs, plugins, Prec, union } from "../src";
-import { resolveExtension } from "../src/binding";
+import { resolveExtension, settle } from "../src/binding";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -57,44 +56,61 @@ describe("reading facets while plugins are made", () => {
 });
 
 describe("compartments", () => {
-  test("reconfigure swaps what one holds and keeps everything else", () => {
+  /** `state` after `command`'s transaction, settled as a view's dispatch settles it. */
+  const run = (state: EditorState, command: Command): EditorState => {
+    let next = state;
+    command(state, (tr) => (next = settle(state.apply(tr))));
+    return next;
+  };
+
+  test("reconfigure changes what one holds, out of history, and keeps everything else", () => {
     const mode = Compartment.define();
     const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const outside = new Plugin({});
     let state = createState(union(base, mode.of(label.of("edit"))));
     state = state.reconfigure({ plugins: [...state.plugins, outside] });
-    const next = mode.reconfigure(state, label.of("view"));
-    expect(facetValue(next, label)).toBe("view");
-    expect(next.plugins).toContain(outside);
-    expect(next.doc).toBe(state.doc);
-    expect(facetValue(mode.reconfigure(next, label.of("edit")), label)).toBe("edit");
-  });
-
-  test("a transaction swaps a compartment's facet values, out of history, and a reconfiguration starts from the swap", () => {
-    const mode = Compartment.define();
-    const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
-    const state = createState(union(base, mode.of(label.of("edit"))));
-    const plugins = state.plugins;
-    expect(mode.swap(label.of("view"))(state)).toBe(true);
+    expect(mode.reconfigure(label.of("view"))(state)).toBe(true);
     let tr = state.tr;
-    mode.swap(label.of("view"))(state, (t) => (tr = t));
+    mode.reconfigure(label.of("view"))(state, (t) => (tr = t));
+    expect(tr.getMeta("addToHistory")).toBe(false);
+    // Facet values change as the transaction applies, with no new configuration.
     const next = state.apply(tr);
     expect(facetValue(next, label)).toBe("view");
-    expect(next.plugins).toBe(plugins);
-    expect(tr.getMeta("addToHistory")).toBe(false);
+    expect(next.plugins).toBe(state.plugins);
+    expect(next.plugins).toContain(outside);
+    expect(next.doc).toBe(state.doc);
     const held = mode.get(next);
-    expect(held && mode.swap(held)(next)).toBe(false);
-    expect(facetValue(mode.reconfigure(next, label.of("comment")), label)).toBe("comment");
-    expect(facetValue(next.reconfigure({ plugins: resolveExtension(union(base, mode.of(label.of("edit"))), { schema: next.schema }).plugins }), label)).toBe(
-      "edit",
-    );
-    expect(Compartment.define().swap(label.of("x"))(state)).toBe(false);
+    expect(held && mode.reconfigure(held)(next)).toBe(false);
+    expect(facetValue(run(next, mode.reconfigure(label.of("edit"))), label)).toBe("edit");
+    expect(Compartment.define().reconfigure(label.of("x"))(state)).toBe(false);
   });
 
-  test("a swap that would change plugins or keys throws: only a reconfiguration makes those", () => {
+  test("a configuration made again starts from what transactions reconfigured", () => {
+    const mode = Compartment.define();
+    const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const next = run(createState(union(base, mode.of(label.of("edit")))), mode.reconfigure(label.of("view")));
+    const root = union(base, mode.of(label.of("edit")));
+    expect(facetValue(next.reconfigure({ plugins: resolveExtension(root, { schema: next.schema }).plugins }), label)).toBe("edit");
+    expect(facetValue(next.reconfigure({ plugins: resolveExtension(root, { schema: next.schema, state: next }).plugins }), label)).toBe("view");
+  });
+
+  test("a reconfiguration that changes keys takes effect once the state settles", () => {
     const slot = Compartment.define();
+    const bold = () => true;
     const state = createState(union(base, slot.of(keymap.of({}))));
-    expect(() => slot.swap(keymap.of({ "Mod-b": () => true }))(state)).toThrow(/reconfigure/);
+    let applied = state;
+    slot.reconfigure(keymap.of({ "Mod-b": bold }))(state, (tr) => (applied = state.apply(tr)));
+    expect(applied.plugins).toBe(state.plugins);
+    const settled = settle(applied);
+    expect(settled.plugins).not.toBe(state.plugins);
+    expect(settle(settled)).toBe(settled);
+    expect(slot.get(settled)).toBe(slot.get(applied));
+  });
+
+  test("a reconfiguration that adds a node throws: the schema is fixed when the state is made", () => {
+    const slot = Compartment.define();
+    const state = createState(union(base, slot.of(union())));
+    expect(() => run(state, slot.reconfigure(nodeSpecs.of({ figure: { content: "text*" } })))).toThrow(expect.objectContaining({ code: "core/not-in-schema" }));
   });
 
   test("a plugin that read a facet is made again when a compartment changes it", () => {
@@ -105,16 +121,9 @@ describe("compartments", () => {
       seen.push(ctx.facet(names));
       return [];
     });
-    let state = createState(union(base, reader, slot.of(names.of("a"))));
-    state = slot.reconfigure(state, union(names.of("a"), names.of("b")));
+    const state = run(createState(union(base, reader, slot.of(names.of("a")))), slot.reconfigure(union(names.of("a"), names.of("b"))));
     expect(seen.at(-1)).toEqual(["a", "b"]);
-  });
-});
-
-describe("types", () => {
-  test("the schema knows the names of its nodes and marks", () => {
-    const { schema } = resolveExtension(union(base, markSpecs.of({ strong: { toDOM: () => ["strong", 0] } })));
-    expectTypeOf(schema).toEqualTypeOf<Schema<"doc" | "paragraph" | "text", "strong">>();
+    expect(facetValue(state, names)).toEqual(["a", "b"]);
   });
 });
 
@@ -154,14 +163,17 @@ describe("named commands", () => {
   });
 });
 
-test("combineConfig takes each option from the first input that sets it, else its default", () => {
+test("combineConfig takes each option from the input that sets it, else its default; two different values conflict unless merged", () => {
   interface Options {
     limit?: number | undefined;
     label?: string | null | undefined;
   }
-  const inputs: Options[] = [{ limit: undefined }, { label: null }, { limit: 5, label: "lower" }];
+  const inputs: Options[] = [{ limit: undefined }, { label: null }, { limit: 5, label: null }];
   const combined = combineConfig(inputs, { limit: 10, label: "none" });
   expect(combined).toEqual({ limit: 5, label: null });
   expectTypeOf(combined).toEqualTypeOf<{ limit: number; label: string | null }>();
   expect(combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
+  const conflicting: Options[] = [{ limit: 5 }, { limit: 7 }];
+  expect(() => combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
+  expect(combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
 });

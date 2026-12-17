@@ -12,7 +12,9 @@ import {
   keymap,
   Prec,
   undo,
-  union,, nodeComponents } from "@editor-components/core";
+  nodeComponents,
+  union,
+} from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { toggleBold } from "@editor-components/extensions/bold";

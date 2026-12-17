@@ -4,7 +4,7 @@ import { history, undo } from "prosemirror-history";
 import { keymap as keymapPlugin } from "prosemirror-keymap";
 import { Schema } from "prosemirror-model";
 import { marks, nodes } from "prosemirror-schema-basic";
-import { type Command, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -46,7 +46,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
 
   test("another editor's schema, whole", () => {
     const theirs = new Schema({ nodes, marks });
-    const { schema } = resolveExtension(union(nodeSpecs.of(theirs.spec.nodes), markSpecs.of(theirs.spec.marks)));
+    const { schema } = resolveExtension(union(nodeSpecs.of(theirs.spec.nodes.toObject()), markSpecs.of(theirs.spec.marks.toObject())));
     expect(Object.keys(schema.nodes)).toEqual(Object.keys(theirs.nodes));
     expect(Object.keys(schema.marks)).toEqual(Object.keys(theirs.marks));
   });

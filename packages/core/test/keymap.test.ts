@@ -1,4 +1,3 @@
-import type { Command } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import { Command, createState, type Extension, keymap, nodeSpecs, Prec, union } from "../src";

@@ -2,7 +2,7 @@ import { Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Compartment, createState, Effect, type Extension, nodeSpecs, onEffect, plugins, transactionListener, type TransactionUpdate, union } from "../src";
-import { addTransactionListener, dispatchTransaction } from "../src/binding";
+import { addTransactionListener, dispatchTransaction, settle } from "../src/binding";
 import { remoteEffect } from "../src/internal";
 
 import { recordTransactions } from "../src/view";
@@ -136,7 +136,7 @@ test("a reconfigured view keeps hearing each transaction once, those dispatched 
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  v.updateState(slot.reconfigure(pingedState, plugins.of(new Plugin({}))));
+  slot.reconfigure(plugins.of(new Plugin({})))(pingedState, (tr) => v.updateState(settle(applyLogged(v, pingedState, tr))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });

@@ -1,5 +1,5 @@
 import { closeHistory, history, undoDepth } from "prosemirror-history";
-import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Command, createState, insertNode, keymap, nodeSpecs, plugins, Prec, setContent, transactionListener, union } from "../src";

@@ -1,7 +1,7 @@
 import { Fragment } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { history, undo } from "prosemirror-history";
-import { type Command, EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -86,8 +86,8 @@ describe("createState", () => {
   });
 
   test("without a doc or text node it says which extension is missing", () => {
-    expect(() => resolveExtension(union(text(), paragraph()))).toThrow(/defineDoc/);
-    expect(() => resolveExtension(union(doc(), paragraph()))).toThrow(/defineText/);
+    expect(() => resolveExtension(union(text(), paragraph()))).toThrow(expect.objectContaining({ code: "core/no-doc-node" }));
+    expect(() => resolveExtension(union(doc(), paragraph()))).toThrow(expect.objectContaining({ code: "core/no-text-node" }));
   });
 
   test("starts from HTML, JSON or a node, with the cursor where asked", () => {
@@ -111,7 +111,7 @@ describe("priority", () => {
 
   test("a node's view and its component are one rank: the higher draws it", () => {
     const view = nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) });
-    const component = nodeComponents.of({ name: "heading", component: "heading component" });
+    const component = nodeComponents.of({ heading: "heading component" });
     const drawn = (ext: Extension) => {
       const { plugins, components } = resolveExtension(union(basics(), ext));
       const views = plugins.flatMap((p) => Object.keys(p.props.nodeViews ?? {}));

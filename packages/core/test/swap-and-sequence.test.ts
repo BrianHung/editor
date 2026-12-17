@@ -2,6 +2,7 @@ import { history, undoDepth } from "prosemirror-history";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { Command, Compartment, createState, Facet, facetValue, nodeSpecs, plugins, union } from "../src";
+import { settle } from "../src/binding";
 
 const nodes = nodeSpecs.of({
   doc: { content: "block+" },
@@ -9,8 +10,8 @@ const nodes = nodeSpecs.of({
   text: {},
 });
 
-describe("compartment.swap", () => {
-  test("a swap that changes a facet a plugin read as it was made (ctx.facet) is refused, not silently stale", () => {
+describe("compartment.reconfigure", () => {
+  test("a change to a facet a plugin read as it was made (ctx.facet) makes the plugin again once the state settles", () => {
     const limit = Facet.define<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
     const slot = Compartment.define();
     let seen = -1;
@@ -21,33 +22,23 @@ describe("compartment.swap", () => {
     });
     const state = createState(union(nodes, reader, slot.of(limit.of(1))));
     let next = state;
-    // Either the swap throws (it changes what a plugin was made from), or the plugin is made again.
-    let threw = false;
-    try {
-      slot.swap(limit.of(2))(state, (tr) => (next = state.apply(tr)));
-    } catch {
-      threw = true;
-    }
-    if (!threw) {
-      // The facet now reads 2, but the plugin that read it as it was made still holds 1.
-      expect(facetValue(next, limit)).toBe(2);
-      const plugin = next.plugins.find((p) => p.spec.view);
-      plugin?.spec.view?.({} as never);
-      expect(seen).toBe(2);
-    }
+    slot.reconfigure(limit.of(2))(state, (tr) => (next = settle(state.apply(tr))));
+    expect(facetValue(next, limit)).toBe(2);
+    next.plugins.find((p) => p.spec.view)?.spec.view?.({} as never);
+    expect(seen).toBe(2);
   });
 
-  test("a compartment inside an extension swapped into another can itself be swapped", () => {
+  test("a compartment inside an extension reconfigured into another can itself be reconfigured", () => {
     const outer = Compartment.define();
     const inner = Compartment.define();
     const a = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     const b = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     let state = createState(union(nodes, outer.of(a.of("x"))));
-    outer.swap(union(a.of("y"), inner.of(b.of("1"))))(state, (tr) => (state = state.apply(tr)));
+    const run = (command: Command) => command(state, (tr) => (state = settle(state.apply(tr))));
+    run(outer.reconfigure(union(a.of("y"), inner.of(b.of("1")))));
     expect(facetValue(state, b)).toBe("1");
-    // `get` walks the tree as made, not what the swap put in `outer`, so it never finds `inner`.
     expect(inner.get(state)).toBeDefined();
-    expect(inner.swap(b.of("2"))(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(run(inner.reconfigure(b.of("2")))).toBe(true);
     expect(facetValue(state, b)).toBe("2");
   });
 });

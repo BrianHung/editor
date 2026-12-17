@@ -1,5 +1,4 @@
 import { Plugin } from "prosemirror-state";
-import type { Command } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { Command, createState, nodeSpecs, plugins, union } from "../src";
 
