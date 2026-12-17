@@ -34,7 +34,7 @@ const extension = union(
   embedProvider.of(clips),
   completionSource.of(people),
   wikiPaste(),
-  nodeComponents.of({ name: "audio", component: (node, doc) => Object.assign(doc.createElement("audio"), { src: node.attrs.src }) }),
+  nodeComponents.of({ audio: (node, doc) => Object.assign(doc.createElement("audio"), { src: node.attrs.src }) }),
 );
 
 const view = new EditorView(document.body.appendChild(document.createElement("div")), {
@@ -81,7 +81,7 @@ check(view.state.doc.textContent === `${before}~one~two`, `the paste wasn't read
 // ComponentTypes
 const { components } = resolveExtension(extension);
 // @ts-expect-error a component is what the framework declared.
-nodeComponents.of({ name: "audio", component: "not a component" });
+nodeComponents.of({ audio: "not a component" });
 check(components.nodes.audio?.(view.state.doc, document).tagName === "AUDIO", "the framework's component isn't the audio block's");
 
 view.destroy();

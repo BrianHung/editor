@@ -100,12 +100,12 @@ export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unkno
 export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
 
 /** A UI framework's components that draw nodes, by node name: `nodeComponents.of({ image: ImageView })`. Ranked with `nodeViews`; names replace and conflict as `nodeSpecs`' do. */
-export const nodeComponents = Facet.define<Readonly<Record<string, NodeComponent>>, Readonly<Record<string, NodeComponent>>>({
+export const nodeComponents: Facet<Readonly<Record<string, NodeComponent>>, Readonly<Record<string, NodeComponent>>> = Facet.define({
   name: "nodeComponents",
   combine: byName("nodeComponents"),
 });
 /** A UI framework's components that draw marks, by mark name: `markComponents.of({ link: LinkView })`. */
-export const markComponents = Facet.define<Readonly<Record<string, MarkComponent>>, Readonly<Record<string, MarkComponent>>>({
+export const markComponents: Facet<Readonly<Record<string, MarkComponent>>, Readonly<Record<string, MarkComponent>>> = Facet.define({
   name: "markComponents",
   combine: byName("markComponents"),
 });

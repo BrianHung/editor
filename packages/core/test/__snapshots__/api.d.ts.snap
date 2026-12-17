@@ -64,8 +64,8 @@ type NodeComponent = ComponentTypes extends {
 type MarkComponent = ComponentTypes extends {
     mark: infer C;
 } ? C : unknown;
-declare const nodeComponents: Facet<Readonly<Record<string, unknown>>, Readonly<Record<string, unknown>>>;
-declare const markComponents: Facet<Readonly<Record<string, unknown>>, Readonly<Record<string, unknown>>>;
+declare const nodeComponents: Facet<Readonly<Record<string, NodeComponent>>, Readonly<Record<string, NodeComponent>>>;
+declare const markComponents: Facet<Readonly<Record<string, MarkComponent>>, Readonly<Record<string, MarkComponent>>>;
 declare class Compartment {
     static define(name?: string): Compartment;
     of(extension: Extension): Extension;
