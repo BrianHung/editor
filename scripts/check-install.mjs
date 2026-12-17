@@ -284,14 +284,14 @@ try {
       overrides,
     );
   }
-  /** The packages a registry item and the items it needs list in their `dependencies`. */
+  /** The packages a registry item and the items it needs list in their `dependencies`; shadcn/ui's own (a bare name) bring none of ours. */
   function itemPackages(name, seen = new Set()) {
-    if (name === "utils" || seen.has(name)) return [];
+    if (seen.has(name)) return [];
     seen.add(name);
     const item = json(join(registry, `${name}.json`));
     return [
       ...(item.dependencies ?? []).map((dep) => spec(dep)[0]),
-      ...(item.registryDependencies ?? []).flatMap((dep) => itemPackages(dep.replace(/^@editor\//, ""), seen)),
+      ...(item.registryDependencies ?? []).filter((dep) => dep.startsWith("@editor/")).flatMap((dep) => itemPackages(dep.slice("@editor/".length), seen)),
     ];
   }
 
