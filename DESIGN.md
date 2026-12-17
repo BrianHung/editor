@@ -8,10 +8,10 @@ CSS tokens for the style, and components you copy into your project and own.
 
 1. **Plain ProseMirror in, plain ProseMirror out.**
    - Any `NodeSpec`, `MarkSpec` or `Plugin` from the wild drops in as it is:
-     `defineNodes(nodes)` from prosemirror-schema-basic, `defineNodes(tableNodes(…))`,
+     `nodeSpecs.of(nodes)` from prosemirror-schema-basic, `nodeSpecs.of(tableNodes(…))`,
      `plugins.of(dropCursor())`, or another editor's whole `schema.spec`.
    - The state and the view are ProseMirror's own, and there is no editor object of ours wrapping
-     them. Helpers are functions of a state or a view (`isActive(view, "heading")`), and commands are
+     them. Helpers are functions of a state or a view (`isActive(state, "heading")`), and commands are
      ProseMirror `Command`s, so `toggleBold(view.state, view.dispatch)` and anything from
      prosemirror-commands mix freely.
    - No wrapper classes, no command chains, and no document model of our own. Node and mark names
@@ -19,7 +19,7 @@ CSS tokens for the style, and components you copy into your project and own.
      collaboration bindings carry over.
 2. **A light core.** It is about 1,500 lines of TypeScript, 7.5 KB minified and gzipped with
    ProseMirror left out:
-   - `union`, `withPriority` and ten facets: node, mark, node attribute, block marks, plugin, dispatch
+   - `union`, `Prec` and ten facets: node, mark, node attribute, block marks, plugin, dispatch
      filter, keymap, input rule, node view and component (a React node view, drawn by
      react-prosemirror). `resolveExtension` turns them into a schema and plugins; `createState` into an
      `EditorState`.
@@ -86,7 +86,7 @@ Like shadcn, the library gets you started and then gets out of your way. Leaving
 
 ## Defining nodes and marks
 
-There is one way to do it: `defineNodes({ heading: { … } })`, which takes ProseMirror's own spec map,
+There is one way to do it: `nodeSpecs.of({ heading: { … } })`, which takes ProseMirror's own spec map,
 the one `new Schema({ nodes })` takes. Compared with the alternatives:
 
 - **Tiptap's `Node.create({ name, addAttributes() { return { level: { parseHTML, renderHTML } } } })`**
@@ -95,7 +95,8 @@ the one `new Schema({ nodes })` takes. Compared with the alternatives:
 - **ProseKit's `defineNodeSpec({ name: "heading", … })`** is closer, but it puts the name inside the
   spec, so a spec map from elsewhere needs converting. It also adds `topNode: true` where ProseMirror
   uses the name `doc`.
-- **Ours** used to have both (`defineNodeSpec` and `defineNodes`). Now there is only the spec map,
+- **Ours** used to have both (`defineNodeSpec` and `defineNodes`). Now there is only the spec map
+  (`nodeSpecs.of`),
   and the top node is `doc`, as in ProseMirror. A spec from
   prosemirror-schema-basic, prosemirror-tables or another editor's `schema.spec.nodes` is already
   the input.
@@ -128,9 +129,9 @@ is a few lines over ProseMirror.
 
 | From | Adopted | As |
 |---|---|---|
-| ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `defineX()`, `union`, `withPriority`, `useExtension` |
-| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `sequence(toggleBold, setLink(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
-| Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(view, "heading", { level: 2 })`, a function of a view or a state |
+| ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `heading()`, `union`, `Prec`, `useExtension` |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `Command.sequence(toggleBold, setLink(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
+| Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(state, "heading", { level: 2 })`, a function of a state |
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `getHTML(doc)`, `getText(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |
 | Lexical | Behaviour as React components that register while mounted (`<HistoryPlugin />`) | `useExtension(ext)` in any component: a menu brings its keys |
@@ -158,10 +159,10 @@ We leave:
 One shape for every package's API, so knowing one package is knowing how to use the next. The full
 rules, with examples, are in [API conventions](docs/api-conventions.md).
 
-- **Extensions.** `define<Feature>(options?)` returns an `Extension`. Its options are one object,
+- **Extensions.** A feature, a bare noun (`heading(options?)`), returns an `Extension`. Its options are one object,
   never positional arguments. A map from node names to what draws them is that one object, as
   ProseMirror's `nodeViews` prop is: `nodeViews.of({ table: (node) => new TableView(node) })`,
-  `defineNodeComponents({ image: ImageView })`.
+  `nodeComponents.of({ image: ImageView })`.
 - **Commands.** `<verb><Noun>(args)` returns a ProseMirror `Command`: `toggleHeading({ level: 2 })`.
   A command ProseMirror's own packages export keeps its name only with their signature
   (`toggleMark(type, attrs?, options?)`, `wrapIn`, `setBlockType`); used as they ship it, it is theirs
@@ -242,16 +243,16 @@ reasons live here.
 - **Modes.** The modes are a shared document's access levels. One `filterTransaction` enforces
   them, whatever dispatched the change: a key, a paste, a drop, a menu, a command run from code.
   Every mode lets through another peer's edit, so the documents never part, and a change marked
-  with `allowDocChange`: the app's own (loading a newer version, an upload putting its address in),
+  with `mode.allowDocChange`: the app's own (loading a newer version, an upload putting its address in),
   which a suggest mode makes as it is. `"suggest"` lets through what leaves the document alone, a
-  change marked `allowDocChange` (a package that records suggestions rewrites each local change in a
+  change marked `mode.allowDocChange` (a package that records suggestions rewrites each local change in a
   dispatch filter and marks what it wrote), and what plugins append to those. `"comment"` and `"view"` let through what
   leaves the document and the stored marks alone. A read-only mode isn't editable and says so to
   assistive technology; it can still take focus, so its text can be selected and copied.
   The modes stay in core, a closed union, on purpose. They are the access levels a shared document
   has (edit, suggest, comment, view, as Google Docs and Notion have them), not one package's policy:
   every package that edits asks `isEditable`, `Editor.Root` takes a `mode` while depending on core
-  alone, and the filter that enforces them knows only one marker (`allowDocChange`),
+  alone, and the filter that enforces them knows only one marker (`mode.allowDocChange`),
   not how review records a suggestion. `"comment"` behaves as `"view"` in core; it differs in what
   the app shows and in which features (comments) work. A fifth mode is a breaking change, made
   knowingly, since an exhaustive `switch` over `EditorMode` stops compiling.
@@ -262,10 +263,10 @@ reasons live here.
   fields. What changes with the state is a plugin's state. If a facet needs a value worked out from
   each state, it gets CodeMirror's `compute(deps, get)`, whose dependencies are said rather than
   guessed; adding it doesn't break anything.
-- **Dispatch filters.** `facets.dispatchFilters` is the one place a transaction can be replaced or
+- **Dispatch filters.** `dispatchFilter` is the one place a transaction can be replaced or
   dropped before it applies: recording an edit as a suggestion replaces one. Unlike ProseMirror's
   `filterTransaction`, a filter runs once per dispatch, not on appended transactions.
-  `filterDispatch(state, tr)` applies them; `Editor.Root` does on every dispatch.
+  `filterDispatch(state, tr)` (in `@editor-components/core/binding`) applies them; `Editor.Root` does on every dispatch.
 - **Remote transactions.** A plugin that writes in `appendTransaction` (an id, a normalized
   attribute) skips another peer's edits (`isRemoteTransaction`): the peer that made the edit
   already wrote what it needed, and writing it again would make every peer write it differently.
@@ -279,12 +280,12 @@ reasons live here.
   `input.lastClick`, when the browser's `detail` says the press is a first click.
 - **Named commands.** Keys bind to the command, not to a handler, so a key, a toolbar button and a
   mobile return key run the same handlers, and moving the command to other keys is
-  `command.bind(keys)`. A handler is asked without `dispatch` whenever something wants to know
+  `command.keys(keys)`. A handler is asked without `dispatch` whenever something wants to know
   whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
   key handler is for what a key means besides the command, as Enter in a list starts an item where
   it would send: `sendMessage.keyHandler(continueList)`, while the Send button still sends. The
-  command's keys are bound at low priority, so a key bound anywhere else wins; `keysOf` reports the
-  defaults or a `bind`'s, for a hint or `aria-keyshortcuts`.
+  command's keys are bound at `Prec.low`, so a key bound anywhere else wins; `Command.keysOf` reports
+  the defaults or a `keys`', for a hint or `aria-keyshortcuts`.
 - **Narrowed mappings.** A binding that rewrites the document rather than stepping through it
   (y-prosemirror, on each change another peer makes) replaces it whole, so its own map sends every
   position to an end of the document. `changedMapping` narrows such a step to where the documents
@@ -385,7 +386,7 @@ reasons live here.
 - **Uploads.** A block keeps an upload's id and file name in its attributes, written only by the
   uploading peer, so every peer sees an upload rather than an empty block, and a failed one keeps
   its id for Retry. Whether it is still going lives in the uploader's presence
-  (`defineUploadPresence`), which ends with the uploader, so nothing writes to the document while it
+  (`uploadPresence.of(presence)`), which ends with the uploader, so nothing writes to the document while it
   runs. Without presence, a block marked as uploading that this editor isn't uploading (left by a page
   closed mid-upload) shows "Upload didn't finish".
 - **Static documents.** `Editor.Static` draws in react-prosemirror's static mode, so it renders on a

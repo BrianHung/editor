@@ -73,31 +73,32 @@ codeBlock();
 
 - It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
   `blockIds({ types, generateId }: BlockIdsOptions = {})`.
-- It returns an `Extension`. Combine extensions with `union`, and set their order with
-  `withPriority`. Its return type names the nodes and marks it adds, `Extension` for
-  none, so a union's schema keeps their names; a part it may leave out is `union()` in its place,
-  never an array spread. `scripts/check-api.mjs` fails on a bare `Extension` or one with `string`
-  names in a snapshot.
+- It returns an `Extension`, an opaque value. Combine extensions with `union`, and set their order
+  with `Prec` (`Prec.high(extension)`), as CodeMirror's. A part it may leave out is `union()` in its
+  place, never an array spread.
 - Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
-  is that map, as ProseMirror's own `nodeViews` prop is: `defineNodes({ … })`,
-  `nodeViews.of({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
-- React node views come from `define<Kind>Views(options?)` in the `/react` entry, always plural, even
-  for one node: `defineCodeBlockViews()`, `defineTableOfContentsViews()`. Add them beside the root
-  extension: `union(math(), defineMathViews())`.
+  is that map, as ProseMirror's own `nodeViews` prop is: `nodeSpecs.of({ … })`,
+  `nodeViews.of({ table: (node) => new TableView(node) })`, `nodeComponents.of({ image: ImageView })`.
+  A name given at a higher precedence replaces the one below it; two values for a name at one
+  precedence throw (`core/duplicate-name`).
+- A feature that draws nodes in React has a feature of the same name in its `/react` entry: the root
+  feature plus its views (`import { math } from "@editor-components/math/react"`). The root entry
+  never imports React. Its Markdown rules are part of the feature too (`heading.markdown`), plain
+  data that never loads markdown-it.
 - An extension that has state an app reads exports functions of a state for it, never a mutable
   object.
 - What an app changes while the editor runs (a placeholder, a limit, a data store) is a facet
   value the extension holds in a compartment (`Compartment.define`), read with `facetValue(state,
-  facet)`, never a "configure" command over plugin state. The state's owner reconfigures the
-  compartment (`compartment.reconfigure(state, extension)`, or `useCompartment` under
-  `Editor.Root`); one that can only dispatch (a part under `Editor.Provider`) swaps its facet
-  values in a transaction (`compartment.swap(extension)`), as CodeMirror's `compartment.reconfigure`
-  effect does. `useCompartment` does whichever its editor allows. A plugin reads such a facet as it
-  runs (`facetValue`), not from `ctx.facet` as it is made: `swap` throws for a facet a part read
-  that way. A swap lasts through any reconfigure but of its own compartment.
-- A plugin view reads such a facet in `update`, not only in its constructor: a swap keeps the
-  plugin view, so a value it read once (a presence, a callback) would stay the old one. When the
-  value changes, the view lets go of the old one and takes up the new.
+  facet)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
+  the one way to change it: a command, dispatched like any other, as CodeMirror's
+  `compartment.reconfigure` effect (`useCompartment` in React). Facet values change as the
+  transaction applies; plugins, keys and views once the view's dispatch settles the state
+  (core's `dispatchTransaction` and `Editor.Root` do; a view whose state you keep calls `settle`
+  from `@editor-components/core/binding`).
+- A plugin view reads such a facet in `update`, not only in its constructor: a reconfigure that
+  changes only facet values keeps the plugin view, so a value it read once (a presence, a callback)
+  would stay the old one. When the value changes, the view lets go of the old one and takes up the
+  new.
 - **Construction options are never plugin state.** A reconfigure keeps a plugin's state by its key,
   so an option kept there (`math({ edit })`, a theme) outlives the extension that set it. The
   plugin reads its options from its own closure, or keeps them beside the plugin
@@ -171,17 +172,16 @@ acceptChange(id);
   with a view in no document. It fails on one that throws, makes a state, dispatches or focuses the
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
   reason (`splitListItem`, say). The one throw is a mistake in the calling code, not a command that
-  doesn't apply: `compartment.swap` of an extension that needs a new configuration throws on a dry
-  run too, since no state would ever take it.
+  doesn't apply.
 - One command per action, each named for it (`insertTableLine`, `deleteTableLine`), never one
   command switched by a string argument.
-- Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
+- Commands of several steps compose with `Command.sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
   Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
   applies after another (a heading made a paragraph, then wrapped in a list) is one transform
   instead, so its dry run is right.
 - **Named commands** follow the same rule: core's `enter`, `deleteBackward`, `deleteForward`,
-  `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })`
+  `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })`
   (`toggleHighlight`, `editLink`, `sendMessage`), are values, with methods besides. Other extensions
   extend one with `command.handler(fn)`. Keys bind to the named command, so a key, a button and a
   mobile return key run the same handlers. What a key means besides the command (Enter in a
@@ -199,36 +199,36 @@ acceptChange(id);
 
 ## Keys
 
-Keys are one model: `keymap.of(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
+Keys are one model: `keymap.of(keys)` (prosemirror-keymap's bindings, as a facet), at a precedence.
 A key a higher keymap handles never reaches a lower one.
 
 - **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
   keys, it doesn't write a second send. `command.keys(keys)` binds a named command to other keys in
-  place of its defaults (the highest `bind` wins), and `command.keys([])` takes it off them.
+  place of its defaults (the highest `keys` wins), and `command.keys([])` takes it off them.
 - **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
   `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
   it with `editLink.keys(["Mod-Shift-k"])` and takes it off with `editLink.keys([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
-  `keysOf(state, command)`, so it says the key the host chose.
-- **Unbind a key with `null`**: `withPriority(keymap.of({ Tab: null }), Priority.high)` takes Tab
+  `Command.keysOf(state, command)`, so it says the key the host chose.
+- **Unbind a key with `null`**: `Prec.high(keymap.of({ Tab: null }))` takes Tab
   from every keymap below it, so the browser has it (focus moves on). Modifier order doesn't matter.
   A key that should do nothing at all, the browser's own action included (⌘B in a box without
   bold), is bound to a command that does nothing: `keymap.of({ "Mod-b": () => true })`.
-- **Priority decides who gets a key first**: an open menu's keys are bound at `highest`, a message
+- **Precedence decides who gets a key first**: an open menu's keys are bound at `highest`, a message
   box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
   picks rather than sends: it is above the send.
 - A **key behavior** is a small extension that binds one named command, named
   `<command>On<Key>()` for what it does: `sendOnModEnter()`, `newLineOnEnter()`,
-  `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is not a `define*`,
-  because it adds no feature, only says which key runs one. Compose them with `union`, one per
+  `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is named for its
+  behaviour, not as a feature, because it adds no feature, only says which key runs one. Compose them with `union`, one per
   command, and override one with a bind above it:
-  `union(sendOnModEnter(), withPriority(sendMessage.keys(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+  `union(sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])))`.
   Which blocks and marks a box takes is its schema's (`message({ blocks })`), not its keys'.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
-- A component's own shortcut, while it is mounted, is `useKeymap(keys, { priority })` in React:
-  `useExtension(withPriority(keymap.of(keys), priority))` whose commands are the latest render's.
+- A component's own shortcut, while it is mounted, is `useKeymap(keys, { prec })` in React:
+  `useExtension(prec(keymap.of(keys)))` whose commands are the latest render's.
 - **A key that belongs to an IME composition is the IME's.** In the editor's text, keymaps go
   through `composingKeymap` and a `handleKeyDown` asks `isComposing(view, event)`. A text field of
   its own (a link's, an equation's, find's, an app's title) asks `isComposingKey(event)` first, of
@@ -244,19 +244,19 @@ and are named for what they return:
 | Shape | Returns | Examples |
 |---|---|---|
 | `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
-| `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(view, "heading", { level: 2 })`, `isBlockSelection` |
+| `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 
 A plugin's state changes through effects: `Effect.define<T>()` makes one, a command adds it with
-`addEffects(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
+`Effect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
-A transaction can carry several effects of one kind (`sequence(addComment(a), addComment(b))`), so
+A transaction can carry several effects of one kind (`Command.sequence(addComment(a), addComment(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
-`for (const value of effectValues(tr, addEffect)) …`. Only a kind
+`for (const value of Effect.valuesOf(tr, addEffect)) …`. Only a kind
 declared to set one whole value, `Effect.define<T>()`, may be read last-wins with
-`effectValues(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
+`Effect.valuesOf(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
@@ -289,7 +289,7 @@ plugin state for a view or a hook to compare with the last one it saw.
 ```ts
 // The package: the command dispatches the effect, and nothing stores it.
 export const toolbarFocusRequested = Effect.define<null>();
-dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
+dispatch(Effect.add(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
 onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
@@ -334,7 +334,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   returns an object has a named return type `Use<Feature>`: `useBubbleMenu(options?): UseBubbleMenu`.
 - A hook or part inside a node view reads the node it is in from context, never from a `nodeProps`
   prop: `useNodeProps()` gives react-prosemirror's `nodeProps` to anything inside a component that
-  `defineNodeComponents` draws. It takes only its options: `useCodeBlock()`, `useMediaBlock()`,
+  `nodeComponents` draws. It takes only its options: `useCodeBlock()`, `useMediaBlock()`,
   `useTableOfContents(options?)`.
 - A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
   re-renders only when what it selected changes.
@@ -475,7 +475,7 @@ boundary can switch on it rather than on its words, which may change in any rele
   `Error` for a mistake in how the editor is put together (a hook outside its part, an extension
   missing). An error that comes from somewhere else (a completion source's, KaTeX's) is passed on as
   it is, or as the `cause` of one of ours.
-- **Catch by code:** `isEditorError(error, "core/cant-swap")`.
+- **Catch by code:** `error.code === "core/duplicate-name"`.
 - **A warning is `logWarning(code, message)`**: `console.warn` with the code after the words. Only
   for a mistake that doesn't stop the editor, and only in development
   (`process.env.NODE_ENV !== "production"`). An error the editor recovers from but a person should

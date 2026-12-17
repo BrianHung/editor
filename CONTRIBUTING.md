@@ -166,7 +166,7 @@ npx changeset
   `major`, and a breaking change starts with "Breaking:" and says what to do instead. From 1.0:
   semver's own.
 - **The words.** One or two sentences in the words of someone using the package: what it does now,
-  not how it was built. Name the API (`defineX`, `--editor-x`, `data-x`).
+  not how it was built. Name the API (`heading()`, `--editor-x`, `data-x`).
 - **Describe where things end up.** If your change alters something an unreleased changeset
   describes, edit that changeset (or replace it) rather than adding one that undoes it: the
   changelog should read as what the release contains, not as its history. Before each release the
