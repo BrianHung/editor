@@ -16,7 +16,7 @@ import {
   type MarksOf,
   type Part,
   makeExtension,
-  nodeOf,
+  treeOf,
   type Facet,
   defineFacet,
   outputOf,
@@ -114,7 +114,7 @@ function entriesOf<S>(map: SpecMap<S>): [string, S][] {
 
 /** One extension of the parts of several. */
 const flat = <Nodes extends string, Marks extends string>(extensions: Extension[]): Extension<Nodes, Marks> =>
-  makeExtension({ parts: extensions.flatMap((e) => nodeOf(e).parts ?? []), children: null, priority: undefined });
+  makeExtension({ parts: extensions.flatMap((e) => treeOf(e).parts ?? []), children: null, priority: undefined });
 
 /** Node types from a spec map, in its order. */
 export function defineNodes<const S extends SpecMap<NodeSpec>>(specs: S): Extension<NamesOf<S>> {
@@ -154,7 +154,7 @@ export class Compartment {
     let found: Extension | undefined;
     const walk = (ext: Extension) => {
       if (found) return;
-      const node = nodeOf(ext);
+      const node = treeOf(ext);
       if (node.compartment === this) return void (found = node.children?.[0]);
       // Into what a compartment holds now, as `flatten` does, so one swapped in is found.
       const held = node.compartment && contents.get(node.compartment);
@@ -209,7 +209,7 @@ export const defineCompartment = (name?: string): Compartment => Compartment.def
 export function flatten(extension: Extension, contents: ReadonlyMap<Compartment, Extension> = new Map()): Part[] {
   const out: { part: Part; priority: Priority; order: number }[] = [];
   const walk = (ext: Extension, inherited: Priority) => {
-    const node = nodeOf(ext);
+    const node = treeOf(ext);
     const priority = node.priority ?? inherited;
     for (const part of node.parts ?? []) out.push({ part, priority, order: out.length });
     const held = node.compartment && contents.get(node.compartment);
@@ -250,15 +250,15 @@ export interface ResolveExtensionOptions {
 type Bindings = Readonly<Record<string, Command | null>>;
 
 /** What one configuration made, by part, for the next configuration of its editor to reuse. */
-export interface Made {
+export interface ConfigurationOutput {
   /** The parts it was made from, highest priority first. */
   parts: readonly Part[];
   /** What each part made, with the facets it read. */
-  plugins: ReadonlyMap<Part, PartMade<Plugin>>;
-  rules: ReadonlyMap<Part, PartMade<InputRule>>;
-  bindings: ReadonlyMap<Part, PartMade<Bindings>>;
+  plugins: ReadonlyMap<Part, PartOutput<Plugin>>;
+  rules: ReadonlyMap<Part, PartOutput<InputRule>>;
+  bindings: ReadonlyMap<Part, PartOutput<Bindings>>;
   /** Each keymap's plugin, with the bindings and the keys it kept. */
-  keymaps: ReadonlyMap<Part, KeymapMade>;
+  keymaps: ReadonlyMap<Part, KeymapOutput>;
   /** The keys each command is bound to once higher keymaps' `null`s took theirs, for `keysOf`. */
   commandKeys: ReadonlyMap<Command, ReadonlySet<string>>;
   /** The one input-rules plugin and the one node-views plugin, with what each was made from. */
@@ -268,14 +268,14 @@ export interface Made {
 }
 
 /** A keymap's plugin, with the bindings it was made from and the keys it kept (null for all of them). */
-interface KeymapMade {
+interface KeymapOutput {
   from: Bindings;
   left: string | null;
   plugin: Plugin;
 }
 
 /** What a part made, with the inputs of the facets it read while making it. */
-interface PartMade<T> {
+interface PartOutput<T> {
   out: readonly T[];
   read: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>;
 }
@@ -329,7 +329,7 @@ export function resolveExtension<E extends Extension>(
     return { schema: typed<E>(schema), plugins: [...before.plugins], components: before.made.components };
   const old = before?.made;
   const { values, ctx, once } = partMaker(schema, groups);
-  const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
+  const made = { plugins: new Map<Part, PartOutput<Plugin>>(), rules: new Map<Part, PartOutput<InputRule>>(), bindings: new Map<Part, PartOutput<Bindings>>() };
   const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
   const commandKeys = new Map<Command, Set<string>>();
   const pluginList: Plugin[] = [];
@@ -407,7 +407,7 @@ function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, 
     },
   };
   /** What `part` makes: what it made last time while the facets it read are unchanged, recorded in `into`. */
-  const once = <T>(had: PartMade<T> | undefined, into: Map<Part, PartMade<T>>, part: Part, make: () => T[]): readonly T[] => {
+  const once = <T>(had: PartOutput<T> | undefined, into: Map<Part, PartOutput<T>>, part: Part, make: () => T[]): readonly T[] => {
     if (!had || ![...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) {
       const read = new Map<Facet<unknown, unknown>, readonly Part[]>();
       reading = read;
@@ -428,7 +428,7 @@ function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, 
  * lower ones): the one it had while its bindings and what they leave out are the same. Records the
  * keys each command kept in `commandKeys`.
  */
-function resolveKeymap(bindings: Bindings, had: KeymapMade | undefined, unbound: Set<string>, commandKeys: Map<Command, Set<string>>): KeymapMade {
+function resolveKeymap(bindings: Bindings, had: KeymapOutput | undefined, unbound: Set<string>, commandKeys: Map<Command, Set<string>>): KeymapOutput {
   const kept = Object.entries(bindings).filter((entry): entry is [string, Command] => !!entry[1] && !unbound.has(normalizeKey(entry[0])));
   const left = kept.length === Object.keys(bindings).length ? null : kept.map(([key]) => key).join(" ");
   for (const [key, command] of kept) commandKeys.set(command, (commandKeys.get(command) ?? new Set()).add(key));
@@ -437,13 +437,13 @@ function resolveKeymap(bindings: Bindings, had: KeymapMade | undefined, unbound:
 }
 
 /** The one input-rules plugin, the one it was while the rules are the same. */
-function resolveRules(had: Made["rulesPlugin"], rules: readonly InputRule[]): Made["rulesPlugin"] {
+function resolveRules(had: ConfigurationOutput["rulesPlugin"], rules: readonly InputRule[]): ConfigurationOutput["rulesPlugin"] {
   if (!rules.length) return null;
   return had && sameItems(had.from, rules) ? had : { from: rules, plugin: inputRulesPlugin({ rules }) };
 }
 
 /** The one node-views plugin, the one it was while the views are the same. */
-function resolveViews(had: Made["viewsPlugin"], views: Readonly<Record<string, NodeViewConstructor>>): Made["viewsPlugin"] {
+function resolveViews(had: ConfigurationOutput["viewsPlugin"], views: Readonly<Record<string, NodeViewConstructor>>): ConfigurationOutput["viewsPlugin"] {
   if (!Object.keys(views).length) return null;
   return had && sameRecord(had.from, views) ? had : { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
 }

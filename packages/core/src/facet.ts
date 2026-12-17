@@ -1,7 +1,7 @@
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
 import { editorError } from "./diagnostic";
-import type { Compartment, Made } from "./config";
+import type { Compartment, ConfigurationOutput } from "./config";
 
 // The configuration system, as CodeMirror's: extensions are trees of facet inputs, resolved into one
 // value per facet, with compartments that can be swapped while the editor runs.
@@ -37,7 +37,7 @@ export interface Part {
 }
 
 /** An extension's contents, kept in a WeakMap so its type stays opaque. */
-export interface ExtensionNode {
+export interface ExtensionTree {
   readonly parts: readonly Part[] | null;
   readonly children: readonly Extension[] | null;
   readonly priority: Priority | undefined;
@@ -45,18 +45,20 @@ export interface ExtensionNode {
   readonly compartment?: Compartment | undefined;
 }
 
-const contents = new WeakMap<Extension, ExtensionNode>();
+const contents = new WeakMap<Extension, ExtensionTree>();
 
-export function makeExtension<Nodes extends string = never, Marks extends string = never>(node: ExtensionNode): Extension<Nodes, Marks> {
+/** An opaque extension holding `tree`. Core's own plumbing: no entry point exports it. */
+export function makeExtension<Nodes extends string = never, Marks extends string = never>(tree: ExtensionTree): Extension<Nodes, Marks> {
   const extension: Extension<Nodes, Marks> = Object.freeze({});
-  contents.set(extension, node);
+  contents.set(extension, tree);
   return extension;
 }
 
-export function nodeOf(extension: Extension): ExtensionNode {
-  const node = contents.get(extension);
-  if (!node) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of(), a define* function or union().", { kind: TypeError });
-  return node;
+/** The tree `extension` holds; throws for anything else. Core's own plumbing, like `makeExtension`. */
+export function treeOf(extension: Extension): ExtensionTree {
+  const tree = contents.get(extension);
+  if (!tree) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of() or union().", { kind: TypeError });
+  return tree;
 }
 
 /** Several extensions as one. Their order is kept inside each priority. */
@@ -66,7 +68,7 @@ export function union<const E extends readonly Extension[]>(...extensions: E): E
 
 /** `extension` at another priority, for the parts in it that set none of their own. */
 export function withPriority<E extends Extension>(extension: E, priority: Priority): Extension<NodesOf<E>, MarksOf<E>> {
-  return makeExtension({ ...nodeOf(extension), priority });
+  return makeExtension({ ...treeOf(extension), priority });
 }
 
 /** Options for `Facet.define`. */
@@ -180,7 +182,7 @@ export interface Built {
   given: ReadonlyMap<Compartment, Extension>;
   plugins: readonly Plugin[];
   /** What this configuration made, which the editor's next configuration reuses. */
-  made: Made;
+  made: ConfigurationOutput;
 }
 
 /** What transactions swapped into a configuration's compartments, and the facet values that gives. */
@@ -202,7 +204,7 @@ export function configuration(
   root: Extension,
   contents: ReadonlyMap<Compartment, Extension>,
   given: ReadonlyMap<Compartment, Extension>,
-  made: Made,
+  made: ConfigurationOutput,
   swap: (built: Built, tr: Transaction, swapped: Swapped | null) => Swapped | null,
 ): Built {
   // `state.reconfigure` hands a new configuration's plugin the old one's state, by key: start afresh.
