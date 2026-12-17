@@ -6,7 +6,7 @@ import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block
 import { Editor, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import { BlockHandle } from "@/components/ui/block-handle";
-import { onBlock, useBlockMenu } from "@/components/ui/block-menu";
+import { onBlock, useBlockMenu } from "@/components/ui/block-menu-state";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 

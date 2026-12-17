@@ -3,7 +3,8 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { Editor, usePortalContainer } from "@editor-components/react";
-import { AutocompleteMenu, useAutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { useAutocompleteMenu } from "@/components/ui/autocomplete-menu-state";
 import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
 
 const extension = union(defineBasicExtension(), definePlaceholder({ text: "Type '/' for the block picker" }));

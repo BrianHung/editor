@@ -7,9 +7,6 @@ import * as api from "@/docs/api";
 import source from "@/registry/block-menu.tsx?raw";
 import blockMenuStateSource from "@/registry/block-menu-state.tsx?raw";
 import blockMenuSectionsSource from "@/registry/block-menu-sections.tsx?raw";
-import blockMenuPartsSource from "@/registry/block-menu-parts.tsx?raw";
-import blockMenuCodeSource from "@/registry/block-menu-code.tsx?raw";
-import blockMenuMoveToSource from "@/registry/block-menu-move-to.tsx?raw";
 import { BlockMenuDemo } from "@/pages/examples/block-menu/demo";
 import demo from "@/pages/examples/block-menu/demo.tsx?raw";
 
@@ -27,7 +24,7 @@ The menu the [Block Handle](/docs/block-handle/) opens, and a code block's ⋯ b
 
 <PackageManagers dlx="shadcn@latest add @editor/block-menu" />
 
-Adds `components/ui/block-menu.tsx`, with its state (`block-menu-state.tsx`) and rows (`block-menu-sections.tsx`, `block-menu-parts.tsx`, `block-menu-code.tsx` and `block-menu-move-to.tsx`), and installs the packages and items they use.
+Adds `components/ui/block-menu.tsx`, with its state (`block-menu-state.tsx`) and rows (`block-menu-sections.tsx`), and installs the packages and items they use.
 
 </TabPanel>
 
@@ -47,9 +44,6 @@ Adds `components/ui/block-menu.tsx`, with its state (`block-menu-state.tsx`) and
   <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={source} />
   <Code title="components/ui/block-menu-state.tsx" label="block-menu-state.tsx" code={blockMenuStateSource} />
   <Code title="components/ui/block-menu-sections.tsx" label="block-menu-sections.tsx" code={blockMenuSectionsSource} />
-  <Code title="components/ui/block-menu-parts.tsx" label="block-menu-parts.tsx" code={blockMenuPartsSource} />
-  <Code title="components/ui/block-menu-code.tsx" label="block-menu-code.tsx" code={blockMenuCodeSource} />
-  <Code title="components/ui/block-menu-move-to.tsx" label="block-menu-move-to.tsx" code={blockMenuMoveToSource} />
 </CodeTabs>
 
 <RegistryNeeds items="block-menu" />
@@ -86,7 +80,8 @@ It needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has; 
 
 ```tsx
 import { EditorMenuItem } from "@/components/ui/editor-menu";
-import { BlockActionsButton, BlockMenuItems, useBlockMenu } from "@/components/ui/block-menu";
+import { BlockActionsButton, BlockMenuItems } from "@/components/ui/block-menu";
+import { useBlockMenu } from "@/components/ui/block-menu-state";
 
 function AskAI() {
   const { block } = useBlockMenu();

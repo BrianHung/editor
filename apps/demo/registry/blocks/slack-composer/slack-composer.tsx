@@ -46,7 +46,7 @@ import {
 } from "@/components/ui/formatting-toolbar";
 import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
-import { MenuPlacement } from "@/components/ui/autocomplete-menu";
+import { MenuPlacement } from "@/components/ui/menu-placement";
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { StylePortal } from "@/components/ui/style-portal";
 import { Directory, SlackMenus, slackSource } from "./slack-menus";

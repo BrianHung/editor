@@ -128,7 +128,8 @@ const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [comm
 For an empty state, placeholder rows, a footer or another popover, arrange the parts yourself:
 
 ```tsx
-import { AutocompleteMenu, MenuRow } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { MenuRow } from "@/components/ui/autocomplete-row";
 
 <AutocompleteMenu.Root trigger="/" openWhenEmpty openWhilePending>
   <AutocompleteMenu.Positioner>

@@ -4,16 +4,12 @@ import { Popover } from "@base-ui/react/popover";
 import type { CompletionOption, CompletionSection } from "@editor-components/autocomplete";
 import { Autocomplete, type CompletionGroup, useCompletionPreview } from "@editor-components/autocomplete/react";
 import { useIsomorphicLayoutEffect, useMergedRef, usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, type ComponentRef, createContext, Fragment, forwardRef, type ReactNode, useContext } from "react";
+import { type ComponentProps, createContext, Fragment, type ReactNode, useContext } from "react";
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuEnter, menuItem, useScrollFade } from "@/components/ui/editor-menu";
 import { type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { cn } from "@/lib/utils";
-
-export { type AutocompleteMenuRootProps, useAutocompleteMenu } from "@/components/ui/autocomplete-menu-state";
-export { EnterHint, Match, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
-export { MenuPlacement, type MenuPlacementProps } from "@/components/ui/menu-placement";
 
 /** The part of a menu that scrolls: its list. */
 const scrollingList = (menu: HTMLElement) => menu.querySelector<HTMLElement>("[data-slot=autocomplete-list]");
@@ -79,7 +75,7 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
  * its list scrolling with faded edges where a style fades them. Put it in `Positioner`, or in a
  * popover of your own. `data-slot="autocomplete-menu"`.
  */
-const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Popup({ menu, className, ...props }, forwarded) {
+function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPopupProps) {
   const { setCard } = useAutocompleteMenuState("Popup");
   const fade = useScrollFade(scrollingList);
   const ref = useMergedRef(useMergedRef(setCard, fade), forwarded);
@@ -87,16 +83,16 @@ const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Po
     <div
       data-slot="autocomplete-menu"
       data-menu={menu}
-      {...props}
       ref={ref}
       className={cn(
         "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
         "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
         className,
       )}
+      {...props}
     />
   );
-});
+}
 
 /** Props for `AutocompleteMenu.List`. */
 export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuCompletion> extends Omit<Autocomplete.ListProps, "children"> {
@@ -119,7 +115,6 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
   return (
     <Columns.Provider value={columns}>
       <Autocomplete.List
-        {...props}
         columns={columns}
         data-arrowed={(arrowed && !pointer) || undefined}
         onMouseMove={(e) => {
@@ -130,6 +125,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
           "min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:p-0",
           className,
         )}
+        {...props}
       >
         {typeof children === "function" || children === undefined ? <Collection<C>>{children}</Collection> : children}
       </Autocomplete.List>
@@ -215,29 +211,28 @@ export type AutocompleteMenuItemProps = Omit<Autocomplete.ItemProps, "index">;
  * One option's row, in `List`'s `children`: highlighted by the keys or the pointer, picked by a click.
  * Its content is yours: `MenuRow`, or a row of your own.
  */
-const Item = forwardRef<ComponentRef<typeof Autocomplete.Item>, AutocompleteMenuItemProps>(function Item({ className, ...props }, ref) {
+function Item({ className, ...props }: AutocompleteMenuItemProps) {
   const { list, pointer } = useAutocompleteMenuState("Item");
   const index = useContext(ItemIndex);
   if (index === null) throw new Error("<AutocompleteMenu.Item> must be rendered by <AutocompleteMenu.List>.");
   return (
     <Autocomplete.Item
-      ref={ref}
-      {...props}
-      index={index}
       data-focus-visible={(!pointer && index === list.highlighted) || undefined}
       className={cn(menuItem, className)}
+      {...props}
+      index={index}
     />
   );
-});
+}
 
 const status =
   "my-(--editor-menu-padding-block) mx-(--editor-menu-padding-inline) flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
-const Empty = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Empty({ className, children, ...props }, ref) {
+function Empty({ className, children, ...props }: ComponentProps<"div">) {
   useAutocompleteMenuState("Empty");
-  return <Autocomplete.Status ref={ref} {...props} empty={children} className={cn(status, className)} />;
-});
+  return <Autocomplete.Status className={cn(status, className)} {...props} empty={children} />;
+}
 
 /** Props for `AutocompleteMenu.Pending`. */
 export interface AutocompleteMenuPendingProps extends ComponentProps<"div"> {
@@ -249,7 +244,7 @@ export interface AutocompleteMenuPendingProps extends ComponentProps<"div"> {
  * Shown while a source is answering: after `List` while nothing is listed yet, or, with `section`,
  * at the end of that section: `<MenuSkeleton />`. Needs `openWhilePending` on the `Root`.
  */
-const Pending = forwardRef<HTMLDivElement, AutocompleteMenuPendingProps>(function Pending({ section, className, children, ...props }, ref) {
+function Pending({ section, className, children, ...props }: AutocompleteMenuPendingProps) {
   const { setPending } = useAutocompleteMenuState("Pending");
   useIsomorphicLayoutEffect(() => {
     if (!section) return;
@@ -257,28 +252,27 @@ const Pending = forwardRef<HTMLDivElement, AutocompleteMenuPendingProps>(functio
     return () => setPending(null);
   }, [section, children, setPending]);
   if (section) return null;
-  return <Autocomplete.Status ref={ref} {...props} pending={children} className={cn(status, className)} />;
-});
+  return <Autocomplete.Status className={cn(status, className)} {...props} pending={children} />;
+}
 
 /**
  * Below the list, outside its scroll, with a line over it: a `CloseItem`, or anything of yours
  * (`useAutocompleteMenu().close` closes the list). Hidden while it has nothing to show.
  */
-const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Footer({ className, ...props }, ref) {
+function Footer({ className, ...props }: ComponentProps<"div">) {
   const { bare } = useAutocompleteMenuState("Footer");
   return (
     <div
-      ref={ref}
       data-slot="autocomplete-menu-footer"
-      {...props}
       className={cn(
         "flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) empty:hidden",
         bare && "border-t-0",
         className,
       )}
+      {...props}
     />
   );
-});
+}
 
 /** Props for `AutocompleteMenu.CloseItem`. */
 export interface AutocompleteMenuCloseItemProps extends AutocompleteMenuItemProps {
@@ -290,21 +284,17 @@ export interface AutocompleteMenuCloseItemProps extends AutocompleteMenuItemProp
  * The row of the option that closes the list, where its source sets `closeOption`, in `Footer`:
  * alone while nothing matches. "Close menu", and `esc` at its end. Nothing without `closeOption`.
  */
-const CloseItem = forwardRef<ComponentRef<typeof Autocomplete.CloseItem>, AutocompleteMenuCloseItemProps>(function CloseItem(
-  { hint, className, children, onMouseMove, ...props },
-  ref,
-) {
+function CloseItem({ hint, className, children, onMouseMove, ...props }: AutocompleteMenuCloseItemProps) {
   const { list, pointer, setPointer } = useAutocompleteMenuState("CloseItem");
   return (
     <Autocomplete.CloseItem
-      ref={ref}
-      {...props}
       data-focus-visible={(!pointer && list.highlighted === list.options.length) || undefined}
       onMouseMove={(e) => {
         if (e.movementX || e.movementY) setPointer(true);
         onMouseMove?.(e);
       }}
       className={cn(menuItem, className)}
+      {...props}
     >
       <span className="flex-1 truncate">{children}</span>
       {hint && (
@@ -314,7 +304,7 @@ const CloseItem = forwardRef<ComponentRef<typeof Autocomplete.CloseItem>, Autoco
       )}
     </Autocomplete.CloseItem>
   );
-});
+}
 
 /**
  * The highlighted option's `preview`, beside the card and centered on its row, where a style shows
@@ -322,26 +312,25 @@ const CloseItem = forwardRef<ComponentRef<typeof Autocomplete.CloseItem>, Autoco
  * first move through the rows, by the arrows or the pointer, as Notion's does: a menu just opened
  * shows only its rows.
  */
-const Preview = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Preview({ className, ...props }, ref) {
+function Preview({ className, style, ...props }: ComponentProps<"div">) {
   const { list, open, card } = useAutocompleteMenuState("Preview");
   const { preview, top } = useCompletionPreview(card, { open, highlighted: list.highlighted, preview: list.highlightedOption?.completion.preview });
   if (!preview || top === null) return null;
   return (
     <div
-      ref={ref}
       aria-hidden
       data-slot="menu-preview"
-      {...props}
       className={cn(
         "absolute left-[calc(100%+var(--editor-menu-preview-gap,0.5rem))] w-[var(--editor-menu-preview-width,15rem)] -translate-y-1/2 rounded-[var(--editor-menu-preview-radius,var(--editor-menu-radius))] border-[length:var(--editor-menu-preview-border-width,var(--editor-menu-border-width))] border-editor-menu-border bg-[var(--editor-menu-preview-background,var(--editor-menu-background))] p-[var(--editor-menu-preview-padding,0.5rem)] text-[var(--editor-menu-preview-foreground,var(--editor-menu-foreground))] [box-shadow:var(--editor-menu-preview-shadow,var(--editor-menu-shadow))] [display:var(--editor-menu-preview-display,none)]",
         className,
       )}
-      style={{ top }}
+      style={{ ...style, top }}
+      {...props}
     >
       {preview}
     </div>
   );
-});
+}
 
 /** Props for `AutocompleteMenu`. */
 export interface AutocompleteMenuProps<C extends MenuCompletion = MenuCompletion> extends Pick<AutocompleteMenuRootProps, "trigger"> {

@@ -17,7 +17,7 @@ const cellButton =
  * menu's background, and today's number in the accent. Takes every `DayPicker` prop: `mode="single"`,
  * `selected`, `onSelect`, `locale`.
  */
-function Calendar({ className, classNames, showOutsideDays = true, locale, components, ...props }: ComponentProps<typeof DayPicker>) {
+function EditorCalendar({ className, classNames, showOutsideDays = true, locale, components, ...props }: ComponentProps<typeof DayPicker>) {
   const defaults = getDefaultClassNames();
   return (
     <DayPicker
@@ -52,14 +52,14 @@ function Calendar({ className, classNames, showOutsideDays = true, locale, compo
         hidden: cn("invisible", defaults.hidden),
         ...classNames,
       }}
-      components={{ Root: CalendarRoot, Chevron: CalendarChevron, DayButton: CalendarDayButton, ...components }}
+      components={{ Root: CalendarRoot, Chevron: CalendarChevron, DayButton: EditorCalendarDayButton, ...components }}
       {...props}
     />
   );
 }
 
 function CalendarRoot({ className, rootRef, ...props }: ComponentProps<CustomComponents["Root"]>) {
-  return <div data-slot="calendar" ref={rootRef} className={className} {...props} />;
+  return <div data-slot="editor-calendar" ref={rootRef} className={className} {...props} />;
 }
 
 function CalendarChevron({ className, orientation }: ComponentProps<CustomComponents["Chevron"]>) {
@@ -67,8 +67,8 @@ function CalendarChevron({ className, orientation }: ComponentProps<CustomCompon
   return <Icon className={cn("size-3.5", className)} />;
 }
 
-/** A day of the `Calendar`: the picked one, or a range's ends, in the accent, the days between on a band; focus follows the keyboard's day. */
-function CalendarDayButton({ className, day, modifiers, ...props }: ComponentProps<typeof DayButton>) {
+/** A day of the `EditorCalendar`: the picked one, or a range's ends, in the accent, the days between on a band; focus follows the keyboard's day. */
+function EditorCalendarDayButton({ className, day, modifiers, ...props }: ComponentProps<typeof DayButton>) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (modifiers.focused) ref.current?.focus();
@@ -95,4 +95,4 @@ function CalendarDayButton({ className, day, modifiers, ...props }: ComponentPro
   );
 }
 
-export { Calendar, CalendarDayButton };
+export { EditorCalendar, EditorCalendarDayButton };

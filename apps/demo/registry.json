@@ -164,7 +164,8 @@
         "@editor/color-menu",
         "@editor/color-palette",
         "@editor/editor-icons",
-        "@editor/editor-tooltip"
+        "@editor/editor-tooltip",
+        "@editor/autocomplete-row"
       ],
       "files": [
         {
@@ -185,7 +186,7 @@
         "@editor-components/react",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/editor-icons", "@editor/autocomplete-row"],
       "files": [
         {
           "path": "registry/mention-menu.tsx",
@@ -199,7 +200,7 @@
       "title": "Emoji Menu",
       "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs defineEmoji.",
       "dependencies": ["@editor-components/autocomplete", "@editor-components/emoji", "emoji-components"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/autocomplete-row"],
       "files": [
         {
           "path": "registry/emoji-menu.tsx",
@@ -255,7 +256,16 @@
       "title": "Block Handle",
       "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu, also with ⌘/ from the text. Parts (Root, Positioner, Add, Menu, Drag, MenuContent) on @editor-components/block-handle's, for a menu of your own; Block Menu by default.",
       "dependencies": ["@base-ui/react", "@editor-components/block-handle", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/block-menu", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/block-menu",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "@editor/block-menu-state",
+        "@editor/block-menu-sections"
+      ],
       "files": [
         {
           "path": "registry/block-handle.tsx",
@@ -314,18 +324,6 @@
       "files": [
         {
           "path": "registry/block-menu-sections.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/block-menu-parts.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/block-menu-code.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/block-menu-move-to.tsx",
           "type": "registry:ui"
         }
       ]
@@ -445,15 +443,15 @@
       ]
     },
     {
-      "name": "calendar",
+      "name": "editor-calendar",
       "type": "registry:ui",
-      "title": "Calendar",
+      "title": "Editor Calendar",
       "description": "A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's menu tokens.",
       "dependencies": ["react-day-picker"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
       "files": [
         {
-          "path": "registry/calendar.tsx",
+          "path": "registry/editor-calendar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -464,7 +462,7 @@
       "title": "Date Picker",
       "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs defineMentions, and defineDateMentions and defineDateMentionViews from @editor-components/mentions/dates and /react.",
       "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/calendar", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-calendar", "@editor/editor-icons"],
       "files": [
         {
           "path": "registry/date-picker.tsx",
@@ -688,7 +686,7 @@
       "title": "Paste Menu",
       "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
       "dependencies": ["@editor-components/autocomplete", "@editor-components/extensions", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/autocomplete-menu", "@editor/editor-icons", "utils"],
+      "registryDependencies": ["@editor/init", "@editor/autocomplete-menu", "@editor/editor-icons", "utils", "@editor/autocomplete-row"],
       "files": [
         {
           "path": "registry/paste-menu.tsx",
@@ -807,18 +805,19 @@
       "title": "Page Header",
       "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
       "dependencies": ["@base-ui/react", "@editor-components/page", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "@editor/editor-menu", "@editor/emoji-picker", "@editor/media-controls"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "@editor/emoji-picker",
+        "@editor/media-controls",
+        "button",
+        "popover"
+      ],
       "files": [
         {
           "path": "registry/page-header.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/page-header-pickers.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/page-settings-menu.tsx",
           "type": "registry:ui"
         }
       ]
@@ -928,7 +927,8 @@
         "@editor/emoji-menu",
         "@editor/link-popover",
         "@editor/editor-icons",
-        "button"
+        "button",
+        "@editor/menu-placement"
       ],
       "files": [
         {
@@ -1284,7 +1284,9 @@
         "@editor/slash-menu",
         "@editor/style-portal",
         "@editor/user-avatar",
-        "@editor/block-menu"
+        "@editor/block-menu",
+        "@editor/autocomplete-row",
+        "@editor/block-menu-sections"
       ],
       "css": {
         "@import \"@editor-components/react/styles/notion.css\"": {}
@@ -1404,7 +1406,9 @@
         "@editor/mention-menu",
         "@editor/message-composer",
         "@editor/sample-data",
-        "@editor/style-portal"
+        "@editor/style-portal",
+        "@editor/autocomplete-row",
+        "@editor/menu-placement"
       ],
       "css": {
         "@import \"@editor-components/react/styles/slack.css\"": {}
@@ -1457,7 +1461,8 @@
         "@editor/style-portal",
         "@editor/editor-tooltip",
         "@editor/mention-chip",
-        "@editor/model-menu"
+        "@editor/model-menu",
+        "@editor/autocomplete-row"
       ],
       "css": {
         "@import \"@editor-components/react/styles/chatgpt.css\"": {}
@@ -1515,7 +1520,8 @@
         "@editor/style-portal",
         "@editor/editor-tooltip",
         "@editor/mention-chip",
-        "@editor/model-menu"
+        "@editor/model-menu",
+        "@editor/autocomplete-row"
       ],
       "css": {
         "@import \"@editor-components/react/styles/claude.css\"": {}

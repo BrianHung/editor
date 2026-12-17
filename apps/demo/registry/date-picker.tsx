@@ -18,7 +18,7 @@ import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/r
 import { useEditorState, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useId, useMemo } from "react";
 import type { DateRange } from "react-day-picker";
-import { Calendar } from "@/components/ui/calendar";
+import { EditorCalendar } from "@/components/ui/editor-calendar";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -151,7 +151,7 @@ function SelectRow({
  * The picker for a date mention, as Notion's: a click on one, Enter while one is selected, or `/date`
  * opens it under the mention (Alt+↓ beside one too, for mentions that aren't selectable). At its top
  * the date written out, with a field for its time while it has one; under it shadcn's Base UI
- * Calendar, which picks a range while the date has an end; then switches for an end date and for
+ * EditorCalendar, which picks a range while the date has an end; then switches for an end date and for
  * times, and selects for the format and, with times, the time zone. Arrows move between days, Enter
  * picks, Tab goes through the rest, and Escape gives focus back to the text. A day picked for a date
  * with neither an end nor a time closes it; otherwise it stays open while you change the rest.
@@ -255,7 +255,7 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
   // Keyed by the mention, so another mention's picker opens on its own month, and one calendar
   // stays as an end or times come and go, focus where it was.
   return end ? (
-    <Calendar
+    <EditorCalendar
       key={pos}
       mode="range"
       required
@@ -266,7 +266,7 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
       autoFocus
     />
   ) : (
-    <Calendar
+    <EditorCalendar
       key={pos}
       mode="single"
       required

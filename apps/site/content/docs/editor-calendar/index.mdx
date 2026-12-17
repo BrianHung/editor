@@ -1,12 +1,12 @@
 ---
-title: Calendar
+title: Editor Calendar
 description: A month of days to pick from, drawn with the editor's menu tokens.
 ---
 
 import * as api from "@/docs/api";
-import source from "@/registry/calendar.tsx?raw";
-import { CalendarDemo } from "@/pages/examples/calendar/demo";
-import demo from "@/pages/examples/calendar/demo.tsx?raw";
+import source from "@/registry/editor-calendar.tsx?raw";
+import { CalendarDemo } from "@/pages/examples/editor-calendar/demo";
+import demo from "@/pages/examples/editor-calendar/demo.tsx?raw";
 
 <ComponentPreview code={demo}>
   <CalendarDemo />
@@ -20,9 +20,9 @@ shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with 
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add @editor/calendar" />
+<PackageManagers dlx="shadcn@latest add @editor/editor-calendar" />
 
-Adds `components/ui/calendar.tsx` and installs the packages and items it uses.
+Adds `components/ui/editor-calendar.tsx` and installs the packages and items it uses.
 
 </TabPanel>
 
@@ -32,17 +32,17 @@ Adds `components/ui/calendar.tsx` and installs the packages and items it uses.
 
 <Step title="Install the packages.">
 
-<RegistryInstall items="calendar" />
+<RegistryInstall items="editor-calendar" />
 
 </Step>
 
 <Step title="Copy and paste the following code into your project.">
 
 <CodeTabs collapse={10}>
-  <Code title="components/ui/calendar.tsx" label="calendar.tsx" code={source} />
+  <Code title="components/ui/editor-calendar.tsx" label="editor-calendar.tsx" code={source} />
 </CodeTabs>
 
-<RegistryNeeds items="calendar" />
+<RegistryNeeds items="editor-calendar" />
 
 </Step>
 
@@ -58,11 +58,11 @@ Adds `components/ui/calendar.tsx` and installs the packages and items it uses.
 
 ```tsx
 import { useState } from "react";
-import { Calendar } from "@/components/ui/calendar";
+import { EditorCalendar } from "@/components/ui/editor-calendar";
 
 export function DueDate() {
   const [day, setDay] = useState<Date | undefined>();
-  return <Calendar mode="single" selected={day} onSelect={setDay} />;
+  return <EditorCalendar mode="single" selected={day} onSelect={setDay} />;
 }
 ```
 
@@ -71,19 +71,19 @@ It takes every `DayPicker` prop from react-day-picker: `mode="range"`, `locale`,
 ## Anatomy
 
 ```tsx
-import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
+import { EditorCalendar, EditorCalendarDayButton } from "@/components/ui/editor-calendar";
 
-<Calendar mode="single" components={{ DayButton: CalendarDayButton }} />;
+<EditorCalendar mode="single" components={{ DayButton: EditorCalendarDayButton }} />;
 ```
 
-`CalendarDayButton` is each day's button, which `Calendar` uses by default: the picked day, or a range's ends, in the accent, the days between on a band. Replace it through `components` to draw days your own way.
+`EditorCalendarDayButton` is each day's button, which `EditorCalendar` uses by default: the picked day, or a range's ends, in the accent, the days between on a band. Replace it through `components` to draw days your own way.
 
 ## API Reference
 
-`Calendar` takes [react-day-picker's props](https://daypicker.dev/api/type-aliases/DayPickerProps); `className` and `classNames` add to its own.
+`EditorCalendar` takes [react-day-picker's props](https://daypicker.dev/api/type-aliases/DayPickerProps); `className` and `classNames` add to its own.
 
 ### CSS variables
 
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
 
-<CssVariables page="calendar" />
+<CssVariables page="editor-calendar" />

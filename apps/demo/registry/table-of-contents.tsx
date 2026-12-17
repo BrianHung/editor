@@ -3,7 +3,6 @@
 import { resolveColor } from "@editor-components/extensions/color";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
-import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,19 +10,16 @@ import { cn } from "@/lib/utils";
  * scrolls to it. With no headings, a line that says how to make one. Styled by the --editor-toc-*
  * tokens; a block color (`setTableOfContentsColor`), a palette's name or a CSS color, colors its text.
  */
-export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContents(
-  { nodeProps: _block, children: _, className, ...props },
-  ref,
-) {
+export function TableOfContents({ nodeProps: _block, children: _, className, ...props }: NodeViewComponentProps) {
   const toc = useTableOfContents();
   const style = toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style;
   return (
     <nav
       {...props}
-      ref={ref}
       style={style}
       aria-label={toc.labels.label}
       contentEditable={false}
+      data-slot="table-of-contents"
       data-node="table_of_contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
@@ -57,7 +53,7 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
       )}
     </nav>
   );
-});
+}
 
 /** Draws the `table_of_contents` block with `TableOfContents`. Add with `defineTableOfContents()`. */
 export function defineTableOfContentsBlock() {

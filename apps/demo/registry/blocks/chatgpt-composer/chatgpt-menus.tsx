@@ -27,7 +27,8 @@ import { SFScribble } from "sf-symbols-lib/monochrome/SFScribble";
 import { SFSquareGrid2x2 } from "sf-symbols-lib/monochrome/SFSquareGrid2x2";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
-import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
 import { defineMentionChips } from "@/components/ui/mention-chip";
 
 type Icon = ComponentType<SFIconProps>;

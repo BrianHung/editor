@@ -13,7 +13,8 @@ import { dateMentionAttrs, dateSuggestions, formatLongDate, mentionLocaleOf } fr
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useRef } from "react";
-import { AutocompleteMenu, EnterHint, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { EnterHint, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 

@@ -5,17 +5,10 @@ import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, defineBlockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
-import { createContext, forwardRef, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
-import {
-  BlockMenuItems,
-  BlockMenuContent,
-  type BlockMenuKeysOptions,
-  type BlockMenuItemsProps,
-  BlockMenuProvider,
-  useBlockMenuKeys,
-  useBlockMenuState,
-  useMoveTo,
-} from "@/components/ui/block-menu";
+import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
+import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState } from "@/components/ui/block-menu-state";
+import { useMoveTo } from "@/components/ui/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -214,12 +207,12 @@ function Drag({ className }: { className?: string | undefined }) {
  * items of your own (`EditorMenuItem`s; `useBlockMenu().block` is the block). Moving the pointer
  * onto it, or a submenu, keeps the handle.
  */
-const MenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function MenuContent(props, ref) {
+function MenuContent(props: EditorMenuContentProps) {
   const handle = useHandle("MenuContent");
   const parts = useContext(MenuParts);
   if (!parts) throw new Error("<BlockHandle.MenuContent> must be inside <BlockHandle.Menu>.");
-  return <BlockMenuContent ref={ref} {...handle.partProps} side="left" align="center" {...props} focus={parts.focus} filter={parts.filter} />;
-});
+  return <BlockMenuContent {...handle.partProps} side="left" align="center" {...props} focus={parts.focus} filter={parts.filter} />;
+}
 
 export interface BlockHandleProps extends BlockMenuItemsProps {
   className?: string | undefined;

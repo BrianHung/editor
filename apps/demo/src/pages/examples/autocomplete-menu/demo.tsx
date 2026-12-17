@@ -2,7 +2,8 @@ import { type CompletionSource, defineAutocomplete } from "@editor-components/au
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import type { MenuCompletion } from "@/components/ui/autocomplete-row";
 
 const fruit: MenuCompletion[] = [
   { label: "Apple", detail: "Red or green", section: "Fruit" },

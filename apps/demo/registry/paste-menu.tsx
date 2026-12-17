@@ -4,7 +4,8 @@ import { type CompletionSource, completionSources, openCompletion } from "@edito
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
 import { type ReactNode, useEffect, useMemo } from "react";
-import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import type { MenuCompletion } from "@/components/ui/autocomplete-row";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 

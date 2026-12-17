@@ -24,7 +24,8 @@ import { SFPuzzlepiece } from "sf-symbols-lib/monochrome/SFPuzzlepiece";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { SFScroll } from "sf-symbols-lib/monochrome/SFScroll";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { AutocompleteMenu, Match, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { Match, type MenuCompletion } from "@/components/ui/autocomplete-row";
 import {
   EditorMenu,
   EditorMenuCheckboxItem,

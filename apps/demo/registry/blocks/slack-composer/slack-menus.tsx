@@ -2,7 +2,8 @@ import type { CompletionContext, CompletionResult, CompletionSource, CompletionO
 import { SFMegaphone } from "sf-symbols-lib/monochrome/SFMegaphone";
 import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
-import { AutocompleteMenu, EnterHint, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { EnterHint, type MenuCompletion } from "@/components/ui/autocomplete-row";
 import { applyMention } from "@/components/ui/mention-menu";
 import { people } from "@/components/sample-data";
 

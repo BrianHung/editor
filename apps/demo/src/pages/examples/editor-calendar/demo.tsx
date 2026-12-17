@@ -1,7 +1,7 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
-import { Calendar } from "@/components/ui/calendar";
+import { EditorCalendar } from "@/components/ui/editor-calendar";
 
 const extension = defineBasicExtension();
 
@@ -17,7 +17,7 @@ function DayPicker() {
     view.dispatch(view.state.tr.insertText(space + picked.toLocaleDateString(undefined, { dateStyle: "medium" })));
     view.focus();
   };
-  return <Calendar mode="single" selected={day} onSelect={pick} className="w-fit rounded-editor-menu border border-editor-menu-border" />;
+  return <EditorCalendar mode="single" selected={day} onSelect={pick} className="w-fit rounded-editor-menu border border-editor-menu-border" />;
 }
 
 export function CalendarDemo() {

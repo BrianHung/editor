@@ -3,7 +3,8 @@ import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
-import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-row";
 import { blockIcon } from "@/components/ui/block-types";
 import {
   applyMention,

@@ -5,7 +5,8 @@ import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useExtension } from "@editor-components/react";
 import { useMemo } from "react";
-import { AutocompleteMenu, MenuLabel } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { MenuLabel } from "@/components/ui/autocomplete-row";
 import { type MentionCompletion, type Mentionable, mentionCompletions } from "@/components/ui/mention-menu";
 
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());

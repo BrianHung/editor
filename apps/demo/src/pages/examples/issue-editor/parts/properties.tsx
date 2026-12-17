@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import type { ReactNode } from "react";
-import { Calendar } from "@/components/ui/calendar";
+import { EditorCalendar } from "@/components/ui/editor-calendar";
 import {
   EditorMenu,
   EditorMenuCheckboxItem,
@@ -93,7 +93,7 @@ export function IssueProperties({ issue, onChange }: { issue: Issue; onChange: (
           <Popover.Portal>
             <Popover.Positioner side="bottom" align="start" sideOffset={4} className="z-50">
               <Popover.Popup className={menuSurface}>
-                <Calendar mode="single" selected={issue.due} onSelect={set("due")} />
+                <EditorCalendar mode="single" selected={issue.due} onSelect={set("due")} />
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>

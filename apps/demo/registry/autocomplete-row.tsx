@@ -2,7 +2,7 @@
 
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { Autocomplete } from "@editor-components/autocomplete/react";
-import { type ComponentProps, type ComponentRef, forwardRef, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
@@ -45,21 +45,17 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
 }
 
 /** A completion's label with the part the query matched in `<mark>`s, colored by --editor-menu-match-*. */
-export const MenuLabel = forwardRef<ComponentRef<typeof Autocomplete.Label>, ComponentProps<typeof Autocomplete.Label>>(function MenuLabel(
-  { className, ...props },
-  ref,
-) {
+export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocomplete.Label>) {
   return (
     <Autocomplete.Label
-      ref={ref}
-      {...props}
       className={cn(
         "[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)",
         className,
       )}
+      {...props}
     />
   );
-});
+}
 
 /** `text` with the first run that matches `query` in a `<mark>`, colored by --editor-menu-match-*: for text that isn't a completion's label. */
 export function Match({ text, query }: { text: string; query: string }) {

@@ -2,7 +2,8 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
 import { BlockHandle } from "@/components/ui/block-handle";
-import { type MoveDestination, useBlockMenu } from "@/components/ui/block-menu";
+import { useBlockMenu } from "@/components/ui/block-menu-state";
+import type { MoveDestination } from "@/components/ui/block-menu-sections";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenuItem } from "@/components/ui/editor-menu";
 

@@ -35,6 +35,16 @@
       "file": "packages/code-highlights/src/languages.ts",
       "lines": 462,
       "why": "The languages a code block knows, one table: each an entry, data rather than code."
+    },
+    {
+      "file": "apps/demo/registry/block-menu-sections.tsx",
+      "lines": 445,
+      "why": "One registry item is one file, as shadcn's are: the block menu's sections (Turn into, Color, actions, code, Move to), each its own small component."
+    },
+    {
+      "file": "apps/demo/registry/page-header.tsx",
+      "lines": 445,
+      "why": "One registry item is one file, as shadcn's are: the cover, icon, their pickers and the page settings menu, each its own small component."
     }
   ]
 }

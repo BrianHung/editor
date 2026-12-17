@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
 import { keepFocus, useEditorState } from "@editor-components/react";
-import { forwardRef, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   type BlockMenuKeysOptions,
   BlockMenuProvider,
@@ -39,17 +39,6 @@ import {
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-export { type LastEdited, MenuSearch, type MoveDestination, type MoveToOptions, MoveToSubmenu, useMoveTo } from "@/components/ui/block-menu-sections";
-export {
-  type BlockMenuKeysOptions,
-  BlockMenuProvider,
-  type BlockMenuState,
-  onBlock,
-  useBlockMenu,
-  useBlockMenuKeys,
-  useBlockMenuState,
-} from "@/components/ui/block-menu-state";
-
 /** A menu's `finalFocus`: where its last action asked for focus, or else `fallback`. */
 const focusAfterClose = (focusAfter: { current: (() => HTMLElement | null) | null }, fallback: () => HTMLElement | boolean) => (): HTMLElement | boolean => {
   const target = focusAfter.current?.();
@@ -63,14 +52,16 @@ const focusAfterClose = (focusAfter: { current: (() => HTMLElement | null) | nul
  * action, or where the action asked. Inside `BlockHandle.Menu` or `BlockActionsButton`; give it
  * `filter.popup` and the menu's `focus` from `useBlockMenuState`.
  */
-export const BlockMenuContent = forwardRef<
-  HTMLDivElement,
-  EditorMenuContentProps & { focus: ReturnType<typeof useMenuFocus>; filter: ReturnType<typeof useMenuFilter> }
->(function BlockMenuContent({ focus, filter, className, ...props }, ref) {
+export function BlockMenuContent({
+  focus,
+  filter,
+  className,
+  ...props
+}: EditorMenuContentProps & { focus: ReturnType<typeof useMenuFocus>; filter: ReturnType<typeof useMenuFilter> }) {
   const { focusAfter } = useBlockMenu();
   return (
     <EditorMenuContent
-      ref={ref}
+      data-slot="block-menu-content"
       aria-label="Block"
       data-menu="block"
       {...props}
@@ -79,7 +70,7 @@ export const BlockMenuContent = forwardRef<
       finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
     />
   );
-});
+}
 
 /** What a host adds to a block's menu. Every option is optional; an action without one is left out. */
 export interface BlockMenuItemsProps extends BlockMenuKeysOptions {

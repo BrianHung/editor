@@ -15,7 +15,7 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
-import { MenuPlacement } from "@/components/ui/autocomplete-menu";
+import { MenuPlacement } from "@/components/ui/menu-placement";
 import { openLink } from "@/components/ui/link-popover";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";

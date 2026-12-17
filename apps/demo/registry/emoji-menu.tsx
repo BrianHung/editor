@@ -4,7 +4,8 @@ import type { CompletionOption } from "@editor-components/autocomplete";
 import type { EmojiCompletion } from "@editor-components/emoji";
 import { type UseEmojiCompletionsOptions, useEmojiCompletions } from "@editor-components/emoji/react";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
-import { AutocompleteMenu, EnterHint, Match } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { EnterHint, Match } from "@/components/ui/autocomplete-row";
 import { cn } from "@/lib/utils";
 
 /** Props for `EmojiMenu`: how the `:` list finds emoji (`useEmojiCompletions`' options), and how it lays them out. */
