@@ -296,7 +296,7 @@ export function NotionMenus({ people }: { people: Mentionable[] }) {
   return (
     <>
       <AutocompleteMenu.Root trigger="/">
-        <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Content>
           <AutocompleteMenu.Popup menu="blocks">
             <AutocompleteMenu.List<Block> aria-label="Blocks" />
             <AutocompleteMenu.Footer>
@@ -304,10 +304,10 @@ export function NotionMenus({ people }: { people: Mentionable[] }) {
             </AutocompleteMenu.Footer>
           </AutocompleteMenu.Popup>
           <AutocompleteMenu.Preview />
-        </AutocompleteMenu.Positioner>
+        </AutocompleteMenu.Content>
       </AutocompleteMenu.Root>
       <AutocompleteMenu.Root trigger="@" openWhilePending>
-        <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Content>
           <AutocompleteMenu.Popup menu="people">
             {/* Each row with its icon: a person's avatar, a day's calendar, a page's emoji. */}
             <AutocompleteMenu.List<MentionCompletion> aria-label="People">
@@ -322,7 +322,7 @@ export function NotionMenus({ people }: { people: Mentionable[] }) {
             </AutocompleteMenu.Pending>
           </AutocompleteMenu.Popup>
           <AutocompleteMenu.Preview />
-        </AutocompleteMenu.Positioner>
+        </AutocompleteMenu.Content>
       </AutocompleteMenu.Root>
     </>
   );

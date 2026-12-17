@@ -1,12 +1,13 @@
-import { Popover } from "@base-ui/react/popover";
 import { Slider } from "@base-ui/react/slider";
 import { usePortalContainer } from "@editor-components/react";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { efforts } from "./chatgpt-menus";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { ModelList, type ModelOption } from "@/components/ui/model-menu";
 import { HOVER, OPEN, RING } from "./chatgpt-ui";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 const MODELS: ModelOption[] = [
   { id: "gpt-6.2", label: "GPT-6.2" },
@@ -24,7 +25,9 @@ export function ModelPicker({
   onEffortChange,
   side,
   finalFocus,
-}: {
+  className,
+  ...props
+}: Omit<ComponentProps<typeof PopoverTrigger>, "children"> & {
   effort: number;
   onEffortChange: (effort: number) => void;
   side: "top" | "bottom";
@@ -39,40 +42,46 @@ export function ModelPicker({
     if (!next) setList(false);
   };
   return (
-    <Popover.Root open={open} onOpenChange={change}>
+    <Popover open={open} onOpenChange={change}>
       <EditorTooltip label="Thinking effort" keys={["⌃", "⇧", "M"]} side="bottom" className="chatgpt-hint">
-        <Popover.Trigger
+        <PopoverTrigger
+          data-slot="chatgpt-composer-model"
           aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
+          className={cn(
+            `ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
+            className,
+          )}
+          {...props}
         >
           {open ? "Thinking effort" : efforts[effort]?.label}
-        </Popover.Trigger>
+        </PopoverTrigger>
       </EditorTooltip>
-      <Popover.Portal container={container}>
-        <Popover.Positioner side={side} align="end" sideOffset={8} collisionPadding={8} className="z-50">
-          <Popover.Popup
-            finalFocus={finalFocus}
-            aria-label="Thinking effort"
-            className="w-[254px] origin-(--transform-origin) rounded-2xl bg-(--chatgpt-panel-background) font-editor text-(--editor-foreground) shadow-(--chatgpt-panel-shadow) outline-none backdrop-blur-xl"
-          >
-            {list ? (
-              <ModelList
-                options={MODELS}
-                value={model}
-                onValueChange={(next) => {
-                  setModel(next);
-                  change(false);
-                }}
-                className="p-1 text-[14px] leading-5 [&_[data-slot=model-option-description]]:text-(--editor-muted) [&_[data-slot=model-option-description]]:leading-[14px]"
-                itemClassName={`min-h-9 rounded-xl px-2.5 py-1.5 ${RING} ${HOVER}`}
-              />
-            ) : (
-              <EffortSlider effort={effort} onEffortChange={onEffortChange} onOpenList={() => setList(true)} />
-            )}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+      <PopoverContent
+        side={side}
+        align="end"
+        sideOffset={8}
+        collisionPadding={8}
+        container={container}
+        finalFocus={finalFocus}
+        aria-label="Thinking effort"
+        className="block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-(--chatgpt-panel-background) p-0 font-editor text-(--editor-foreground) text-[length:inherit] shadow-(--chatgpt-panel-shadow) ring-0 outline-none backdrop-blur-xl"
+      >
+        {list ? (
+          <ModelList
+            options={MODELS}
+            value={model}
+            onValueChange={(next) => {
+              setModel(next);
+              change(false);
+            }}
+            className="p-1 text-[14px] leading-5 [&_[data-slot=model-menu-option-description]]:text-(--editor-muted) [&_[data-slot=model-menu-option-description]]:leading-[14px]"
+            itemClassName={`min-h-9 rounded-xl px-2.5 py-1.5 ${RING} ${HOVER}`}
+          />
+        ) : (
+          <EffortSlider effort={effort} onEffortChange={onEffortChange} onOpenList={() => setList(true)} />
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 

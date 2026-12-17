@@ -33,6 +33,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
   if (idle && isEmpty) return idle;
   return (
     <ComposerPrimitive.Send
+      data-slot="message-composer-send"
       render={<Button />}
       className={cn(
         SEND,
@@ -50,7 +51,12 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
 /** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
 export function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
   return (
-    <ComposerPrimitive.Stop render={<Button />} className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))] px-0", className)} {...props}>
+    <ComposerPrimitive.Stop
+      data-slot="message-composer-stop"
+      render={<Button />}
+      className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))] px-0", className)}
+      {...props}
+    >
       {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
     </ComposerPrimitive.Stop>
   );
@@ -60,6 +66,7 @@ export function Stop({ className, children, ...props }: ComponentProps<typeof Co
 export function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Cancel>) {
   return (
     <ComposerPrimitive.Cancel
+      data-slot="message-composer-cancel"
       render={<Button variant="ghost" />}
       className={cn("h-(--editor-send-size) rounded-(--editor-send-radius) border-0 px-2.5 font-medium text-[13px]", QUIET, className)}
       {...props}

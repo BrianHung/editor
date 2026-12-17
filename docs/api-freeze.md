@@ -604,3 +604,25 @@ handle and menus follow `dir="rtl"`.
 | mermaid/react | `MermaidPreview` | A whole view given to `defineCodeBlockViews({ preview })`, kept beside the node views. |
 | autocomplete/react | `CompletionGroup` | A type of the hook's result, not a part. |
 | media, react, toc, mentions, math, embed | node views, `Editor.Content` | Not `render`: ProseMirror owns their elements. |
+
+### shadcn round 2: parts as shadcn/ui writes them
+
+Every registry part is written as shadcn/ui writes its own: it takes its element's props, `className`
+merged with `cn` and the rest passed on, and its element has `data-slot="<item>-<part>"`
+(`check-registry-parts`). The floating parts the editor anchors are the user's own shadcn/ui Content
+parts, as the round before put their roots, triggers and rows on them; the Installation page asks
+those parts to forward `anchor`, as shadcn/ui's Combobox does, and the install check applies it to the
+parts the CLI writes.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| registry | 64 of 117 exported parts took neither `className` nor the rest of their element's props (`MarkButtons({ marks })`, `LinkButton({ onLink })`, `MenuRow`, `EnterHint`, `CodeHeaderCopy`) | each takes `React.ComponentProps<…>` of what it draws; a part that drew a fragment draws a `display: contents` group | A part is restyled and given handlers and ARIA the way every shadcn/ui part is. |
+| registry | `data-slot`s missing (`page-editor`, `color-menu`, `toolbar-buttons`, `paste-menu`, `message`) or unprefixed (`shortcut`, `sent-files`, `menu-separator`, `composer-send`, `comment`, `model-option`) | every part's element named `<item>-<part>` (`autocomplete-row-shortcut`, `chat-thread-files`, `autocomplete-menu-separator`, `message-composer-send`, `comment-threads-comment`, `model-menu-option`); a headless package's slot kept where its CSS selects it (`code-copy`, `toc-list`) | One name for a part in CSS, tests and devtools, as `dropdown-menu-item`. |
+| registry | Editor Menu, Autocomplete Menu, Link Popover, Find, Math, Media Controls (toolbar, picker), Emoji Picker, Table and Column Controls, Editor Tooltip, Comment Popover, Date Picker, the page header's pickers, a file's Rename, an image's Alt text: Base UI's `Portal` and `Positioner` in the item's file | the user's `DropdownMenuContent`, `PopoverContent` or `TooltipContent`, given `anchor`, `collisionAvoidance`, `collisionBoundary`, `collisionPadding`, `sticky` and the editor's portal `container`, and `dir` on the popup | A restyled or re-animated Content reaches the editor's menus too. The editor's look overrides the part's through `cn` with classes tailwind-merge resolves (`rounded-(--editor-menu-radius)`, `shadow-(--editor-menu-shadow)`, `animate-none!`). |
+| shadcn/ui parts | `PopoverContent`, `DropdownMenuContent`, `TooltipContent` forward `side`, `sideOffset`, `align`, `alignOffset` | also `anchor`, `collisionAvoidance`, `collisionBoundary`, `collisionPadding`, `sticky` and the portal's `container` (Installation, "Your shadcn parts") | shadcn/ui's Content parts open against their trigger; the editor's open against the selection, and keep its tokens. |
+| registry | `AutocompleteMenu.Positioner`, `AutocompleteMenuPositionerProps` | `AutocompleteMenu.Content`, `AutocompleteMenuContentProps` | It renders your `PopoverContent`, and is named as shadcn/ui names that part. |
+| registry | `EditorTooltip`'s own arrow | your `TooltipContent`'s arrow, drawn by the `--editor-tooltip-arrow-*` tokens | One arrow, the user's. |
+| react (tokens) | (none) | `--editor-button-hover`, `--editor-button-press`, `--editor-button-icon-size` | The recipes' icon buttons are the user's ghost `Button`; these hold their measured hover, press and icon size. |
+| react | (none) | a floating part's positioner follows its popup's `dir` (`:where([data-side]:has(> [dir]))`) | The popup carries the text's direction now that the positioner is the user's. |
+| registry | `SentFilesLook.className`; `CommentPopoverProps.align`, `.sideOffset`; `LinkPreviewProps.className` | `SentFilesLook.itemClassName`; the popup's own props | A part's `className` is its root's. |
+| docs | item pages: Installation, Usage, Anatomy, then sections | Installation (Command, Manual, Headless), Usage, Composition, Examples, API Reference with every part's props | As shadcn/ui's component pages. |

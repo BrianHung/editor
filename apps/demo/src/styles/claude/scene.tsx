@@ -69,7 +69,7 @@ const SERIF = "Literata, ui-serif, Georgia, 'Times New Roman', serif";
 
 /** A file sent with a message: a card of its name, and "Pasted" or "File" under it. */
 const FILES: SentFilesLook = {
-  className: "flex w-56 items-center rounded-xl border border-black/10 px-3.5 py-2.5 dark:border-white/10",
+  itemClassName: "flex w-56 items-center rounded-xl border border-black/10 px-3.5 py-2.5 dark:border-white/10",
   kind: (file) => (file.pasted ? "Pasted" : "File"),
 };
 

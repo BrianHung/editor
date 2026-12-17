@@ -82,7 +82,7 @@ import { PageEditor } from "@/components/page-editor";
 
 `className` sizes and places the page: `min-h-[70vh]` makes the whole box take a click below the last block, which starts a line there. A class wins over the editor's own CSS because `@editor/init` puts the editor's layers before Tailwind's utilities ([Installation](/docs/installation/#components)); set up by hand, add that line too, or the class has no effect.
 
-## Anatomy
+## Composition
 
 `PageEditor` is its parts and the menus, each a registry item of its own. Assemble them yourself to put a header or a title before the text, or your own menus in place of the defaults:
 
@@ -114,7 +114,9 @@ const extension = page({ title: "Untitled" });
 
 The menus' order is the order their keys are tried in, and the order their popovers stack in.
 
-## Layout
+## Examples
+
+### Layout
 
 The page lays its blocks out on a grid with named lines, `[full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]` (`@editor-components/page`). Every block sits in the text column; one with `data-layout="wide"` or `"full"` spans past it: a code block, a row of columns, an image, a video or an embed given a width with `setBlockWidth("wide")`, the selection's block by default, (an image's menu calls these Wide and Full width). A table's scroll area spans what its tokens say ([Table](/docs/table/)). The tracks are tokens, which a style sets:
 
@@ -137,11 +139,9 @@ setPageAttrs({ fullWidth: true })(view.state, view.dispatch);
 pageAttrsOf(view.state).fullWidth; // true
 ```
 
-## Keys
+### Keys
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
-
-## Examples
 
 ### Your own blocks
 
@@ -244,6 +244,8 @@ export function Page() {
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### PageEditor
 
 <PropsTable rows={api.pageEditorProps} />
@@ -255,6 +257,10 @@ export function Page() {
 ### page
 
 <PropsTable rows={api.definePageOptions} />
+
+### PageEditor.Content
+
+<PropsTable rows={api.pageEditorContentProps} />
 
 ### Data attributes
 

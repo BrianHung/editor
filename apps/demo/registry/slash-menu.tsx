@@ -16,7 +16,7 @@ import { useExtension, usePhrase } from "@editor-components/react";
 
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useMemo } from "react";
+import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
 import { blockIcon, inOrder } from "@/components/ui/block-types";
@@ -24,6 +24,7 @@ import { ColorSwatch, colorName } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { keyLabels } from "@/components/ui/editor-tooltip";
+import { cn } from "@/lib/utils";
 
 /**
  * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle
@@ -239,10 +240,17 @@ export function slashCompletions({
 }
 
 /** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
-export function BlockRow({ option }: { option: CompletionOption<BlockCompletion> }) {
+export function BlockRow({
+  option,
+  className,
+  ...props
+}: Omit<ComponentProps<"span">, "children"> & {
+  /** The block option the row shows: its icon, label, Markdown shortcut and keys. */
+  option: CompletionOption<BlockCompletion>;
+}) {
   const { icon, description, shortcut, markdown, action } = option.completion;
   return (
-    <>
+    <span data-slot="slash-menu-row" className={cn("contents", className)} {...props}>
       <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
         {icon}
       </span>
@@ -263,7 +271,7 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
           {markdown && (
             <kbd
               aria-hidden
-              data-slot="markdown"
+              data-slot="slash-menu-markdown"
               className="font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] [display:var(--editor-menu-markdown-display)]"
             >
               {markdown}
@@ -272,7 +280,7 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
           {shortcut && (
             <kbd
               aria-hidden
-              data-slot="shortcut"
+              data-slot="slash-menu-shortcut"
               className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
@@ -280,7 +288,7 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
           )}
         </span>
       )}
-    </>
+    </span>
   );
 }
 
@@ -359,7 +367,8 @@ export function SlashMenu({
   palette,
   empty,
   className,
-}: {
+  ...props
+}: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu"> & {
   /** Which block types it offers; every one the editor has by default. Keep it the same between renders. */
   filter?: ((type: BlockType) => boolean) | undefined;
   /** Colors and block actions too, found by a search (`slashActions`): for a page, not a message. */
@@ -368,14 +377,13 @@ export function SlashMenu({
   palette?: Palette | undefined;
   /** What shows when nothing matches, for two characters past the last match; Enter then closes the menu and keeps the text. */
   empty?: ReactNode | undefined;
-  className?: string | undefined;
 }) {
   useSlashCompletions({ filter, actions, palette });
   const say = usePhrase();
   return (
     <AutocompleteMenu.Root trigger="/" openWhenEmpty>
-      <AutocompleteMenu.Positioner>
-        <AutocompleteMenu.Popup menu="blocks" className={className}>
+      <AutocompleteMenu.Content>
+        <AutocompleteMenu.Popup data-slot="slash-menu" menu="blocks" className={className} {...props}>
           <AutocompleteMenu.List<BlockCompletion> aria-label={say("Blocks")}>
             {(option) => (
               <AutocompleteMenu.Item>
@@ -386,7 +394,7 @@ export function SlashMenu({
           <AutocompleteMenu.Empty>{empty ?? say("No results")}</AutocompleteMenu.Empty>
         </AutocompleteMenu.Popup>
         <AutocompleteMenu.Preview />
-      </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Content>
     </AutocompleteMenu.Root>
   );
 }

@@ -8,7 +8,7 @@ import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
 import { listTypes } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -47,8 +47,7 @@ export {
 } from "@/components/ui/toolbar-buttons";
 export { BlockItem, BlockMenu, type BlockMenuProps, MarkItem, ToolbarMenu, useBubblePart } from "@/components/ui/toolbar-menus";
 
-export interface FormattingToolbarProps {
-  className?: string | undefined;
+export interface FormattingToolbarProps extends Omit<ComponentProps<typeof Toolbar.Root>, "children"> {
   /**
    * Your own buttons instead of the default row: `MarkButtons`, `ListButtons`, `BlockTypeButton`,
    * `LinkButton`, `ColorMenu` and the rest, in any order. Leave `ColorMenu` out for a row without color.
@@ -84,7 +83,7 @@ const formatted = (state: EditorState) => {
 };
 
 /** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it, or the buttons you give it. */
-export function FormattingToolbar({ className, children, marks, palette, collapsible = false }: FormattingToolbarProps) {
+export function FormattingToolbar({ className, children, marks, palette, collapsible = false, ...props }: FormattingToolbarProps) {
   const [open, setOpen] = useState(!collapsible);
   const unfold = useEditorState((state) => collapsible && formatted(state));
   useEffect(() => {
@@ -96,7 +95,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
         render={<Button variant="ghost" />}
         aria-label={open ? "Hide formatting" : "Show formatting"}
         aria-expanded={open}
-        data-slot="formatting-toggle"
+        data-slot="formatting-toolbar-toggle"
         className={toolbarButton}
         command={() => true}
         onClick={() => setOpen(!open)}
@@ -108,8 +107,10 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
   return (
     // Narrower than its buttons, on a phone, the row scrolls rather than run under what follows it.
     <Toolbar.Root
+      data-slot="formatting-toolbar"
       aria-label="Formatting"
       className={cn("flex min-w-0 items-center gap-(--editor-toolbar-gap) overflow-x-auto [scrollbar-width:none] *:flex-none", className)}
+      {...props}
     >
       {open &&
         (children ?? (
@@ -123,8 +124,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
   );
 }
 
-export interface BubbleToolbarProps {
-  className?: string | undefined;
+export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.Root>, "children"> {
   /**
    * After the selection (the default), over it (`above`), or `beside` the text column where it fits
    * (`useBubblePlacement`). On a phone it docks at the foot of the screen, above the keyboard, whichever.
@@ -160,7 +160,7 @@ export const commentOnSelection = Command.define({ name: "commentOnSelection", k
  * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
  * the arrows move along it, and Escape goes back. Adds `bubbleMenu` while mounted.
  */
-export function BubbleToolbar(props: BubbleToolbarProps) {
+export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
   useExtension(extension);
   const onComment = useLatest(props.onComment);
   const keys = useMemo(
@@ -174,10 +174,10 @@ export function BubbleToolbar(props: BubbleToolbarProps) {
   );
   useExtension(keys);
   const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
-  return ready ? <Bubble {...props} /> : null;
+  return ready ? <Bubble data-slot="formatting-toolbar-bubble" className={className} {...props} /> : null;
 }
 
-function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children }: BubbleToolbarProps) {
+function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children, ...props }: BubbleToolbarProps) {
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
   const commenting = useMode() === "comment";
@@ -208,6 +208,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
             {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
             <Toolbar.Root
               aria-label="Formatting"
+              {...props}
               className={cn(
                 "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-[var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline))] text-editor-menu-foreground shadow-editor-toolbar",
                 className,

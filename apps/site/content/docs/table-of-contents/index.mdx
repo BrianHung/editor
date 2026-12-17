@@ -100,7 +100,7 @@ Clicking a heading in the block or the outline puts the cursor at its start and 
 
 A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name. A heading that holds blocks is listed by the words of its first block.
 
-## Anatomy
+## Composition
 
 The block is a node view, `TableOfContents`, drawn from `useTableOfContents()`; `PageOutline` is a separate part, beside the text, drawn from `useHeadings()` and `useActiveHeading()`:
 
@@ -170,6 +170,8 @@ const extension = union(basicSetup(), tableOfContents({ component: TableOfConten
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### Functions
 
 <DefList rows={api.tocFunctions} />
@@ -181,6 +183,10 @@ const extension = union(basicSetup(), tableOfContents({ component: TableOfConten
 ### PageOutline
 
 <PropsTable rows={api.pageOutlineProps} />
+
+### TableOfContents
+
+<PropsTable rows={api.tableOfContentsProps} />
 
 ### CSS variables
 

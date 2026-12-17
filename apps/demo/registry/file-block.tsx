@@ -1,16 +1,15 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { file, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePortalContainer } from "@editor-components/react";
-import { type FormEvent, type Ref, useCallback, useRef, useState } from "react";
+import { type ComponentProps, type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { MediaLinkForm, MediaPicker, MediaUploadButton, mediaButton, mediaField, mediaPrimary, mediaSurface } from "@/components/ui/media-controls";
 import { Input } from "@/components/ui/input";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The file's name, in a field under its row: Enter saves, Escape leaves it as it was. */
@@ -40,35 +39,37 @@ function RenamePopover({
         onOpenChange(next);
       }}
     >
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner anchor={anchor} side="bottom" align="start" sideOffset={4} collisionPadding={8} className="z-50">
-          <PopoverPrimitive.Popup
-            data-slot="file-rename"
-            aria-label="Rename file"
-            finalFocus={false}
-            className={cn("w-72 p-2 font-editor text-sm", mediaSurface)}
-          >
-            <form className="flex items-center gap-2" onSubmit={submit}>
-              <Field.Root className="flex-1">
-                <Field.Label className="sr-only">Name</Field.Label>
-                <Field.Control
-                  render={<Input />}
-                  ref={(input: HTMLInputElement | null) => {
-                    input?.focus({ preventScroll: true });
-                    input?.select();
-                  }}
-                  value={name}
-                  onValueChange={setName}
-                  className={mediaField}
-                />
-              </Field.Root>
-              <Button type="submit" className={mediaPrimary}>
-                Save
-              </Button>
-            </form>
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        anchor={anchor}
+        side="bottom"
+        align="start"
+        sideOffset={4}
+        collisionPadding={8}
+        container={container}
+        data-slot="file-block-rename"
+        aria-label="Rename file"
+        finalFocus={false}
+        className={cn("block w-72 gap-0 p-2 font-editor text-sm", mediaSurface)}
+      >
+        <form className="flex items-center gap-2" onSubmit={submit}>
+          <Field.Root className="flex-1">
+            <Field.Label className="sr-only">Name</Field.Label>
+            <Field.Control
+              render={<Input />}
+              ref={(input: HTMLInputElement | null) => {
+                input?.focus({ preventScroll: true });
+                input?.select();
+              }}
+              value={name}
+              onValueChange={setName}
+              className={mediaField}
+            />
+          </Field.Root>
+          <Button type="submit" className={mediaPrimary}>
+            Save
+          </Button>
+        </form>
+      </PopoverContent>
     </Popover>
   );
 }
@@ -152,13 +153,15 @@ export function FileBlock({ nodeProps: _, children: __, ref, ...props }: NodeVie
 }
 
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
-export function FilePicker({ className }: { className?: string | undefined }) {
+export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useFilePicker();
   return (
     <MediaPicker
       picker={picker}
       label={picker.replacing ? "Replace file" : "Add a file"}
+      data-slot="file-block-picker"
       className={className}
+      {...props}
       tabs={[
         { value: "upload", label: "Upload", content: <MediaUploadButton accept="" label="Choose a file" onFile={(file) => picker.upload(file)} /> },
         {

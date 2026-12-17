@@ -202,7 +202,7 @@ test("ChatGPT, as measured: stacked, the text scrolls to 18px from the box's edg
   await page.keyboard.type("```");
   await page.keyboard.press("Enter");
   await page.keyboard.type("const n = Math.max(1, 2);");
-  const expand = composer.locator("[data-slot=composer-expand]");
+  const expand = composer.locator("[data-slot=message-composer-expand]");
   await expect(expand).toBeVisible();
   const outer = (await composer.boundingBox())!;
   const text = (await box.boundingBox())!;

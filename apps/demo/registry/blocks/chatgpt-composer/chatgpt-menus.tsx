@@ -6,7 +6,7 @@ import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { SFBinoculars } from "sf-symbols-lib/monochrome/SFBinoculars";
 import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
@@ -28,6 +28,7 @@ import { SFSquareGrid2x2 } from "sf-symbols-lib/monochrome/SFSquareGrid2x2";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { cn } from "@/lib/utils";
 import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
 import { mentionChips } from "@/components/ui/mention-chip";
 
@@ -270,22 +271,32 @@ function Row({
 }
 
 /** The last row of `@` and `+`, scrolled with the list, measured in ChatGPT: 14px muted text, 5px by 8px, no rule over it. */
-export function SearchHint() {
+export function SearchHint({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
-    <div aria-hidden data-slot="search-hint" className="px-2 py-[5px] text-[14px] text-editor-menu-muted leading-5">
+    <div
+      aria-hidden
+      data-slot="chatgpt-composer-search-hint"
+      className={cn("px-2 py-[5px] text-[14px] text-editor-menu-muted leading-5", className)}
+      {...props}
+    >
       Type to search plugins
     </div>
   );
 }
 
 /** The `@` and `/` menus, as wide as the box, on `side` of it: one list, named for what it holds. */
-export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: "top" | "bottom" | undefined }) {
+export function ChatGPTMenus({
+  anchor,
+  side,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "children"> & { anchor: Element | null; side?: "top" | "bottom" | undefined }) {
   const list = useAutocomplete<ChatGPTCompletion>();
   const commands = !!list.options[0]?.completion.command;
   return (
     <AutocompleteMenu.Root>
-      <AutocompleteMenu.Positioner anchor={anchor} side={side}>
-        <AutocompleteMenu.Popup className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5">
+      <AutocompleteMenu.Content anchor={anchor} side={side}>
+        <AutocompleteMenu.Popup className={cn("max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5", className)} {...props}>
           <AutocompleteMenu.List<ChatGPTCompletion> aria-label={commands ? "Slash commands" : "Tools and apps"}>
             <AutocompleteMenu.Collection<ChatGPTCompletion>>
               {(option) => (
@@ -304,7 +315,7 @@ export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: 
           </AutocompleteMenu.List>
         </AutocompleteMenu.Popup>
         <AutocompleteMenu.Preview />
-      </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Content>
     </AutocompleteMenu.Root>
   );
 }

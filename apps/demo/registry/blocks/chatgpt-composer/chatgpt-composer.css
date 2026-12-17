@@ -6,6 +6,10 @@
     --chatgpt-panel-shadow: var(--editor-composer-shadow);
     /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
     --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
+    /* The box's icon buttons (your ghost Button): a faint fill under the pointer, no press, each icon its own size. */
+    --editor-button-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    --editor-button-press: 0px;
+    --editor-button-icon-size: auto;
   }
 
   /* An app's or a link's chip: its 16px icon 3px before the name (mention-chip) */

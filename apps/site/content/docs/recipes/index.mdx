@@ -3,6 +3,7 @@ title: Recipes
 description: Notion's page, Linear's issue, and the Slack, ChatGPT and Claude message boxes, each one registry block that you install and then edit.
 ---
 
+import * as api from "@/docs/api";
 import notionPage from "@/registry/blocks/notion-page/notion-page.tsx?raw";
 import slackComposer from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
 
@@ -18,7 +19,7 @@ The [Gallery](/gallery/) shows five apps rebuilt from these components. Each one
 | `chatgpt-composer` | ChatGPT's message box: `@` for tools, `/` commands, the + menu, the model and its effort, and long pastes sent as files |
 | `claude-composer` | Claude's message box: `/` commands and skills, `@` artifacts, the + menu, and the model and mode under it |
 
-## Install one
+## Installation
 
 Name the registry in `components.json` as [Installation](/docs/installation/#components) shows, then add the block by its name:
 
@@ -26,13 +27,13 @@ Name the registry in `components.json` as [Installation](/docs/installation/#com
 
 The block's files go to `components/`. It brings the registry items it builds on and the packages they import, and adds its look (`@editor-components/react/styles/<app>.css`) to your CSS.
 
-## Use one
+## Usage
 
 Each block is one component, imported from its main file.
 
 ### `notion-page`
 
-`NotionPage` takes no props. It fills its parent, a flex container, so give the parent a height:
+`NotionPage` takes a `div`'s props, for its root. It fills its parent, a flex container, so give the parent a height:
 
 ```tsx title="app/page.tsx"
 import { NotionPage } from "@/components/notion-page";
@@ -50,7 +51,7 @@ Its data is constants in `notion-page.tsx`, to replace with your own: the page's
 
 ### `linear-issue`
 
-`LinearIssue` takes no props either, and fills its parent the same way:
+`LinearIssue` takes a `div`'s props too, and fills its parent the same way:
 
 ```tsx title="app/issue.tsx"
 import { LinearIssue } from "@/components/linear-issue";
@@ -102,18 +103,20 @@ export function Chat() {
 }
 ```
 
-## What a block is made of
+## Composition
 
 Each block has one main file named after it, and a few files beside it for its menus, toolbar and data. Where they need the same things, they use the same registry items:
 
 - `style-portal`: the look's class on the root, so the block's menus and popovers open in the same look, with its colors.
 - `sample-data`: stand-ins to replace. `people` to mention, `simulateSearch()` in place of your search API, and `blobUpload` in place of your storage.
-- `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads` and `guess-language`: the parts that more than one app shows.
+- `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads`, `model-menu`, `mention-chip` and `guess-language`: the parts that more than one app shows.
 - `mention-chip`, `model-menu` and `editor-tooltip`: an app's mention chips, its model picker and its buttons' hints, each given the app's data (a kind's icon, the models) or its tokens (a hint's class) rather than copied.
 
 The app-specific code is short. It is the app's menus, its colors as tokens in `<block>.css`, and the extensions it puts together.
 
-## Change what it does
+## Examples
+
+### Change what it does
 
 A block's behaviour is the extensions in its main file, each one a named behaviour with options. To make Slack's box send with ⌘Enter, replace `sendOnEnter()` with `sendOnModEnter()`:
 
@@ -144,7 +147,7 @@ Other changes work the same way:
 
 To change the look instead, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
 
-## Recreate another app
+### Recreate another app
 
 Start from the block that is closest to the app. A chat box starts from one of the composers, and a document from `notion-page`. Then:
 
@@ -157,3 +160,27 @@ Start from the block that is closest to the app. A chat box starts from one of t
   <Code title="components/notion-page.tsx" label="Notion" code={notionPage} />
   <Code title="components/slack-composer.tsx" label="Slack" code={slackComposer} />
 </CodeTabs>
+
+## API Reference
+
+Each block's main component takes `className`, merged with its own classes through `cn`, and passes the rest of its props to its root element, which carries a `data-slot` named for the block (`notion-page`).
+
+### NotionPage
+
+Takes a `div`'s props.
+
+### LinearIssue
+
+Takes a `div`'s props.
+
+### SlackComposer
+
+<PropsTable rows={api.slackComposerProps} />
+
+### ChatGPTComposer
+
+<PropsTable rows={api.chatGPTComposerProps} />
+
+### ClaudeComposer
+
+<PropsTable rows={api.claudeComposerProps} />

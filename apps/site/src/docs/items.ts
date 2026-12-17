@@ -12,6 +12,8 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "guess-language": "recipes",
   "linear-issue": "recipes",
   "link-dialog": "recipes",
+  "mention-chip": "recipes",
+  "model-menu": "recipes",
   "notion-page": "recipes",
   "sample-data": "recipes",
   "slack-composer": "recipes",

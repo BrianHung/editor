@@ -59,7 +59,8 @@ const ACTION_LABELS = { replace: "Replace selection", below: "Insert below", aga
 
 const AiEditContext = createContext<{ open: (view: EditorView) => void } | null>(null);
 
-export interface AiEditProps {
+/** `AiEdit`'s props; the rest go to its menu's popup (`EditorMenuContent`). */
+export interface AiEditProps extends Omit<ComponentProps<typeof EditorMenuContent>, "children" | "anchor"> {
   /** Where the instruction goes: your route's `DefaultChatTransport`. Its messages are `aiEditPrompt(instruction, selection)`. */
   transport: ChatTransport<UIMessage>;
   /** The edits offered before anything is typed. Default `aiEdits`. */
@@ -111,7 +112,7 @@ function useAiEditSession(transport: AiEditProps["transport"]) {
  * Typing filters the edits; Enter on what was typed asks it. Inside an editor whose extension has
  * Markdown rules; put `AiEdit.Trigger` in the toolbar's `actions`.
  */
-function Root({ transport, edits = aiEdits, children }: AiEditProps) {
+function Root({ transport, edits = aiEdits, children, className, ...props }: AiEditProps) {
   const { target, filter, status, error, stop, reply, busy, instruction, context, close, ask, act, asked } = useAiEditSession(transport);
   return (
     <AiEditContext.Provider value={context}>
@@ -123,9 +124,10 @@ function Root({ transport, edits = aiEdits, children }: AiEditProps) {
             data-menu="ask-ai"
             anchor={target?.anchor}
             sideOffset={8}
-            className="flex w-[min(var(--available-width),32rem)] flex-col"
+            className={cn("flex w-[min(var(--available-width),32rem)] flex-col", className)}
             finalFocus={false}
             {...filter.popup}
+            {...props}
           >
             {asked && (
               <div data-slot="ai-edit-reply" className="max-h-72 overflow-y-auto px-(--editor-menu-item-padding-x) py-1">

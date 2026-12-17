@@ -73,13 +73,13 @@ test("Notion's / menu on a line with text lists each row once while the query gr
   expect(new Set(rows.map((row) => row.text)).size).toBe(rows.length);
   expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
   // A Turn into row shows neither Markdown nor keys, as Notion's has none.
-  await expect(options.filter({ hasText: "Heading 2 · Turn into" }).locator("[data-slot=markdown], [data-slot=shortcut]")).toHaveCount(0);
+  await expect(options.filter({ hasText: "Heading 2 · Turn into" }).locator("[data-slot=slash-menu-markdown], [data-slot=slash-menu-shortcut]")).toHaveCount(0);
 });
 
 test("Notion's preview waits for the first move through the rows, then follows the highlighted block beside its row", async ({ page }) => {
   await atEnd(page, "Notion");
   await page.keyboard.type("/");
-  const preview = page.locator("[data-slot=menu-preview]");
+  const preview = page.locator("[data-slot=autocomplete-menu-preview]");
   await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
   await page.waitForTimeout(300);
   await expect(preview).toHaveCount(0);
@@ -100,9 +100,9 @@ test("Notion's @ menu shows placeholder rows in Link to page while pages load, t
   // People and dates answer at once; pages come from a slow search.
   await expect(menu.getByRole("option", { name: "Ada Lovelace" })).toBeVisible();
   const pages = menu.getByRole("group", { name: "Link to page" });
-  await expect(pages.locator("[data-slot=menu-skeleton]")).toBeVisible();
+  await expect(pages.locator("[data-slot=autocomplete-row-skeleton]")).toBeVisible();
   await expect(pages.getByRole("option", { name: "Roadmap" })).toBeVisible();
-  await expect(pages.locator("[data-slot=menu-skeleton]")).toHaveCount(0);
+  await expect(pages.locator("[data-slot=autocomplete-row-skeleton]")).toHaveCount(0);
   expect(await groups(page, "People")).toEqual(["Date", "People", "Link to page", "New page"]);
 });
 
@@ -150,10 +150,10 @@ test("Linear's / menu: groups split by lines, no headings, each row ending with 
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox", { name: "Blocks" });
   // Headings, lists, media, blocks.
-  await expect(menu.locator("[data-slot=menu-separator]")).toHaveCount(3);
+  await expect(menu.locator("[data-slot=autocomplete-menu-separator]")).toHaveCount(3);
   await expect(menu.getByText("Headings", { exact: true })).toBeHidden();
-  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("[data-slot=markdown]")).toHaveText("#");
-  await expect(menu.getByRole("option", { name: "Blockquote" }).locator("[data-slot=markdown]")).toHaveText(">");
+  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("[data-slot=slash-menu-markdown]")).toHaveText("#");
+  await expect(menu.getByRole("option", { name: "Blockquote" }).locator("[data-slot=slash-menu-markdown]")).toHaveText(">");
 });
 
 test("Mentions: one @ menu lists people, pages and issues under headings; each picks into its own chip", async ({ page }) => {
@@ -191,7 +191,7 @@ test.describe("dark", () => {
     await page.keyboard.type("/");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowUp");
-    const sample = page.locator("[data-slot=menu-preview] [class*='h-[100px]']");
+    const sample = page.locator("[data-slot=autocomplete-menu-preview] [class*='h-[100px]']");
     await expect(sample).toHaveCSS("background-color", "rgb(25, 25, 25)");
   });
 });

@@ -163,7 +163,7 @@ export function LinearMenus() {
   return (
     <>
       <AutocompleteMenu.Root trigger="/" openWhenEmpty>
-        <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Content>
           <AutocompleteMenu.Popup menu="blocks">
             <AutocompleteMenu.List<BlockCompletion> aria-label="Blocks">
               {(option) => (
@@ -179,7 +179,7 @@ export function LinearMenus() {
             </AutocompleteMenu.Empty>
           </AutocompleteMenu.Popup>
           <AutocompleteMenu.Preview />
-        </AutocompleteMenu.Positioner>
+        </AutocompleteMenu.Content>
       </AutocompleteMenu.Root>
       <AutocompleteMenu<MentionCompletion> aria-label="People" trigger="@" menu="people" className="[--editor-menu-identifier-width:53px]">
         {(option) => <MentionRow option={option} />}

@@ -60,6 +60,8 @@ The package alone is the nodes, input rules and commands, with no React. `@edito
 
 </TabPanels>
 
+This item expects your Popover to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 Set up the stylesheets once, as in [Installation](/docs/installation/), with `@import "@editor-components/math/katex.css";` for equations. KaTeX comes with `@editor-components/math`, and loads with the first equation drawn, in a chunk of its own; until then an equation shows its TeX.
 
 ## Usage
@@ -91,7 +93,7 @@ While an equation is open, each change to its TeX is an edit of the document: th
 
 The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-node="math_inline">…</span>` and `<div data-node="math_block">…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
 
-## Anatomy
+## Composition
 
 `MathEditor` is the headless `MathEditor` parts from `@editor-components/math/react`, rendered as your `Textarea` and `Button`, in a popover anchored to the open equation:
 
@@ -168,6 +170,8 @@ function EquationPopover() {
 The views are `[data-node=math_inline]` and `[data-node=math_block]`, with `data-empty`, `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`. Inside, `[data-slot=math-render]` is the rendered equation and `[data-slot=math-source]` its TeX, shown only while edited in place.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### MathEditor
 

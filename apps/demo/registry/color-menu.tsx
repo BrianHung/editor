@@ -15,6 +15,7 @@ import {
 } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
+import type { ComponentProps } from "react";
 
 import {
   EditorMenu,
@@ -31,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
+import { cn } from "@/lib/utils";
 
 /** A color's name in the palette, or the color itself when it isn't one. */
 const labelOf = (palette: Palette, color: string) => (color in palette ? paletteLabel(palette, color) : color);
@@ -47,21 +49,33 @@ export function ColorSwatch({
   color,
   background,
   letter = color != null || background === undefined,
-}: {
+  className,
+  style,
+  ...props
+}: Omit<ComponentProps<"span">, "color" | "children"> & {
+  /** The letter's text color: a palette's name or a CSS color. */
   color?: string | null | undefined;
+  /** The tile's background: a palette's name or a CSS color. */
   background?: string | null | undefined;
+  /** Whether it shows the A; on unless it is a background alone. */
   letter?: boolean | undefined;
 }) {
   const tint = background ?? color;
   return (
     <span
       aria-hidden
-      className="flex size-[var(--editor-menu-swatch-size,var(--editor-color-swatch-size,20px))] items-center justify-center rounded-[var(--editor-menu-swatch-radius,var(--editor-color-swatch-radius,4px))] font-medium text-[length:var(--editor-menu-swatch-font-size,var(--editor-color-swatch-font-size,0.8rem))]"
+      data-slot="color-menu-swatch"
+      className={cn(
+        "flex size-[var(--editor-menu-swatch-size,var(--editor-color-swatch-size,20px))] items-center justify-center rounded-[var(--editor-menu-swatch-radius,var(--editor-color-swatch-radius,4px))] font-medium text-[length:var(--editor-menu-swatch-font-size,var(--editor-color-swatch-font-size,0.8rem))]",
+        className,
+      )}
       style={{
         color: color ? resolveColor(color, "color") : undefined,
         background: background ? resolveColor(background, "background") : undefined,
         boxShadow: `inset 0 0 0 1px ${tint ? `var(--editor-swatch-ring-${tint}, var(--editor-menu-border))` : "var(--editor-swatch-ring, var(--editor-menu-border))"}`,
+        ...style,
       }}
+      {...props}
     >
       {letter && "A"}
     </span>
@@ -75,7 +89,7 @@ export const lastColorKey = () => Prec.high(toggleHighlight.handler(applyLastCol
 export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>
   `${color ? labelOf(palette, color) : "Default"} ${kind === "color" ? "text" : "background"}`;
 
-export interface ColorItemsProps {
+export interface ColorItemsProps extends Omit<ComponentProps<typeof EditorMenuGroup>, "children"> {
   /** The colors to offer, in order. Default `palette` from color-palette. */
   palette?: Palette | undefined;
   /** The current text color, or null for none (or a mix). */
@@ -95,12 +109,12 @@ const DEFAULT = "default";
 /**
  * Two sets of radio items, "Text color" and "Background color", each of the palette's colors with a
  * swatch, checked where it is the current one; first, given `recent`, the color picked last under
- * "Last used". For a menu or a submenu of your own.
+ * "Last used", in a group laid out as the menu's own rows (`display: contents`). For a menu or a submenu of your own.
  */
-export function ColorItems({ palette = defaultPalette, text, background, onText, onBackground, recent }: ColorItemsProps) {
+export function ColorItems({ palette = defaultPalette, text, background, onText, onBackground, recent, className, ...props }: ColorItemsProps) {
   const names = Object.keys(palette);
   return (
-    <>
+    <EditorMenuGroup data-slot="color-menu-items" className={cn("contents", className)} {...props}>
       {!!recent?.length && (
         <>
           <EditorMenuGroup>
@@ -147,7 +161,7 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
           ))}
         </EditorMenuRadioGroup>
       </EditorMenuGroup>
-    </>
+    </EditorMenuGroup>
   );
 }
 
@@ -156,11 +170,9 @@ export function useSelectionColors() {
   return useEditorState((state) => ({ text: colorOf(state), background: backgroundOf(state) }), shallowEqual);
 }
 
-export interface ColorMenuProps {
+export interface ColorMenuProps extends Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> {
   /** The colors to offer, in order. Default `palette` from color-palette. */
   palette?: Palette | undefined;
-  /** Classes for the trigger: a toolbar's button. */
-  className?: string | undefined;
   /** Spread on the popup when the menu opens from a bubble toolbar (`useBubbleMenu().partProps`). */
   partProps?: object | undefined;
 }
@@ -171,7 +183,7 @@ export interface ColorMenuProps {
  * when the keys opened the menu (`useMenuFocus`).
  * Needs `color`.
  */
-export function ColorMenu({ palette = defaultPalette, className, partProps }: ColorMenuProps) {
+export function ColorMenu({ palette = defaultPalette, className, partProps, ...props }: ColorMenuProps) {
   const view = useEditorView();
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
@@ -187,7 +199,9 @@ export function ColorMenu({ palette = defaultPalette, className, partProps }: Co
         render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
         aria-label={current ? `Color: ${current}` : "Color"}
         title="Color"
-        className={className}
+        data-slot="color-menu"
+        className={cn(className)}
+        {...props}
       >
         <ColorSwatch color={text} background={background} letter />
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />

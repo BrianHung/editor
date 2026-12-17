@@ -1,14 +1,14 @@
 "use client";
 
 import { usePortalContainer } from "@editor-components/react";
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, type TableAxis } from "@editor-components/table";
 import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 const grip =
   "z-40 flex items-center justify-center rounded-editor-menu-item border border-editor-menu-border bg-editor-menu-background text-editor-menu-muted shadow-editor-menu outline-none hover:text-editor-menu-foreground focus-visible:editor-focus-ring data-active:bg-editor-accent data-active:text-white";
@@ -19,8 +19,12 @@ const add =
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, measured
- * against Notion's, and Button's press nudge and focus ring would move them.
+ * against Notion's, and Button's press nudge and focus ring would move them. Each is placed by your
+ * `PopoverContent`, made clear (`placed`), on its edge of the table.
  */
+
+/** A `PopoverContent` with none of its own look, for a control drawn inside it. */
+const placed = "block w-auto min-w-0 gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!";
 
 /** The line a dragged grip would drop its row or column on, in the accent color, across the table's edge between two lines. */
 function DropLine({ controls }: { controls: UseTableControls }) {
@@ -28,27 +32,28 @@ function DropLine({ controls }: { controls: UseTableControls }) {
   const { moving } = controls;
   return (
     <Popover open={!!moving && moving.to !== moving.from}>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner
-          anchor={moving?.anchor}
-          side={moving?.axis === "row" ? "bottom" : "right"}
-          align="start"
-          // Centred on the edge: half of its 2px each side.
-          sideOffset={-1}
-          collisionAvoidance={{ side: "none", align: "none" }}
-          className="pointer-events-none z-40"
-        >
-          <PopoverPrimitive.Popup data-slot="table-drop-line" initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
-            <Parts.Drop className="bg-editor-accent data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        data-slot="table-controls-drop-line"
+        anchor={moving?.anchor}
+        side={moving?.axis === "row" ? "bottom" : "right"}
+        align="start"
+        // Centred on the edge: half of its 2px each side.
+        sideOffset={-1}
+        collisionAvoidance={{ side: "none", align: "none" }}
+        container={container}
+        initialFocus={false}
+        finalFocus={false}
+        role="presentation"
+        className={cn(placed, "pointer-events-none")}
+      >
+        <Parts.Drop className="bg-editor-accent data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
+      </PopoverContent>
     </Popover>
   );
 }
 
 /**
- * One of the controls, placed on its edge of the hovered table by Base UI: across the edge for a
+ * One of the controls, placed on its edge of the hovered table by your `PopoverContent`: across the edge for a
  * grip, beside it for a "+" bar. It stays on that edge rather than flipping, and goes while its edge
  * is scrolled out of the table's scroll area.
  */
@@ -59,34 +64,23 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
   return (
     <Popover open={!!anchor}>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner
-          anchor={anchor ?? undefined}
-          side={side}
-          align={part === "add" ? "start" : "center"}
-          // A grip is 16px across the edge, half of it outside the table, and the corner 16px square
-          // on it. A "+" bar's gap to the table is its own padding, so the pointer crossing it stays on the bar.
-          sideOffset={part === "add" ? 0 : -8}
-          collisionAvoidance={{ side: "none", align: "none" }}
-          className="z-40"
-        >
-          <PopoverPrimitive.Popup
-            data-slot={`table-${part}-place`}
-            initialFocus={false}
-            finalFocus={false}
-            role="presentation"
-            className={
-              part !== "add"
-                ? "outline-none"
-                : axis === "row"
-                  ? "pt-[var(--editor-table-add-offset,4px)] outline-none"
-                  : "pl-[var(--editor-table-add-offset,4px)] outline-none"
-            }
-          >
-            {children}
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        data-slot={`table-controls-${part}`}
+        anchor={anchor ?? undefined}
+        side={side}
+        align={part === "add" ? "start" : "center"}
+        // A grip is 16px across the edge, half of it outside the table, and the corner 16px square
+        // on it. A "+" bar's gap to the table is its own padding, so the pointer crossing it stays on the bar.
+        sideOffset={part === "add" ? 0 : -8}
+        collisionAvoidance={{ side: "none", align: "none" }}
+        container={container}
+        initialFocus={false}
+        finalFocus={false}
+        role="presentation"
+        className={cn(placed, part === "add" && (axis === "row" ? "pt-[var(--editor-table-add-offset,4px)]" : "pl-[var(--editor-table-add-offset,4px)]"))}
+      >
+        {children}
+      </PopoverContent>
     </Popover>
   );
 }

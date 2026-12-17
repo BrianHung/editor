@@ -12,7 +12,11 @@ import { cn } from "@/lib/utils";
  */
 export function Attachments({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Attachments>) {
   return (
-    <ComposerPrimitive.Attachments className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)} {...props}>
+    <ComposerPrimitive.Attachments
+      data-slot="message-composer-attachments"
+      className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)}
+      {...props}
+    >
       {children ?? (() => <Attachment />)}
     </ComposerPrimitive.Attachments>
   );
@@ -70,9 +74,10 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
  * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
  * corner, shows on hover and focus, and always where there is no hover.
  */
-export function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+export function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Attachment>) {
   return (
     <AttachmentCard
+      className={className}
       meta={
         <>
           <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
@@ -100,9 +105,10 @@ export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPri
  * this block's are. Put it in `Attachments`' children for a pasted file:
  * `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
  */
-export function PastedAttachment({ icon, meta, action, ...props }: PastedAttachmentProps) {
+export function PastedAttachment({ className, icon, meta, action, ...props }: PastedAttachmentProps) {
   return (
     <AttachmentCard
+      className={className}
       icon={icon}
       meta={
         meta ?? (

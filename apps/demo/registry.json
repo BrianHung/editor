@@ -132,6 +132,7 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "popover",
         "@editor/autocomplete-menu-state",
         "@editor/autocomplete-row",
         "@editor/editor-menu",
@@ -471,7 +472,7 @@
       "title": "Date Picker",
       "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions from @editor-components/mentions/dates and /react.",
       "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-calendar", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-calendar", "@editor/editor-icons"],
       "files": [
         {
           "path": "registry/date-picker.tsx",
@@ -1279,6 +1280,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
         "utils",
         "@editor/autocomplete-menu",
         "@editor/block-handle",
@@ -1411,6 +1413,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
         "@editor/autocomplete-menu",
         "@editor/block-types",
         "@editor/editor-icons",
@@ -1468,6 +1471,8 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
+        "popover",
         "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",
@@ -1528,6 +1533,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
         "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",

@@ -6,6 +6,8 @@ import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { EnterHint, type MenuCompletion } from "@/components/ui/autocomplete-row";
 import { applyMention } from "@/components/ui/mention-menu";
 import { people } from "@/components/sample-data";
+import { cn } from "@/lib/utils";
+import type { ComponentProps } from "react";
 
 /** Someone in the workspace, as Slack's `@` menu shows them: a picture or initial, whether they're around. */
 interface Member {
@@ -259,13 +261,13 @@ const LISTS = {
  * The `@`, `#` and `/` lists: one autocomplete menu over the box, a row per member (picture, name,
  * presence), notify-everyone mention, channel or shortcut. It closes when nothing matches, as Slack's does.
  */
-export function SlackMenus() {
+export function SlackMenus({ className, ...props }: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "children" | "menu">) {
   const kind = useAutocomplete<SlackOption>().options[0]?.completion.kind;
   const list = LISTS[kind === "channel" || kind === "shortcut" ? kind : "person"];
   return (
     <AutocompleteMenu.Root trigger={["@", "#", "/"]}>
-      <AutocompleteMenu.Positioner>
-        <AutocompleteMenu.Popup menu={list.menu} className={list.className}>
+      <AutocompleteMenu.Content>
+        <AutocompleteMenu.Popup menu={list.menu} className={cn(list.className, className)} {...props}>
           <AutocompleteMenu.List<SlackOption> aria-label={list.label}>
             {(option) => (
               <AutocompleteMenu.Item className={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5 pr-4 pl-2" : undefined}>
@@ -275,7 +277,7 @@ export function SlackMenus() {
           </AutocompleteMenu.List>
         </AutocompleteMenu.Popup>
         <AutocompleteMenu.Preview />
-      </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Content>
     </AutocompleteMenu.Root>
   );
 }

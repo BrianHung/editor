@@ -60,6 +60,8 @@ Adds `components/ui/find-bar.tsx`, with your shadcn `button`, `input-group` and 
 
 </TabPanels>
 
+This item expects your Popover to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
@@ -87,7 +89,7 @@ const extension = union(basicSetup(), find());
 
 Next and previous wrap around, and the current match scrolls into view. Matches stay within a block. In regular expression mode, a replacement can use `$&`, `$1` and `$<name>`.
 
-## Anatomy
+## Composition
 
 `FindBar` puts the headless `Find` parts from `@editor-components/find/react` in a popover at the editor's top corner. Assemble them yourself for a bar of your own:
 
@@ -116,6 +118,8 @@ export function MyFindBar() {
 ```
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### FindBar
 

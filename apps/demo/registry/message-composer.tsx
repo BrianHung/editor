@@ -102,6 +102,7 @@ function Header(props: ComponentProps<typeof ComposerPrimitive.Header>) {
 function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Expand>) {
   return (
     <ComposerPrimitive.Expand
+      data-slot="message-composer-expand"
       render={<Button variant="ghost" size="icon-sm" />}
       className={cn(
         "group/expand rounded-full text-(--editor-muted) hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground) dark:hover:bg-(--editor-toolbar-hover)",

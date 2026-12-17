@@ -2,7 +2,8 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { type ReactNode, useEffect, useRef } from "react";
+import { useMergedRef } from "@editor-components/react";
+import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EditorMenuRadioGroup, EditorMenuRadioItem } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -27,16 +28,16 @@ export interface ModelChoicesProps {
 }
 
 /** A choice's label, with its aside, over its description. */
-export function ModelOptionLabel({ option }: { option: ModelOption }) {
+export function ModelOptionLabel({ option, className, ...props }: Omit<ComponentProps<"span">, "children"> & { option: ModelOption }) {
   return (
-    <span data-slot="model-option" className="flex min-w-0 flex-1 flex-col whitespace-normal">
+    <span data-slot="model-menu-option" className={cn("flex min-w-0 flex-1 flex-col whitespace-normal", className)} {...props}>
       <span className="flex items-center gap-2">
         {option.label}
         {option.aside}
       </span>
       {option.description && (
         <span
-          data-slot="model-option-description"
+          data-slot="model-menu-option-description"
           className="text-[13px] text-editor-menu-muted leading-[17px] group-data-highlighted/item:focus-visible:text-inherit"
         >
           {option.description}
@@ -47,9 +48,15 @@ export function ModelOptionLabel({ option }: { option: ModelOption }) {
 }
 
 /** The choices as a menu's radio rows, the one in use checked: in an `EditorMenuContent`. */
-export function ModelMenuItems({ options, value, onValueChange, itemClassName }: ModelChoicesProps) {
+export function ModelMenuItems({
+  options,
+  value,
+  onValueChange,
+  itemClassName,
+  ...props
+}: Omit<ComponentProps<typeof EditorMenuRadioGroup>, "value" | "onValueChange" | "children"> & ModelChoicesProps) {
   return (
-    <EditorMenuRadioGroup value={value} onValueChange={(id: string) => onValueChange(id)}>
+    <EditorMenuRadioGroup data-slot="model-menu" value={value} onValueChange={(id: string) => onValueChange(id)} {...props}>
       {options.map((option) => (
         <EditorMenuRadioItem key={option.id} value={option.id} className={itemClassName}>
           <ModelOptionLabel option={option} />
@@ -63,13 +70,30 @@ export function ModelMenuItems({ options, value, onValueChange, itemClassName }:
  * The choices as a radio group of their own, for a panel that isn't a menu, a check on the one in
  * use. It takes focus on that one as it mounts, for the arrows to move from.
  */
-export function ModelList({ options, value, onValueChange, itemClassName, className }: ModelChoicesProps & { className?: string | undefined }) {
+export function ModelList({
+  options,
+  value,
+  onValueChange,
+  itemClassName,
+  className,
+  ref,
+  ...props
+}: Omit<ComponentProps<typeof RadioGroup>, "value" | "onValueChange" | "children"> & ModelChoicesProps) {
   const list = useRef<HTMLDivElement>(null);
+  const listRef = useMergedRef(list, ref);
   useEffect(() => {
     list.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
   }, []);
   return (
-    <RadioGroup ref={list} aria-label="Model" value={value} onValueChange={(id) => onValueChange(String(id))} className={cn("flex flex-col", className)}>
+    <RadioGroup
+      ref={listRef}
+      data-slot="model-menu-list"
+      aria-label="Model"
+      value={value}
+      onValueChange={(id) => onValueChange(String(id))}
+      className={cn("flex flex-col", className)}
+      {...props}
+    >
       {options.map((option) => (
         <Radio.Root key={option.id} value={option.id} className={cn("flex items-center gap-2 text-left", itemClassName)}>
           <ModelOptionLabel option={option} />

@@ -68,7 +68,7 @@ export function DueDate() {
 
 It takes every `DayPicker` prop from react-day-picker: `mode="range"`, `locale`, `weekStartsOn`, `disabled` days.
 
-## Anatomy
+## Composition
 
 ```tsx
 import { EditorCalendar, EditorCalendarDayButton } from "@/components/ui/editor-calendar";
@@ -80,7 +80,17 @@ import { EditorCalendar, EditorCalendarDayButton } from "@/components/ui/editor-
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 `EditorCalendar` takes [react-day-picker's props](https://daypicker.dev/api/type-aliases/DayPickerProps); `className` and `classNames` add to its own.
+
+### EditorCalendar
+
+<PropsTable rows={api.editorCalendarProps} />
+
+### EditorCalendarDayButton
+
+<PropsTable rows={api.editorCalendarDayButtonProps} />
 
 ### CSS variables
 

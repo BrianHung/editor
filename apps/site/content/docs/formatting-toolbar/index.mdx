@@ -79,7 +79,7 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 
 Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.keys(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
 
-## Anatomy
+## Composition
 
 `FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
 
@@ -184,6 +184,8 @@ import { openLink } from "@/components/ui/link-popover";
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### FormattingToolbar
 
 <PropsTable rows={api.formattingToolbarProps} />
@@ -191,6 +193,62 @@ import { openLink } from "@/components/ui/link-popover";
 ### BubbleToolbar
 
 <PropsTable rows={api.bubbleToolbarProps} />
+
+### ToolbarSeparator
+
+<PropsTable rows={api.toolbarSeparatorProps} />
+
+### MarkButtons
+
+<PropsTable rows={api.markButtonsProps} />
+
+### BlockTypeButton
+
+<PropsTable rows={api.blockTypeButtonProps} />
+
+### ListButtons
+
+<PropsTable rows={api.listButtonsProps} />
+
+### LinkButton
+
+<PropsTable rows={api.linkButtonProps} />
+
+### QuoteButton
+
+<PropsTable rows={api.quoteButtonProps} />
+
+### CodeBlockButton
+
+<PropsTable rows={api.codeBlockButtonProps} />
+
+### HighlightButton
+
+<PropsTable rows={api.highlightButtonProps} />
+
+### ClearFormattingButton
+
+<PropsTable rows={api.clearFormattingButtonProps} />
+
+### EquationButton
+
+<PropsTable rows={api.equationButtonProps} />
+
+### BlockMenu
+
+<PropsTable rows={api.blockMenuProps} />
+
+### ToolbarMenu
+
+<PropsTable rows={api.toolbarMenuProps} />
+
+### MarkItem
+
+<PropsTable rows={api.markItemProps} />
+
+### BlockItem
+
+<PropsTable rows={api.blockItemProps} />
 
 ### Data attributes
 

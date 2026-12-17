@@ -1130,6 +1130,14 @@
     --editor-send-icon-size: 1.1rem;
     /* --editor-send-width (unset; falls back to --editor-send-size). */
 
+    /* # An icon button over your shadcn Button (a recipe's) */
+    /* Its background under the pointer, and while its menu is open. */
+    --editor-button-hover: var(--muted, light-dark(#f5f5f5, #262626));
+    /* How far it moves down while pressed; 0px for none. */
+    --editor-button-press: 1px;
+    /* An icon's size inside it, unless the icon sets its own; auto keeps each icon's. */
+    --editor-button-icon-size: 1rem;
+
     /* # The message box's attach button */
     --editor-attach-background: transparent;
     /* --editor-attach-hover (unset; falls back to --editor-toolbar-hover). */

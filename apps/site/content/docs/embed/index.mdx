@@ -70,6 +70,8 @@ The package alone is the `embed` and `bookmark` nodes, the provider mechanism (i
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 Set up the stylesheets once, as in [Installation](/docs/installation/); the frame, its handles and the bookmark card are styled by `@editor-components/embed/styles.css` (with `@editor-components/media/styles.css`) and the `--editor-media-*` and `--editor-bookmark-*` tokens.
 
 ## Usage
@@ -99,6 +101,31 @@ A link pasted on an empty line goes in as a link (an image's or video's address 
 Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
 
 The nodes are `embed` and `bookmark`. An embed stores only its link and its box: `url`, `width`, `align`, `aspectRatio` (its provider's shape as it goes in), `height` and `layout`; its frame, provider and sandbox come from the link each time it is drawn, by the editor's providers. In HTML they are `<figure data-node="embed" data-url="…"><figcaption>…</figcaption></figure>`, the schema's own `toDOM` writing no frame, since a node alone can't know which providers an editor has; saved HTML with frames comes from `embedSerializer` (below), and `<figure data-node="bookmark"><a href="…">…</a><figcaption>…</figcaption></figure>`.
+
+## Composition
+
+An embed has the same two layers as an [image](/docs/image/#composition): `EmbedView` and `BookmarkView`, node views on the `MediaBlock` parts (`embed({ component, bookmark })` from `/react` takes your own), and `EmbedControls`, which is `EmbedToolbar` and `EmbedPicker`. The toolbar is Media Controls' parts on `useEmbedToolbar()`:
+
+```tsx
+import { useEmbedToolbar } from "@editor-components/embed/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar, MediaViewOriginal } from "@/components/ui/media-controls";
+
+export function MyEmbedToolbar() {
+  const toolbar = useEmbedToolbar();
+  return (
+    <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}>
+      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} />}
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaViewOriginal href={toolbar.url} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+`EmbedPicker` is `MediaPicker`, with a field for the link, on `useEmbedPicker()`.
+
+## Examples
 
 ### Providers
 
@@ -159,34 +186,21 @@ embed({
 });
 ```
 
-## Anatomy
-
-An embed has the same two layers as an [image](/docs/image/#anatomy): `EmbedView` and `BookmarkView`, node views on the `MediaBlock` parts (`embed({ component, bookmark })` from `/react` takes your own), and `EmbedControls`, which is `EmbedToolbar` and `EmbedPicker`. The toolbar is Media Controls' parts on `useEmbedToolbar()`:
-
-```tsx
-import { useEmbedToolbar } from "@editor-components/embed/react";
-import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar, MediaViewOriginal } from "@/components/ui/media-controls";
-
-export function MyEmbedToolbar() {
-  const toolbar = useEmbedToolbar();
-  return (
-    <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}>
-      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} />}
-      <MediaCaptionButton toolbar={toolbar} />
-      <MediaViewOriginal href={toolbar.url} />
-      <MediaDeleteButton toolbar={toolbar} />
-    </MediaToolbar>
-  );
-}
-```
-
-`EmbedPicker` is `MediaPicker`, with a field for the link, on `useEmbedPicker()`.
-
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### EmbedControls
 
 <PropsTable rows={api.classNameOnly} />
+
+### EmbedPicker
+
+<PropsTable rows={api.embedPickerProps} />
+
+### EmbedToolbar
+
+<PropsTable rows={api.embedToolbarProps} />
 
 ### Commands
 

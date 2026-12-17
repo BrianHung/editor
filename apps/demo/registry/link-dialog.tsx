@@ -45,7 +45,7 @@ function LinkField({ label, ...props }: ComponentProps<typeof Input> & { label: 
  * selected text (or the link at the caret) filled in. Save puts the text in, linked, as one edit;
  * Cancel, the header's × or Escape leaves the text as it was. Render it inside the editor, in place of the link popover.
  */
-export function LinkDialog() {
+export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof DialogPrimitive.Popup>, "children">) {
   const view = useEditorView();
   const container = usePortalContainer();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -84,7 +84,11 @@ export function LinkDialog() {
           initialFocus={address}
           finalFocus={() => view?.dom ?? true}
           data-slot="link-dialog"
-          className="fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-(--editor-menu-background) p-7 text-(--editor-foreground) shadow-(--editor-menu-shadow) outline-none"
+          className={cn(
+            "fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-(--editor-menu-background) p-7 text-(--editor-foreground) shadow-(--editor-menu-shadow) outline-none",
+            className,
+          )}
+          {...props}
         >
           <div data-slot="link-dialog-header" className="mb-5 flex items-center justify-between gap-3">
             <DialogPrimitive.Title className="font-bold text-[22px] leading-7">Add link</DialogPrimitive.Title>

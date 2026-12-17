@@ -12,7 +12,7 @@ import { suggestions } from "@editor-components/review";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
-import { useMemo, useState } from "react";
+import { type ComponentProps, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
@@ -36,6 +36,8 @@ import { PageAppearanceItems, PageHeader } from "@/components/ui/page-header";
 import { PageOutline } from "@/components/ui/page-outline";
 import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { notionEmojiKeywords, notionEmojiRank, notionPalette } from "./notion-data";
 import { NotionMenus, notionMentions } from "./notion-menus";
 import { NotionToolbar } from "./notion-toolbar";
@@ -102,7 +104,7 @@ const RECENTS: LinkSuggestion[] = [
  * with Notion's `/` and `@` menus, its toolbar, comments in the margin and the outline at its edge.
  * It fills its parent and lays out by its own width.
  */
-export function NotionPage() {
+export function NotionPage({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   // The page's column, where the outline sits at the right edge, below the top bar.
   const [column, setColumn] = useState<HTMLDivElement | null>(null);
   // Where the page menu's ⋯ goes, at the top bar's end, and where the page's icon and title go, at its start.
@@ -112,8 +114,13 @@ export function NotionPage() {
   return (
     <StylePortal style="notion" palette={notionPalette}>
       <div
+        data-slot="notion-page"
         data-style="notion"
-        className="style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)"
+        className={cn(
+          "style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)",
+          className,
+        )}
+        {...props}
       >
         <Sidebar moved={moved} />
         <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
@@ -200,9 +207,17 @@ function CommentActions() {
       <span aria-hidden className={icon}>
         <EditorIcons.attach className="size-4" />
       </span>
-      <button type="button" aria-label="Mention" className={icon} onMouseDown={keepFocus()} onClick={() => run(openCompletionWith("@"))}>
+      {/* Your ghost Button, its hover fill, press and icon size the look's --editor-button-* (notion-page.css). */}
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Mention"
+        className="size-6 rounded-[6px] border-0 bg-clip-border text-(--editor-muted) transition-none hover:text-(--editor-muted) aria-expanded:text-(--editor-muted) hover:bg-(--editor-button-hover) dark:hover:bg-(--editor-button-hover) aria-expanded:bg-(--editor-button-hover) active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-(--editor-button-icon-size)"
+        onMouseDown={keepFocus()}
+        onClick={() => run(openCompletionWith("@"))}
+      >
         <EditorIcons.at className="size-4" />
-      </button>
+      </Button>
     </>
   );
 }

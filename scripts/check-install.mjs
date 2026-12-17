@@ -312,7 +312,44 @@ try {
     return found;
   }
 
-  const shadcnIn = (dir, args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
+  /**
+   * The Installation page's "Your shadcn parts": each Content part the editor anchors forwards
+   * `anchor`, the collision props and `sticky` to its positioner and `container` to its portal, as
+   * shadcn's Combobox forwards `anchor`. Applied to the files as shadcn/ui installs them; fails if
+   * their shape changed, so the page's instructions are checked against what the CLI writes.
+   */
+  function forwardAnchors(dir) {
+    const doc = sample("installation", "## Your shadcn parts", "components/ui/popover.tsx");
+    const demo = readFileSync(join(root, "apps/demo/src/components/ui/popover.tsx"), "utf8");
+    const content = doc.slice(doc.indexOf("function PopoverContent")).trim();
+    if (!demo.includes(content)) throw new Error("installation: the PopoverContent sample differs from apps/demo's popover.tsx");
+    const forwarded = ["anchor", "collisionAvoidance", "collisionBoundary", "collisionPadding", "sticky"];
+    for (const [file, primitive] of [
+      ["popover", "PopoverPrimitive"],
+      ["dropdown-menu", "MenuPrimitive"],
+      ["tooltip", "TooltipPrimitive"],
+    ]) {
+      const path = join(dir, "src/components/ui", `${file}.tsx`);
+      if (!existsSync(path)) continue;
+      let text = readFileSync(path, "utf8");
+      if (text.includes("collisionBoundary")) continue;
+      const replace = (pattern, to) => {
+        const next = text.replace(pattern, to);
+        if (next === text) throw new Error(`${file}.tsx: no ${pattern} to forward the anchor through`);
+        text = next;
+      };
+      replace(/"sideOffset"(\s*)>\)/, `"sideOffset" | ${forwarded.map((p) => `"${p}"`).join(" | ")}$1> &\n  Pick<${primitive}.Portal.Props, "container">)`);
+      replace(/(\n(\s*)sideOffset = [^,\n]+,)/, `$1${[...forwarded, "container"].map((p) => `\n$2${p},`).join("")}`);
+      replace(`<${primitive}.Portal>`, `<${primitive}.Portal container={container}>`);
+      replace("sideOffset={sideOffset}", `sideOffset={sideOffset} ${forwarded.map((p) => `${p}={${p}}`).join(" ")}`);
+      writeFileSync(path, text);
+    }
+  }
+  /** `shadcn add`, then the forwarding the Installation page asks of the shadcn parts it (re)wrote. */
+  const shadcnIn = async (dir, args) => {
+    await cli(join(root, "node_modules/.bin/shadcn"), args, dir);
+    forwardAnchors(dir);
+  };
 
   const checks = {
     // Headless parts

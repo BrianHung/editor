@@ -12,7 +12,7 @@ import { type MentionAttrs, insertMention } from "@editor-components/mentions";
 import { dateMentionAttrs, dateSuggestions, formatLongDate, mentionLocaleOf } from "@editor-components/mentions/dates";
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useMemo, useRef } from "react";
+import { type ComponentProps, type ReactNode, useMemo, useRef } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { EnterHint, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
@@ -206,23 +206,31 @@ function KindIcon({ item }: { item: Mentionable }) {
  * A row of the `@` list, by what it mentions: a person's picture, name and detail; an issue's
  * status, identifier and title; anything else's icon, label and detail.
  */
-export function MentionRow({ option }: { option: CompletionOption<MentionCompletion> }) {
+export function MentionRow({
+  option,
+  className,
+  ...props
+}: Omit<ComponentProps<"span">, "children"> & {
+  /** The person or page the row shows: its avatar or icon, name with the query marked, and detail. */
+  option: CompletionOption<MentionCompletion>;
+}) {
   const c = option.completion;
   const item = c.mention;
+  const row = { "data-slot": "mention-menu-row", className: cn("contents", className), ...props };
   if (item?.kind === "person") {
     return (
-      <>
+      <span {...row}>
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="truncate font-(--editor-mention-weight)" />
         {item.detail && <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-editor-menu-highlight-muted">{item.detail}</span>}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
-      </>
+      </span>
     );
   }
   if (item?.identifier) {
     return (
-      <>
+      <span {...row}>
         <span aria-hidden className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center">
           <KindIcon item={item} />
         </span>
@@ -230,10 +238,10 @@ export function MentionRow({ option }: { option: CompletionOption<MentionComplet
           {item.identifier}
         </span>
         <MenuLabel option={option} className="min-w-0 flex-1 truncate" />
-      </>
+      </span>
     );
   }
-  return <MenuRow option={item ? { ...option, completion: { ...c, icon: <KindIcon item={item} />, detail: c.detail ?? item.detail } } : option} />;
+  return <MenuRow {...row} option={item ? { ...option, completion: { ...c, icon: <KindIcon item={item} />, detail: c.detail ?? item.detail } } : option} />;
 }
 
 /** A group of the `@` list: a heading, and the things under it, listed or searched for. */
@@ -252,14 +260,13 @@ export function sectionsByKind(items: readonly Mentionable[]): MentionSection[] 
   return kinds.map((kind) => ({ name: mentionSections[kind] ?? kind, items: items.filter((item) => item.kind === kind) }));
 }
 
-export interface MentionMenuProps {
+export interface MentionMenuProps extends Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu"> {
   /** Sections in order, each with its heading and its things, or a search for them. `sectionsByKind(items)` groups one list by kind. */
   sections?: readonly MentionSection[] | undefined;
   /** Days first, under "Date": Today and Tomorrow, then what the query names (`tom`, `next fri`, `dec 25`). */
   dates?: boolean | undefined;
   /** When nothing matches. "No results" by default. */
   empty?: ReactNode | undefined;
-  className?: string | undefined;
 }
 
 /**
@@ -281,7 +288,7 @@ function useSameSections(sections: readonly MentionSection[]): readonly MentionS
  * Picking a row inserts a mention of it when the editor has `mentions()`, and otherwise
  * writes `@Label`, linked to it when it has links.
  */
-export function MentionMenu({ sections, dates, empty, className }: MentionMenuProps) {
+export function MentionMenu({ sections, dates, empty, className, ...props }: MentionMenuProps) {
   const all = useSameSections(sections ?? []);
   useExtension(
     useMemo(
@@ -300,8 +307,13 @@ export function MentionMenu({ sections, dates, empty, className }: MentionMenuPr
   const searching = all.some((s) => s.search);
   return (
     <AutocompleteMenu.Root trigger="@" openWhenEmpty openWhilePending={searching}>
-      <AutocompleteMenu.Positioner>
-        <AutocompleteMenu.Popup menu="people" className={cn("max-h-[min(var(--available-height),var(--editor-menu-max-height,18rem))]", className)}>
+      <AutocompleteMenu.Content>
+        <AutocompleteMenu.Popup
+          data-slot="mention-menu"
+          menu="people"
+          className={cn("max-h-[min(var(--available-height),var(--editor-menu-max-height,18rem))]", className)}
+          {...props}
+        >
           <AutocompleteMenu.List<MentionCompletion> aria-label={onlyPeople ? "People" : "Mentions"}>
             {(option) => (
               <AutocompleteMenu.Item>
@@ -317,7 +329,7 @@ export function MentionMenu({ sections, dates, empty, className }: MentionMenuPr
           )}
         </AutocompleteMenu.Popup>
         <AutocompleteMenu.Preview />
-      </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Content>
     </AutocompleteMenu.Root>
   );
 }

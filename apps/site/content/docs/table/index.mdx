@@ -66,6 +66,8 @@ The package alone is the extension and its commands, and `@editor-components/tab
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
@@ -99,7 +101,7 @@ Point at a table for its controls. A grip on the hovered row or column selects i
 
 The table's keys run before other extensions' Tab, wherever it comes in the union. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own, `table`, `table_row`, `table_cell` and `table_header`, so its commands work as they are.
 
-## Anatomy
+## Composition
 
 `TableControls` places the headless `TableControls` parts from `@editor-components/table/react` at the hovered table, and opens a row or column menu from a grip:
 
@@ -123,13 +125,15 @@ export function MyTableControls() {
 
 `controls.menu` is the line whose grip was clicked, and `controls.menuOpen` whether its menu shows.
 
-## Headers
+## Examples
+
+### Headers
 
 A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `toggleTableHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
 
 A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `table({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
 
-## Width and scrolling
+### Width and scrolling
 
 Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border; the width is kept in its cells' `colwidth`. `table({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
 
@@ -145,8 +149,6 @@ On a [page](/docs/page-editor/), a table can reach the page's edges and keep its
   --editor-table-breakout-inset-end: var(--editor-page-inset);
 }
 ```
-
-## Examples
 
 ### Header switches of your own
 
@@ -196,6 +198,12 @@ function Controls() {
 Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.run(command)` with a command of the root's for the menu's line (`duplicateTableLine`, `clearTableLine`, `deleteTableLine`, or `(pos, line) => insertTableLine(pos, line, "after")`), shown where `controls.can(command)` is true. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
+### TableControls
+
+Takes no props.
 
 ### Commands
 

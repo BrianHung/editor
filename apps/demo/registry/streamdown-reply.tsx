@@ -2,8 +2,10 @@
 
 import { codeLanguageLabel, normalizeCodeLanguage } from "@editor-components/code-block";
 import { useCopy } from "@editor-components/react";
+import type { ComponentProps } from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { cn } from "@/lib/utils";
 
 /** A fenced block drawn as a message's is: our code block header, with its language and Copy, over the code. */
 function CodeBlock({ language, code }: { language: string; code: string }) {
@@ -74,9 +76,19 @@ export const streamdownComponents: StreamdownProps["components"] = {
  * and content styles apply. Streamdown closes an open `**`, link or fence as it is drawn. For
  * `AiChat`'s `renderReply`: `(markdown, streaming) => <StreamdownReply markdown={markdown} streaming={streaming} />`.
  */
-export function StreamdownReply({ markdown, streaming }: { markdown: string; streaming: boolean }) {
+export function StreamdownReply({
+  markdown,
+  streaming,
+  className,
+  ...props
+}: Omit<ComponentProps<"div">, "children"> & {
+  /** The reply's Markdown so far. */
+  markdown: string;
+  /** More is still coming: the last block may be cut off, and a caret follows it. */
+  streaming: boolean;
+}) {
   return (
-    <div data-slot="message" data-streaming={streaming ? "" : undefined} className="min-w-0">
+    <div data-slot="message" data-streaming={streaming ? "" : undefined} className={cn("min-w-0", className)} {...props}>
       <Streamdown
         data-slot="editor-content"
         // In place of Streamdown's space-y-4: the gap between blocks a message has.

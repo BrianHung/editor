@@ -1,6 +1,10 @@
 /* The page's own parts' colors, beside the look's tokens (@editor-components/react/styles/notion.css). */
 @layer editor-components.styles {
   .style-notion {
+    /* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon its own size */
+    --editor-button-hover: var(--editor-toolbar-hover);
+    --editor-button-press: 0px;
+    --editor-button-icon-size: auto;
     /* The page's text, the top bar's buttons and the sidebar's current page */
     --notion-ink: light-dark(#2c2c2b, #f0efed);
     /* Notion's UI font, which the page's text takes too */

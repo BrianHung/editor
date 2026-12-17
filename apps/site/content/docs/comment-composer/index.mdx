@@ -68,7 +68,7 @@ const comment = commentComposer();
 
 It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. Like `MessageComposer`, it goes inside an editor of yours, which holds its keys and content. `commentComposer()` is that editor's extension: ⌘Enter sends and Enter starts a line (`sendOnModEnter()` and `newLineOnEnter()`). Menus open under the line.
 
-## Anatomy
+## Composition
 
 `CommentComposer` is the box, inside the editor's `Editor.Root`; your menus and actions go inside it:
 
@@ -129,9 +129,15 @@ Send becomes Save, Cancel shows, and Escape cancels.
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### CommentComposer
 
 <PropsTable rows={api.commentComposerProps} />
+
+### CommentPopover
+
+<PropsTable rows={api.commentPopoverProps} />
 
 ### Data attributes
 

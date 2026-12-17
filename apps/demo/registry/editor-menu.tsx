@@ -6,8 +6,8 @@ import { useEditorView, useMergedRef, usePortalContainer, useTextDirection } fro
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   DropdownMenu,
+  DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuSub,
   DropdownMenuTrigger,
@@ -17,15 +17,20 @@ import { ariaKeyShortcuts, useShortcut } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /*
- * The editor's menus: your shadcn `dropdown-menu` for the root, trigger, groups and submenus, with
- * the popup and rows the editor draws itself. The popup portals into the editor's container and can
- * open against an anchor that isn't its trigger; the rows read the --editor-menu-* tokens a style
- * measures (height, padding, the pointer's and the keys' highlight), and show a command's keys.
+ * The editor's menus: your shadcn `dropdown-menu` for the root, trigger, groups, submenus and the
+ * popup (`DropdownMenuContent`, which forwards `anchor`, the collision props and `container`), with
+ * rows the editor draws itself. The popup portals into the editor's container and can open against
+ * an anchor that isn't its trigger; the rows read the --editor-menu-* tokens a style measures
+ * (height, padding, the pointer's and the keys' highlight), and show a command's keys.
  */
 
-/** A menu's surface, for any popup that should look like one. */
+/**
+ * A menu's surface, for any popup that should look like one: over your `DropdownMenuContent`'s or
+ * `PopoverContent`'s own look, which it replaces (its ring, radius, shadow, padding and keyframes)
+ * in classes your `cn` merges away.
+ */
 export const menuSurface =
-  "font-editor rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu outline-none";
+  "animate-none! p-0 font-editor rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) font-(--editor-menu-font-weight) text-editor-menu-foreground text-[length:inherit] shadow-(--editor-menu-shadow) ring-0 outline-none";
 
 /**
  * How a menu opens: a fade from --editor-menu-scale over --editor-menu-duration, at once where a
@@ -129,7 +134,7 @@ function EditorMenu({ modal = false, ...props }: ComponentProps<typeof DropdownM
   const submenu = useRef<MenuPrimitive.Root.Actions | null>(null);
   return (
     <OpenSubmenu.Provider value={submenu}>
-      <DropdownMenu modal={modal} {...props} />
+      <DropdownMenu data-slot="editor-menu" modal={modal} {...props} />
     </OpenSubmenu.Provider>
   );
 }
@@ -151,52 +156,43 @@ function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<typeof Drop
   );
 }
 
-type EditorMenuContentProps = MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "side" | "align" | "alignOffset" | "sideOffset" | "anchor" | "collisionAvoidance"> & {
-    /**
-     * Whether it takes focus as it opens (the default). Base UI 1.9's types leave it out though
-     * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
-     */
-    initialFocus?: boolean | (() => boolean) | undefined;
-    /** The menu's name, for its own tokens: `[data-menu="color"] { --editor-menu-width: 220px }`. */
-    "data-menu"?: string | undefined;
-  };
+type EditorMenuContentProps = ComponentProps<typeof DropdownMenuContent> & {
+  /**
+   * Whether it takes focus as it opens (the default). Base UI 1.9's types leave it out though
+   * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
+   */
+  initialFocus?: boolean | (() => boolean) | undefined;
+  /** The menu's name, for its own tokens: `[data-menu="color"] { --editor-menu-width: 220px }`. */
+  "data-menu"?: string | undefined;
+};
 
-/** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
+/** The popup: your `DropdownMenuContent`, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
 function EditorMenuContent({
   className,
   side = "bottom",
   align = "start",
   alignOffset = 0,
   sideOffset = 4,
-  anchor,
-  collisionAvoidance,
+  collisionPadding = 8,
   ref,
   ...props
 }: EditorMenuContentProps) {
   const popupRef = useMergedRef(useScrollFade(), ref);
   return (
-    <DropdownMenuPortal container={usePortalContainer()}>
-      {/* The editor's direction, so `align="start"` and the menu's text follow it out of the editor. */}
-      <MenuPrimitive.Positioner
-        dir={useTextDirection()}
-        side={side}
-        align={align}
-        alignOffset={alignOffset}
-        sideOffset={sideOffset}
-        anchor={anchor}
-        collisionAvoidance={collisionAvoidance}
-        collisionPadding={8}
-        className="isolate z-50 outline-none"
-      >
-        <MenuPrimitive.Popup
-          data-slot="editor-menu-content"
-          ref={popupRef}
-          className={cn(menuSurface, "max-h-(--available-height) min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
-          {...props}
-        />
-      </MenuPrimitive.Positioner>
-    </DropdownMenuPortal>
+    <DropdownMenuContent
+      data-slot="editor-menu-content"
+      // The editor's direction, so `align="start"` and the menu's text follow it out of the editor.
+      dir={useTextDirection()}
+      container={usePortalContainer()}
+      side={side}
+      align={align}
+      alignOffset={alignOffset}
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      ref={popupRef}
+      className={cn(menuSurface, "max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
+      {...props}
+    />
   );
 }
 
@@ -228,7 +224,14 @@ const shortcutAria = (shortcut: string | readonly string[]) => ariaKeyShortcuts(
  * Keys at a row's end, `⌘U`, each in its own `<kbd>`, boxed --editor-menu-key-size square where a
  * style sets --editor-menu-key-border. Screen readers hear the row's `aria-keyshortcuts` instead.
  */
-function EditorMenuShortcut({ keys, className, ...props }: Omit<ComponentProps<"kbd">, "children"> & { keys: string | readonly string[] }) {
+function EditorMenuShortcut({
+  keys,
+  className,
+  ...props
+}: Omit<ComponentProps<"kbd">, "children"> & {
+  /** The keys: a string of symbols, `"⌘U"`, each one key, or the keys themselves, `["⌘", "Del"]`. */
+  keys: string | readonly string[];
+}) {
   return (
     <kbd
       aria-hidden
@@ -295,11 +298,11 @@ type EditorMenuItemProps = MenuPrimitive.Item.Props &
   };
 
 /** One action. */
-function EditorMenuItem({ command, shortcut, ...props }: EditorMenuItemProps) {
+function EditorMenuItem({ className, command, shortcut, ...props }: EditorMenuItemProps) {
   return command ? (
-    <BoundItem command={command} shortcut={shortcut} {...props} />
+    <BoundItem data-slot="editor-menu-item" className={className} command={command} shortcut={shortcut} {...props} />
   ) : (
-    <Item keys={shortcut} aria-keyshortcuts={shortcut && shortcutAria(shortcut)} {...props} />
+    <Item data-slot="editor-menu-item" className={className} keys={shortcut} aria-keyshortcuts={shortcut && shortcutAria(shortcut)} {...props} />
   );
 }
 
@@ -338,7 +341,11 @@ function EditorMenuRadioItem({
   shortcut,
   children,
   ...props
-}: MenuPrimitive.RadioItem.Props & RowProps & { shortcut?: string | readonly string[] | undefined }) {
+}: MenuPrimitive.RadioItem.Props &
+  RowProps & {
+    /** At the end: its key, `⌘1` or `["⌘", "1"]`, also its `aria-keyshortcuts`. */
+    shortcut?: string | readonly string[] | undefined;
+  }) {
   return (
     <MenuPrimitive.RadioItem
       data-slot="editor-menu-radio-item"
@@ -368,7 +375,11 @@ function EditorMenuCheckboxItem({
   indicator = "check",
   children,
   ...props
-}: MenuPrimitive.CheckboxItem.Props & RowProps & { indicator?: "check" | "switch" | undefined }) {
+}: MenuPrimitive.CheckboxItem.Props &
+  RowProps & {
+    /** How it shows on: a check after the label (the default), or a switch at the row's end. */
+    indicator?: "check" | "switch" | undefined;
+  }) {
   return (
     <MenuPrimitive.CheckboxItem data-slot="editor-menu-checkbox-item" className={cn(menuItem, className)} {...props}>
       <Row icon={icon} description={description}>
@@ -426,6 +437,7 @@ function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<type
   };
   return (
     <DropdownMenuSub
+      data-slot="editor-submenu"
       open={open}
       {...props}
       actionsRef={actions}

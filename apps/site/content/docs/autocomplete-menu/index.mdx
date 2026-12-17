@@ -60,6 +60,8 @@ Adds `components/ui/autocomplete-menu.tsx`, with its state (`autocomplete-menu-s
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 ```tsx
@@ -83,7 +85,42 @@ export function Notes() {
 
 `AutocompleteMenu` alone is the usual arrangement: the card, its rows under their sections, and the highlighted row's preview. It closes when nothing matches. Each source is a completion source from `@editor-components/autocomplete`, such as the Slash Menu's `useSlashCompletions()`; `trigger` picks which lists this menu shows, so one editor can have a menu per character.
 
-## Commands of your own
+## Composition
+
+For an empty state, placeholder rows, a footer or another popover, arrange the parts yourself:
+
+```tsx
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { MenuRow } from "@/components/ui/autocomplete-row";
+
+<AutocompleteMenu.Root trigger="/" openWhenEmpty openWhilePending>
+  <AutocompleteMenu.Content>
+    <AutocompleteMenu.Popup menu="blocks">
+      <AutocompleteMenu.List aria-label="Blocks">
+        {(option) => (
+          <AutocompleteMenu.Item>
+            <MenuRow option={option} />
+          </AutocompleteMenu.Item>
+        )}
+      </AutocompleteMenu.List>
+      <AutocompleteMenu.Empty>No results</AutocompleteMenu.Empty>
+      <AutocompleteMenu.Pending />
+      <AutocompleteMenu.Footer>
+        <AutocompleteMenu.CloseItem />
+      </AutocompleteMenu.Footer>
+    </AutocompleteMenu.Popup>
+    <AutocompleteMenu.Preview />
+  </AutocompleteMenu.Content>
+</AutocompleteMenu.Root>;
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
+
+`useAutocompleteMenu()` reads the nearest `Root` for a popover of your own: `open`, the options, `anchor` at the query and `popupProps`. `MenuPlacement` around the menus sets where every `Content` inside opens, such as above a message box.
+
+## Examples
+
+### Commands of your own
 
 A completion source is a function from where the cursor is to what it offers there. `ctx.trigger("/")` finds a `/` the cursor is after, at the start of a block or after a space, and the query typed since; the source returns the options, the range they replace, and while what is typed still matches `validFor`, the menu filters the same options rather than asking again:
 
@@ -115,48 +152,17 @@ const editor = union(basicSetup(), autocompletion({ sources: [commands] }));
 
 `apply` as a string replaces the trigger and the query with it; as a function it is given the range and does the rest. Without one, the label is inserted. `ctx.trigger("@", { spaced: true })` lets the query hold single spaces, for a full name; `ctx.matchBefore(/:\w+/)` matches anything else that ends at the cursor. A source may return a promise, for options from a server; return `filter: false` with ones it has already matched. Give the options fields of your own by extending `Completion`.
 
-### Completion
+#### Completion
 
 <PropsTable rows={api.completion} />
 
-### CompletionResult
+#### CompletionResult
 
 <PropsTable rows={api.completionResult} />
 
-## Anatomy
-
-For an empty state, placeholder rows, a footer or another popover, arrange the parts yourself:
-
-```tsx
-import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
-import { MenuRow } from "@/components/ui/autocomplete-row";
-
-<AutocompleteMenu.Root trigger="/" openWhenEmpty openWhilePending>
-  <AutocompleteMenu.Positioner>
-    <AutocompleteMenu.Popup menu="blocks">
-      <AutocompleteMenu.List aria-label="Blocks">
-        {(option) => (
-          <AutocompleteMenu.Item>
-            <MenuRow option={option} />
-          </AutocompleteMenu.Item>
-        )}
-      </AutocompleteMenu.List>
-      <AutocompleteMenu.Empty>No results</AutocompleteMenu.Empty>
-      <AutocompleteMenu.Pending />
-      <AutocompleteMenu.Footer>
-        <AutocompleteMenu.CloseItem />
-      </AutocompleteMenu.Footer>
-    </AutocompleteMenu.Popup>
-    <AutocompleteMenu.Preview />
-  </AutocompleteMenu.Positioner>
-</AutocompleteMenu.Root>;
-```
-
-<AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
-
-`useAutocompleteMenu()` reads the nearest `Root` for a popover of your own: `open`, the options, `anchor` at the query and `popupProps`. `MenuPlacement` around the menus sets where every `Positioner` inside opens, such as above a message box.
-
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### AutocompleteMenu
 
@@ -166,9 +172,9 @@ import { MenuRow } from "@/components/ui/autocomplete-row";
 
 <PropsTable rows={api.autocompleteMenuRootProps} />
 
-### AutocompleteMenu.Positioner
+### AutocompleteMenu.Content
 
-<PropsTable rows={api.autocompleteMenuPositionerProps} />
+<PropsTable rows={api.autocompleteMenuContentProps} />
 
 ### AutocompleteMenu.Popup
 
@@ -191,6 +197,54 @@ import { MenuRow } from "@/components/ui/autocomplete-row";
 What a source's completions may carry for a row, beside a completion's `label` and `detail`:
 
 <PropsTable rows={api.menuCompletion} />
+
+### MenuLabel
+
+<PropsTable rows={api.menuLabelProps} />
+
+### Match
+
+<PropsTable rows={api.matchProps} />
+
+### EnterHint
+
+Takes no props.
+
+### MenuBadge
+
+<PropsTable rows={api.menuBadgeProps} />
+
+### MenuRow
+
+<PropsTable rows={api.menuRowProps} />
+
+### MenuSkeleton
+
+<PropsTable rows={api.menuSkeletonProps} />
+
+### MenuPlacement
+
+<PropsTable rows={api.menuPlacementProps} />
+
+### AutocompleteMenu.Collection
+
+<PropsTable rows={api.autocompleteMenuCollectionProps} />
+
+### AutocompleteMenu.Item
+
+<PropsTable rows={api.autocompleteMenuItemProps} />
+
+### AutocompleteMenu.Empty
+
+<PropsTable rows={api.autocompleteMenuEmptyProps} />
+
+### AutocompleteMenu.Footer
+
+<PropsTable rows={api.autocompleteMenuFooterProps} />
+
+### AutocompleteMenu.Preview
+
+<PropsTable rows={api.autocompleteMenuPreviewProps} />
 
 ### Data attributes
 

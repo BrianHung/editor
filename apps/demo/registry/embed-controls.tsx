@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { facetValue } from "@editor-components/core";
 import { embedProvider, genericProvider } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
@@ -25,7 +26,7 @@ const listed = (titles: readonly string[], and = "and") =>
  * The picker under an embed waiting for a link, or one being replaced: a field for the link and a
  * button that embeds it. Its hint names the sites the editor's providers embed.
  */
-export function EmbedPicker({ className }: { className?: string | undefined }) {
+export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useEmbedPicker();
   // The providers' names; the generic one, which takes any page, as "*".
   const sites = useEditorState((state) => facetValue(state, embedProvider).map((p) => (p === genericProvider ? "*" : p.title)), shallowEqual);
@@ -35,7 +36,9 @@ export function EmbedPicker({ className }: { className?: string | undefined }) {
     <MediaPicker
       picker={picker}
       label={picker.replacing ? "Replace embed" : "Embed a link"}
+      data-slot="embed-controls-picker"
       className={className}
+      {...props}
       tabs={[
         {
           value: "link",
@@ -62,11 +65,24 @@ export function EmbedPicker({ className }: { className?: string | undefined }) {
  * and delete. Media Controls' parts, on Base UI.
  * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
-export function EmbedToolbar({ className, breakout = false }: { className?: string | undefined; breakout?: boolean | undefined }) {
+export function EmbedToolbar({
+  className,
+  breakout = false,
+  ...props
+}: Omit<ComponentProps<typeof MediaToolbar>, "toolbar" | "label" | "children"> & {
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
+  breakout?: boolean | undefined;
+}) {
   const toolbar = useEmbedToolbar();
   const original = toolbar.provider ? `View on ${toolbar.provider}` : "View original";
   return (
-    <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"} className={className}>
+    <MediaToolbar
+      toolbar={toolbar}
+      label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}
+      className={className}
+      data-slot="embed-controls-toolbar"
+      {...props}
+    >
       {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} breakout={breakout} />}
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.url} label={original} />
@@ -85,7 +101,12 @@ export function EmbedToolbar({ className, breakout = false }: { className?: stri
  * Everything embeds and bookmarks need around them: the toolbar of a selected one and the picker of
  * one waiting. Paste Menu offers a pasted link as a bookmark or an embed.
  */
-export function EmbedControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
+export function EmbedControls({
+  breakout = false,
+}: {
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
+  breakout?: boolean | undefined;
+} = {}) {
   return (
     <>
       <EmbedToolbar breakout={breakout} />

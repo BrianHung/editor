@@ -26,22 +26,21 @@ const textOf = (message: UIMessage) =>
 /** How near the end, in pixels, still counts as reading the end, so a streaming reply keeps it in view. */
 const END = 32;
 
-export interface AiChatProps {
+export interface AiChatProps extends Omit<ComponentProps<"div">, "children"> {
   /** Where messages go: `new DefaultChatTransport({ api: "/api/chat" })` for your route. */
   transport: ChatTransport<UIMessage>;
   /** Draws an assistant turn's Markdown; `Message` by default. */
   renderReply?: ((markdown: string, streaming: boolean) => ReactNode) | undefined;
   /** The empty box's hint. Default "Ask anything". */
   placeholder?: string | undefined;
-  /** On the column of turns and the box; give it a height, and the turns scroll inside it. */
-  className?: string | undefined;
 }
 
 /**
  * A chat over `useChat`: your turns in bubbles, replies streaming in as Markdown, and a message box
- * that sends its text as Markdown, with files, and stops a reply while it comes.
+ * that sends its text as Markdown, with files, and stops a reply while it comes. Give it a height,
+ * and the turns scroll inside it.
  */
-export function AiChat({ transport, renderReply, placeholder = "Ask anything", className }: AiChatProps) {
+export function AiChat({ transport, renderReply, placeholder = "Ask anything", className, ...props }: AiChatProps) {
   const { messages: turns, sendMessage, regenerate, status, stop, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
   const log = useRef<HTMLDivElement>(null);
@@ -52,7 +51,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
   }, [turns, status, error]);
   return (
     <Editor.Root extension={chatBox}>
-      <div data-slot="ai-chat" className={cn("flex min-h-0 flex-col gap-4", className)}>
+      <div data-slot="ai-chat" className={cn("flex min-h-0 flex-col gap-4", className)} {...props}>
         <div
           ref={log}
           data-slot="ai-chat-log"
@@ -164,12 +163,20 @@ export async function filePart({ file, src, type, name, preview }: SentAttachmen
  * Puts a reply in the message box as a paste of its Markdown is: its lists, quotes and code as nodes,
  * a table as its Markdown. In an empty box it is the draft; otherwise it goes in at the cursor. Inside `AiChat`.
  */
-export function CopyToComposer({ markdown: reply, className, onClick, ...props }: ComponentProps<typeof Button> & { markdown: string }) {
+export function CopyToComposer({
+  markdown: reply,
+  className,
+  onClick,
+  ...props
+}: ComponentProps<typeof Button> & {
+  /** The reply's Markdown, put into the box. */
+  markdown: string;
+}) {
   const run = useCommand();
   const { focus } = useComposer();
   return (
     <Button
-      data-slot="copy-to-composer"
+      data-slot="ai-chat-copy"
       variant="ghost"
       size="sm"
       className={cn("text-(--editor-muted) transition-opacity", className)}

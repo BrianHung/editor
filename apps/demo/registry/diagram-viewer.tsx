@@ -5,7 +5,7 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import { diagramZoom, diagramSize, downloadDiagram, zoomDiagram } from "@editor-components/mermaid";
 import { useMermaidDiagram } from "@editor-components/mermaid/react";
 import { keepFocus, useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type MouseEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -45,7 +45,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
       <EditorTooltip label="Expand">
         <button
           type="button"
-          data-slot="diagram-expand"
+          data-slot="diagram-viewer-expand"
           aria-label="Expand diagram"
           className={className}
           onMouseDown={keepFocus()}
@@ -57,7 +57,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
       <EditorTooltip label="Download">
         <button
           type="button"
-          data-slot="diagram-download"
+          data-slot="diagram-viewer-download"
           aria-label="Download diagram as JPEG"
           className={className}
           onMouseDown={keepFocus()}
@@ -74,7 +74,8 @@ export function DiagramActions({ className }: DiagramActionsProps) {
   );
 }
 
-export interface DiagramViewerProps {
+/** `DiagramViewer`'s props; the rest go to the dialog's popup. */
+export interface DiagramViewerProps extends Omit<ComponentProps<typeof DialogPrimitive.Popup>, "children"> {
   /** The diagram to show, or null while closed. */
   diagram: SVGSVGElement | null;
   /** Called on Escape, a click outside, or the bar's close button. */
@@ -136,7 +137,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
  * going back to 100%. Scrolls when zoomed past the window; Escape or the last button closes it.
  * Base UI's Dialog, with its bar a Base UI Toolbar.
  */
-export function DiagramViewer({ diagram, onClose }: DiagramViewerProps) {
+export function DiagramViewer({ diagram, onClose, className, ...props }: DiagramViewerProps) {
   const container = usePortalContainer();
   const view = useEditorView();
   const [zoom, setZoom] = useState(1);
@@ -188,7 +189,8 @@ export function DiagramViewer({ diagram, onClose }: DiagramViewerProps) {
           data-slot="diagram-viewer"
           initialFocus={scroller}
           finalFocus={() => view?.dom ?? true}
-          className="fixed inset-0 z-50 outline-none"
+          className={cn("fixed inset-0 z-50 outline-none", className)}
+          {...props}
         >
           {/* Focused on opening, so the arrow keys scroll a zoomed diagram. */}
           <div ref={scroller} tabIndex={-1} data-slot="diagram-viewer-scroller" className="size-full overflow-auto outline-none">

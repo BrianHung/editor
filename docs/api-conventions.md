@@ -413,6 +413,26 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
   `busy`, but `disabled={false}` never turns on one whose command doesn't apply or whose mode can't
   edit (`Toolbar.Button`, `LinkPopover.Edit`, `Find.Replace`).
 
+### The registry
+
+The registry's items are written as shadcn/ui writes its parts, on the user's own shadcn/ui parts:
+
+- Every exported component that draws an element takes that element's props and passes the rest on:
+  `function X({ className, ...props }: React.ComponentProps<"div">)`, or
+  `React.ComponentProps<typeof PopoverContent>` for one drawn by a part; `className` is merged with `cn`
+  after the item's own. One that draws nothing of its own (a provider, or a set of separate popups)
+  says so in `scripts/check-registry-parts.mjs`.
+- Its element has `data-slot="<item>-<part>"`, kebab case from the part's name (`MediaToolbarButton`,
+  `media-toolbar-button`); the item's main part is `data-slot="<item>"`. A part drawn by a headless
+  package's part keeps that part's slot (`code-copy`), which the package's CSS selects.
+- A floating part the editor anchors (to the selection, a link, a block) is one of the user's
+  `DropdownMenuContent`, `PopoverContent` or `TooltipContent`, given `anchor`, the collision props and the
+  editor's portal `container`, which the Installation page asks those parts to forward. The editor's
+  look overrides the part's through `cn`, so its classes are ones tailwind-merge resolves against
+  shadcn/ui's (`rounded-(--editor-menu-radius)`, not a theme name; `animate-none!` over tw-animate's).
+
+`npm run check` fails on a part that takes no props or a slot named otherwise.
+
 ### `data-*` attributes
 
 One convention, in parts, node views, `toDOM` and CSS alike, so a style selects anything the same way:

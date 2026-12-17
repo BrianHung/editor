@@ -60,6 +60,8 @@ The package alone is the nodes, the drop beside a block, the keys and the comman
 
 </TabPanels>
 
+This item expects your Popover to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 ```tsx
@@ -91,7 +93,7 @@ The nodes are `column_list`, a row of two or more columns, and `column`, which h
 
 `@editor-components/columns/styles.css` lays them out from the `--editor-column-*` tokens: the gap, the line shown where a dragged block will go (`[data-column-drop="left"]` or `"right"` on that block), and the resize handle. Below 40rem the columns stand one under another.
 
-## Anatomy
+## Composition
 
 Columns are nodes, drawn by the editor, and one control: `ColumnControls`, a popover over the gap between two columns, holding the resize handle from `useColumnResize()`:
 
@@ -131,6 +133,12 @@ function ResizeHandle() {
 ```
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
+### ColumnControls
+
+<PropsTable rows={api.columnControlsProps} />
 
 ### Commands
 

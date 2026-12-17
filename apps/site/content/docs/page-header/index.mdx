@@ -86,7 +86,7 @@ Without `PageEditor`, add `pageAttrs()` and `pageTitle()` from `@editor-componen
 
 Add icon and Add cover show while the pointer is on the header or the title, and pick an emoji and a cover from the gallery. The icon opens a picker of emoji or an image link. The cover has Change cover and Reposition: drag the image, or press ↑ and ↓, then Save position. `PageSettingsMenu` sets the typeface (Default, Serif or Mono), Small text and Full width; `PageAppearanceItems` puts the same items in a menu of your own.
 
-## Anatomy
+## Composition
 
 The header goes in the page editor's root, right before the text; the settings menu anywhere inside it:
 
@@ -104,7 +104,9 @@ const extension = page({ title: "Untitled" });
 </PageEditor.Root>
 ```
 
-## Settings
+## Examples
+
+### Settings
 
 The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `setPageAttrs` changes any of them in one step:
 
@@ -123,6 +125,8 @@ The editor's element gets `data-font` and `data-small-text`, which the styleshee
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### PageHeader
 
 <PropsTable rows={api.pageHeaderProps} />
@@ -130,6 +134,22 @@ The editor's element gets `data-font` and `data-small-text`, which the styleshee
 ### Parts
 
 <DefList rows={api.pageHeaderParts} />
+
+### CoverPicker
+
+<PropsTable rows={api.coverPickerProps} />
+
+### IconPicker
+
+<PropsTable rows={api.iconPickerProps} />
+
+### PageAppearanceItems
+
+Takes no props.
+
+### PageSettingsMenu
+
+<PropsTable rows={api.pageSettingsMenuProps} />
 
 ### CSS variables
 

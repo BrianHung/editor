@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { useVideoPicker, useVideoToolbar } from "@editor-components/media/react";
 import {
   MediaAlignMenu,
@@ -18,13 +19,15 @@ import {
  * or a Link to a video file or a video site. A YouTube, Vimeo or Loom link makes an embed, when the
  * editor has `embed()`.
  */
-export function VideoPicker({ className }: { className?: string | undefined }) {
+export function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useVideoPicker();
   return (
     <MediaPicker
       picker={picker}
       label={picker.replacing ? "Replace video" : "Add a video"}
+      data-slot="video-controls-picker"
       className={className}
+      {...props}
       tabs={[
         { value: "upload", label: "Upload", content: <MediaUploadButton accept="video/*" label="Choose a video" onFile={(file) => picker.upload(file)} /> },
         {
@@ -51,10 +54,17 @@ export function VideoPicker({ className }: { className?: string | undefined }) {
  * on Base UI.
  * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
-export function VideoToolbar({ className, breakout = false }: { className?: string | undefined; breakout?: boolean | undefined }) {
+export function VideoToolbar({
+  className,
+  breakout = false,
+  ...props
+}: Omit<ComponentProps<typeof MediaToolbar>, "toolbar" | "label" | "children"> & {
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
+  breakout?: boolean | undefined;
+}) {
   const toolbar = useVideoToolbar();
   return (
-    <MediaToolbar toolbar={toolbar} label="Video" className={className}>
+    <MediaToolbar toolbar={toolbar} label="Video" className={className} data-slot="video-controls-toolbar" {...props}>
       <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.src} />
@@ -65,7 +75,12 @@ export function VideoToolbar({ className, breakout = false }: { className?: stri
 }
 
 /** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `video()` from `@editor-components/media/react`. */
-export function VideoControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
+export function VideoControls({
+  breakout = false,
+}: {
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
+  breakout?: boolean | undefined;
+} = {}) {
   return (
     <>
       <VideoToolbar breakout={breakout} />

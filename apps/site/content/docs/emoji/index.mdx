@@ -62,6 +62,8 @@ Add `emoji-picker` (the picker) the same way.
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
@@ -92,7 +94,7 @@ const extension = union(basicSetup(), emoji());
 
 Shortcodes convert at the start of a block or after a space or an opening bracket, so times such as `10:30:` stay as text. Emoji are stored as text, so the document reads the same in HTML, Markdown and plain text. The emoji data loads from jsDelivr the first time it is needed.
 
-## Anatomy
+## Composition
 
 `EmojiMenu` is the [`AutocompleteMenu`](/docs/autocomplete-menu/) parts, opened by `:`, with the completions `useEmojiCompletions()` adds. `EmojiPickerButton` is your shadcn `Popover` holding `EmojiPicker`:
 
@@ -105,19 +107,21 @@ export function MyEmojiMenu() {
   useEmojiCompletions();
   return (
     <AutocompleteMenu.Root trigger=":">
-      <AutocompleteMenu.Positioner>
+      <AutocompleteMenu.Content>
         <AutocompleteMenu.Popup menu="emoji">
           <AutocompleteMenu.List<EmojiCompletion> aria-label="Emoji">
             {(option) => <AutocompleteMenu.Item>{option.completion.emoji?.emoji}</AutocompleteMenu.Item>}
           </AutocompleteMenu.List>
         </AutocompleteMenu.Popup>
-      </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Content>
     </AutocompleteMenu.Root>
   );
 }
 ```
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### EmojiMenu
 
@@ -126,6 +130,18 @@ export function MyEmojiMenu() {
 ### EmojiPickerButton
 
 <PropsTable rows={api.emojiPickerButtonProps} />
+
+### EmojiMenuRow
+
+<PropsTable rows={api.emojiMenuRowProps} />
+
+### EmojiMenuCell
+
+<PropsTable rows={api.emojiMenuCellProps} />
+
+### EmojiPickerPanel
+
+<PropsTable rows={api.emojiPickerPanelProps} />
 
 ### Data attributes
 

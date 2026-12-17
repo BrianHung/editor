@@ -1,6 +1,5 @@
 "use client";
 
-import { Popover } from "@base-ui/react/popover";
 import { Select } from "@base-ui/react/select";
 import { Switch } from "@base-ui/react/switch";
 import {
@@ -16,10 +15,11 @@ import {
 } from "@editor-components/mentions/dates";
 import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/react";
 import { useEditorState, usePortalContainer } from "@editor-components/react";
-import { type ReactNode, useId, useMemo } from "react";
+import { type ComponentProps, type ReactNode, useId, useMemo } from "react";
 import type { DateRange } from "react-day-picker";
 import { EditorCalendar } from "@/components/ui/editor-calendar";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** Notion's names for the formats. */
@@ -159,7 +159,7 @@ function SelectRow({
  * `dateMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `mentions()`, and
  * `dateMentions()` from `@editor-components/mentions/react`.
  */
-export function DatePicker({ className }: { className?: string | undefined }) {
+export function DatePicker({ className, ...props }: Omit<ComponentProps<typeof PopoverContent>, "children">) {
   const picker = useDatePicker();
   const { open, value, close, anchor, popupProps } = picker;
   const container = usePortalContainer();
@@ -167,46 +167,43 @@ export function DatePicker({ className }: { className?: string | undefined }) {
   const start = value && dayAndTime(value.date, zone);
   const end = value?.end ? dayAndTime(value.end, zone) : null;
   return (
-    <Popover.Root
+    <Popover
       open={open}
       onOpenChange={(next, { reason }) => {
         // A click elsewhere leaves focus where it went; Escape gives it back to the text.
         if (!next) close({ focus: reason === "escape-key" });
       }}
     >
-      <Popover.Portal container={container}>
-        <Popover.Positioner
-          anchor={anchor}
-          side="bottom"
-          align="start"
-          sideOffset={6}
-          collisionPadding={8}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="z-50"
-        >
-          <Popover.Popup
-            {...popupProps}
-            aria-label="Date"
-            initialFocus={false}
-            finalFocus={false}
-            className={cn(
-              "flex max-h-(--available-height) origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 outline-none",
-              "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu",
-              "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
-              className,
-            )}
-          >
-            {value && start && (
-              <>
-                <DateFields picker={picker} start={start} end={end} />
-                <DateCalendar picker={picker} start={start} end={end} />
-                <DateOptions picker={picker} timed={start.time !== null} ranged={!!end} />
-              </>
-            )}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+      {/* `popupProps` carries `data-slot="date-picker"`. */}
+      <PopoverContent
+        anchor={anchor}
+        side="bottom"
+        align="start"
+        sideOffset={6}
+        collisionPadding={8}
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+        container={container}
+        {...popupProps}
+        aria-label="Date"
+        initialFocus={false}
+        finalFocus={false}
+        className={cn(
+          "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
+          "animate-none! rounded-(--editor-menu-radius) border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0",
+          "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+          className,
+        )}
+        {...props}
+      >
+        {value && start && (
+          <>
+            <DateFields picker={picker} start={start} end={end} />
+            <DateCalendar picker={picker} start={start} end={end} />
+            <DateOptions picker={picker} timed={start.time !== null} ranged={!!end} />
+          </>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 

@@ -627,6 +627,20 @@
   }
 }
 
+@layer editor-components.base {
+  /*
+   * A floating part portalled out of the editor carries the text's `dir` on its popup (your
+   * PopoverContent's); its positioner follows, so `align="start"` places it from the line's start.
+   */
+  :where([data-side]:has(> [dir="rtl"])) {
+    direction: rtl;
+  }
+
+  :where([data-side]:has(> [dir="ltr"])) {
+    direction: ltr;
+  }
+}
+
 @layer editor-components.toc {
   /*
    * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next

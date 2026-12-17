@@ -58,6 +58,8 @@ import restyledDemo from "@/pages/examples/mention-menu/restyled.tsx?raw";
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
@@ -86,9 +88,9 @@ const extension = union(basicSetup(), mentions());
 
 A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `sectionsByKind(items)` makes the sections from one list of mixed kinds, under each kind's heading. A section is the same while its `name`, `items` and `search` are, so an array written inline doesn't add its sources again each render.
 
-## Anatomy
+## Composition
 
-The menu goes inside an editor whose extension has `mentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#anatomy) shows:
+The menu goes inside an editor whose extension has `mentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#composition) shows:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -134,7 +136,7 @@ A mention in the text reads the `--editor-mention-*` tokens and the menu reads `
   <MentionMenuRestyled />
 </ComponentPreview>
 
-## Dates
+### Dates
 
 Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `dateMentions()` beside `mentions()`, both from `/react`, so a date shows relative to today and opens its picker:
 
@@ -151,7 +153,7 @@ const extension = union(basicSetup(), mentions(), dateMentions({ locale: "en-US"
 
 `dateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `dateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
 
-## Kinds
+### Kinds
 
 Each row and mention follows its kind:
 
@@ -183,11 +185,13 @@ const issue = (row: { id: string; key: string; title: string; status: string }):
 });
 ```
 
-## Sources of your own
+### Sources of your own
 
 `mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the sources the menu makes, for an `AutocompleteMenu` of your own; `MentionRow` draws their rows, and `applyMention(mentionAttrs(item))` inserts one.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### MentionMenu
 
@@ -200,6 +204,10 @@ const issue = (row: { id: string; key: string; title: string; status: string }):
 ### Mentionable
 
 <PropsTable rows={api.mentionable} />
+
+### MentionRow
+
+<PropsTable rows={api.mentionRowProps} />
 
 ### Data attributes
 

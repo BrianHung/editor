@@ -3,12 +3,11 @@
 import { useEditorView } from "@editor-components/react";
 import { type Heading, scrollToHeading } from "@editor-components/toc";
 import { useActiveHeading, useHeadings } from "@editor-components/toc/react";
-import type { MouseEvent } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
-export interface PageOutlineProps {
-  className?: string | undefined;
+export interface PageOutlineProps extends Omit<ComponentProps<"div">, "children"> {
   /** The outline's name, for screen readers. */
   label?: string | undefined;
   /** Fewer headings than this, and it shows nothing. Default 2. */
@@ -29,7 +28,7 @@ const at = (scale: string[], depth: number) => scale[Math.min(depth, scale.lengt
  * order whether open or not. It sits at the top right of its positioned box, or of `container`.
  * Needs `tableOfContents`. Styled by the --editor-outline-* tokens.
  */
-export function PageOutline({ className, label = "Outline", minHeadings = 2, container }: PageOutlineProps) {
+export function PageOutline({ className, label = "Outline", minHeadings = 2, container, ...props }: PageOutlineProps) {
   const view = useEditorView();
   const list = useHeadings();
   const active = useActiveHeading({ headings: list });
@@ -42,7 +41,7 @@ export function PageOutline({ className, label = "Outline", minHeadings = 2, con
     scrollToHeading(heading)(view.state, view.dispatch);
   };
   const outline = (
-    <div data-slot="page-outline" className={cn("group/outline absolute top-0 right-0 z-10", className)}>
+    <div data-slot="page-outline" className={cn("group/outline absolute top-0 right-0 z-10", className)} {...props}>
       <div aria-hidden data-slot="page-outline-lines" className="flex w-14 flex-col items-end gap-3 pr-5 pb-3">
         {list.map((heading, i) => (
           <span

@@ -1,15 +1,14 @@
 "use client";
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
 import { closeBubbleMenu } from "@editor-components/toolbar";
-import { useMemo, useState } from "react";
+import { type ComponentProps, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
@@ -50,13 +49,13 @@ function insetOf(element: Element) {
 }
 
 /**
- * Find and replace in a Base UI popover at the top right of the frame the text scrolls in, open
+ * Find and replace in your `PopoverContent` at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
  * it. It stays open while you click in the text, and Escape closes it. Needs `find()`; put
  * `findHighlights` on `Editor.Content` to see the matches. Styled by the --editor-menu-*,
  * --editor-toolbar-* and --editor-find-inset tokens.
  */
-export type FindBarProps = PopoverPrimitive.Popup.Props & {
+export type FindBarProps = ComponentProps<typeof PopoverContent> & {
   /** Whether it offers Replace and Replace all. Default true. */
   replace?: boolean | undefined;
 };
@@ -77,29 +76,33 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         if (!next && reason === "escape-key") find.close();
       }}
     >
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner anchor={corner} side="bottom" align="end" collisionBoundary={frame} collisionPadding={inset} sticky className="z-50">
-          <PopoverPrimitive.Popup
-            data-slot="find-bar"
-            ref={setPopup}
-            aria-label="Find and replace"
-            initialFocus={false}
-            finalFocus={false}
-            className={cn(
-              "w-[min(var(--available-width),24rem)] origin-(--transform-origin) outline-none",
-              "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu",
-              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
-              className,
-            )}
-            {...props}
-          >
-            <Find.Root value={find} className="flex flex-col gap-1 py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline)">
-              <FindRow />
-              {replace && <ReplaceRow />}
-            </Find.Root>
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        data-slot="find-bar"
+        ref={setPopup}
+        anchor={corner}
+        side="bottom"
+        align="end"
+        sideOffset={0}
+        collisionBoundary={frame}
+        collisionPadding={inset}
+        sticky
+        container={container}
+        aria-label="Find and replace"
+        initialFocus={false}
+        finalFocus={false}
+        className={cn(
+          "block w-[min(var(--available-width),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
+          "rounded-(--editor-menu-radius) border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0",
+          "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+          className,
+        )}
+        {...props}
+      >
+        <Find.Root value={find} className="flex flex-col gap-1 py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline)">
+          <FindRow />
+          {replace && <ReplaceRow />}
+        </Find.Root>
+      </PopoverContent>
     </Popover>
   );
 }

@@ -70,7 +70,7 @@ function Header() {
 export const codeViews = codeBlock.views({ header: Header, preview: MermaidPreview });
 ```
 
-## Anatomy
+## Composition
 
 `DiagramViewer` is the dialog alone, for a diagram of your own:
 
@@ -92,6 +92,8 @@ function Expand({ svg }: { svg: SVGSVGElement }) {
 ```
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### DiagramActions
 

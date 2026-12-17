@@ -10,6 +10,10 @@
     /* A toolbar button's hover and open fill */
     --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
     --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
+    /* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
+    --editor-button-hover: var(--claude-button-hover);
+    --editor-button-press: 0px;
+    --editor-button-icon-size: auto;
     /* A button's tooltip: near-black in both modes */
     --claude-tip-background: #0b0b0b;
     --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);

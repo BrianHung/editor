@@ -230,8 +230,8 @@ test("Linear: / opens its blocks below the caret, and marks the query", async ({
   await expect(menu.getByRole("option")).toHaveText([/Numbered list/]);
   await expect(box.locator("[data-autocomplete-query]")).toHaveText("/numb");
   // A row ends with the Markdown that makes the block, not its keys.
-  await expect(menu.getByRole("option").locator("[data-slot=markdown]")).toHaveText("1.");
-  await expect(menu.getByRole("option").locator("[data-slot=shortcut]")).toBeHidden();
+  await expect(menu.getByRole("option").locator("[data-slot=slash-menu-markdown]")).toHaveText("1.");
+  await expect(menu.getByRole("option").locator("[data-slot=slash-menu-shortcut]")).toBeHidden();
   const caret = (await box.boundingBox())!;
   expect((await positioned(menu)).y).toBeGreaterThan(caret.y);
   await page.keyboard.press("Escape");
@@ -293,7 +293,13 @@ test("Linear: the selection toolbar is a pill in Linear's order, and its … men
   const bar = page.getByRole("toolbar", { name: "Formatting" }).filter({ has: page.getByRole("button", { name: "More" }) });
   await expect(bar).toBeVisible();
   expect(await css(bar, ["border-radius"])).toEqual({ "border-radius": "9999px" });
-  const labels = () => bar.locator(":scope > *").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  // The bar's controls in order, reading through groups that only gather them (`display: contents`).
+  const labels = () =>
+    bar.evaluate((root) => {
+      const controls = (el: Element): Element[] =>
+        [...el.children].flatMap((child) => (getComputedStyle(child).display === "contents" ? controls(child) : [child]));
+      return controls(root).map((e) => e.getAttribute("aria-label"));
+    });
   await expect.poll(labels).toEqual(["Text style: Regular text", "List", "Bold", "Italic", "Code", "Highlight", "Link", "More"]);
   await bar.getByRole("button", { name: /Text style/ }).click();
   await expect(page.getByRole("menuitemradio")).toHaveText([/Regular text/, /Heading 1/, /Heading 2/, /Heading 3/]);

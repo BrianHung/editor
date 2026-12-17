@@ -1,10 +1,9 @@
 "use client";
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/media/react";
 import { usePortalContainer } from "@editor-components/react";
-import { useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import {
   MediaAlignMenu,
   MediaCaptionButton,
@@ -24,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The text alternative: a field, or "decorative" for an image that adds nothing to the words around it. */
@@ -32,7 +31,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
   const id = useId();
   const decorative = alt === "";
   return (
-    <div data-slot="image-alt-field" className="flex flex-col gap-1.5">
+    <div data-slot="image-controls-alt-field" className="flex flex-col gap-1.5">
       <label htmlFor={`${id}-alt`} className="font-medium text-xs">
         Alt text
       </label>
@@ -65,14 +64,16 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
  * The picker of an image block waiting for an image (or one being replaced), flush under it: Upload
  * or Link. Alt text is the image's own, from its toolbar once it is in.
  */
-export function ImagePicker({ className }: { className?: string | undefined }) {
+export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useImagePicker();
   return (
     <MediaPicker
       picker={picker}
       label={picker.replacing ? "Replace image" : "Add an image"}
       width={540}
+      data-slot="image-controls-picker"
       className={className}
+      {...props}
       tabs={[
         {
           value: "upload",
@@ -121,26 +122,31 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
           {missing && <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />}
         </Toolbar.Button>
       </EditorTooltip>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50">
-          <PopoverPrimitive.Popup data-slot="image-alt-text" aria-label="Alt text" className={cn("w-72 p-3 text-sm", mediaSurface)}>
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (alt === null) return;
-                toolbar.setAlt(alt);
-                setOpen(false);
-              }}
-            >
-              <AltField alt={alt} onAltChange={setAlt} />
-              <Button type="submit" aria-disabled={alt === null ? true : undefined} className={cn(mediaPrimary, "self-end")}>
-                Save
-              </Button>
-            </form>
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        side="bottom"
+        align="end"
+        sideOffset={6}
+        collisionPadding={8}
+        container={container}
+        data-slot="image-controls-alt-text"
+        aria-label="Alt text"
+        className={cn("block w-72 gap-0 p-3 text-sm", mediaSurface)}
+      >
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (alt === null) return;
+            toolbar.setAlt(alt);
+            setOpen(false);
+          }}
+        >
+          <AltField alt={alt} onAltChange={setAlt} />
+          <Button type="submit" aria-disabled={alt === null ? true : undefined} className={cn(mediaPrimary, "self-end")}>
+            Save
+          </Button>
+        </form>
+      </PopoverContent>
     </Popover>
   );
 }
@@ -151,10 +157,17 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
  * parts, on Base UI.
  * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
-export function ImageToolbar({ className, breakout = false }: { className?: string | undefined; breakout?: boolean | undefined }) {
+export function ImageToolbar({
+  className,
+  breakout = false,
+  ...props
+}: Omit<ComponentProps<typeof MediaToolbar>, "toolbar" | "label" | "children"> & {
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
+  breakout?: boolean | undefined;
+}) {
   const toolbar = useImageToolbar();
   return (
-    <MediaToolbar toolbar={toolbar} label="Image" className={className}>
+    <MediaToolbar toolbar={toolbar} label="Image" className={className} data-slot="image-controls-toolbar" {...props}>
       <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />
       <MediaCaptionButton toolbar={toolbar} />
       <AltTextButton toolbar={toolbar} />
@@ -166,7 +179,12 @@ export function ImageToolbar({ className, breakout = false }: { className?: stri
 }
 
 /** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `image()` from `@editor-components/media/react`. */
-export function ImageControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
+export function ImageControls({
+  breakout = false,
+}: {
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
+  breakout?: boolean | undefined;
+} = {}) {
   return (
     <>
       <ImageToolbar breakout={breakout} />

@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
+import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useState } from "react";
 import { SFBolt } from "sf-symbols-lib/monochrome/SFBolt";
 import { SFForward } from "sf-symbols-lib/monochrome/SFForward";
 import { SFHandRaised } from "sf-symbols-lib/monochrome/SFHandRaised";
@@ -79,7 +79,12 @@ export function ModelChoiceProvider({ children }: { children: ReactNode }) {
 }
 
 /** The model and its effort, under the box: a menu of models with their descriptions, effort in a submenu. */
-export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large" | undefined; side?: "top" | "bottom" | undefined }) {
+export function ModelMenu({
+  size = "large",
+  side = "bottom",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof EditorMenuTrigger>, "children"> & { size?: "small" | "large" | undefined; side?: "top" | "bottom" | undefined }) {
   const shared = useContext(ModelChoice);
   const [ownModel, setOwnModel] = useState("opus");
   const [ownEffort, setOwnEffort] = useState("High");
@@ -91,7 +96,7 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
       : `${BUTTON} h-6 gap-1.5 rounded-[6px] px-2 text-[13px] leading-[19px]`;
   return (
     <EditorMenu>
-      <EditorMenuTrigger aria-label={`Model: ${label} ${effort}`} className={button}>
+      <EditorMenuTrigger data-slot="claude-composer-model" aria-label={`Model: ${label} ${effort}`} className={cn(button, className)} {...props}>
         {label} <span className={MUTED}>{effort}</span>
       </EditorMenuTrigger>
       <EditorMenuContent side={side} align="end" className="w-[305px]">
@@ -134,7 +139,12 @@ const MODES = [
  * How much Claude does on its own: its tooltip says what the current mode means. Under a new chat's
  * box narrower than 480px (the scene's `claude-box` container), it shows the mode's icon alone, as Claude does.
  */
-export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "small" | "large" | undefined; side?: "top" | "bottom" | undefined }) {
+export function PermissionMenu({
+  size = "large",
+  side = "bottom",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof EditorMenuTrigger>, "children"> & { size?: "small" | "large" | undefined; side?: "top" | "bottom" | undefined }) {
   const [mode, setMode] = useState("Auto");
   const current = MODES.find((m) => m.id === mode) ?? MODES[1];
   const button =
@@ -144,7 +154,7 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
   return (
     <EditorMenu>
       <EditorTooltip label={current.description} side="bottom" className={TIP}>
-        <EditorMenuTrigger aria-label={`Permission mode: ${mode}`} className={button}>
+        <EditorMenuTrigger data-slot="claude-composer-permission" aria-label={`Permission mode: ${mode}`} className={cn(button, className)} {...props}>
           {size === "large" && <current.Icon aria-hidden size={16} className="hidden size-5 @max-[480px]/claude-box:block" />}
           <span className={size === "large" ? "@max-[480px]/claude-box:hidden" : undefined}>{mode}</span>
         </EditorMenuTrigger>
@@ -156,7 +166,7 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
             options={MODES}
             value={mode}
             onValueChange={setMode}
-            itemClassName={`${CHOICE} [&_[data-slot=model-option-description]]:max-w-[216px]`}
+            itemClassName={`${CHOICE} [&_[data-slot=model-menu-option-description]]:max-w-[216px]`}
           />
         </EditorMenuGroup>
       </EditorMenuContent>
@@ -165,9 +175,13 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
 }
 
 /** Under a conversation's box: the note on the left, the model and mode on the right. */
-export function ClaudeTools() {
+export function ClaudeTools({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
-    <div className={`flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px] ${TEXT}`}>
+    <div
+      data-slot="claude-composer-tools"
+      className={cn(`flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px] ${TEXT}`, className)}
+      {...props}
+    >
       {/* Too narrow for the note, it goes, as it does in Claude's narrow view. */}
       <span className="flex-1 font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>
         Claude is AI and can make mistakes.

@@ -74,7 +74,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 
 Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `openBlockMenu`, which `openBlockMenu.keys(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Move to (with `moveTo`, your places), Delete, Comment (with `onComment`), Suggest edits (with `suggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`addBlock` from `@editor-components/extensions/block-actions`).
 
-## Anatomy
+## Composition
 
 `BlockHandle` is an arrangement of its parts. Arrange them yourself to leave out +, or to give the handle a menu of your own:
 
@@ -162,7 +162,7 @@ The handle, the drop line and selected blocks read `--editor-handle-*`, `--edito
   <BlockHandleRestyled />
 </ComponentPreview>
 
-## Selecting several blocks
+### Selecting several blocks
 
 With `blockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-block-selection`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
 
@@ -193,9 +193,35 @@ if (isBlockSelection(view.state.selection)) view.state.selection.blocks; // [{ n
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### BlockHandle
 
 <PropsTable rows={api.blockHandleProps} />
+
+### BlockHandle.Root
+
+<PropsTable rows={api.blockHandleRootProps} />
+
+### BlockHandle.Positioner
+
+<PropsTable rows={api.blockHandlePositionerProps} />
+
+### BlockHandle.Add
+
+<PropsTable rows={api.blockHandleAddProps} />
+
+### BlockHandle.Menu
+
+<PropsTable rows={api.blockHandleMenuProps} />
+
+### BlockHandle.Drag
+
+<PropsTable rows={api.blockHandleDragProps} />
+
+### BlockHandle.MenuContent
+
+<PropsTable rows={api.blockHandleMenuContentProps} />
 
 ### Data attributes
 

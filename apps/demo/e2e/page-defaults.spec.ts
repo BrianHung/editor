@@ -123,9 +123,9 @@ test("the / menu offers Notion's blocks with the Markdown that makes each, and c
   // An option's name is its label, then its description.
   const option = (name: string) => menu.getByRole("option", { name: new RegExp(`^${name} `) });
   for (const name of ["Heading 4", "Toggle list", "Callout", "Video", "Embed"]) await expect(option(name)).toHaveCount(1);
-  await expect(option("Heading 1").locator("[data-slot=markdown]")).toHaveText("#");
-  await expect(option("Heading 1").locator("[data-slot=markdown]")).toBeVisible();
-  await expect(option("To-do list").locator("[data-slot=markdown]")).toHaveText("[]");
+  await expect(option("Heading 1").locator("[data-slot=slash-menu-markdown]")).toHaveText("#");
+  await expect(option("Heading 1").locator("[data-slot=slash-menu-markdown]")).toBeVisible();
+  await expect(option("To-do list").locator("[data-slot=slash-menu-markdown]")).toHaveText("[]");
 
   // "No results" for two characters past the last match, then the menu goes and the text stays.
   await page.keyboard.type("h1zz");

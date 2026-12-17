@@ -77,7 +77,7 @@ export function Notes() {
 
 Its words and weeks follow `dateMentions({ locale })`; its look is the `--editor-menu-*` tokens.
 
-## Anatomy
+## Composition
 
 `DatePicker` is one part, inside `Editor.Root`, after the content:
 
@@ -91,11 +91,15 @@ import { DatePicker } from "@/components/ui/date-picker";
 </Editor.Root>;
 ```
 
-## Keyboard
+## Examples
+
+### Keyboard
 
 <AttrTable head={["Key", "What it does"]} rows={api.datePickerKeys} />
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 <PropsTable rows={api.datePickerProps} />
 

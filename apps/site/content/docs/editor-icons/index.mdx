@@ -64,7 +64,7 @@ import { EditorIcons } from "@/components/ui/editor-icons";
 
 An icon is `aria-hidden` unless told otherwise: give the button around it an `aria-label`.
 
-## Anatomy
+## Composition
 
 To use another set, point entries at its components. Every toolbar, menu and handle follows:
 
@@ -91,6 +91,8 @@ export const EditorIcons = {
 See [Styling](/docs/styling/) for swapping the set with lucide-react.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### An icon
 

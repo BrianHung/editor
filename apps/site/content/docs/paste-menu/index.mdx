@@ -80,7 +80,7 @@ export function Notes() {
 
 `resolveLink` is yours: the editor never fetches a page itself. It reads the page's title and icon for a mention of it.
 
-## Anatomy
+## Composition
 
 `PasteMenu` is one part, inside `Editor.Root`, after the content:
 
@@ -95,5 +95,7 @@ import { PasteMenu } from "@/components/ui/paste-menu";
 ```
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 <PropsTable rows={api.pasteMenuProps} />

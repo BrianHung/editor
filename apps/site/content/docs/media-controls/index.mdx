@@ -54,6 +54,8 @@ Adds `components/ui/media-controls.tsx`, with your shadcn `button`, `input` and 
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 A toolbar for a kind of media block, from the block's state in `@editor-components/media/react`:
@@ -75,7 +77,7 @@ export function AudioToolbar() {
 }
 ```
 
-## Anatomy
+## Composition
 
 ```tsx
 import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
@@ -124,6 +126,8 @@ function Controls() {
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### MediaToolbar
 
 <PropsTable rows={api.mediaToolbarProps} />
@@ -143,6 +147,34 @@ function Controls() {
 ### MediaUploadButton
 
 <PropsTable rows={api.mediaUploadButtonProps} />
+
+### MediaToolbarButton
+
+<PropsTable rows={api.mediaToolbarButtonProps} />
+
+### MediaAlignMenu
+
+<PropsTable rows={api.mediaAlignMenuProps} />
+
+### MediaCaptionButton
+
+<PropsTable rows={api.mediaCaptionButtonProps} />
+
+### MediaViewOriginal
+
+<PropsTable rows={api.mediaViewOriginalProps} />
+
+### MediaReplaceButton
+
+<PropsTable rows={api.mediaReplaceButtonProps} />
+
+### MediaDeleteButton
+
+<PropsTable rows={api.mediaDeleteButtonProps} />
+
+### MediaPickerTabs
+
+<PropsTable rows={api.mediaPickerTabsProps} />
 
 ### CSS variables
 

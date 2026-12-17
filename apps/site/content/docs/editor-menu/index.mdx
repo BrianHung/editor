@@ -54,6 +54,8 @@ Adds `components/ui/editor-menu.tsx` and shadcn's `dropdown-menu`, and installs 
 
 </TabPanels>
 
+This item expects your Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 ```tsx
@@ -76,7 +78,7 @@ export function MoreMenu() {
 }
 ```
 
-## Anatomy
+## Composition
 
 ```tsx
 import {
@@ -155,6 +157,8 @@ function ModelMenu() {
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### EditorMenuContent
 
 <PropsTable rows={api.editorMenuContentProps} />
@@ -164,6 +168,50 @@ function ModelMenu() {
 <PropsTable rows={api.editorMenuItemProps} />
 
 The other parts take their Base UI part's props.
+
+### EditorMenu
+
+<PropsTable rows={api.editorMenuProps} />
+
+### EditorMenuCheckboxItem
+
+<PropsTable rows={api.editorMenuCheckboxItemProps} />
+
+### EditorMenuGroup
+
+<PropsTable rows={api.editorMenuGroupProps} />
+
+### EditorMenuLabel
+
+<PropsTable rows={api.editorMenuLabelProps} />
+
+### EditorMenuRadioGroup
+
+<PropsTable rows={api.editorMenuRadioGroupProps} />
+
+### EditorMenuRadioItem
+
+<PropsTable rows={api.editorMenuRadioItemProps} />
+
+### EditorMenuSeparator
+
+<PropsTable rows={api.editorMenuSeparatorProps} />
+
+### EditorMenuShortcut
+
+<PropsTable rows={api.editorMenuShortcutProps} />
+
+### EditorMenuTrigger
+
+<PropsTable rows={api.editorMenuTriggerProps} />
+
+### EditorSubmenu
+
+<PropsTable rows={api.editorSubmenuProps} />
+
+### EditorSubmenuTrigger
+
+<PropsTable rows={api.editorSubmenuTriggerProps} />
 
 ### CSS variables
 

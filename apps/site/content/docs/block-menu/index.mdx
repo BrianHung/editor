@@ -76,7 +76,7 @@ export function CardHeader({ getPos }: { getPos: () => number }) {
 
 It needs `blockActions` and `color`, as `basicSetup` has; Copy link needs `blockIds`.
 
-## Anatomy
+## Composition
 
 ```tsx
 import { EditorMenuItem } from "@/components/ui/editor-menu";
@@ -108,6 +108,8 @@ Items of your own go in `BlockMenuItems`' `children`, in a group of their own, a
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### BlockMenuItems
 
 <PropsTable rows={api.blockMenuItemsProps} />
@@ -119,6 +121,42 @@ Items of your own go in `BlockMenuItems`' `children`, in a group of their own, a
 ### LastEdited
 
 <PropsTable rows={api.lastEdited} />
+
+### MenuSearch
+
+<PropsTable rows={api.menuSearchProps} />
+
+### BlockMenuFooter
+
+<PropsTable rows={api.blockMenuFooterProps} />
+
+### CodeBlockItems
+
+<PropsTable rows={api.codeBlockItemsProps} />
+
+### MoveToSubmenu
+
+<PropsTable rows={api.moveToSubmenuProps} />
+
+### TurnIntoSubmenu
+
+<PropsTable rows={api.turnIntoSubmenuProps} />
+
+### ColorSubmenu
+
+<PropsTable rows={api.colorSubmenuProps} />
+
+### BlockActionItems
+
+<PropsTable rows={api.blockActionItemsProps} />
+
+### ReviewItems
+
+<PropsTable rows={api.reviewItemsProps} />
+
+### BlockMenuContent
+
+<PropsTable rows={api.blockMenuContentProps} />
 
 ### CSS variables
 

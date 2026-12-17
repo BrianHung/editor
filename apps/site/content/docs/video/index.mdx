@@ -62,6 +62,8 @@ The package alone is the image, video and file nodes, their uploads and commands
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 ```tsx
@@ -92,9 +94,9 @@ The node is `video`. Its caption is its inline content; its attributes are `src`
 
 A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
 
-## Anatomy
+## Composition
 
-A video has the same two layers as an [image](/docs/image/#anatomy): `VideoView`, a node view on the `MediaBlock` parts (`video({ component })` from `/react` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
+A video has the same two layers as an [image](/docs/image/#composition): `VideoView`, a node view on the `MediaBlock` parts (`video({ component })` from `/react` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
 
 ```tsx
 import { useVideoToolbar } from "@editor-components/media/react";
@@ -115,7 +117,9 @@ export function MyVideoToolbar() {
 
 `VideoPicker` is `MediaPicker`, with an Upload and a Link tab, on `useVideoPicker()`.
 
-## Media blocks
+## Examples
+
+### Media blocks
 
 Images, videos, files and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a picker for its source and the same keys, and all but files have a caption, a width and an alignment.
 
@@ -127,9 +131,23 @@ A file uploads into a block that is already in the document. Its `upload` attrib
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### video
 
 <PropsTable rows={api.videoOptions} />
+
+### VideoPicker
+
+<PropsTable rows={api.videoPickerProps} />
+
+### VideoToolbar
+
+<PropsTable rows={api.videoToolbarProps} />
+
+### VideoControls
+
+<PropsTable rows={api.videoControlsProps} />
 
 ### Data attributes
 

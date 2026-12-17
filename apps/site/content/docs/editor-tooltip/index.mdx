@@ -54,6 +54,8 @@ Adds `components/ui/editor-tooltip.tsx` and installs the packages and items it u
 
 </TabPanels>
 
+This item expects your Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 ```tsx
@@ -67,7 +69,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 </EditorTooltip>;
 ```
 
-## Anatomy
+## Composition
 
 One part around one button. In `label`, a `<b>` marks the words to stand out:
 
@@ -82,6 +84,8 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 A host's own buttons can have hints of their own look beside the editor's: give `className` a class that sets `--editor-tooltip-*` tokens, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 <PropsTable rows={api.editorTooltipProps} />
 

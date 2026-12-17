@@ -152,7 +152,7 @@ test("Claude: the pasted chip has no file icon; Edit and Remove sit over its cor
 test("Claude: in a conversation, two lines put the text above the buttons", async ({ page }) => {
   const { scene, text } = await box(page, "Claude", 1);
   await page.keyboard.type("one");
-  const send = scene.locator("[data-slot=composer-send]");
+  const send = scene.locator("[data-slot=message-composer-send]");
   const oneLine = await send.boundingBox();
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
@@ -184,7 +184,7 @@ for (const style of ["Claude", "ChatGPT"] as const) {
     await expect(scene.getByRole("textbox")).toHaveText("next");
     await stop.click();
     await expect(stop).toHaveCount(0);
-    await expect(scene.locator("[data-slot=composer-send]")).toBeVisible();
+    await expect(scene.locator("[data-slot=message-composer-send]")).toBeVisible();
   });
 }
 
@@ -254,7 +254,7 @@ test("ChatGPT: code on one line takes the box's own row, full width, its buttons
   await expect(scene.getByRole("button", { name: "Expand" })).toBeVisible();
   const composer = (await scene.locator("[data-slot=message-composer]").boundingBox())!;
   const block = (await code.boundingBox())!;
-  const send = (await scene.locator("[data-slot=composer-send]").boundingBox())!;
+  const send = (await scene.locator("[data-slot=message-composer-send]").boundingBox())!;
   expect(block.width).toBeGreaterThan(composer.width * 0.85);
   expect(send.y).toBeGreaterThan(block.y + block.height);
   // Stacked, the text is at least two of its lines tall, as ChatGPT's: a 127px box.

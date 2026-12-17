@@ -999,6 +999,15 @@ const groups = [
     { name: "--editor-send-icon-size", value: "1.1rem" },
     { name: "--editor-send-width", fallback: "--editor-send-size" },
   ]),
+  group("An icon button over your shadcn Button (a recipe's)", [
+    {
+      name: "--editor-button-hover",
+      value: "var(--muted, light-dark(#f5f5f5, #262626))",
+      doc: "Its background under the pointer, and while its menu is open.",
+    },
+    { name: "--editor-button-press", value: "1px", doc: "How far it moves down while pressed; 0px for none." },
+    { name: "--editor-button-icon-size", value: "1rem", doc: "An icon's size inside it, unless the icon sets its own; auto keeps each icon's." },
+  ]),
   group("The message box's attach button", [
     { name: "--editor-attach-background", value: "transparent" },
     { name: "--editor-attach-hover", fallback: "--editor-toolbar-hover" },

@@ -3,6 +3,7 @@ title: Assistant replies with Streamdown
 description: Streamdown parses a streaming reply; the editor's code block header, links and tables draw it, so a reply looks like a Message. Copy to composer pastes it back in the box.
 ---
 
+import * as api from "@/docs/api";
 import { StreamdownDemo } from "@/pages/examples/streamdown/demo";
 import demo from "@/pages/examples/streamdown/demo.tsx?raw";
 import reply from "@/registry/streamdown-reply.tsx?raw";
@@ -70,7 +71,9 @@ import { StreamdownReply } from "@/components/streamdown-reply";
 
 `StreamdownReply` renders `Streamdown` inside the same slots as a [Message](/docs/message/): `[data-slot=message]`, then `[data-slot=editor-content]` on Streamdown's root. The editor's content styles and the `--editor-message-*` tokens apply to what it draws, so a reply from Streamdown and a turn from `Message` look the same.
 
-## Components
+## Examples
+
+### Components
 
 Streamdown takes a `components` map, as react-markdown does. A tag given as a string renders as that bare element, without Streamdown's classes, for the content styles to draw:
 
@@ -131,7 +134,7 @@ const components: StreamdownProps["components"] = {
 };
 ```
 
-## Streaming
+### Streaming
 
 Streamdown completes the Markdown it has so far before it parses it (`parseIncompleteMarkdown`, on by default, through remend): an open `**`, link or fence is closed as it is drawn, and a fence's code shows as it comes. Pass `isAnimating` while the reply streams:
 
@@ -145,7 +148,7 @@ function Reply({ markdown, streaming }: { markdown: string; streaming: boolean }
 
 Streamdown's root sets `space-y-4`. `StreamdownReply` replaces it with the message's block gap, `space-y-[var(--editor-message-block-gap,var(--editor-block-gap))]`.
 
-## Copy to composer
+### Copy to composer
 
 `CopyToComposer`, from `ai-chat.tsx`, puts a reply in the box as a paste of its Markdown. `markdownSlice` reads it with the box's own Markdown rules, as an open slice, so it joins a draft at the cursor:
 
@@ -174,3 +177,11 @@ function CopyToComposer({ markdown: reply }: { markdown: string }) {
 ```
 
 The reply arrives as nodes: a code block with its language, a quote, a list, bold and links. A table, which the box has no node for, is its Markdown, a paragraph a row, as a pasted table is. It renders anywhere under the box's `Editor.Root`; in `AiChat` that is the whole conversation.
+
+## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
+### StreamdownReply
+
+<PropsTable rows={api.streamdownReplyProps} />

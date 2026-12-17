@@ -1,14 +1,13 @@
 "use client";
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { composer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePhrase, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
 import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
@@ -97,17 +96,17 @@ export function CommentComposer({
 /** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
 export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown;
 
-export interface CommentPopoverProps extends Pick<CommentComposerProps, "layout" | "leading" | "actions" | "children"> {
+export interface CommentPopoverProps
+  extends Pick<CommentComposerProps, "layout" | "leading" | "actions" | "children">,
+    Omit<ComponentProps<typeof PopoverContent>, "children" | "anchor" | "onSend"> {
+  /** Open, under the selection. */
   open: boolean;
+  /** Asks to close it: after a send, Escape or a click away. */
   onOpenChange: (open: boolean) => void;
+  /** Gets the comment, the text it is on still selected. */
   onSend: CommentHandler;
+  /** The empty box's hint. Default "Add a comment…". */
   placeholder?: string | undefined;
-  /** Where the box lines up with the selection: its start (the default), its middle, or its end. */
-  align?: "start" | "center" | "end" | undefined;
-  /** How far below the selection the box is, in pixels. Default 8. */
-  sideOffset?: number | undefined;
-  /** The popup's class. Its width is --editor-comment-composer-width, 24rem unset, at most the room there is. */
-  className?: string | undefined;
 }
 
 /**
@@ -115,7 +114,9 @@ export interface CommentPopoverProps extends Pick<CommentComposerProps, "layout"
  * typed next is the comment, and the selected text is drawn as commented. Enter sends and
  * Shift+Enter starts a line; a send or Escape closes it and puts focus back in the text, and a click
  * away closes it and leaves focus where the click put it. `layout`, `leading`, `actions` and
- * `children` (its menus) are `CommentComposer`'s.
+ * `children` (its menus) are `CommentComposer`'s; the rest go to your `PopoverContent`, which lines
+ * up with the selection's start (`align`) 8px under it (`sideOffset`), as wide as
+ * --editor-comment-composer-width (24rem unset), at most the room there is.
  */
 export function CommentPopover({
   open,
@@ -129,6 +130,7 @@ export function CommentPopover({
   leading,
   actions,
   children,
+  ...props
 }: CommentPopoverProps) {
   const view = useEditorView();
   const container = usePortalContainer();
@@ -147,40 +149,40 @@ export function CommentPopover({
   };
   return (
     <Popover open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner
-          anchor={anchor}
-          side="bottom"
-          align={align}
-          sideOffset={sideOffset}
-          collisionPadding={8}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="isolate z-50"
-        >
-          <PopoverPrimitive.Popup
-            aria-label="Comment"
-            data-slot="comment-popover"
-            finalFocus={false}
-            className={cn("w-[min(var(--available-width),var(--editor-comment-composer-width,24rem))] outline-none", className)}
+      <PopoverContent
+        data-slot="comment-popover"
+        aria-label="Comment"
+        container={container}
+        anchor={anchor}
+        side="bottom"
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={8}
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+        finalFocus={false}
+        // Your popover's surface gives way to the box's own: no fill, ring, padding or motion of its own.
+        className={cn(
+          "block w-[min(var(--available-width),var(--editor-comment-composer-width,24rem))] gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!",
+          className,
+        )}
+        {...props}
+      >
+        <Editor.Root extension={extension}>
+          <CommentComposer
+            autoFocus
+            placeholder={placeholder}
+            layout={layout}
+            leading={leading}
+            actions={actions}
+            onSend={(comment) => {
+              if (view) onSend(view, comment);
+              close(true);
+            }}
           >
-            <Editor.Root extension={extension}>
-              <CommentComposer
-                autoFocus
-                placeholder={placeholder}
-                layout={layout}
-                leading={leading}
-                actions={actions}
-                onSend={(comment) => {
-                  if (view) onSend(view, comment);
-                  close(true);
-                }}
-              >
-                {children}
-              </CommentComposer>
-            </Editor.Root>
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+            {children}
+          </CommentComposer>
+        </Editor.Root>
+      </PopoverContent>
     </Popover>
   );
 }

@@ -11,7 +11,7 @@ import { toggleStrike } from "@editor-components/extensions/strike";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, unmentionBackward } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import type { BlockLooks } from "@/components/ui/block-types";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import {
@@ -41,6 +41,8 @@ import { blobUpload } from "@/components/sample-data";
 import { MenuPlacement } from "@/components/ui/menu-placement";
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { StylePortal } from "@/components/ui/style-portal";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Directory, SlackMenus, slackSource } from "./slack-menus";
 import "./slack-composer.css";
 
@@ -93,8 +95,8 @@ export const slackText = () =>
 /** Slack spells its modifier keys out. */
 const SLACK_KEY_NAMES = { Shift: "Shift", Alt: "Option", Enter: "Return" };
 
-export interface SlackComposerProps {
-  /** Default "Message #general". */
+export interface SlackComposerProps extends Omit<ComponentProps<"div">, "children"> {
+  /** The empty box's text. Default "Message #general". */
   placeholder?: string | undefined;
   /** Gets the message: its text, and its document for showing it with its marks and mentions. */
   onSend: (message: SentMessage) => void;
@@ -109,7 +111,7 @@ export interface SlackComposerProps {
  * emoji and drafts, then formatting folded behind `Aa`; at the end, schedule and send. `@` and `#`
  * load the members and channels, `/` lists the shortcuts, and ⌘⇧U opens the link dialog.
  */
-export function SlackComposer({ placeholder = "Message #general", onSend, onEditLast, children }: SlackComposerProps) {
+export function SlackComposer({ placeholder = "Message #general", onSend, onEditLast, children, className, ...props }: SlackComposerProps) {
   const [text, setText] = useState<HTMLElement | null>(null);
   // The members and channels start loading with the box, as Slack's do with the app.
   const [directory] = useState(() => new Directory());
@@ -124,7 +126,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
       <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
         <KeyNames.Provider value={SLACK_KEY_NAMES}>
           {/* The hint under the box shows while it has focus; the room under the box is its. */}
-          <div data-style="slack" className="style-slack group/slack-input relative pb-5">
+          <div data-slot="slack-composer" data-style="slack" className={cn("style-slack group/slack-input relative pb-5", className)} {...props}>
             <Editor.Root extension={extension}>
               <MessageComposer placeholder={placeholder} onSend={onSend} onEditLast={onEditLast} upload={blobUpload}>
                 <div className="flex items-start">
@@ -220,9 +222,9 @@ function Drafts() {
   const { isEmpty } = useComposer();
   return (
     <EditorTooltip label="Manage drafts">
-      <button type="button" aria-label="Manage drafts" disabled={isEmpty} className={`${toolbarButton} disabled:opacity-40`}>
+      <Button variant="ghost" aria-label="Manage drafts" disabled={isEmpty} className={`${toolbarButton} disabled:opacity-40`}>
         <EditorIcons.edit className="size-[18px]" />
-      </button>
+      </Button>
     </EditorTooltip>
   );
 }
@@ -236,7 +238,7 @@ function Schedule() {
   return (
     <EditorMenu>
       <EditorTooltip label="Schedule for later">
-        <EditorMenuTrigger aria-label="Schedule for later" className={`${toolbarButton} rounded-editor-send`}>
+        <EditorMenuTrigger render={<Button variant="ghost" />} aria-label="Schedule for later" className={`${toolbarButton} rounded-editor-send`}>
           <EditorIcons.schedule className="size-[18px]" />
         </EditorMenuTrigger>
       </EditorTooltip>

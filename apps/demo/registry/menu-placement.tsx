@@ -4,7 +4,7 @@ import { useEditorView, useIsomorphicLayoutEffect, useTextDirection, type Virtua
 import { createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { tokenPx } from "@/components/ui/editor-menu";
 
-/** Where a menu opens: `AutocompleteMenu.Positioner`'s props, and what `MenuPlacement` sets for every one inside it. */
+/** Where a menu opens: `AutocompleteMenu.Content`'s props, and what `MenuPlacement` sets for every one inside it. */
 export interface MenuPlacementProps {
   /**
    * Which side of the line it opens on: below (`bottom`, the default) or above (`top`). A message box
@@ -31,11 +31,17 @@ export interface MenuPlacementProps {
 const Placement = createContext<MenuPlacementProps>({});
 
 /**
- * Where every `AutocompleteMenu.Positioner` inside opens, unless it says otherwise, over an outer
+ * Where every `AutocompleteMenu.Content` inside opens, unless it says otherwise, over an outer
  * `MenuPlacement`'s, prop by prop (a prop given as `undefined` clears the outer one's). `MessageComposer`
  * opens its menus above the box with it; a card keeps them inside itself with `collisionBoundary`.
  */
-export function MenuPlacement({ children, ...placement }: MenuPlacementProps & { children?: ReactNode | undefined }) {
+export function MenuPlacement({
+  children,
+  ...placement
+}: MenuPlacementProps & {
+  /** The menus it places, and anything around them. */
+  children?: ReactNode | undefined;
+}) {
   const outer = useContext(Placement);
   const { side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary } = { ...outer, ...placement };
   const value = useMemo(
@@ -59,7 +65,7 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
 
 /**
  * Where a menu at the query's `chip` opens, by its own `props` over the nearest `MenuPlacement`'s:
- * props for Base UI's `Popover.Positioner`, with the editor's `dir`. A `submenu` shows in the list's place: on the side the
+ * props for your `PopoverContent`, with the editor's `dir` and a `ref` for it. A `submenu` shows in the list's place: on the side the
  * list took, flipped or not, rather than flipping back to the preferred side because it is shorter.
  */
 export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: { chip: VirtualAnchor | null; submenu: boolean }) {
@@ -80,7 +86,7 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
 
   const ref = useRef<HTMLDivElement>(null);
   const [kept, setKept] = useState<"top" | "bottom" | null>(null);
-  // As the submenu commits, before the positioner places it again: where the list was placed.
+  // As the submenu commits, before the popup is placed again: where the list was placed.
   useIsomorphicLayoutEffect(() => {
     const placed = ref.current?.getAttribute("data-side");
     setKept(submenu && (placed === "top" || placed === "bottom") ? placed : null);

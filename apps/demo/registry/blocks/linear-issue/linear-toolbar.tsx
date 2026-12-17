@@ -1,4 +1,5 @@
 import { keymap, Prec } from "@editor-components/core";
+import type { ComponentProps } from "react";
 import { setCodeBlock } from "@editor-components/code-block";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import { setChecklist } from "@editor-components/extensions/checklist";
@@ -42,9 +43,9 @@ const LIST_LOOKS: BlockLooks = { "bulleted-list": { label: "List" }, "to-do-list
  * The toolbar centred over selected text, as Linear's is: text style and lists, bold, italic, code,
  * highlight and link, and the rest under "…". Link turns the toolbar into the address's field.
  */
-export function LinearToolbar() {
+export function LinearToolbar(props: Omit<ComponentProps<typeof BubbleToolbar>, "children" | "placement">) {
   return (
-    <BubbleToolbar placement="above">
+    <BubbleToolbar placement="above" {...props}>
       <ToolbarLinkField placeholder="Enter link URL">
         <BlockMenu label="Text style" ids={TEXT} looks={TEXT_LOOKS} shortcuts trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
         <BlockMenu

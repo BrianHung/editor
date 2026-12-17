@@ -99,7 +99,7 @@ A block can have a caption under it, ⌘⌥M; adding or removing one wraps or li
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.
 
-## Anatomy
+## Composition
 
 A code block is a node view with a header, the code, and an optional preview under it. `codeBlock.views({ header, preview })` takes your own header, built from the headless buttons in `@editor-components/code-block/react`; `CodeLanguageMenu` is the popover the language button opens:
 
@@ -168,9 +168,27 @@ The Page Editor's code header adds the Code, Preview and Split menu with `codePr
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### CodeLanguageMenu
 
 <PropsTable rows={api.codeLanguageMenuProps} />
+
+### CodeHeaderLanguage
+
+Takes no props.
+
+### CodeHeaderCopy
+
+Takes no props.
+
+### CodeHeaderWrap
+
+Takes no props.
+
+### CodeHeader
+
+Takes no props.
 
 ### Commands
 

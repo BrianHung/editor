@@ -54,7 +54,14 @@ export const toolbarMenu = "w-[var(--editor-toolbar-menu-width,auto)] min-w-[var
 
 /** A line between groups of buttons: `Toolbar.Separator` drawn as your shadcn `Separator`, in the toolbar's border color. */
 export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof Toolbar.Separator>) {
-  return <Toolbar.Separator render={<Separator orientation="vertical" />} className={cn("mx-0.5 my-1 bg-editor-toolbar-border", className)} {...props} />;
+  return (
+    <Toolbar.Separator
+      data-slot="toolbar-buttons-separator"
+      render={<Separator orientation="vertical" />}
+      className={cn("mx-0.5 my-1 bg-editor-toolbar-border", className)}
+      {...props}
+    />
+  );
 }
 
 /** The marks the toolbar knows, of those asked for, in that order. Give them a style's words with `restyle`. */
@@ -66,20 +73,34 @@ export const useMarks = (names: string[]) => {
   return markTypes(names).filter((m) => schema.marks[m.mark]);
 };
 
-/** Buttons for the marks the editor has. Pass `marks` to choose and order them. */
-export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] | undefined }) {
-  return useMarks(marks).map((m) => (
-    <EditorTooltip key={m.mark} label={m.label} command={m.command}>
-      <Toolbar.Mark mark={m.mark} aria-label={m.label} render={<Button variant="ghost" />} className={toolbarButton}>
-        <m.icon className={toolbarIcon} />
-      </Toolbar.Mark>
-    </EditorTooltip>
-  ));
+/**
+ * Buttons for the marks the editor has, in a group that lays them out as the toolbar's own
+ * (`display: contents`). Pass `marks` to choose and order them.
+ */
+export function MarkButtons({
+  marks = MARKS.map((m) => m.mark),
+  className,
+  ...props
+}: ComponentProps<typeof Toolbar.Group> & {
+  /** The marks shown, by name, in this order; every one the schema has by default. */
+  marks?: string[] | undefined;
+}) {
+  return (
+    <Toolbar.Group data-slot="toolbar-buttons-marks" className={cn("contents", className)} {...props}>
+      {useMarks(marks).map((m) => (
+        <EditorTooltip key={m.mark} label={m.label} command={m.command}>
+          <Toolbar.Mark mark={m.mark} aria-label={m.label} render={<Button variant="ghost" />} className={toolbarButton}>
+            <m.icon className={toolbarIcon} />
+          </Toolbar.Mark>
+        </EditorTooltip>
+      ))}
+    </Toolbar.Group>
+  );
 }
 
 const TEXT = ["text"];
 
-export interface BlockTypeButtonProps {
+export interface BlockTypeButtonProps extends Omit<ComponentProps<typeof Toolbar.Button>, "id" | "command" | "active"> {
   /** The block type's id: `"bulleted-list"`, `"heading-2"`. */
   id: string;
   /** Its tooltip. Default the type's label. */
@@ -99,7 +120,7 @@ const BLOCK_COMMANDS: Readonly<Record<string, Command.Named>> = {
  * Types lists them): on while the selection is in one, and pressed again, back to text; one that
  * only goes in (a divider) is inserted. Shown when the editor has the type.
  */
-export function BlockTypeButton({ id, label }: BlockTypeButtonProps) {
+export function BlockTypeButton({ id, label, className, ...props }: BlockTypeButtonProps) {
   const ids = useMemo(() => [id], [id]);
   const [choice] = useBlockChoices({ ids });
   const [text] = useBlockChoices({ ids: TEXT });
@@ -109,20 +130,42 @@ export function BlockTypeButton({ id, label }: BlockTypeButtonProps) {
   const Icon = choice.icon;
   return (
     <EditorTooltip label={label ?? choice.label} command={BLOCK_COMMANDS[id]}>
-      <Toolbar.Button aria-label={choice.label} render={<Button variant="ghost" />} className={toolbarButton} active={on} command={command ?? (() => false)}>
+      <Toolbar.Button
+        data-slot="toolbar-buttons-block-type"
+        aria-label={choice.label}
+        render={<Button variant="ghost" />}
+        className={cn(toolbarButton, className)}
+        active={on}
+        command={command ?? (() => false)}
+        {...props}
+      >
         {Icon ? <Icon className={toolbarIcon} /> : choice.label}
       </Toolbar.Button>
     </EditorTooltip>
   );
 }
 
-/** A button for each list the editor has: bulleted, numbered, to-do. */
-export function ListButtons() {
-  return listTypes.map((id) => <BlockTypeButton key={id} id={id} />);
+/** A button for each list the editor has: bulleted, numbered, to-do, in a group laid out as the toolbar's own (`display: contents`). */
+export function ListButtons({ className, ...props }: ComponentProps<typeof Toolbar.Group>) {
+  return (
+    <Toolbar.Group data-slot="toolbar-buttons-lists" className={cn("contents", className)} {...props}>
+      {listTypes.map((id) => (
+        <BlockTypeButton key={id} id={id} />
+      ))}
+    </Toolbar.Group>
+  );
 }
 
 /** The link button: opens `onLink` for the selection; its tooltip names `editLink`'s keys. Shown when the schema has links. */
-export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
+export function LinkButton({
+  onLink,
+  className,
+  onClick,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> & {
+  /** Called with the view when pressed: open your link editor for the selection. */
+  onLink: (view: EditorView) => void;
+}) {
   const view = useEditorView();
   const has = useEditorState((state) => !!state.schema.marks.link);
   const linked = useEditorState((state) => isActive(state, "link"));
@@ -130,16 +173,19 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
   return (
     <EditorTooltip label="Link" command={editLink}>
       <Toolbar.Button
+        data-slot="toolbar-buttons-link"
         aria-label="Link"
         render={<Button variant="ghost" />}
-        className={toolbarButton}
+        className={cn(toolbarButton, className)}
         active={linked}
         command={(state) => !state.selection.empty}
         onClick={(e) => {
+          onClick?.(e);
           // The popover takes focus, so the text doesn't get it back.
           e.preventDefault();
           if (view) onLink(view);
         }}
+        {...props}
       >
         <EditorIcons.link className={toolbarIcon} />
       </Toolbar.Button>
@@ -148,13 +194,28 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
 }
 
 /** Quote, on and off (`toggleBlockquote`). Shown when the schema has quotes. */
-export function QuoteButton({ label = "Quote" }: { label?: string | undefined }) {
+export function QuoteButton({
+  label = "Quote",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> & {
+  /** The button's accessible name and tooltip; its English name by default. */
+  label?: string | undefined;
+}) {
   const has = useEditorState((state) => !!state.schema.nodes.blockquote);
   const quoted = useEditorState((state) => isActive(state, "blockquote"));
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={toggleBlockquote}>
-      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} active={quoted} command={toggleBlockquote}>
+      <Toolbar.Button
+        data-slot="toolbar-buttons-quote"
+        aria-label={label}
+        render={<Button variant="ghost" />}
+        className={cn(toolbarButton, className)}
+        active={quoted}
+        command={toggleBlockquote}
+        {...props}
+      >
         <EditorIcons.quote className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>
@@ -162,12 +223,26 @@ export function QuoteButton({ label = "Quote" }: { label?: string | undefined })
 }
 
 /** Code block, on and off; its tooltip names `setCodeBlock`'s keys. Shown when the schema has code blocks. */
-export function CodeBlockButton({ label = "Code block" }: { label?: string | undefined }) {
+export function CodeBlockButton({
+  label = "Code block",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Block>, "node"> & {
+  /** The button's accessible name and tooltip; its English name by default. */
+  label?: string | undefined;
+}) {
   const has = useEditorState((state) => !!state.schema.nodes.code_block);
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={setCodeBlock}>
-      <Toolbar.Block node="code_block" aria-label={label} render={<Button variant="ghost" />} className={toolbarButton}>
+      <Toolbar.Block
+        data-slot="toolbar-buttons-code-block"
+        node="code_block"
+        aria-label={label}
+        render={<Button variant="ghost" />}
+        className={cn(toolbarButton, className)}
+        {...props}
+      >
         <EditorIcons.codeBlock className={toolbarIcon} />
       </Toolbar.Block>
     </EditorTooltip>
@@ -175,12 +250,26 @@ export function CodeBlockButton({ label = "Code block" }: { label?: string | und
 }
 
 /** Highlight, on and off (`toggleHighlight`: the color picked last, or yellow). Shown when the schema has colors. */
-export function HighlightButton({ label = "Highlight" }: { label?: string | undefined }) {
+export function HighlightButton({
+  label = "Highlight",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> & {
+  /** The button's accessible name and tooltip; its English name by default. */
+  label?: string | undefined;
+}) {
   const has = useEditorState((state) => !!state.schema.marks.color);
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={toggleHighlight}>
-      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} command={toggleHighlight}>
+      <Toolbar.Button
+        data-slot="toolbar-buttons-highlight"
+        aria-label={label}
+        render={<Button variant="ghost" />}
+        className={cn(toolbarButton, className)}
+        command={toggleHighlight}
+        {...props}
+      >
         <EditorIcons.highlight className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>
@@ -188,10 +277,24 @@ export function HighlightButton({ label = "Highlight" }: { label?: string | unde
 }
 
 /** Clear formatting: the styles off the selection, its links kept (`clearFormatting`). */
-export function ClearFormattingButton({ label = "Clear formatting" }: { label?: string | undefined }) {
+export function ClearFormattingButton({
+  label = "Clear formatting",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> & {
+  /** The button's accessible name and tooltip; its English name by default. */
+  label?: string | undefined;
+}) {
   return (
     <EditorTooltip label={label}>
-      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} command={clearFormatting}>
+      <Toolbar.Button
+        data-slot="toolbar-buttons-clear-formatting"
+        aria-label={label}
+        render={<Button variant="ghost" />}
+        className={cn(toolbarButton, className)}
+        command={clearFormatting}
+        {...props}
+      >
         <EditorIcons.clearFormatting className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>
@@ -199,12 +302,26 @@ export function ClearFormattingButton({ label = "Clear formatting" }: { label?: 
 }
 
 /** The selection as an inline equation, its text the TeX. Shown when the schema has equations. */
-export function EquationButton({ label = "Equation" }: { label?: string | undefined }) {
+export function EquationButton({
+  label = "Equation",
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> & {
+  /** The button's accessible name and tooltip; its English name by default. */
+  label?: string | undefined;
+}) {
   const has = useEditorState((state) => !!state.schema.nodes.math_inline);
   if (!has) return null;
   return (
     <EditorTooltip label={label} command={insertMathInline}>
-      <Toolbar.Button aria-label={label} render={<Button variant="ghost" />} className={toolbarButton} command={insertMathInline}>
+      <Toolbar.Button
+        data-slot="toolbar-buttons-equation"
+        aria-label={label}
+        render={<Button variant="ghost" />}
+        className={cn(toolbarButton, className)}
+        command={insertMathInline}
+        {...props}
+      >
         <EditorIcons.mathInline className={toolbarIcon} />
       </Toolbar.Button>
     </EditorTooltip>

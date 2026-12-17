@@ -82,7 +82,7 @@ A message takes what it shows as `content`, a ProseMirror document (the composer
 
 There is no `EditorView`. The message is drawn by `Editor.Static`, react-prosemirror's static mode, so a conversation of hundreds of messages costs a React tree each, and a server renders it to HTML.
 
-## Anatomy
+## Composition
 
 `Message` is the registry's arrangement of the package's headless parts: a root, and the text inside it. For your own, put a name, a time or actions around the text:
 
@@ -111,7 +111,9 @@ function CopyReply() {
 
 `Message.Content` is `[data-slot=editor-content]`, drawn by the same styles as the composer's text. The `--editor-message-*` tokens set a message's font, size, weight, line height and block gap (each the editor's own when unset), the caret, and the bubble.
 
-## Streaming
+## Examples
+
+### Streaming
 
 While `streaming`, give `markdown` the whole reply so far each time, with more on the end:
 
@@ -121,11 +123,13 @@ While `streaming`, give `markdown` the whole reply so far each time, with more o
 
 When `streaming` turns false, the reply is read exactly as `Markdown.parse` reads it. In a 5,000-token stream, reading each token takes about 0.02ms, and reading and drawing it about 2ms.
 
-## Copying
+### Copying
 
 The text selects as any page's does. A copy from inside one block gives that block's text: a code block's code, exactly, with none of its header. A copy across blocks gives Markdown, with mentions as their text. The HTML goes beside it, for an editor to paste with its marks and mentions.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### Message
 
@@ -138,6 +142,10 @@ The text selects as any page's does. A copy from inside one block gives that blo
 ### useMessage
 
 <PropsTable rows={api.useMessageResult} />
+
+### Message.Content
+
+<PropsTable rows={api.messageContentProps} />
 
 ### Data attributes
 

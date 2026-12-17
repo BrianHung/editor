@@ -14,7 +14,7 @@ import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import type { CSSProperties, ReactElement, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -343,9 +343,9 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
  * It opens after the selection, below where it ends, as Notion's does however wide the page. Alt+F10 from the text moves into it,
  * the arrows move along it, Escape goes back.
  */
-export function NotionToolbar({ onComment }: { onComment?: ((view: EditorView) => void) | undefined }) {
+export function NotionToolbar({ className, onComment, ...props }: Omit<ComponentProps<typeof BubbleToolbar>, "children" | "placement">) {
   return (
-    <BubbleToolbar placement="after" className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
+    <BubbleToolbar placement="after" className={cn("w-[192px] flex-col items-stretch gap-0", className)} onComment={onComment} {...props}>
       <BlockMenu
         label="Turn into"
         side="right"

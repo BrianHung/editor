@@ -2,9 +2,11 @@
 
 import type { SentAttachment, SentMessage } from "@editor-components/composer";
 import type { Extension } from "@editor-components/core";
+import { useMergedRef } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Message } from "@/components/message";
+import { cn } from "@/lib/utils";
 
 /**
  * A message of a conversation: yours as the box's document and the files sent with it, or Markdown,
@@ -64,20 +66,28 @@ export function useSimulatedChat(initial: ChatTurn[], reply: string) {
 
 /** How a sent file's card looks: its class, an icon before its name, and the kind of file under it. */
 export interface SentFilesLook {
-  className?: string | undefined;
+  /** Each file's card. */
+  itemClassName?: string | undefined;
   icon?: ReactNode | undefined;
   kind: (file: SentAttachment) => ReactNode;
 }
 
 /** The files a message went with, as cards over its bubble at the end of the row; pasted text by its first line. */
-export function SentFiles({ files, icon, kind, className }: SentFilesLook & { files: readonly SentAttachment[] | undefined }) {
+export function SentFiles({
+  files,
+  icon,
+  kind,
+  itemClassName,
+  className,
+  ...props
+}: ComponentProps<"ul"> & SentFilesLook & { files: readonly SentAttachment[] | undefined }) {
   if (!files?.length) return null;
   return (
-    <ul data-slot="sent-files" aria-label="Files sent" className="flex flex-wrap justify-end gap-2 self-end">
+    <ul data-slot="chat-thread-files" aria-label="Files sent" className={cn("flex flex-wrap justify-end gap-2 self-end", className)} {...props}>
       {files.map((file) => {
         const name = (file.pasted && file.text?.split("\n").find((line) => line.trim())) || file.name;
         return (
-          <li key={file.id} data-slot="sent-file" aria-label={name} className={className}>
+          <li key={file.id} data-slot="chat-thread-file" aria-label={name} className={itemClassName}>
             {icon}
             <span className="flex min-w-0 flex-col">
               <span className="truncate font-medium text-[14px] leading-5">{name}</span>
@@ -93,7 +103,7 @@ export function SentFiles({ files, icon, kind, className }: SentFilesLook & { fi
 /** Whether a sent message has text for a bubble: one that was only a file has none. */
 const hasText = (turn: ChatTurn) => !!turn.markdown || (!!turn.doc && turn.doc.textContent.trim() !== "");
 
-export interface ChatThreadProps {
+export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children"> {
   messages: readonly ChatTurn[];
   /** The messages' schema and views: `messageView` with the box's options. */
   extension: Extension;
@@ -107,14 +117,15 @@ export interface ChatThreadProps {
  * A conversation, newest at the bottom and kept in view as a reply grows: your messages in bubbles
  * at the end of the row under the files they went with, replies as text across it.
  */
-export function ChatThread({ messages, extension, files, replyFooter }: ChatThreadProps) {
+export function ChatThread({ messages, extension, files, replyFooter, className, ref, ...props }: ChatThreadProps) {
   const list = useRef<HTMLDivElement>(null);
+  const listRef = useMergedRef(list, ref);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages]);
   return (
-    <div ref={list} data-slot="chat-thread" className="min-h-0 flex-1 overflow-y-auto px-4">
+    <div ref={listRef} data-slot="chat-thread" className={cn("min-h-0 flex-1 overflow-y-auto px-4", className)} {...props}>
       <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
         {messages.map((m, index) =>
           m.role === "user" ? (

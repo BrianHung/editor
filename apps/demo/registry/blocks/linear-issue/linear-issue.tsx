@@ -5,7 +5,7 @@ import { composer, newLineOnEnter, type SentMessage, sendOnModEnter } from "@edi
 import { union } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
@@ -21,6 +21,7 @@ import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar as Avatar } from "@/components/ui/user-avatar";
+import { cn } from "@/lib/utils";
 import { LinearMenus, linearMentionView } from "./linear-menus";
 import { LinearToolbar, linearKeys } from "./linear-toolbar";
 import "./linear-issue.css";
@@ -92,10 +93,15 @@ const COMMENTS: Comment[] = [
  * toolbar and keys, the activity with its comments and a comment box (⌘Enter sends), and the
  * properties beside it from 900px. It fills its parent and lays out by its own width.
  */
-export function LinearIssue() {
+export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
     <StylePortal style="linear" palette={palette}>
-      <div data-style="linear" className="style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground) bg-(--linear-panel)">
+      <div
+        data-slot="linear-issue"
+        data-style="linear"
+        className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground) bg-(--linear-panel)", className)}
+        {...props}
+      >
         <Breadcrumb />
         <div className="flex min-h-0 flex-1">
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">

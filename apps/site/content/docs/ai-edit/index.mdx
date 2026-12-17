@@ -70,7 +70,9 @@ const transport = new DefaultChatTransport({ api: "/api/edit" });
 
 `AiEdit.Trigger` is Ask AI in the formatting toolbar, enabled while there is a selection the page can edit. It opens an [editor menu](/docs/editor-menu/) under the selection: a field, then the edits. Typing filters the edits and adds Ask AI with what you typed; the arrows move between them and Enter picks one. The editor's extension needs Markdown rules; `page()` has them.
 
-## How it works
+## Examples
+
+### How it works
 
 - **Asking.** The selection is written as Markdown by the editor's own rules (`selectionMarkdown(state)`). The message is the instruction, a blank line, then that Markdown (`aiEditPrompt`), sent with `useChat`.
 - **The reply** streams in under the selection as a [Message](/docs/message/), so lists, code and marks read as they will once in the page. Stop ends it.
@@ -96,7 +98,7 @@ export async function POST(request: Request) {
 
 A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which reads `AI_GATEWAY_API_KEY`. To call a provider directly, pass its model instead: `openai("gpt-5-mini")` from `@ai-sdk/openai`.
 
-## Edits
+### Edits
 
 `edits` sets the list shown before anything is typed. `aiEdits` is the default:
 
@@ -112,6 +114,8 @@ const transport = new DefaultChatTransport({ api: "/api/edit" });
 ```
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### AiEdit
 
@@ -131,3 +135,7 @@ From `ai-edit.tsx`, for a menu of your own:
     ["`textOf(message)`", "A `UIMessage`'s text parts, joined."],
   ]}
 />
+
+### AiEdit.Trigger
+
+<PropsTable rows={api.aiEditTriggerProps} />

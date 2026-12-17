@@ -4,12 +4,13 @@ import { PreviewCard } from "@base-ui/react/preview-card";
 import type { LinkPreviewTarget } from "@editor-components/link-popover";
 import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
 import { useIsomorphicLayoutEffect, useLatest, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
-import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type { LinkPreviewTarget };
 
-export interface LinkPreviewProps extends UseLinkPreviewOptions {
+/** `LinkPreview`'s props; the rest go to the card's popup. */
+export interface LinkPreviewProps extends UseLinkPreviewOptions, Omit<ComponentProps<typeof PreviewCard.Popup>, "children"> {
   /**
    * What the card says for a link or mention: a page's title and first lines, a person's name and
    * role. Called once per link or mention, as soon as the pointer or the selection rests on it, so a lookup runs
@@ -20,7 +21,6 @@ export interface LinkPreviewProps extends UseLinkPreviewOptions {
   maxWait?: number | undefined;
   /** Shown in a card whose lookup is still going after `maxWait`. */
   fallback?: ReactNode | undefined;
-  className?: string | undefined;
 }
 
 /** What `children` gave for a link or mention: ready, or a promise still settling. */
@@ -40,7 +40,7 @@ type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
  * the cursor's link is the popover's, and the card is for the pointer's links and selected mentions.
  * Its size is the --editor-link-preview-* tokens: a 20rem card padded 0.75rem by default.
  */
-export function LinkPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay }: LinkPreviewProps) {
+export function LinkPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay, ...props }: LinkPreviewProps) {
   const preview = useLinkPreview({ delay, closeDelay });
   const container = usePortalContainer();
   const [, settled] = useReducer((n: number) => n + 1, 0);
@@ -103,6 +103,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
       <PreviewCard.Portal container={container}>
         <PreviewCard.Positioner anchor={drawn?.anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
           <PreviewCard.Popup
+            {...props}
             {...preview.popupProps}
             className={cn(
               "w-[var(--editor-link-preview-width,20rem)] max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",

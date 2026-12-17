@@ -17,7 +17,7 @@ import { type Palette, recentColorsOf, rememberColor, setBackground, setBlockCol
 import { useEditorState, useEditorView, useLatest } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import {
   type BlockMenuKeysOptions,
   canSuggest,
@@ -36,6 +36,7 @@ import { ColorItems } from "@/components/ui/color-menu";
 import {
   EditorMenuCheckboxItem,
   EditorMenuContent,
+  EditorMenuGroup,
   EditorMenuItem,
   EditorMenuRadioGroup,
   EditorMenuRadioItem,
@@ -64,12 +65,13 @@ export const blockMenuList = "flex flex-col gap-(--editor-menu-item-spacing) out
  * the arrows move the highlight, Enter picks it, → opens its submenu and Escape closes it,
  * or first a submenu the pointer opened.
  */
-export function MenuSearch({ placeholder }: { placeholder: string }) {
+export function MenuSearch({ placeholder, className, onKeyDown, ...props }: MenuPrimitive.Input.Props & { placeholder: string }) {
   const closeSubmenu = useCloseSubmenu();
   return (
     <MenuPrimitive.Input
       data-slot="block-menu-search"
       onKeyDown={(event) => {
+        onKeyDown?.(event);
         if (event.key === "Escape" && closeSubmenu()) {
           event.preventBaseUIHandler();
           event.stopPropagation();
@@ -79,7 +81,11 @@ export function MenuSearch({ placeholder }: { placeholder: string }) {
       placeholder={placeholder}
       autoComplete="off"
       spellCheck={false}
-      className="box-border block h-(--editor-language-search-height) [@container_style(--editor-language-search:hidden)]:absolute [@container_style(--editor-language-search:hidden)]:m-0 [@container_style(--editor-language-search:hidden)]:size-px [@container_style(--editor-language-search:hidden)]:overflow-hidden [@container_style(--editor-language-search:hidden)]:[clip-path:inset(50%)] w-auto flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin,0_0_var(--editor-menu-padding-block))] placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:shadow-(--editor-language-search-focus-shadow)"
+      {...props}
+      className={cn(
+        "box-border block h-(--editor-language-search-height) [@container_style(--editor-language-search:hidden)]:absolute [@container_style(--editor-language-search:hidden)]:m-0 [@container_style(--editor-language-search:hidden)]:size-px [@container_style(--editor-language-search:hidden)]:overflow-hidden [@container_style(--editor-language-search:hidden)]:[clip-path:inset(50%)] w-auto flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin,0_0_var(--editor-menu-padding-block))] placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:shadow-(--editor-language-search-focus-shadow)",
+        className,
+      )}
     />
   );
 }
@@ -103,11 +109,28 @@ export interface LastEdited {
 }
 
 /** A block menu's footer: who last edited the block and when, and how long it is. */
-export function BlockMenuFooter({ edited, words, characters }: { edited: LastEdited | null; words: number; characters: number }) {
+export function BlockMenuFooter({
+  edited,
+  words,
+  characters,
+  className,
+  ...props
+}: Omit<ComponentProps<"div">, "children"> & {
+  /** Who last edited the block and when; nothing shows for it while null. */
+  edited: LastEdited | null;
+  /** The block's length in words. */
+  words: number;
+  /** The block's length in characters. */
+  characters: number;
+}) {
   return (
     <div
       data-slot="block-menu-footer"
-      className="flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
+      className={cn(
+        "flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4",
+        className,
+      )}
+      {...props}
     >
       {edited && (
         <>
@@ -126,14 +149,26 @@ export function BlockMenuFooter({ edited, words, characters }: { edited: LastEdi
   );
 }
 
-/** A code block's rows: Caption, Copy code, Wrap code and Language ▸. */
-export function CodeBlockItems({ block, info }: { block: BlockRange; info: ReturnType<typeof useBlockInfo> }) {
+/** Props for a block menu's group of rows: your `DropdownMenuGroup`'s, laid out as the menu's own rows (`display: contents`). */
+type GroupProps = Omit<ComponentProps<typeof EditorMenuGroup>, "children">;
+
+/** A code block's rows, in a group: Caption, Copy code, Wrap code and Language ▸. */
+export function CodeBlockItems({
+  block,
+  info,
+  className,
+  ...props
+}: GroupProps &
+  ForBlock & {
+    /** The code block's language and whether it wraps, from `useBlockInfo`. */
+    info: ReturnType<typeof useBlockInfo>;
+  }) {
   const { submenuProps, focusAfter } = useBlockMenu();
   const view = useEditorView();
   const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
   const run = useRun();
   return (
-    <>
+    <EditorMenuGroup data-slot="block-menu-code-items" className={cn("contents", className)} {...props}>
       {figures && (
         <EditorMenuItem
           icon={<EditorIcons.caption className={rowIcon} />}
@@ -162,7 +197,7 @@ export function CodeBlockItems({ block, info }: { block: BlockRange; info: Retur
         Wrap code
       </EditorMenuCheckboxItem>
       <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />
-    </>
+    </EditorMenuGroup>
   );
 }
 
@@ -247,11 +282,14 @@ export function useMoveTo(moveTo: MoveToOptions | undefined) {
   );
 }
 
+/** Props for a submenu's row (`EditorSubmenuTrigger`), which a section's props go to; while searching there is no row. */
+type RowProps = Omit<ComponentProps<typeof EditorSubmenuTrigger>, "children">;
+
 /**
  * Move to ▸: the host's destinations, filtered as you type, as Notion's page picker is; or while
  * searching the menu, rows of their own. Left out where the blocks can't move, as while suggesting.
  */
-export function MoveToSubmenu({ block, destinations }: { block: BlockRange } & Pick<MoveToOptions, "destinations">) {
+export function MoveToSubmenu({ block, destinations, className, ...props }: RowProps & ForBlock & Pick<MoveToOptions, "destinations">) {
   const { query, submenuProps } = useBlockMenu();
   const filter = useMenuFilter();
   const run = useRun();
@@ -266,7 +304,9 @@ export function MoveToSubmenu({ block, destinations }: { block: BlockRange } & P
   return (
     <MenuPrimitive.FilterProvider {...filter.provider}>
       <EditorSubmenu {...filter.root}>
-        <EditorSubmenuTrigger icon={<EditorIcons.moveTo className={rowIcon} />}>Move to</EditorSubmenuTrigger>
+        <EditorSubmenuTrigger data-slot="block-menu-move-to" icon={<EditorIcons.moveTo className={rowIcon} />} className={className} {...props}>
+          Move to
+        </EditorSubmenuTrigger>
         <EditorMenuContent side="right" align="start" data-menu="move-to" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
           <MenuSearch placeholder="Move block to…" />
           <MenuPrimitive.List aria-label="Move to" className={blockMenuList}>
@@ -280,8 +320,22 @@ export function MoveToSubmenu({ block, destinations }: { block: BlockRange } & P
 
 type BlockKinds = ReturnType<typeof useBlockKinds>;
 
+/** The block a section acts on. */
+interface ForBlock {
+  /** The block the menu is open on, or the blocks selected. */
+  block: BlockRange;
+}
+
+/** What a block can turn into, and what it is. */
+interface Kinds {
+  /** The kinds it can turn into, in the order shown. */
+  kinds: BlockKinds["kinds"];
+  /** What the block is now: its kind, and its text and background colors. */
+  current: BlockKinds["current"];
+}
+
 /** Turn into ▸, or while searching the kinds as rows of their own. */
-export function TurnIntoSubmenu({ block, kinds, current }: { block: BlockRange } & BlockKinds) {
+export function TurnIntoSubmenu({ block, kinds, current, className, ...props }: RowProps & ForBlock & Kinds) {
   const { query, submenuProps } = useBlockMenu();
   const [row, setRow] = useState<HTMLElement | null>(null);
   const run = useRun();
@@ -299,7 +353,7 @@ export function TurnIntoSubmenu({ block, kinds, current }: { block: BlockRange }
   if (query.trim() !== "") return items;
   return (
     <EditorSubmenu>
-      <EditorSubmenuTrigger ref={setRow} icon={<EditorIcons.turnInto className={rowIcon} />}>
+      <EditorSubmenuTrigger data-slot="block-menu-turn-into" ref={setRow} icon={<EditorIcons.turnInto className={rowIcon} />} className={className} {...props}>
         Turn into
       </EditorSubmenuTrigger>
       {/* Its long list starts level with the menu's top, as Notion's does, rather than at its row,
@@ -320,7 +374,18 @@ export function TurnIntoSubmenu({ block, kinds, current }: { block: BlockRange }
 }
 
 /** Color ▸, or while searching the colors as rows of their own, "Brown text" and "Brown background", as Notion's are. */
-export function ColorSubmenu({ block, current, palette }: { block: BlockRange; current: BlockKinds["current"]; palette?: Palette | undefined }) {
+export function ColorSubmenu({
+  block,
+  current,
+  palette,
+  className,
+  ...props
+}: RowProps &
+  ForBlock &
+  Pick<Kinds, "current"> & {
+    /** The colors offered; the editor's palette by default. */
+    palette?: Palette | undefined;
+  }) {
   const { query, submenuProps } = useBlockMenu();
   const schema = useEditorState((state) => state.schema);
   const recentColors = useEditorState(recentColorsOf);
@@ -346,7 +411,9 @@ export function ColorSubmenu({ block, current, palette }: { block: BlockRange; c
   if (searching) return items;
   return (
     <EditorSubmenu>
-      <EditorSubmenuTrigger icon={<EditorIcons.color className={rowIcon} />}>Color</EditorSubmenuTrigger>
+      <EditorSubmenuTrigger data-slot="block-menu-color" icon={<EditorIcons.color className={rowIcon} />} className={className} {...props}>
+        Color
+      </EditorSubmenuTrigger>
       <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
         {items}
       </EditorMenuContent>
@@ -354,18 +421,28 @@ export function ColorSubmenu({ block, current, palette }: { block: BlockRange; c
   );
 }
 
-/** Copy link (for a block with an id), Duplicate, Move up and down, Move to (with `moveTo`), and Delete. */
+/** Copy link (for a block with an id), Duplicate, Move up and down, Move to (with `moveTo`), and Delete, in a group. */
 export function BlockActionItems({
   block,
   linked,
   linkTo,
   moveRows,
   moveTo,
-}: { block: BlockRange; linked: boolean; moveRows: boolean; moveTo?: MoveToOptions | undefined } & Pick<BlockMenuKeysOptions, "linkTo">) {
+  className,
+  ...props
+}: GroupProps &
+  ForBlock & {
+    /** Whether the block has an id to link to, which shows Copy link. */
+    linked: boolean;
+    /** Whether Move up and Move down show. */
+    moveRows: boolean;
+    /** The app's places a block can move to, which shows Move to. */
+    moveTo?: MoveToOptions | undefined;
+  } & Pick<BlockMenuKeysOptions, "linkTo">) {
   const view = useEditorView();
   const run = useRun();
   return (
-    <>
+    <EditorMenuGroup data-slot="block-menu-action-items" className={cn("contents", className)} {...props}>
       {linked && (
         <EditorMenuItem icon={<EditorIcons.link className={rowIcon} />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
           Copy link to block
@@ -398,17 +475,24 @@ export function BlockActionItems({
       <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
         Delete
       </EditorMenuItem>
-    </>
+    </EditorMenuGroup>
   );
 }
 
-/** The host's Comment, and Suggest edits, which switches the editor between editing and suggesting. */
-export function ReviewItems({ block, onComment, suggestEdits }: { block: BlockRange } & Pick<BlockMenuKeysOptions, "onComment" | "suggestEdits">) {
+/** The host's Comment, and Suggest edits, which switches the editor between editing and suggesting, in a group; none without either. */
+export function ReviewItems({
+  block,
+  onComment,
+  suggestEdits,
+  className,
+  ...props
+}: GroupProps & ForBlock & Pick<BlockMenuKeysOptions, "onComment" | "suggestEdits">) {
   const view = useEditorView();
   const suggesting = useEditorState((state) => (suggestEdits && canSuggest(state) ? modeOf(state) === "suggest" : null));
   const run = useRun();
+  if (!onComment && suggesting === null) return null;
   return (
-    <>
+    <EditorMenuGroup data-slot="block-menu-review-items" className={cn("contents", className)} {...props}>
       {onComment && (
         <EditorMenuItem icon={<EditorIcons.comment className={rowIcon} />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
           Comment
@@ -425,7 +509,7 @@ export function ReviewItems({ block, onComment, suggestEdits }: { block: BlockRa
           Suggest edits
         </EditorMenuCheckboxItem>
       )}
-    </>
+    </EditorMenuGroup>
   );
 }
 

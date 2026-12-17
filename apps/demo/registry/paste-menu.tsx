@@ -3,7 +3,7 @@
 import { type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
-import { type ReactNode, useEffect, useMemo } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -49,7 +49,7 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
  * picks, and Escape or typing on keeps the link. On Autocomplete Menu, a listbox the text keeps
  * focus over; `pasteLinkChoice` from `@editor-components/extensions/link` is what it offers.
  */
-export function PasteMenu({ className }: { className?: string | undefined }) {
+export function PasteMenu({ className, ...props }: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu" | "aria-label" | "children">) {
   const view = useEditorView();
   const link = useEditorState(pastedLinkOf, shallowEqual);
   useExtension(useMemo(() => completionSource.of(pasteSource), []));
@@ -57,5 +57,7 @@ export function PasteMenu({ className }: { className?: string | undefined }) {
   useEffect(() => {
     if (link && view && pasteLinkChoicesOf(view.state).length) openCompletion(view.state, view.dispatch, view);
   }, [link, view]);
-  return <AutocompleteMenu<MenuCompletion> aria-label="Paste as" trigger="http" menu="paste" className={cn("w-50", className)} />;
+  return (
+    <AutocompleteMenu<MenuCompletion> data-slot="paste-menu" aria-label="Paste as" trigger="http" menu="paste" className={cn("w-50", className)} {...props} />
+  );
 }

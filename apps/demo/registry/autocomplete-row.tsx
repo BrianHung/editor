@@ -29,7 +29,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
   return (
     <kbd
       aria-hidden
-      data-slot="shortcut"
+      data-slot="autocomplete-row-shortcut"
       className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
     >
       {typeof keys === "string"
@@ -48,6 +48,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
 export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocomplete.Label>) {
   return (
     <Autocomplete.Label
+      data-slot="autocomplete-label"
       className={cn(
         "[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)",
         className,
@@ -58,13 +59,27 @@ export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocom
 }
 
 /** `text` with the first run that matches `query` in a `<mark>`, colored by --editor-menu-match-*: for text that isn't a completion's label. */
-export function Match({ text, query }: { text: string; query: string }) {
+export function Match({
+  text,
+  query,
+  className,
+  ...props
+}: Omit<ComponentProps<"mark">, "children"> & {
+  /** The text to show. */
+  text: string;
+  /** What was typed: its first match in `text`, ignoring case, is marked. */
+  query: string;
+}) {
   const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
   if (at < 0) return text;
   return (
     <>
       {text.slice(0, at)}
-      <mark data-slot="match" className="bg-(--editor-menu-match-background) font-(--editor-menu-match-weight) text-(--editor-menu-match-color)">
+      <mark
+        data-slot="autocomplete-row-match"
+        className={cn("bg-(--editor-menu-match-background) font-(--editor-menu-match-weight) text-(--editor-menu-match-color)", className)}
+        {...props}
+      >
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -73,34 +88,48 @@ export function Match({ text, query }: { text: string; query: string }) {
 }
 
 /** "Enter", on the highlighted row only, where a style shows it (--editor-menu-enter-display). */
-export function EnterHint() {
+export function EnterHint({ className, children = "Enter", ...props }: ComponentProps<"kbd">) {
   return (
     <kbd
       aria-hidden
-      className="ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-enter-foreground leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]"
+      data-slot="autocomplete-row-enter-hint"
+      className={cn(
+        "ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-enter-foreground leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]",
+        className,
+      )}
+      {...props}
     >
-      Enter
+      {children}
     </kbd>
   );
 }
 
 /** A word after a row's label in a pill: "New", "Agent". */
-export function MenuBadge({ children }: { children: ReactNode }) {
+export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
-      data-slot="badge"
-      className="flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none"
-    >
-      {children}
-    </span>
+      data-slot="autocomplete-row-badge"
+      className={cn(
+        "flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
-/** A row's icon, label (with the match marked), detail, badge and shortcut. */
-export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }) {
+/** A row's icon, label (with the match marked), detail, badge and shortcut, laid out as the option's own (`display: contents`). */
+export function MenuRow({
+  option,
+  className,
+  ...props
+}: Omit<ComponentProps<"span">, "children"> & {
+  /** The option the row shows: its icon, label with the query marked, detail and the Enter hint. */
+  option: CompletionOption<MenuCompletion>;
+}) {
   const { icon, detail, shortcut, badge, action } = option.completion;
   return (
-    <>
+    <span data-slot="autocomplete-row-content" className={cn("contents", className)} {...props}>
       {icon && (
         <span
           aria-hidden
@@ -120,7 +149,7 @@ export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}
-    </>
+    </span>
   );
 }
 
@@ -128,9 +157,16 @@ export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }
  * Rows standing in for results a source is still searching for: an icon and a line of text each,
  * of different lengths, in --editor-menu-skeleton.
  */
-export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly number[] | undefined }) {
+export function MenuSkeleton({
+  rows = [0.55, 0.9, 0.7],
+  className,
+  ...props
+}: Omit<ComponentProps<"div">, "children"> & {
+  /** Each row's text width, as a fraction of the row; three rows by default. */
+  rows?: readonly number[] | undefined;
+}) {
   return (
-    <div data-slot="menu-skeleton" aria-hidden className="flex flex-col gap-(--editor-menu-item-spacing)">
+    <div data-slot="autocomplete-row-skeleton" aria-hidden className={cn("flex flex-col gap-(--editor-menu-item-spacing)", className)} {...props}>
       {rows.map((width, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.

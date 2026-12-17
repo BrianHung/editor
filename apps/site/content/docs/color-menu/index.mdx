@@ -67,7 +67,7 @@ import { ColorMenu } from "@/components/ui/color-menu";
 
 `lastColorKey()` makes ⌘⇧H apply the color picked last; before any pick, `color`'s yellow background.
 
-## Anatomy
+## Composition
 
 `ColorItems` are the menu's items alone, for a menu or submenu of your own:
 
@@ -104,6 +104,8 @@ The colors picked lately are the editor's own state: `rememberColor` from `@edit
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### ColorMenu
 
 <PropsTable rows={api.colorMenuProps} />
@@ -111,6 +113,10 @@ The colors picked lately are the editor's own state: `rememberColor` from `@edit
 ### ColorItems
 
 <PropsTable rows={api.colorItemsProps} />
+
+### ColorSwatch
+
+<PropsTable rows={api.colorSwatchProps} />
 
 ### CSS variables
 

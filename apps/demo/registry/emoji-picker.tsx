@@ -1,6 +1,5 @@
 "use client";
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { insertEmoji } from "@editor-components/emoji";
 import { EmojiPicker } from "@editor-components/emoji/react";
 import { emojiPickerInitialFocus } from "emoji-components";
@@ -8,7 +7,7 @@ import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
-import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
@@ -143,7 +142,7 @@ export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "chi
 }
 
 /**
- * A toolbar or composer button that opens the picker in a Base UI popover; picking an emoji inserts
+ * A toolbar or composer button that opens the picker in your `PopoverContent`; picking an emoji inserts
  * it, closes the popover, and returns focus to the text. Put it inside `Editor.Root`.
  */
 export function EmojiPickerButton({ children, className, "aria-label": label = "Emoji", side = "top", align = "start", ...props }: EmojiPickerButtonProps) {
@@ -162,31 +161,33 @@ export function EmojiPickerButton({ children, className, "aria-label": label = "
       <PopoverTrigger aria-label={label} className={className}>
         {children}
       </PopoverTrigger>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner side={side} align={align} sideOffset={6} collisionPadding={8} className="z-50">
-          <PopoverPrimitive.Popup
-            data-slot="emoji-picker-popover"
-            ref={popup}
-            aria-label="Emoji picker"
-            initialFocus={() => emojiPickerInitialFocus(popup.current)}
-            // The picker gives focus back to the text after a pick; Escape gives it back to the button.
-            finalFocus={() => escaped.current}
-            className={cn(
-              "origin-(--transform-origin) overflow-hidden rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu outline-none",
-              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
-            )}
-          >
-            <EmojiPickerPanel
-              {...props}
-              onSelect={(selection, view) => {
-                setOpen(false);
-                if (props.onSelect) props.onSelect(selection, view);
-                else insertEmoji(selection.emoji)(view.state, view.dispatch);
-              }}
-            />
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        data-slot="emoji-picker-popover"
+        ref={popup}
+        side={side}
+        align={align}
+        sideOffset={6}
+        collisionPadding={8}
+        container={container}
+        aria-label="Emoji picker"
+        initialFocus={() => emojiPickerInitialFocus(popup.current)}
+        // The picker gives focus back to the text after a pick; Escape gives it back to the button.
+        finalFocus={() => escaped.current}
+        className={cn(
+          "block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 text-[length:inherit] text-inherit outline-none",
+          "rounded-(--editor-menu-radius) border border-editor-menu-border bg-editor-menu-background shadow-(--editor-menu-shadow) ring-0",
+          "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+        )}
+      >
+        <EmojiPickerPanel
+          {...props}
+          onSelect={(selection, view) => {
+            setOpen(false);
+            if (props.onSelect) props.onSelect(selection, view);
+            else insertEmoji(selection.emoji)(view.state, view.dispatch);
+          }}
+        />
+      </PopoverContent>
     </Popover>
   );
 }

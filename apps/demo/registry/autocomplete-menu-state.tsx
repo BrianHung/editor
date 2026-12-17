@@ -62,14 +62,14 @@ export interface AutocompleteMenuRootProps {
   openWhenEmpty?: boolean | undefined;
   /** Stay open while a source answers with nothing listed yet, to show `AutocompleteMenu.Pending`. Closed by default. */
   openWhilePending?: boolean | undefined;
-  /** The menu's parts: a `Positioner`, or a popover of your own that reads `useAutocompleteMenu()`. */
+  /** The menu's parts: a `Content`, or a popover of your own that reads `useAutocompleteMenu()`. */
   children?: ReactNode | undefined;
 }
 
 /**
  * The menu's state, for the parts inside: whether its trigger's list is open and has something to
  * show, which row the keys or the pointer highlight, and the completion list's ARIA (`Autocomplete.Root`).
- * It renders nothing: put `AutocompleteMenu.Positioner` in it, or a popover of your own that reads
+ * It renders nothing: put `AutocompleteMenu.Content` in it, or a popover of your own that reads
  * `useAutocompleteMenu()`.
  */
 export function AutocompleteMenuRoot({ trigger, openWhenEmpty = false, openWhilePending = false, children }: AutocompleteMenuRootProps) {

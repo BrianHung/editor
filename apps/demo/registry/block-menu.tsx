@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
 import { keepFocus, useEditorState } from "@editor-components/react";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   type BlockMenuKeysOptions,
   BlockMenuProvider,
@@ -57,7 +57,12 @@ export function BlockMenuContent({
   filter,
   className,
   ...props
-}: EditorMenuContentProps & { focus: ReturnType<typeof useMenuFocus>; filter: ReturnType<typeof useMenuFilter> }) {
+}: EditorMenuContentProps & {
+  /** Where focus goes as the menu closes: the menu's `useMenuFocus`. */
+  focus: ReturnType<typeof useMenuFocus>;
+  /** The menu's search: its `useMenuFilter`. */
+  filter: ReturnType<typeof useMenuFilter>;
+}) {
   const { focusAfter } = useBlockMenu();
   return (
     <EditorMenuContent
@@ -73,7 +78,7 @@ export function BlockMenuContent({
 }
 
 /** What a host adds to a block's menu. Every option is optional; an action without one is left out. */
-export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
+export interface BlockMenuItemsProps extends BlockMenuKeysOptions, Omit<ComponentProps<typeof Menu.List>, "children"> {
   /** Who last edited the block, for the menu's footer. */
   lastEdited?: ((block: BlockRange) => LastEdited | null) | undefined;
   /** The colors Color offers. Default `palette` from color-palette. */
@@ -94,9 +99,9 @@ export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
  * the colors are rows of their own. Needs `blockActions` and `color`, as `basicSetup` has;
  * Copy link needs `blockIds`.
  */
-export function BlockMenuItems(props: BlockMenuItemsProps) {
+export function BlockMenuItems({ className, ...props }: BlockMenuItemsProps) {
   const { block } = useBlockMenu();
-  return block && <Items block={block} {...props} />;
+  return block && <Items data-slot="block-menu-items" block={block} className={className} {...props} />;
 }
 
 function Items({
@@ -109,6 +114,8 @@ function Items({
   palette,
   moveRows = true,
   moveTo,
+  className,
+  ...props
 }: BlockMenuItemsProps & { block: BlockRange }) {
   const { open, query } = useBlockMenu();
   const { kinds, current } = useBlockKinds(block, open);
@@ -117,7 +124,7 @@ function Items({
   return (
     <>
       <MenuSearch placeholder="Search actions…" />
-      <Menu.List aria-label="Block" className={blockMenuList}>
+      <Menu.List aria-label="Block" className={cn(blockMenuList, className)} {...props}>
         {!searching && current.label && (
           <div data-slot="block-menu-label" className={sectionLabel}>
             {current.label}
@@ -153,11 +160,11 @@ export function BlockActionsButton({
   getPos,
   className,
   children = <BlockMenuItems />,
-}: {
+  onMouseDown,
+  ...props
+}: Omit<ComponentProps<typeof EditorMenuTrigger>, "children"> & {
   /** The block's position, as a node view's `getPos` gives it. */
   getPos: () => number;
-  /** Classes for the ⋯ button. */
-  className?: string | undefined;
   /** The menu's items. Default `<BlockMenuItems />`. */
   children?: ReactNode | undefined;
 }) {
@@ -177,7 +184,13 @@ export function BlockActionsButton({
           setOpen(next);
         }}
       >
-        <EditorMenuTrigger aria-label="Block actions" className={className} onMouseDown={keepFocus()}>
+        <EditorMenuTrigger
+          data-slot="block-menu-actions-button"
+          aria-label="Block actions"
+          className={className}
+          onMouseDown={keepFocus(onMouseDown)}
+          {...props}
+        >
           <EditorIcons.more aria-hidden className="size-4" />
         </EditorMenuTrigger>
         <BlockMenuProvider value={state}>

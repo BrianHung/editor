@@ -17,10 +17,11 @@ import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
 import { message, MessageComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ClaudeCompletions, claudeCompletions, claudeMentionChips, UploadingAddMenu } from "./claude-menus";
 import { ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./claude-model-menu";
-import { BUTTON, HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, TIP, VoiceGlyph } from "./claude-ui";
+import { HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, TIP, VoiceGlyph } from "./claude-ui";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import "./claude-composer.css";
 
@@ -79,9 +80,9 @@ const claudeMessage = () =>
 function Voice() {
   return (
     <EditorTooltip label="Use voice mode" side="bottom" className={TIP}>
-      <button type="button" aria-label="Use voice mode" className={ICON}>
+      <Button variant="ghost" size="icon" aria-label="Use voice mode" className={ICON}>
         <VoiceGlyph />
-      </button>
+      </Button>
     </EditorTooltip>
   );
 }
@@ -104,9 +105,9 @@ function Send() {
 function Dictate() {
   return (
     <EditorTooltip label="Dictate" side="bottom" className={TIP}>
-      <button type="button" aria-label="Dictate" className={ICON}>
+      <Button variant="ghost" size="icon" aria-label="Dictate" className={ICON}>
         <MicrophoneGlyph />
-      </button>
+      </Button>
     </EditorTooltip>
   );
 }
@@ -114,14 +115,20 @@ function Dictate() {
 function Microphone() {
   return (
     <EditorTooltip label="Microphone" side="top" className={TIP}>
-      <button type="button" aria-label="Microphone" className={cn(BUTTON, "-ml-1.5 h-7 w-3.5 rounded-[8px]", MUTED)}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Microphone"
+        className={cn(ICON, "-ml-1.5 h-7 w-3.5 rounded-[8px]", MUTED, "hover:text-(--claude-muted) aria-expanded:text-(--claude-muted)")}
+      >
         <SFChevronDown size={8} />
-      </button>
+      </Button>
     </EditorTooltip>
   );
 }
 
-export interface ClaudeBoxProps {
+/** `ClaudeBox`'s props; the rest go to its `MessageComposer`. */
+export interface ClaudeBoxProps extends Omit<ComponentProps<typeof MessageComposer>, "onSend" | "docked" | "children"> {
   placeholder?: string | undefined;
   /** Gets the message: its text, its document, and the files that went with it. */
   onSend: (message: SentMessage) => void;
@@ -146,9 +153,9 @@ function HintingBox({ placeholder, ...props }: ComponentProps<typeof MessageComp
  * Claude's box alone, for a `.style-claude` of your own: + and the text, Dictate and Send, `/` for
  * commands and skills, `@` for artifacts. `ClaudeComposer` puts the model and mode with it.
  */
-export function ClaudeBox({ placeholder = "How can I help you today?", onSend, streaming, onStop, docked, children }: ClaudeBoxProps) {
+export function ClaudeBox({ placeholder = "How can I help you today?", onSend, docked, children, ...props }: ClaudeBoxProps) {
   const [extension] = useState(claudeMessage);
-  const box = { placeholder, onSend, streaming, onStop, emoji: false, menuAnchor: "box" as const, upload: blobUpload };
+  const box = { placeholder, onSend, emoji: false, menuAnchor: "box" as const, upload: blobUpload, ...props };
   return (
     <Editor.Root extension={extension}>{docked ? <DockedBox box={box}>{children}</DockedBox> : <NewChatBox box={box}>{children}</NewChatBox>}</Editor.Root>
   );
@@ -162,7 +169,10 @@ function DockedBox({ box, children }: BoxProps) {
     <HintingBox
       {...box}
       docked
-      className="w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
+      className={cn(
+        "w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]",
+        box.className,
+      )}
     >
       {/* Files above the line, on a row of their own while there are any. */}
       <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full">{pastedOrFile}</MessageComposer.Attachments>
@@ -188,7 +198,7 @@ function DockedBox({ box, children }: BoxProps) {
 /** A new chat's box: the text over a row of +, the voice buttons and Send. */
 function NewChatBox({ box, children }: BoxProps) {
   return (
-    <HintingBox {...box} className="min-h-[103px] w-full border-0">
+    <HintingBox {...box} className={cn("min-h-[103px] w-full border-0", box.className)}>
       <MessageComposer.Attachments className="mx-1">{pastedOrFile}</MessageComposer.Attachments>
       <MessageComposer.Content className="pt-[3.3px]" />
       <MessageComposer.Footer>
@@ -214,23 +224,29 @@ function NewChatBox({ box, children }: BoxProps) {
   );
 }
 
+/** `ClaudeComposer`'s props: the box's, then the root's (its `className` and the rest). */
+export interface ClaudeComposerProps
+  extends Pick<ClaudeBoxProps, "placeholder" | "onSend" | "streaming" | "onStop" | "docked" | "children">,
+    Omit<ComponentProps<"div">, "children"> {}
+
 /**
  * Claude's message box, as a new chat (the model and permission mode under it, "Project" at its
  * start) or, `docked`, as a conversation's reply box (the note, model and mode under it). Each lays
  * out by its own width: on a phone, Dictate moves into + and the model into the box's row.
  */
-export function ClaudeComposer({ docked, ...props }: ClaudeBoxProps) {
+export function ClaudeComposer({ placeholder, onSend, streaming, onStop, docked, children, ...props }: ClaudeComposerProps) {
+  const box = { placeholder, onSend, streaming, onStop, children };
   if (docked)
     return (
-      <Scope>
-        <ClaudeBox docked {...props} />
+      <Scope {...props}>
+        <ClaudeBox docked {...box} />
         <ClaudeTools />
       </Scope>
     );
   return (
     <ModelChoiceProvider>
-      <Scope>
-        <ClaudeBox {...props} />
+      <Scope {...props}>
+        <ClaudeBox {...box} />
         <div className="flex items-center px-1.5 font-[435] text-[14px]">
           <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
             Project <SFChevronDown size={9} className={MUTED} />
@@ -249,12 +265,14 @@ export function ClaudeComposer({ docked, ...props }: ClaudeBoxProps) {
 }
 
 /** The look, and the width the box and the row under it lay out by. */
-function Scope({ children }: { children: ReactNode }) {
+function Scope({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <StylePortal style="claude">
       <div
+        data-slot="claude-composer"
         data-style="claude"
-        className="style-claude @container/claude-box flex w-full flex-col gap-2 [--editor-tooltip-delay:300ms] [--editor-tooltip-offset:4px]"
+        className={cn("style-claude @container/claude-box flex w-full flex-col gap-2 [--editor-tooltip-delay:300ms] [--editor-tooltip-offset:4px]", className)}
+        {...props}
       >
         {children}
       </div>

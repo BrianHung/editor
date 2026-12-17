@@ -42,8 +42,8 @@ export const commentOnBlock = (onComment: (view: EditorView) => void) => (block:
   onComment(view);
 };
 
-/** Props for `PageEditor.Root`. */
-export interface PageEditorRootProps {
+/** Props for `PageEditor.Root`: `Editor.Root`'s, with `page()` as the extension unless you give one. */
+export interface PageEditorRootProps extends Omit<ComponentProps<typeof Editor.Root>, "extension" | "defaultContent" | "onDocChange" | "mode" | "children"> {
   /**
    * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
    * server renders the editor empty; pass JSON to render the content on the server.
@@ -68,15 +68,11 @@ export interface PageEditorRootProps {
  * with them, a `<PageHeader />` or a title of your own before `PageEditor.Content`, and the menus
  * you want after it.
  */
-function Root({ extension = defaultPage, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
-  return (
-    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
-      {children}
-    </Editor.Root>
-  );
+function Root({ extension = defaultPage, ...props }: PageEditorRootProps) {
+  return <Editor.Root extension={extension} {...props} />;
 }
 
-/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted. */
+/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
 function Content({ className, "aria-label": label = "Page text", ...props }: ComponentProps<typeof Editor.Content>) {
   return <Editor.Content aria-label={label} className={cn(findHighlights, className)} {...props} />;
 }
@@ -114,10 +110,11 @@ function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsP
   );
 }
 
-export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, PageEditorControlsProps {
-  className?: string | undefined;
-  /** The text's accessible name. "Page text" by default. */
-  "aria-label"?: string | undefined;
+/** Props for `PageEditor`: `PageEditor.Root`'s, `PageEditor.Controls`' and the rest for the text (`PageEditor.Content`). */
+export interface PageEditorProps
+  extends Pick<PageEditorRootProps, "defaultContent" | "extension" | "onDocChange" | "mode">,
+    PageEditorControlsProps,
+    Omit<ComponentProps<typeof Editor.Content>, "children" | "onDocChange"> {
   /**
    * What the `@` menu offers after the days: people and pages, each a section listed or searched
    * for (`MentionSection`). Only days when unset.
@@ -171,12 +168,13 @@ function Page({
   linkSuggestions,
   mediaBreakout,
   children,
+  ...props
 }: PageEditorProps) {
   const [commenting, setCommenting] = useState(false);
   const comment = onComment ?? (onCommentSend && (() => setCommenting(true)));
   return (
     <Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
-      <Content className={className} aria-label={label} />
+      <Content className={className} aria-label={label} {...props} />
       <SlashMenu actions palette={palette} />
       {/* Days first, then the people and pages given, as Notion's @ offers. */}
       <MentionMenu sections={mentions} dates />

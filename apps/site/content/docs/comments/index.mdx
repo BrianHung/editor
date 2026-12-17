@@ -71,20 +71,22 @@ function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
 
 With the [Page Editor](/docs/page-editor/#comments), pass the extension and anchor the comment in `onCommentSend`.
 
-## Anchors
+## Examples
+
+### Anchors
 
 An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, another peer's included, so adding one never changes the document. Text typed at either edge stays outside it.
 
 When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text. Adding, moving and removing anchors isn't part of the undo history.
 
-## Storing comments
+### Storing comments
 
 `onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `addComment` and `removeComment`. Another peer's edit moves the anchors here too but isn't reported, so with several peers each change is written once, by the peer that made it.
 
 - **A document you save whole**, such as JSON on a server: store what `onChange` reports, and load it with `setComments`.
 - **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors, which follow concurrent edits by themselves. When the document or the threads change, resolve the cursors to positions and call `setComments`. Leave `onChange` out.
 
-## Styling
+### Styling
 
 Commented text has `data-comment`, and the ids of every comment on it in `data-comment-ids`. The active comment's text has `data-active`. Clicking commented text makes its comment active, and clicking other text clears it.
 

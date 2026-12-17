@@ -35,7 +35,7 @@ A toggle heading is a `toggle_heading` node: a `heading`, then the blocks inside
 
 Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the page. Copying a folded toggle copies what is inside, and selecting text inside one unfolds it.
 
-## Anatomy
+## Composition
 
 A toggle heading needs only the extension; the arrow is drawn beside its heading. In the document it is a `toggle_heading` node, a `heading` and then the blocks it folds:
 
@@ -50,7 +50,9 @@ const basic = basicSetup();
 </Editor.Root>;
 ```
 
-## Styling
+## Examples
+
+### Styling
 
 The arrow is a `[data-slot=toggle-button]` with `aria-expanded`, and a folded toggle has `data-folded`. These tokens set its look, for toggle lists too:
 

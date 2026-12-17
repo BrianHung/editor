@@ -71,7 +71,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 ```
 
-## Anatomy
+## Composition
 
 ```ts
 import type { Palette } from "@editor-components/extensions/color";
@@ -85,6 +85,8 @@ export const palette: Palette = {
 The same palette goes to `ColorMenu` and `BlockHandle` as `palette`, and to `page({ palette })`, which matches pasted colors to their nearest and writes copied ones out for apps without these variables.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### PaletteStyle
 

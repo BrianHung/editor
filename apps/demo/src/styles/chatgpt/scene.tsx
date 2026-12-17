@@ -61,7 +61,7 @@ const REPLY = [
 
 /** A file sent with a message: a card with a black tile, its name, and "Pasted text" or "File" under it. */
 const FILES: SentFilesLook = {
-  className: "flex w-64 items-center gap-2 rounded-2xl border border-black/10 p-2 dark:border-white/10",
+  itemClassName: "flex w-64 items-center gap-2 rounded-2xl border border-black/10 p-2 dark:border-white/10",
   icon: (
     <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
       <SFTextAlignleft size={14} />

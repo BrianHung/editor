@@ -1,4 +1,5 @@
 import { type Palette, paletteCSS } from "@editor-components/extensions/color";
+import type { ComponentProps } from "react";
 
 /**
  * Nine colors for text and backgrounds, light and dark: what `ColorMenu` lists and documents store by
@@ -23,11 +24,16 @@ export const palette: Palette = {
 export function PaletteStyle({
   palette: colors = palette,
   selector,
-}: {
+  ...props
+}: Omit<ComponentProps<"style">, "children"> & {
   /** The colors to write. Default `palette`, above. */
   palette?: Palette | undefined;
   /** Where the variables are set. Default `:where(:root)`, the whole page. */
   selector?: string | undefined;
 }) {
-  return <style>{paletteCSS(colors, selector)}</style>;
+  return (
+    <style data-slot="color-palette" {...props}>
+      {paletteCSS(colors, selector)}
+    </style>
+  );
 }

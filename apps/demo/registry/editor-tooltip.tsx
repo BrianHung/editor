@@ -1,11 +1,10 @@
 "use client";
 
-import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { Command } from "@editor-components/core";
 import { ariaKeyShortcuts as bindingsAria, shallowEqual, useEditorState, usePortalContainer } from "@editor-components/react";
-import { createContext, type ReactElement, type ReactNode, useContext, useMemo, useState } from "react";
+import { type ComponentProps, createContext, type ReactElement, type ReactNode, useContext, useMemo, useState } from "react";
 import { Kbd } from "@/components/ui/kbd";
-import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -91,7 +90,7 @@ export function useShortcut(command: Command.Named | undefined): { keys: string[
   return first === undefined ? undefined : { keys: keyLabels(first, names), aria: bindingsAria(bindings) };
 }
 
-export interface EditorTooltipProps {
+export interface EditorTooltipProps extends Omit<ComponentProps<typeof TooltipContent>, "children" | "side"> {
   /** What it says. In a `<b>`, the words to stand out: `<><b>Drag</b> to move</>`. */
   label: ReactNode;
   /** The command the button runs, inside an `Editor.Root`: its keys, read from the editor's keymap, show after the label, and are the button's `aria-keyshortcuts`. */
@@ -100,21 +99,23 @@ export interface EditorTooltipProps {
   keys?: readonly string[] | undefined;
   /** Which side of the trigger it shows on. Unset, the style says (--editor-tooltip-side), or above. */
   side?: Side | undefined;
-  /** Classes for the hint: a host's own look for its buttons' hints, as --editor-tooltip-* tokens set on a class. */
-  className?: string | undefined;
   /** The button it describes. It keeps its own aria-label; the tooltip only shows. */
   children: ReactElement;
 }
 
 /**
  * A hint over an editor button, after the pointer rests on it or the keys move focus to it: your
- * shadcn Tooltip with its keys in Kbd, styled by the --editor-tooltip-* tokens, its delay, side and
+ * shadcn Tooltip (its `TooltipContent`, arrow included) with its keys in Kbd, styled by the --editor-tooltip-* tokens, its delay, side and
  * gap included, so each style matches its app's: the keys after the label, or under it
  * (--editor-tooltip-direction: column).
  */
-export function EditorTooltip({ command, ...props }: EditorTooltipProps) {
+export function EditorTooltip({ command, className, ...props }: EditorTooltipProps) {
   // Only a command's keys need the editor: a hint without one works on any button.
-  return command ? <CommandTooltip command={command} {...props} /> : <Hint {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />;
+  return command ? (
+    <CommandTooltip data-slot="editor-tooltip" command={command} className={className} {...props} />
+  ) : (
+    <Hint data-slot="editor-tooltip" className={className} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
+  );
 }
 
 function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { command: Command.Named }) {
@@ -122,7 +123,7 @@ function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { comm
   return <Hint {...props} keys={bound?.keys ?? keys} aria={bound?.aria ?? (keys && ariaKeyShortcuts(keys))} />;
 }
 
-function Hint({ label, keys, aria, side, className, children }: Omit<EditorTooltipProps, "command"> & { aria: string | undefined }) {
+function Hint({ label, keys, aria, side, className, children, ...props }: Omit<EditorTooltipProps, "command"> & { aria: string | undefined }) {
   const container = usePortalContainer();
   const [trigger, setTrigger] = useState<Element | null>(null);
   const tokens = useTokens(trigger);
@@ -142,37 +143,38 @@ function Hint({ label, keys, aria, side, className, children }: Omit<EditorToolt
       }}
     >
       <TooltipTrigger ref={setTrigger} delay={tokens.delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
-      <TooltipPrimitive.Portal container={container}>
-        <TooltipPrimitive.Positioner side={side ?? tokens.side} sideOffset={tokens.gap} className="z-50">
-          <TooltipPrimitive.Popup
-            data-slot="editor-tooltip"
-            className={cn(
-              "flex max-w-xs [flex-direction:var(--editor-tooltip-direction)] items-center gap-(--editor-tooltip-gap) whitespace-pre-line rounded-(--editor-tooltip-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-border) bg-(--editor-tooltip-background) px-(--editor-tooltip-padding-x) py-(--editor-tooltip-padding-y) text-center [font-weight:var(--editor-tooltip-font-weight)] font-editor text-[var(--editor-tooltip-muted,var(--editor-tooltip-foreground))] text-(length:--editor-tooltip-font-size) leading-(--editor-tooltip-line-height) [box-shadow:var(--editor-tooltip-shadow)]",
-              "[&_b]:[font-weight:inherit] [&_b]:text-(--editor-tooltip-foreground)",
-              // Fades in by the style's --editor-tooltip-duration and -easing; goes at once.
-              "transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
-              className,
-            )}
-          >
-            {/* A square turned 45°, its centre 2px inside the edge, as shadcn's. */}
-            <TooltipPrimitive.Arrow className="size-(--editor-tooltip-arrow-size) rotate-45 rounded-[2px] bg-(--editor-tooltip-background) [display:var(--editor-tooltip-arrow-display)] data-[side=bottom]:-top-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=left]:-right-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=right]:-left-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=top]:-bottom-[calc(var(--editor-tooltip-arrow-size)*0.3)]" />
-            <span>{label}</span>
-            {keys && (
-              <span data-slot="editor-tooltip-keys" className="flex gap-(--editor-tooltip-key-gap)">
-                {keys.map((key, i) => (
-                  <Kbd
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
-                    key={i}
-                    className="h-(--editor-tooltip-key-height) w-auto min-w-(--editor-tooltip-key-height) rounded-(--editor-tooltip-key-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-key-border) bg-(--editor-tooltip-key-background) px-(--editor-tooltip-key-padding) font-(--editor-tooltip-key-font-weight) font-editor text-[length:inherit] text-[color:var(--editor-tooltip-key-foreground,var(--editor-tooltip-muted,var(--editor-tooltip-foreground)))]"
-                  >
-                    {key}
-                  </Kbd>
-                ))}
-              </span>
-            )}
-          </TooltipPrimitive.Popup>
-        </TooltipPrimitive.Positioner>
-      </TooltipPrimitive.Portal>
+      <TooltipContent
+        data-slot="editor-tooltip"
+        side={side ?? tokens.side}
+        sideOffset={tokens.gap}
+        container={container}
+        className={cn(
+          "flex max-w-xs [flex-direction:var(--editor-tooltip-direction)] items-center gap-(--editor-tooltip-gap) whitespace-pre-line rounded-(--editor-tooltip-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-border) bg-(--editor-tooltip-background) px-(--editor-tooltip-padding-x) py-(--editor-tooltip-padding-y) text-center [font-weight:var(--editor-tooltip-font-weight)] font-editor text-[var(--editor-tooltip-muted,var(--editor-tooltip-foreground))] text-(length:--editor-tooltip-font-size) leading-(--editor-tooltip-line-height) [box-shadow:var(--editor-tooltip-shadow)]",
+          "[&_b]:[font-weight:inherit] [&_b]:text-(--editor-tooltip-foreground)",
+          // Your TooltipContent's keys and arrow, in the hint's tokens: a square turned 45°, its centre 2px inside the edge.
+          "has-data-[slot=kbd]:pr-(--editor-tooltip-padding-x) **:data-[slot=kbd]:rounded-(--editor-tooltip-key-radius)",
+          "*:data-side:size-(--editor-tooltip-arrow-size) *:data-side:bg-(--editor-tooltip-background) *:data-side:fill-(--editor-tooltip-background) *:data-side:[display:var(--editor-tooltip-arrow-display)]",
+          // Fades in by the style's --editor-tooltip-duration and -easing; goes at once.
+          "animate-none! transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
+          className,
+        )}
+        {...props}
+      >
+        <span>{label}</span>
+        {keys && (
+          <span data-slot="editor-tooltip-keys" className="flex gap-(--editor-tooltip-key-gap)">
+            {keys.map((key, i) => (
+              <Kbd
+                // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
+                key={i}
+                className="h-(--editor-tooltip-key-height) w-auto min-w-(--editor-tooltip-key-height) rounded-(--editor-tooltip-key-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-key-border) bg-(--editor-tooltip-key-background) px-(--editor-tooltip-key-padding) font-(--editor-tooltip-key-font-weight) font-editor text-[length:inherit] text-[color:var(--editor-tooltip-key-foreground,var(--editor-tooltip-muted,var(--editor-tooltip-foreground)))]"
+              >
+                {key}
+              </Kbd>
+            ))}
+          </span>
+        )}
+      </TooltipContent>
     </Tooltip>
   );
 }

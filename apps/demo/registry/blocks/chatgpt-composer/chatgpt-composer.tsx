@@ -7,10 +7,10 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { indent, keymap, Prec, union } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { Editor, keepFocus, useEditorView } from "@editor-components/react";
+import { Editor, keepFocus, useEditorView, useMergedRef } from "@editor-components/react";
 import { table } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
@@ -47,23 +47,26 @@ import {
 } from "./chatgpt-menus";
 import { ModelPicker } from "./chatgpt-model-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { HOVER, OPEN, RING } from "./chatgpt-ui";
+import { BUTTON, HOVER, OPEN, RING } from "./chatgpt-ui";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import "./chatgpt-composer.css";
 
 /**
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
  * ones: the muted grey on SF's thinner strokes reads dimmer.
  */
-const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) ${RING} ${HOVER}`;
+const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) hover:text-(--editor-foreground) aria-expanded:text-(--editor-foreground) ${RING}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
-export interface ChatGPTComposerProps {
-  /** Default "Ask ChatGPT". */
+export interface ChatGPTComposerProps extends Omit<ComponentProps<"div">, "children" | "onSend"> {
+  /** The empty box's text. Default "Ask ChatGPT". */
   placeholder?: string | undefined;
   /** Gets the message: its text, its document, and the files that went with it. */
   onSend: (message: SentMessage) => void;
   /** A reply is streaming in: the box shows Stop in Send's place, which calls `onStop`. */
   streaming?: boolean | undefined;
+  /** Called by Stop: stop the reply. */
   onStop?: (() => void) | undefined;
   /** Where the menus open: over the box (a conversation's, at the bottom) or under it (a new chat's). Default "top". */
   menuSide?: "top" | "bottom" | undefined;
@@ -147,22 +150,21 @@ export function ChatGPTComposer({
   menuSide = "top",
   voiceWhenEmpty = false,
   children,
+  className,
+  ref,
+  ...props
 }: ChatGPTComposerProps) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxRef = useMergedRef(setBox, ref);
   const { extension, tool, setTool, effort, setEffort } = useChatGPTMessage();
 
   // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
-  // Multiline, or under files (after their row), the text takes a row of its own, two lines tall at least, and the buttons wrap under it.
-  // Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.
-  const twoRows =
-    "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[10px] group-data-multiline/composer:pr-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
-    "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:[--editor-min-height:var(--editor-composer-multiline-min-height,1lh)]";
 
   return (
     <StylePortal style="chatgpt">
       <Tooltip.Provider>
-        <div ref={setBox} data-style="chatgpt" className="style-chatgpt @container w-full">
+        <div ref={boxRef} data-slot="chatgpt-composer" data-style="chatgpt" className={cn("style-chatgpt @container w-full", className)} {...props}>
           <Editor.Root extension={extension}>
             <MessageComposer
               placeholder={placeholder}
@@ -182,23 +184,19 @@ export function ChatGPTComposer({
                 <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
                 {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
               </MessageComposer.Start>
-              <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${twoRows}`} />
+              <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${TWO_ROWS}`} />
               <MessageComposer.End className="contents">
                 <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
                 <EditorTooltip label="Dictate" keys={["⌃", "⇧", "D"]} side="bottom" className="chatgpt-hint">
-                  <button type="button" aria-label="Dictate" onMouseDown={keepFocus()} className={ICON}>
+                  <Button variant="ghost" size="icon" aria-label="Dictate" onMouseDown={keepFocus()} className={ICON}>
                     <SFMicrophone size={18} />
-                  </button>
+                  </Button>
                 </EditorTooltip>
                 <MessageComposer.Send
                   className={SEND}
                   idle={
                     // While the box is empty, a send that's off; or voice, where asked, unless a tool is on.
-                    tool || !voiceWhenEmpty ? undefined : (
-                      <button type="button" aria-label="Start Voice" onMouseDown={keepFocus()} className={SEND}>
-                        <SFWaveform size={15} />
-                      </button>
-                    )
+                    tool || !voiceWhenEmpty ? undefined : <StartVoice />
                   }
                 >
                   <SFArrowUp size={18} />
@@ -213,6 +211,27 @@ export function ChatGPTComposer({
         </div>
       </Tooltip.Provider>
     </StylePortal>
+  );
+}
+
+// Multiline, or under files (after their row), the text takes a row of its own, two lines tall at least, and the buttons wrap under it.
+// Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.
+const TWO_ROWS =
+  "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[10px] group-data-multiline/composer:pr-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
+  "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:[--editor-min-height:var(--editor-composer-multiline-min-height,1lh)]";
+
+/** Start Voice, in Send's place while the box is empty: a filled circle. */
+function StartVoice() {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Start Voice"
+      onMouseDown={keepFocus()}
+      className={`${BUTTON} ${SEND} rounded-full bg-(--editor-send-background) text-(--editor-send-foreground) hover:bg-(--editor-send-background) hover:text-(--editor-send-foreground) dark:hover:bg-(--editor-send-background)`}
+    >
+      <SFWaveform size={15} />
+    </Button>
   );
 }
 
@@ -268,7 +287,7 @@ function PlusMenu({
   return (
     <EditorMenu>
       <EditorTooltip label="Add files and more" keys={["@"]} side="bottom" className="chatgpt-hint">
-        <EditorMenuTrigger aria-label="Add files and more" className={`${ICON} ${OPEN}`}>
+        <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className={`${ICON} ${OPEN}`}>
           <SFPlus size={15} />
         </EditorMenuTrigger>
       </EditorTooltip>

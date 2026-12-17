@@ -62,6 +62,8 @@ The package alone is the image, video and file nodes, paste and drop, uploads an
 
 </TabPanels>
 
+This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
+
 ## Usage
 
 ```tsx
@@ -96,7 +98,7 @@ The nodes are `image` and `image_inline`. An image's caption is its inline conte
 
 `alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
 
-## Anatomy
+## Composition
 
 An image has two layers: the block, a node view on the headless `MediaBlock` parts from `@editor-components/media/react`, and the controls around it. `ImageView` is the block, and `image({ component })` from `/react` takes one of your own:
 
@@ -168,9 +170,23 @@ The view is `[data-slot=media-block][data-node=image]`, built from `MediaBlock`'
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### image
 
 <PropsTable rows={api.imageOptions} />
+
+### ImagePicker
+
+<PropsTable rows={api.imagePickerProps} />
+
+### ImageToolbar
+
+<PropsTable rows={api.imageToolbarProps} />
+
+### ImageControls
+
+<PropsTable rows={api.imageControlsProps} />
 
 ### Commands
 

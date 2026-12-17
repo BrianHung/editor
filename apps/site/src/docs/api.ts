@@ -449,7 +449,7 @@ export const autocompleteMenuParts: string[][] = [
     "The menu's state: `trigger` (the characters its list starts with), `openWhenEmpty` and `openWhilePending`. Renders nothing; `useAutocompleteMenu()` reads it for a popover of your own.",
   ],
   [
-    "`AutocompleteMenu.Positioner`",
+    "`AutocompleteMenu.Content`",
     "A Base UI popover under the query's chip: `side`, `anchor`, `sideOffset`, `alignOffset`, `followChip`, `clearance` and `collisionBoundary`, or a `MenuPlacement` around it. Focus stays in the text.",
   ],
   ["`AutocompleteMenu.Popup`", "The card, by the `--editor-menu-*` tokens, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],

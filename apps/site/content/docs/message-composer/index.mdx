@@ -117,7 +117,7 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
 }
 ```
 
-## Anatomy
+## Composition
 
 The box goes inside an editor; every other part, and any control of yours, goes inside the box:
 
@@ -431,6 +431,8 @@ For comments on an issue or a page, see [Comment Composer](/docs/comment-compose
 
 ## API Reference
 
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+
 ### MessageComposer
 
 <PropsTable rows={api.messageComposerProps} />
@@ -454,6 +456,58 @@ Each renders a `div` (`Send` and `Cancel` a `button`) and takes its props and `c
 From `@editor-components/composer/react`, inside a `MessageComposer.Attachment`:
 
 <AttrTable head={["Hook", "What it gives"]} rows={api.attachmentHooks} />
+
+### MessageComposer.Content
+
+<PropsTable rows={api.messageComposerContentProps} />
+
+### MessageComposer.Header
+
+<PropsTable rows={api.messageComposerHeaderProps} />
+
+### MessageComposer.Footer
+
+<PropsTable rows={api.messageComposerFooterProps} />
+
+### MessageComposer.Start
+
+<PropsTable rows={api.messageComposerStartProps} />
+
+### MessageComposer.End
+
+<PropsTable rows={api.messageComposerEndProps} />
+
+### MessageComposer.Attach
+
+<PropsTable rows={api.messageComposerAttachProps} />
+
+### MessageComposer.Send
+
+<PropsTable rows={api.messageComposerSendProps} />
+
+### MessageComposer.Stop
+
+<PropsTable rows={api.messageComposerStopProps} />
+
+### MessageComposer.Cancel
+
+<PropsTable rows={api.messageComposerCancelProps} />
+
+### MessageComposer.Expand
+
+<PropsTable rows={api.messageComposerExpandProps} />
+
+### MessageComposer.Attachments
+
+<PropsTable rows={api.messageComposerAttachmentsProps} />
+
+### MessageComposer.Attachment
+
+<PropsTable rows={api.messageComposerAttachmentProps} />
+
+### MessageComposer.PastedAttachment
+
+<PropsTable rows={api.messageComposerPastedAttachmentProps} />
 
 ### Commands
 

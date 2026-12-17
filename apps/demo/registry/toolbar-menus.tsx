@@ -2,7 +2,7 @@
 
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { type ComponentProps, createContext, type ReactNode, useContext, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { type BlockChoice, type BlockLooks, commandOf, currentChoice, useBlockChoices, useRunnable } from "@/components/ui/block-types";
 import {
@@ -29,20 +29,24 @@ export const useBubblePart = () => useContext(BubblePart);
 export const BubblePartProvider = BubblePart.Provider;
 
 /** Props for `BlockMenu`. */
-export interface BlockMenuProps {
+export interface BlockMenuProps extends Omit<ComponentProps<typeof Toolbar.Button>, "children" | "command" | "active"> {
+  /** The button's accessible name and the menu's, "Turn into". */
   label: string;
   /** The block types it offers, by id, in this order; by default every one "Turn into" can make. */
   ids?: readonly string[] | undefined;
   /** How it says some of them, by id: a style's own words, keys or icons. */
   looks?: BlockLooks | undefined;
+  /** What the button shows, given the selection's current block type: its name or icon. */
   trigger: (current: BlockChoice | undefined) => ReactNode;
-  /** Classes for the button; a toolbar button's by default. */
+  /** Classes for the button, in place of a toolbar button's (`toolbarButton`). */
   className?: string | undefined;
+  /** Classes for the menu's popup. */
   contentClassName?: string | undefined;
   /** Where focus goes when Escape closes a menu the keys opened: back to the text (the default), or its button. */
   escapeTo?: "button" | "text" | undefined;
   /** Which side of the button the menu opens on, and how far from it. */
   side?: "top" | "bottom" | "right" | undefined;
+  /** The gap between the button and the menu, in pixels. Default 6. */
   sideOffset?: number | undefined;
   /**
    * Open while the pointer rests on the button, after Base UI's submenu delay, as a submenu does;
@@ -79,6 +83,7 @@ export function BlockMenu({
   chevron = <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />,
   tooltip = true,
   shortcuts = false,
+  ...props
 }: BlockMenuProps) {
   const partProps = useContext(BubblePart);
   const view = useEditorView();
@@ -89,9 +94,11 @@ export function BlockMenu({
   if (!items.length) return null;
   const button = (
     <Toolbar.Button
+      data-slot="toolbar-menus-block-menu"
       render={<EditorMenuTrigger openOnHover={openOnHover} render={<Button variant="ghost" />} />}
       aria-label={current ? `${label}: ${current.label}` : label}
       className={className}
+      {...props}
     >
       {trigger(current)}
       {chevron}
@@ -148,13 +155,30 @@ function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; curr
  * A toolbar button that opens a menu of more, "…" by default: what doesn't fit in the row, as
  * `MarkItem`s and `BlockItem`s. A pick runs, and focus goes back to the text.
  */
-export function ToolbarMenu({ label = "More", trigger, children }: { label?: string | undefined; trigger?: ReactNode | undefined; children: ReactNode }) {
+export function ToolbarMenu({
+  label = "More",
+  trigger,
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> & {
+  /** The button's accessible name and tooltip. Default "More". */
+  label?: string | undefined;
+  /** What the button shows; "…" by default. */
+  trigger?: ReactNode | undefined;
+}) {
   const partProps = useContext(BubblePart);
   const focus = useMenuFocus({ escapeTo: "text" });
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       <EditorTooltip label={label}>
-        <Toolbar.Button render={<EditorMenuTrigger render={<Button variant="ghost" />} />} aria-label={label} className={toolbarButton}>
+        <Toolbar.Button
+          data-slot="toolbar-menus-menu"
+          render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
+          aria-label={label}
+          className={cn(toolbarButton, className)}
+          {...props}
+        >
           {trigger ?? <EditorIcons.more className={toolbarIcon} />}
         </Toolbar.Button>
       </EditorTooltip>
@@ -174,31 +198,66 @@ export function ToolbarMenu({ label = "More", trigger, children }: { label?: str
 }
 
 /** A mark as a `ToolbarMenu` item: its icon and label, toggling it on the selection. Shown when the schema has it. */
-export function MarkItem({ mark }: { mark: string }) {
+export function MarkItem({
+  mark,
+  className,
+  onClick,
+  ...props
+}: Omit<ComponentProps<typeof EditorMenuItem>, "command"> & {
+  /** The mark it toggles, by name: `"strong"`, `"code"`. */
+  mark: string;
+}) {
   const view = useEditorView();
   const [type] = useMarks([mark]);
   if (!type) return null;
   return (
     <EditorMenuItem
+      data-slot="toolbar-menus-mark-item"
       closeOnClick
       command={type.command}
       icon={<type.icon className="size-4" />}
-      onClick={() => view && type.command(view.state, view.dispatch, view)}
+      className={className}
+      onClick={(event) => {
+        onClick?.(event);
+        if (view) type.command(view.state, view.dispatch, view);
+      }}
+      {...props}
     >
-      {type.label}
+      {props.children ?? type.label}
     </EditorMenuItem>
   );
 }
 
 /** A block type as a `ToolbarMenu` item, by id: turning the selection into one, or inserting it. Shown when the editor has it. */
-export function BlockItem({ id, label }: { id: string; label?: string | undefined }) {
+export function BlockItem({
+  id,
+  label,
+  className,
+  onClick,
+  ...props
+}: Omit<ComponentProps<typeof EditorMenuItem>, "id"> & {
+  /** The block type, by its id in the editor's block types. */
+  id: string;
+  /** The row's words; the block type's own label by default. */
+  label?: string | undefined;
+}) {
   const view = useEditorView();
   const ids = useMemo(() => [id], [id]);
   const [choice] = useBlockChoices({ ids });
   const command = commandOf(choice);
   if (!choice || !command) return null;
   return (
-    <EditorMenuItem closeOnClick icon={choice.icon && <choice.icon className="size-4" />} onClick={() => view && command(view.state, view.dispatch, view)}>
+    <EditorMenuItem
+      data-slot="toolbar-menus-block-item"
+      closeOnClick
+      icon={choice.icon && <choice.icon className="size-4" />}
+      className={className}
+      onClick={(event) => {
+        onClick?.(event);
+        if (view) command(view.state, view.dispatch, view);
+      }}
+      {...props}
+    >
       {label ?? choice.label}
     </EditorMenuItem>
   );

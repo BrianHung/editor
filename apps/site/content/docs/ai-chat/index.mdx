@@ -74,6 +74,8 @@ const transport = mockChatTransport({ reply: () => "Here's a **reply**." });
 <AiChat transport={transport} />;
 ```
 
+## Examples
+
 ### The route
 
 The AI SDK's route streams the model's reply as UI message chunks:
@@ -90,11 +92,11 @@ export async function POST(request: Request) {
 
 A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which reads `AI_GATEWAY_API_KEY`. To call a provider directly, pass its model instead: `openai("gpt-5-mini")` from `@ai-sdk/openai`.
 
-## Wiring
+### Wiring
 
 `AiChat` is a page of code over `useChat` and the [Message Composer](/docs/message-composer/). Each part below is in `ai-chat.tsx`; change it there.
 
-### Sending
+#### Sending
 
 `onSend` gets the box's document. The box's extension has the Markdown rules of [Message](/docs/message/) (`messageView()`), so `markdownOf` writes it as Markdown, and the model reads lists, code and links as you wrote them. `filePart` makes each attachment a file part: at the URL `upload` gave it, or the file itself as a data URL.
 
@@ -132,7 +134,7 @@ function Box() {
 
 `sendMessage` settles when the reply is in, so returning it keeps the box pending until then: Send is off and Enter sends nothing over a reply still coming.
 
-### Stop
+#### Stop
 
 Send turns into Stop while the reply streams. Pass `streaming` while `status` is `submitted` or `streaming`, and `stop` as `onStop`: the reply keeps what came, and the box takes the next message.
 
@@ -166,7 +168,7 @@ function Box() {
 }
 ```
 
-### The turns
+#### The turns
 
 A user turn is the Markdown the box sent, drawn by `Message` in a bubble with the same nodes the box wrote. An assistant turn is its text parts, drawn by `Message` with `markdown` and `streaming` while it is the last turn and the status is streaming.
 
@@ -190,11 +192,13 @@ To draw replies with Streamdown instead, pass `renderReply`; [Assistant replies 
 
 The turns are a `role="log"`, so a screen reader reads each reply as it comes. While you read the end, the column follows a streaming reply; scroll up and it stays where you are. A request that fails shows under the turns, with Try again (`regenerate()`).
 
-### Copy to composer
+#### Copy to composer
 
 `CopyToComposer`, under each finished reply, puts the reply in the box as a paste of its Markdown: `markdownSlice` reads it with the box's own rules, so its lists, quotes and code are nodes, and a table, which the box has no node for, is its Markdown, a paragraph a row. An empty box takes it as the draft; a draft takes it at the cursor. It is your ghost `Button`, and takes its props.
 
 ## API Reference
+
+Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
 ### AiChat
 
@@ -205,3 +209,7 @@ The turns are a `role="log"`, so a screen reader reads each reply as it comes. W
 A `ChatTransport` that streams `reply(messages)` a few characters at a time, in the browser. For a demo or a test.
 
 <PropsTable rows={api.mockChatTransportOptions} />
+
+### CopyToComposer
+
+<PropsTable rows={api.copyToComposerProps} />

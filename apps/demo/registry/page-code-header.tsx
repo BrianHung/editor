@@ -3,12 +3,14 @@
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { type CodePreview, codePreviewOf, setCodePreview } from "@editor-components/mermaid";
 import { keepFocus, useEditorView } from "@editor-components/react";
+import type { ComponentProps } from "react";
 import { BlockActionsButton } from "@/components/ui/block-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, codeHeaderButton } from "@/components/ui/code-language-menu";
 import { DiagramActions } from "@/components/ui/diagram-viewer";
+import { cn } from "@/lib/utils";
 
 const PREVIEW_MODES = [
   { mode: "code", label: "Code", icon: EditorIcons.showCode },
@@ -46,12 +48,12 @@ function CodePreviewMenu() {
 /**
  * A code block's header: its language, which opens the language menu, and Copy, Wrap, the
  * block's menu (⋯) and Delete where a style shows it, shown while the block is hovered or focused.
- * A diagram's block adds Code, Preview or Split, Expand and Download.
+ * A diagram's block adds Code, Preview or Split, Expand and Download. Laid out as the header's own (`display: contents`).
  */
-export function CodeHeader() {
+export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">, "children">) {
   const { editable, remove, getPos } = useCodeBlock();
   return (
-    <>
+    <span data-slot="page-code-header" className={cn("contents", className)} {...props}>
       <CodeHeaderLanguage />
       <span data-slot="code-actions" className="flex">
         {editable && <CodePreviewMenu />}
@@ -72,6 +74,6 @@ export function CodeHeader() {
           </>
         )}
       </span>
-    </>
+    </span>
   );
 }

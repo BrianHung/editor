@@ -1,16 +1,15 @@
 "use client";
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
 import { isComposingKey, keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePhrase, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { Input } from "@/components/ui/input";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The address field over your `Input`, in the --editor-link-input-* tokens. */
@@ -37,7 +36,7 @@ export interface LinkSuggestion {
 }
 
 /**
- * The link at the cursor, in a Base UI popover under it. With the cursor resting in a link it shows
+ * The link at the cursor, in your `PopoverContent` under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
  * the --editor-menu-* and --editor-link-* tokens. Needs link; adds linkPopover while mounted.
@@ -46,19 +45,19 @@ export interface LinkSuggestion {
  * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
  * Enter or a click links to the highlighted one.
  */
-export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
+export function LinkPopover({ atCursor = true, className, ...props }: LinkPopoverProps) {
   useExtension(atCursor ? followsCursor : editOnly);
   const ready = useEditorState((state) => linkPopoverOf(state) !== null);
   // One part edits a link at a time: while a toolbar holds the field, the popover and its focus watch go.
   const inToolbar = useEditorState(editsInToolbar);
-  return ready && !inToolbar ? <Popup {...props} /> : null;
+  return ready && !inToolbar ? <Popup data-slot="link-popover" className={className} {...props} /> : null;
 }
 
 const holdsLinkField = linkEditorHost.of("toolbar");
 const editsInToolbar = (state: EditorState) => linkEditorOf(state) === "toolbar";
 
 /** Props for `ToolbarLinkField`. */
-export interface ToolbarLinkFieldProps {
+export interface ToolbarLinkFieldProps extends Omit<ComponentProps<"div">, "children"> {
   /** The toolbar's buttons, shown while no link is being edited. */
   children: ReactNode;
   /** The field while it is empty. Default "Paste or type a link". */
@@ -72,23 +71,24 @@ export interface ToolbarLinkFieldProps {
  * in it, and its Link button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather
  * than opening the popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
  */
-export function ToolbarLinkField({ children, placeholder, backLabel }: ToolbarLinkFieldProps) {
+export function ToolbarLinkField({ children, ...props }: ToolbarLinkFieldProps) {
   useExtension(holdsLinkField);
   const editing = useEditorState(editsInToolbar);
-  return editing ? <InlineLinkField placeholder={placeholder} backLabel={backLabel} /> : children;
+  return editing ? <InlineLinkField {...props} /> : children;
 }
 
-function InlineLinkField({ placeholder, backLabel }: Omit<ToolbarLinkFieldProps, "children">) {
+function InlineLinkField({ placeholder, backLabel, className, ...props }: Omit<ToolbarLinkFieldProps, "children">) {
   const link = useLinkPopover();
   const say = usePhrase();
   return (
     <Parts.Root value={link}>
       <div
         {...link.popupProps}
-        data-slot="link-field"
+        data-slot="link-popover-field"
         role="group"
         aria-label={say("Link")}
-        className="flex w-[min(var(--editor-link-popover-width),var(--available-width))] items-center gap-1"
+        className={cn("flex w-[min(var(--editor-link-popover-width),var(--available-width))] items-center gap-1", className)}
+        {...props}
       >
         <Button variant="ghost" aria-label={backLabel ?? say("Back")} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
           <EditorIcons.chevronLeft aria-hidden className="size-(--editor-toolbar-icon-size)" />
@@ -102,8 +102,7 @@ function InlineLinkField({ placeholder, backLabel }: Omit<ToolbarLinkFieldProps,
   );
 }
 
-export interface LinkPopoverProps {
-  className?: string | undefined;
+export interface LinkPopoverProps extends Omit<ComponentProps<typeof PopoverContent>, "children"> {
   /**
    * Whether it shows the link a cursor rests in. Default true; false opens it only to edit (⌘K, or
    * Edit on the card), leaving a link's card to `LinkPreview`, as Notion's page does: a cursor in a
@@ -118,7 +117,13 @@ export interface LinkPopoverProps {
   searchPlaceholder?: string | undefined;
 }
 
-function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPlaceholder = "Paste link or search pages" }: LinkPopoverProps) {
+function Popup({
+  className,
+  suggestions,
+  suggestionsLabel = "Recents",
+  searchPlaceholder = "Paste link or search pages",
+  ...props
+}: Omit<LinkPopoverProps, "atCursor">) {
   const link = useLinkPopover();
   const container = usePortalContainer();
   const view = useEditorView();
@@ -141,57 +146,53 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
           if (!next && reason === "escape-key") link.close();
         }}
       >
-        <PopoverPrimitive.Portal container={container}>
-          <PopoverPrimitive.Positioner
-            anchor={link.anchor}
-            side="bottom"
-            align={place.align}
-            sideOffset={place.offset}
-            collisionPadding={8}
-            collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-            className="z-50"
-          >
-            <PopoverPrimitive.Popup
-              {...link.popupProps}
-              aria-label={link.mode === "edit" ? "Edit link" : "Link"}
-              initialFocus={false}
-              finalFocus={false}
-              className={cn(
-                "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) items-center gap-1 outline-none",
-                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))] text-editor-menu-foreground text-sm shadow-editor-menu",
-                "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
-                link.mode === "edit" && suggestions && "p-0",
-                className,
-              )}
-            >
-              {link.mode === "edit" ? (
-                suggestions ? (
-                  <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} placeholder={searchPlaceholder} />
-                ) : (
-                  <>
-                    <Parts.Input render={<Input />} className={field} />
-                    <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
-                  </>
-                )
-              ) : (
-                <>
-                  <EditorIcons.open aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
-                  <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
-                  <Parts.Copy render={<Button variant="ghost" />} className={button}>
-                    <EditorIcons.copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" />
-                    <EditorIcons.check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" />
-                  </Parts.Copy>
-                  <Parts.Edit render={<Button variant="ghost" />} className={button}>
-                    <EditorIcons.edit aria-hidden className="size-(--editor-toolbar-icon-size)" />
-                  </Parts.Edit>
-                  <Parts.Remove render={<Button variant="ghost" />} className={button}>
-                    <EditorIcons.unlink aria-hidden className="size-(--editor-toolbar-icon-size)" />
-                  </Parts.Remove>
-                </>
-              )}
-            </PopoverPrimitive.Popup>
-          </PopoverPrimitive.Positioner>
-        </PopoverPrimitive.Portal>
+        <PopoverContent
+          anchor={link.anchor}
+          side="bottom"
+          align={place.align}
+          sideOffset={place.offset}
+          collisionPadding={8}
+          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+          container={container}
+          {...link.popupProps}
+          aria-label={link.mode === "edit" ? "Edit link" : "Link"}
+          initialFocus={false}
+          finalFocus={false}
+          className={cn(
+            "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
+            "rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))] text-editor-menu-foreground text-sm shadow-(--editor-menu-shadow) ring-0",
+            "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+            link.mode === "edit" && suggestions && "p-0",
+            className,
+          )}
+          {...props}
+        >
+          {link.mode === "edit" ? (
+            suggestions ? (
+              <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} placeholder={searchPlaceholder} />
+            ) : (
+              <>
+                <Parts.Input render={<Input />} className={field} />
+                <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
+              </>
+            )
+          ) : (
+            <>
+              <EditorIcons.open aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
+              <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
+              <Parts.Copy render={<Button variant="ghost" />} className={button}>
+                <EditorIcons.copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" />
+                <EditorIcons.check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" />
+              </Parts.Copy>
+              <Parts.Edit render={<Button variant="ghost" />} className={button}>
+                <EditorIcons.edit aria-hidden className="size-(--editor-toolbar-icon-size)" />
+              </Parts.Edit>
+              <Parts.Remove render={<Button variant="ghost" />} className={button}>
+                <EditorIcons.unlink aria-hidden className="size-(--editor-toolbar-icon-size)" />
+              </Parts.Remove>
+            </>
+          )}
+        </PopoverContent>
       </Popover>
     </Parts.Root>
   );
@@ -227,7 +228,7 @@ function SuggestionRow({
       onMouseDown={keepFocus()}
       onMouseMove={onHighlight}
       onClick={onPick}
-      data-slot="link-suggestion"
+      data-slot="link-popover-suggestion"
       className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
     >
       <span aria-hidden className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]">
@@ -274,7 +275,7 @@ function EditWithSuggestions({
   const latest = useLatest({ shown, active });
   const highlighted = shown[Math.min(active, shown.length - 1)];
   return (
-    <div data-slot="link-suggestions" className="flex min-w-0 flex-1 flex-col">
+    <div data-slot="link-popover-suggestions" className="flex min-w-0 flex-1 flex-col">
       <div
         className={cn(
           "flex items-center gap-1 p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))]",

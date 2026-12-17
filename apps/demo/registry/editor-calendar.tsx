@@ -77,6 +77,7 @@ function EditorCalendarDayButton({ className, day, modifiers, ...props }: Compon
     <button
       ref={ref}
       type="button"
+      data-slot="editor-calendar-day-button"
       data-day={day.date.toLocaleDateString()}
       data-selected-single={(modifiers.selected && !modifiers.range_start && !modifiers.range_end && !modifiers.range_middle) || undefined}
       data-range-start={modifiers.range_start || undefined}

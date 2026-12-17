@@ -4,7 +4,7 @@ import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/r
 import { insertMention } from "@editor-components/mentions";
 import { usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type ComponentProps, type CSSProperties, useEffect, useState } from "react";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFArrowUpRightSquare } from "sf-symbols-lib/monochrome/SFArrowUpRightSquare";
 import { SFChartBar } from "sf-symbols-lib/monochrome/SFChartBar";
@@ -38,6 +38,7 @@ import {
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
 import { useFilePicker } from "@/components/message-composer";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ICON, type Icon, PlusGlyph, TIP } from "./claude-ui";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -216,7 +217,7 @@ function Row({ option }: { option: CompletionOption<Entry | Artifact> }) {
  * `/` and `@`: commands and skills in one list over the whole box, the keys' option described
  * beside it; artifacts under their heading over the caret's line.
  */
-export function ClaudeCompletions() {
+export function ClaudeCompletions({ className, ...props }: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "children">) {
   const list = useAutocomplete<Entry | Artifact>();
   const first = list.options[0]?.completion;
   const slash = first?.kind === "command";
@@ -225,8 +226,8 @@ export function ClaudeCompletions() {
     <>
       <AutocompleteMenu.Root>
         {/* `/` over the whole box (the box's `menuAnchor`); `@` at its glyph, a pixel above the line rather than clear of the box. */}
-        <AutocompleteMenu.Positioner anchor={slash ? undefined : list.anchor} sideOffset={slash ? -2 : 1}>
-          <AutocompleteMenu.Popup className={slash ? "w-60" : "w-[min(420px,var(--available-width))]"}>
+        <AutocompleteMenu.Content anchor={slash ? undefined : list.anchor} sideOffset={slash ? -2 : 1}>
+          <AutocompleteMenu.Popup className={cn(slash ? "w-60" : "w-[min(420px,var(--available-width))]", className)} {...props}>
             <AutocompleteMenu.List<Entry | Artifact> aria-label={slash ? "Commands and skills" : "Mention suggestions"}>
               {(option) => (
                 <AutocompleteMenu.Item>
@@ -236,7 +237,7 @@ export function ClaudeCompletions() {
             </AutocompleteMenu.List>
           </AutocompleteMenu.Popup>
           <AutocompleteMenu.Preview />
-        </AutocompleteMenu.Positioner>
+        </AutocompleteMenu.Content>
       </AutocompleteMenu.Root>
       {slash && <SideNote text={active?.kind === "command" ? active.description : undefined} />}
     </>
@@ -253,7 +254,7 @@ function AddMenu({
   phone,
   onUpload,
 }: {
-  trigger: string;
+  trigger: ComponentProps<typeof EditorMenuTrigger>;
   side?: "top" | "bottom" | undefined;
   phone?: boolean | undefined;
   onUpload?: (() => void) | undefined;
@@ -261,7 +262,12 @@ function AddMenu({
   return (
     <EditorMenu>
       <EditorTooltip label="Add files, connectors, and more" keys={["/"]} side="bottom" className={TIP}>
-        <EditorMenuTrigger aria-label="Add files, connectors, and more" className={trigger}>
+        <EditorMenuTrigger
+          data-slot="claude-composer-add"
+          render={<Button variant="ghost" size="icon" />}
+          aria-label="Add files, connectors, and more"
+          {...trigger}
+        >
           <PlusGlyph />
         </EditorMenuTrigger>
       </EditorTooltip>
@@ -342,11 +348,11 @@ function PluginsMenu() {
 }
 
 /** The `+` menu in the box, whose Upload picks files for its tray. */
-export function UploadingAddMenu() {
+export function UploadingAddMenu({ className, ...props }: ComponentProps<typeof EditorMenuTrigger>) {
   const [pick, picker] = useFilePicker();
   return (
     <>
-      <AddMenu trigger={ICON} phone onUpload={pick} />
+      <AddMenu trigger={{ className: cn(ICON, className), ...props }} phone onUpload={pick} />
       {picker}
     </>
   );

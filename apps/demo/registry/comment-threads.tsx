@@ -1,17 +1,17 @@
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { composer, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Editor, useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { messageView, Message } from "@/components/message";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { cn } from "@/lib/utils";
 
 /** A comment as the page keeps it: who wrote it, and what they wrote. */
 export interface ThreadMessage {
@@ -24,7 +24,8 @@ export type Threads = ReadonlyMap<string, readonly ThreadMessage[]>;
 
 const VIEW = messageView();
 
-export interface CommentThreadsProps {
+/** `CommentThreads`' props; the rest go to the open thread's popup (your `PopoverContent`). */
+export interface CommentThreadsProps extends Omit<ComponentProps<typeof PopoverContent>, "children" | "container"> {
   threads: Threads;
   onReply: (id: string, message: SentMessage) => void;
   /** The page's scroller, where the counts go, so they scroll with their blocks. */
@@ -43,17 +44,23 @@ const initials = (author: string) => <UserAvatar name={author} size={20} color="
  * written, and the thread of the comment clicked (its text, or its count) under that text, with a
  * box to reply. Render it inside the editor.
  */
-export function CommentThreads({ threads, onReply, container, drafting = false, avatar = initials }: CommentThreadsProps) {
+export function CommentThreads({ threads, onReply, container, drafting = false, avatar = initials, ...props }: CommentThreadsProps) {
   return (
     <>
       <Margin threads={threads} container={container} drafting={drafting} />
-      <ActiveThread threads={threads} onReply={onReply} avatar={avatar} />
+      <ActiveThread threads={threads} onReply={onReply} avatar={avatar} {...props} />
     </>
   );
 }
 
 /** The thread of the active comment, in a popover under its text. Focus stays in the page until the reply box is clicked. */
-function ActiveThread({ threads, onReply, avatar }: Pick<CommentThreadsProps, "threads" | "onReply"> & { avatar: (author: string) => ReactNode }) {
+function ActiveThread({
+  threads,
+  onReply,
+  avatar,
+  className,
+  ...props
+}: Omit<CommentThreadsProps, "container" | "drafting" | "avatar"> & { avatar: (author: string) => ReactNode }) {
   const { comments, active, setActive } = useComments();
   const container = usePortalContainer();
   const [reply] = useState(() => union(composer(), sendOnEnter(), newLineOnShiftEnter(), message()));
@@ -61,42 +68,41 @@ function ActiveThread({ threads, onReply, avatar }: Pick<CommentThreadsProps, "t
   const thread = comment && threads.get(comment.id);
   return (
     <Popover open={!!thread} onOpenChange={(open) => !open && setActive(null)}>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner
-          anchor={comment?.anchor}
-          side="bottom"
-          align="start"
-          sideOffset={8}
-          collisionPadding={8}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="isolate z-50"
-        >
-          <PopoverPrimitive.Popup
-            data-slot="comment-thread"
-            aria-label="Comments"
-            initialFocus={false}
-            finalFocus={false}
-            className="flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-editor-menu bg-editor-menu-background p-3 text-editor-menu-foreground text-sm shadow-editor-menu outline-none"
-          >
-            {thread?.map(({ author, message }, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a thread only grows at its end.
-              <article key={i} data-slot="comment" aria-label={`Comment by ${author}`} className="flex flex-col gap-1">
-                <header data-slot="comment-header" className="flex items-center gap-2">
-                  {avatar(author)}
-                  <span className="font-medium">{author}</span>
-                  <span className="text-editor-menu-muted text-xs">Just now</span>
-                </header>
-                <Message extension={VIEW} content={message.doc} className="pl-7" />
-              </article>
-            ))}
-            {comment && (
-              <Editor.Root key={comment.id} extension={reply}>
-                <CommentComposer placeholder="Reply…" onSend={(message) => onReply(comment.id, message)} />
-              </Editor.Root>
-            )}
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        data-slot="comment-threads"
+        aria-label="Comments"
+        container={container}
+        anchor={comment?.anchor}
+        side="bottom"
+        align="start"
+        sideOffset={8}
+        collisionPadding={8}
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+        initialFocus={false}
+        finalFocus={false}
+        className={cn(
+          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-(--editor-menu-radius) bg-editor-menu-background p-3 text-editor-menu-foreground text-sm shadow-(--editor-menu-shadow) ring-0 outline-none animate-none!",
+          className,
+        )}
+        {...props}
+      >
+        {thread?.map(({ author, message }, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a thread only grows at its end.
+          <article key={i} data-slot="comment-threads-comment" aria-label={`Comment by ${author}`} className="flex flex-col gap-1">
+            <header data-slot="comment-threads-comment-header" className="flex items-center gap-2">
+              {avatar(author)}
+              <span className="font-medium">{author}</span>
+              <span className="text-editor-menu-muted text-xs">Just now</span>
+            </header>
+            <Message extension={VIEW} content={message.doc} className="pl-7" />
+          </article>
+        ))}
+        {comment && (
+          <Editor.Root key={comment.id} extension={reply}>
+            <CommentComposer placeholder="Reply…" onSend={(message) => onReply(comment.id, message)} />
+          </Editor.Root>
+        )}
+      </PopoverContent>
     </Popover>
   );
 }
@@ -157,7 +163,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
   // In the page's scroller, so the counts scroll with their blocks.
   return createPortal(
     <div
-      data-slot="comment-margin"
+      data-slot="comment-threads-margin"
       aria-label="Comments in the margin"
       role="group"
       className="pointer-events-none absolute inset-x-0 top-0 hidden @min-[640px]:block"
@@ -166,7 +172,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
         <button
           key={marker.ids[0] ?? "draft"}
           type="button"
-          data-slot="comment-marker"
+          data-slot="comment-threads-marker"
           aria-label={`${marker.count} ${marker.count === 1 ? "comment" : "comments"}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setActive(marker.ids[0] ?? null)}

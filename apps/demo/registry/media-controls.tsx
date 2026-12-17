@@ -1,7 +1,6 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { Tabs } from "@base-ui/react/tabs";
 import { Toolbar } from "@base-ui/react/toolbar";
 import type { MediaAlign } from "@editor-components/media";
@@ -9,7 +8,7 @@ import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/r
 import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
-import { type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
+import { type ComponentProps, type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   EditorMenu,
@@ -25,7 +24,7 @@ import {
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Input } from "@/components/ui/input";
-import { Popover } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /*
@@ -43,7 +42,7 @@ const extension = bubbleMenu();
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
- * Escape goes back. A Base UI toolbar in a popover, styled by the --editor-toolbar-* tokens. Adds
+ * Escape goes back. A Base UI toolbar in your `PopoverContent`, styled by the --editor-toolbar-* tokens. Adds
  * `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
@@ -52,76 +51,74 @@ export function MediaToolbar(props: MediaToolbarProps) {
   return ready ? <MediaToolbarPopup {...props} /> : null;
 }
 
-export interface MediaToolbarProps {
+export interface MediaToolbarProps extends Omit<Toolbar.Root.Props, "children"> {
   /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
   toolbar: UseMediaToolbar;
   /** The toolbar's accessible name: "Image". */
   label: string;
   /** Its buttons: `MediaAlignMenu`, `MediaCaptionButton`, `MediaReplaceButton`, `MediaDeleteButton` and your own. */
   children: ReactNode;
-  className?: string | undefined;
 }
 
-function MediaToolbarPopup({ toolbar, label, children, className }: MediaToolbarProps) {
+function MediaToolbarPopup({ toolbar, label, children, className, ...props }: MediaToolbarProps) {
   const { open, popupProps } = useBubbleMenu({ shouldShow: () => toolbar.selected });
   const container = usePortalContainer();
   return (
     <Popover open={toolbar.open && (toolbar.hovered || open)}>
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner
-          anchor={toolbar.anchor}
-          side="top"
-          align="end"
-          sideOffset={({ positioner }) => -positioner.height - 4}
-          alignOffset={4}
-          collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
-          className="z-40"
+      <PopoverContent
+        anchor={toolbar.anchor}
+        side="top"
+        align="end"
+        sideOffset={({ positioner }) => -positioner.height - 4}
+        alignOffset={4}
+        collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+        container={container}
+        {...popupProps}
+        {...toolbar.popupProps}
+        initialFocus={false}
+        finalFocus={false}
+        role="presentation"
+        data-slot="media-toolbar"
+        className="block w-auto gap-0 rounded-none bg-transparent p-0 font-editor text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!"
+      >
+        <Toolbar.Root
+          data-slot="media-toolbar-bar"
+          aria-label={label}
+          className={cn(
+            "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-editor-toolbar-background p-0.5 text-editor-menu-foreground shadow-editor-toolbar",
+            className,
+          )}
+          {...props}
         >
-          <PopoverPrimitive.Popup
-            {...popupProps}
-            {...toolbar.popupProps}
-            initialFocus={false}
-            finalFocus={false}
-            role="presentation"
-            data-slot="media-toolbar"
-            className="font-editor outline-none"
-          >
-            <Toolbar.Root
-              data-slot="media-toolbar-bar"
-              aria-label={label}
-              className={cn(
-                "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-editor-toolbar-background p-0.5 text-editor-menu-foreground shadow-editor-toolbar",
-                className,
-              )}
-            >
-              {children}
-            </Toolbar.Root>
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+          {children}
+        </Toolbar.Root>
+      </PopoverContent>
     </Popover>
   );
 }
 
-/** A 24px icon button in a media toolbar, with its tooltip. */
-export function MediaToolbarButton({
-  label,
-  keys,
-  pressed,
-  onClick,
-  children,
-}: {
+/** Props for `MediaToolbarButton`. */
+export interface MediaToolbarButtonProps extends Toolbar.Button.Props {
+  /** Its name, and its tooltip. */
   label: string;
+  /** Keys shown in the tooltip. */
   keys?: string[] | undefined;
+  /** Whether it is on (`aria-pressed`). */
   pressed?: boolean | undefined;
-  onClick: () => void;
-  children: ReactNode;
-}) {
+}
+
+/** A 24px icon button in a media toolbar, over your ghost `Button`, with its tooltip. */
+export function MediaToolbarButton({ label, keys, pressed, className, ...props }: MediaToolbarButtonProps) {
   return (
     <EditorTooltip label={label} keys={keys}>
-      <Toolbar.Button render={<Button variant="ghost" />} aria-label={label} aria-pressed={pressed} className={mediaButton} onClick={onClick}>
-        {children}
-      </Toolbar.Button>
+      <Toolbar.Button
+        data-slot="media-toolbar-button"
+        render={<Button variant="ghost" />}
+        aria-label={label}
+        aria-pressed={pressed}
+        className={cn(mediaButton, className)}
+        {...props}
+      />
     </EditorTooltip>
   );
 }
@@ -172,9 +169,14 @@ export function MediaAlignMenu({
   toolbar,
   sizes = false,
   breakout = false,
-}: {
+  className,
+  ...props
+}: Toolbar.Button.Props & {
+  /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
   toolbar: UseMediaToolbar;
+  /** With Small, Medium, Large and Original size: shares of the column. */
   sizes?: boolean | undefined;
+  /** With Wide and Full width among its placements, past the text column: for a page with room. */
   breakout?: boolean | undefined;
 }) {
   const aligns = breakout ? [...ALIGNS, ...BREAKOUTS] : ALIGNS;
@@ -184,7 +186,13 @@ export function MediaAlignMenu({
   return (
     <EditorMenu>
       <EditorTooltip label={label}>
-        <Toolbar.Button render={<EditorMenuTrigger render={<Button variant="ghost" />} />} aria-label={label} className={mediaButton}>
+        <Toolbar.Button
+          data-slot="media-align-menu"
+          render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
+          aria-label={label}
+          className={cn(mediaButton, className)}
+          {...props}
+        >
           {current.icon}
         </Toolbar.Button>
       </EditorTooltip>
@@ -222,23 +230,48 @@ export function MediaAlignMenu({
 }
 
 /** Caption (⌘⌥M): to the caption, or back to the block. */
-export function MediaCaptionButton({ toolbar }: { toolbar: UseMediaToolbar }) {
+export function MediaCaptionButton({
+  toolbar,
+  ...props
+}: Partial<MediaToolbarButtonProps> & {
+  /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
+  toolbar: UseMediaToolbar;
+}) {
   return (
-    <MediaToolbarButton label="Caption" keys={["⌘", "⌥", "M"]} pressed={toolbar.caption} onClick={toolbar.toggleCaption}>
+    <MediaToolbarButton
+      data-slot="media-caption-button"
+      label="Caption"
+      keys={["⌘", "⌥", "M"]}
+      pressed={toolbar.caption}
+      onClick={toolbar.toggleCaption}
+      {...props}
+    >
       <EditorIcons.caption className="size-3.5" />
     </MediaToolbarButton>
   );
 }
 
 /** The source, opened in a new tab. Only `http(s)` sources: a `data:` URL has nowhere to go. */
-export function MediaViewOriginal({ href, label = "View original" }: { href: string; label?: string | undefined }) {
+export function MediaViewOriginal({
+  href,
+  label = "View original",
+  className,
+  ...props
+}: Toolbar.Link.Props & {
+  /** The file's address, opened in a new tab. */
+  href: string;
+  /** The link's accessible name and tooltip. Default "View original". */
+  label?: string | undefined;
+}) {
   if (!/^https?:\/\//i.test(href)) return null;
   return (
     <EditorTooltip label={label}>
       <Toolbar.Link
+        data-slot="media-view-original"
         render={<Button variant="ghost" nativeButton={false} render={<a href={href} target="_blank" rel="noopener noreferrer" />} />}
         aria-label={label}
-        className={mediaButton}
+        className={cn(mediaButton, className)}
+        {...props}
       >
         <EditorIcons.viewOriginal className="size-3.25" />
       </Toolbar.Link>
@@ -247,24 +280,38 @@ export function MediaViewOriginal({ href, label = "View original" }: { href: str
 }
 
 /** Replace, which opens the picker, and Delete: the toolbar's last buttons. */
-export function MediaReplaceButton({ toolbar }: { toolbar: UseMediaToolbar }) {
+export function MediaReplaceButton({
+  toolbar,
+  ...props
+}: Partial<MediaToolbarButtonProps> & {
+  /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
+  toolbar: UseMediaToolbar;
+}) {
   return (
-    <MediaToolbarButton label="Replace" onClick={toolbar.replace}>
+    <MediaToolbarButton data-slot="media-replace-button" label="Replace" onClick={toolbar.replace} {...props}>
       <EditorIcons.replace className="size-3.5" />
     </MediaToolbarButton>
   );
 }
 
-export function MediaDeleteButton({ toolbar }: { toolbar: UseMediaToolbar }) {
+/** Delete: the block goes. */
+export function MediaDeleteButton({
+  toolbar,
+  ...props
+}: Partial<MediaToolbarButtonProps> & {
+  /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
+  toolbar: UseMediaToolbar;
+}) {
   return (
-    <MediaToolbarButton label="Delete" onClick={toolbar.remove}>
+    <MediaToolbarButton data-slot="media-delete-button" label="Delete" onClick={toolbar.remove} {...props}>
       <EditorIcons.trash className="size-3.5" />
     </MediaToolbarButton>
   );
 }
 
+/** A media popover's surface, over your `PopoverContent`'s own look, which it replaces. */
 export const mediaSurface =
-  "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "animate-none! rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, drawn by the --editor-media-field-* tokens. */
 export const mediaField =
   "h-(--editor-media-field-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-media-field-padding-x) py-0 text-base shadow-[var(--editor-media-field-shadow,0_0_0_1px_var(--editor-menu-border))] placeholder:text-[var(--editor-media-field-placeholder,var(--editor-menu-muted))] focus:shadow-[var(--editor-media-field-focus-shadow,0_0_0_1px_var(--editor-accent))] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))]";
@@ -295,7 +342,7 @@ const focusTab = (popup: HTMLElement | null) => {
 
 /**
  * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
- * their panels, in a Base UI popover that flips above the block or shifts along it when there is no
+ * their panels, in your `PopoverContent`, which flips above the block or shifts along it when there is no
  * room. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300 otherwise.
  * Drawn by the --editor-media-picker-*, -tab(s)-* and the menus' tokens.
  */
@@ -305,7 +352,9 @@ export function MediaPicker({
   tabs,
   width = 300,
   className,
-}: {
+  style,
+  ...props
+}: Omit<ComponentProps<typeof PopoverContent>, "children"> & {
   /** The picker's state: `useMediaPicker()` from `@editor-components/media/react`. */
   picker: UseMediaPicker;
   /** The popup's accessible name. */
@@ -314,7 +363,6 @@ export function MediaPicker({
   tabs: MediaPickerTab[];
   /** Its width in pixels: 540 for images, 300 otherwise. Default `300`. */
   width?: number | undefined;
-  className?: string | undefined;
 }) {
   const container = usePortalContainer();
   const popup = useRef<HTMLDivElement>(null);
@@ -325,32 +373,45 @@ export function MediaPicker({
         if (!next) picker.close({ focus: reason === "escape-key" });
       }}
     >
-      <PopoverPrimitive.Portal container={container}>
-        <PopoverPrimitive.Positioner anchor={picker.anchor} side="bottom" align="center" sideOffset={0} collisionPadding={8} className="z-50">
-          <PopoverPrimitive.Popup
-            data-slot="media-picker"
-            aria-label={label}
-            ref={popup}
-            initialFocus={() => focusTab(popup.current)}
-            finalFocus={false}
-            style={{ width: `min(var(--available-width), ${width}px)` }}
-            className={cn("origin-(--transform-origin) p-0 font-editor text-sm", mediaSurface, className)}
-          >
-            {/* Remount per block, so a field never carries over to the next one. */}
-            {picker.open && <MediaPickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
+      <PopoverContent
+        data-slot="media-picker"
+        anchor={picker.anchor}
+        side="bottom"
+        align="center"
+        sideOffset={0}
+        collisionPadding={8}
+        container={container}
+        aria-label={label}
+        ref={popup}
+        initialFocus={() => focusTab(popup.current)}
+        finalFocus={false}
+        style={{ width: `min(var(--available-width), ${width}px)`, ...style }}
+        className={cn("block w-auto origin-(--transform-origin) gap-0 p-0 font-editor text-sm", mediaSurface, className)}
+        {...props}
+      >
+        {/* Remount per block, so a field never carries over to the next one. */}
+        {picker.open && <MediaPickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
+      </PopoverContent>
     </Popover>
   );
 }
 
 /** A picker's tabs over their panels, with `actions` (Remove) at the end of the tab row. */
-export function MediaPickerTabs({ tabs, actions }: { tabs: MediaPickerTab[]; actions?: ReactNode | undefined }) {
+export function MediaPickerTabs({
+  tabs,
+  actions,
+  className,
+  ...props
+}: Omit<Tabs.Root.Props, "children"> & {
+  /** The tabs, in order: each one's name and panel. */
+  tabs: MediaPickerTab[];
+  /** At the end of the tab row: a button of your own. */
+  actions?: ReactNode | undefined;
+}) {
   const tab =
     "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-active:text-editor-menu-foreground";
   return (
-    <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value}>
+    <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
       <Tabs.List
         data-slot="media-picker-tab-list"
         className="relative flex h-(--editor-media-tabs-height) items-center gap-(--editor-media-tabs-gap) px-(--editor-media-tabs-padding-x) shadow-[inset_0_-1px_0_var(--editor-media-tabs-border,var(--editor-menu-border))]"
@@ -391,7 +452,9 @@ export function MediaLinkForm({
   error,
   onSubmit,
   children,
-}: {
+  className,
+  ...props
+}: Omit<ComponentProps<"form">, "onSubmit"> & {
   /** The field's first value: the block's own link, when it has one. */
   initial?: string | undefined;
   /** The field's placeholder: "Paste the image link…". */
@@ -421,7 +484,7 @@ export function MediaLinkForm({
   };
   return (
     // The blocks say what goes in, not the browser: a bare `youtu.be/…` is fine.
-    <form noValidate data-slot="media-link-form" className="flex flex-col gap-(--editor-media-picker-gap)" onSubmit={submit}>
+    <form noValidate data-slot="media-link-form" className={cn("flex flex-col gap-(--editor-media-picker-gap)", className)} onSubmit={submit} {...props}>
       <Field.Root invalid={invalid} className="flex flex-col gap-1.5">
         <Field.Label className="sr-only">Link</Field.Label>
         <Field.Control
@@ -437,7 +500,7 @@ export function MediaLinkForm({
           }}
           className={mediaField}
         />
-        <Field.Error match={invalid} data-slot="media-link-error" className="text-destructive text-xs">
+        <Field.Error match={invalid} data-slot="media-link-form-error" className="text-destructive text-xs">
           {error}
         </Field.Error>
       </Field.Root>
@@ -448,7 +511,7 @@ export function MediaLinkForm({
       {hint && (
         <p
           id={hintId}
-          data-slot="media-link-hint"
+          data-slot="media-link-form-hint"
           className="text-center text-[var(--editor-media-hint-foreground,var(--editor-menu-muted))] text-xs leading-[1.4]"
         >
           {hint}
@@ -463,7 +526,9 @@ export function MediaUploadButton({
   accept,
   label,
   onFile,
-}: {
+  className,
+  ...props
+}: ComponentProps<"div"> & {
   /** The file input's `accept`: `"image/*"`. */
   accept: string;
   /** The button's words: "Upload file". */
@@ -473,7 +538,7 @@ export function MediaUploadButton({
 }) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div data-slot="media-upload" className="p-(--editor-media-upload-margin)">
+    <div data-slot="media-upload-button" className={cn("p-(--editor-media-upload-margin)", className)} {...props}>
       <Button
         variant="outline"
         className="h-(--editor-media-upload-height) w-full rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-[var(--editor-media-upload-border,var(--editor-menu-border))] bg-transparent bg-clip-border px-3 text-editor-menu-foreground transition-colors duration-100 hover:bg-editor-menu-hover hover:text-editor-menu-foreground dark:border-[var(--editor-media-upload-border,var(--editor-menu-border))] dark:bg-transparent dark:hover:bg-editor-menu-hover"
