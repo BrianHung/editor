@@ -206,6 +206,7 @@ const report = {
   sites: [] as string[],
   methods: [] as string[],
   bundles: [] as string[],
+  converted: [] as string[],
 };
 const site = (node: ts.Node, why: string) => report.sites.push(`${lineOf(node)}: ${why}: ${snippet(node)}`);
 const count = (entry: Entry) => report.applied.set(entry.old, (report.applied.get(entry.old) ?? 0) + 1);
@@ -281,10 +282,21 @@ for (const e of map.entries) {
   let ok = false;
   let why = "";
   switch (e.kind) {
-    case "rename":
+    case "rename": {
       ok = exported.has(e.old) || exported.has(e.new);
       why = "not found";
+      // The new name already names another export. When that is a facet taking what the helper took, the helper is
+      // its `of` (`defineUploadPresence` is `uploadPresence.of`); otherwise naming.md needs another name.
+      const other = exported.has(e.old) ? (exported.get(e.new) ?? []) : [];
+      if (other.length && facetTakes(e.new, e.old) === true) {
+        Object.assign(e, { kind: "facetOf", facet: e.new, new: `${e.new}.of`, note: `${e.new} is already a facet: the helper is its \`of\`` });
+        report.converted.push(`${e.old} → ${e.new}.of: \`${e.new}\` is already a facet (${rel(other[0]?.decl.getSourceFile().fileName ?? "")})`);
+      } else if (other.length) {
+        ok = false;
+        why = `\`${e.new}\` already names another export (${other.map(({ decl }) => lineOf(decl)).join(", ")}): naming.md needs another name`;
+      }
       break;
+    }
     case "facetOf": {
       const takes = facetTakes(e.facet as string, e.old);
       ok = takes === true;
@@ -340,8 +352,9 @@ function visitIdentifier(checker: ts.TypeChecker, file: string, id: ts.Identifie
   const entry = byOld.get(id.text);
   if (!entry || entry.kind === "facetsMember") return;
   const p = id.parent;
-  // Only the name, never a property of something else that happens to share it.
-  if (isPropertyName(id) && !(ts.isImportSpecifier(p) && p.propertyName === id) && !(ts.isExportSpecifier(p) && p.propertyName === id)) return;
+  // A namespace import's member (`ns.defineBold`) is the export; any other property is something else that shares the name.
+  const member = (ts.isPropertyAccessExpression(p) && p.name === id) || (ts.isQualifiedName(p) && p.right === id);
+  if (isPropertyName(id) && !member && !(ts.isImportSpecifier(p) && p.propertyName === id) && !(ts.isExportSpecifier(p) && p.propertyName === id)) return;
   if (!entryAt(checker, id)) {
     // A `remove` whose export is gone: its imports and calls go too.
     if (entry.kind === "remove" && applies.get(entry.old) && !checker.getSymbolAtLocation(id)?.declarations?.length) removeUse(file, id, entry);
@@ -349,6 +362,12 @@ function visitIdentifier(checker: ts.TypeChecker, file: string, id: ts.Identifie
   }
   if (!applies.get(entry.old)) return;
   const symbol = resolve(checker, id);
+  if (member) {
+    if (entry.kind === "remove" || entry.kind === "split") return;
+    edit(file, id.getStart(), id.getEnd(), written(entry)?.call ?? entry.new);
+    rewritten.add(id);
+    return count(entry);
+  }
   switch (entry.kind) {
     case "rename":
       return renameAt(file, id, entry.new, symbol, entry);
@@ -823,6 +842,7 @@ section(
   "Not applied, by hand",
   [...report.skipped].map(([old, why]) => `${old} → ${byOld.get(old)?.new || "(removed)"}: ${why}`),
 );
+section("Renamed onto an existing facet's of", report.converted);
 section("Locals renamed so a new name doesn't shadow them", report.locals);
 section("Clashes left", report.clashes);
 section("Sites to finish", [...new Set(report.sites)]);
