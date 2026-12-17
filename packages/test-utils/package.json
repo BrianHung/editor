@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./api": "./src/api.ts"
+    "./api": "./src/api.ts",
+    "./flat-list-setup": "./src/flat-list-setup.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -15,7 +16,9 @@
     "prosemirror-collab": "^1.3.1"
   },
   "peerDependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.1",
     "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3"

@@ -1,5 +1,6 @@
 import { createState, nodeAttr, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { markdownOf } from "@editor-components/markdown";
 import { collabPeers } from "@editor-components/test-utils";
@@ -132,7 +133,7 @@ const texts = (doc: Node) => {
 describe("turnInto, fuzzed over every block type", () => {
   for (const [name, extension, make] of [
     ["nested lists", union(basicSetup(), callout(), table(), ids), nestedDoc],
-    ["flat lists", union(basicSetup({ lists: "flat" }), callout(), table(), ids), flatDoc],
+    ["flat lists", union(flatListSetup(), callout(), table(), ids), flatDoc],
   ] as const) {
     // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
     // few seconds alone and far longer on a loaded machine, so the time allowed is generous.

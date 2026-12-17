@@ -10,6 +10,7 @@ import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 import { textAlign, setTextAlign } from "../src/text-align";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -291,7 +292,7 @@ describe("adding a block beside another, as a block's + does", () => {
     expect(add(view, heading)).toBe(true);
     expect(view.state.doc.child(3).type.name).toBe("paragraph");
 
-    const flat = setup(basicSetup({ lists: "flat" }), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
+    const flat = setup(flatListSetup(), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
     expect(addBlock(0)(flat.view.state, flat.view.dispatch)).toBe(true);
     const [first, second] = [flat.view.state.doc.child(0), flat.view.state.doc.child(1)];
     expect([first.attrs.kind, second.type.name, second.attrs.kind, second.attrs.checked]).toEqual(["task", "list", "task", false]);

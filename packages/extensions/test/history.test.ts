@@ -1,8 +1,12 @@
 import { undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
+import { baseKeymap } from "../src/base-keymap";
+import { bold } from "../src/bold";
 import { doc } from "../src/doc";
+import { flatList } from "../src/flat-list";
 import { history, undoGrouping } from "../src/history";
 import { link } from "../src/link";
 import { paragraph } from "../src/paragraph";
@@ -38,7 +42,7 @@ test('group "word": undo takes back a word at a time, with the space before it',
 
 test('group "typing": typing undoes together, and each other edit on its own, however quick, as a page undoes', () => {
   const { type, press, run, view, select } = (current = setup(
-    basicSetup({ lists: "flat", history: { group: undoGrouping.typing } }),
+    union(doc(), paragraph(), flatList(), history({ group: undoGrouping.typing }), baseKeymap()),
     "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
   ));
   const outline = () => view.state.doc.toString();
@@ -57,7 +61,7 @@ test('group "typing": typing undoes together, and each other edit on its own, ho
 });
 
 test('group "burst": typing and the formatting between, anywhere in it, undo as one', () => {
-  const { type, press, run, view, select } = (current = setup(basicSetup({ history: { group: undoGrouping.burst } }), "<p></p>"));
+  const { type, press, run, view, select } = (current = setup(union(doc(), paragraph(), bold(), history({ group: undoGrouping.burst })), "<p></p>"));
   type("one **two** three");
   select(1, 4);
   press("Mod-b");
@@ -74,7 +78,7 @@ test.each([
 ] as const)(
   "a Markdown shortcut is an undo step of its own (%s lists, %s): undo takes back what was typed after it, then the shortcut, as Notion's",
   (lists, typed) => {
-    const { type, run, view } = (current = setup(union(basicSetup({ lists }), history())));
+    const { type, run, view } = (current = setup(union(lists === "flat" ? flatListSetup() : basicSetup(), history())));
     type(typed);
     const shortcut = view.state.doc.toString().replace('("Details")', "");
     expect(view.state.doc.textContent).toBe("Details");

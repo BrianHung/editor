@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { type Command, deleteBackward, deleteForward, enter, indent, outdent, undo } from "@editor-components/core";
 import { moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
@@ -174,7 +175,7 @@ function execute(lists: Lists) {
     // The page is the run's first action, so a shrunk run keeps it.
     if (first?.kind !== "page") return;
     const next = random(first.at[0] ?? 1);
-    const ed = setup(basicSetup({ lists }), pageOf(lists, next));
+    const ed = setup(lists === "flat" ? flatListSetup() : basicSetup(), pageOf(lists, next));
     const { view } = ed;
     // Fold every other toggle to start with.
     for (const [i, pos] of togglesOf(view.state.doc).entries()) if (i % 2 === 0) toggleFoldAt(pos)(view.state, view.dispatch, view);
@@ -290,7 +291,7 @@ test("Enter in the middle of a folded summary starts the next toggle with its ta
 });
 
 test("Tab on a folded flat toggle takes its body with it", () => {
-  const ed = setup(basicSetup({ lists: "flat" }), `<ul><li><p>x</p></li></ul><ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
+  const ed = setup(flatListSetup(), `<ul><li><p>x</p></li></ul><ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
   expect(ed.run(toggleFoldAt(5))).toBe(true);
   ed.select(7);
   ed.run(indent);

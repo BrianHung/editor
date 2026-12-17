@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { enter } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
@@ -37,7 +38,7 @@ test("`enter` at the end of a folded toggle's summary folds the toggle it starts
 });
 
 test("`enter` at the end of a folded flat-list toggle's summary folds the toggle it starts", () => {
-  const ed = setup(basicSetup({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>A</p><p>a body</p></li></ul>`);
+  const ed = setup(flatListSetup(), `<ul><li data-list-kind="toggle"><p>A</p><p>a body</p></li></ul>`);
   ed.run(toggleFoldAt(0));
   ed.select(3);
   ed.run(enter);

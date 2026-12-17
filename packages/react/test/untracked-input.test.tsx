@@ -1,4 +1,9 @@
 import { basicSetup } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import { blockquote } from "@editor-components/extensions/blockquote";
+import { doc } from "@editor-components/extensions/doc";
+import { list } from "@editor-components/extensions/list";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -6,6 +11,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "../src";
 
 afterEach(cleanup);
+
+/** Lists and quotes, `> ` making a quote, as in Markdown. */
+const markdownQuotes = union(doc(), paragraph(), list(), blockquote({ trigger: ">" }));
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
@@ -38,7 +46,7 @@ test.each([
 ])("text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it", async (char, after) => {
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
-    <Editor.Root extension={basicSetup({ blockquote: { trigger: ">" } })} defaultContent="<p>one</p><p></p>">
+    <Editor.Root extension={markdownQuotes} defaultContent="<p>one</p><p></p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,

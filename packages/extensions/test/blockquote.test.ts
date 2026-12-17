@@ -3,9 +3,12 @@ import { createState, union } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { leaveQuote } from "../src/blockquote";
+import { baseKeymap } from "../src/base-keymap";
+import { blockquote, leaveQuote } from "../src/blockquote";
+import { doc } from "../src/doc";
+import { paragraph } from "../src/paragraph";
 
-const extension = union(basicSetup());
+const extension = basicSetup();
 
 function state(html: string, from: number, to = from): EditorState {
   const made = createState(extension, { content: html });
@@ -44,16 +47,16 @@ test("Enter is left its own at a line's start, on an empty line, in an earlier l
 
 test('blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once', () => {
   const quote = (enter: "continue" | "leave") => {
-    const { type, press, view } = setup(basicSetup({ blockquote: { trigger: ">", enter } }));
+    const { type, press, view } = setup(union(doc(), paragraph(), blockquote({ trigger: ">", enter }), baseKeymap()));
     type("> one");
     press("Enter");
     type("two");
     press("Enter");
     press("Enter");
     type("after");
-    const doc = view.state.doc.toString();
+    const content = view.state.doc.toString();
     view.destroy();
-    return doc;
+    return content;
   };
   expect(quote("continue")).toBe('doc(blockquote(paragraph("one"), paragraph("two")), paragraph("after"))');
   expect(quote("leave")).toBe('doc(blockquote(paragraph("one")), paragraph("two"), paragraph, paragraph("after"))');

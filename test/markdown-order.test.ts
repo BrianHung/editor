@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { codeBlock } from "@editor-components/code-block";
 import { columns } from "@editor-components/columns";
 import { createState, type Extension, union } from "@editor-components/core";
@@ -29,7 +30,7 @@ const orders = (items: typeof rules): (typeof rules)[] =>
 const formatsOf = (lists: "nested" | "flat") =>
   orders(rules).map((order) => ({
     name: order.map(([name]) => name).join(", "),
-    markdown: markdownOf(createState(union(...order.map(([, rule]) => rule()), basicSetup({ lists }), ...parts))),
+    markdown: markdownOf(createState(union(...order.map(([, rule]) => rule()), lists === "flat" ? flatListSetup() : basicSetup(), ...parts))),
   }));
 const formats = formatsOf("nested");
 

@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
@@ -7,7 +8,7 @@ import { expect, test } from "vitest";
 // CommonMark: an ordered list interrupts a paragraph only when it starts at 1, so `- a\n  3. b`
 // reads `3. b` as more of `a`'s text.
 test("a flat list's nested numbers from 3 survive Markdown", () => {
-  const state = createState(basicSetup({ lists: "flat" }));
+  const state = createState(flatListSetup());
   const s = state.schema;
   const P = (t: string) => s.node("paragraph", null, s.text(t));
   const doc = s.node("doc", null, [s.node("list", { kind: "bullet" }, [P("a"), s.node("list", { kind: "ordered", order: 3 }, [P("b")])])]);

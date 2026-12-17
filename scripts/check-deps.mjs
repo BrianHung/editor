@@ -1,10 +1,11 @@
 // Fails where a package depends on one above it. The layers, from the bottom up:
 //
 //   0  core
-//   1  markdown, react, test-utils     on core
+//   1  markdown, react                 on core
 //   2  extensions                      on those
 //   3  feature packages                on those, and on other features without a cycle
 //   4  basic                           on any of them
+//   5  test-utils                      on any of them, for the editors tests build
 //
 // A dependency is an entry in `dependencies` or `peerDependencies`, or an `@editor-components/*`
 // import in `src`. `devDependencies` are free: a package's tests may build an editor from anything.
@@ -25,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import semver from "semver";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const LAYERS = { core: 0, markdown: 1, react: 1, "test-utils": 1, extensions: 2, basic: 4 };
+const LAYERS = { core: 0, markdown: 1, react: 1, extensions: 2, basic: 4, "test-utils": 5 };
 const FEATURE = 3;
 const layerOf = (name) => LAYERS[name] ?? FEATURE;
 const SCOPE = "@editor-components/";

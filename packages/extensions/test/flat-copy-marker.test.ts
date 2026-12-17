@@ -1,4 +1,4 @@
-import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
@@ -9,7 +9,7 @@ import { COPIED_FROM } from "../src/clipboard/copy";
 // the Word/Google Docs/Notion clean-ups on this editor's own HTML: `headings` strips bold that
 // covers a whole heading.
 test("a copy that starts with a flat list's item pastes back into the same editor as it was", () => {
-  const ed = setup(basicSetup({ lists: "flat" }), "<ul><li><p>item</p></li></ul><h2><strong>All bold</strong></h2>");
+  const ed = setup(flatListSetup(), "<ul><li><p>item</p></li></ul><h2><strong>All bold</strong></h2>");
   const { view } = ed;
   const copied = view.state.doc.slice(0, view.state.doc.content.size);
   const { dom } = view.serializeForClipboard(copied);

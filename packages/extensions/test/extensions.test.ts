@@ -5,14 +5,19 @@ import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { type Builder, collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
-import { toggleBlockquote } from "../src/blockquote";
+import { baseKeymap } from "../src/base-keymap";
+import { blockKeys } from "../src/block-keys";
+import { blockquote, toggleBlockquote } from "../src/blockquote";
 import { callout } from "../src/callout";
+import { doc } from "../src/doc";
 import { focusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
 import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
-import { continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
+import { heading } from "../src/heading";
+import { continueOrLeaveList, list, toggleBulletList, toggleOrderedList } from "../src/list";
+import { paragraph } from "../src/paragraph";
 import { placeholder } from "../src/placeholder";
 import { setToggleHeading } from "../src/toggle-heading";
-import { isFolded, toggleFoldAt } from "../src/toggle-list";
+import { collapsibleList, isFolded, toggleFoldAt } from "../src/toggle-list";
 import { EditorView } from "prosemirror-view";
 import { trailingNode } from "../src/trailing-node";
 import { typography } from "../src/typography";
@@ -66,7 +71,7 @@ describe("Markdown as you type", () => {
   });
 
   test('with `blockquote: { trigger: ">" }`, `> ` makes a quote and no toggle list, as in Markdown', () => {
-    current = setup(basicSetup({ blockquote: { trigger: ">" } }));
+    current = setup(union(doc(), paragraph(), list(), collapsibleList({ trigger: null }), blockquote({ trigger: ">" })));
     current.type("> ");
     expect(current.doc()).toBe("doc(blockquote(paragraph))");
   });
@@ -130,6 +135,9 @@ describe("Markdown as you type", () => {
 });
 
 describe("keys", () => {
+  const keepFirstHeading = union(doc(), paragraph(), heading(), blockKeys({ keepFirstHeading: true }), baseKeymap());
+  const tabNests = union(doc(), paragraph(), list(), collapsibleList(), blockKeys({ tabNests: true }), baseKeymap());
+
   test("⌘B, ⌘I, ⌘U, ⌘⇧S and ⌘E toggle marks on the selection", () => {
     const { press, view } = page(d(p("<a>hello<b>")));
     for (const [key, mark] of [
@@ -245,7 +253,7 @@ describe("keys", () => {
   });
 
   test("with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading", () => {
-    const { press, doc, select } = (current = setup(basicSetup({ blockKeys: { keepFirstHeading: true } }), "<h2>Title</h2>"));
+    const { press, doc, select } = (current = setup(keepFirstHeading, "<h2>Title</h2>"));
     select(1);
     press("Backspace");
     expect(doc()).toBe('doc(heading("Title"))');
@@ -314,7 +322,7 @@ describe("keys", () => {
   });
 
   test("with tabNests, Tab moves a paragraph under the list above, and does nothing under a paragraph", () => {
-    const { press, doc, select } = (current = setup(basicSetup({ blockKeys: { tabNests: true } }), "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>"));
+    const { press, doc, select } = (current = setup(tabNests, "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>"));
     select(5);
     press("Tab");
     expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"))), paragraph("b"))');
@@ -325,7 +333,7 @@ describe("keys", () => {
 
   test("with tabNests, Tab on a list's first item moves it into the toggle above, joining the toggle's own list, and keeps the caret", () => {
     const { press, doc, select, view } = (current = setup(
-      basicSetup({ blockKeys: { tabNests: true } }),
+      tabNests,
       "<ul data-node='toggle_list'><li><p>t</p></li></ul><ul><li><p>ab</p></li><li><p>c</p></li></ul>",
     ));
     select(11);

@@ -1,10 +1,10 @@
-import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { createState } from "@editor-components/core";
 import { expect, test } from "vitest";
 import { type Markdown, markdownOf, streamMarkdown } from "../src";
 import { markdown } from "./setup";
 
-const flat = markdownOf(createState(basicSetup({ lists: "flat" })));
+const flat = markdownOf(createState(flatListSetup()));
 
 const blocks = [
   "Para with **bold** and *it* and `code`.",

@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { deleteBackward } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
@@ -27,7 +28,7 @@ test("after a folded toggle, the summary gets the code's lines as hard breaks, n
 });
 
 test.each(["nested", "flat"] as const)("%s: after an open list, the last line gets the code's lines as hard breaks, no raw newline", (lists) => {
-  const ed = setup(basicSetup({ lists }), `<ul><li><p>body</p></li></ul><pre><code>x\ny</code></pre>`);
+  const ed = setup(lists === "flat" ? flatListSetup() : basicSetup(), `<ul><li><p>body</p></li></ul><pre><code>x\ny</code></pre>`);
   ed.select(ed.view.state.doc.child(0).nodeSize + 1);
   ed.run(deleteBackward);
   expect(ed.view.state.doc.textContent).not.toContain("\n");

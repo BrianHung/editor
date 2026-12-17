@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import * as autocomplete from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import * as blockSelection from "@editor-components/block-selection";
 import * as codeBlock from "@editor-components/code-block";
 import * as collaboration from "@editor-components/collaboration";
@@ -144,7 +145,7 @@ const VIDEO = "https://video.example/v/abc";
 /** Every package's extension, with nested or flat lists. */
 const extensionWith = (lists: "nested" | "flat") =>
   core.union(
-    basicSetup({ lists }),
+    lists === "flat" ? flatListSetup() : basicSetup(),
     autocomplete.autocompletion(),
     blockSelection.blockSelection({ marquee: false }),
     callout.callout(),

@@ -1,5 +1,6 @@
 import { nodeAttr, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
@@ -331,7 +332,7 @@ describe("turnInto", () => {
 });
 
 describe("turnInto keeps an item at its level and its block's id", () => {
-  const flat = union(basicSetup({ lists: "flat" }), callout());
+  const flat = union(flatListSetup(), callout());
   const f = tagged<"list" | "blockquote" | "code_figure" | "code_caption" | "code_block" | "heading" | "toggle_heading">(flat);
   const list = has(f.list);
   const flatQuote = has(f.blockquote);

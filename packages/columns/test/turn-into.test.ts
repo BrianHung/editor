@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { createState, undo, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { callout } from "@editor-components/extensions/callout";
@@ -179,7 +180,7 @@ describe("turnInto with quotes, callouts and columns", () => {
   });
 
   test("with flat lists, a list across two columns makes each column's block an item where it is", () => {
-    const flat = union(basicSetup({ lists: "flat" }), callout(), columns());
+    const flat = union(flatListSetup(), callout(), columns());
     const start = createState(flat);
     const types = blockTypesOf(start).filter((type) => type.turnInto);
     const n = start.schema.nodes as Record<string, NonNullable<Schema["nodes"][string]>>;

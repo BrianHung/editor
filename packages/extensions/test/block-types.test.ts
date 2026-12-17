@@ -4,6 +4,7 @@ import { EditorView } from "prosemirror-view";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 
 const doc = () => nodeSpecs.of({ doc: { content: "block+" } });
 const text = () => nodeSpecs.of({ text: { group: "inline" } });
@@ -27,8 +28,8 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 /** A basic page with `html`, the cursor in the text `at`. */
-function page(html: string, at = "x", options: Parameters<typeof basicSetup>[0] = {}) {
-  current = setup(basicSetup(options), html);
+function page(html: string, at = "x", extension = basicSetup()) {
+  current = setup(extension, html);
   const { view, select } = current;
   let found = -1;
   view.state.doc.descendants((node, pos) => {
@@ -48,7 +49,7 @@ describe("blockTypes", () => {
   });
 
   test("a flat list's kinds have the same ids as nested lists'", () => {
-    const { view } = page("<p>x</p>", "x", { lists: "flat" });
+    const { view } = page("<p>x</p>", "x", flatListSetup());
     const lists = blockTypesOf(view.state).filter((type) => type.group === "list");
     expect(lists.map((type) => [type.id, type.node, type.attrs])).toEqual([
       ["bulleted-list", "list", { kind: "bullet" }],
@@ -74,8 +75,8 @@ describe("blockTypes", () => {
 });
 
 describe("blockTypeOf", () => {
-  const kind = (html: string, options?: Parameters<typeof basicSetup>[0]) => {
-    const { view } = page(html, "x", options);
+  const kind = (html: string, extension?: Extension) => {
+    const { view } = page(html, "x", extension);
     return blockTypeOf(view.state)?.id;
   };
 
@@ -88,7 +89,7 @@ describe("blockTypeOf", () => {
     expect(kind("<ul><li><p>x</p></li></ul>")).toBe("bulleted-list");
     expect(kind("<ol><li><p>a</p><ul><li><p>x</p></li></ul></li></ol>")).toBe("bulleted-list");
     expect(kind('<div data-node="toggle_heading"><h1>x</h1><p>b</p></div>')).toBe("toggle-heading-1");
-    expect(kind("<p>x</p>", { lists: "flat" })).toBe("text");
+    expect(kind("<p>x</p>", flatListSetup())).toBe("text");
   });
 
   test("a paragraph in a quote is the quote; a heading in one stays a heading", () => {

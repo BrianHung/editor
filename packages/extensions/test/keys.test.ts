@@ -2,7 +2,9 @@ import { createState, type Extension, union } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { backgroundOf, toggleHighlight } from "../src/color";
+import { backgroundOf, color, toggleHighlight } from "../src/color";
+import { doc } from "../src/doc";
+import { paragraph } from "../src/paragraph";
 import { basicSetup } from "@editor-components/basic";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
@@ -28,7 +30,7 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 }
 
 test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still color's", () => {
-  const moved = mount(union(basicSetup({ color: { highlight: "green" } }), toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
+  const moved = mount(union(doc(), paragraph(), color({ highlight: "green" }), toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-Shift-h")).toBe(false);
   expect(press(moved, "Mod-Alt-h")).toBe(true);
   expect(backgroundOf(moved.state)).toBe("green");

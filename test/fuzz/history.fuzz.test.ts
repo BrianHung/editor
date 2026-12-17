@@ -1,7 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
 import { characterCountOf, characterCount } from "@editor-components/character-count";
 import { type Command, createState, deleteBackward, enter, type Extension, mode, redo, toggleMark, undo, union } from "@editor-components/core";
-import { type UndoGrouping, undoGrouping } from "@editor-components/extensions/history";
+import { bold } from "@editor-components/extensions/bold";
+import { doc } from "@editor-components/extensions/doc";
+import { history, type UndoGrouping, undoGrouping } from "@editor-components/extensions/history";
+import { paragraph } from "@editor-components/extensions/paragraph";
 import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -44,9 +47,9 @@ function generate(seed: number): Action[] {
 
 const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edit" })));
 
-/** `doc` with every suggestion accepted, or rejected. */
-function settled(doc: Node, accept: boolean): Node {
-  let state = EditorState.create({ doc, plugins: settler.plugins });
+/** `page` with every suggestion accepted, or rejected. */
+function settled(page: Node, accept: boolean): Node {
+  let state = EditorState.create({ doc: page, plugins: settler.plugins });
   (accept ? acceptAllChanges : rejectAllChanges)(state, (tr) => void (state = state.apply(tr)));
   return state.doc;
 }
@@ -57,7 +60,7 @@ async function execute(actions: Action[]) {
   const name = pick(Object.keys(GROUPINGS), g) ?? "nearby";
   const suggesting = f < 0.5;
   const feature: Extension = suggesting ? union(suggestions(), mode({ mode: "suggest" })) : characterCount({ maxCharacters: LIMIT });
-  const { view } = setup(union(basicSetup({ history: { group: GROUPINGS[name], newGroupDelay: DELAY } }), feature), START);
+  const { view } = setup(union(doc(), paragraph(), bold(), history({ group: GROUPINGS[name], newGroupDelay: DELAY }), feature), START);
   const start = view.state.doc;
   const rejected = () => settled(view.state.doc, false);
   const fail = (what: string, why: string) => {
@@ -69,8 +72,8 @@ async function execute(actions: Action[]) {
     const before = suggesting ? { characters: 0, rejected: rejected() } : { characters: characterCountOf(view.state).characters, rejected: start };
     if (kind === "pause") vi.setSystemTime(Date.now() + DELAY * 2);
     else if (kind === "select") {
-      const { doc } = view.state;
-      const pos = (n: number) => doc.resolve(Math.floor(n * (doc.content.size + 1)));
+      const page = view.state.doc;
+      const pos = (n: number) => page.resolve(Math.floor(n * (page.content.size + 1)));
       view.dispatch(view.state.tr.setSelection(TextSelection.between(pos(Math.min(p, q)), pos(Math.max(p, q)))));
     } else if (kind === "undo") undo(view.state, view.dispatch, view);
     else if (kind === "redo") redo(view.state, view.dispatch, view);

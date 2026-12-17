@@ -1,6 +1,7 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { addComment, comments } from "@editor-components/comments";
 import { blockIds } from "@editor-components/block-ids";
 import { automergeSync } from "@editor-components/collaboration/automerge";
@@ -109,7 +110,7 @@ const defineImages = () =>
   });
 
 /** The page's features that merge, beside text: flat lists with plain items, suggestions, and each peer's comments. */
-const pageFeatures = () => union(basicSetup({ lists: "flat" }), defineImages(), mode(), suggestions(), comments());
+const pageFeatures = () => union(flatListSetup(), defineImages(), mode(), suggestions(), comments());
 /** A toggle holding a line and an item, which outdenting the line leaves a plain item. */
 const PAGE_START = '<p>One two</p><div data-list-kind="toggle"><p>Three</p><p>Body</p><div data-list-kind="bullet"><p>Deep</p></div></div><p>Four</p>';
 

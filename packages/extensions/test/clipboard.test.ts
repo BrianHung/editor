@@ -1,24 +1,49 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { nodeSpecs, union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { codeBlock } from "@editor-components/code-block";
 import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
+import { baseKeymap } from "../src/base-keymap";
+import { blockActions } from "../src/block-actions";
+import { blockKeys } from "../src/block-keys";
+import { blockquote } from "../src/blockquote";
 import { bold } from "../src/bold";
 import { callout } from "../src/callout";
+import { checklist } from "../src/checklist";
+import { clickBelow } from "../src/click-below";
 import { clipboard } from "../src/clipboard";
+import { code } from "../src/code";
+import { compositionSpan } from "../src/composition-span";
 import { doc } from "../src/doc";
+import { dropIndicator } from "../src/drop-indicator";
+import { gapCursor } from "../src/gap-cursor";
+import { hardBreak } from "../src/hard-break";
+import { heading } from "../src/heading";
+import { history } from "../src/history";
+import { horizontalRule } from "../src/horizontal-rule";
+import { inactiveSelection } from "../src/inactive-selection";
+import { italic } from "../src/italic";
+import { link } from "../src/link";
 import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
+import { selectionSync } from "../src/selection-sync";
+import { strike } from "../src/strike";
+import { subscript } from "../src/subscript";
+import { superscript } from "../src/superscript";
+import { collapsibleHeading } from "../src/toggle-heading";
+import { collapsibleList } from "../src/toggle-list";
+import { underline } from "../src/underline";
 import { flatList } from "../src/flat-list";
 import { clipboardText } from "../src/clipboard/copy";
 import { notionPaste } from "../src/clipboard/notion";
 import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
 import { normalizePastedHTML } from "../src/clipboard/paste";
-import { matchPalette, type Palette } from "../src/color";
-import { basicSetup } from "@editor-components/basic";
+import { color, matchPalette, type Palette } from "../src/color";
 
 /** Notion's palette, as the demo has it: the colors pasted ones are matched to. */
 const palette: Palette = {
@@ -50,8 +75,39 @@ const readIf = (path: string) => (existsSync(join(FIXTURES, path)) ? read(path) 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
+/** `basicSetup`, copied to match pasted colors to the palette and write it in copied HTML, with Notion's paste and more blocks. */
 const extension = union(
-  basicSetup({ color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
+  doc(),
+  paragraph(),
+  heading(),
+  list(),
+  collapsibleList(),
+  checklist(),
+  collapsibleHeading(),
+  blockquote({ trigger: '"' }),
+  codeBlock(),
+  horizontalRule(),
+  hardBreak(),
+  bold(),
+  italic(),
+  underline(),
+  strike(),
+  code(),
+  subscript(),
+  superscript(),
+  color({ paste: matchPalette(palette) }),
+  link(),
+  clipboard({ colors: { palette, scheme: "light" } }),
+  history(),
+  selectionSync(),
+  blockKeys(),
+  blockActions(),
+  inactiveSelection(),
+  compositionSpan(),
+  gapCursor(),
+  dropIndicator(),
+  clickBelow(),
+  baseKeymap(),
   notionPaste(),
   callout(),
   table(),
@@ -442,7 +498,7 @@ describe("copied out", () => {
     const before = ed.view.state.doc;
     const { dom, text } = copyAll(ed);
     for (const html of [dom.innerHTML, dom.innerHTML.replace(/ data-pm-slice="[^"]*"/, "")]) {
-      const into = setup(union(basicSetup({ color: { paste: matchPalette(palette) } }), callout(), table(), image), "<p></p>");
+      const into = setup(extension, "<p></p>");
       into.select(1);
       paste(into.view, { "text/html": html, "text/plain": text });
       expect(into.view.state.doc.toJSON()).toEqual(before.toJSON());
@@ -490,7 +546,7 @@ describe("pasted text that needs a closer read", () => {
   });
 
   test("a to-do's block color pastes back with it", () => {
-    const colored = () => basicSetup({ color: { blocks: ["checklist_item"] } });
+    const colored = () => union(doc(), paragraph(), checklist(), color({ blocks: ["checklist_item"] }), clipboard());
     const ed = (current = setup(
       colored(),
       '<div data-node="checklist_item" data-checked="true" data-background="red"><div data-slot="checklist-text">a</div></div>',

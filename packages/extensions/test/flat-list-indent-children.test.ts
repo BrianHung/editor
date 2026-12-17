@@ -1,4 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { indent } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
@@ -15,7 +16,7 @@ test("control: nested lists, Tab on a toggle's summary takes its body along", ()
 });
 
 test("flat lists, Tab on an open toggle's summary takes its body along", () => {
-  const ed = setup(basicSetup({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>x</p></li><li data-list-kind="toggle"><p>tt</p><p>body</p></li></ul>`);
+  const ed = setup(flatListSetup(), `<ul><li data-list-kind="toggle"><p>x</p></li><li data-list-kind="toggle"><p>tt</p><p>body</p></li></ul>`);
   ed.select(8);
   ed.run(indent);
   expect(ed.doc()).toBe('doc(list(paragraph("x"), list(paragraph("tt"), paragraph("body"))))');
