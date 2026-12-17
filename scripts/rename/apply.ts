@@ -48,6 +48,17 @@ const docs = tracked.filter(
     (/(^|\/)README\.md$/.test(f) || f.startsWith("docs/") || f.startsWith("apps/site/content/") || /^[A-Z]+\.md$/.test(f)),
 );
 
+// Other text that names the API: CSS comments, the registry's descriptions, the checks' allowlists. Not
+// test fixtures (documents), generated registry files (apps/demo/public/r: rebuild them) or the lockfile.
+const others = tracked.filter(
+  (f) =>
+    /\.(css|json|mjs|js|yml|yaml|html)$/.test(f) &&
+    !/(^|\/)(fixtures|node_modules|dist|__snapshots__)\//.test(f) &&
+    !f.startsWith("apps/demo/public/r/") &&
+    !f.startsWith("scripts/rename/") &&
+    !/(^|\/)package-lock\.json$/.test(f),
+);
+
 /** One program per distinct set of compiler options, each over the sources its tsconfigs include. */
 function programs(): ts.Program[] {
   const configs = tracked.filter((f) => /(^|\/)tsconfig\.json$/.test(f) && f !== "tsconfig.base.json").map((f) => join(root, f));
@@ -788,8 +799,14 @@ const quotedPattern = pattern(textual.filter((e) => !distinctive(e)).map((e) => 
 
 function renameText(text: string, inImports: boolean): string {
   // `defineBold()` reads `bold()`, and `defineKeymap` reads `keymap.of` but in an import list.
-  let out = text.replace(definePattern, (old) => {
+  let out = text.replace(definePattern, (old, _g, offset: number, whole: string) => {
     const w = written(byOld.get(old) as Entry) as { call: string; imported: string };
+    // A string that is exactly the name is code comparing names (`text === "definePlugin"`): left for a person.
+    const quote = whole[offset - 1];
+    if (keepQuoted && (quote === '"' || quote === "'") && whole[offset + old.length] === quote) {
+      quoted.push(`${old} in ${quote}${old}${quote}`);
+      return old;
+    }
     return inImports ? w.imported : w.call;
   });
   out = out.replace(quotedPattern, (old, _g, offset: number, whole: string) =>
@@ -797,6 +814,11 @@ function renameText(text: string, inImports: boolean): string {
   );
   return out;
 }
+
+/** Exact-name strings left alone, per file (filled while renaming one). */
+let quoted: string[] = [];
+/** Whether to leave exact-name strings: in code, not in data (a JSON allowlist's `"name"`). */
+let keepQuoted = true;
 
 /** The text of a source, with old names renamed in comments, strings and JSX text. */
 function renameComments(file: string, text: string): string {
@@ -856,6 +878,8 @@ function exportedInterfaceHas(type: string, member: string): boolean {
 
 const changed: string[] = [];
 const write = (file: string, before: string, after: string) => {
+  for (const q of new Set(quoted)) report.sites.push(`${rel(file)}: a string names ${q}; the code compares names, so change it by hand`);
+  quoted = [];
   if (after === before) return;
   changed.push(file);
   if (!check) writeFileSync(file, after);
@@ -875,8 +899,9 @@ for (const file of new Set([...sources])) {
   }
   write(file, before, renameComments(file, text));
 }
-for (const f of docs) {
+for (const f of [...docs, ...others]) {
   const file = join(root, f);
+  keepQuoted = /\.(mjs|js|html)$/.test(f);
   const before = readFileSync(file, "utf8");
   write(file, before, renameDoc(before));
 }
