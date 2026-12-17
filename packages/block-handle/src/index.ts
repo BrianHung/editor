@@ -6,7 +6,7 @@ import {
   isDOMElement,
   isRemoteTransaction,
   Priority,
-  type StateEffect,
+  type Effect,
   transactionListeners,
   type TransactionUpdate,
   union,
@@ -43,7 +43,7 @@ function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
 }
 
 /** A transaction of the handle's alone, outside the history. */
-const handleTr = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
+const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
 
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>

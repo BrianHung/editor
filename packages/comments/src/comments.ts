@@ -3,7 +3,7 @@ import {
   defineEffect,
   effectValues,
   isRemoteTransaction,
-  type StateEffect,
+  type Effect,
   transactionListeners,
   type TransactionUpdate,
 } from "@editor-components/core";
@@ -231,7 +231,7 @@ export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
     if (onChange && changedHere(update)) onChange(commentsOf(update.state).comments);
   });
 
-const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: StateEffect<T>) => {
+const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: Effect<T>) => {
   if (!key.getState(state)) return false;
   dispatch?.(skipHistory(addEffects(state.tr, effect)));
   return true;

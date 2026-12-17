@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, isInCode, type StateEffect } from "@editor-components/core";
+import { addEffects, defineEffect, isInCode, type Effect } from "@editor-components/core";
 import { changedMapping, changedRanges, effectsIn, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -269,7 +269,7 @@ class HighlightsView implements PluginView {
   }
 
   /** Bring what loaded into the state, unless Pierre beat it there. */
-  private dispatch(effect: StateEffect<unknown>) {
+  private dispatch(effect: Effect<unknown>) {
     if (!this.destroyed && !this.current?.pierre) this.view.dispatch(addEffects(this.view.state.tr, effect));
   }
 }

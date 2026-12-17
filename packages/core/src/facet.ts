@@ -70,7 +70,7 @@ export function withPriority<E extends Extension>(extension: E, priority: Priori
   return makeExtension({ ...nodeOf(extension), priority });
 }
 
-/** Options for `defineFacet`. */
+/** Options for `Facet.define`. */
 export interface FacetConfig<I, O> {
   /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */
   combine?(inputs: readonly I[]): O;
@@ -104,6 +104,11 @@ export class Facet<I, O = readonly I[]> {
     return this.fallback.value;
   }
 
+  /** Define a new facet: `const completionSources = Facet.define<CompletionSource>()`. */
+  static define<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
+    return new Facet(config.name ?? `facet${++facetCount}`, config);
+  }
+
   /** An extension that adds `value` to the facet. */
   of(value: I): Extension {
     const input = makeExtension({ parts: [{ facet: this, value }], children: null, priority: undefined });
@@ -112,10 +117,8 @@ export class Facet<I, O = readonly I[]> {
   }
 }
 
-/** Define a new facet: `const completionSources = defineFacet<CompletionSource>()`. */
-export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
-  return new Facet(config.name ?? `facet${++facetCount}`, config);
-}
+/** `Facet.define`. */
+export const defineFacet = <I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> => Facet.define(config);
 
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
 const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;

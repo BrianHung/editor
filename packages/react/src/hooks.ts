@@ -9,7 +9,7 @@ import {
   type KeyBindings,
   modeOf,
   Priority,
-  type StateEffectType,
+  type EffectType,
   type TransactionUpdate,
   withPriority,
 } from "@editor-components/core";
@@ -169,7 +169,7 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
  * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
  * with the latest render's closure.
  */
-export function useEffectListener<T>(type: StateEffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");
   const latest = useLatest(listener);
   useIsomorphicLayoutEffect(

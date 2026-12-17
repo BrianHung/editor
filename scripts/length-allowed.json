@@ -36,11 +36,6 @@
       "file": "packages/react/src/styles/tokens.ts",
       "lines": 1210,
       "why": "The component tokens, one table: each a line, data rather than code."
-    },
-    {
-      "file": "packages/code-highlights/src/languages.ts",
-      "lines": 462,
-      "why": "The languages a code block knows, one table: each an entry, data rather than code."
     }
   ]
 }

@@ -8,7 +8,7 @@ import {
   facetValue,
   isRemoteTransaction,
   Priority,
-  type StateEffect,
+  type Effect,
   union,
 } from "@editor-components/core";
 import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
@@ -43,7 +43,7 @@ const setEditing = defineEffect<boolean>();
 const setDismissed = defineEffect<Range | null>();
 
 /** A transaction of the popover's alone, outside the history. */
-const ui = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
+const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
 
 /** The link popover's state, or null in an editor without `defineLinkPopover`. */
 export function linkPopoverOf(state: EditorState): LinkPopoverState | null {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { addEffects, createState, definePlugin, type StateEffect, union } from "@editor-components/core";
+import { addEffects, createState, definePlugin, type Effect, union } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
@@ -151,7 +151,7 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
 test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
   const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
-  const effects: StateEffect<unknown>[] = [];
+  const effects: Effect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
   const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));
   await next();

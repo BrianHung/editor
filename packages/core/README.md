@@ -116,7 +116,7 @@ Something that lives outside the view, such as a controller that drives the edit
 const listeners = new Set<(tr: Transaction) => void>();
 const controller = {
   extension: transactionListeners.of(({ transactions }) => transactions.forEach((tr) => listeners.forEach((listener) => listener(tr)))),
-  onEffect: <T>(type: StateEffectType<T>, fn: (value: T) => void) => {
+  onEffect: <T>(type: EffectType<T>, fn: (value: T) => void) => {
     const hear = (tr: Transaction) => effectValues(tr, type).forEach(fn);
     listeners.add(hear);
     return () => listeners.delete(hear);

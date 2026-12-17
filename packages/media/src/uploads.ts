@@ -1,4 +1,4 @@
-import { addEffects, allowDocChange, facetValue, type StateEffect } from "@editor-components/core";
+import { addEffects, allowDocChange, facetValue, type Effect } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
@@ -64,7 +64,7 @@ const nothingSaid = (): Said => ({ progress: new Map(), shapes: new Map(), faile
  */
 interface Batch {
   tr: Transaction;
-  effects: StateEffect<unknown>[];
+  effects: Effect<unknown>[];
   replaced: { pos: number; attrs: Record<string, unknown> }[];
 }
 

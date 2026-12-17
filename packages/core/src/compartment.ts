@@ -71,5 +71,5 @@ export class Compartment {
   }
 }
 
-/** A new compartment. */
+/** `new Compartment(name)`. */
 export const defineCompartment = (name?: string): Compartment => new Compartment(name);
