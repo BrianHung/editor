@@ -76,6 +76,13 @@ export interface Binding {
   page?: boolean;
   /** Whether peers split, join and format across blocks: false where the binding can't keep up with that. */
   blocks?: boolean;
+  /** Whether peers put in images, whose address bookkeeping writes: false where the binding can't hold one inline. */
+  images?: boolean;
+  /**
+   * Whether the binding writes a split or a join as text copied to another block, so that edits at
+   * once can leave it twice on the page (docs/upstream/prosemirror-bindings-block-copies.md).
+   */
+  copies?: boolean;
   peers(count: number): Peer[];
 }
 
@@ -86,8 +93,24 @@ function viewOf(extension: Extension, content: Node | string) {
   return { view, destroy: () => (view.destroy(), place.remove()) };
 }
 
+/** What an image holds until its upload resolves, when the editor writes its address on its own. */
+const PENDING = "pending";
+
+/** An inline image, as an upload puts in: Automerge's schema has its own. */
+const defineImages = () =>
+  defineNodes({
+    image: {
+      inline: true,
+      group: "inline",
+      atom: true,
+      attrs: { src: { default: PENDING } },
+      toDOM: (node) => ["img", { src: node.attrs.src }],
+      parseDOM: [{ tag: "img[src]", getAttrs: (dom) => ({ src: dom.getAttribute("src") }) }],
+    },
+  });
+
 /** The page's features that merge, beside text: flat lists with plain items, suggestions, and each peer's comments. */
-const pageFeatures = () => union(defineBasicExtension({ lists: "flat" }), defineMode(), defineSuggestions(), defineComments());
+const pageFeatures = () => union(defineBasicExtension({ lists: "flat" }), defineImages(), defineMode(), defineSuggestions(), defineComments());
 /** A toggle holding a line and an item, which outdenting the line leaves a plain item. */
 const PAGE_START = '<p>One two</p><div data-list-kind="toggle"><p>Three</p><p>Body</p><div data-list-kind="bullet"><p>Deep</p></div></div><p>Four</p>';
 
@@ -95,6 +118,7 @@ const PAGE_START = '<p>One two</p><div data-list-kind="toggle"><p>Three</p><p>Bo
 const yjsWith = (name: string, extension: () => Extension, start: string, page = false): Binding => ({
   name,
   page,
+  copies: true,
   peers(count) {
     const schema = createState(extension()).schema;
     const seed = new Y.Doc();
@@ -123,13 +147,14 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
   },
 });
 
-export const yjs = yjsWith("Yjs", () => union(defineBasicExtension(), defineBlockIds()), START);
+export const yjs = yjsWith("Yjs", () => union(defineBasicExtension(), defineImages(), defineBlockIds()), START);
 export const yjsPage = yjsWith("Yjs page", () => union(pageFeatures(), defineBlockIds()), PAGE_START, true);
 
 /** Loro, its peers' editors made with `extension`, from `start`. */
 const loroWith = (name: string, extension: () => Extension, start: string, page = false): Binding => ({
   name,
   page,
+  copies: true,
   peers(count) {
     const schema = createState(extension()).schema;
     const seed: LoroDocType = new LoroDoc();
@@ -157,7 +182,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
   },
 });
 
-export const loro = loroWith("Loro", () => defineBasicExtension(), START);
+export const loro = loroWith("Loro", () => union(defineBasicExtension(), defineImages()), START);
 export const loroPage = loroWith("Loro page", pageFeatures, PAGE_START, true);
 
 type Text = { text: string };
@@ -201,6 +226,9 @@ export const automerge: Binding = {
   // in two paragraphs as one, and writes a mark across blocks as an invalid list. (What it draws of
   // another peer's change, defineAutomergeSync checks against the replica.)
   blocks: false,
+  // Its schema's image is an embed, which it reads back from the replica as a block of its own
+  // (isAmgBlock), not the inline image the editor put in.
+  images: false,
   peers(count) {
     const { schema } = basicSchemaAdapter;
     const seed = schema.node("doc", null, [
@@ -238,7 +266,9 @@ const KINDS: [string, number][] = [
   ["redo", 2],
   ["flip", 2],
   ["move", 2],
-  ["bookkeep", 2],
+  ["image", 2],
+  ["bookkeep", 3],
+  ["tag", 1],
   ["send", 6],
   ["deliver", 8],
 ];
@@ -266,21 +296,34 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** How many of `letter` the document has. */
 const countOf = (doc: Node, letter: string) => doc.textContent.split(letter).length - 1;
 
-/** How many textblocks `doc` has. */
-function textblocks(doc: Node): number {
-  let count = 0;
-  doc.descendants((node) => void (node.isTextblock && count++));
-  return count;
+/** The lines of `content` among `tags`, the ones bookkeeping wrote (`z<n>z`, which no peer types). */
+const tagsIn = (content: Node | Slice, tags: ReadonlySet<string>) => new Set(linesOf(content).filter((line) => tags.has(line)));
+
+const linesOf = (content: Node | Slice) => content.content.textBetween(0, content.content.size, "\n").split("\n");
+
+/** The text of `doc` but what is suggested for insertion, which repeats the text it would replace. */
+function standing(doc: Node): string {
+  let text = "";
+  doc.descendants((node) => {
+    if (node.marks.some((mark) => mark.type.name === "insertion")) return false;
+    if (node.isText) text += node.text;
+    else if (node.isBlock) text += "\n";
+    return true;
+  });
+  return text;
 }
 
-/** The lines of `content` among `tags`, the ones bookkeeping wrote (`z<n>z`, which no peer types). */
-const tagsIn = (content: Node | Slice, tags: ReadonlySet<string>) =>
-  new Set(
-    content.content
-      .textBetween(0, content.content.size, "\n")
-      .split("\n")
-      .filter((line) => tags.has(line)),
-  );
+/** The images in `doc` and their positions. */
+function imagesIn(doc: Node): { node: Node; pos: number }[] {
+  const images: { node: Node; pos: number }[] = [];
+  doc.descendants((node, pos) => void (node.type.name === "image" && images.push({ node, pos })));
+  return images;
+}
+
+/** How many of `text`'s characters are `z` and how many are digits: only bookkeeping writes either. */
+function tagCharacters(text: string): [number, number] {
+  return [text.match(/z/g)?.length ?? 0, text.match(/\d/g)?.length ?? 0];
+}
 
 /**
  * Runs `actions` on `count` peers joined through `binding`: each edits on its own copy, sends what it
@@ -289,10 +332,47 @@ const tagsIn = (content: Node | Slice, tags: ReadonlySet<string>) =>
  */
 export async function executeCollab(binding: Binding, count: number, actions: Action[]) {
   const peers = binding.peers(count);
-  // The tags each peer moved out of the page, which its undo and redo must never bring back.
-  const movedOut = peers.map(() => new Set<string>());
-  // The tags bookkeeping wrote: a line a peer has since edited (deleted a digit of) is no tag.
+  // What each peer moved to another page, which stays there: none of it may show on this one too.
+  const elsewhere = peers.map((): string[] => []);
+  // The tags bookkeeping wrote as lines: one a peer has since edited (deleted a digit of) is no tag.
   const written = new Set<string>();
+  // The addresses it wrote on images.
+  const addresses = new Set<string>();
+  // No character bookkeeping wrote shows twice across this peer's page and the pages it moved blocks to.
+  /** How many characters only bookkeeping writes show twice across `doc` and the pages peer `who` moved blocks to. */
+  const twice = (who: number, doc: Node) => {
+    const here = tagCharacters(standing(doc));
+    const there = tagCharacters(elsewhere[who]!.join("\n"));
+    const most = tagCharacters([...written].join(""));
+    return here.reduce((sum, n, i) => sum + Math.max(0, n + there[i]! - most[i]!), 0);
+  };
+  // Nothing bookkeeping wrote shows twice across a peer's pages: an undo never brings back what was
+  // moved away, nor anything else. A binding that copies (`copies`) can leave text twice when edits
+  // made at once meet; there only what an undo or redo adds is checked, and the rest is upstream's.
+  const checkUnique = (who: number, was?: Node) => {
+    const doc = peers[who]!.view.state.doc;
+    const allowed = binding.copies ? (was ? twice(who, was) : Number.POSITIVE_INFINITY) : 0;
+    if (twice(who, doc) > allowed) throw new Error(`peer ${who}'s pages hold bookkeeping twice:\n${doc}\nelsewhere: ${JSON.stringify(elsewhere[who])}`);
+  };
+  /** Checks what an undo or redo of peer `who` did to the page it had (`was`). */
+  const checkHistory = (kind: "undo" | "redo", who: number, was: Node) => {
+    const now = peers[who]!.view.state.doc;
+    // An undo takes back this peer's own edits: another's text can come back (this peer had deleted it), never go.
+    const others = LETTERS.slice(0, count).filter((_, i) => i !== who);
+    const [before, after] = [was, now].map((doc) => others.map((letter) => countOf(doc, letter)));
+    if (kind === "undo" && after!.some((n, i) => n < before![i]!))
+      throw new Error(`peer ${who}'s undo took away another peer's text: ${others.join(",")} ${before} -> ${after}\n${now}`);
+    // Nor bookkeeping, which no history holds. A redo may: a deletion redone over the range it took
+    // takes what was written there since.
+    const kept = tagsIn(now, written);
+    const unkept = [...tagsIn(was, written)].filter((tag) => !kept.has(tag));
+    if (kind === "undo" && unkept.length) throw new Error(`peer ${who}'s undo took back bookkeeping: ${unkept}\n${now}`);
+    // Nor an address written on an image, unless the image goes with it.
+    const has = (doc: Node) => imagesIn(doc).filter(({ node }) => addresses.has(node.attrs.src));
+    const gone = has(was).length - has(now).length;
+    if (gone > Math.max(0, imagesIn(was).length - imagesIn(now).length)) throw new Error(`peer ${who}'s ${kind} took back an image's address:\n${was}\n${now}`);
+    checkUnique(who, was);
+  };
   // Messages sent and not yet delivered: to whom, and what.
   const network: { to: number; update: unknown }[] = [];
   const send = (from: number) => {
@@ -343,42 +423,28 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
           }
           case "undo":
           case "redo": {
-            const others = LETTERS.slice(0, count).filter((_, i) => i !== who);
             const was = view.state.doc;
-            const before = others.map((letter) => countOf(was, letter));
-            const tagged = tagsIn(was, written);
             (kind === "undo" ? peer.undo : peer.redo)(view.state, view.dispatch, view);
             await settle();
-            const after = others.map((letter) => countOf(view.state.doc, letter));
-            const tags = tagsIn(view.state.doc, written);
-            // An undo takes back this peer's own edits: another's text can come back (this peer had deleted it), never go.
-            if (kind === "undo" && after.some((n, i) => n < before[i]!))
-              throw new Error(`peer ${who}'s undo took away another peer's text: ${others.join(",")} ${before} -> ${after}\n${view.state.doc}`);
-            // Nor bookkeeping, which no history holds, unless it goes with a block the undo took away
-            // (Loro undoes a split by taking away the block it made). A redo may: a deletion redone
-            // over the range it took takes what was written there since.
-            const joined = textblocks(view.state.doc) < textblocks(was);
-            const unkept = [...tagged].filter((tag) => !tags.has(tag));
-            if (kind === "undo" && unkept.length && !joined) throw new Error(`peer ${who}'s undo took back bookkeeping: ${unkept}\n${view.state.doc}`);
-            // And what this peer moved to another page stays there, unless it was the half of a split
-            // the undo joins back: a binding's undo of a split puts the text back where it was.
-            const back = [...tags].filter((tag) => movedOut[who]!.has(tag) && !tagged.has(tag));
-            if (back.length && !joined) throw new Error(`peer ${who}'s ${kind} brought back blocks it had moved out: ${back}\n${view.state.doc}`);
+            checkHistory(kind, who, was);
             break;
           }
           case "flip": {
             // An undo and its redo, nothing arriving between: the page reads as it did.
-            const before = view.state.doc.textContent;
+            const before = view.state.doc;
             if (!peer.undo(view.state, view.dispatch, view)) break;
             await settle();
-            // prosemirror-history spends an undo whose edit a move took away on nothing, and keeps
-            // no redo for it: the redo then is of the one before.
-            if (view.state.doc.textContent === before) break;
+            checkHistory("undo", who, before);
+            const undone = view.state.doc;
             peer.redo(view.state, view.dispatch, view);
             await settle();
-            if (view.state.doc.textContent !== before)
+            checkHistory("redo", who, undone);
+            // prosemirror-history spends an undo whose edit a move took away on nothing and keeps no
+            // redo for it, so the redo is of the step before: only an undo that changed the page has
+            // its own to put it back.
+            if (undone.textContent !== before.textContent && view.state.doc.textContent !== before.textContent)
               throw new Error(
-                `peer ${who}'s redo didn't put back what its undo took: ${JSON.stringify(before)} -> ${JSON.stringify(view.state.doc.textContent)}`,
+                `peer ${who}'s redo didn't put back what its undo took: ${JSON.stringify(before.textContent)} -> ${JSON.stringify(view.state.doc.textContent)}`,
               );
             break;
           }
@@ -388,14 +454,30 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const $block = doc.resolve(pos(b));
             const from = $block.before(1);
             const to = $block.after(1);
-            for (const tag of tagsIn(doc.slice(from, to), written)) movedOut[who]!.add(tag);
+            elsewhere[who]!.push(linesOf(doc.slice(from, to)).join("\n"));
             view.dispatch(directEdit(skipHistory(view.state.tr.delete(from, to))));
             break;
           }
+          case "image": {
+            const at = pos(b);
+            const { image } = view.state.schema.nodes;
+            if (image && binding.images !== false && doc.resolve(at).parent.inlineContent)
+              view.dispatch(view.state.tr.insert(at, image.create({ src: PENDING })));
+            break;
+          }
           case "bookkeep": {
-            // A write the editor makes on its own (a block an upload resolves to): every mode lets it in
-            // as it is, and no undo takes it back. At the end of the page, so that no edit of anyone's
-            // own surrounds it, which an undo of that edit would take back with it, in any history.
+            // An upload resolving: the editor writes the image's address on its own, wherever the
+            // peers' edits are around it. Every mode lets it in as it is, and no undo takes it back.
+            const images = imagesIn(doc);
+            const target = images[Math.floor(b * images.length)];
+            if (!target) break;
+            addresses.add(`u${index}`);
+            view.dispatch(bookkeeping(view.state.tr.setNodeMarkup(target.pos, undefined, { ...target.node.attrs, src: `u${index}` })));
+            break;
+          }
+          case "tag": {
+            // Text the editor writes on its own, a block at the end of the page, which edits split,
+            // move and undo: no undo takes it back, nor shows it twice.
             const { paragraph } = view.state.schema.nodes;
             written.add(`z${index}z`);
             view.dispatch(bookkeeping(view.state.tr.insert(doc.content.size, paragraph!.create(null, view.state.schema.text(`z${index}z`)))));
@@ -453,6 +535,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
     for (const [i, { view, held }] of peers.entries())
       if (json(view.state.doc) !== json(held()))
         throw new Error(`${binding.name}: peer ${i} shows what its replica doesn't hold:\n${view.state.doc}\n${held()}\n${difference(view.state.doc, held())}`);
+    for (let who = 0; who < count; who++) checkUnique(who);
     const [first, ...rest] = peers.map((peer) => peer.view.state.doc);
     for (const [i, doc] of rest.entries())
       if (json(doc) !== json(first!))
