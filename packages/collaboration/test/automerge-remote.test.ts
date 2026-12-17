@@ -53,8 +53,8 @@ test("with automergeSync, another peer's Automerge change is known as remote, an
   const reported: unknown[] = [];
   const remoteSeen: boolean[] = [];
   const extension = union(
-    nodeSpecs.of(nodes),
-    markSpecs.of(marks),
+    nodeSpecs.of(nodes.toObject()),
+    markSpecs.of(marks.toObject()),
     automergeSync({ handle, path, adapter: basicSchemaAdapter }),
     automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
     comments({ onChange: (comments) => void reported.push(comments) }),

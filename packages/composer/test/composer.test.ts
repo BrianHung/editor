@@ -80,7 +80,7 @@ type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { ed
 const settings = Compartment.define();
 let shown: ComposerConfig = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
-const configure = (config: ComposerConfig) => settings.swap(composerConfig.of((shown = { ...shown, ...config })));
+const configure = (config: ComposerConfig) => settings.reconfigure(composerConfig.of((shown = { ...shown, ...config })));
 
 /** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
@@ -548,11 +548,11 @@ test("composerConfig swapped in a compartment sets the edit mode and the placeho
   const placeholder = () => view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder") ?? null;
   expect(placeholder()).toBeNull();
   const general = composerConfig.of({ placeholder: "Message #general" });
-  expect(run(settings.swap(general))).toBe(true);
+  expect(run(settings.reconfigure(general))).toBe(true);
   expect(placeholder()).toBe("Message #general");
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
   // The same again changes nothing, so it doesn't apply.
-  expect(settings.swap(general)(view.state)).toBe(false);
+  expect(settings.reconfigure(general)(view.state)).toBe(false);
   shown = { placeholder: "Message #general" };
   run(configure({ editing: true }));
   expect(composerOf(view.state)).toMatchObject({ editing: true, placeholder: "Message #general" });

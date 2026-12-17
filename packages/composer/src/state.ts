@@ -47,16 +47,19 @@ export const recalling = Effect.define<number | null>();
  */
 export const sendRule = Facet.define<SendRule>({ name: "sendRules" });
 
+const first = <T>(higher: T): T => higher;
+
 /**
  * What the app shows the box as: whether it edits a message already sent, its placeholder, and
  * whether a reply is streaming. Each field is the first (highest) input's that sets it. Give the
  * values to `composer`, or hold them in a compartment of your own to change them while the
- * editor runs: `settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`,
+ * editor runs: `settings.reconfigure(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
 export const composerConfig = Facet.define<ComposerConfig, Filled<ComposerConfig>>({
   name: "composerConfig",
-  combine: (inputs) => combineConfig(inputs, { editing: false, placeholder: null, streaming: false }),
+  // `Composer.Root`'s props, and an app's own compartment, set what `composer`'s options set too: the higher wins.
+  combine: (inputs) => combineConfig(inputs, { editing: false, placeholder: null, streaming: false }, { editing: first, placeholder: first, streaming: first }),
 });
 
 /** The settings `Composer.Root` swaps in from its props, ahead of `composer`'s own. */

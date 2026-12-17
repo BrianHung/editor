@@ -27,8 +27,16 @@ export interface AutocompleteOptions {
 /** The options besides the sources, each set. */
 export type Config = Filled<Omit<AutocompleteOptions, "sources">>;
 
+const first = <T>(higher: T): T => higher;
+
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
 export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
   name: "autocompleteConfig",
-  combine: (inputs) => combineConfig(inputs, { activateOnTyping: true, closeOnBlur: true, submenuKeys: false, announce: defaultAnnouncements }),
+  // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
+  combine: (inputs) =>
+    combineConfig(
+      inputs,
+      { activateOnTyping: true, closeOnBlur: true, submenuKeys: false, announce: defaultAnnouncements },
+      { activateOnTyping: first, closeOnBlur: first, submenuKeys: first, announce: first },
+    ),
 });

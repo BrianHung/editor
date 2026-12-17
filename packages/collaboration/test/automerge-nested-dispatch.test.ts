@@ -54,8 +54,8 @@ test("an edit dispatched while another peer's Automerge change is drawn is this 
   view = new EditorView(document.createElement("div"), {
     state: createState(
       union(
-        nodeSpecs.of(nodes),
-        markSpecs.of(marks),
+        nodeSpecs.of(nodes.toObject()),
+        markSpecs.of(marks.toObject()),
         automergeSync({ handle, path, adapter: basicSchemaAdapter }),
         plugins.of(answering),
         transactionListener.of(({ transactions, state }) => {

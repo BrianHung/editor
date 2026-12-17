@@ -577,14 +577,14 @@ test("Composer.Root and useComposer need composer in the editor", () => {
         <State />
       </Editor.Root>,
     ),
-  ).toThrow(/defineComposer/);
+  ).toThrow(/put composer\(\) in the editor/);
   expect(() =>
     render(
       <Editor.Root extension={extension}>
         <Composer.Root />
       </Editor.Root>,
     ),
-  ).toThrow(/defineComposer/);
+  ).toThrow(/put composer\(\) in the editor/);
 });
 
 /** A send button of the page's own, outside the box. */

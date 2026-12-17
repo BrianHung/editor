@@ -244,7 +244,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
   view.dispatch(Effect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  slot.swap(defineUploadPresence(second.presence))(view.state, view.dispatch);
+  slot.reconfigure(defineUploadPresence(second.presence))(view.state, view.dispatch);
   await flush();
   for (const listener of second.listeners) listener();
   await flush();

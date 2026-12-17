@@ -43,8 +43,8 @@ test("another person's Automerge cursors are drawn where they point, and this ed
 
   const { nodes, marks } = schema.spec;
   const extension = union(
-    nodeSpecs.of(nodes),
-    markSpecs.of(marks),
+    nodeSpecs.of(nodes.toObject()),
+    markSpecs.of(marks.toObject()),
     automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
   );
   current = setup(extension, "<p>Hello world</p>");
@@ -73,7 +73,11 @@ test("a peer with no user or cursor is named by its id, with no position; blur w
   const { presence: p, sent, emit } = presence({ "peer-bob-1234": {} });
   const { nodes, marks } = schema.spec;
   current = setup(
-    union(nodeSpecs.of(nodes), markSpecs.of(marks), automergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p })),
+    union(
+      nodeSpecs.of(nodes.toObject()),
+      markSpecs.of(marks.toObject()),
+      automergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p }),
+    ),
     "<p>Hi</p>",
   );
   const { view } = current;

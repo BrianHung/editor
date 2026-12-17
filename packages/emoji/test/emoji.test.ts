@@ -147,16 +147,16 @@ test("options swapped in say how the : list offers emoji over the source's own, 
   const { type, view, press } = editor();
   const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
   const two = completionOptions.of({ limit: 2 });
-  expect(listOptions.swap(two)(view.state)).toBe(true);
-  listOptions.swap(two)(view.state, view.dispatch);
+  expect(listOptions.reconfigure(two)(view.state)).toBe(true);
+  listOptions.reconfigure(two)(view.state, view.dispatch);
   // The same again changes nothing, so it doesn't apply.
-  expect(listOptions.swap(two)(view.state)).toBe(false);
+  expect(listOptions.reconfigure(two)(view.state)).toBe(false);
   type("hi :smi");
   await settle();
   expect(labels()).toHaveLength(2);
   press("Escape");
   // Left out, an option is the source's own again: three, from `defineEmojiCompletions({ limit: 3 })`.
-  listOptions.swap(completionOptions.of({ minQuery: 1 }))(view.state, view.dispatch);
+  listOptions.reconfigure(completionOptions.of({ minQuery: 1 }))(view.state, view.dispatch);
   type(" :s");
   await settle();
   expect(labels()).toHaveLength(3);
