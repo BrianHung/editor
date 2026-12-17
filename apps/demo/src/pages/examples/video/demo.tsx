@@ -6,9 +6,9 @@ import { Editor } from "@editor-components/react";
 import { defineVideo } from "@editor-components/media";
 import { defineVideoViews } from "@editor-components/media/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
-import { loom } from "@/components/ui/embed-provider-loom";
-import { vimeo } from "@/components/ui/embed-provider-vimeo";
-import { youtube } from "@/components/ui/embed-provider-youtube";
+import { loom } from "@/lib/embed-provider-loom";
+import { vimeo } from "@/lib/embed-provider-vimeo";
+import { youtube } from "@/lib/embed-provider-youtube";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { VideoControls } from "@/components/ui/video-controls";
 

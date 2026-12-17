@@ -1,8 +1,9 @@
 "use client";
 
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { useColumnResize } from "@editor-components/columns/react";
 import { usePortalContainer } from "@editor-components/react";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 export interface ColumnControlsProps {
@@ -18,9 +19,9 @@ export function ColumnControls({ className }: ColumnControlsProps) {
   const resize = useColumnResize();
   const container = usePortalContainer();
   return (
-    <Popover.Root open={resize.open}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
+    <Popover open={resize.open}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner
           anchor={resize.anchor}
           side="bottom"
           // Over the gap, not under it: as tall as the row and as wide as the gap.
@@ -28,7 +29,7 @@ export function ColumnControls({ className }: ColumnControlsProps) {
           collisionAvoidance={{ side: "none", align: "none" }}
           className="z-20"
         >
-          <Popover.Popup
+          <PopoverPrimitive.Popup
             {...resize.handleProps}
             initialFocus={false}
             finalFocus={false}
@@ -38,10 +39,10 @@ export function ColumnControls({ className }: ColumnControlsProps) {
               className,
             )}
           >
-            <span className="h-full w-[var(--editor-column-resize-width,4px)] bg-[var(--editor-column-resize-color)]" />
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+            <span data-slot="column-resize-line" className="h-full w-[var(--editor-column-resize-width,4px)] bg-[var(--editor-column-resize-color)]" />
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }

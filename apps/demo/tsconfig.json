@@ -8,6 +8,7 @@
       "@/registry/*": ["./registry/*"],
       "@/components/ui/*": ["./registry/*", "./src/components/ui/*"],
       "@/components/*": ["./registry/*", "./src/components/*"],
+      "@/lib/*": ["./registry/*", "./src/lib/*"],
       "@/*": ["./src/*"]
     }
   },

@@ -1,13 +1,16 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { defineFileViews, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePortalContainer } from "@editor-components/react";
-import { type FormEvent, forwardRef, useCallback, useRef, useState } from "react";
+import { type FormEvent, type Ref, useCallback, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { MediaLinkForm, MediaPicker, MediaUploadButton, mediaButton, mediaField, mediaPrimary, mediaSurface } from "@/components/ui/media-controls";
+import { Input } from "@/components/ui/input";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The file's name, in a field under its row: Enter saves, Escape leaves it as it was. */
@@ -30,20 +33,26 @@ function RenamePopover({
     onOpenChange(false);
   };
   return (
-    <Popover.Root
+    <Popover
       open={open}
       onOpenChange={(next) => {
         if (next) setName(file.name);
         onOpenChange(next);
       }}
     >
-      <Popover.Portal container={container}>
-        <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={4} collisionPadding={8} className="z-50">
-          <Popover.Popup aria-label="Rename file" finalFocus={false} className={cn("w-72 p-2 font-editor text-sm", mediaSurface)}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner anchor={anchor} side="bottom" align="start" sideOffset={4} collisionPadding={8} className="z-50">
+          <PopoverPrimitive.Popup
+            data-slot="file-rename"
+            aria-label="Rename file"
+            finalFocus={false}
+            className={cn("w-72 p-2 font-editor text-sm", mediaSurface)}
+          >
             <form className="flex items-center gap-2" onSubmit={submit}>
               <Field.Root className="flex-1">
                 <Field.Label className="sr-only">Name</Field.Label>
                 <Field.Control
+                  render={<Input />}
                   ref={(input: HTMLInputElement | null) => {
                     input?.focus({ preventScroll: true });
                     input?.select();
@@ -53,14 +62,14 @@ function RenamePopover({
                   className={mediaField}
                 />
               </Field.Root>
-              <button type="submit" className={mediaPrimary}>
+              <Button type="submit" className={mediaPrimary}>
                 Save
-              </button>
+              </Button>
             </form>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }
 
@@ -77,6 +86,7 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
     <>
       <EditorMenu>
         <EditorMenuTrigger
+          render={<Button variant="ghost" />}
           aria-label={`Actions for ${file.name}`}
           className={cn(
             mediaButton,
@@ -127,7 +137,7 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
  * button that opens its picker. On `@editor-components/media/react`'s hook and `MediaBlock`'s parts,
  * drawn by `@editor-components/media/styles.css` and the --editor-file-* tokens.
  */
-export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(function FileBlock({ nodeProps: _, children: __, ...props }, ref) {
+export function FileBlock({ nodeProps: _, children: __, ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTMLElement> | undefined }) {
   const frame = useRef<HTMLDivElement>(null);
   const anchor = useCallback(() => frame.current, []);
   return (
@@ -139,7 +149,7 @@ export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(functio
       </MediaBlock.Frame>
     </MediaBlock.Root>
   );
-});
+}
 
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
 export function FilePicker({ className }: { className?: string | undefined }) {

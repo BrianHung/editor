@@ -1,9 +1,13 @@
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { linkAt, normalizeHref } from "@editor-components/extensions/link";
 import { editLink } from "@editor-components/link-popover";
 import { useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
-import { type FormEvent, useMemo, useRef, useState } from "react";
+import { type ComponentProps, type FormEvent, useId, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 /** What the dialog edits: the text it links, where that is, and where the link goes now. */
 interface Draft {
@@ -13,9 +17,27 @@ interface Draft {
   href: string;
 }
 
+/** A field over your `Input`. */
 const field =
-  "h-9 w-full rounded-[8px] border border-(--editor-border) bg-transparent px-3 text-[15px] text-(--editor-foreground) outline-none focus:border-(--editor-focus-ring) focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--editor-focus-ring)_30%,transparent)]";
-const button = "h-9 rounded-[8px] px-3 font-bold text-[15px] disabled:opacity-40";
+  "h-9 rounded-[8px] border-(--editor-border) bg-transparent px-3 py-0 text-[15px] text-(--editor-foreground) focus:border-(--editor-focus-ring) focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--editor-focus-ring)_30%,transparent)] focus-visible:border-(--editor-focus-ring) focus-visible:ring-0 md:text-[15px] dark:bg-transparent";
+/** Cancel and Save over your `Button`. */
+const button = "h-9 gap-0 rounded-[8px] px-3 font-bold text-[15px] disabled:opacity-40";
+const cancel = cn(
+  button,
+  "border-(--editor-border) bg-transparent hover:bg-transparent dark:border-(--editor-border) dark:bg-transparent dark:hover:bg-transparent",
+);
+const save = cn(button, "border-0 bg-(--editor-accent) text-white hover:bg-(--editor-accent)");
+
+/** A labelled field of the dialog, over your `Input`. */
+function LinkField({ label, ...props }: ComponentProps<typeof Input> & { label: string }) {
+  const id = useId();
+  return (
+    <label htmlFor={id} data-slot="link-dialog-field" className="flex flex-col gap-2 font-bold text-[15px]">
+      {label}
+      <Input id={id} className={field} {...props} />
+    </label>
+  );
+}
 
 /**
  * "Add link" as a dialog rather than a popover by the text: `editLink` (⌘K, or wherever it is bound,
@@ -45,7 +67,7 @@ export function LinkDialog() {
     ),
   );
   const href = draft ? normalizeHref(draft.href) : null;
-  const save = (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
     const type = view?.state.schema.marks.link;
     if (!view || !draft || !href || !type) return;
@@ -55,41 +77,39 @@ export function LinkDialog() {
     setDraft(null);
   };
   return (
-    <Dialog.Root open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
-      <Dialog.Portal container={container}>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40" />
-        <Dialog.Popup
+    <Dialog open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
+      <DialogPrimitive.Portal container={container}>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40" />
+        <DialogPrimitive.Popup
           initialFocus={address}
           finalFocus={() => view?.dom ?? true}
+          data-slot="link-dialog"
           className="fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-(--editor-menu-background) p-7 text-(--editor-foreground) shadow-(--editor-menu-shadow) outline-none"
         >
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <Dialog.Title className="font-bold text-[22px] leading-7">Add link</Dialog.Title>
-            <Dialog.Close
+          <div data-slot="link-dialog-header" className="mb-5 flex items-center justify-between gap-3">
+            <DialogPrimitive.Title className="font-bold text-[22px] leading-7">Add link</DialogPrimitive.Title>
+            <DialogPrimitive.Close
+              render={<Button variant="ghost" />}
               aria-label="Close"
-              className="-my-1 -mr-2 flex size-9 flex-none items-center justify-center rounded-[8px] text-(--editor-muted) outline-none hover:bg-(--editor-menu-highlight) hover:text-(--editor-foreground) focus-visible:shadow-[0_0_0_2px_var(--editor-focus-ring)]"
+              className="-my-1 -mr-2 size-9 flex-none rounded-[8px] border-0 p-0 text-(--editor-muted) hover:bg-(--editor-menu-highlight) hover:text-(--editor-foreground) focus-visible:shadow-[0_0_0_2px_var(--editor-focus-ring)] focus-visible:ring-0 dark:hover:bg-(--editor-menu-highlight)"
             >
               <EditorIcons.close aria-hidden className="size-4" />
-            </Dialog.Close>
+            </DialogPrimitive.Close>
           </div>
-          <form onSubmit={save} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-2 font-bold text-[15px]">
-              Text
-              <input className={field} value={draft?.text ?? ""} onChange={(e) => draft && setDraft({ ...draft, text: e.target.value })} />
-            </label>
-            <label className="flex flex-col gap-2 font-bold text-[15px]">
-              Link
-              <input ref={address} className={field} value={draft?.href ?? ""} onChange={(e) => draft && setDraft({ ...draft, href: e.target.value })} />
-            </label>
+          <form onSubmit={submit} className="flex flex-col gap-4">
+            <LinkField label="Text" value={draft?.text ?? ""} onChange={(e) => draft && setDraft({ ...draft, text: e.target.value })} />
+            <LinkField label="Link" ref={address} value={draft?.href ?? ""} onChange={(e) => draft && setDraft({ ...draft, href: e.target.value })} />
             <div className="mt-2 flex justify-end gap-3">
-              <Dialog.Close className={`${button} border border-(--editor-border)`}>Cancel</Dialog.Close>
-              <button type="submit" disabled={!href} className={`${button} bg-(--editor-accent) text-white`}>
+              <DialogPrimitive.Close render={<Button variant="outline" />} className={cancel}>
+                Cancel
+              </DialogPrimitive.Close>
+              <Button type="submit" disabled={!href} className={save}>
                 Save
-              </button>
+              </Button>
             </div>
           </form>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </Dialog>
   );
 }

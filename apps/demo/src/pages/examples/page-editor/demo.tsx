@@ -2,7 +2,7 @@ import { addComment, defineComments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
 import { useState } from "react";
 import { definePage, PageEditor } from "@/components/page-editor";
-import { providers } from "@/components/ui/embed-providers";
+import { providers } from "@/lib/embed-providers";
 import type { MentionSection } from "@/components/ui/mention-menu";
 
 // `@` offers days first (@today, @next friday, @dec 25), then these people and pages.

@@ -3,7 +3,7 @@
     {
       "file": "apps/demo/registry/link-popover.tsx",
       "name": "EditWithSuggestions",
-      "lines": 88,
+      "lines": 89,
       "why": "A field over its suggestion list, both reading one highlighted row; each row is its own part (SuggestionRow)."
     },
     {
@@ -35,6 +35,11 @@
       "file": "packages/code-highlights/src/languages.ts",
       "lines": 462,
       "why": "The languages a code block knows, one table: each an entry, data rather than code."
+    },
+    {
+      "file": "apps/demo/registry/media-controls.tsx",
+      "lines": 498,
+      "why": "One registry item is one file, as shadcn's are: a media block's toolbar and its buttons, and the picker with its tabs, link form and upload button."
     },
     {
       "file": "apps/demo/registry/block-menu-sections.tsx",

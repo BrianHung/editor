@@ -1,7 +1,6 @@
 "use client";
 
-import { Checkbox } from "@base-ui/react/checkbox";
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/media/react";
 import { usePortalContainer } from "@editor-components/react";
@@ -21,8 +20,12 @@ import {
   mediaPrimary,
   mediaSurface,
 } from "@/components/ui/media-controls";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The text alternative: a field, or "decorative" for an image that adds nothing to the words around it. */
@@ -30,11 +33,11 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
   const id = useId();
   const decorative = alt === "";
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-slot="image-alt-field" className="flex flex-col gap-1.5">
       <label htmlFor={`${id}-alt`} className="font-medium text-xs">
         Alt text
       </label>
-      <input
+      <Input
         id={`${id}-alt`}
         className={mediaField}
         value={alt ?? ""}
@@ -46,17 +49,13 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
       <p id={`${id}-hint`} className="text-editor-menu-muted text-xs leading-snug">
         What the image shows, for people who can't see it.
       </p>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: Base UI's Checkbox renders the input this labels. */}
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: your Checkbox renders the input this labels. */}
       <label className="flex items-center gap-2 text-xs">
-        <Checkbox.Root
+        <Checkbox
           checked={decorative}
           onCheckedChange={(checked) => onAltChange(checked ? "" : null)}
-          className="flex size-4 items-center justify-center rounded-[4px] border border-editor-menu-border outline-none focus-visible:editor-focus-ring data-checked:border-primary data-checked:bg-primary"
-        >
-          <Checkbox.Indicator>
-            <EditorIcons.check className="size-2.5 text-primary-foreground" />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
+          className="border-editor-menu-border dark:bg-transparent"
+        />
         Decorative: screen readers skip it
       </label>
     </div>
@@ -106,7 +105,7 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
   const [alt, setAlt] = useState<string | null>(toolbar.alt);
   const missing = toolbar.alt === null;
   return (
-    <Popover.Root
+    <Popover
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
@@ -115,7 +114,7 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
     >
       <EditorTooltip label={missing ? "Add alt text" : "Alt text"}>
         <Toolbar.Button
-          render={<Popover.Trigger />}
+          render={<PopoverTrigger render={<Button variant="ghost" />} />}
           aria-label={missing ? "Add alt text" : "Alt text"}
           className={cn(mediaButton, "font-semibold text-[11px] tracking-wide")}
         >
@@ -123,9 +122,9 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
           {missing && <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />}
         </Toolbar.Button>
       </EditorTooltip>
-      <Popover.Portal container={container}>
-        <Popover.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50">
-          <Popover.Popup aria-label="Alt text" className={cn("w-72 p-3 text-sm", mediaSurface)}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50">
+          <PopoverPrimitive.Popup data-slot="image-alt-text" aria-label="Alt text" className={cn("w-72 p-3 text-sm", mediaSurface)}>
             <form
               className="flex flex-col gap-3"
               onSubmit={(e) => {
@@ -136,14 +135,14 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
               }}
             >
               <AltField alt={alt} onAltChange={setAlt} />
-              <button type="submit" aria-disabled={alt === null ? true : undefined} className={cn(mediaPrimary, "self-end")}>
+              <Button type="submit" aria-disabled={alt === null ? true : undefined} className={cn(mediaPrimary, "self-end")}>
                 Save
-              </button>
+              </Button>
             </form>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }
 

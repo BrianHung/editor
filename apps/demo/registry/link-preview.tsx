@@ -134,5 +134,5 @@ function Pending({ promise, fallback }: { promise: Promise<ReactNode>; fallback:
     };
   }, [promise]);
   if (resolved) return <>{resolved.node}</>;
-  return <>{fallback ?? <div className="h-10 animate-pulse rounded-md bg-editor-menu-hover" />}</>;
+  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-editor-menu-hover" />}</>;
 }

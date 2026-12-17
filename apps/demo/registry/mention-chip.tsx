@@ -4,7 +4,7 @@ import { defineFacet, type Extension, facetValue, Priority, union, withPriority 
 import { type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
-import { type ComponentType, forwardRef, type ReactNode } from "react";
+import type { ComponentType, ReactNode, Ref } from "react";
 
 /** How a kind of mention is drawn: its icon, and a label in place of its own, each from its attributes. */
 export interface MentionChipKind {
@@ -28,7 +28,7 @@ const chipOptions = defineFacet<MentionChipsOptions, MentionChipsOptions>({
   }),
 });
 
-const MentionChip = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MentionChip(props, ref) {
+function MentionChip({ ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTMLSpanElement> | undefined }) {
   const { kinds, fallback: Fallback = MentionView } = useEditorState((state) => facetValue(state, chipOptions));
   const mention = mentionAttrsOf(props.nodeProps.node);
   const kind = kinds[mention.kind];
@@ -42,7 +42,7 @@ const MentionChip = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function
       labelElement={label === undefined ? undefined : <span data-slot="mention-label">{label}</span>}
     />
   );
-});
+}
 
 /**
  * Mentions drawn as an app's chips: `MentionView`'s slots, with each kind's own icon and label.

@@ -1,4 +1,10 @@
-export interface UserAvatarProps {
+"use client";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils";
+
+export interface UserAvatarProps extends Omit<ComponentProps<typeof Avatar>, "color" | "size"> {
   name: string;
   /** Width and height, in pixels. */
   size: number;
@@ -10,8 +16,11 @@ export interface UserAvatarProps {
   fontSize?: number | undefined;
 }
 
-/** Someone's initials on a colored tile, for a comment, a message or a mention list without pictures. */
-export function UserAvatar({ name, size, color, radius = "9999px", fontSize }: UserAvatarProps) {
+/**
+ * Someone's initials on a colored tile, for a comment, a message or a mention list without pictures:
+ * your `Avatar` and its fallback. The size and color are the person's, so they go in `style`.
+ */
+export function UserAvatar({ name, size, color, radius = "9999px", fontSize, className, style, ...props }: UserAvatarProps) {
   const initials = name
     .split(/\s+/)
     .map((word) => word[0])
@@ -19,12 +28,16 @@ export function UserAvatar({ name, size, color, radius = "9999px", fontSize }: U
     .slice(0, 2)
     .toUpperCase();
   return (
-    <span
+    <Avatar
       aria-hidden
-      className="flex shrink-0 select-none items-center justify-center font-semibold text-white"
-      style={{ width: size, height: size, borderRadius: radius, fontSize: fontSize ?? Math.round(size * 0.4), background: color }}
+      data-slot="user-avatar"
+      className={cn("size-auto rounded-none after:hidden", className)}
+      style={{ width: size, height: size, borderRadius: radius, ...style }}
+      {...props}
     >
-      {initials}
-    </span>
+      <AvatarFallback className="rounded-[inherit] font-semibold text-white" style={{ fontSize: fontSize ?? Math.round(size * 0.4), background: color }}>
+        {initials}
+      </AvatarFallback>
+    </Avatar>
   );
 }

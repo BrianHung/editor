@@ -8,7 +8,6 @@ import { ImageDemo } from "@/pages/examples/image/demo";
 import demo from "@/pages/examples/image/demo.tsx?raw";
 import source from "@/registry/image-controls.tsx?raw";
 import media from "@/registry/media-controls.tsx?raw";
-import mediaPicker from "@/registry/media-picker.tsx?raw";
 
 <ComponentPreview code={demo} className="pb-44 sm:pb-44">
   <ImageDemo />
@@ -22,7 +21,7 @@ import mediaPicker from "@/registry/media-picker.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/image-controls" />
 
-Adds `components/ui/image-controls.tsx`, `media-controls.tsx` and `media-picker.tsx`, and installs the packages they use.
+Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
 
 </TabPanel>
 
@@ -41,7 +40,6 @@ Adds `components/ui/image-controls.tsx`, `media-controls.tsx` and `media-picker.
 <CodeTabs collapse={10}>
   <Code title="components/ui/image-controls.tsx" label="image-controls.tsx" code={source} />
   <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
-  <Code title="components/ui/media-picker.tsx" label="media-picker.tsx" code={mediaPicker} />
 </CodeTabs>
 
 </Step>

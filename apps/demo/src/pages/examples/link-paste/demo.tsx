@@ -6,7 +6,7 @@ import { defineMentions, type LinkMetadata, type ResolveLink } from "@editor-com
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
-import { providers } from "@/components/ui/embed-providers";
+import { providers } from "@/lib/embed-providers";
 import { PasteMenu } from "@/components/ui/paste-menu";
 
 // A stand-in for your server reading a page's <title> and icon: the editor never fetches anything

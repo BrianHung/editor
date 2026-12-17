@@ -20,7 +20,7 @@ import source from "@/registry/math-editor.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/math-editor" />
 
-Adds `components/ui/math-editor.tsx` and installs the packages it uses.
+Adds `components/ui/math-editor.tsx`, with your shadcn `button`, `popover` and `textarea` if you don't have them, and installs the packages it uses.
 
 </TabPanel>
 
@@ -94,7 +94,7 @@ The nodes are `math_inline` and `math_block`, and their text is the TeX, so two 
 
 ## Anatomy
 
-`MathEditor` is the headless `MathEditor` parts from `@editor-components/math/react` in a Base UI popover, anchored to the open equation:
+`MathEditor` is the headless `MathEditor` parts from `@editor-components/math/react`, rendered as your `Textarea` and `Button`, in a popover anchored to the open equation:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";

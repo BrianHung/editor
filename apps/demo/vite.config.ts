@@ -50,20 +50,20 @@ const examplePages: Plugin = {
 };
 
 /**
- * `@/components/ui/<name>` (a part) and `@/components/<name>` (a block) are the registry's file when
- * there is one, as it will be once installed, and the site's own otherwise. Looked up per import,
- * so a new registry file needs no restart.
+ * `@/components/ui/<name>` (a part), `@/components/<name>` (a block) and `@/lib/<name>` (a library) are
+ * the registry's file when there is one, as it will be once installed, and the site's own otherwise.
+ * Looked up per import, so a new registry file needs no restart.
  */
 const components: Plugin = {
   name: "registry-components",
   enforce: "pre",
   resolveId(id, importer) {
-    if (!id.startsWith("@/components/")) return;
-    const rest = id.slice("@/components/".length);
+    const [, folder, rest] = /^@\/(components|lib)\/(.+)$/.exec(id) ?? [];
+    if (!folder || !rest) return;
     const part = /^(?:ui\/)?([\w-]+)$/.exec(rest)?.[1];
     const file = part && [`${registry}${part}.tsx`, `${registry}${part}.ts`].find((path) => existsSync(path));
     if (file) return file;
-    return this.resolve(`${src}components/${rest}`, importer, { skipSelf: true });
+    return this.resolve(`${src}${folder}/${rest}`, importer, { skipSelf: true });
   },
 };
 
@@ -79,7 +79,7 @@ export default defineConfig({
       { find: /^loro-crdt$/, replacement: "loro-crdt/base64" },
       { find: /^@automerge\/automerge$/, replacement: automerge },
       { find: /^@\/registry\//, replacement: registry },
-      { find: /^@\/(?!components\/)/, replacement: src },
+      { find: /^@\/(?!components\/|lib\/)/, replacement: src },
     ],
   },
   build: { rollupOptions: { input: pages } },

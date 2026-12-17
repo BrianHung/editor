@@ -63,8 +63,8 @@ const undeclared = json(join(demo, "registry.json")).items.flatMap((item) => {
   const imports = item.files.flatMap((file) => [...readFileSync(join(demo, file.path), "utf8").matchAll(/^import [^;]*?from "([^"]+)"/gms)].map((m) => m[1]));
   return (
     imports
-      // A part (`@/components/ui/<name>`) or a block (`@/components/<name>`) is the registry item of that name.
-      .map((spec) => (spec === "@/lib/utils" ? "utils" : spec.startsWith("@/components/") ? spec.replace(/^@\/components\/(ui\/)?/, "") : packageOf(spec)))
+      // A part (`@/components/ui/<name>`), a block (`@/components/<name>`) or a library (`@/lib/<name>`) is the registry item of that name.
+      .map((spec) => (/^@\/(components|lib)\//.test(spec) ? spec.replace(/^@\/(components\/(ui\/)?|lib\/)/, "") : packageOf(spec)))
       .filter((need) => !["react", "react-dom"].includes(need) && !need.startsWith(".") && !deps.has(need) && !items.has(need))
       .map((need) => `${item.name}: ${need}`)
   );

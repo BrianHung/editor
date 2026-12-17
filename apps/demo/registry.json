@@ -212,9 +212,9 @@
       "name": "emoji-picker",
       "type": "registry:ui",
       "title": "Emoji Picker",
-      "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
+      "description": "An emoji picker in your Popover, opened from a toolbar or composer button; it inserts at the selection.",
       "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover"],
       "files": [
         {
           "path": "registry/emoji-picker.tsx",
@@ -429,9 +429,9 @@
       "name": "math-editor",
       "type": "registry:ui",
       "title": "Math Editor",
-      "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
+      "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs defineMath and defineMathViews.",
       "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "textarea"],
       "css": {
         "@import \"@editor-components/math/katex.css\"": {}
       },
@@ -474,16 +474,12 @@
       "name": "media-controls",
       "type": "registry:ui",
       "title": "Media Controls",
-      "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On Base UI.",
+      "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On your Button, Input and Popover.",
       "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons", "button", "input", "popover"],
       "files": [
         {
           "path": "registry/media-controls.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/media-picker.tsx",
           "type": "registry:ui"
         }
       ]
@@ -494,7 +490,17 @@
       "title": "Image Controls",
       "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews from @editor-components/media.",
       "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/media-controls", "@editor/editor-tooltip", "@editor/editor-icons"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/media-controls",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "button",
+        "checkbox",
+        "input",
+        "popover"
+      ],
       "files": [
         {
           "path": "registry/image-controls.tsx",
@@ -522,7 +528,7 @@
       "title": "File Block",
       "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile from @editor-components/media.",
       "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/media-controls", "@editor/editor-icons", "@editor/editor-menu"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/media-controls", "@editor/editor-icons", "@editor/editor-menu", "button", "input", "popover"],
       "files": [
         {
           "path": "registry/file-block.tsx",
@@ -532,119 +538,119 @@
     },
     {
       "name": "embed-provider-youtube",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: YouTube",
       "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-youtube.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-vimeo",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: Vimeo",
       "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-vimeo.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-loom",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: Loom",
       "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-loom.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-figma",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: Figma",
       "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-figma.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-codepen",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: CodePen",
       "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-codepen.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-google-maps",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: Google Maps",
       "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-google-maps.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-spotify",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: Spotify",
       "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-spotify.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-provider-x",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Provider: X",
       "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": ["@editor-components/embed"],
       "files": [
         {
           "path": "registry/embed-provider-x.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ],
       "registryDependencies": ["@editor/init"]
     },
     {
       "name": "embed-providers",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Embed Providers",
       "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
       "dependencies": ["@editor-components/embed"],
@@ -662,7 +668,7 @@
       "files": [
         {
           "path": "registry/embed-providers.ts",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ]
     },
@@ -698,9 +704,9 @@
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
-      "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
+      "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs defineFind.",
       "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input-group", "popover"],
       "files": [
         {
           "path": "registry/find-bar.tsx",
@@ -728,7 +734,7 @@
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
       "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
-      "registryDependencies": ["@editor/init", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons", "popover"],
       "files": [
         {
           "path": "registry/table-controls.tsx",
@@ -768,7 +774,7 @@
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
-      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
+      "description": "The link at the cursor in a popover, on your Button and Input: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/core",
@@ -777,7 +783,7 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input", "popover"],
       "files": [
         {
           "path": "registry/link-popover.tsx",
@@ -789,9 +795,9 @@
       "name": "diagram-viewer",
       "type": "registry:ui",
       "title": "Diagram Viewer",
-      "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
+      "description": "Expand and Download for a diagram's code block: the diagram over the page in your Dialog, zoomed by a click or the bar near the bottom (your Buttons in a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
       "dependencies": ["@base-ui/react", "@editor-components/mermaid", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-tooltip", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-tooltip", "@editor/editor-icons", "button", "dialog", "separator"],
       "files": [
         {
           "path": "registry/diagram-viewer.tsx",
@@ -884,7 +890,8 @@
         "@editor/diagram-viewer",
         "@editor/editor-icons",
         "@editor/editor-menu",
-        "@editor/editor-tooltip"
+        "@editor/editor-tooltip",
+        "button"
       ],
       "files": [
         {
@@ -1060,9 +1067,9 @@
       "name": "column-controls",
       "type": "registry:ui",
       "title": "Column Controls",
-      "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
+      "description": "The handle between two columns: a line down the gap that drags to share the row between them. Needs defineColumns.",
       "dependencies": ["@base-ui/react", "@editor-components/columns", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "registryDependencies": ["@editor/init", "utils", "popover"],
       "files": [
         {
           "path": "registry/column-controls.tsx",
@@ -1116,8 +1123,8 @@
       "name": "user-avatar",
       "type": "registry:ui",
       "title": "User Avatar",
-      "description": "A person's initials on a colored tile or circle, for mentions, comments and member lists.",
-      "registryDependencies": ["@editor/init"],
+      "description": "A person's initials on a colored tile or circle, on your Avatar, for mentions, comments and member lists.",
+      "registryDependencies": ["@editor/init", "utils", "avatar"],
       "files": [
         {
           "path": "registry/user-avatar.tsx",
@@ -1157,9 +1164,9 @@
       "name": "link-dialog",
       "type": "registry:ui",
       "title": "Link Dialog",
-      "description": "A modal for a link's text and address: Add a link, or Edit with Remove, over the selection or the link at the cursor.",
+      "description": "A modal for a link's text and address, on your Dialog, Input and Button: Add a link, or Edit with Remove, over the selection or the link at the cursor.",
       "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/link-popover", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "@editor/editor-icons", "utils", "button", "dialog", "input"],
       "files": [
         {
           "path": "registry/link-dialog.tsx",

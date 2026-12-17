@@ -1,13 +1,14 @@
 "use client";
 
 import { usePortalContainer } from "@editor-components/react";
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, type TableAxis } from "@editor-components/table";
 import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { Popover } from "@/components/ui/popover";
 
 const grip =
   "z-40 flex items-center justify-center rounded-editor-menu-item border border-editor-menu-border bg-editor-menu-background text-editor-menu-muted shadow-editor-menu outline-none hover:text-editor-menu-foreground focus-visible:editor-focus-ring data-active:bg-editor-accent data-active:text-white";
@@ -15,16 +16,20 @@ const grip =
 // Its style is the --editor-table-add-* tokens, falling back to the menus'.
 const add =
   "z-40 flex items-center justify-center rounded-[var(--editor-table-add-radius,var(--editor-menu-item-radius))] border border-[var(--editor-table-add-border,transparent)] text-[var(--editor-table-add-foreground,var(--editor-menu-muted))] opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight))] hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight))] data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-[var(--editor-table-add-icon-size,14px)]";
-const size = "var(--editor-table-add-size,16px)";
+
+/*
+ * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, measured
+ * against Notion's, and Button's press nudge and focus ring would move them.
+ */
 
 /** The line a dragged grip would drop its row or column on, in the accent color, across the table's edge between two lines. */
 function DropLine({ controls }: { controls: UseTableControls }) {
   const container = usePortalContainer();
   const { moving } = controls;
   return (
-    <Popover.Root open={!!moving && moving.to !== moving.from}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
+    <Popover open={!!moving && moving.to !== moving.from}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner
           anchor={moving?.anchor}
           side={moving?.axis === "row" ? "bottom" : "right"}
           align="start"
@@ -33,12 +38,12 @@ function DropLine({ controls }: { controls: UseTableControls }) {
           collisionAvoidance={{ side: "none", align: "none" }}
           className="pointer-events-none z-40"
         >
-          <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+          <PopoverPrimitive.Popup data-slot="table-drop-line" initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
             <Parts.Drop className="bg-editor-accent data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }
 
@@ -53,9 +58,9 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
   const anchor = hovered ? tableAnchor(hovered, part, axis, dragging) : null;
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
   return (
-    <Popover.Root open={!!anchor}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
+    <Popover open={!!anchor}>
+      <PopoverPrimitive.Portal container={container}>
+        <PopoverPrimitive.Positioner
           anchor={anchor ?? undefined}
           side={side}
           align={part === "add" ? "start" : "center"}
@@ -65,7 +70,8 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
           collisionAvoidance={{ side: "none", align: "none" }}
           className="z-40"
         >
-          <Popover.Popup
+          <PopoverPrimitive.Popup
+            data-slot={`table-${part}-place`}
             initialFocus={false}
             finalFocus={false}
             role="presentation"
@@ -78,10 +84,10 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
             }
           >
             {children}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </Popover>
   );
 }
 
@@ -165,7 +171,7 @@ export function TableControls() {
               </>
             }
           >
-            <Parts.Add axis="row" className={`${add} w-(--anchor-width) cursor-row-resize`} style={{ height: size }}>
+            <Parts.Add axis="row" className={`${add} h-[var(--editor-table-add-size,16px)] w-(--anchor-width) cursor-row-resize`}>
               <EditorIcons.plus className="size-3.5" />
             </Parts.Add>
           </EditorTooltip>
@@ -180,7 +186,7 @@ export function TableControls() {
               </>
             }
           >
-            <Parts.Add axis="column" className={`${add} h-(--anchor-height) cursor-col-resize`} style={{ width: size }}>
+            <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-[var(--editor-table-add-size,16px)] cursor-col-resize`}>
               <EditorIcons.plus className="size-3.5" />
             </Parts.Add>
           </EditorTooltip>

@@ -8,7 +8,6 @@ import { EmbedDemo } from "@/pages/examples/embed/demo";
 import demo from "@/pages/examples/embed/demo.tsx?raw";
 import source from "@/registry/embed-controls.tsx?raw";
 import media from "@/registry/media-controls.tsx?raw";
-import mediaPicker from "@/registry/media-picker.tsx?raw";
 import youtube from "@/registry/embed-provider-youtube.ts?raw";
 import all from "@/registry/embed-providers.ts?raw";
 
@@ -24,7 +23,7 @@ import all from "@/registry/embed-providers.ts?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/embed-controls @editor/embed-providers" />
 
-Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, `media-picker.tsx`, the [provider recipes](#providers) and `embed-providers.ts`, which lists them, and installs the packages they use. For one site, add its recipe alone (`embed-provider-youtube.json`).
+Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, the [provider recipes](#providers) and `embed-providers.ts` in `lib/`, which lists them, and installs the packages they use. For one site, add its recipe alone (`embed-provider-youtube.json`).
 
 </TabPanel>
 
@@ -43,7 +42,6 @@ Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, `media-picker.tsx
 <CodeTabs collapse={10}>
   <Code title="components/ui/embed-controls.tsx" label="embed-controls.tsx" code={source} />
   <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
-  <Code title="components/ui/media-picker.tsx" label="media-picker.tsx" code={mediaPicker} />
 </CodeTabs>
 
 <RegistryNeeds items="embed-controls,embed-providers" />
@@ -83,7 +81,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
-import { providers } from "@/components/ui/embed-providers";
+import { providers } from "@/lib/embed-providers";
 
 const extension = union(defineBasicExtension(), defineEmbed({ providers }), defineEmbedViews());
 ```
@@ -112,8 +110,8 @@ The package names no site: which links embed is yours to say, as `defineEmbed({ 
 <PackageManagers dlx="shadcn@latest add @editor/embed-provider-youtube" />
 
 <CodeTabs collapse={12}>
-  <Code title="components/ui/embed-provider-youtube.ts" label="embed-provider-youtube.ts" code={youtube} />
-  <Code title="components/ui/embed-providers.ts" label="embed-providers.ts" code={all} />
+  <Code title="lib/embed-provider-youtube.ts" label="embed-provider-youtube.ts" code={youtube} />
+  <Code title="lib/embed-providers.ts" label="embed-providers.ts" code={all} />
 </CodeTabs>
 
 #### Your own

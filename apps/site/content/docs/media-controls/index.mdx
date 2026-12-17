@@ -12,7 +12,7 @@ import demo from "@/pages/examples/media-controls/demo.tsx?raw";
   <MediaControlsDemo />
 </ComponentPreview>
 
-[Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/)'s cover picker compose these parts. The toolbar sits inside a media block's top corner while the pointer is on it or it is selected whole; Alt+F10 from the text moves focus into it, and Escape goes back. The picker opens flush under an empty block, with tabs (Upload, Link) over their panels. Both are Base UI popovers, drawn by the `--editor-toolbar-*` and `--editor-media-*` tokens.
+[Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/)'s cover picker compose these parts. The toolbar sits inside a media block's top corner while the pointer is on it or it is selected whole; Alt+F10 from the text moves focus into it, and Escape goes back. The picker opens flush under an empty block, with tabs (Upload, Link) over their panels. Both are popovers anchored to the block, their buttons and fields your shadcn `Button` and `Input`, drawn by the `--editor-toolbar-*` and `--editor-media-*` tokens.
 
 ## Installation
 
@@ -22,7 +22,7 @@ import demo from "@/pages/examples/media-controls/demo.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/media-controls" />
 
-Adds `components/ui/media-controls.tsx` and installs the packages and items it uses.
+Adds `components/ui/media-controls.tsx`, with your shadcn `button`, `input` and `popover` if you don't have them, and installs the packages and items it uses.
 
 </TabPanel>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Popover } from "@base-ui/react/popover";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { isComposingKey } from "@editor-components/core";
 import { defineLinkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, LinkPopoverLabels, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
@@ -8,14 +8,19 @@ import type { EditorState } from "prosemirror-state";
 import { keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useId, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { Input } from "@/components/ui/input";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
+/** The address field over your `Input`, in the --editor-link-input-* tokens. */
 const field =
-  "h-7 min-w-0 flex-1 rounded-[var(--editor-link-input-radius,var(--editor-toolbar-button-radius))] bg-(--editor-link-input-background) px-1.5 text-base outline-none placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) data-invalid:text-destructive sm:text-sm";
+  "h-7 min-w-0 flex-1 rounded-[var(--editor-link-input-radius,var(--editor-toolbar-button-radius))] border-0 bg-(--editor-link-input-background) px-1.5 py-0 text-base placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) focus-visible:ring-0 aria-invalid:ring-0 data-invalid:text-destructive sm:text-sm md:text-sm dark:bg-(--editor-link-input-background)";
 
+/** An icon button over your ghost `Button`, in the toolbar's size and the menu's muted color. */
 const button =
-  "group inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-menu-muted outline-none transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring disabled:opacity-40";
+  "group size-(--editor-toolbar-button-size) flex-none rounded-(--editor-toolbar-button-radius) border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground disabled:opacity-40 dark:hover:bg-editor-toolbar-hover";
 
 const linkPopover = defineLinkPopover();
 const editOnly = defineLinkPopover({ atCursor: false });
@@ -81,15 +86,16 @@ function InlineLinkField({ placeholder, backLabel }: Omit<ToolbarLinkFieldProps,
     <Parts.Root value={link}>
       <div
         {...link.popupProps}
+        data-slot="link-field"
         role="group"
         aria-label={labels.field ?? "Link"}
         className="flex w-[min(var(--editor-link-popover-width),var(--available-width))] items-center gap-1"
       >
-        <button type="button" aria-label={backLabel} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
+        <Button variant="ghost" aria-label={backLabel} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
           <EditorIcons.chevronLeft aria-hidden className="size-(--editor-toolbar-icon-size)" />
-        </button>
-        <Parts.Input className={field} placeholder={placeholder} />
-        <Parts.Remove className={button}>
+        </Button>
+        <Parts.Input render={<Input />} className={field} placeholder={placeholder} />
+        <Parts.Remove render={<Button variant="ghost" />} className={button}>
           <EditorIcons.trash aria-hidden className="size-(--editor-toolbar-icon-size)" />
         </Parts.Remove>
       </div>
@@ -128,7 +134,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
   }, [view]);
   return (
     <Parts.Root value={link}>
-      <Popover.Root
+      <Popover
         open={link.open}
         onOpenChange={(next, { reason }) => {
           // Escape gives the text its focus back. A click elsewhere is left to the selection and
@@ -136,8 +142,8 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
           if (!next && reason === "escape-key") link.close();
         }}
       >
-        <Popover.Portal container={container}>
-          <Popover.Positioner
+        <PopoverPrimitive.Portal container={container}>
+          <PopoverPrimitive.Positioner
             anchor={link.anchor}
             side="bottom"
             align={place.align}
@@ -146,7 +152,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
             collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
             className="z-50"
           >
-            <Popover.Popup
+            <PopoverPrimitive.Popup
               {...link.popupProps}
               aria-label={link.mode === "edit" ? "Edit link" : "Link"}
               initialFocus={false}
@@ -164,7 +170,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
                   <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} placeholder={searchPlaceholder} />
                 ) : (
                   <>
-                    <Parts.Input className={field} />
+                    <Parts.Input render={<Input />} className={field} />
                     <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
                   </>
                 )
@@ -172,22 +178,22 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
                 <>
                   <EditorIcons.open aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
                   <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
-                  <Parts.Copy className={button}>
+                  <Parts.Copy render={<Button variant="ghost" />} className={button}>
                     <EditorIcons.copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" />
                     <EditorIcons.check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" />
                   </Parts.Copy>
-                  <Parts.Edit className={button}>
+                  <Parts.Edit render={<Button variant="ghost" />} className={button}>
                     <EditorIcons.edit aria-hidden className="size-(--editor-toolbar-icon-size)" />
                   </Parts.Edit>
-                  <Parts.Remove className={button}>
+                  <Parts.Remove render={<Button variant="ghost" />} className={button}>
                     <EditorIcons.unlink aria-hidden className="size-(--editor-toolbar-icon-size)" />
                   </Parts.Remove>
                 </>
               )}
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
+            </PopoverPrimitive.Popup>
+          </PopoverPrimitive.Positioner>
+        </PopoverPrimitive.Portal>
+      </Popover>
     </Parts.Root>
   );
 }
@@ -222,6 +228,7 @@ function SuggestionRow({
       onMouseDown={keepFocus()}
       onMouseMove={onHighlight}
       onClick={onPick}
+      data-slot="link-suggestion"
       className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
     >
       <span aria-hidden className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]">
@@ -268,7 +275,7 @@ function EditWithSuggestions({
   const latest = useLatest({ shown, active });
   const highlighted = shown[Math.min(active, shown.length - 1)];
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
+    <div data-slot="link-suggestions" className="flex min-w-0 flex-1 flex-col">
       <div
         className={cn(
           "flex items-center gap-1 p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))]",
@@ -276,6 +283,7 @@ function EditWithSuggestions({
         )}
       >
         <Parts.Input
+          render={<Input />}
           className={field}
           placeholder={placeholder}
           role="combobox"

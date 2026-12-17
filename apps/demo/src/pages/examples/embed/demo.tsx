@@ -5,14 +5,14 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmbedControls } from "@/components/ui/embed-controls";
-import { codepen } from "@/components/ui/embed-provider-codepen";
-import { figma } from "@/components/ui/embed-provider-figma";
-import { googleMaps } from "@/components/ui/embed-provider-google-maps";
-import { loom } from "@/components/ui/embed-provider-loom";
-import { spotify } from "@/components/ui/embed-provider-spotify";
-import { vimeo } from "@/components/ui/embed-provider-vimeo";
-import { x } from "@/components/ui/embed-provider-x";
-import { youtube } from "@/components/ui/embed-provider-youtube";
+import { codepen } from "@/lib/embed-provider-codepen";
+import { figma } from "@/lib/embed-provider-figma";
+import { googleMaps } from "@/lib/embed-provider-google-maps";
+import { loom } from "@/lib/embed-provider-loom";
+import { spotify } from "@/lib/embed-provider-spotify";
+import { vimeo } from "@/lib/embed-provider-vimeo";
+import { x } from "@/lib/embed-provider-x";
+import { youtube } from "@/lib/embed-provider-youtube";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 // A stand-in for your server reading a page's <meta> tags: the editor never fetches anything itself.
