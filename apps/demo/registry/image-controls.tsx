@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/media-controls";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";

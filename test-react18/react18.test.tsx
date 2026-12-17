@@ -1,12 +1,11 @@
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineComposer } from "@editor-components/composer";
+import { Composer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { act, createRef, type ReactElement, version } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
-import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "../apps/demo/registry/editor-menu";
-import { defineMessage, MessageComposer } from "../apps/demo/registry/message-composer";
-import { PageEditor } from "../apps/demo/registry/page-editor";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 // jsdom has no ResizeObserver, which a menu's scroll fade uses.
@@ -42,46 +41,37 @@ afterEach(async () => {
   expect(warnings).toEqual([]);
 });
 
-const message = union(defineComposer({ attachments: true }), defineMessage());
+const composer = union(defineBasicExtension(), defineComposer());
 
 test("runs on React 18", () => {
   expect(version).toMatch(/^18\./);
 });
 
-test("the page editor renders its text", async () => {
-  const page = await mount(<PageEditor defaultContent="<h1>Notes</h1><p>Hello</p>" />);
+test("the editor renders its text", async () => {
+  const page = await mount(
+    <Editor.Root extension={composer} defaultContent="<p>Hello</p>">
+      <Editor.Content aria-label="Page text" />
+    </Editor.Root>,
+  );
   const text = page.querySelector("[role=textbox]");
   expect(text?.getAttribute("aria-label")).toBe("Page text");
-  expect(text?.textContent).toContain("Hello");
+  expect(text?.textContent).toBe("Hello");
 });
 
-test("the composer renders its text, Attach and Send, and forwards refs", async () => {
+test("the composer's parts render and forward refs", async () => {
   const box = createRef<HTMLDivElement>();
-  const attach = createRef<HTMLButtonElement>();
+  const send = createRef<HTMLButtonElement>();
   const page = await mount(
-    <Editor.Root extension={message} defaultContent="<p>Hi</p>">
-      <MessageComposer ref={box}>
-        <MessageComposer.Content />
-        <MessageComposer.Footer>
-          <MessageComposer.Attach ref={attach} />
-          <MessageComposer.Send />
-        </MessageComposer.Footer>
-      </MessageComposer>
+    <Editor.Root extension={composer} defaultContent="<p>Hi</p>">
+      <Composer.Root ref={box}>
+        <Composer.Content />
+        <Composer.Footer>
+          <Composer.Send ref={send} aria-label="Send" />
+        </Composer.Footer>
+      </Composer.Root>
     </Editor.Root>,
   );
   expect(page.querySelector("[role=textbox]")?.textContent).toBe("Hi");
-  expect(box.current?.dataset.slot).toBe("message-composer");
-  expect(attach.current?.getAttribute("aria-label")).toBe("Attach files");
-  expect(page.querySelector("button[aria-label=Send]")).not.toBeNull();
-});
-
-test("a menu's popup forwards its ref", async () => {
-  const popup = createRef<HTMLDivElement>();
-  await mount(
-    <EditorMenu defaultOpen>
-      <EditorMenuTrigger>Open</EditorMenuTrigger>
-      <EditorMenuContent ref={popup}>Items</EditorMenuContent>
-    </EditorMenu>,
-  );
-  expect(popup.current?.textContent).toBe("Items");
+  expect(box.current?.contains(send.current)).toBe(true);
+  expect(send.current?.getAttribute("aria-label")).toBe("Send");
 });

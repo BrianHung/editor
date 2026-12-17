@@ -384,8 +384,10 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
   it.
 - State a style depends on is a `data-*` attribute: `data-highlighted`, `data-mode="edit"`,
   `data-dragging`.
-- Every part that draws an element forwards a `ref` to it (`forwardRef`, so it works under React 18
-  too), as Base UI's parts do; `PartProps<T>` includes `ref`. A `Root` that draws nothing takes none.
+- Every package part that draws an element forwards a `ref` to it (`forwardRef`, so it works under
+  React 18 too), as Base UI's parts do; its props (`useRender.ComponentProps<T>`) include `ref`. A
+  `Root` that draws nothing takes none. The registry's items, like shadcn/ui's own components, take
+  `ref` as a prop, and so need React 19.
 - A part's props type is exported only in its namespace (`Find.RootProps`, `CodeBlock.ButtonProps`),
   never as a top-level alias beside it. What a hook returns (`UseFind`, `TableDragProps`) is
   top-level, as the hook is. Node views (`…View`) and whole views given to an option

@@ -10,11 +10,8 @@
       "react": ["./node_modules/@types/react"],
       "react/*": ["./node_modules/@types/react/*"],
       "react-dom": ["./node_modules/@types/react-dom"],
-      "react-dom/*": ["./node_modules/@types/react-dom/*"],
-      "@/components/ui/*": ["../apps/demo/registry/*", "../apps/demo/src/components/ui/*"],
-      "@/components/*": ["../apps/demo/registry/*", "../apps/demo/src/components/*"],
-      "@/*": ["../apps/demo/src/*"]
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
     }
   },
-  "include": [".", "../apps/demo/registry", "../packages/*/src"]
+  "include": [".", "../packages/*/src"]
 }
