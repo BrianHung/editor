@@ -74,7 +74,7 @@ import { FindBar, findHighlights } from "@/components/ui/find-bar";
 const extension = union(basicSetup(), find());
 ```
 
-```tsx fragment
+```tsx
 <Editor.Root extension={extension}>
   <Editor.Content aria-label="Page text" className={findHighlights} />
   <FindBar />

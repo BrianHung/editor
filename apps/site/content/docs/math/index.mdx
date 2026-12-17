@@ -74,7 +74,7 @@ import { MathEditor } from "@/components/ui/math-editor";
 const extension = union(basicSetup(), math());
 ```
 
-```tsx fragment
+```tsx
 <Editor.Root extension={extension}>
   <Editor.Content aria-label="Page text" />
   <MathEditor />
@@ -127,7 +127,7 @@ export function MyMathEditor() {
   <MathInPlaceDemo />
 </ComponentPreview>
 
-```tsx fragment
+```tsx
 const extension = union(basicSetup(), math({ edit: "in-place" }));
 ```
 
@@ -139,7 +139,7 @@ const extension = union(basicSetup(), math({ edit: "in-place" }));
   <MathBlockDemo />
 </ComponentPreview>
 
-```tsx fragment
+```tsx
 const extension = union(basicSetup(), math({ inline: false }));
 ```
 

@@ -85,7 +85,7 @@ import { providers } from "@/lib/embed-providers";
 const extension = union(basicSetup(), embed({ providers }));
 ```
 
-```tsx fragment
+```tsx
 <Editor.Root extension={extension}>
   <Editor.Content aria-label="Page text" />
   <EmbedControls />
@@ -150,7 +150,7 @@ The frame is always what a provider makes of the link now, so an iframe pasted f
 
 `embed({ fetchBookmark })` fills in a bookmark's title, description, picture and icon. It's yours to write, usually a call to your server, which reads the page's `<meta>` tags; the editor never fetches anything itself. Without it, a bookmark shows its link. The fill is the editor's own write, so it lands in every mode and outside the undo history; a card without a title writes its link in a `bookmark-url` slot, so a pasted card that was never looked up is looked up.
 
-```ts fragment
+```ts
 embed({
   fetchBookmark: async (url, signal) => {
     const res = await fetch(`/api/unfurl?url=${encodeURIComponent(url)}`, { signal });

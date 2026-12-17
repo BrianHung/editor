@@ -86,7 +86,7 @@ export function Channel() {
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
 
 export function Chat() {
-  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReplying} />;
+  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
 }
 ```
 
@@ -98,7 +98,7 @@ The same props as ChatGPT's, and `docked`: in a conversation the box is one line
 import { ClaudeComposer } from "@/components/claude-composer";
 
 export function Chat() {
-  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReplying} />;
+  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
 }
 ```
 

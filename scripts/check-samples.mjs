@@ -1,6 +1,7 @@
-// Fails when a code sample in a README or the docs doesn't compile. Every ```ts and ```tsx block in
-// the packages' READMEs, the root README, docs/ and the site's pages is type-checked against the
-// sources, as a module of its own: a sample imports what it uses. A block that is a piece of a larger
+// Fails when a code sample in a README or docs/ doesn't compile. Every ```ts and ```tsx block in the
+// packages' READMEs, the root README and docs/ is type-checked against the sources, as a module of its
+// own: a sample imports what it uses. The site's pages have their own check, apps/site's
+// scripts/check-samples.ts, which `npm test -w site` runs. A block that is a piece of a larger
 // program (a JSX tree, an object's fields, a line to change) says so in its info string,
 // ```ts fragment, and is skipped. A sample may use, without declaring them, the names a page's prose
 // says it has (`PRELUDE`, below): an editor's `view`, `state`, `schema`, `doc`, `tr`, `dispatch` and
@@ -18,7 +19,7 @@ import ts from "typescript";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const out = join(repo, "node_modules/.cache/samples");
 
-const pages = ["README.md", "packages/*/README.md", "docs/*.md", "docs/**/*.md", "apps/site/content/*.mdx", "apps/site/content/**/*.mdx"];
+const pages = ["README.md", "packages/*/README.md", "docs/*.md", "docs/**/*.md"];
 const files = execFileSync("git", ["ls-files", ...pages], { cwd: repo, encoding: "utf8" })
   .split("\n")
   .filter(Boolean);
@@ -83,7 +84,6 @@ declare global {
   const render: any;
   const onCancel: any;
   const message: any;
-  const stopReplying: () => void;
   const giveIds: any;
   const BLOCKS: any[];
   const PEOPLE: { id: string; name: string }[];

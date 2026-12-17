@@ -198,7 +198,7 @@ The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` open
   <MenuAnchorDemo />
 </ComponentPreview>
 
-```tsx fragment
+```tsx
 <MessageComposer menuAnchor="box">…</MessageComposer>
 ```
 
@@ -267,13 +267,13 @@ const extension = union(composer({ attachments: true }), message(), composer.pas
 
 While a reply streams, set `streaming`: the box keeps its text but doesn't send, and `Send` turns into `Stop`, which calls `onStop`.
 
-```tsx fragment
+```tsx
 <MessageComposer streaming={replying} onStop={stopReply} onSend={({ text }) => post(text)}>…</MessageComposer>
 ```
 
 ### Edit mode
 
-```tsx fragment
+```tsx
 <Editor.Root extension={extension} defaultContent={doc}>
   <MessageComposer editing onSend={save} onCancel={() => save(null)}>
     <MessageComposer.Content autoFocus />
@@ -409,7 +409,7 @@ Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast,
 
 The box has its state as `data-*` attributes and is a Tailwind group named `composer`, so a layout is CSS on the parts. ChatGPT's box is one row until the text wraps, then gives the text a row of its own:
 
-```tsx fragment
+```tsx
 <MessageComposer className="flex-row flex-wrap items-center">
   <MessageComposer.Start className="contents">…</MessageComposer.Start>
   <MessageComposer.Content className="min-w-0 flex-1 group-data-multiline/composer:order-first group-data-multiline/composer:basis-full" />
