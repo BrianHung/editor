@@ -1,8 +1,8 @@
-import { changedRanges, isRemoteTransaction } from "@editor-components/core";
+import { changedRanges } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
 import { isListNode } from "prosemirror-flat-list";
 import type { Node } from "prosemirror-model";
-import { type Command, Plugin, type Transaction } from "prosemirror-state";
+import type { Command, Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { flatListAttrsOf } from "./attrs";
 
@@ -16,34 +16,33 @@ import { flatListAttrsOf } from "./attrs";
 export const isPlainItem = (node: Node | null | undefined): node is Node => !!node && isListNode(node) && flatListAttrsOf(node).kind === "plain";
 
 /**
- * A plain item with no blocks under it is only its line, so an edit that leaves one (its last block
- * outdented or deleted) takes it away too. Each peer does this for its own edits, which reach the
- * others already done: tidied on receipt too, every peer would lift the line out, and the lifts
- * merge into a copy of it each. One that a merge leaves is drawn and written as its line alone, and
- * the next edit in it takes it away.
+ * `tr` with each plain item its edit left holding only its line lifted out of its list, as such an
+ * item is only that line. The commands that can leave one (Shift+Tab taking a body's last block out,
+ * a join of its body into the line) dispatch through this, so the tidying is part of their step. One
+ * that another peer's merge leaves is valid content, drawn and written as its line alone.
  */
-export const unwrapBarePlainItems = new Plugin({
-  appendTransaction(transactions, _old, state) {
-    if (!transactions.some((tr) => tr.docChanged) || transactions.some((tr) => isRemoteTransaction(tr, state))) return null;
-    const bare: number[] = [];
-    for (const { from, to } of changedRanges(transactions))
-      state.doc.nodesBetween(from, to, (node, pos) => {
-        if (isPlainItem(node) && node.childCount === 1 && !bare.includes(pos)) bare.push(pos);
-        return !node.isTextblock;
-      });
-    if (!bare.length) return null;
-    let tr: Transaction | null = null;
-    // The deepest last, so an outer one's positions hold while an inner one is unwrapped.
-    for (const pos of bare.sort((a, b) => b - a)) {
-      tr ??= state.tr;
-      const node = tr.doc.nodeAt(pos);
-      const range = node && tr.doc.resolve(pos + 1).blockRange(tr.doc.resolve(pos + node.nodeSize - 1));
-      const target = range && liftTarget(range);
-      if (range && target != null) tr.lift(range, target);
-    }
-    return tr?.docChanged ? tr : null;
-  },
-});
+export function unwrapBare(tr: Transaction): Transaction {
+  const bare = new Set<number>();
+  for (const { from, to } of changedRanges([tr]))
+    tr.doc.nodesBetween(Math.max(0, from - 1), Math.min(tr.doc.content.size, to + 1), (node, pos) => {
+      if (isPlainItem(node) && node.childCount === 1) bare.add(pos);
+      return !node.isTextblock;
+    });
+  // The deepest first, so an outer one's position holds while an inner one is lifted.
+  for (const pos of [...bare].sort((a, b) => b - a)) {
+    const node = tr.doc.nodeAt(pos);
+    const range = node && tr.doc.resolve(pos + 1).blockRange(tr.doc.resolve(pos + node.nodeSize - 1));
+    const target = range && liftTarget(range);
+    if (range && target != null) tr.lift(range, target);
+  }
+  return tr;
+}
+
+/** `command`, its edit dispatched with the plain items it leaves bare unwrapped (`unwrapBare`). */
+export const keepingPlainItems =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    command(state, dispatch && ((tr) => dispatch(unwrapBare(tr))), view);
 
 /**
  * Enter in a plain item's line, over blocks under it, splits the line as a paragraph's: what is

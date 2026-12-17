@@ -45,7 +45,7 @@ import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
 import * as Y from "yjs";
 import { type Action, numbers, random } from "./kit";
-import { barePlainItems, checkComments, checkIds, checkPlainItems, checkValid, difference } from "./page";
+import { checkComments, checkIds, checkValid, difference } from "./page";
 
 /** Each peer types only its own letter, so whose text is whose can be counted. */
 const LETTERS = ["a", "b", "c"];
@@ -260,15 +260,6 @@ export function generateCollab(seed: number, steps = 40, kinds = KINDS): Action[
 /** Actions for peers with the page's features. */
 export const generatePageCollab = (seed: number) => generateCollab(seed, 40, PAGE_KINDS);
 
-/** Runs `check`, its error said to be about `who`. */
-function wrapped(who: string, check: () => void) {
-  try {
-    check();
-  } catch (error) {
-    throw new Error(`${who}: ${error instanceof Error ? error.message : error}`);
-  }
-}
-
 /** Lets the bindings' asynchronous work run: Loro tells of an import after it. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -417,15 +408,6 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
     for (const [i, doc] of rest.entries())
       if (json(doc) !== json(first!))
         throw new Error(`${binding.name}: peer ${i + 1} doesn't converge with peer 0:\n${first}\n${doc}\n${difference(first!, doc)}`);
-    // A merge can leave a plain item with nothing under it (two peers each outdenting one of its
-    // blocks), which each peer tidies only after its own edits: tidied on every peer, the line would
-    // be lifted out once by each, and the lifts merge into as many copies of it. It is drawn and
-    // written as its line alone, and the next edit in it takes it away.
-    if (binding.page) {
-      const { view } = peers[0]!;
-      for (const pos of barePlainItems(view.state.doc).reverse()) view.dispatch(view.state.tr.insertText(LETTERS[0]!, pos + 2));
-      wrapped(`${binding.name}: peer 0, after typing in each bare plain item`, () => checkPlainItems(view.state.doc));
-    }
   } finally {
     for (const peer of peers) peer.destroy();
   }
