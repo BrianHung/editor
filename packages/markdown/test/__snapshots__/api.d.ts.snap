@@ -3,7 +3,7 @@ import * as _editor_components_core from "@editor-components/core";
 import { Extension } from "@editor-components/core";
 import { MarkdownSerializer, ParseSpec, MarkdownParser, MarkdownSerializerState } from "prosemirror-markdown";
 export { MarkdownSerializer, MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
-import { Node, Schema, Slice } from "prosemirror-model";
+import { Node, Schema, Slice, Mark } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { MarkdownIt, Token } from "markdown-it";
 export { StateCore, Token } from "markdown-it";
@@ -42,6 +42,17 @@ declare class Markdown {
 }
 declare function markdownOf(state: EditorState): Markdown;
 declare const markdownSlice: (state: EditorState, text: string) => Slice;
+type Flank = "space" | "punctuation" | "word" | "other";
+declare function delimiterFlanks(state: MarkdownSerializerState, mark: Mark, parent: Node, index: number): {
+    open: [
+        Flank,
+        Flank
+    ];
+    close: [
+        Flank,
+        Flank
+    ];
+} | null;
 type AttrValue = string | number | boolean | null | undefined;
 declare function formatAttrs(attrs: Readonly<Record<string, AttrValue>>): string;
 declare function parseAttrs(text: string): Record<string, string>;
@@ -67,4 +78,4 @@ interface MarkdownStream {
     done(): Node;
 }
 declare function streamMarkdown(markdown: Markdown): MarkdownStream;
-export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closedBefore, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, skipBlankLine, streamMarkdown, tokenAttrs, writeContainer };
+export { type AttrValue, type Flank, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closedBefore, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, skipBlankLine, streamMarkdown, tokenAttrs, writeContainer };

@@ -1,4 +1,6 @@
+import type { MarkdownSerializer } from "prosemirror-markdown";
 import { Fragment, type Mark, type Node } from "prosemirror-model";
+import { type Marker, markersOf } from "./markers";
 import type { MarkdownRule, NodeSerializer } from "./rules";
 import { startsLine } from "./syntax";
 
@@ -70,43 +72,84 @@ export function textWriter(write: NodeSerializer, escapeAfter: ReadonlyMap<strin
   return wrapped;
 }
 
-/** A whitespace-only run of text. */
-const isBlank = (node: Node | undefined) => !!node?.isText && !/\S/.test(node.text ?? "");
+/**
+ * The marks each child loses from the whitespace at its ends, as prosemirror-markdown's writer moves
+ * it (`expelEnclosingWhitespace`): at its start, those opened before it from the first that moves
+ * whitespace on, which it moves the whitespace before; at its end, those closed after it up to the
+ * last of the first run that moves whitespace, which it moves the whitespace after.
+ */
+function expelled(markers: readonly Marker[], count: number) {
+  const lead = Array.from({ length: count }, (): Mark[] => []);
+  const trail = Array.from({ length: count }, (): Mark[] => []);
+  for (let index = 0; index <= count; index++) {
+    const at = markers.filter((m) => m.index === index);
+    const closed = at.filter((m) => !m.open);
+    let last = closed.findIndex((m) => m.expels);
+    if (last >= 0 && index > 0) {
+      while (closed[last + 1]?.expels) last++;
+      trail[index - 1]?.push(...closed.slice(0, last + 1).map((m) => m.mark));
+    }
+    const opened = at.filter((m) => m.open);
+    const first = opened.findIndex((m) => m.expels);
+    if (first >= 0) lead[index]?.push(...opened.slice(first).map((m) => m.mark));
+  }
+  return { lead, trail };
+}
 
-/** `content` with whitespace at either end of a run of an `expels` mark taken out of it. */
-function expelFrom(content: Fragment, expels: (mark: Mark) => boolean): Fragment {
-  // Each text split where its whitespace starts and ends, so a run's edges are pieces of their own.
-  const pieces: Node[] = [];
-  content.forEach((child) => {
-    if (!child.isText || !child.marks.some(expels)) pieces.push(child);
-    else for (const text of /^(\s*)([\s\S]*?)(\s*)$/.exec(child.text ?? "")?.slice(1) ?? []) if (text) pieces.push(child.type.schema.text(text, child.marks));
-  });
-  const marks = pieces.map((piece) => piece.marks);
-  pieces.forEach((piece, start) => {
-    for (const mark of piece.marks) {
-      if (!expels(mark) || mark.isInSet(pieces[start - 1]?.marks ?? [])) continue;
-      let end = start;
-      while (pieces[end] && mark.isInSet(pieces[end]?.marks ?? [])) end++;
-      const drop = (i: number) => (marks[i] = mark.removeFromSet(marks[i] ?? []));
-      let from = start;
-      for (; from < end && isBlank(pieces[from]); from++) drop(from);
-      for (let to = end - 1; to > from && isBlank(pieces[to]); to--) drop(to);
+/** `marks` less those in `lost`. */
+const without = (marks: readonly Mark[], lost: readonly Mark[]) => marks.filter((mark) => !mark.isInSet(lost));
+
+/**
+ * `block`'s content with whitespace taken out of the marks the writer would move it out of, or null
+ * when it moves none. Text a mark writes verbatim (code) is written whole, its whitespace inside it.
+ */
+function expelOnce(block: Node, markers: readonly Marker[], verbatim: (mark: Mark) => boolean): Fragment | null {
+  const { lead, trail } = expelled(markers, block.childCount);
+  let changed = false;
+  const children: Node[] = [];
+  block.forEach((child, _, i) => {
+    const [, start = "", middle = "", end = ""] = /^(\s*)([\s\S]*?)(\s*)$/.exec(child.text ?? "") ?? [];
+    const leads = lead[i] ?? [];
+    const trails = trail[i] ?? [];
+    const loses = (part: string, lost: readonly Mark[]) => !!part && child.marks.some((mark) => mark.isInSet(lost));
+    if (!child.isText || child.marks.some(verbatim) || !(middle ? loses(start, leads) || loses(end, trails) : loses(start, [...leads, ...trails]))) {
+      children.push(child);
+      return;
+    }
+    changed = true;
+    const text = (part: string, marks: readonly Mark[]) => void (part && children.push(child.type.schema.text(part, marks)));
+    if (!middle) text(start, without(child.marks, [...leads, ...trails]));
+    else {
+      text(start, without(child.marks, leads));
+      text(middle, child.marks);
+      text(end, without(child.marks, trails));
     }
   });
-  return Fragment.fromArray(pieces.map((piece, i) => (piece.isText ? piece.mark(marks[i] ?? []) : piece)));
+  return changed ? Fragment.fromArray(children) : null;
 }
 
 /**
- * `node` with whitespace at either end of an `expels` mark moved out of it, as Markdown can't keep it
- * there (`**a **` is no emphasis): done before writing, prosemirror-markdown's own move
- * (`expelEnclosingWhitespace`), made as it writes, can leave a delimiter against the whitespace when
- * a mark covers whitespace alone.
+ * Moves whitespace out of the marks wherever prosemirror-markdown's writer would move it
+ * (`expelEnclosingWhitespace`), as Markdown can't keep it inside (`**a **` is no emphasis). The
+ * writer moves it as it writes, by where it opens and closes each mark, which can part a mark's run
+ * in two (`*~~it~~* ~~and~~`, where emphasis ends inside a strike) and so lose the mark from the
+ * whitespace between. Done to the document first, to a fixed point, the writer is given a document
+ * it writes as it is: what it writes reads back to that document, which writes the same.
  */
-export function expelWhitespace(node: Node, expels: (mark: Mark) => boolean): Node {
-  if (node.isLeaf) return node;
-  const content = node.isTextblock ? expelFrom(node.content, expels) : node.content;
-  const children: Node[] = [];
-  content.forEach((child) => void children.push(node.isTextblock ? child : expelWhitespace(child, expels)));
-  const next = Fragment.fromArray(children);
-  return next.eq(node.content) ? node : node.copy(next);
+export function whitespaceExpeller({ nodes, marks, options }: MarkdownSerializer): (doc: Node) => Node {
+  const markers = (block: Node) => markersOf(nodes, marks, options, block) ?? [];
+  const verbatim = (mark: Mark) => marks[mark.type.name]?.escape === false;
+  const expel = (node: Node): Node => {
+    if (node.isLeaf) return node;
+    if (node.isTextblock) {
+      let block = node;
+      for (let next = expelOnce(block, markers(block), verbatim); next; next = expelOnce(block, markers(block), verbatim)) block = block.copy(next);
+      return block;
+    }
+    const children: Node[] = [];
+    node.forEach((child) => void children.push(expel(child)));
+    const content = Fragment.fromArray(children);
+    return content.eq(node.content) ? node : node.copy(content);
+  };
+  return expel;
 }

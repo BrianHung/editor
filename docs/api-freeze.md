@@ -418,6 +418,14 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 | math | An equation with a space or a digit after it written as HTML | always `$…$`, read as pandoc reads it; a digit after it written as a reference | One syntax, which other tools read. |
 | extensions/flat-list | `ListKind` included `"plain"`, so `toggleList({ kind: "plain" })` compiled and did nothing | `ListKind` is the four kinds a command makes; `ItemKind = ListKind \| "plain"` is what an item holds | No command makes a plain item, so none takes one. A bare plain item a merge leaves is tidied by the next edit in it, not on receipt, where every peer's lift would merge into copies of its line. |
 
+### Audit 29: Markdown writer, diagnostic codes
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| markdown | Whitespace moved out of a mark's run in the document; the writer could still part a run (`*~~it~~* ~~and~~`) and drop the mark from the whitespace between | Whitespace moved out of exactly the marks the writer's delimiters stand against, to a fixed point, before writing and after reading; `delimiterFlanks(state, mark, parent, index)` and type `Flank` tell a mark writer what its delimiters will stand between | Markdown written from a document reads back to it by construction: the page and inline fuzzes run 1000 seeds with no failing one. |
+| extensions | `em` and `strong` chose `*`, `_` or the element by joins alone; `strike` was always `~~` | One `delimiterWriter` for all three, using a delimiter only where CommonMark reads it one way (else `<em>`, `<strong>`, `<s>`); `<s>`, `<del>` and `<strike>` read as strikethrough | A delimiter between a word and punctuation opened nothing (`5*~~it~~*`). |
+| core | `DiagnosticCode` was `` `${string}/${string}` `` | `DiagnosticCode = keyof DiagnosticCodes`; `DiagnosticCodes` (code → package) is written by `check-diagnostics --write` and augmentable | A code autocompletes, and a misspelt one doesn't compile; a third party adds its own as it adds `PasteSources`. |
+
 ## Kept
 
 | Package | Name | Reason |

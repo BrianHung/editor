@@ -145,6 +145,7 @@ The syntax helpers the packages use are exported:
 - `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
 - `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, written by a `MarkdownSerializerState` of its own with `state`'s writers and options, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out.
 - `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` (the index of the token closing an open one, for a core rule) cover the rest.
+- `delimiterFlanks(state, mark, parent, index)` is what the opening and closing delimiters of a mark's run will stand between, as written (`"space"`, `"punctuation"`, `"word"`, or `"other"` beside an inline node): a mark writer uses a delimiter only where CommonMark reads it one way, and the element otherwise. Before writing, whitespace is moved out of exactly the marks whose delimiters would stand against it, so what is written reads back to the same document.
 - `closedBefore(state)` is the mark delimiters closed right before what is written next (`**`), for a mark writer whose delimiter would join them into one run (emphasis opens with `_` there).
 - `skipBlankLine(state)` puts the next block on the next line, with no blank line between, for a tight list's item whose blocks markdown-it reads as two without one (a fence beside a paragraph).
 
