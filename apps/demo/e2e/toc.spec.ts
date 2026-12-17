@@ -64,8 +64,9 @@ test("the package's table of contents is drawn by its styles.css from the --edit
       [tokens, color] as const,
     );
 
+  // Muted is the page's shadcn --muted-foreground.
   expect(await measure({})).toMatchObject({
-    nav: "14px rgb(115, 115, 115) 4px",
+    nav: "14px oklch(0.556 0 0) 4px",
     link: "block 6px 2px none nowrap ellipsis",
     indent: "0px 24px",
     underline: "100% 1px repeat-x",
