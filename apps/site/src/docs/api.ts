@@ -1,4 +1,3 @@
-import { nodeComponents, markComponents } from "@editor-components/core";
 // The docs' tables, shared by the page and its Markdown (scripts/assets.ts).
 
 import type { PropRow } from "@brianhung/docs-ui";
@@ -14,7 +13,7 @@ export const shortcuts: string[][] = [
   ["To-do", "`[]` then space; ⌘Enter toggles"],
   ["Toggle list", "`>` then space; ⌘Enter folds"],
   ["Toggle heading", "`>` then space at the start of a heading; ⌘Enter folds"],
-  ["Quote", '`"` then space; `>` with `basicSetup({ blockquote: { trigger: ">" } })`, which leaves toggle lists to the `/` menu'],
+  ["Quote", '`"` then space; `>` with `blockquote({ trigger: ">" })` and `collapsibleList({ trigger: null })`, which leaves toggle lists to the `/` menu'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
@@ -37,7 +36,7 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `useKeymap`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`, `shallowEqual`",
   ],
   ["`@editor-components/toolbar`", "`bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
@@ -62,11 +61,14 @@ export const entryPoints: string[][] = [
 ];
 
 export const extensionParts: [string, string][] = [
-  ["defineNodes, defineMarks", "Node and mark specs, merged into one schema."],
-  ["defineNodeAttr", "An attribute added to nodes another extension defines."],
-  ["definePlugin", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
-  ["defineKeymap", "Key bindings; higher priorities run first."],
-  ["defineInputRule", "Input rules, such as Markdown shortcuts."],
+  [
+    "nodeSpecs.of({ name: spec }), markSpecs.of({ name: spec })",
+    "Node and mark specs by name, merged into one schema. A name at a higher precedence replaces the one below.",
+  ],
+  ["nodeAttr.of({ type, attr, ...spec })", "An attribute added to nodes another extension defines."],
+  ["plugins.of(source)", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
+  ["keymap.of(bindings)", "Key bindings; higher precedences run first."],
+  ["inputRule.of(rule)", "Input rules, such as Markdown shortcuts."],
   ["nodeViews.of({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
 ];
 
@@ -77,13 +79,13 @@ export const extensionPoints: [string, string][] = [
   ],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   [
-    "defineCommand({ name, keys, fallback })",
-    "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command.",
+    "Command.define({ name, keys, prec, fallback })",
+    "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by precedence. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command.",
   ],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   [
-    "transactionListeners",
-    "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`.",
+    "transactionListener",
+    "A listener told of each dispatch a view applies, once, after it is drawn: `transactionListener.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`.",
   ],
   [
     "ViewPlugin, plugin.get(view)",
@@ -91,7 +93,7 @@ export const extensionPoints: [string, string][] = [
   ],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
-    "dispatchFilters",
+    "dispatchFilter",
     "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them.",
   ],
   [
@@ -106,14 +108,14 @@ export const extensionPoints: [string, string][] = [
 
 export const helpers: [string, string][] = [
   ["union(...extensions)", "One extension from several."],
-  ["withPriority(extension, Priority.high)", "Orders an extension's keys and plugins before or after others."],
+  ["Prec.high(extension)", "Orders an extension's keys, plugins and specs before or after others, from `Prec.highest` to `Prec.lowest`."],
   [
     "resolveExtension(extension, { schema?, state? })",
     "ProseMirror's `{ schema, plugins }`; given a `schema`, checked against it; given a `state`, the plugins its configuration made, for `state.reconfigure`.",
   ],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
   ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
-  ["sequence(...commands)", "Several commands as one transaction. Asked without `dispatch`, it asks each of the state as it is."],
+  ["Command.sequence(...commands)", "Several commands as one transaction. Asked without `dispatch`, it asks each of the state as it is."],
   ["setContent, getHTML, getText, parseContent", "Reading and writing the document."],
   ["isDOMElement(value), isDOMNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
   ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
@@ -153,7 +155,7 @@ export const hooks: [string, string][] = [
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
   ["nodeComponents.of({ name: Component })", "Draws node types with React components."],
   ["markComponents.of({ name: Component })", "Draws mark types with React components."],
-  ["useNodeProps()", "Inside a component that `defineNodeComponents` draws: its node, `getPos` and decorations."],
+  ["useNodeProps()", "Inside a component that `nodeComponents` draws: its node, `getPos` and decorations."],
 ];
 
 export const registry: [string, string][] = [
@@ -338,10 +340,10 @@ export const composerCommands: string[][] = [
   ],
   [
     "`sendMessage`",
-    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRules.of(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
+    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
   ],
   [
-    "`sendRules.of(rule)`",
+    "`sendRule.of(rule)`",
     "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `sendRefusalOf(state)` reads the reason.",
   ],
   [

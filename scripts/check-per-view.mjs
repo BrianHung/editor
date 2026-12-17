@@ -104,10 +104,14 @@ function isReference(node) {
   return true;
 }
 
+/** Whether `callee` is `plugins.of`. */
+const isPluginsOf = (callee) =>
+  ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === "plugins" && callee.name.text === "of";
+
 /** Whether `node` is in what a plugin runs: `plugins.of(…)`'s or `new Plugin(…)`'s arguments. */
 function inPlugin(node) {
   for (let at = node.parent; at; at = at.parent) {
-    if (ts.isCallExpression(at) && ts.isIdentifier(at.expression) && at.expression.text === "definePlugin") return true;
+    if (ts.isCallExpression(at) && isPluginsOf(at.expression)) return true;
     if (ts.isNewExpression(at) && ts.isIdentifier(at.expression) && at.expression.text === "Plugin") return true;
   }
   return false;
