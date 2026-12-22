@@ -1,11 +1,11 @@
 import { loroCursors, loroSync } from "@editor-components/collaboration/loro";
-import { keymap, parseContent, plugins, Prec, union } from "@editor-components/core";
+import { parseContent, plugins, Prec, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
-import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo, undo, updateLoroToPmState } from "loro-prosemirror";
+import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo as loroRedo, undo as loroUndo, updateLoroToPmState } from "loro-prosemirror";
 import { EditorState, type Plugin } from "prosemirror-state";
 import { useState } from "react";
-import { connection, type Person, Peers, people, SEED } from "./shared/peers";
+import { connection, only, type Person, Peers, people, SEED } from "./shared/peers";
 
 /** One person's copy of the document, and the cursors: theirs, and the others' as they last heard. */
 function replica(person: Person) {
@@ -69,7 +69,9 @@ function loro(r: Replica, seed?: string) {
     loroSync({ doc: r.doc }),
     plugins.of(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
     loroCursors({ store: r.cursors, user: r.person }),
-    Prec.high(keymap.of({ "Mod-z": undo, "Mod-y": redo, "Mod-Shift-z": redo })),
+    // ⌘Z and the undo command are Loro's, the only history: ahead of the one `basicSetup` brings, and
+    // with nothing left to undo they stop rather than reach it.
+    Prec.highest(union(undo.handlers.of(only(loroUndo)), redo.handlers.of(only(loroRedo)))),
   );
 }
 

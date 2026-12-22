@@ -1,5 +1,5 @@
 import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
-import { keymap, parseContent, plugins, Prec, union } from "@editor-components/core";
+import { parseContent, plugins, Prec, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, mediaUpload, uploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
@@ -9,7 +9,7 @@ import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin } from
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { fileBlock } from "@/components/ui/file-block";
-import { connection, type Person, Peers, people, SEED } from "./shared/peers";
+import { connection, only, type Person, Peers, people, SEED } from "./shared/peers";
 import { upload } from "./shared/upload";
 
 /**
@@ -104,7 +104,7 @@ function awarenessUploads(r: Replica): UploadPresence {
  * through the awareness (`awarenessUploads`).
  */
 function yjs(r: Replica, seed?: string) {
-  let undo: Plugin | undefined;
+  let undoPlugin: Plugin | undefined;
   return union(
     basicSetup(),
     image(),
@@ -116,11 +116,13 @@ function yjs(r: Replica, seed?: string) {
     yjsSync(r.fragment),
     plugins.of(({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
-      undo ??= yUndoPlugin();
-      return undo;
+      undoPlugin ??= yUndoPlugin();
+      return undoPlugin;
     }),
     yjsCursors({ awareness: r.awareness, user: r.person }),
-    Prec.high(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand })),
+    // ⌘Z and the undo command are Yjs's, the only history: ahead of the one `basicSetup` brings, and
+    // with nothing left to undo they stop rather than reach it.
+    Prec.highest(union(undo.handlers.of(only(undoCommand)), redo.handlers.of(only(redoCommand)))),
   );
 }
 
