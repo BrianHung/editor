@@ -1,7 +1,8 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { type MediaFileOptions, image as baseImage } from "@editor-components/media";
 import type { MediaViewsOptions } from "./views";
 import { ImageView } from "./image-view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** `image()` from the root entry, drawn with React (`image.views`). */
 export function image(options: MediaFileOptions & MediaViewsOptions = {}) {

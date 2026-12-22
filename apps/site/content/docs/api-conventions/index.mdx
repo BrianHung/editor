@@ -26,8 +26,9 @@ union(heading({ levels: 4 }), math());
 Everything an extension is made of goes in through a facet's `of`. Where the input is keyed by node or mark name, it is that record, as ProseMirror's `nodeViews` prop is:
 
 ```ts
-import { nodeComponents, nodeViews } from "@editor-components/core";
+import { nodeViews } from "@editor-components/core";
 import { ImageView } from "@editor-components/media/react";
+import { nodeComponents } from "@editor-components/core/binding";
 
 nodeViews.of({ horizontal_rule: () => ({ dom: document.createElement("hr") }) });
 nodeComponents.of({ image: ImageView });

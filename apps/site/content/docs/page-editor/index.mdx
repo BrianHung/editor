@@ -78,7 +78,7 @@ import { PageEditor } from "@/components/page-editor";
 <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
 ```
 
-`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML(doc)` from `@editor-components/core`, or as JSON (`doc.toJSON()`).
+`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `htmlOf(doc)` from `@editor-components/core`, or as JSON (`doc.toJSON()`).
 
 `className` sizes and places the page: `min-h-[70vh]` makes the whole box take a click below the last block, which starts a line there. A class wins over the editor's own CSS because `@editor/init` puts the editor's layers before Tailwind's utilities ([Installation](/docs/installation/#components)); set up by hand, add that line too, or the class has no effect.
 

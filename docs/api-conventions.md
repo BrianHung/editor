@@ -247,7 +247,7 @@ and are named for what they return:
 | Shape | Returns | Examples |
 |---|---|---|
 | `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
-| `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
+| `is<Thing>(state)` | Yes or no | `mode.isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 
 A plugin's state changes through effects: `Effect.define<T>({ name })` makes one, a command adds it with

@@ -1,5 +1,5 @@
 import { blockIds } from "@editor-components/block-ids";
-import { createState, getHTML, nodeSpecs, undo, union } from "@editor-components/core";
+import { createState, htmlOf, nodeSpecs, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -172,7 +172,7 @@ test("inserting replaces an empty line and keeps its color", () => {
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, paragraph)');
   expect(state.selection.$from.parent.type.name).toBe("paragraph");
 
-  const html = getHTML(state.doc);
+  const html = htmlOf(state.doc);
   expect(html).toContain('<nav data-node="table_of_contents" data-color="blue" style="color: var(--editor-color-blue);"></nav>');
   expect(createState(extension, { content: html }).doc.child(1).attrs.color).toBe("blue");
 

@@ -1,6 +1,7 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { mentions as baseMentions, type MentionsOptions } from "@editor-components/mentions";
 import { MentionView } from "./view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** `mentions()` from the root entry, drawn with React (`mentions.views`). */
 export function mentions(options: MentionsOptions = {}) {

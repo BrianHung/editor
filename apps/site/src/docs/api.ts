@@ -116,7 +116,7 @@ export const helpers: [string, string][] = [
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
   ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
   ["Command.sequence(...commands)", "Several commands as one transaction. Asked without `dispatch`, it asks each of the state as it is."],
-  ["setContent, getHTML, getText, parseContent", "Reading and writing the document."],
+  ["setContent, htmlOf, textOf, parseContent", "Reading and writing the document."],
   ["isDOMElement(value), isDOMNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
   ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
 ];
@@ -1006,7 +1006,7 @@ export const modes: string[][] = [
 export const modeApi: string[][] = [
   ["`mode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
   ["`setMode(mode)`", "The command that switches to another mode."],
-  ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
+  ["`modeOf(state)`, `mode.isEditable(state)`", "The mode, and whether the person can change the document in it."],
   ["`mode.allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
   ["`mode.directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as it is."],
   ["`mode.bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],

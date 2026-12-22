@@ -89,7 +89,7 @@ color.attrsOf = colorAttrsOf;
 
 /**
  * A serializer that writes colors with their values inline, for HTML read outside the editor (an
- * email, a feed): `getHTML(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+ * email, a feed): `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
  * Give it a palette and a scheme, or a resolver of your own.
  */
 color.serializer = colorSerializer;

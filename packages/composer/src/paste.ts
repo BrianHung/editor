@@ -1,4 +1,4 @@
-import { type Extension, isEditable, plugins, Prec } from "@editor-components/core";
+import { type Extension, mode, plugins, Prec } from "@editor-components/core";
 import { leafText } from "@editor-components/core/internal";
 
 import { Plugin } from "prosemirror-state";
@@ -25,7 +25,7 @@ export function pasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions
             const data = event.clipboardData;
             const table = !view.state.schema.nodes.table && /<table[\s>]/i.test(data?.getData("text/html") ?? "");
             const text = table ? slice.content.textBetween(0, slice.content.size, "\n", leafText) : (data?.getData("text/plain") ?? "");
-            if (text.length < minLength || !isEditable(view.state)) return false;
+            if (text.length < minLength || !mode.isEditable(view.state)) return false;
             const { onFiles } = handlersOf(view);
             if (!onFiles) return attachText(text)(view.state, view.dispatch, view);
             const file = pastedFile(text, view);

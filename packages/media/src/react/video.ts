@@ -1,7 +1,8 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { type MediaFileOptions, video as baseVideo } from "@editor-components/media";
 import type { MediaViewsOptions } from "./views";
 import { VideoView } from "./video-view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** `video()` from the root entry, drawn with React (`video.views`). */
 export function video(options: MediaFileOptions & MediaViewsOptions = {}) {

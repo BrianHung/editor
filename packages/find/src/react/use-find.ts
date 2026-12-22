@@ -12,7 +12,7 @@ import {
   setFindReplacement,
 } from "@editor-components/find";
 import { type CloseOptions, elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { type Command, isEditable } from "@editor-components/core";
+import { type Command, mode } from "@editor-components/core";
 
 import { type RefObject, useCallback, useMemo, useRef } from "react";
 
@@ -56,7 +56,7 @@ export const focusField = (input: HTMLInputElement | null) => {
 export function useFind(): UseFind {
   const view = useEditorView();
   const find = useEditorState(findOf, shallowEqual);
-  const editable = useEditorState(isEditable);
+  const editable = useEditorState(mode.isEditable);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const run = useCallback((command: Command) => !!view && command(view.state, view.dispatch, view), [view]);
   const { query } = find;

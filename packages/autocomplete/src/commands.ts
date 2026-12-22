@@ -1,4 +1,4 @@
-import { type Command, Effect, isEditable } from "@editor-components/core";
+import { type Command, Effect, mode } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import type { EditorState } from "prosemirror-state";
@@ -24,7 +24,7 @@ export const openCompletion: Command = (state, dispatch) => {
 export const openCompletionWith =
   (trigger: string): Command =>
   (state, dispatch) => {
-    if (!key.getState(state) || !isEditable(state)) return false;
+    if (!key.getState(state) || !mode.isEditable(state)) return false;
     if (dispatch) {
       // An inline node before it (a mention) counts as a word, as its placeholder character does to `trigger`.
       const { $from } = state.selection;

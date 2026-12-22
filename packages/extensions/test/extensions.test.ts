@@ -1,4 +1,4 @@
-import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
+import { createState, htmlOf, isActive, parseContent, union } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
@@ -132,7 +132,7 @@ describe("Markdown as you type", () => {
   test("headings keep levels 5 and 6 from HTML", () => {
     const { view } = page("<h4>a</h4><h6>b</h6>");
     expect([view.state.doc.child(0).attrs.level, view.state.doc.child(1).attrs.level]).toEqual([4, 6]);
-    expect(getHTML(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
+    expect(htmlOf(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
   });
 });
 
@@ -578,7 +578,7 @@ describe("lists and quotes", () => {
   test("a toggle list survives HTML", () => {
     const { type, view } = page();
     type("> a");
-    const back = parseContent(view.state.schema, getHTML(view.state.doc));
+    const back = parseContent(view.state.schema, htmlOf(view.state.doc));
     expect(back.toString()).toBe(view.state.doc.toString());
   });
 

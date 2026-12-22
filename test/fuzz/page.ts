@@ -1,5 +1,5 @@
 import { addComment, commentsOf, comments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
-import { Compartment, getHTML, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { Compartment, htmlOf, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -295,7 +295,7 @@ export function checkRoundTrips(state: EditorState) {
   const written = markdown.serialize(asMarkdownKeeps(state.doc));
   const again = markdown.serialize(markdown.parse(written));
   if (again !== written) throw new Error(`Markdown doesn't read back as written:\n${lineDifference(written, again)}`);
-  const html = getHTML(state.doc);
+  const html = htmlOf(state.doc);
   const read = parseContent(state.schema, html);
   if (!read.eq(state.doc) && JSON.stringify(asHTMLKeeps(read.toJSON())) !== JSON.stringify(asHTMLKeeps(state.doc.toJSON())))
     throw new Error(`HTML doesn't read back to the document: ${difference(state.doc, read)}`);

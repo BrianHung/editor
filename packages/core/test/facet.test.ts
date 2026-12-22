@@ -1,6 +1,6 @@
 import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { combineConfig, Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union } from "../src";
+import { Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union } from "../src";
 import { resolveExtension, settle } from "../src/binding";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
@@ -216,11 +216,11 @@ test("combineConfig merges options and flags conflicts", () => {
     label?: string | null | undefined;
   }
   const inputs: Options[] = [{ limit: undefined }, { label: null }, { limit: 5, label: null }];
-  const combined = combineConfig(inputs, { limit: 10, label: "none" });
+  const combined = Facet.combineConfig(inputs, { limit: 10, label: "none" });
   expect(combined).toEqual({ limit: 5, label: null });
   expectTypeOf(combined).toEqualTypeOf<{ limit: number; label: string | null }>();
-  expect(combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
+  expect(Facet.combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
   const conflicting: Options[] = [{ limit: 5 }, { limit: 7 }];
-  expect(() => combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
-  expect(combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
+  expect(() => Facet.combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
+  expect(Facet.combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
 });

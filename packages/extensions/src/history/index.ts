@@ -1,4 +1,4 @@
-import { dispatchFilter, isEditable, plugins, redo, undo, union } from "@editor-components/core";
+import { dispatchFilter, mode, plugins, redo, undo, union } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { historyTransactions, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core/internal";
 
@@ -128,8 +128,8 @@ export function history({ depth = 200, newGroupDelay = 500, group = history.grou
   return union(
     plugins.of(pmHistory({ depth, newGroupDelay })),
     historyTransactions.of(isHistoryTransaction),
-    undo.handler((state, dispatch) => isEditable(state) && historyUndo(state, dispatch)),
-    redo.handler((state, dispatch) => isEditable(state) && historyRedo(state, dispatch)),
+    undo.handler((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
+    redo.handler((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
     group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay),
   );
 }

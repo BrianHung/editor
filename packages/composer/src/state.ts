@@ -1,4 +1,4 @@
-import { combineConfig, Compartment, Effect, Facet, facetValue, type Filled, getText, isEditable } from "@editor-components/core";
+import { Compartment, Effect, Facet, facetValue, type Filled, textOf, mode } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import type { Node } from "prosemirror-model";
@@ -59,7 +59,8 @@ const first = <T>(higher: T): T => higher;
 export const composerConfig = Facet.define<ComposerConfig, Filled<ComposerConfig>>({
   name: "composerConfig",
   // `Composer.Root`'s props, and an app's own compartment, set what `composer`'s options set too: the higher wins.
-  combine: (inputs) => combineConfig(inputs, { editing: false, placeholder: null, streaming: false }, { editing: first, placeholder: first, streaming: first }),
+  combine: (inputs) =>
+    Facet.combineConfig(inputs, { editing: false, placeholder: null, streaming: false }, { editing: first, placeholder: first, streaming: first }),
 });
 
 /** The settings `Composer.Root` swaps in from its props, ahead of `composer`'s own. */
@@ -106,11 +107,11 @@ export const takesFiles = (state: EditorState): boolean => !!key.getState(state)
 export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
 
 /** The text that would be sent: mentions as their text, trimmed. */
-export const textOf = (doc: Node) => getText(doc, "\n").trim();
+export const messageText = (doc: Node) => textOf(doc, "\n").trim();
 
 /** Whether there is nothing to send: no text (a mention counts) and no files attached. */
 export function isComposerEmpty(state: EditorState): boolean {
-  return !textOf(state.doc) && !attachmentsOf(state).length;
+  return !messageText(state.doc) && !attachmentsOf(state).length;
 }
 
 /** Whether a message was sent and its `onSend` hasn't settled. */
@@ -124,7 +125,7 @@ export function ready(state: EditorState): boolean {
     !value.pending &&
     !configOf(state).streaming &&
     !isComposerEmpty(state) &&
-    isEditable(state) &&
+    mode.isEditable(state) &&
     (value.attachments ?? none).every((a) => a.status === "done")
   );
 }

@@ -18,7 +18,7 @@ import {
   type Sent,
   sending,
   settled,
-  textOf,
+  messageText,
   ui,
   uploaded,
 } from "./state";
@@ -152,7 +152,7 @@ class ComposerView {
       const file = this.files.get(a.id);
       return file ? [{ ...a, ...file }] : [];
     });
-    const message = { text: textOf(doc), doc, attachments };
+    const message = { text: messageText(doc), doc, attachments };
     const outcome = Promise.resolve()
       .then(() => this.handlers?.onSend?.(message))
       .then(
@@ -168,7 +168,7 @@ class ComposerView {
     const { view } = this;
     const value = key.getState(view.state);
     if (view.isDestroyed || value?.pending !== sent) return;
-    const back = failed && !configOf(view.state).editing && !textOf(view.state.doc) && !value.attachments?.length;
+    const back = failed && !configOf(view.state).editing && !messageText(view.state.doc) && !value.attachments?.length;
     const tr = ui(Effect.add(view.state.tr, settled.of(back ? sent : null)));
     if (back) tr.replaceWith(0, view.state.doc.content.size, sent.doc.content);
     view.dispatch(tr);

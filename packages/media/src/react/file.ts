@@ -1,7 +1,8 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { file as baseFile, type MediaFileOptions } from "@editor-components/media";
 import type { MediaViewsOptions } from "./views";
 import { FileView } from "./file-view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** `file()` from the root entry, drawn with React (`file.views`). */
 export function file(options: MediaFileOptions & MediaViewsOptions = {}) {

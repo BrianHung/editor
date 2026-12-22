@@ -1,4 +1,4 @@
-import { type Command, Effect, isEditable, transactionListener } from "@editor-components/core";
+import { type Command, Effect, mode, transactionListener } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { skipHistory } from "@editor-components/core/internal";
 
@@ -244,10 +244,10 @@ export const setFindReplacement =
  * Replace the selected match with find's replacement (`setFindReplacement`), then select the next;
  * with no match selected, select the next one. prosemirror-search's `replaceNext`.
  */
-export const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.open && isEditable(state) && replaceNext(state, dispatch, view);
+export const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.open && mode.isEditable(state) && replaceNext(state, dispatch, view);
 
 /** Replace every match with find's replacement, as one change that a single undo takes back. prosemirror-search's `replaceAll`. */
-export const replaceAllMatches: Command = (state, dispatch, view) => !!key.getState(state)?.open && isEditable(state) && replaceAll(state, dispatch, view);
+export const replaceAllMatches: Command = (state, dispatch, view) => !!key.getState(state)?.open && mode.isEditable(state) && replaceAll(state, dispatch, view);
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
 export const closeFind: Command = (state, dispatch) => {

@@ -1,4 +1,4 @@
-import { getHTML, union } from "@editor-components/core";
+import { htmlOf, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -64,7 +64,7 @@ describe("invisible characters", () => {
     type("z ");
     select(1, view.state.doc.content.size - 1);
     type("q r");
-    const fresh = setup(union(basicSetup(), invisibleCharacters()), getHTML(view.state.doc));
+    const fresh = setup(union(basicSetup(), invisibleCharacters()), htmlOf(view.state.doc));
     expect(kinds(view)).toEqual(kinds(fresh.view));
     fresh.destroy();
   });

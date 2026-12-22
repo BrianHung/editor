@@ -1,4 +1,4 @@
-import { Effect, type Extension, Facet, facetValue, isEditable, mode } from "@editor-components/core";
+import { Effect, type Extension, Facet, facetValue, mode } from "@editor-components/core";
 import { editorError, mapPosOrNull, randomId, skipHistory } from "@editor-components/core/internal";
 
 import type { Node } from "prosemirror-model";
@@ -620,7 +620,7 @@ export async function uploadMedia(
   const { state } = view;
   // Asked first, so no preview's object URL is made for uploads that can't run.
   const uploads = uploadsOf(view);
-  if (!mediaKey.getState(state) || !uploads || !isEditable(state)) return false;
+  if (!mediaKey.getState(state) || !uploads || !mode.isEditable(state)) return false;
   const tr = state.tr;
   const started: Upload[] = [];
   const taken = new Map<string, File>();
@@ -680,7 +680,7 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
 /** `replaceMedia`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
 export function replaceMediaWith(view: EditorView, file: File, pos?: number, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const block = blockAt(view.state, pos);
-  if (!block || !mediaKey.getState(view.state) || !isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
+  if (!block || !mediaKey.getState(view.state) || !mode.isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
   const { node, spec } = block;
   const given = Object.fromEntries(Object.entries(attrs).filter(([name, value]) => name in node.attrs && value !== undefined));
   const fileAttrs = { ...spec.fileAttrs?.(file), ...given };
@@ -710,7 +710,7 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const block = blockAt(view.state, pos);
   const failed = block && uploadOf(view.state, block.pos);
   const uploads = uploadsOf(view);
-  if (!block || !failed?.failed || !uploads || !isEditable(view.state)) return Promise.resolve(false);
+  if (!block || !failed?.failed || !uploads || !mode.isEditable(view.state)) return Promise.resolve(false);
   const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before

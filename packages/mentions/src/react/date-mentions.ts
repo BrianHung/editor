@@ -1,6 +1,7 @@
-import { nodeComponents, Prec, union } from "@editor-components/core";
+import { Prec, union } from "@editor-components/core";
 import { type DateMentionsOptions, dateMentions as baseDateMentions } from "@editor-components/mentions/dates";
 import { DateMentionView } from "./date-view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** `dateMentions()` from `@editor-components/mentions/dates`, drawn with React (`dateMentions.views`). */
 export function dateMentions(options: DateMentionsOptions = {}) {

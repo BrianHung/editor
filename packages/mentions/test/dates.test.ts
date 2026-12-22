@@ -1,4 +1,4 @@
-import { type Command, Effect, getHTML, getText, union } from "@editor-components/core";
+import { type Command, Effect, htmlOf, textOf, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
@@ -227,7 +227,7 @@ describe("date mentions", () => {
     expect(hasDatePicker(view.state)).toBe(false);
     select(4);
     run(insertDateMention("2026-12-25", { open: true }));
-    expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
+    expect(textOf(view.state.doc)).toBe("Due@December 25, 2026 ");
     expect(datePickerOf(view.state)).toBeNull();
   });
 
@@ -235,10 +235,10 @@ describe("date mentions", () => {
     const { view, run, select } = page();
     select(4);
     run(insertDateMention("2026-12-25"));
-    const html = getHTML(view.state.doc);
+    const html = htmlOf(view.state.doc);
     expect(html).toContain('data-kind="date"');
     expect(html).toContain('data-date="2026-12-25"');
-    expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
+    expect(textOf(view.state.doc)).toBe("Due@December 25, 2026 ");
     const back = page(html);
     expect(back.view.state.doc.child(0).child(1).attrs).toEqual(view.state.doc.child(0).child(1).attrs);
     expect(dateMentions.attrsFor("2026-12-25")).toEqual({
@@ -415,7 +415,7 @@ describe("date mentions", () => {
     run(setMentionDate({ timeZone: "Asia/Tokyo" }, 4));
     expect(value()).toMatchObject({ date: "2026-12-10T15:30+09:00", end: "2026-12-12T18:00+09:00" });
     run(setMentionDate({ format: "full" }, 4));
-    const html = getHTML(view.state.doc);
+    const html = htmlOf(view.state.doc);
     expect(html).toContain('data-time-zone="Asia/Tokyo"');
     expect(html).toContain('data-format="full"');
     const back = page(html);

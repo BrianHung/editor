@@ -1,4 +1,4 @@
-import { getHTML, union } from "@editor-components/core";
+import { htmlOf, union } from "@editor-components/core";
 import { table } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -204,9 +204,9 @@ describe("colors", () => {
     const { view, run, select } = page("<p>hi</p>");
     select(1, 3);
     run(setBackground("red"));
-    const html = getHTML(view.state.doc, { serializer: color.serializer(view.state.schema, { palette, scheme: "dark" }) });
+    const html = htmlOf(view.state.doc, { serializer: color.serializer(view.state.schema, { palette, scheme: "dark" }) });
     expect(html).toContain('<mark data-background="red" style="background-color: rgb(82, 46, 42);">hi</mark>');
-    expect(getHTML(view.state.doc)).toContain("var(--editor-background-red)");
+    expect(htmlOf(view.state.doc)).toContain("var(--editor-background-red)");
   });
 
   test("blocks given colors keep them beside their other styles", () => {
@@ -217,7 +217,7 @@ describe("colors", () => {
     expect([style.textAlign, style.backgroundColor]).toEqual(["center", "var(--editor-background-gray)"]);
     // Written for outside the editor, the palette's color replaces the variable, and the alignment stays.
     const palette = { gray: { color: "#787774", background: "#f1f1ef" } };
-    const html = getHTML(current.view.state.doc, { serializer: color.serializer(current.view.state.schema, { palette, scheme: "light" }) });
+    const html = htmlOf(current.view.state.doc, { serializer: color.serializer(current.view.state.schema, { palette, scheme: "light" }) });
     expect(html).toMatch(/<p[^>]*style="text-align: center; background-color: (#f1f1ef|rgb\(241, 241, 239\));?"/);
     expect(html).not.toContain("var(--editor-background-gray)");
   });
@@ -231,12 +231,12 @@ describe("colors", () => {
     current.select(4, 5);
     current.run(setColor("gray"));
     const { doc: content, schema } = current.view.state;
-    const html = getHTML(content, { serializer: color.serializer(schema, { palette, scheme: "dark" }) });
+    const html = htmlOf(content, { serializer: color.serializer(schema, { palette, scheme: "dark" }) });
     expect(html).toBe(
       '<p style="text-align: center; background-color: rgb(47, 47, 47);" data-background="gray">x</p><p><span data-color="gray" style="color: rgb(120, 119, 116);">y</span></p>',
     );
     // The editor's own HTML is as it was.
-    expect(getHTML(content)).toContain("var(--editor-background-gray)");
+    expect(htmlOf(content)).toContain("var(--editor-background-gray)");
   });
 
   test("subscript and superscript replace each other", () => {
@@ -279,13 +279,13 @@ describe("adding a block beside another, as a block's + does", () => {
     const { view } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul><ol><li><p>c</p></li></ol>");
     const a = view.state.doc.resolve(posOf(view, "a")).before(2);
     expect(add(view, a)).toBe(true);
-    expect(getHTML(view.state.doc)).toContain("<ul><li><p>a</p></li><li><p></p></li><li><p>b</p></li></ul>");
+    expect(htmlOf(view.state.doc)).toContain("<ul><li><p>a</p></li><li><p></p></li><li><p>b</p></li></ul>");
     expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
     expect(view.state.selection.$from.node(-1).type.name).toBe("list_item");
     // The numbered list of one item is the block its handle stands for: the item goes in it, above or below.
     const ol = view.state.doc.resolve(posOf(view, "c")).before(1);
     expect(add(view, ol, true)).toBe(true);
-    expect(getHTML(view.state.doc)).toContain("<ol><li><p></p></li><li><p>c</p></li></ol>");
+    expect(htmlOf(view.state.doc)).toContain("<ol><li><p></p></li><li><p>c</p></li></ol>");
   });
 
   test("beside a to-do or flat item adds one of its kind", () => {

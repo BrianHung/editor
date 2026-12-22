@@ -178,7 +178,7 @@ const css = paletteCSS(palette); // --editor-color-red and --editor-background-r
 
 The variables use `light-dark()`, so the `color-scheme` where the text is drawn picks light or dark with no script. Set the variables under your own selectors for more variants. Light and dark are never stored in the document.
 
-For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+For HTML read outside the editor, write the values out for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
 A pasted `<mark>` gets `color`'s `highlight` background, the one ⌘⇧H toggles: `"yellow"` unless `highlight` names another.
 

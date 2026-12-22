@@ -1,6 +1,6 @@
-import { type Direction, textDirection } from "@editor-components/core";
 import { useContext, useSyncExternalStore } from "react";
 import { EditorContext } from "./context";
+import { type Direction, textDirection } from "@editor-components/core/binding";
 
 const unchanging = () => () => {};
 

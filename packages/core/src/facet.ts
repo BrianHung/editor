@@ -132,6 +132,12 @@ export class Facet<I, O = readonly I[]> {
     return this.fallback.value;
   }
 
+  /**
+   * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
+   * from the input that sets it, else from `defaults`.
+   */
+  static combineConfig = combineConfig;
+
   /** Define a new facet: `const completionSources = Facet.define<CompletionSource>()`. */
   static define<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
     return new Facet(config.name ?? `facet${++facetCount}`, config);
@@ -165,6 +171,11 @@ export class Facet<I, O = readonly I[]> {
   }
 }
 
+export declare namespace Facet {
+  /** Options for `Facet.define`. */
+  type Spec<I, O> = FacetConfig<I, O>;
+}
+
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
 const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;
 
@@ -177,7 +188,7 @@ export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part &
 /** Options with every one set, as a facet's `combine` gives them back. */
 export type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
 
-/** What `combineConfig` gives back: each option set, or else its default. */
+/** What `Facet.combineConfig` gives back: each option set, or else its default. */
 export type CombinedConfig<Options, Defaults> = {
   [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
 };

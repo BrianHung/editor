@@ -27,7 +27,7 @@ isActive(view.state, "strong");
 
 Give a plain view core's `dispatchTransaction`, from `@editor-components/core/binding`, as above: it runs the extensions' dispatch filters and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
 
-An extension is an opaque value made of facet inputs. Everything an extension holds is an input to a built-in facet, added with its `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugins.of(plugin)`, `keymap.of({ "Mod-b": toggleBold })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)` and `dispatchFilter.of(fn)`. A feature (`heading()`, `bold()`) is a function returning a union of those inputs. A new extension point is `Facet.define()`. Every input rule goes into one prosemirror-inputrules plugin, and `inputRule.of` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high precedence) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through the `nodeComponents` and `markComponents` facets, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `Prec.high(extension)` (or `highest`, `default`, `low`, `lowest`) orders them, as CodeMirror's `Prec`. A part added twice, by the same object, is kept once, at its highest place. `nodeSpecs`, `markSpecs`, `nodeComponents` and `markComponents` take records by name: a name given at a higher precedence replaces the one below it (`Prec.high(nodeSpecs.of({ doc }))` swaps the document node), and two different values for a name at one precedence throw a `RangeError` (`core/duplicate-name`). `resolveExtension(extension)`, from `@editor-components/core/binding`, returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
+An extension is an opaque value made of facet inputs. Everything an extension holds is an input to a built-in facet, added with its `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugins.of(plugin)`, `keymap.of({ "Mod-b": toggleBold })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)` and `dispatchFilter.of(fn)`. A feature (`heading()`, `bold()`) is a function returning a union of those inputs. A new extension point is `Facet.define()`. Every input rule goes into one prosemirror-inputrules plugin, and `inputRule.of` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high precedence) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through the `nodeComponents` and `markComponents` facets, and declares its component types in `ComponentTypes` (all three from `@editor-components/core/binding`), so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `Prec.high(extension)` (or `highest`, `default`, `low`, `lowest`) orders them, as CodeMirror's `Prec`. A part added twice, by the same object, is kept once, at its highest place. `nodeSpecs`, `markSpecs`, `nodeComponents` and `markComponents` take records by name: a name given at a higher precedence replaces the one below it (`Prec.high(nodeSpecs.of({ doc }))` swaps the document node), and two different values for a name at one precedence throw a `RangeError` (`core/duplicate-name`). `resolveExtension(extension)`, from `@editor-components/core/binding`, returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
 
 | API | Description |
 |---|---|
@@ -35,9 +35,9 @@ An extension is an opaque value made of facet inputs. Everything an extension ho
 | `Compartment.define` | A part of the configuration that can change while the editor runs. |
 | `Effect.define`, `Effect.add`, `Effect.valuesOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListener`, `onEffect` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
-| `mode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
+| `mode`, `setMode`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `Prec` | Precedence: `Prec.high(extension)` puts it ahead of the default. |
-| `combineConfig` | Merges config facet inputs over defaults; two inputs that set a field differently, with no way given to join them, throw (`core/config-conflict`). |
+| `Facet.combineConfig` | Merges config facet inputs over defaults; two inputs that set a field differently, with no way given to join them, throw (`core/config-conflict`). |
 | `dispatchTransaction` (from `@editor-components/core/binding`) | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
 | `filterDispatch`, `addTransactionListener`, `settle` (from `@editor-components/core/binding`) | The transaction a view dispatches in place of another, through `dispatchFilter`, or `null` when a filter drops it (see [Dispatch filters](#dispatch-filters)); a listener added to a running view; a state with its reconfigured compartments' plugins made (see [Compartments](#compartments)). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
@@ -50,13 +50,13 @@ An extension is an opaque value made of facet inputs. Everything an extension ho
 | `clearFormatting` | Takes the styles off the selection (bold, colors, code), keeping what marks a range rather than a style (`inclusive: false`: links, suggestions). |
 | `Command.sequence` | Several commands as one transaction and one undo step. |
 | `isActive` | Whether a mark or node type, or its name, is active in a state or a view. |
-| `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
+| `htmlOf`, `textOf` | A document as HTML or text. `htmlOf(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `isRemoteTransaction` (from `@editor-components/core/binding`) | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 | `attrsReader`, `AttrsOf` | Typed reads of a node's attributes from its spec, with no cast. |
 | `phrases`, `phrase`, `Phrases` | Translations of every word the packages show or announce, and a phrase in a state's words. See [Phrases](#phrases). |
-| `textDirection`, `textDirectionAt`, `Direction` | Which way the editor's text, or a line of it, runs, read from the DOM. See [Direction](#direction). |
+| `textDirection`, `textDirection.at`, `Direction` (from `@editor-components/core/binding`) | Which way the editor's text, or a line of it, runs, read from the DOM. See [Direction](#direction). |
 
-`getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
+`htmlOf` and `textOf` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
 
 ## Effects
 
@@ -113,7 +113,7 @@ Something that lives outside the view, such as a controller that drives the edit
 const listeners = new Set<(tr: Transaction) => void>();
 const controller = {
   extension: transactionListener.of(({ transactions }) => transactions.forEach((tr) => listeners.forEach((listener) => listener(tr)))),
-  onEffect: <T>(type: EffectType<T>, fn: (value: T) => void) => {
+  onEffect: <T>(type: Effect.Type<T>, fn: (value: T) => void) => {
     const hear = (tr: Transaction) => Effect.valuesOf(tr, type).forEach(fn);
     listeners.add(hear);
     return () => listeners.delete(hear);
@@ -303,8 +303,8 @@ editor runs.
 ## Direction
 
 Which way text runs comes from the DOM, as CodeMirror's `view.textDirection` does: a `dir`
-attribute or CSS `direction` on the editor or anything around it. `textDirection(view)` reads the
-editor's, and `textDirectionAt(view, pos)` a line's, for a block with a `dir` of its own. The
+attribute or CSS `direction` on the editor or anything around it. `textDirection(view)`, from
+`@editor-components/core/binding`, reads the editor's, and `textDirection.at(view, pos)` a line's, for a block with a `dir` of its own. The
 packages read it where a side matters: ← and → that leave an equation, a captioned block, a column
 or a table, or move through a completion grid or into a submenu, go backward and forward by it (in
 right-to-left text ← goes forward, as CodeMirror's `cursorCharLeft` does), and a block's handle and

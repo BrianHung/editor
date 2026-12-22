@@ -3,9 +3,8 @@ import {
   type Compartment,
   type EditorMode,
   Effect,
-  type EffectType,
   type Extension,
-  isEditable,
+  mode,
   type KeyBindings,
   keymap,
   modeOf,
@@ -77,7 +76,7 @@ export function useMode(): EditorMode {
  * and `"view"` modes. A part hides or disables what would edit when it is false.
  */
 export function useEditable(): boolean {
-  return useEditorState(useEditorContext("useEditable").drawnOnly ? never : isEditable);
+  return useEditorState(useEditorContext("useEditable").drawnOnly ? never : mode.isEditable);
 }
 
 /**
@@ -169,7 +168,7 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
  * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
  * with the latest render's closure.
  */
-export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+export function useEffectListener<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");
   const latest = useLatest(listener);
   useIsomorphicLayoutEffect(
