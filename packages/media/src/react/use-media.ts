@@ -19,6 +19,7 @@ function posOf(view: EditorView, el: Element): number | null {
   try {
     at = view.posAtDOM(el, 0);
   } catch {
+    // posAtDOM throws for an element the view hasn't mapped (one being drawn or already removed): no block.
     return null;
   }
   for (const pos of [at - 1, at, at - 2]) if (pos >= 0 && view.nodeDOM(pos) === el) return pos;

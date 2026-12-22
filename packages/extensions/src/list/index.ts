@@ -62,7 +62,7 @@ const inItemBody = (state: EditorState) => {
 
 // ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
 // command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
-// only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
+// only the line, leaving the item whole: only an item's first line starts the next.
 // That is the base keymap's split, but for an empty line, which its `liftEmptyBlock` would lift
 // out of the item, splitting the item there.
 const splitItem: Command = (state, dispatch, view) => {
