@@ -1,0 +1,65 @@
+---
+title: Build a doc editor
+description: A page you write docs in, with blocks and Markdown, a / menu, a block handle, a toolbar, @ mentions, toggles and comments, composed from the registry's parts.
+---
+
+import { DocEditorDemo } from "@/pages/examples/guide-doc-editor/demo";
+import demo from "@/pages/examples/guide-doc-editor/demo.tsx?raw";
+
+A page you write docs in: type Markdown or press `/` for blocks, drag them by the handle, select text to format or comment on it.
+
+<ComponentPreview code={demo}>
+  <DocEditorDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="CLI">
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/page-header @editor/slash-menu @editor/block-handle @editor/formatting-toolbar @editor/link-popover @editor/mention-menu @editor/emoji-menu @editor/comment-composer @editor/comment-threads @editor/sample-data @editor/style-portal" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<RegistryInstall items="page-editor,page-header,slash-menu,block-handle,formatting-toolbar,link-popover,mention-menu,emoji-menu,comment-composer,comment-threads,sample-data,style-portal" />
+
+Then copy the code above into `components/doc-editor.tsx`.
+
+</TabPanel>
+
+</TabPanels>
+
+Or install the finished block, with its sidebar, top bar and outline:
+
+<PackageManagers dlx="shadcn@latest add @editor/notion-page" />
+
+Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
+
+```css title="app/globals.css"
+@import "@editor-components/react/styles/notion.css";
+```
+
+## What's in it
+
+| Interaction | Provided by |
+| --- | --- |
+| Blocks, and Markdown that makes them (`## `, `- `, `[] `, `> `) | [`page()`](/docs/page-editor/) |
+| A title and an icon above the text | [`PageHeader`](/docs/page-header/) |
+| `/` lists every block, colors and block actions | [`SlashMenu`](/docs/slash-menu/) |
+| A handle to add, drag or change a block | [`BlockHandle`](/docs/block-handle/) |
+| A toolbar over selected text, and a link field on `⌘K` | [`BubbleToolbar`](/docs/formatting-toolbar/), [`PageEditor.Controls`](/docs/link-popover/) |
+| `@` people and dates | [`MentionMenu`](/docs/mention-menu/) |
+| `:` emoji | [`EmojiMenu`](/docs/emoji/) |
+| Toggles that fold any block, and Tab to nest in one | [`page({ lists: "flat" })`](/docs/toggle-heading/) |
+| `⌘⌥4` makes a to-do, `⌘⌥7` a toggle | [`Prec.high(keymap.of(…))`](/docs/keymap/) |
+| Comments on text, with threads in the margin | [`comments()`](/docs/comments/), [`CommentPopover`](/docs/comment-composer/), [`CommentThreads`](/docs/comments/) |
+| The page in another language | [`phrases.of(…)`](/docs/translating/) |
+
+## Notes
+
+- **`Prec.high` on the keymap.** The page already binds `⌘⌥4` to Heading 4; where two extensions want the same key, the higher precedence runs first. See [Keymap](/docs/keymap/).
+- **The threads are yours.** `comments()` only marks the commented text, and the mark follows it through edits; `post` keeps the threads by comment id in your app's state. See [Comments](/docs/comments/).
+- **Translating starts small.** `phrases.of` maps the English words to yours, and a phrase you leave out stays English. See [Translating the editor](/docs/translating/).

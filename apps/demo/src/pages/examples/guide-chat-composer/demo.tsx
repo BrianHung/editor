@@ -140,8 +140,8 @@ function Box({ sent, onSend }: { sent: readonly SentMessage[]; onSend: (message:
   );
 }
 
-/** Step 7: Backspace after a mention reopens its list, and ↑ edits your last message. */
-export function SlackComposerStep7() {
+/** A team chat's message box: Enter sends, formatting behind `Aa`, `@` people and `#` channels, emoji, a link dialog, files, and ↑ to edit your last message. */
+export function ChatComposerDemo() {
   const [sent, setSent] = useState<readonly SentMessage[]>([]);
   return (
     <StylePortal style="slack">

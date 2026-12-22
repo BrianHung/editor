@@ -1,5 +1,5 @@
 ---
-title: AI chat with the AI SDK
+title: AI SDK chat
 description: The message box wired to useChat. It sends Markdown and files, stops a reply while it streams, and draws both sides of the conversation with Message.
 ---
 
@@ -188,7 +188,7 @@ function Turn({ turn, streaming }: { turn: UIMessage; streaming: boolean }) {
 }
 ```
 
-To draw replies with Streamdown instead, pass `renderReply`; [Assistant replies with Streamdown](/docs/streamdown/) maps its components to the editor's.
+To draw replies with Streamdown instead, pass `renderReply`; [Streaming replies](/docs/streamdown/) maps its components to the editor's.
 
 The turns are a `role="log"`, so a screen reader reads each reply as it comes. While you read the end, the column follows a streaming reply; scroll up and it stays where you are. A request that fails shows under the turns, with Try again (`regenerate()`).
 

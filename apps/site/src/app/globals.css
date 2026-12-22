@@ -24,3 +24,12 @@
 @source "../../../demo/src/styles";
 @source "../../../demo/src/pages";
 @source "../../content";
+
+/* The docs sidebar's links size to their label, as shadcn/ui's do once a label wraps: docs-ui gives
+   each a fixed 30px, so a two-line label ran out of its highlight. Unlayered, so it wins over the utility. */
+nav[aria-label="Docs"] a {
+  height: auto;
+  min-height: 30px;
+  padding-block: 5px;
+  line-height: 1.25;
+}
