@@ -75,7 +75,7 @@ test('group "burst": typing and formatting undo as one', () => {
   expect(view.state.doc.textContent).toBe("");
 });
 
-test("history.join: far-apart edits undo and redo as one step, until an isolate", () => {
+test("history.join: far-apart edits undo and redo as one step", () => {
   const { run, view } = editor();
   const edit = (pos: number, text: string, mark = history.join) => view.dispatch(mark(view.state.tr.insertText(text, pos)));
   edit(1, "end", (tr) => tr);

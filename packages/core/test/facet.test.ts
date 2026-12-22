@@ -260,7 +260,7 @@ test("one object given twice is one input; a number stays two", () => {
   expect(facetValue(state, numbers)).toEqual([1, 1]);
 });
 
-test("an input computed from a plugin's state and a facet follows both", () => {
+test("a computed input follows a plugin's state and a facet", () => {
   const counter = new PluginKey<number>("counter");
   const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
   const step = Facet.define<number, number>({ name: "step", combine: (inputs) => inputs[0] ?? 1 });

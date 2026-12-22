@@ -458,11 +458,6 @@ export function computeContext(
 ): ComputeContext {
   return {
     schema,
-    plugin: <T>(key: PluginKey<T>): T | undefined => {
-      if (!state || !deps.includes(key))
-        throw editorError("core/undeclared-facet", `A computed input read a plugin's state that isn't among its dependencies.`);
-      return key.getState(state);
-    },
     facet: <I, O>(facet: Facet<I, O>): O => {
       const f: Facet<unknown, unknown> = facet;
       if (!deps.some((dep) => dep === facet))
@@ -470,6 +465,11 @@ export function computeContext(
       const value = valueIn(f);
       if (value instanceof Following) throw editorError("core/static-facet", `${f.name} follows a plugin's state, which a computed input can't read.`);
       return outputOf(facet, value);
+    },
+    plugin: <T>(key: PluginKey<T>): T | undefined => {
+      if (!state || !deps.includes(key))
+        throw editorError("core/undeclared-facet", `A computed input read a plugin's state that isn't among its dependencies.`);
+      return key.getState(state);
     },
   };
 }

@@ -320,10 +320,10 @@ export { code };
 // ./color
 import * as prosemirror_model from "prosemirror-model";
 import { Schema, DOMSerializer } from "prosemirror-model";
-import * as prosemirror_state from "prosemirror-state";
-import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 declare const resolveColor: ColorResolver;
@@ -809,9 +809,9 @@ declare namespace collapsibleHeading {
 export { collapsibleHeading, isFolded, toggleFold, toggleFoldAt };
 
 // ./toggle-list
+import { Command, Extension } from "@editor-components/core";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import { Command, Extension } from "@editor-components/core";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
