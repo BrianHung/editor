@@ -3,14 +3,8 @@ import { setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { insertHardBreak } from "../src/hard-break";
-import {
-  invisibleCharacters,
-  type InvisibleCharactersOptions,
-  isInvisibleCharacters,
-  setInvisibleCharacters,
-  toggleInvisibleCharacters,
-} from "../src/invisible-characters";
+import { insertHardBreak } from "../src/hard-break/commands";
+import { invisibleCharacters, type InvisibleCharactersOptions } from "../src/invisible-characters";
 import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -71,12 +65,12 @@ describe("invisible characters", () => {
 
   test("a command toggles them; the option sets the start", () => {
     const { view, run } = page("<p>a b</p>", { visible: false });
-    expect(isInvisibleCharacters(view.state)).toBe(false);
+    expect(invisibleCharacters.isVisible(view.state)).toBe(false);
     expect(kinds(view)).toEqual([]);
-    run(toggleInvisibleCharacters);
-    expect(isInvisibleCharacters(view.state)).toBe(true);
+    run(invisibleCharacters.toggle);
+    expect(invisibleCharacters.isVisible(view.state)).toBe(true);
     expect(kinds(view)).toEqual(["space", "paragraph"]);
-    run(setInvisibleCharacters(false));
+    run(invisibleCharacters.set(false));
     expect(kinds(view)).toEqual([]);
   });
 
@@ -151,7 +145,7 @@ describe("invisible characters", () => {
 
   test("the commands don't apply without the extension", () => {
     const { view } = (current = setup(basicSetup(), "<p>a</p>"));
-    expect(toggleInvisibleCharacters(view.state)).toBe(false);
-    expect(isInvisibleCharacters(view.state)).toBe(false);
+    expect(invisibleCharacters.toggle(view.state)).toBe(false);
+    expect(invisibleCharacters.isVisible(view.state)).toBe(false);
   });
 });

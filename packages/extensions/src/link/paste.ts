@@ -4,7 +4,7 @@ import { changedMapping, isInCode, skipHistory } from "@editor-components/core/i
 
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
-import { canMarkAt } from "../utils/marks";
+import { canMarkAt } from "../utils/schema";
 import { isSafeURL } from "./url";
 
 /** A link just pasted as a link, still as it went in: where its text is, and where it goes. */

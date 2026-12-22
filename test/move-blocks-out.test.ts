@@ -1,5 +1,5 @@
 import { type Command, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
-import { blocksMovedOut, moveBlocksOut, selectBlockAt } from "@editor-components/extensions/block-actions";
+import { blocksMovedOut, moveBlocksOut, blockActions } from "@editor-components/extensions/block-actions";
 import { acceptAllChanges, proposeEdit, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Fragment, Node } from "prosemirror-model";
@@ -42,7 +42,7 @@ const blocks = (() => {
   const { editor } = page();
   const found: number[] = [];
   editor.view.state.doc.descendants((node, pos) => {
-    if (node.isBlock && selectBlockAt(pos)(editor.view.state)) found.push(pos);
+    if (node.isBlock && blockActions.selectAt(pos)(editor.view.state)) found.push(pos);
   });
   return found;
 })();
@@ -62,7 +62,7 @@ test.each(scenarios)("moving blocks out keeps every line once: %s", (_, then) =>
   const start = page().everywhere();
   for (const at of blocks) {
     const { editor, everywhere } = page();
-    editor.run(selectBlockAt(at));
+    editor.run(blockActions.selectAt(at));
     then(editor.run);
     expect(everywhere(), `the block at ${at}`).toEqual(start);
   }
@@ -71,7 +71,7 @@ test.each(scenarios)("moving blocks out keeps every line once: %s", (_, then) =>
 test("a dispatch the editor refuses moves nothing", () => {
   for (const at of blocks) {
     const { editor, moved, refusing } = page();
-    editor.run(selectBlockAt(at));
+    editor.run(blockActions.selectAt(at));
     const before = editor.view.state.doc;
     refusing.now = true;
     editor.run(moveBlocksOut("elsewhere"));
@@ -83,7 +83,7 @@ test("a dispatch the editor refuses moves nothing", () => {
 test("a move hands the host the blocks it deleted, once", () => {
   for (const at of blocks) {
     const { editor, moved } = page();
-    editor.run(selectBlockAt(at));
+    editor.run(blockActions.selectAt(at));
     const before = page().everywhere();
     expect(editor.run(moveBlocksOut("elsewhere"))).toBe(true);
     expect(moved).toHaveLength(1);

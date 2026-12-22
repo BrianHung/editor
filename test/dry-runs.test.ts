@@ -317,7 +317,7 @@ const creatorsOn = ({
   addAttachments: () => [composer.addAttachments([new File(["a"], "a.txt")])],
   indentCodeLines: () => [codeBlock.indentCodeLines("\t")],
   convertAttachmentToText: () => [composer.convertAttachmentToText(attachmentId)],
-  addBlock: () => [blockActions.addBlock(headingPos), blockActions.addBlock(headingPos, { above: true })],
+  "blockActions.add": () => [blockActions.blockActions.add(headingPos), blockActions.blockActions.add(headingPos, { above: true })],
   addComment: () => [comments.addComment(commentId)],
   appendTableLine: () => [table.appendTableLine(tablePos, "row"), table.appendTableLine(tablePos, "column")],
   clearTableLine: () => lists.map((line) => table.clearTableLine(tablePos, line)),
@@ -342,7 +342,7 @@ const creatorsOn = ({
   insertNode: () => [core.insertNode("horizontal_rule")],
   insertParagraph: () => [coreInternal.insertParagraph(headingPos)],
   insertTable: () => [table.insertTable({ rows: 2, columns: 2 })],
-  keepBlockSelection: () => [blockSelection.keepBlockSelection(heading.setHeading({ level: 2 }))],
+  keepBlockSelection: () => [blockSelection.keepBlockSelection(heading.heading.set({ level: 2 }))],
   moveTableLine: () => (["row", "column"] as const).map((axis) => table.moveTableLine(tablePos, { axis, index: 1 }, 0)),
   openCodeLanguageMenuAt: () => [codeBlock.openCodeLanguageMenuAt(codePos)],
   openCompletionWith: () => [autocomplete.openCompletionWith("/")],
@@ -354,7 +354,7 @@ const creatorsOn = ({
   placeBeside: () => [columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
   previewColumnWidths: () => [columns.previewColumnWidths([0.4, 0.6], columnsPos), columns.previewColumnWidths(null, columnsPos)],
   previewTableResize: () => [table.previewTableResize(tablePos, { row: 1, column: -1 }), table.previewTableResize(tablePos, null)],
-  proposeEdit: () => [review.proposeEdit(heading.setHeading({ level: 2 }))],
+  proposeEdit: () => [review.proposeEdit(heading.heading.set({ level: 2 }))],
   rejectChange: () => [review.rejectChange(suggestionId)],
   removeAttachment: () => [composer.removeAttachment(attachmentId)],
   removeComment: () => [comments.removeComment(commentId)],
@@ -363,7 +363,7 @@ const creatorsOn = ({
   retryAttachment: () => [composer.retryAttachment(attachmentId)],
   rememberColor: () => [color.rememberColor({ kind: "background", color: "red" })],
   scrollToHeading: () => [toc.scrollToHeading("Title")],
-  selectBlockAt: () => [blockActions.selectBlockAt(headingPos)],
+  "blockActions.selectAt": () => [blockActions.blockActions.selectAt(headingPos)],
   selectChange: () => [review.selectChange(suggestionId)],
   selectTableLine: () => lists.map((line) => table.selectTableLine(tablePos, line)),
   setActiveComment: () => [comments.setActiveComment(commentId), comments.setActiveComment(null)],
@@ -384,10 +384,10 @@ const creatorsOn = ({
   setEmbedAttrs: () => [embed.setEmbedAttrs({ align: "start" }, embedPos), embed.setEmbedAttrs({ title: "Example" }, bookmarkPos)],
   setFindQuery: () => [find.setFindQuery("two")],
   setFindReplacement: () => [find.setFindReplacement("x")],
-  setFocusMode: () => [focusMode.setFocusMode(true)],
-  setHeading: () => [heading.setHeading({ level: 2 })],
-  setInvisibleCharacters: () => [invisibleCharacters.setInvisibleCharacters(true)],
-  setLink: () => [link.setLink("https://example.com")],
+  "focusMode.set": () => [focusMode.focusMode.set(true)],
+  "heading.set": () => [heading.heading.set({ level: 2 })],
+  "invisibleCharacters.set": () => [invisibleCharacters.invisibleCharacters.set(true)],
+  "link.set": () => [link.link.set("https://example.com")],
   setMathSource: () => [math.setMathSource("x^2")],
   setMode: () => [core.setMode("view"), core.setMode("edit")],
   setMediaAlign: () => [media.setMediaAlign("start", imagePos)],
@@ -396,22 +396,22 @@ const creatorsOn = ({
   setMentionDate: () => [dates.setMentionDate("2026-01-02", datePos), dates.setMentionDate({ days: { from: "2026-01-02" } }, datePos)],
   setPageAttrs: () => [pageAttrs.setPageAttrs({ fullWidth: true }), pageAttrs.setPageAttrs({})],
   setTableOfContentsColor: () => [toc.setTableOfContentsColor("red", first("table_of_contents"))],
-  setTextAlign: () => [textAlign.setTextAlign("center"), textAlign.setTextAlign(null)],
+  "textAlign.set": () => [textAlign.textAlign.set("center"), textAlign.textAlign.set(null)],
   setBlockTypeKeepingAttrs: () => [blockTypes.setBlockTypeKeepingAttrs("heading", { level: 2 }), blockTypes.setBlockTypeKeepingAttrs("paragraph")],
-  setToggleHeading: () => [toggleHeading.setToggleHeading({ level: 2 })],
+  "collapsibleHeading.set": () => [toggleHeading.collapsibleHeading.set({ level: 2 })],
   showReview: () => [review.showReview("<p>Before</p>")],
-  toggleBackground: () => [color.toggleBackground("red")],
+  "color.toggleBackground": () => [color.color.toggleBackground("red")],
   toggleBlockType: () => [core.toggleBlockType("heading", { level: 2 })],
   toggleCodeCaptionAt: () => [codeBlock.toggleCodeCaptionAt(codePos)],
   toggleCodeWrapAt: () => [codeBlock.toggleCodeWrapAt(codePos)],
   toggleFoldAt: () => [toggleList.toggleFoldAt(togglePos), toggleList.toggleFoldAt(toggleHeadingPos)],
-  toggleHeading: () => [heading.toggleHeading({ level: 2 })],
+  "heading.toggle": () => [heading.heading.toggle({ level: 2 })],
   toggleList: () => [flatList.toggleList({ kind: "bullet" })],
   toggleMark: () => [core.toggleMark("bold")],
   toggleTableHeader: () => [table.toggleTableHeader(tablePos, "row"), table.toggleTableHeader(tablePos, "column")],
   toggleWrap: () => [core.toggleWrap("blockquote")],
   turnInto: () => [
-    blockTypes.turnInto(heading.setHeading({ level: 2 })),
+    blockTypes.turnInto(heading.heading.set({ level: 2 })),
     blockTypes.turnInto(flatList.toggleList({ kind: "bullet" }), { into: "list", children: true }),
   ],
   wrapInColumns: () => [columns.wrapInColumns(2)],
@@ -489,7 +489,8 @@ test("every exported command only answers without dispatch", async () => {
       continue;
     }
     const module: Record<string, unknown> = await import(entry);
-    const command = module[name];
+    // A feature's command is a member of it: `heading.set`.
+    const command = name.split(".").reduce<unknown>((on, key) => (on as Record<string, unknown> | undefined)?.[key], module);
     if (typeof command === "function") values.push([name, (state, dispatch, view) => command(state, dispatch, view)]);
     else missing.push(name);
   }

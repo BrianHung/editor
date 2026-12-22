@@ -4,11 +4,11 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
-import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, selectBlockAt } from "../src/block-actions";
+import { blockActions, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "../src/block-actions";
 import { backgroundOf, colorOf, color, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
-import { textAlign, setTextAlign } from "../src/text-align";
+import { textAlign } from "../src/text-align";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup } from "@editor-components/test-utils";
@@ -93,7 +93,7 @@ describe("moving blocks from the keyboard", () => {
     select(posOf(view, "t"));
     run(moveBlockDown);
     expect(view.state.doc.firstChild!.type.name).toBe("bullet_list");
-    expect(run(selectBlockAt(posOf(view, "t") - 1))).toBe(true);
+    expect(run(blockActions.selectAt(posOf(view, "t") - 1))).toBe(true);
     run(moveBlockUp);
     expect(view.state.doc.firstChild!.type.name).toBe("toggle_heading");
     select(posOf(view, "h"));
@@ -139,7 +139,7 @@ describe("duplicating and deleting blocks", () => {
   test("selectBlockAt selects a list item from its paragraph", () => {
     const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
     expect(blockRangeAt(view.state, 2)?.from).toBe(1);
-    run(selectBlockAt(2));
+    run(blockActions.selectAt(2));
     expect(view.state.selection).toBeInstanceOf(NodeSelection);
     expect((view.state.selection as NodeSelection).node.type.name).toBe("list_item");
   });
@@ -211,7 +211,7 @@ describe("colors", () => {
 
   test("blocks given colors keep them beside their other styles", () => {
     current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p>");
-    current.run(setTextAlign("center"));
+    current.run(textAlign.set("center"));
     current.run(setBlockColor({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
     expect([style.textAlign, style.backgroundColor]).toEqual(["center", "var(--editor-background-gray)"]);
@@ -226,7 +226,7 @@ describe("colors", () => {
     // a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
     current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
-    current.run(setTextAlign("center"));
+    current.run(textAlign.set("center"));
     current.run(setBlockColor({ background: "gray" }));
     current.select(4, 5);
     current.run(setColor("gray"));
@@ -255,7 +255,7 @@ describe("alignment", () => {
     expect(view.state.doc.firstChild!.attrs.align).toBe("center");
     press("Mod-Shift-r");
     expect(view.dom.querySelector("p")!.style.textAlign).toBe("right");
-    run(setTextAlign(null));
+    run(textAlign.set(null));
     expect(view.state.doc.firstChild!.attrs.align).toBeNull();
   });
 });
@@ -272,7 +272,7 @@ describe("the selection while focus is elsewhere", () => {
 });
 
 describe("adding a block beside another, as a block's + does", () => {
-  const add = (view: ReturnType<typeof setup>["view"], pos: number, above = false) => addBlock(pos, { above })(view.state, view.dispatch);
+  const add = (view: ReturnType<typeof setup>["view"], pos: number, above = false) => blockActions.add(pos, { above })(view.state, view.dispatch);
 
   test("beside a list item adds another item", () => {
     // beside a list item, another item of the list; beside a list of one, an item inside it
@@ -299,7 +299,7 @@ describe("adding a block beside another, as a block's + does", () => {
     expect(view.state.doc.child(3).type.name).toBe("paragraph");
 
     const flat = setup(flatListSetup(), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
-    expect(addBlock(0)(flat.view.state, flat.view.dispatch)).toBe(true);
+    expect(blockActions.add(0)(flat.view.state, flat.view.dispatch)).toBe(true);
     const [first, second] = [flat.view.state.doc.child(0), flat.view.state.doc.child(1)];
     expect([first.attrs.kind, second.type.name, second.attrs.kind, second.attrs.checked]).toEqual(["task", "list", "task", false]);
     flat.destroy();

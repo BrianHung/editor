@@ -1,7 +1,7 @@
 import { indent, Prec } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 
-import { linkAt, removeLink, setLink, link } from "@editor-components/extensions/link";
+import { linkAt, link } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
@@ -190,7 +190,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
   const remove = useCallback(() => {
     if (!view) return;
     // Taking the link off closes the editor; with no link there, close it all the same.
-    if (!removeLink(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
+    if (!link.remove(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
     view.focus();
   }, [view]);
 
@@ -208,7 +208,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
         setInvalid(true);
         return false;
       }
-      if (!setLink(href)(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
+      if (!link.set(href)(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
       view.focus();
       return true;
     },

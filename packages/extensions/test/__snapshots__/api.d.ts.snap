@@ -5,7 +5,7 @@ export { baseKeymap };
 
 // ./block-actions
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Command, Effect } from "@editor-components/core";
 import { Node, Slice } from "prosemirror-model";
 import { EditorState, Selection } from "prosemirror-state";
 interface BlockRange {
@@ -15,29 +15,31 @@ interface BlockRange {
     startIndex: number;
     endIndex: number;
 }
-declare const isFixed: (node: Node, parent: Node) => boolean;
 declare function blockRangeOf(state: EditorState, selection?: Selection): BlockRange | null;
 declare function blockRangeAt(state: EditorState, pos: number): BlockRange | null;
-declare function deletionRange(doc: Node, from: number, to: number): {
-    from: number;
-    to: number;
-};
 declare const deleteBlock: Command;
 interface MovedBlocks {
     to: string;
     content: Slice;
 }
-declare const blocksMovedOut: _editor_components_core.EffectType<MovedBlocks>;
+declare const blocksMovedOut: Effect.Type<MovedBlocks>;
 declare const moveBlocksOut: (to: string) => Command;
-declare const addBlock: (pos: number, { above }?: {
-    above?: boolean | undefined;
-}) => Command;
-declare const selectBlockAt: (pos: number) => Command;
 declare const moveBlockUp: Command.Named;
 declare const moveBlockDown: Command.Named;
 declare const duplicateBlock: Command.Named;
 declare function blockActions(): _editor_components_core.Extension;
-export { type BlockRange, type MovedBlocks, addBlock, blockActions, blockRangeAt, blockRangeOf, blocksMovedOut, deleteBlock, deletionRange, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, moveBlocksOut, selectBlockAt };
+declare namespace blockActions {
+    var add: (pos: number, { above }?: {
+        above?: boolean | undefined;
+    }) => Command;
+    var selectAt: (pos: number) => Command;
+    var deletionRange: (doc: Node, from: number, to: number) => {
+        from: number;
+        to: number;
+    };
+    var isFixed: (node: Node, parent: Node) => boolean;
+}
+export { type BlockRange, type MovedBlocks, blockActions, blockRangeAt, blockRangeOf, blocksMovedOut, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, moveBlocksOut };
 
 // ./block-keys
 import * as _editor_components_core from "@editor-components/core";
@@ -93,10 +95,10 @@ declare const setBlockWidth: (width: BlockWidth | null, pos?: number) => Command
 export { type BlockWidth, type BlockWidthOptions, blockWidth, blockWidthOf, setBlockWidth };
 
 // ./blockquote
+import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 declare const toggleBlockquote: Command.Named;
-declare const leaveQuote: Command;
 interface BlockquoteOptions {
     trigger?: ">" | "\"" | undefined;
     enter?: "continue" | "leave" | undefined;
@@ -104,8 +106,9 @@ interface BlockquoteOptions {
 declare function blockquote({ trigger, enter: onEnter }?: BlockquoteOptions): _editor_components_core.Extension;
 declare namespace blockquote {
     var markdown: _editor_components_core.Extension;
+    var leave: prosemirror_state.Command;
 }
-export { type BlockquoteOptions, blockquote, leaveQuote, toggleBlockquote };
+export { type BlockquoteOptions, blockquote, toggleBlockquote };
 
 // ./bold
 import * as _editor_components_core from "@editor-components/core";
@@ -121,10 +124,9 @@ declare namespace bold {
 export { type BoldOptions, bold, toggleBold };
 
 // ./callout
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
-declare const toggleCallout: Command;
+import * as _editor_components_core from "@editor-components/core";
 interface CalloutAttrs {
     icon: string;
     color: string;
@@ -143,8 +145,9 @@ declare namespace callout {
             readonly validate: "string";
         };
     }>;
+    var toggle: prosemirror_state.Command;
 }
-export { type CalloutAttrs, type CalloutOptions, callout, toggleCallout };
+export { type CalloutAttrs, type CalloutOptions, callout };
 
 // ./changes
 import { Node } from "prosemirror-model";
@@ -158,11 +161,10 @@ declare function changedNodes(doc: Node, ranges: readonly {
 export { changedNodes };
 
 // ./checklist
+import * as prosemirror_model from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import * as prosemirror_model from "prosemirror-model";
 declare const setChecklist: Command;
-declare const toggleChecked: Command.Named;
 declare function checklist(): _editor_components_core.Extension;
 declare namespace checklist {
     var markdown: _editor_components_core.Extension;
@@ -174,8 +176,9 @@ declare namespace checklist {
             readonly validate: "boolean";
         };
     }>;
+    var toggleChecked: Command.Named;
 }
-export { checklist, setChecklist, toggleChecked };
+export { checklist, setChecklist };
 
 // ./click-below
 import * as _editor_components_core from "@editor-components/core";
@@ -186,23 +189,8 @@ declare function clickBelow({ node }?: ClickBelowOptions): _editor_components_co
 export { type ClickBelowOptions, clickBelow };
 
 // ./clipboard
-import * as _editor_components_core from "@editor-components/core";
-import { Facet } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
-type ColorKind = "color" | "background";
-type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
-type PaletteValue = string | {
-    light: string;
-    dark: string;
-};
-interface PaletteEntry {
-    label?: string | undefined;
-    color?: PaletteValue | undefined;
-    background?: PaletteValue | undefined;
-}
-type Palette = Readonly<Record<string, PaletteEntry>>;
-type PlainText = "blocks" | "lines";
-type TableText = "markdown" | "lines";
+import * as _editor_components_core from "@editor-components/core";
 interface PastedBlock {
     id: string;
     type: string;
@@ -231,8 +219,6 @@ type BlockParsers = {
 type InlineParsers = {
     [Source in PasteSource]: PastedInlineParser<Source>;
 };
-declare const pastedBlockParsers: Facet<BlockParsers[PasteSource]>;
-declare const pastedInlineParsers: Facet<InlineParsers[PasteSource]>;
 interface PasteSourceParsers<Source extends PasteSource> {
     blocks: readonly BlockParsers[Source][];
     inlines: readonly InlineParsers[Source][];
@@ -242,8 +228,20 @@ interface PasteSourceReader<Source extends PasteSource> {
     type: string;
     toHTML(data: string, doc: Document, state: EditorState): string | null;
 }
-declare const pasteSourceReaders: Facet<PasteSourceReader<PasteSource>>;
-declare const parsersOf: <Source extends PasteSource>(state: EditorState, source: Source) => PasteSourceParsers<Source>;
+type ColorKind = "color" | "background";
+type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
+type PaletteValue = string | {
+    light: string;
+    dark: string;
+};
+interface PaletteEntry {
+    label?: string | undefined;
+    color?: PaletteValue | undefined;
+    background?: PaletteValue | undefined;
+}
+type Palette = Readonly<Record<string, PaletteEntry>>;
+type PlainText = "blocks" | "lines";
+type TableText = "markdown" | "lines";
 interface ClipboardOptions {
     colors?: ColorResolver | {
         palette: Palette;
@@ -253,7 +251,13 @@ interface ClipboardOptions {
     tableText?: TableText | undefined;
 }
 declare function clipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension;
-export { type ClipboardOptions, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, clipboard, parsersOf, pasteSourceReaders, pastedBlockParsers, pastedInlineParsers };
+declare namespace clipboard {
+    var sourceReaders: _editor_components_core.Facet<PasteSourceReader<never>, readonly PasteSourceReader<never>[]>;
+    var blockParsers: _editor_components_core.Facet<never, readonly never[]>;
+    var inlineParsers: _editor_components_core.Facet<never, readonly never[]>;
+    var parsersOf: <Source extends PasteSource>(state: EditorState, source: Source) => PasteSourceParsers<Source>;
+}
+export { type ClipboardOptions, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, clipboard };
 
 // ./clipboard/notion
 import { Extension } from "@editor-components/core";
@@ -297,12 +301,12 @@ declare namespace code {
 export { code, toggleCode };
 
 // ./color
-import * as prosemirror_state from "prosemirror-state";
-import { EditorState } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
 import { Schema, DOMSerializer } from "prosemirror-model";
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 declare const resolveColor: ColorResolver;
@@ -310,18 +314,6 @@ interface ColorAttrs {
     color: string | null;
     background: string | null;
 }
-type TextRange = {
-    from: number;
-    to: number;
-};
-declare const setColor: (value: string | null, range?: TextRange) => prosemirror_state.Command;
-declare const setBackground: (value: string | null, range?: TextRange) => prosemirror_state.Command;
-declare const colorOf: (state: EditorState) => string | null;
-declare const backgroundOf: (state: EditorState) => string | null;
-declare const toggleBackground: (value: string) => Command;
-declare const setBlockColor: (attrs: Partial<ColorAttrs>) => Command;
-declare function blockColorOf(state: EditorState): ColorAttrs;
-declare const toggleHighlight: Command.Named;
 type PaletteValue = string | {
     light: string;
     dark: string;
@@ -338,6 +330,21 @@ type PastedColor = (css: string, kind: ColorKind) => string | null;
 declare function matchPalette(palette: Palette, { maxHueDistance }?: {
     maxHueDistance?: number | undefined;
 }): PastedColor;
+declare function colorSerializer(schema: Schema, colors: ColorResolver | {
+    palette: Palette;
+    scheme: "light" | "dark";
+}): DOMSerializer;
+type TextRange = {
+    from: number;
+    to: number;
+};
+declare const setColor: (value: string | null, range?: TextRange) => prosemirror_state.Command;
+declare const setBackground: (value: string | null, range?: TextRange) => prosemirror_state.Command;
+declare const colorOf: (state: EditorState) => string | null;
+declare const backgroundOf: (state: EditorState) => string | null;
+declare const setBlockColor: (attrs: Partial<ColorAttrs>) => Command;
+declare function blockColorOf(state: EditorState): ColorAttrs;
+declare const toggleHighlight: Command.Named;
 interface PickedColor {
     kind: ColorKind;
     color: string | null;
@@ -345,10 +352,6 @@ interface PickedColor {
 declare const recentColorsOf: (state: EditorState) => readonly PickedColor[];
 declare const rememberColor: (picked: PickedColor) => Command;
 declare const applyLastColor: Command;
-declare function colorSerializer(schema: Schema, colors: ColorResolver | {
-    palette: Palette;
-    scheme: "light" | "dark";
-}): DOMSerializer;
 interface ColorOptions {
     resolve?: ColorResolver | undefined;
     paste?: PastedColor | undefined;
@@ -371,8 +374,9 @@ declare namespace color {
         };
     }>;
     var serializer: typeof colorSerializer;
+    var toggleBackground: (value: string) => Command;
 }
-export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, type PickedColor, applyLastColor, backgroundOf, blockColorOf, color, colorOf, matchPalette, paletteCSS, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
+export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, type PickedColor, applyLastColor, backgroundOf, blockColorOf, color, colorOf, matchPalette, paletteCSS, paletteLabel, recentColorsOf, rememberColor, resolveColor, setBackground, setBlockColor, setColor, toggleHighlight };
 
 // ./doc
 import * as _editor_components_core from "@editor-components/core";
@@ -448,17 +452,20 @@ declare namespace flatList {
 export { type FlatListOptions, type ItemKind, type ListKind, flatList, isFolded, toggleFold, toggleFoldAt, toggleList };
 
 // ./focus-mode
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
-declare const isFocusMode: (state: EditorState) => boolean;
-declare const setFocusMode: (on: boolean) => Command;
-declare const toggleFocusMode: Command;
 interface FocusModeOptions {
     enabled?: boolean | undefined;
 }
 declare function focusMode({ enabled }?: FocusModeOptions): _editor_components_core.Extension;
-export { type FocusModeOptions, focusMode, isFocusMode, setFocusMode, toggleFocusMode };
+declare namespace focusMode {
+    var isEnabled: (state: EditorState) => boolean;
+    var set: (on: boolean) => Command;
+    var toggle: prosemirror_state.Command;
+}
+export { type FocusModeOptions, focusMode };
 
 // ./gap-cursor
 import * as _editor_components_core from "@editor-components/core";
@@ -467,24 +474,16 @@ export { gapCursor };
 
 // ./hard-break
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
-declare const insertHardBreak: Command;
 declare function hardBreak(): _editor_components_core.Extension;
 declare namespace hardBreak {
     var markdown: _editor_components_core.Extension;
 }
-export { hardBreak, insertHardBreak };
+export { hardBreak };
 
 // ./heading
+import * as prosemirror_model from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import * as prosemirror_model from "prosemirror-model";
-declare const setHeading: (attrs: {
-    level: number;
-}) => Command;
-declare const toggleHeading: (attrs: {
-    level: number;
-}) => Command;
 interface HeadingOptions {
     levels?: number | undefined;
 }
@@ -499,8 +498,14 @@ declare namespace heading {
             readonly validate: "number";
         };
     }>;
+    var set: (attrs: {
+        level: number;
+    }) => Command;
+    var toggle: (attrs: {
+        level: number;
+    }) => Command;
 }
-export { type HeadingOptions, heading, setHeading, toggleHeading };
+export { type HeadingOptions, heading };
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
@@ -554,18 +559,21 @@ declare function inactiveSelection(): _editor_components_core.Extension;
 export { inactiveSelection };
 
 // ./invisible-characters
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
 type InvisibleCharacter = "space" | "break" | "paragraph";
-declare const isInvisibleCharacters: (state: EditorState) => boolean;
-declare const setInvisibleCharacters: (visible: boolean) => Command;
-declare const toggleInvisibleCharacters: Command;
 interface InvisibleCharactersOptions {
     visible?: boolean | undefined;
 }
 declare function invisibleCharacters({ visible }?: InvisibleCharactersOptions): _editor_components_core.Extension;
-export { type InvisibleCharacter, type InvisibleCharactersOptions, invisibleCharacters, isInvisibleCharacters, setInvisibleCharacters, toggleInvisibleCharacters };
+declare namespace invisibleCharacters {
+    var isVisible: (state: EditorState) => boolean;
+    var set: (visible: boolean) => Command;
+    var toggle: prosemirror_state.Command;
+}
+export { type InvisibleCharacter, type InvisibleCharactersOptions, invisibleCharacters };
 
 // ./italic
 import * as _editor_components_core from "@editor-components/core";
@@ -581,10 +589,11 @@ declare namespace italic {
 export { type ItalicOptions, italic, toggleItalic };
 
 // ./link
-import * as _editor_components_core from "@editor-components/core";
-import { Command, Facet } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Facet } from "@editor-components/core";
 interface SafeURLOptions {
     schemes?: readonly string[] | undefined;
     data?: readonly string[] | ((type: string) => boolean) | undefined;
@@ -604,7 +613,6 @@ declare const pasteLinkChoice: Facet<PasteLinkChoice, readonly PasteLinkChoice[]
 declare const pastedLinkOf: (state: EditorState) => PastedLink | null;
 declare function pasteLinkChoicesOf(state: EditorState): string[];
 declare const pasteLinkAs: (kind: string, link?: PastedLink) => Command;
-declare function normalizeHref(input: string): string | null;
 interface LinkRange {
     from: number;
     to: number;
@@ -617,8 +625,6 @@ declare function linkAt(state: EditorState, range?: {
 interface SetLinkOptions {
     title?: string | null | undefined;
 }
-declare const setLink: (href: string, { title }?: SetLinkOptions) => Command;
-declare const removeLink: Command;
 interface LinkOptions {
     autolink?: boolean | undefined;
 }
@@ -637,22 +643,23 @@ declare namespace link {
         };
     }>;
     var isSafeURL: typeof isSafeURL;
-    var normalizeHref: typeof normalizeHref;
+    var normalizeHref: (input: string) => string | null;
+    var set: (href: string, { title }?: SetLinkOptions) => Command;
+    var remove: prosemirror_state.Command;
 }
-export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, link, linkAt, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf, removeLink, setLink };
+export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, link, linkAt, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf };
 
 // ./list
+import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import { Attrs } from "prosemirror-model";
 declare const toggleBulletList: Command.Named;
 declare const toggleOrderedList: Command.Named;
-declare const continueList: Command;
-declare const continueOrLeaveList: Command;
 declare function list(): _editor_components_core.Extension;
 declare namespace list {
-    var markdown: _editor_components_core.Extension;
-    var orderedAttrsOf: (of: {
+    export var markdown: _editor_components_core.Extension;
+    export var orderedAttrsOf: (of: {
         readonly attrs: Attrs;
     }) => _editor_components_core.AttrsOf<{
         readonly order: {
@@ -664,8 +671,11 @@ declare namespace list {
             readonly validate: "boolean";
         };
     }>;
+    var _a: prosemirror_state.Command;
+    export var continueOrLeave: prosemirror_state.Command;
+    export { _a as continue };
 }
-export { continueList, continueOrLeaveList, list, toggleBulletList, toggleOrderedList };
+export { list, toggleBulletList, toggleOrderedList };
 
 // ./markdown-marks
 import * as _editor_components_core from "@editor-components/core";
@@ -677,14 +687,14 @@ declare function markdownMarks({ delimiters, show }?: MarkdownMarksOptions): _ed
 export { type MarkdownMarksOptions, markdownMarks };
 
 // ./paragraph
+import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
-declare const setParagraph: Command;
 declare function paragraph(): _editor_components_core.Extension;
 declare namespace paragraph {
     var markdown: _editor_components_core.Extension;
+    var set: prosemirror_state.Command;
 }
-export { paragraph, setParagraph };
+export { paragraph };
 
 // ./placeholder
 import * as _editor_components_core from "@editor-components/core";
@@ -756,10 +766,12 @@ type Alignment = (typeof ALIGNMENTS)[number];
 interface TextAlignOptions {
     types?: readonly string[] | undefined;
 }
-declare const setTextAlign: (align: Alignment | null) => Command;
-declare const textAlignOf: (state: EditorState) => Alignment | null;
 declare function textAlign({ types }?: TextAlignOptions): _editor_components_core.Extension;
-export { type Alignment, type TextAlignOptions, setTextAlign, textAlign, textAlignOf };
+declare namespace textAlign {
+    var set: (align: Alignment | null) => Command;
+    var alignmentOf: (state: EditorState) => Alignment | null;
+}
+export { type Alignment, type TextAlignOptions, textAlign };
 
 // ./toggle-heading
 import * as _editor_components_core from "@editor-components/core";
@@ -768,32 +780,33 @@ import { EditorState } from "prosemirror-state";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
-declare const isToggleHeading: (state: EditorState, level?: number) => boolean;
-declare const setToggleHeading: ({ level }: {
-    level: number;
-}) => Command;
 declare function collapsibleHeading(): _editor_components_core.Extension;
 declare namespace collapsibleHeading {
     var markdown: _editor_components_core.Extension;
+    var isActive: (state: EditorState, level?: number) => boolean;
+    var set: ({ level }: {
+        level: number;
+    }) => Command;
 }
-export { collapsibleHeading, isFolded, isToggleHeading, setToggleHeading, toggleFold, toggleFoldAt };
+export { collapsibleHeading, isFolded, toggleFold, toggleFoldAt };
 
 // ./toggle-list
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
-declare const toggleToggleList: Command;
 interface ToggleListOptions {
     trigger?: ">" | null | undefined;
 }
 declare function collapsibleList({ trigger }?: ToggleListOptions): _editor_components_core.Extension;
 declare namespace collapsibleList {
     var markdown: _editor_components_core.Extension;
+    var toggle: prosemirror_state.Command;
 }
-export { type ToggleListOptions, collapsibleList, isFolded, toggleFold, toggleFoldAt, toggleToggleList };
+export { type ToggleListOptions, collapsibleList, isFolded, toggleFold, toggleFoldAt };
 
 // ./trailing-node
 import * as _editor_components_core from "@editor-components/core";
@@ -806,7 +819,6 @@ export { type TrailingNodeOptions, trailingNode };
 // ./typography
 import * as _editor_components_core from "@editor-components/core";
 type TypographyRule = "quotes" | "dashes" | "ellipsis" | "arrows" | "math" | "symbols" | "fractions" | "guillemets" | "multiplication" | "superscripts";
-declare const defaultTypographyRules: readonly TypographyRule[];
 interface TypographyOptions {
     rules?: readonly TypographyRule[] | undefined;
 }
@@ -814,7 +826,7 @@ declare function typography({ rules }?: TypographyOptions): _editor_components_c
 declare namespace typography {
     var defaultRules: readonly TypographyRule[];
 }
-export { type TypographyOptions, type TypographyRule, defaultTypographyRules, typography };
+export { type TypographyOptions, type TypographyRule, typography };
 
 // ./underline
 import * as _editor_components_core from "@editor-components/core";

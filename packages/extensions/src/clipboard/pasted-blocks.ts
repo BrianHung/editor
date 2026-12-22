@@ -21,7 +21,7 @@ export interface PastedBlockContext<Block extends PastedBlock = PastedBlock> {
  * name: each source's block, and what its parsers write with. A source is merged in here by the
  * entry that reads it (`declare module "@editor-components/extensions/clipboard"`), so a parser of
  * one is typed by its own block and the others' stay as they are, and read by a
- * `pasteSourceReaders` entry.
+ * `clipboard.sourceReaders` entry.
  */
 // biome-ignore lint/suspicious/noEmptyInterface: each source's entry merges itself in.
 export interface PasteSources {}
@@ -29,7 +29,7 @@ export interface PasteSources {}
 /** A source in `PasteSources`. */
 export type PasteSource = keyof PasteSources;
 
-/** How one kind of `Source`'s block is pasted: `pastedBlockParsers.of({ source: "wiki", type: "equation", toHTML })`. */
+/** How one kind of `Source`'s block is pasted: `clipboard.blockParsers.of({ source: "wiki", type: "equation", toHTML })`. */
 export interface PastedBlockParser<Source extends PasteSource> {
   /** The clipboard format it reads. */
   source: Source;
@@ -52,7 +52,7 @@ export interface PastedInlineParser<Source extends PasteSource> {
 }
 
 // Each kind of parser by source, so a facet holds any source's, typed by its `source`, and
-// `parsersOf` returns one source's by indexing, which stays open to a source merged in later.
+// `clipboard.parsersOf` returns one source's by indexing, which stays open to a source merged in later.
 type BlockParsers = { [Source in PasteSource]: PastedBlockParser<Source> };
 type InlineParsers = { [Source in PasteSource]: PastedInlineParser<Source> };
 
@@ -74,7 +74,7 @@ export interface PasteSourceParsers<Source extends PasteSource> {
 
 /**
  * How `clipboard` reads one source's own clipboard format, before the HTML beside it:
- * `pasteSourceReaders.of({ source: "wiki", type: "text/x-wiki", toHTML })`.
+ * `clipboard.sourceReaders.of({ source: "wiki", type: "text/x-wiki", toHTML })`.
  */
 export interface PasteSourceReader<Source extends PasteSource> {
   /** The source, whose parsers `toHTML` is given. */
@@ -83,7 +83,7 @@ export interface PasteSourceReader<Source extends PasteSource> {
   type: string;
   /**
    * The data as HTML in `doc` that this editor's schema parses, each block through the parsers
-   * `parsersOf(state, source)` gives; null when it isn't the source's, which leaves the paste to the
+   * `clipboard.parsersOf(state, source)` gives; null when it isn't the source's, which leaves the paste to the
    * next reader.
    */
   toHTML(data: string, doc: Document, state: EditorState): string | null;

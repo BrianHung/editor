@@ -1,5 +1,5 @@
 import type { Extension } from "@editor-components/core";
-import { type PastedBlock, type PastedBlockContext, pasteSourceReaders } from "@editor-components/extensions/clipboard";
+import { type PastedBlock, type PastedBlockContext, clipboard } from "@editor-components/extensions/clipboard";
 import { notionPasteSource } from "./reader";
 
 /** A block of Notion's, as its clipboard JSON has it, read as untrusted: what isn't as Notion writes it is left out. */
@@ -12,7 +12,7 @@ export interface NotionBlock extends PastedBlock {
 
 /** What a parser of Notion's blocks writes with: rich-text properties too. */
 export interface NotionBlockContext extends PastedBlockContext<NotionBlock> {
-  /** A rich-text property (`"title"`, `"caption"`) as inline nodes: marks, links, colors and what `pastedInlineParsers` reads. */
+  /** A rich-text property (`"title"`, `"caption"`) as inline nodes: marks, links, colors and what `clipboard.inlineParsers` reads. */
   rich(block: NotionBlock, key: string): Node[];
   /** A rich-text property as plain text: a code block's language, an image's source. */
   text(block: NotionBlock, key: string): string;
@@ -31,8 +31,8 @@ declare module "@editor-components/extensions/clipboard" {
  * Pastes from Notion read its blocks, the JSON it puts beside its HTML, before the HTML: to-dos,
  * toggles, callouts, code in its language, equations, dates and colors come in as this editor's
  * blocks, as far as its schema has them, and as their words where it doesn't. Add it beside
- * `clipboard`; a kind is read another way with `pastedBlockParsers.of({ source: "notion", … })`.
+ * `clipboard`; a kind is read another way with `clipboard.blockParsers.of({ source: "notion", … })`.
  */
 export function notionPaste(): Extension {
-  return pasteSourceReaders.of(notionPasteSource);
+  return clipboard.sourceReaders.of(notionPasteSource);
 }

@@ -833,10 +833,10 @@ export const toggleHeadingKeys: string[][] = [
 
 export const toggleHeadingCommands: [string, string][] = [
   [
-    "setToggleHeading({ level })",
+    "collapsibleHeading.set({ level })",
     "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
   ],
-  ["isToggleHeading(state, level?)", "Whether the cursor is in a toggle heading's heading."],
+  ["collapsibleHeading.isActive(state, level?)", "Whether the cursor is in a toggle heading's heading."],
   [
     "toggleFold, toggleFoldAt(pos), isFolded(state, pos)",
     "Folds or unfolds the cursor's toggle or another, or reports whether one is folded. Toggle lists use the same two.",
@@ -1023,7 +1023,7 @@ export const modeApi: string[][] = [
 
 export const stateReaders: string[][] = [
   ["`<thing>Of(state)`", "A plugin's state, or a value worked out from the state", "`findOf`, `headingsOf`, `pageAttrsOf`, `characterCountOf`"],
-  ["`is<Thing>(state)`", "Yes or no", "`isEditable`, `isActive`, `isBlockSelection`"],
+  ["`is<Thing>(state)`", "Yes or no", "`mode.isEditable`, `isActive`, `isBlockSelection`"],
   ["`<thing>At(state, pos)`", "The same, at a position", "`blockIdAt`, `commentsAt`"],
 ];
 

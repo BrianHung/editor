@@ -63,13 +63,13 @@ const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 toggleBold(view.state, view.dispatch);
 ```
 
-Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `toggleBold` is one, and a command that takes arguments is a creator that returns one, `setHeading({ level: 2 })`.
+Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `toggleBold` is one, and a command that takes arguments is a creator that returns one, `heading.set({ level: 2 })`.
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
 
-Some are left out of `basicSetup()` for you to add. `typography()` turns `->` and the like into arrows and signs. `focusMode()` fades every block but the one being written in, while it is on: `setFocusMode(on)` and `toggleFocusMode` turn it on and off. Markdown in and out, and pasting Markdown, are in [`@editor-components/markdown`](/docs/markdown).
+Some are left out of `basicSetup()` for you to add. `typography()` turns `->` and the like into arrows and signs. `focusMode()` fades every block but the one being written in, while it is on: `focusMode.set(on)` and `focusMode.toggle` turn it on and off. Markdown in and out, and pasting Markdown, are in [`@editor-components/markdown`](/docs/markdown).
 
 ### Colors
 

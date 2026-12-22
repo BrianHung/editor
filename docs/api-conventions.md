@@ -124,8 +124,8 @@ as `setBlockType(type, attrs)` is.
 
 ```ts fragment
 toggleBold(view.state, view.dispatch);
-setHeading({ level: 2 })(state, dispatch);
-keymap.of({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
+heading.set({ level: 2 })(state, dispatch);
+keymap.of({ "Mod-b": toggleBold, "Mod-Alt-2": heading.set({ level: 2 }) });
 acceptChange(id);
 ```
 
@@ -139,8 +139,8 @@ acceptChange(id);
     `acceptCompletion` and `acceptCompletionAt(index)`;
   - a command with a configured form is a value, and the configured form a creator named for what
     it adds: `openFind` and `openFindWith(query)`, `openCompletion` and `openCompletionWith("/")`,
-    `closeMath` and `closeMathTo("before")`, `toggleHighlight` and `toggleBackground(color)`;
-  - a creator whose argument has no natural default needs it: `setHeading({ level: 2 })`,
+    `closeMath` and `closeMathTo("before")`, `toggleHighlight` and `color.toggleBackground(color)`;
+  - a creator whose argument has no natural default needs it: `heading.set({ level: 2 })`,
     `insertTable({ rows: 3, columns: 3 })`, `insertColumns(2)`.
 
   One with none at all is never wrapped in a function: `toggleBold`, not `toggleBold()`. `npm run
@@ -151,7 +151,7 @@ acceptChange(id);
   command puts it in one of two places:
   - **first and required, in an `…At` creator**, beside a value for the selection's block:
     `toggleFold` and `toggleFoldAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
-    `openMathAt(pos, { select })`, `selectBlockAt(pos)`;
+    `openMathAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
     `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `setColumnWidths(widths, pos?)` and
     `previewColumnWidths(widths, pos?)`, `convertEmbed(to, pos?)`, `setMentionDate(value, pos?)`.
@@ -161,7 +161,7 @@ acceptChange(id);
     core's `toggleMark(type, attrs?, options?)`, which keeps prosemirror-commands' signature.
 
   A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
-  apart (`insertParagraph(pos)`, `addBlock(pos, { above })`). Table's commands are the one family
+  apart (`insertParagraph(pos)`, `blockActions.add(pos, { above })`). Table's commands are the one family
   that names its subject rather than a block: they take the table's position first
   (`toggleTableHeader(tablePos, "row")`, `moveTableLine(tablePos, …)`), as the table is what they
   change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
@@ -459,7 +459,7 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 ## Options and names
 
-- Options are objects, never positional booleans: `continueOrLeaveList`.
+- Options are objects, never positional booleans: `list.continueOrLeave`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
   `keepFirstHeading`, `codeBlock.leaveOnTripleEnter()`.
 - A behaviour that adds to a feature is an extension beside it, not a boolean option of it, as the

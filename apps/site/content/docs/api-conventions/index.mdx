@@ -42,10 +42,10 @@ Commands follow ProseMirror's own packages: a command with no arguments is a `Co
 
 ```ts
 import { toggleBold } from "@editor-components/extensions/bold";
-import { setHeading } from "@editor-components/extensions/heading";
+import { heading } from "@editor-components/extensions/heading";
 
 toggleBold(view.state, view.dispatch);
-setHeading({ level: 2 })(state, dispatch);
+heading.set({ level: 2 })(state, dispatch);
 ```
 
 Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do. Several commands compose into one transaction and one undo step with `Command.sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
@@ -54,7 +54,7 @@ Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteFo
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `insertTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `replaceMatch`, `proposeEdit`, `insertTableLine`.
 
 ## Keys
 

@@ -2,7 +2,7 @@ import { Command, Effect, Facet, facetValue, plugins, Prec, union } from "@edito
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 
-import { linkAt, setLink } from "@editor-components/extensions/link";
+import { linkAt, link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 /** What `linkPopoverOf` reads. */
@@ -78,7 +78,7 @@ export function linkEditorOf(state: EditorState): LinkEditorHost | null {
  */
 export const openLinkEditor: Command = (state, dispatch) => {
   // Whether a link can be set here, by a dry run of setting one.
-  if (!key.getState(state) || !setLink("#")(state)) return false;
+  if (!key.getState(state) || !link.set("#")(state)) return false;
   dispatch?.(ui(state, setEditing.of(true), setDismissed.of(null)));
   return true;
 };

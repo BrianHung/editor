@@ -3,7 +3,7 @@ import { remoteEffect } from "@editor-components/core/internal";
 
 import { setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { setHeading } from "@editor-components/extensions/heading";
+import { heading } from "@editor-components/extensions/heading";
 import { toggleBulletList } from "@editor-components/extensions/list";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
@@ -151,7 +151,7 @@ test("a text action applies to each selected block", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view, run } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
-  run(keepBlockSelection(setHeading({ level: 2 })));
+  run(keepBlockSelection(heading.set({ level: 2 })));
   expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });
@@ -177,10 +177,10 @@ test("a text action is its own transaction, meta kept", () => {
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
   const noted = Effect.define<string>({ name: "noted" });
   const seen: string[] = [];
-  const heading = setHeading({ level: 2 });
+  const turn = heading.set({ level: 2 });
   const action = keepBlockSelection((state, dispatch) => {
     seen.push(state.doc.textBetween(state.selection.from, state.selection.to, "|"));
-    return heading(state, dispatch && ((tr) => dispatch(Effect.add(tr.setMeta("noted", true), noted.of("turned")))));
+    return turn(state, dispatch && ((tr) => dispatch(Effect.add(tr.setMeta("noted", true), noted.of("turned")))));
   });
   const apply = vi.spyOn(EditorState.prototype, "apply");
   const applyTransaction = vi.spyOn(EditorState.prototype, "applyTransaction");

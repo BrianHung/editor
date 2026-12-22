@@ -20,7 +20,7 @@ const item =
   (attrs: Record<string, string> = {}): PastedBlockParser<"notion">["toHTML"] =>
   (b, ctx) => [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
 
-/** The kinds Notion's paste reads, after any `pastedBlockParsers` of an app's own. */
+/** The kinds Notion's paste reads, after any `clipboard.blockParsers` of an app's own. */
 export const notionBlocks: readonly PastedBlockParser<"notion">[] = [
   ...(["header", "sub_header", "sub_sub_header"] as const).map(
     (type, level): PastedBlockParser<"notion"> => ({

@@ -130,7 +130,7 @@ is a few lines over ProseMirror.
 | From | Adopted | As |
 |---|---|---|
 | ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `heading()`, `union`, `Prec`, `useExtension` |
-| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `Command.sequence(toggleBold, setLink(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `Command.sequence(toggleBold, link.set(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
 | Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(state, "heading", { level: 2 })`, a function of a state |
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `htmlOf(doc)`, `textOf(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |
@@ -163,7 +163,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   never positional arguments. A map from node names to what draws them is that one object, as
   ProseMirror's `nodeViews` prop is: `nodeViews.of({ table: (node) => new TableView(node) })`,
   `nodeComponents.of({ image: ImageView })`.
-- **Commands.** `<verb><Noun>(args)` returns a ProseMirror `Command`: `toggleHeading({ level: 2 })`.
+- **Commands.** `<verb><Noun>(args)` returns a ProseMirror `Command`: `heading.toggle({ level: 2 })`.
   A command ProseMirror's own packages export keeps its name only with their signature
   (`toggleMark(type, attrs?, options?)`, `wrapIn`, `setBlockType`); used as they ship it, it is theirs
   (`undo`, `findNext`), and one of ours that does something else has another name.
@@ -283,7 +283,7 @@ reasons live here.
   `command.keys(keys)`. A handler is asked without `dispatch` whenever something wants to know
   whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
   key handler is for what a key means besides the command, as Enter in a list starts an item where
-  it would send: `sendMessage.keyHandler(continueList)`, while the Send button still sends. The
+  it would send: `sendMessage.keyHandler(list.continue)`, while the Send button still sends. The
   command's keys are bound at `Prec.low`, so a key bound anywhere else wins; `Command.keysOf` reports
   the defaults or a `keys`', for a hint or `aria-keyshortcuts`.
 - **Narrowed mappings.** A binding that rewrites the document rather than stepping through it

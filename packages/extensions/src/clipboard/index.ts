@@ -4,24 +4,20 @@ import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
-import { pasteSourceReaders } from "./pasted-blocks";
+import { parsersOf, pastedBlockParsers, pastedInlineParsers, pasteSourceReaders } from "./pasted-blocks";
 import { normalizePastedHTML, type TableText } from "./paste";
 
 export type { PlainText } from "./copy";
 export type { TableText } from "./paste";
-export {
-  type PasteSource,
-  type PasteSources,
-  type PastedBlock,
-  type PastedBlockParser,
-  type PastedBlockContext,
-  type PastedInlineParser,
-  type PasteSourceParsers,
-  type PasteSourceReader,
-  parsersOf,
-  pastedBlockParsers,
-  pastedInlineParsers,
-  pasteSourceReaders,
+export type {
+  PasteSource,
+  PasteSources,
+  PastedBlock,
+  PastedBlockParser,
+  PastedBlockContext,
+  PastedInlineParser,
+  PasteSourceParsers,
+  PasteSourceReader,
 } from "./pasted-blocks";
 
 /** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which a source's blocks stay out of. */
@@ -88,7 +84,7 @@ export interface ClipboardOptions {
  * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
  * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
  * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
- * read first by a `pasteSourceReaders` entry, Notion's by `notionPaste()` from `./clipboard/notion`.
+ * read first by a `clipboard.sourceReaders` entry, Notion's by `notionPaste()` from `./clipboard/notion`.
  */
 export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `markdownCopy`, math's) is used instead.
@@ -139,3 +135,15 @@ function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): stri
   }
   return null;
 }
+
+/** The readers of other editors' own clipboard formats for blocks, each its source's: Notion's is `notionPaste()`. */
+clipboard.sourceReaders = pasteSourceReaders;
+
+/** Parsers of a source's blocks, each of one kind, ahead of the source's own. */
+clipboard.blockParsers = pastedBlockParsers;
+
+/** Parsers of a source's inline content, each of one kind, ahead of the source's own. */
+clipboard.inlineParsers = pastedInlineParsers;
+
+/** A source's parsers in `state`: those given to `clipboard.blockParsers` and `inlineParsers`, then its own. */
+clipboard.parsersOf = parsersOf;

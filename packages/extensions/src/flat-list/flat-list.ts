@@ -23,7 +23,7 @@ import { folding } from "../toggle-list/fold-plugin";
 import { flatListMarkdown } from "./markdown";
 import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
-import { blockOfFirstLine } from "../utils/first-line";
+import { blockOfFirstLine } from "../utils/schema";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
 import { keepingPlainItems, splitPlainLine } from "./plain";
 

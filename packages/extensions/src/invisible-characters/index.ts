@@ -42,10 +42,10 @@ const FIRST = 10_000;
 const MARGIN = 2_000;
 
 /** Whether invisible characters show. */
-export const isInvisibleCharacters = (state: EditorState): boolean => !!key.getState(state)?.visible;
+const isInvisibleCharacters = (state: EditorState): boolean => !!key.getState(state)?.visible;
 
 /** Show invisible characters, or hide them. */
-export const setInvisibleCharacters =
+const setInvisibleCharacters =
   (visible: boolean): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
@@ -54,7 +54,7 @@ export const setInvisibleCharacters =
   };
 
 /** Show invisible characters when they are hidden, and hide them when they show. */
-export const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
+const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
 
 /** Options for `invisibleCharacters`. */
 export interface InvisibleCharactersOptions {
@@ -222,3 +222,12 @@ export function invisibleCharacters({ visible = true }: InvisibleCharactersOptio
     }),
   );
 }
+
+/** Whether the invisible characters are shown. */
+invisibleCharacters.isVisible = isInvisibleCharacters;
+
+/** Show or hide the invisible characters: `invisibleCharacters.set(visible)`. */
+invisibleCharacters.set = setInvisibleCharacters;
+
+/** Show the invisible characters when they are hidden, and hide them when they are shown. */
+invisibleCharacters.toggle = toggleInvisibleCharacters;

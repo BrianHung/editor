@@ -213,19 +213,19 @@ In `"comment"` and `"view"` the text isn't editable (`contenteditable="false"`) 
 `Command.define({ name, keys, prec, fallback })` returns a ProseMirror `Command` (a `Command.Named`) that extensions add handlers to. Run, it tries each handler in precedence order until one applies, then the fallback. Its keys are bound once, at `prec` (`Prec.low` by default), as soon as an extension adds a handler, so a key and a button run the same chain:
 
 ```ts
-import { leaveQuote } from "@editor-components/extensions/blockquote";
-import { continueList } from "@editor-components/extensions/list";
+import { blockquote } from "@editor-components/extensions/blockquote";
+import { list } from "@editor-components/extensions/list";
 import { enter, Prec } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
-const quoteKeys = enter.handler(leaveQuote);
+const quoteKeys = enter.handler(blockquote.leave);
 // A higher precedence runs first.
-const listKeys = Prec.high(enter.handler(continueList));
+const listKeys = Prec.high(enter.handler(list.continue));
 ```
 
 Move a command to other keys with `command.keys(keys)` in place of its defaults (the highest `keys` wins), or take it off its keys with `command.keys([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(linkPopover(), editLink.keys(["Mod-Shift-k"]))`. `Command.keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` (`ariaKeyShortcuts(keys)` from `@editor-components/react` writes them as it reads them) that names the key the host chose.
 
-A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(continueList)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `sendRule` and `onRefused` do.
+A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(list.continue)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `sendRule` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a precedence above low still run before any handler, so an open menu takes Enter first.
 

@@ -64,14 +64,14 @@ Changes come from two sources, and the package has one model for both:
 - **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
 
 ```ts
-import { setHeading } from "@editor-components/extensions/heading";
+import { heading } from "@editor-components/extensions/heading";
 import { acceptAllChanges, acceptChange, changesOf, proposeEdit, goToChange, rejectAllChanges, rejectChange, selectChange, undoAcceptChange } from "@editor-components/review";
 
 changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 acceptChange(id);
 rejectAllChanges;           // a command: rejectAllChanges(state, dispatch)
 goToChange(1);              // the next change; -1 the previous
-proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in any mode
+proposeEdit(heading.set({ level: 2 })); // an agent's edit, as a suggestion, in any mode
 ```
 
 | API | Does |

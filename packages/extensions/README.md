@@ -26,7 +26,7 @@ const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 toggleBold(view.state, view.dispatch);
 ```
 
-Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`toggleBold`); one that does is a creator that returns one (`setHeading({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
+Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`toggleBold`); one that does is a creator that returns one (`heading.set({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
 
 The marks' and lists' toggles are named commands with their keys: `toggleStrike.keys(["Mod-Shift-x"])` moves one, and `Command.keysOf(state, toggleBold)` names its keys for a tooltip, so the tooltip names the key the editor has. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
 
@@ -42,7 +42,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `flatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest, as core's `indent` and `outdent` (`outdent` does nothing at the top level); Shift+Tab on a block in an item's body takes the blocks after it under it as a `"plain"` item, a block with blocks under it and no marker, which Tab, Shift+Tab, Enter and Backspace make its line again once nothing is under it (one left so otherwise, by a range deleted over its body or a merge, is drawn and written as its line); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` |
 | `collapsibleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | `blockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
-| `callout` | Blocks in a tinted box with an emoji; `toggleCallout` |
+| `callout` | Blocks in a tinted box with an emoji; `callout.toggle` |
 | `horizontalRule` | `---` |
 | `hardBreak` | Shift+Enter |
 | `bold`, `italic`, `underline`, `strike`, `code` | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
@@ -62,9 +62,9 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `textAlign` | Left, center, right and justified; ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J. Opt-in |
 | `trailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
 | `placeholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty; `decoration: false` keeps only the `aria-placeholder`, for an app that draws its own. Opt-in |
-| `focusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode`. Opt-in |
+| `focusMode` | Every block but the one with the cursor fades; `focusMode.set(on)` and `focusMode.toggle`. Opt-in |
 | `markdownMarks` | The Markdown around marked text kept in sight (`**bold**`, `*italic*`, `` `code` ``, `~~struck~~`), as decorations only; `delimiters` by mark name, `show: "at-caret"` only around the text being edited. Opt-in. See [Markdown marks](#markdown-marks) |
-| `invisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
+| `invisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `invisibleCharacters.set(visible)`, `invisibleCharacters.toggle`, `invisibleCharacters.isVisible(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `typography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature brings its own Markdown rules, also a member of it (`heading.markdown`, `color.markdown({ highlight })`), with no markdown-it loaded.
@@ -105,15 +105,15 @@ Three more, which Notion doesn't have, are made only when `rules` has them:
 
 A space each is an element, so a long document (past about 10,000 positions, a few screens of text) is drawn only on screen and as much again either side, at least 2,000 positions. The editor measures what is on screen (`posAtCoords` at the top and bottom of the window) once a frame after a scroll, a resize or an edit, and draws more only when what is on screen isn't drawn yet. An editor with no layout to measure, as in a test's DOM, draws the whole document. On a document of 100,000 words, this takes making the state from 226 ms to what it costs without them, a keystroke from 0.48 to 0.05 ms, and another peer's keystroke through y-prosemirror from 181 to 0.2 ms.
 
-They show from the start unless `visible: false`. `setInvisibleCharacters(visible)` and `toggleInvisibleCharacters` show and hide them, and `isInvisibleCharacters(state)` says whether they show.
+They show from the start unless `visible: false`. `invisibleCharacters.set(visible)` and `invisibleCharacters.toggle` show and hide them, and `invisibleCharacters.isVisible(state)` says whether they show.
 
 ### Lists
 
-`continueList` is the list's Enter: it starts the next item, or moves an empty one out a level. `continueOrLeaveList` takes an empty one out of every list instead, as a chat box's Enter does. Its Tab and Shift+Tab are core's `indent` and `outdent`.
+`list.continue` is the list's Enter: it starts the next item, or moves an empty one out a level. `list.continueOrLeave` takes an empty one out of every list instead, as a chat box's Enter does. Its Tab and Shift+Tab are core's `indent` and `outdent`.
 
 ### Links
 
-`linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
+`linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `link.set(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `link.remove` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
 
 Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
 
@@ -146,13 +146,13 @@ pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link b
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `isFixed(node, parent)` says a node is fixed in place rather than a block: a page's title, or a table's row or cell (a table itself is a block). `moveBlockUp`, `moveBlockDown`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `selectBlockAt(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `blockActions.isFixed(node, parent)` says a node is fixed in place rather than a block: a page's title, or a table's row or cell (a table itself is a block). `moveBlockUp`, `moveBlockDown`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `blockActions.selectAt(pos)` selects one as a node, and `blockActions.add(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
 Each block extension adds its kinds of block to the `blockType` facet (below), with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `paragraph` adds `"text"`, `heading` `"heading-1"` and the other levels it offers, `list` and `flatList` `"bulleted-list"` and `"numbered-list"`, `checklist` `"to-do-list"`, `collapsibleList` `"toggle-list"`, `collapsibleHeading` `"toggle-heading-1"` to `"toggle-heading-4"`, `blockquote` `"quote"`, `callout` `"callout"` and `horizontalRule` `"divider"`. Each one's `turnInto` is made with `turnInto`, so it works from any block.
 
 ### Toggles
 
-A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents", and a to-do's box is named "Done": both are phrases, said in another language by core's `phrases` facet. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both. ⌘Enter is the named command `toggleFold`, and a to-do's is `toggleChecked`: move either with `.keys(keys)`, and the arrow's and the line's `aria-keyshortcuts` say the keys bound. A fold is kept when its toggle is moved or lifted out of a list whole, and Backspace or Delete at a toggle's edge joins the two lines that meet there, never the toggle with the blocks beside it: the line after a toggle joins its last line in sight (a folded toggle's first line, never what is folded away), and Delete before a toggle selects it. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
+A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents", and a to-do's box is named "Done": both are phrases, said in another language by core's `phrases` facet. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both. ⌘Enter is the named command `toggleFold`, and a to-do's is `checklist.toggleChecked`: move either with `.keys(keys)`, and the arrow's and the line's `aria-keyshortcuts` say the keys bound. A fold is kept when its toggle is moved or lifted out of a list whole, and Backspace or Delete at a toggle's edge joins the two lines that meet there, never the toggle with the blocks beside it: the line after a toggle joins its last line in sight (a folded toggle's first line, never what is folded away), and Delete before a toggle selects it. `collapsibleHeading.set({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by what was inside, and `collapsibleHeading.isActive(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
 
 ### Colors
 
@@ -215,7 +215,7 @@ blockType.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node:
 
 `blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
 
-`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setBlockTypeKeepingAttrs(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
+`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(heading.set({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setBlockTypeKeepingAttrs(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
 
 ### Block widths
 
@@ -223,7 +223,7 @@ On a page (`@editor-components/page`), a block can sit wider than the text colum
 
 ### Pasting from another editor
 
-`clipboard` reads another editor's own clipboard format for blocks before its HTML, through a reader in `pasteSourceReaders` for each. Notion's, its blocks as JSON, is `notionPaste()` from `/clipboard/notion`, beside `clipboard`:
+`clipboard` reads another editor's own clipboard format for blocks before its HTML, through a reader in `clipboard.sourceReaders` for each. Notion's, its blocks as JSON, is `notionPaste()` from `/clipboard/notion`, beside `clipboard`:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -233,26 +233,26 @@ import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 const pasting = union(clipboard(), notionPaste());
 ```
 
-It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`NotionBlock`, `NotionBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `pastedBlockParsers` and `pastedInlineParsers`.
+It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`NotionBlock`, `NotionBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `clipboard.blockParsers` and `clipboard.inlineParsers`.
 
 ```ts
-import { pastedBlockParsers } from "@editor-components/extensions/clipboard";
+import { clipboard } from "@editor-components/extensions/clipboard";
 import "@editor-components/extensions/clipboard/notion";
 
-const quotes = pastedBlockParsers.of({
+const quotes = clipboard.blockParsers.of({
   source: "notion",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
 ```
 
-`pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-precedence parser of a source's kind is the one used.
+`clipboard.inlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-precedence parser of a source's kind is the one used.
 
-A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. On a paste, the first reader by precedence whose type is on the clipboard and that reads it wins.
+A source of your own is a key merged into `PasteSources` and a reader in `clipboard.sourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `clipboard.parsersOf(state, source)` and returns null when the data isn't its. On a paste, the first reader by precedence whose type is on the clipboard and that reads it wins.
 
 ```ts
 import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
-import { parsersOf, pasteSourceReaders } from "@editor-components/extensions/clipboard";
+import { clipboard } from "@editor-components/extensions/clipboard";
 
 interface WikiBlock extends PastedBlock {
   markup: string;
@@ -263,10 +263,10 @@ declare module "@editor-components/extensions/clipboard" {
   }
 }
 
-const wiki = pasteSourceReaders.of({
+const wiki = clipboard.sourceReaders.of({
   source: "wiki",
   type: "text/x-wiki-blocks",
-  toHTML: (data, doc, state) => writeWiki(JSON.parse(data), doc, parsersOf(state, "wiki")),
+  toHTML: (data, doc, state) => writeWiki(JSON.parse(data), doc, clipboard.parsersOf(state, "wiki")),
 });
 ```
 

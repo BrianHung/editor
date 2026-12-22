@@ -198,8 +198,8 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
 }
 
 /**
- * Notion's blocks as HTML in this editor's own markup, each kind through its parser (`pastedBlockParsers`,
- * `pastedInlineParsers`), so each becomes ours as far as the schema has it.
+ * Notion's blocks as HTML in this editor's own markup, each kind through its parser (`clipboard.blockParsers`,
+ * `clipboard.inlineParsers`), so each becomes ours as far as the schema has it.
  */
 export function notionBlocksToHTML(
   json: string,

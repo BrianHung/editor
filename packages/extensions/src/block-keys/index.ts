@@ -4,7 +4,7 @@ import { skipHistory } from "@editor-components/core/internal";
 import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
-import { hasTitle } from "../utils/titled";
+import { hasTitle } from "../utils/schema";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */
 const keepFocus: Command = () => true;
