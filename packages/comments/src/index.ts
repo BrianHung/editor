@@ -12,7 +12,7 @@ import {
   commentsAt,
 } from "./comments";
 
-export type { CommentAnchor, CommentRange } from "./anchor";
+export type { CommentAnchor, CommentRange } from "./comments";
 export { type CommentsOptions, type CommentsState, commentsOf } from "./comments";
 
 /**
