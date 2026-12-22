@@ -358,7 +358,8 @@
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
         "prosemirror-view@1.44.3",
-        "@editor-components/toolbar@1.0.0-alpha.1"
+        "@editor-components/toolbar@1.0.0-alpha.1",
+        "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -992,7 +993,8 @@
         "button",
         "input-group",
         "popover",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-menu"
       ],
       "files": [
         {

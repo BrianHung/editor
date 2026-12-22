@@ -6,6 +6,7 @@ import { useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-com
 import { bubbleMenu } from "@editor-components/toolbar";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
@@ -177,6 +178,42 @@ function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
   }, [popup, anchor]);
 }
 
+/**
+ * The options behind one quiet button in the field, as Notion's: match case, whole word, regular
+ * expression, each a checkbox row. The button is filled (`data-active`) while any is on.
+ */
+function FindOptions() {
+  const find = useFind();
+  const say = usePhrase();
+  const on = OPTIONS.filter(({ option }) => find.options[option]);
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger
+        render={<InputGroupButton size="icon-xs" />}
+        title={say("Options")}
+        aria-label={on.length ? `${say("Options")}: ${on.map(({ label }) => say(label)).join(", ")}` : say("Options")}
+        data-active={on.length ? "" : undefined}
+        className="cn-find-bar-toggle rounded-md text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent data-active:bg-accent data-active:text-accent-foreground data-popup-open:bg-accent"
+      >
+        <EditorIcons.findOptions aria-hidden className="cn-find-bar-icon-icon-size size-(--editor-icon-size)" />
+      </EditorMenuTrigger>
+      <EditorMenuContent align="end" aria-label={say("Options")}>
+        {OPTIONS.map(({ option, label, icon: Icon }) => (
+          <EditorMenuCheckboxItem
+            key={option}
+            checked={find.options[option]}
+            onCheckedChange={(next) => find.setOption(option, next)}
+            closeOnClick={false}
+            icon={<Icon aria-hidden />}
+          >
+            {say(label)}
+          </EditorMenuCheckboxItem>
+        ))}
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
 /** The find field with its options, the count, and the previous, next and close buttons. */
 function FindRow() {
   const say = usePhrase();
@@ -184,17 +221,7 @@ function FindRow() {
     <div data-slot="find-bar-row" className="flex items-center gap-1">
       <InputGroup className={cn(field, "has-[[data-invalid]]:border-destructive")}>
         <Find.Input render={<InputGroupInput />} className={input} />
-        {OPTIONS.map(({ option, label, icon: Icon }) => (
-          <Find.Toggle
-            key={option}
-            option={option}
-            title={say(label)}
-            render={<InputGroupButton size="icon-xs" />}
-            className="cn-find-bar-toggle rounded-md text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent data-pressed:bg-accent data-pressed:text-accent-foreground data-pressed:hover:text-accent-foreground"
-          >
-            <Icon aria-hidden className="cn-find-bar-icon-icon-size size-(--editor-icon-size)" />
-          </Find.Toggle>
-        ))}
+        <FindOptions />
       </InputGroup>
       <Find.Count className="cn-find-bar-count min-w-16 flex-none text-center text-muted-foreground text-xs tabular-nums data-empty:text-destructive/80" />
       <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>

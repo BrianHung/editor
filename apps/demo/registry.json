@@ -264,7 +264,8 @@
         "@editor-components/react",
         "prosemirror-state",
         "prosemirror-view",
-        "@editor-components/toolbar"
+        "@editor-components/toolbar",
+        "@base-ui/react"
       ],
       "registryDependencies": ["@editor/init", "utils", "@editor/color-palette", "@editor/editor-menu", "@editor/editor-icons", "button"],
       "files": [
@@ -753,7 +754,16 @@
       "title": "Find Bar",
       "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs find.",
       "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input-group", "popover", "@editor/editor-popover"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons",
+        "button",
+        "input-group",
+        "popover",
+        "@editor/editor-popover",
+        "@editor/editor-menu"
+      ],
       "files": [
         {
           "path": "registry/find-bar.tsx",

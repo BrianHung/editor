@@ -6,87 +6,95 @@
   }
 }
 @layer editor-components.styles {
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] {
-    border-radius: 4px;
-    padding: 1.5px 4.5px 1.5px 3px;
-    background: light-dark(lch(93 0 282), lch(16 1.3 272));
-    color: light-dark(lch(20 1 282), lch(90 1.2 272));
-    font-weight: 450;
+  @scope (.style-linear) {
+    .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] {
+      border-radius: 4px;
+      padding: 1.5px 4.5px 1.5px 3px;
+      background: light-dark(lch(93 0 282), lch(16 1.3 272));
+      color: light-dark(lch(20 1 282), lch(90 1.2 272));
+      font-weight: 450;
+    }
   }
 }
 @layer editor-components.mentions {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="mention-icon"]):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    width: 15px;
-    margin-right: 4px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="mention-icon"] img):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    width: 15px;
-    height: 15px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="mention-identifier"]):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    color: light-dark(lch(40 1 282), lch(62 1.2 272));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"][data-loading]):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    color: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"][data-kind="page"]):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    color: light-dark(lch(9.794 0 282), lch(100 0 272));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"][data-kind="page"])
-    :where([data-slot="mention-icon"]):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    width: 15px;
-    margin-right: 4px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"][data-kind="page"])
-    :where([data-slot="mention-icon"] img):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    width: 15px;
-    height: 15px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"][data-kind="date"]):where(
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
-      .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
-    ) {
-    color: light-dark(lch(9.794 0 282), lch(100 0 272));
+  @scope (.style-linear) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="mention-icon"]):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      width: 15px;
+      margin-right: 4px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="mention-icon"] img):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      width: 15px;
+      height: 15px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="mention-identifier"]):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      color: light-dark(lch(40 1 282), lch(62 1.2 272));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="mention"][data-loading]):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      color: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="mention"][data-kind="page"]):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      color: light-dark(lch(9.794 0 282), lch(100 0 272));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="mention"][data-kind="page"])
+      :where([data-slot="mention-icon"]):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      width: 15px;
+      margin-right: 4px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="mention"][data-kind="page"])
+      :where([data-slot="mention-icon"] img):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      width: 15px;
+      height: 15px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="mention"][data-kind="date"]):where(
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"],
+        .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] *
+      ) {
+      color: light-dark(lch(9.794 0 282), lch(100 0 272));
+    }
   }
 }
 @layer editor-components.styles {
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
-    width: 15px;
-    height: 15px;
+  @scope (.style-linear) {
+    .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
+      width: 15px;
+      height: 15px;
+    }
   }
 }
 /* The people menu's handles line up in a 53px column. */
 @layer utilities {
-  :where(.style-linear .cn-linear-people, .style-linear .cn-linear-people *)[data-slot="mention-identifier"] {
-    width: 53px;
+  @scope (.style-linear) {
+    :where(.style-linear .cn-linear-people, .style-linear .cn-linear-people *)[data-slot="mention-identifier"] {
+      width: 53px;
+    }
   }
 }

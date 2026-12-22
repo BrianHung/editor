@@ -227,7 +227,7 @@ export function slashCompletions({
       validFor: (query: string) => !(at.query && others) && !query === !at.query && /^(?:\S+ )*\S*$/.test(query),
       keepEmpty,
       closeOption,
-      placeholder,
+      placeholder: placeholder && phrase(ctx.state, placeholder),
     } satisfies CompletionResult<BlockCompletion>;
   };
 }
@@ -345,7 +345,11 @@ export function useSlashCompletions({
 } = {}) {
   useExtension(
     useMemo(
-      () => union(completionSource.of(slashCompletions({ filter, keepEmpty: 2 })), actions ? completionSource.of(slashActions({ palette })) : union()),
+      () =>
+        union(
+          completionSource.of(slashCompletions({ filter, keepEmpty: 2, closeOption: true, placeholder: "Type to search" })),
+          actions ? completionSource.of(slashActions({ palette })) : union(),
+        ),
       [filter, actions, palette],
     ),
   );
@@ -353,7 +357,7 @@ export function useSlashCompletions({
 
 /**
  * The `/` menu of the editor's block types, on `AutocompleteMenu`'s parts: `useSlashCompletions()`,
- * and "No results" while nothing matches. Styled as the editor's menus.
+ * "Type to search" until a query, "No results" while nothing matches, and "Close menu · esc" under the list. Styled as the editor's menus.
  */
 export function SlashMenu({
   filter,
@@ -386,6 +390,9 @@ export function SlashMenu({
             )}
           </AutocompleteMenu.List>
           <AutocompleteMenu.Empty>{empty ?? say("No results")}</AutocompleteMenu.Empty>
+          <AutocompleteMenu.Footer>
+            <AutocompleteMenu.CloseItem hint="esc">{say("Close menu")}</AutocompleteMenu.CloseItem>
+          </AutocompleteMenu.Footer>
         </AutocompleteMenu.Popup>
         <AutocompleteMenu.Preview />
       </AutocompleteMenu.Content>

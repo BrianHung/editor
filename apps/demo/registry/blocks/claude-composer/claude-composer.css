@@ -30,62 +30,66 @@
 }
 /* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
 @layer utilities {
-  @media (hover: hover) {
-    :where(.style-claude, .style-claude *).cn-chatgpt-composer:hover {
+  @scope (.style-claude) {
+    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-chatgpt-composer:hover {
+        background-color: var(--claude-button-hover);
+      }
+    }
+    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-chatgpt-composer:where(.dark, .dark *):hover {
+        background-color: var(--claude-button-hover);
+      }
+    }
+    :where(.style-claude, .style-claude *).cn-chatgpt-composer[aria-expanded="true"] {
       background-color: var(--claude-button-hover);
     }
-  }
-  @media (hover: hover) {
-    :where(.style-claude, .style-claude *).cn-chatgpt-composer:where(.dark, .dark *):hover {
+    :where(.style-claude, .style-claude *).cn-chatgpt-composer:active:not([aria-haspopup]) {
+      --tw-translate-y: 0px;
+    }
+    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-claude-composer-icon:hover {
+        background-color: var(--claude-button-hover);
+      }
+    }
+    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-claude-composer-icon:where(.dark, .dark *):hover {
+        background-color: var(--claude-button-hover);
+      }
+    }
+    :where(.style-claude, .style-claude *).cn-claude-composer-icon[aria-expanded="true"] {
       background-color: var(--claude-button-hover);
     }
-  }
-  :where(.style-claude, .style-claude *).cn-chatgpt-composer[aria-expanded="true"] {
-    background-color: var(--claude-button-hover);
-  }
-  :where(.style-claude, .style-claude *).cn-chatgpt-composer:active:not([aria-haspopup]) {
-    --tw-translate-y: 0px;
-  }
-  @media (hover: hover) {
-    :where(.style-claude, .style-claude *).cn-claude-composer-icon:hover {
+    :where(.style-claude, .style-claude *).cn-claude-composer-icon:active:not([aria-haspopup]) {
+      --tw-translate-y: 0px;
+    }
+    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-notion-page:hover {
+        background-color: var(--claude-button-hover);
+      }
+    }
+    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-notion-page:where(.dark, .dark *):hover {
+        background-color: var(--claude-button-hover);
+      }
+    }
+    :where(.style-claude, .style-claude *).cn-notion-page[aria-expanded="true"] {
       background-color: var(--claude-button-hover);
     }
-  }
-  @media (hover: hover) {
-    :where(.style-claude, .style-claude *).cn-claude-composer-icon:where(.dark, .dark *):hover {
-      background-color: var(--claude-button-hover);
+    :where(.style-claude, .style-claude *).cn-notion-page:active:not([aria-haspopup]) {
+      --tw-translate-y: 0px;
     }
-  }
-  :where(.style-claude, .style-claude *).cn-claude-composer-icon[aria-expanded="true"] {
-    background-color: var(--claude-button-hover);
-  }
-  :where(.style-claude, .style-claude *).cn-claude-composer-icon:active:not([aria-haspopup]) {
-    --tw-translate-y: 0px;
-  }
-  @media (hover: hover) {
-    :where(.style-claude, .style-claude *).cn-notion-page:hover {
-      background-color: var(--claude-button-hover);
-    }
-  }
-  @media (hover: hover) {
-    :where(.style-claude, .style-claude *).cn-notion-page:where(.dark, .dark *):hover {
-      background-color: var(--claude-button-hover);
-    }
-  }
-  :where(.style-claude, .style-claude *).cn-notion-page[aria-expanded="true"] {
-    background-color: var(--claude-button-hover);
-  }
-  :where(.style-claude, .style-claude *).cn-notion-page:active:not([aria-haspopup]) {
-    --tw-translate-y: 0px;
   }
 }
 /* An artifact's chip: its 16px icon 2px from the name on each side, sitting on the line (mention-chip) */
 @layer editor-components.styles {
-  .style-claude [data-node="mention"][data-kind="page"] [data-slot="mention-icon"] {
-    width: 16px;
-    margin-inline: 2px;
-    vertical-align: baseline;
-    translate: 0 3px;
+  @scope (.style-claude) {
+    .style-claude [data-node="mention"][data-kind="page"] [data-slot="mention-icon"] {
+      width: 16px;
+      margin-inline: 2px;
+      vertical-align: baseline;
+      translate: 0 3px;
+    }
   }
 }
 /* The box's buttons' hints: near-black in both modes, the keys after the label, dimmed. */
@@ -125,45 +129,53 @@
   }
 }
 @layer editor-components.styles {
-  .dark .style-claude {
-    --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
-    --claude-note-shadow: var(--claude-tooltip-shadow);
+  @scope (.style-claude) {
+    .dark .style-claude {
+      --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
+      --claude-note-shadow: var(--claude-tooltip-shadow);
+    }
   }
 }
 @layer utilities {
-  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
-    margin-bottom: 4px;
-  }
-  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="bottom"] {
-    margin-top: 4px;
-  }
-  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="left"] {
-    margin-inline-end: 4px;
-  }
-  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
-    margin-inline-start: 4px;
+  @scope (.style-claude) {
+    :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
+      margin-bottom: 4px;
+    }
+    :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="bottom"] {
+      margin-top: 4px;
+    }
+    :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="left"] {
+      margin-inline-end: 4px;
+    }
+    :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
+      margin-inline-start: 4px;
+    }
   }
 }
 /* A pasted text's card: a faint fill, its remove button a white disc. */
 @layer utilities {
-  :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-claude-composer-corner {
-    background-color: light-dark(#fff, #262626);
-    color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
-  }
-  :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment {
-    background-color: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
-  }
-  :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment-remove {
-    background-color: light-dark(#fff, #262626);
-    color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  @scope (.style-claude) {
+    :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-claude-composer-corner {
+      background-color: light-dark(#fff, #262626);
+      color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    }
+    :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment {
+      background-color: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+    }
+    :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment-remove {
+      background-color: light-dark(#fff, #262626);
+      color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    }
   }
 }
 /* The box: no gap of its own, and a send button that stays, clear, while there's nothing to send. */
 @layer utilities {
-  :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *)[data-slot="message-composer-send"]:disabled {
-    display: inline-flex;
-  }
-  :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *).cn-message-composer-root {
-    gap: 0px;
+  @scope (.style-claude) {
+    :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *)[data-slot="message-composer-send"]:disabled {
+      display: inline-flex;
+    }
+    :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *).cn-message-composer-root {
+      gap: 0px;
+    }
   }
 }

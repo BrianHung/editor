@@ -146,7 +146,8 @@ test("the handle's + beside an item adds an item", async ({ page }) => {
   await items.first().hover();
   await page.getByRole("button", { name: "Add a block below" }).click();
   await expect(items).toHaveCount(3);
-  await expect(items.nth(1)).toHaveText("/");
+  // The `/`, and the list's "Type to search" after it.
+  await expect(items.nth(1)).toHaveText("/Type to search");
   await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
   await expect(text).toBeFocused();
 });

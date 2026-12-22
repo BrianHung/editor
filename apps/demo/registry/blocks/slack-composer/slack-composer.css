@@ -10,15 +10,19 @@
 }
 /* The people and channel lists stop at 18rem; the shortcuts at 262px. */
 @layer utilities {
-  :where(.style-slack .cn-slack-narrow, .style-slack .cn-slack-narrow *)[data-slot="autocomplete-menu"] {
-    max-height: min(var(--available-height), 18rem);
+  @scope (.style-slack) {
+    :where(.style-slack .cn-slack-narrow, .style-slack .cn-slack-narrow *)[data-slot="autocomplete-menu"] {
+      max-height: min(var(--available-height), 18rem);
+    }
   }
 }
 @layer utilities {
-  :where(.style-slack .cn-slack-shortcuts, .style-slack .cn-slack-shortcuts *)[data-slot="autocomplete-menu"] {
-    max-height: min(var(--available-height), 262px);
-  }
-  :where(.style-slack .cn-slack-shortcuts, .style-slack .cn-slack-shortcuts *)[data-slot="mention-menu"] {
-    max-height: min(var(--available-height), 262px);
+  @scope (.style-slack) {
+    :where(.style-slack .cn-slack-shortcuts, .style-slack .cn-slack-shortcuts *)[data-slot="autocomplete-menu"] {
+      max-height: min(var(--available-height), 262px);
+    }
+    :where(.style-slack .cn-slack-shortcuts, .style-slack .cn-slack-shortcuts *)[data-slot="mention-menu"] {
+      max-height: min(var(--available-height), 262px);
+    }
   }
 }

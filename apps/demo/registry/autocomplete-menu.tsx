@@ -6,7 +6,7 @@ import { useIsomorphicLayoutEffect, useMergedRef, usePhrase } from "@editor-comp
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext } from "react";
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
-import { menuEnter, menuItem } from "@/components/ui/editor-menu";
+import { menuItem } from "@/components/ui/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { menuGap, type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { Popover } from "@/components/ui/popover";
@@ -25,6 +25,13 @@ const ItemIndex = createContext<number | null>(null);
 /** How many options a row of the list holds: more than one in a grid. */
 const Columns = createContext(1);
 
+/**
+ * Opened by typing, so at once; `cn-editor-menu-enter` is the hook a style times its fade on, and
+ * names what fades, so a style's duration never slides the list as it is placed.
+ */
+const typedOpen =
+  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-0 data-starting-style:opacity-0 motion-reduce:transition-none";
+
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
   extends MenuPlacementProps,
@@ -32,7 +39,8 @@ export interface AutocompleteMenuContentProps
 
 /**
  * The menu in your `Popover`, open while the menu shows: under the query's chip, its left edge
- * on the chip's, or where its props (or a `MenuPlacement` around it) say. Focus stays in the text. A
+ * on the chip's, or where its props (or a `MenuPlacement` around it) say. Focus stays in the text, and
+ * it shows at once, with no fade: the keys opened it, as a menu the keys open does. A
  * submenu shows on the side the list took. It is clear itself: put `AutocompleteMenu.Popup`, the
  * card, in it, and `AutocompleteMenu.Preview` beside it.
  */
@@ -69,7 +77,7 @@ function Content({
         finalFocus={false}
         role="presentation"
         // Clear, for the card inside.
-        className={cn("relative block font-editor", menuGap, menuEnter, className)}
+        className={cn("relative block font-editor", menuGap, typedOpen, className)}
         style={typeof style === "function" ? style : { ...gap, ...style }}
         {...props}
       />

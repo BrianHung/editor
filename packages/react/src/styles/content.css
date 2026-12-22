@@ -111,7 +111,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
     margin-block-end: 0;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
     letter-spacing: inherit;
     color: inherit;
@@ -119,7 +119,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
     font-size: 1.875em;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: inherit;
     color: inherit;
     margin-block-start: 1.4em;
@@ -127,7 +127,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
     font-size: 1.5em;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: inherit;
     color: inherit;
     margin-block-start: 1.2em;
@@ -135,7 +135,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
     font-size: 1.25em;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: inherit;
     color: inherit;
     margin-block-start: 1em;
@@ -143,7 +143,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
     font-size: 1.125em;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: inherit;
     color: inherit;
     margin-block-start: 1em;
@@ -151,7 +151,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
     font-size: 1em;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: inherit;
     color: inherit;
     margin-block-start: 1em;
@@ -159,7 +159,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
     font-size: 0.875em;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: inherit;
     color: inherit;
     margin-block-start: 1em;
@@ -303,7 +303,7 @@
 
   /* A divider; at the top level, a box (above). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-    margin-block: 0.75rem;
+    margin-block: 0.5rem;
     border: 0;
     border-block-start: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
   }
@@ -888,20 +888,21 @@
   /*
    * Where a drag will drop (`dropIndicator`): a line between blocks for dragged blocks, from
    * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
-   * the editor's offset parent; while the line shows, the drop cursor beside it hides.
+   * the editor's offset parent; while the line shows, the drop cursor beside it hides. Both are the
+   * browser's accent, as the selected blocks being dragged are (--editor-selected).
    */
   :where([data-slot="editor-drop-indicator"]) {
     position: absolute;
     z-index: 50;
-    height: 3px;
-    margin-top: calc(3px / -2);
+    height: 4px;
+    margin-top: calc(4px / -2);
     border-radius: 9999px;
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
+    background: color-mix(in srgb, AccentColor 45%, transparent);
     pointer-events: none;
   }
   :where(.editor-drop-cursor) {
     border-radius: 9999px;
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
+    background: color-mix(in srgb, AccentColor 45%, transparent);
   }
   :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
     display: none;
@@ -1709,15 +1710,17 @@
     height: 15px;
     cursor: row-resize;
   }
-  /* Notion's: a light pill a little inside the edge, centred on it, with a hairline so it reads on any picture. */
+  /* Notion's: a dark pill a little inside the edge, centred on it, ringed in white. It sits on the
+     picture, not the page, so its colors are the picture's contrast in either theme, not the theme's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
     content: "";
     width: 6px;
     height: 48px;
     max-height: 50%;
-    border: 1px solid color-mix(in oklab, var(--foreground, #000) 25%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.9);
     border-radius: 9999px;
-    background: color-mix(in oklab, var(--background, #fff) 90%, transparent);
+    background: rgb(15 15 15 / 0.6);
+    box-shadow: 0 0 0 1px rgb(15 15 15 / 0.1);
     opacity: 0;
     transition: opacity 150ms ease-out;
   }

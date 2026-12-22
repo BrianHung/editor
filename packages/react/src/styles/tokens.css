@@ -53,8 +53,9 @@
 
     /* # Selection */
     /* The one tint on what is selected whole: blocks, an image, an equation, text while focus is in
-       a menu. */
-    --editor-selected: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
+       a menu. A light tint of the browser's accent (`AccentColor`), blue unless the system says
+       otherwise, so a selection reads as one under a neutral theme too. */
+    --editor-selected: color-mix(in srgb, AccentColor 16%, transparent);
 
     /* # Menus and toolbars */
     --editor-menu-width: 20rem;

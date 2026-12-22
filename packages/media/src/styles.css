@@ -137,15 +137,17 @@
     height: 15px;
     cursor: row-resize;
   }
-  /* Notion's: a light pill a little inside the edge, centred on it, with a hairline so it reads on any picture. */
+  /* Notion's: a dark pill a little inside the edge, centred on it, ringed in white. It sits on the
+     picture, not the page, so its colors are the picture's contrast in either theme, not the theme's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
     content: "";
     width: 6px;
     height: 48px;
     max-height: 50%;
-    border: 1px solid color-mix(in oklab, var(--foreground, #000) 25%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.9);
     border-radius: 9999px;
-    background: color-mix(in oklab, var(--background, #fff) 90%, transparent);
+    background: rgb(15 15 15 / 0.6);
+    box-shadow: 0 0 0 1px rgb(15 15 15 / 0.1);
     opacity: 0;
     transition: opacity 150ms ease-out;
   }

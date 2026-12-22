@@ -24,13 +24,14 @@ export const menuSurface =
   "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
- * How a menu opens: a fade from 95% over 100ms, at once with reduced motion. A list the text opens (`/`, `@`) takes only this, as its rows change with the query.
+ * How a menu opens from a click: a 75ms fade, no scale, as Notion's. Opened by the keys
+ * (`data-instant`, Base UI's) or with reduced motion it is there at once.
  */
 export const menuEnter =
-  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-100 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-75 ease-out data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
 
-/** How a menu opens and closes: `menuEnter`, then back over 100ms. */
-export const menuMotion = `${menuEnter} data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 cn-editor-menu-motion`;
+/** How a menu opens and closes: `menuEnter`, and gone at once. */
+export const menuMotion = `${menuEnter} data-ending-style:opacity-0 data-ending-style:duration-0 cn-editor-menu-motion`;
 
 /**
  * A row, shared with the suggestion menus so `/`, `@` and `+` line up. The pointer and the keys
