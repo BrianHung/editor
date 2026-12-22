@@ -1,10 +1,11 @@
-import { type Command, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
+import { type Command, createState, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { suggestions, review } from "@editor-components/review";
-import { setup } from "@editor-components/test-utils";
 import type { Fragment, Node } from "prosemirror-model";
+import { EditorView } from "prosemirror-view";
 
-import { expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { pageExtension, START } from "./fuzz/page";
 
 /** Each non-empty textblock's text: what a move must neither lose nor copy. */
@@ -16,36 +17,56 @@ function texts(content: Node | Fragment, into: string[] = []): string[] {
   return into;
 }
 
-/** A page whose host keeps what Move to hands it, and can refuse the editor's dispatches. */
+/** The page on screen: what Move to has handed its host, and whether the host refuses dispatches. */
+const host = { moved: [] as Fragment[], refusing: false };
+
+// Every page starts from this one state, a value, made once: making it is most of a page's cost,
+// and these tests mount a page for each of the start's 42 blocks.
+const startState = createState(
+  union(
+    pageExtension,
+    onEffect(blockActions.movedOut, ({ content }) => host.moved.push(content.content)),
+    dispatchFilter.of((tr) => (host.refusing ? null : tr)),
+  ),
+  { content: START },
+);
+
+let mounted: (() => void) | undefined;
+const unmount = () => {
+  mounted?.();
+  mounted = undefined;
+};
+afterEach(unmount);
+
+/** A page whose host keeps what Move to hands it, and can refuse the editor's dispatches. One is on screen at a time. */
 function page() {
-  const moved: Fragment[] = [];
-  const refusing = { now: false };
-  const editor = setup(
-    union(
-      pageExtension,
-      onEffect(blockActions.movedOut, ({ content }) => moved.push(content.content)),
-      dispatchFilter.of((tr) => (refusing.now ? null : tr)),
-    ),
-    START,
-  );
+  unmount();
+  host.moved = [];
+  host.refusing = false;
+  const place = document.body.appendChild(document.createElement("div"));
+  const view = new EditorView(place, { state: startState, dispatchTransaction });
+  mounted = () => {
+    view.destroy();
+    place.remove();
+  };
+  const editor = { view, run: (command: Command) => command(view.state, view.dispatch, view) };
   /** The page's text and the host's together: always the start's. */
   const everywhere = () =>
     texts(
-      editor.view.state.doc,
-      moved.flatMap((fragment) => texts(fragment)),
+      view.state.doc,
+      host.moved.flatMap((fragment) => texts(fragment)),
     ).sort();
-  return { editor, moved, refusing, everywhere };
+  return { editor, moved: host.moved, everywhere };
 }
 
+/** The start page's text, which every page and its host must keep between them. */
+const start = texts(startState.doc).sort();
+
 /** Where each block of the start page is that a handle can select, the title aside. */
-const blocks = (() => {
-  const { editor } = page();
-  const found: number[] = [];
-  editor.view.state.doc.descendants((node, pos) => {
-    if (node.isBlock && blockActions.selectAt(pos)(editor.view.state)) found.push(pos);
-  });
-  return found;
-})();
+const blocks: number[] = [];
+startState.doc.descendants((node, pos) => {
+  if (node.isBlock && blockActions.selectAt(pos)(startState)) blocks.push(pos);
+});
 
 /** Ways to move a selected block out, and what may come after. */
 const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
@@ -59,7 +80,6 @@ const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
 // Move to handed the block over before its dispatch was known: a refused dispatch, or a suggested
 // deletion that was rejected or undone, left it in both places.
 test.each(scenarios)("moving blocks out keeps every line once: %s", (_, then) => {
-  const start = page().everywhere();
   for (const at of blocks) {
     const { editor, everywhere } = page();
     editor.run(blockActions.selectAt(at));
@@ -70,10 +90,10 @@ test.each(scenarios)("moving blocks out keeps every line once: %s", (_, then) =>
 
 test("a dispatch the editor refuses moves nothing", () => {
   for (const at of blocks) {
-    const { editor, moved, refusing } = page();
+    const { editor, moved } = page();
     editor.run(blockActions.selectAt(at));
     const before = editor.view.state.doc;
-    refusing.now = true;
+    host.refusing = true;
     editor.run(blockActions.moveOut("elsewhere"));
     expect(moved).toEqual([]);
     expect(editor.view.state.doc.eq(before)).toBe(true);
@@ -84,9 +104,8 @@ test("a move hands the host the blocks it deleted, once", () => {
   for (const at of blocks) {
     const { editor, moved } = page();
     editor.run(blockActions.selectAt(at));
-    const before = page().everywhere();
     expect(editor.run(blockActions.moveOut("elsewhere"))).toBe(true);
     expect(moved).toHaveLength(1);
-    expect([...texts(editor.view.state.doc), ...texts(moved[0] as Fragment)].sort()).toEqual(before);
+    expect([...texts(editor.view.state.doc), ...texts(moved[0] as Fragment)].sort()).toEqual(start);
   }
 });
