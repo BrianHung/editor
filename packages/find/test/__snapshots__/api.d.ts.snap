@@ -2,6 +2,7 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
 interface FindOptions {
     caseSensitive: boolean;
     wholeWord: boolean;
@@ -26,12 +27,12 @@ declare namespace find {
     var open: prosemirror_state.Command;
     var next: prosemirror_state.Command;
     var prev: prosemirror_state.Command;
-    var openWith: (query: string) => _editor_components_core.Command;
+    var openWith: (query: string) => Command;
     var close: prosemirror_state.Command;
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
-    var setQuery: (query: string, options?: Partial<FindOptions>) => _editor_components_core.Command;
-    var setReplacement: (replacement: string) => _editor_components_core.Command;
+    var setQuery: (query: string, options?: Partial<FindOptions>) => Command;
+    var setReplacement: (replacement: string) => Command;
 }
 export { type FindMatch, type FindOptions, type FindState, find, findOf };
 
