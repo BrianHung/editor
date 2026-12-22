@@ -26,11 +26,13 @@ const modules = Object.fromEntries(
   ),
 );
 const demos = Object.entries(modules)
-  .filter(([path]) => !idOf(path).startsWith("guide-") && (!only || only.includes(idOf(path))))
+  .filter(([path]) => !idOf(path).startsWith("guide-") && (!only || only.some((entry) => entry.split("/")[0] === idOf(path))))
   .sort(([a], [b]) => a.localeCompare(b))
   .flatMap(([path, mod]) =>
     Object.entries(mod).flatMap(([name, value]): [string, string, React.ComponentType][] => (isComponent(name, value) ? [[idOf(path), name, value]] : [])),
-  );
+  )
+  // `only=page-editor/PageEditorDemo` picks one demo of an example.
+  .filter(([id, name]) => !only || only.includes(id) || only.includes(`${id}/${name}`));
 
 interface Theme {
   base: string;

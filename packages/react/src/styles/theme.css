@@ -161,6 +161,11 @@
     animation-range:
       0 var(--editor-menu-scroll-fade, 0px),
       calc(100% - var(--editor-menu-scroll-fade, 0px)) 100%;
+    /* A popup waits for its animations to end before it closes, and a scroll's never do. */
+    &[data-ending-style],
+    &[data-closed] {
+      animation: none;
+    }
     @container style(--editor-menu-scroll-fade-mode: progress) {
       animation-range: normal, normal;
     }
