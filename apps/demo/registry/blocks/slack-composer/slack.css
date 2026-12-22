@@ -202,9 +202,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      border: 0 solid transparent;
-    }
   }
 }
 @layer editor-components.code-block {
@@ -2534,7 +2531,6 @@
       position: absolute;
       inset: 0;
       background: var(--editor-selected);
-      border: 0 solid transparent;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
       border-top-width: 2px;

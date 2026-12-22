@@ -1718,9 +1718,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
       font-weight: 600;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      border: 0 solid transparent;
-    }
   }
 }
 @layer editor-components.message {
@@ -1958,7 +1955,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.selectedCell):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::after {
       background: var(--editor-selected);
-      border: 0 solid transparent;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
@@ -2206,7 +2202,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.selectedCell):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::after {
       background: var(--editor-selected);
-      border: 0 solid transparent;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {

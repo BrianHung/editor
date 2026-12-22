@@ -450,7 +450,7 @@
       color: inherit;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      border: 0 solid #2383e2;
+      border-color: #2383e2;
     }
   }
 }
@@ -2488,7 +2488,7 @@
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
-      border: 0 solid #2383e2;
+      border-color: #2383e2;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
       border-top-width: 2px;
@@ -3974,7 +3974,7 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
-      border: 0 solid #2383e2;
+      border-color: #2383e2;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       background: #2383e2;

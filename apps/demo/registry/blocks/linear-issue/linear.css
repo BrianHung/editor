@@ -123,9 +123,6 @@
       color: inherit;
       font-weight: 600;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      border: 0 solid transparent;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       background: light-dark(#2563eb, #60a5fa);
     }
@@ -2861,7 +2858,6 @@
       position: absolute;
       inset: 0;
       background: var(--editor-selected);
-      border: 0 solid transparent;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       position: absolute;
@@ -3244,7 +3240,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: var(--editor-selected);
-      border: 0 solid transparent;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
       border-top-width: 2px;

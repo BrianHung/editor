@@ -2214,7 +2214,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.selectedCell):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)::after {
       background: var(--editor-selected);
-      border: 0 solid transparent;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.column-resize-handle):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
