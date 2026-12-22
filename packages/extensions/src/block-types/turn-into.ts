@@ -1,11 +1,11 @@
 import { type Node, NodeRange, type NodeType, type ResolvedPos, Fragment, Slice, type Attrs } from "prosemirror-model";
 import { holdsItems, setItemsListType } from "../utils/list";
-import { hasTitle } from "../utils/schema";
+import { hasTitle, sharedAttrs } from "../utils/schema";
 import { TextSelection, type Transaction, AllSelection, type EditorState, NodeSelection } from "prosemirror-state";
 import { canJoin, liftTarget, ReplaceAroundStep, findWrapping, Mapping } from "prosemirror-transform";
-import { sharedAttrs } from "../utils/schema";
-import { Command } from "@editor-components/core";
+import { Command, isActive } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
+import type { BlockType } from "./index";
 
 /** A span of text positions, from the start of one textblock to the end of another. */
 export interface Span {
@@ -477,3 +477,20 @@ function turned(
   if (tr && children) tr.setSelection(selection.getBookmark().map(tr.mapping).resolve(tr.doc));
   return tr;
 }
+
+/**
+ * Text, the plain paragraph: what `blockTypesOf` reports for a schema with a `paragraph` node that no
+ * extension gave a block type (one a CRDT binding brings), so "Turn into" can always go back to it.
+ * `paragraph` adds it with its key.
+ */
+export const textBlockType: BlockType = {
+  id: "text",
+  title: "Text",
+  description: "Just start writing with plain text.",
+  group: "text",
+  keywords: ["paragraph"],
+  icon: "text",
+  node: "paragraph",
+  turnInto: turnInto(setBlockTypeKeepingAttrs("paragraph")),
+  active: (state) => isActive(state, "paragraph"),
+};
