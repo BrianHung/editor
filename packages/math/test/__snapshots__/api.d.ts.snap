@@ -1,6 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Command, Effect } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
 declare const insertMathBlock: Command;
@@ -15,7 +15,7 @@ interface MathEditing {
     edit: MathEditMode;
     select: MathSelect;
 }
-declare const mathOpened: _editor_components_core.EffectType<number>;
+declare const mathOpened: Effect.Type<number>;
 declare const mathEditingOf: (state: EditorState) => MathEditing | null;
 interface OpenMathOptions {
     select?: MathSelect | undefined;

@@ -135,7 +135,7 @@ acceptChange(id);
   its own with required arguments, named for what it takes, so there is one way to write each call.
   So:
   - a command for the selection's block is a value, and the same for another block is `…At(pos)`:
-    `toggleCodeWrap` and `toggleCodeWrapAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
+    `codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
     `acceptCompletion` and `acceptCompletionAt(index)`;
   - a command with a configured form is a value, and the configured form a creator named for what
     it adds: `openFind` and `openFindWith(query)`, `openCompletion` and `openCompletionWith("/")`,

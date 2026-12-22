@@ -1,9 +1,8 @@
-import { Command, Prec } from "@editor-components/core";
+import { Command, Prec, enter, type Extension, keymap } from "@editor-components/core";
 import { insertParagraph } from "@editor-components/core/internal";
 import { setBlockTypeKeepingAttrs } from "@editor-components/extensions/block-types";
-import type { EditorState } from "prosemirror-state";
+import { type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { Fragment, type ResolvedPos, Slice } from "prosemirror-model";
-import { Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { normalizeCodeLanguage } from "./languages";
 import { figureAround } from "./caption";
@@ -22,7 +21,7 @@ export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
 
 /**
  * Leave the code for a paragraph after it (after its figure, from a caption): ⌘Enter, ProseMirror's
- * `exitCode`. Move its key with `exitCodeBlock.keys(keys)`, or take it off with `exitCodeBlock.keys([])`.
+ * `exitCode`. Move its key with `codeBlock.exit.keys(keys)`, or take it off with `codeBlock.exit.keys([])`.
  */
 export const exitCodeBlock = Command.define({ name: "exitCodeBlock", keys: ["Mod-Enter"], prec: Prec.default });
 
@@ -207,7 +206,7 @@ export const codeBlockToParagraph: Command = (state, dispatch) => {
 /** Delete the selection's code block, with its caption, putting the cursor in the block that takes its place. */
 export const deleteCodeBlock: Command = deleteCode();
 
-/** Delete the code block at `pos`, as `deleteCodeBlock` does the selection's. */
+/** Delete the code block at `pos`, as `codeBlock.delete` does the selection's. */
 export const deleteCodeBlockAt = (pos: number): Command => deleteCode(pos);
 
 function deleteCode(pos?: number): Command {
@@ -223,3 +222,37 @@ function deleteCode(pos?: number): Command {
     return true;
   };
 }
+
+/** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. Fails when they already do. */
+export const setCodeWrap =
+  (wrap: boolean, pos?: number): Command =>
+  (state, dispatch) => {
+    const block = targetCodeBlock(state, pos);
+    if (!block || codeBlockAttrsOf(block.node).wrap === wrap) return false;
+    dispatch?.(state.tr.setNodeAttribute(block.pos, "wrap", wrap));
+    return true;
+  };
+
+/** Wrap the long lines of the selection's code block, or let them scroll again. */
+export const toggleCodeWrap: Command = toggleWrap();
+
+/** Wrap the long lines of the code block at `pos`, or let them scroll again. */
+export const toggleCodeWrapAt = (pos: number): Command => toggleWrap(pos);
+
+function toggleWrap(pos?: number): Command {
+  return (state, dispatch) => {
+    const block = targetCodeBlock(state, pos);
+    return !!block && setCodeWrap(!codeBlockAttrsOf(block.node).wrap, block.pos)(state, dispatch);
+  };
+}
+
+/*
+ * Ways out of a code block from the keyboard, each beside `codeBlock()`, whose Enter is
+ * always a new line: `union(codeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`.
+ */
+
+export const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handler(leaveCodeAfterBlankLines));
+
+export const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handler(leaveCodeAfterFence));
+
+export const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });

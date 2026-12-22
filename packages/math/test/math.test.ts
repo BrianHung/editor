@@ -19,7 +19,7 @@ import {
   setMathSource,
 } from "../src";
 import { mathClipboardText } from "../src/clipboard";
-import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
+import { codeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(basicSetup(), notionPaste(), math({ edit })), content));
@@ -302,6 +302,6 @@ describe("code-block's commands leave an equation alone", () => {
     press("Backspace");
     expect(doc()).toBe('doc(math_block("x^2"))');
     expect(setCodeLanguage("ts")(view.state)).toBe(false);
-    expect(deleteCodeBlock(view.state)).toBe(false);
+    expect(codeBlock.delete(view.state)).toBe(false);
   });
 });
