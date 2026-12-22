@@ -6,7 +6,7 @@ import { useIsomorphicLayoutEffect, useMergedRef, usePhrase } from "@editor-comp
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext } from "react";
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
-import { menuEnter, menuItem } from "@/components/ui/editor-menu";
+import { menuItem } from "@/components/ui/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { menuGap, type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { Popover } from "@/components/ui/popover";
@@ -32,7 +32,8 @@ export interface AutocompleteMenuContentProps
 
 /**
  * The menu in your `Popover`, open while the menu shows: under the query's chip, its left edge
- * on the chip's, or where its props (or a `MenuPlacement` around it) say. Focus stays in the text. A
+ * on the chip's, or where its props (or a `MenuPlacement` around it) say. Focus stays in the text, and
+ * it shows at once, with no fade: the keys opened it, as a menu the keys open does. A
  * submenu shows on the side the list took. It is clear itself: put `AutocompleteMenu.Popup`, the
  * card, in it, and `AutocompleteMenu.Preview` beside it.
  */
@@ -69,7 +70,7 @@ function Content({
         finalFocus={false}
         role="presentation"
         // Clear, for the card inside.
-        className={cn("relative block font-editor", menuGap, menuEnter, className)}
+        className={cn("relative block font-editor", menuGap, className)}
         style={typeof style === "function" ? style : { ...gap, ...style }}
         {...props}
       />

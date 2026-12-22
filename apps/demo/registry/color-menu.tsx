@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { type Command, Prec } from "@editor-components/core";
 import { type Palette, type PickedColor, color, resolveColor } from "@editor-components/extensions/color";
 import { type Say, shallowEqual, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
@@ -156,6 +157,67 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
   );
 }
 
+/** A cell of `ColorGrid`: the swatch alone, its name for the ear and the pointer. */
+const cell =
+  "cn-color-grid-cell flex size-8 cursor-default items-center justify-center rounded-md outline-none data-highlighted:bg-accent [&>[data-slot=color-menu-swatch]]:size-6 [&>[data-slot=color-menu-swatch]]:rounded-md data-checked:[&>[data-slot=color-menu-swatch]]:shadow-[inset_0_0_0_1.5px_var(--foreground)]";
+
+/** Rows of five swatches under a label. */
+function ColorGridGroup({ label, children }: { label: string; children: ComponentProps<"div">["children"] }) {
+  return (
+    <EditorMenuGroup className="cn-color-grid-group">
+      <EditorMenuLabel>{label}</EditorMenuLabel>
+      <div className="cn-color-grid grid grid-cols-5 gap-0.5 px-1 pb-1">{children}</div>
+    </EditorMenuGroup>
+  );
+}
+
+/**
+ * The palette as swatches, five to a row: "Recently used", given `recent`, then "Text color" and
+ * "Background color", each checked where it is the current one. Each swatch is named by its title and
+ * label, as the list (`ColorItems`) names it. For a toolbar, where the colors are picked by sight.
+ */
+export function ColorGrid({ palette = defaultPalette, text, background, onText, onBackground, recent, className, ...props }: ColorItemsProps) {
+  const names = Object.keys(palette);
+  const say = usePhrase();
+  const radio = (kind: PickedColor["kind"], value: string | null) => {
+    const label = colorName({ kind, color: value }, palette, say);
+    return (
+      <MenuPrimitive.RadioItem key={value ?? DEFAULT} value={value ?? DEFAULT} closeOnClick aria-label={label} title={label} className={cell}>
+        {kind === "color" ? <ColorSwatch color={value} /> : <ColorSwatch background={value} />}
+      </MenuPrimitive.RadioItem>
+    );
+  };
+  return (
+    <EditorMenuGroup data-slot="color-menu-grid" className={cn("contents", className)} {...props}>
+      {!!recent?.length && (
+        <ColorGridGroup label={say("Recently used")}>
+          {recent.map((picked) => {
+            const label = colorName(picked, palette, say);
+            return (
+              <MenuPrimitive.Item
+                key={`${picked.kind}-${picked.color}`}
+                closeOnClick
+                aria-label={label}
+                title={label}
+                className={cell}
+                onClick={() => (picked.kind === "color" ? onText : onBackground)(picked.color)}
+              >
+                {picked.kind === "color" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
+              </MenuPrimitive.Item>
+            );
+          })}
+        </ColorGridGroup>
+      )}
+      <EditorMenuRadioGroup value={text ?? DEFAULT} onValueChange={(value: string) => onText(value === DEFAULT ? null : value)}>
+        <ColorGridGroup label={say("Text color")}>{[null, ...names].map((value) => radio("color", value))}</ColorGridGroup>
+      </EditorMenuRadioGroup>
+      <EditorMenuRadioGroup value={background ?? DEFAULT} onValueChange={(value: string) => onBackground(value === DEFAULT ? null : value)}>
+        <ColorGridGroup label={say("Background color")}>{[null, ...names].map((value) => radio("background", value))}</ColorGridGroup>
+      </EditorMenuRadioGroup>
+    </EditorMenuGroup>
+  );
+}
+
 /** The selection's text color and background; for `ColorItems`. */
 export function useSelectionColors() {
   return useEditorState((state) => ({ text: color.textColorOf(state), background: color.backgroundOf(state) }), shallowEqual);
@@ -169,8 +231,9 @@ export interface ColorMenuProps extends Omit<ComponentProps<typeof Toolbar.Butto
 }
 
 /**
- * A toolbar button that opens the palette's text colors and backgrounds for the selection. Picking
- * one colors the selection and gives the text its focus back; Escape gives it back to the button
+ * A toolbar button that opens the palette's text colors and backgrounds for the selection as a grid
+ * of swatches (`ColorGrid`), the colors picked last first. Picking one colors the selection, is
+ * remembered (`color.remember`) and gives the text its focus back; Escape gives it back to the button
  * when the keys opened the menu (`useMenuFocus`).
  * Needs `color`.
  */
@@ -178,6 +241,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
   const view = useEditorView();
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
+  const recent = useEditorState(color.recentOf);
   const focus = useMenuFocus();
   const say = usePhrase();
   if (!has) return null;
@@ -208,7 +272,20 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
         <EditorIcons.dropdown aria-hidden />
       </Toolbar.Button>
       <EditorMenuContent {...partProps} aria-label={say("Color")} sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
-        <ColorItems palette={palette} text={text} background={background} onText={(c) => run(color.set(c))} onBackground={(c) => run(color.setBackground(c))} />
+        <ColorGrid
+          palette={palette}
+          text={text}
+          background={background}
+          recent={recent}
+          onText={(c) => {
+            run(color.remember({ kind: "color", color: c }));
+            run(color.set(c));
+          }}
+          onBackground={(c) => {
+            run(color.remember({ kind: "background", color: c }));
+            run(color.setBackground(c));
+          }}
+        />
       </EditorMenuContent>
     </EditorMenu>
   );

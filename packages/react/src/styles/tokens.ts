@@ -56,8 +56,8 @@ const groups = [
   group("Selection", [
     {
       name: "--editor-selected",
-      value: "color-mix(in oklab, var(--primary, #2563eb) 12%, transparent)",
-      doc: "The one tint on what is selected whole: blocks, an image, an equation, text while focus is in a menu.",
+      value: "color-mix(in srgb, AccentColor 16%, transparent)",
+      doc: "The one tint on what is selected whole: blocks, an image, an equation, text while focus is in a menu. A light tint of the browser's accent (`AccentColor`), blue unless the system says otherwise, so a selection reads as one under a neutral theme too.",
     },
   ]),
   group("Menus and toolbars", [

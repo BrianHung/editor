@@ -1,12 +1,4 @@
 import type { ComponentType, CSSProperties } from "react";
-import { SF1Square } from "sf-symbols-lib/monochrome/SF1Square";
-import { SF1SquareFill } from "sf-symbols-lib/monochrome/SF1SquareFill";
-import { SF2Square } from "sf-symbols-lib/monochrome/SF2Square";
-import { SF2SquareFill } from "sf-symbols-lib/monochrome/SF2SquareFill";
-import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
-import { SF3SquareFill } from "sf-symbols-lib/monochrome/SF3SquareFill";
-import { SF4Square } from "sf-symbols-lib/monochrome/SF4Square";
-import { SF4SquareFill } from "sf-symbols-lib/monochrome/SF4SquareFill";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
 import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
@@ -74,6 +66,7 @@ import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3
 import { SFRepeat } from "sf-symbols-lib/monochrome/SFRepeat";
 import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
 import { SFStrikethrough } from "sf-symbols-lib/monochrome/SFStrikethrough";
+import { SFSliderHorizontal3 } from "sf-symbols-lib/monochrome/SFSliderHorizontal3";
 import { SFSum } from "sf-symbols-lib/monochrome/SFSum";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
@@ -116,14 +109,6 @@ const ink =
 
 /** Each symbol's artwork, in its own units: the box it is cropped to. */
 const ARTWORK: Record<string, [width: number, height: number]> = {
-  SF1Square: [23.32, 22.96],
-  SF1SquareFill: [23.32, 22.96],
-  SF2Square: [23.32, 22.96],
-  SF2SquareFill: [23.32, 22.96],
-  SF3Square: [23.32, 22.96],
-  SF3SquareFill: [23.32, 22.96],
-  SF4Square: [23.32, 22.96],
-  SF4SquareFill: [23.32, 22.96],
   SFArrowClockwise: [22.42, 30.01],
   SFArrowDown: [19.27, 23.68],
   SFArrowLeft: [23.76, 18.92],
@@ -191,6 +176,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFRepeat: [26.51, 22.04],
   SFSquareSlash: [28.24, 27.87],
   SFStrikethrough: [20.68, 18.7],
+  SFSliderHorizontal3: [25.48, 21.28],
   SFSum: [14.87, 23.21],
   SFTablecells: [29.95, 22.96],
   SFTextAligncenter: [25.48, 21.53],
@@ -252,6 +238,33 @@ function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconP
     </svg>
   );
 }
+/**
+ * A heading's level as Notion draws it, H with the level beside it, lowered: SF Symbols has only
+ * the level in a box, so it is drawn here, its strokes as heavy as a symbol's at the icon size.
+ * `toggle` puts the toggle's triangle before it.
+ */
+function Heading({ level, toggle = false, className, "aria-hidden": hidden = true }: EditorIconProps & { level: 1 | 2 | 3 | 4; toggle?: boolean }) {
+  const shift = toggle ? 3 : 0;
+  return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+      {toggle && <path d="M-11.5 -3.5 L-7 0 L-11.5 3.5 Z" fill="currentColor" stroke="none" />}
+      <path d={`M${-8 + shift} -7 V7 M${1 + shift} -7 V7 M${-8 + shift} 0 H${1 + shift}`} strokeWidth={1.9} strokeLinecap="round" />
+      <text x={6.5 + shift} y={8} fill="currentColor" stroke="none" fontSize={10} fontWeight={600} textAnchor="middle" fontFamily="inherit">
+        {level}
+      </text>
+    </svg>
+  );
+}
+const Heading1 = (props: EditorIconProps) => <Heading level={1} {...props} />;
+const Heading2 = (props: EditorIconProps) => <Heading level={2} {...props} />;
+const Heading3 = (props: EditorIconProps) => <Heading level={3} {...props} />;
+const Heading4 = (props: EditorIconProps) => <Heading level={4} {...props} />;
+const ToggleHeading1 = (props: EditorIconProps) => <Heading level={1} toggle {...props} />;
+const ToggleHeading2 = (props: EditorIconProps) => <Heading level={2} toggle {...props} />;
+const ToggleHeading3 = (props: EditorIconProps) => <Heading level={3} toggle {...props} />;
+const ToggleHeading4 = (props: EditorIconProps) => <Heading level={4} toggle {...props} />;
+
 const ChevronDown = sf(SFChevronDown);
 /** A dropdown button's chevron: smaller and quieter than the button's own icon. */
 const Dropdown = ({ className, ...props }: EditorIconProps) => <ChevronDown className={cn("size-(--editor-icon-size-xs) opacity-60", className)} {...props} />;
@@ -270,18 +283,18 @@ export const EditorIcons = {
   clearFormatting: sf(SFEraser),
   // Blocks
   text: sf(SFTextformat),
-  heading1: sf(SF1Square),
-  heading2: sf(SF2Square),
-  heading3: sf(SF3Square),
-  heading4: sf(SF4Square),
+  heading1: Heading1,
+  heading2: Heading2,
+  heading3: Heading3,
+  heading4: Heading4,
   bulletList: sf(SFListBullet),
   orderedList: sf(SFListNumber),
   todoList: sf(SFChecklist),
   toggleList: sf(SFListTriangle),
-  toggleHeading1: sf(SF1SquareFill, { weight: 0 }),
-  toggleHeading2: sf(SF2SquareFill, { weight: 0 }),
-  toggleHeading3: sf(SF3SquareFill, { weight: 0 }),
-  toggleHeading4: sf(SF4SquareFill, { weight: 0 }),
+  toggleHeading1: ToggleHeading1,
+  toggleHeading2: ToggleHeading2,
+  toggleHeading3: ToggleHeading3,
+  toggleHeading4: ToggleHeading4,
   quote: sf(SFTextQuote),
   codeBlock: sf(SFCurlybracesSquare),
   callout: sf(SFLightbulb),
@@ -347,6 +360,7 @@ export const EditorIcons = {
   matchCase: sf(SFTextformat),
   wholeWord: sf(SFTextformatCharactersDottedunderline),
   regex: sf(SFAsterisk),
+  findOptions: sf(SFSliderHorizontal3),
   // Indicators
   check: sf(SFCheckmark),
   chevronLeft: sf(SFChevronLeft),
