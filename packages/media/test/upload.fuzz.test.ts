@@ -9,8 +9,7 @@ import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
 import { file, image, uploadPresence, type MediaUpload, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
-import { mediaUploadAt } from "../src/upload";
-import { uploadsOf } from "../src/plugin";
+import { mediaUploadAt, uploadsOf } from "../src/upload";
 
 // Uploads into media blocks, whatever happens meanwhile. New uploads, replacements, copies pasted
 // (through the clipboard's HTML or as a slice), retries, links given in place of a file, lines

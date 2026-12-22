@@ -6,7 +6,7 @@ import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { list } from "../src/list";
 import { toggleFoldAt, collapsibleList } from "../src/toggle-list";
-import { liftAtLineStart } from "../src/utils/lift";
+import { liftAtLineStart } from "../src/utils/schema";
 import { indentListItem, outdentListItem } from "../src/utils/list";
 
 const extension = basicSetup();

@@ -25,12 +25,12 @@ interface MentionSpecOptions {
     selectable?: boolean | undefined;
 }
 declare function mentionSpec({ kinds, selectable }?: MentionSpecOptions): NodeSpec;
+type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
 interface LinkMetadata {
     title: string;
     icon?: string | null | undefined;
 }
 type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
-type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
 interface MentionsOptions {
     kinds?: Record<string, MentionKind> | undefined;
     resolvePage?: ResolvePage | undefined;
@@ -80,6 +80,13 @@ declare function formatDateRange(value: string | DateValue, { today, locale }?: 
     end: string | null;
 };
 declare function dateLabel(value: string | DateValue): string;
+type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+declare function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday;
+interface DateSuggestion {
+    label: string;
+    date: string;
+}
+declare function dateSuggestions(query: string, { today, locale }?: DateOptions): DateSuggestion[];
 interface DatePicker extends Filled<DateValue> {
     pos: number;
 }
@@ -108,13 +115,6 @@ interface InsertDateMentionOptions {
     } | undefined;
     open?: boolean | undefined;
 }
-type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-declare function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday;
-interface DateSuggestion {
-    label: string;
-    date: string;
-}
-declare function dateSuggestions(query: string, { today, locale }?: DateOptions): DateSuggestion[];
 interface MentionAttrs {
     id: string;
     kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {}) | undefined;
@@ -157,11 +157,16 @@ export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOp
 
 // ./react
 import * as react from "react";
-import { FocusEvent, ReactNode } from "react";
+import { ReactNode, FocusEvent } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
 import { Filled } from "@editor-components/core";
 import { MentionsOptions } from "@editor-components/mentions";
+type MentionViewProps = NodeViewComponentProps & {
+    iconElement?: ReactNode | undefined;
+    labelElement?: ReactNode | undefined;
+};
+declare const MentionView: react.ForwardRefExoticComponent<Omit<MentionViewProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare const DateMentionView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
 interface DateValue {
@@ -217,9 +222,4 @@ interface UseDatePicker {
     };
 }
 declare function useDatePicker(): UseDatePicker;
-type MentionViewProps = NodeViewComponentProps & {
-    iconElement?: ReactNode | undefined;
-    labelElement?: ReactNode | undefined;
-};
-declare const MentionView: react.ForwardRefExoticComponent<Omit<MentionViewProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 export { DateMentionView, MentionView, type MentionViewProps, type UseDatePicker, dateMentions, mentions, useDatePicker };

@@ -1,0 +1,228 @@
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
+import { type ComponentType, forwardRef, useState } from "react";
+import { union } from "@editor-components/core";
+import { type MediaFileOptions, image as baseImage, video as baseVideo, file as baseFile, mediaBlock } from "@editor-components/media";
+import { nodeComponents } from "@editor-components/core/binding";
+import { imageAttrsOf, videoAttrsOf } from "#internal";
+import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status, Shield } from "./block";
+import { useMediaBlock } from "./use-media-block";
+import { useRender } from "@base-ui/react/use-render";
+import { type UseFileBlock, useFileBlock } from "./use-media";
+
+/** The narrowest a dragged image gets, in CSS pixels. */
+const MIN_IMAGE_WIDTH = 64;
+
+/** The picture, or the file uploading into it, with its handles; while another peer uploads it, only its status; why, in its place, when its source doesn't load. */
+function Picture() {
+  const block = useMediaBlock();
+  const say = usePhrase();
+  // The source that didn't load: a new one is tried again.
+  const [broken, setBroken] = useState<string | null>(null);
+  const { alt, title } = imageAttrsOf(block.node);
+  if (block.status === "empty") return <Placeholder>{say("Add an image")}</Placeholder>;
+  if (block.src && block.src === broken)
+    return (
+      <>
+        <LoadError />
+        <Status />
+      </>
+    );
+  return (
+    <>
+      {block.src && mediaBlock.isSafeSrc(block.src, "image") && (
+        <img
+          src={block.src}
+          alt={block.preview ? say("Uploading…") : (alt ?? undefined)}
+          title={title ?? undefined}
+          draggable={false}
+          onError={() => setBroken(block.src)}
+        />
+      )}
+      <Status />
+      <Resize side="left" />
+      <Resize side="right" />
+    </>
+  );
+}
+
+/**
+ * An image, on `MediaBlock`'s parts: the picture with a handle on each side to resize it, its
+ * caption below, the upload's status, and a button that opens the picker of an image waiting for
+ * one. Unstyled; `[data-slot=media-block][data-node=image]` has the `MediaBlock.Root` attributes, and inside are
+ * `[data-slot=media-frame]`, `[data-slot=media-resize][data-side]`, `[data-slot=media-status]`,
+ * `[data-slot=media-placeholder]`, `[data-slot=media-error]` and the `figcaption`.
+ */
+export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(function ImageView({ nodeProps: _, children, ...props }, ref) {
+  return (
+    <Root {...props} ref={ref} minWidth={MIN_IMAGE_WIDTH}>
+      <Frame>
+        <Picture />
+      </Frame>
+      <Caption>{children}</Caption>
+    </Root>
+  );
+});
+
+/** The narrowest a dragged video gets, in CSS pixels. */
+const MIN_VIDEO_WIDTH = 160;
+
+/** The player, or the file uploading into it, with its handles; while another peer uploads it, only its status. */
+function Player() {
+  const block = useMediaBlock();
+  const say = usePhrase();
+  const { poster, title } = videoAttrsOf(block.node);
+  if (block.status === "empty") return <Placeholder>{say("Embed or upload a video")}</Placeholder>;
+  return (
+    <>
+      {mediaBlock.isSafeSrc(block.src, "video") && (
+        // biome-ignore lint/a11y/useMediaCaption: the block's caption is the figure's; captions for speech come with the file.
+        <video
+          src={block.src}
+          poster={poster && mediaBlock.isSafeSrc(poster, "image") ? poster : undefined}
+          title={block.preview ? say("Uploading…") : (title ?? undefined)}
+          controls
+          preload="metadata"
+          playsInline
+          draggable={false}
+        />
+      )}
+      <Status />
+      {block.status === "ready" && <Shield />}
+      <Resize side="left" />
+      <Resize side="right" />
+    </>
+  );
+}
+
+/**
+ * A video, on `MediaBlock`'s parts: the browser's player with a handle on each side to resize it,
+ * its caption below, the upload's status, and a button that opens the picker of a video waiting for
+ * one. Until the block is selected, a shield over the player takes the pointer, so a click selects
+ * the block and the next one plays. Unstyled; `[data-slot=media-block][data-node=video]` has the `MediaBlock.Root` attributes.
+ */
+export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(function VideoView({ nodeProps: _, children, ...props }, ref) {
+  return (
+    <Root {...props} ref={ref} minWidth={MIN_VIDEO_WIDTH}>
+      <Frame>
+        <Player />
+      </Frame>
+      <Caption>{children}</Caption>
+    </Root>
+  );
+});
+
+/** Props for `MediaBlock.FileRow`; its `children` follow the row's link (a menu of your own, say), once there is a file. */
+export type FileRowProps = useRender.ComponentProps<"div">;
+
+/**
+ * The row of a file block, `[data-slot=file-row]`: its picker's button, its upload's
+ * `[data-slot=file-progress]` and failure, or a link that downloads it, with `children` after it.
+ */
+export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow({ children, render, ...props }, ref) {
+  const file = useFileBlock();
+  return useRender({
+    render,
+    ref,
+    props: {
+      "data-slot": "file-row",
+      ...props,
+      children: (
+        <>
+          <FileLink file={file} />
+          {file.status !== "empty" && children}
+        </>
+      ),
+    },
+  });
+});
+
+function FileLink({ file }: { file: UseFileBlock }) {
+  const say = usePhrase();
+  const name = <span data-slot="file-name">{file.name}</span>;
+  if (file.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
+  if (file.status === "uploading")
+    return (
+      <span data-slot="file-link" role="status">
+        {name}
+        <progress data-slot="file-progress" aria-label={say("Uploading $1", file.name)} max={1} value={file.progress ?? undefined} />
+      </span>
+    );
+  if (file.status === "failed" || file.status === "stale")
+    return (
+      <span data-slot="file-link" data-state={file.status}>
+        {name}
+        <span data-slot="file-error" role="alert">
+          {file.status === "stale" ? say("Upload didn't finish") : say("Upload failed")}
+        </span>
+        {file.canRetry ? (
+          <button type="button" data-slot="file-retry" disabled={!file.editable} onClick={file.retry}>
+            {say("Retry")}
+          </button>
+        ) : (
+          <button type="button" data-slot="file-remove" disabled={!file.editable} onClick={file.remove}>
+            {say("Remove")}
+          </button>
+        )}
+      </span>
+    );
+  return (
+    <a data-slot="file-link" href={file.href} download={file.name} target="_blank" rel="noopener noreferrer" draggable={false}>
+      {name}
+      {file.sizeLabel && <span data-slot="file-size">{file.sizeLabel}</span>}
+    </a>
+  );
+}
+
+/**
+ * A file block, on `MediaBlock`'s parts: its `MediaBlock.FileRow` in a frame. Unstyled (`@editor-components/media/styles.css` draws the
+ * icon before the name); `[data-slot=media-block][data-node=file]` has the `MediaBlock.Root` attributes.
+ */
+export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function FileView({ nodeProps: _, children: __, ...props }, ref) {
+  return (
+    <Root {...props} ref={ref} fill>
+      <Frame>
+        <FileRow />
+      </Frame>
+    </Root>
+  );
+});
+
+/** Options for `image.views`, `video.views` and `file.views`. */
+export interface MediaViewsOptions {
+  /** A view of your own, on `MediaBlock`'s parts; the package's view of that node by default. */
+  component?: ComponentType<NodeViewComponentProps> | undefined;
+}
+
+/** `image()` from the root entry, drawn with React (`image.views`). */
+export function image(options: MediaFileOptions & MediaViewsOptions = {}) {
+  return union(baseImage(options), image.views(options));
+}
+
+/**
+ * Images drawn with React: `ImageView`, or a view of your own (`component`) built on `MediaBlock`'s
+ * parts. Build the toolbar and picker from `useImageToolbar` and
+ * `useImagePicker`. Images in a line keep their plain `<img>`.
+ */
+image.views = ({ component = ImageView }: MediaViewsOptions = {}) => nodeComponents.of({ image: component });
+
+/** `video()` from the root entry, drawn with React (`video.views`). */
+export function video(options: MediaFileOptions & MediaViewsOptions = {}) {
+  return union(baseVideo(options), video.views(options));
+}
+
+/**
+ * Videos drawn with React: `VideoView`, or a view of your own (`component`) built on `MediaBlock`'s
+ * parts. Build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
+ */
+video.views = ({ component = VideoView }: MediaViewsOptions = {}) => nodeComponents.of({ video: component });
+
+/** `file()` from the root entry, drawn with React (`file.views`). */
+export function file(options: MediaFileOptions & MediaViewsOptions = {}) {
+  return union(baseFile(options), file.views(options));
+}
+
+/**
+ * File blocks drawn with React: `FileView`, or a view of your own (`component`) built on
+ * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Build the picker from `useFilePicker`.
+ */
+file.views = ({ component = FileView }: MediaViewsOptions = {}) => nodeComponents.of({ file: component });

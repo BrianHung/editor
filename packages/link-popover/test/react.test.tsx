@@ -9,7 +9,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { linkPopover } from "../src";
-import { previewTargetOf } from "../src/preview";
+import { previewTargetOf } from "../src/popover";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.

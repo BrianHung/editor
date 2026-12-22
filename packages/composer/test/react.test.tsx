@@ -12,7 +12,7 @@ import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { composer, type SentMessage } from "../src";
-import { attachText } from "../src/commands";
+import { attachText } from "../src/view";
 import { Composer, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.

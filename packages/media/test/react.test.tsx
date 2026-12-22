@@ -8,7 +8,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { uploadPresence, type UploadPresenceEntry } from "../src";
 import { image, useImageToolbar } from "../src/react";
-import { useDragging } from "../src/react/dragging";
+import { useDragging } from "../src/react/use-media-block";
 
 afterEach(cleanup);
 

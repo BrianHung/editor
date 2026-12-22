@@ -1,14 +1,36 @@
 import { mergeProps } from "@base-ui/react/merge-props";
-import { CompletionContext, autocompletion } from "@editor-components/autocomplete";
+import { CompletionContext, autocompletion, completionSource } from "@editor-components/autocomplete";
 import { type UseAutocomplete, useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
-import { useEditorState, useEditorView } from "@editor-components/react";
-import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-components/core";
-import { useEmojiLabels } from "emoji-components";
+import { useEditorState, useEditorView, useCompartment, useExtension } from "@editor-components/react";
+import type { EmojiSelection, KeyLike, ShortcodeCompletion, EmojiStore } from "@emoji-components/core";
+import { useEmojiLabels, useEmojiStore } from "emoji-components";
 import type { EditorState } from "prosemirror-state";
-import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
-import { type EmojiCompletion, emoji } from "@editor-components/emoji";
-import { emojiStoreOf } from "#internal";
-import { useEditorEmojiStore } from "./use-editor-emoji-store";
+import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo, useEffect, useSyncExternalStore } from "react";
+import { type EmojiCompletion, emoji, type EmojiCompletionsOptions } from "@editor-components/emoji";
+import { emojiStoreOf, emojiConfig, suppliedStore, completionOptions, emojiCompletionsEnabled, emojiCompletionSource, listOptions } from "#internal";
+import { facetValue } from "@editor-components/core";
+
+/**
+ * The emoji data this editor uses: the store `emoji({ store })` was given, else
+ * emoji-components' store (an `EmojiProvider`'s, or its shared one), which it supplies to the
+ * editor as it mounts, so the `:shortcode:` rule, the `:` list and the picker share a skin tone and
+ * frequently used emoji. Re-renders when the data loads. The editor loads it, when `emoji`
+ * says; drawn with no view (`Editor.Static`), this does.
+ */
+export function useEditorEmojiStore(): EmojiStore {
+  const view = useEditorView();
+  const context = useEmojiStore();
+  const store = useEditorState(emojiStoreOf) ?? context;
+  useCompartment(
+    suppliedStore,
+    useMemo(() => emojiConfig.of({ store: context, lazy: undefined }), [context]),
+  );
+  useEffect(() => {
+    if (!view) store.load().catch(() => {});
+  }, [view, store]);
+  useSyncExternalStore(store.subscribe, store.version, store.version);
+  return store;
+}
 
 /** The `:` the cursor is after and the query typed since, as the emoji source reads them: another source's list may start earlier. */
 const colonAt = (state: EditorState) => new CompletionContext(state, state.selection.head, false).trigger(":");
@@ -228,4 +250,27 @@ function propGetters({
         },
       } as const),
   };
+}
+
+/** Options for `useEmojiCompletions`: `emojiCompletions`' own. */
+export type UseEmojiCompletionsOptions = EmojiCompletionsOptions;
+
+/** The source the hook adds, one for every component that calls it, so two add it once. */
+const added = emojiCompletionSource();
+const addedCompletions = completionSource.of(added);
+
+/** The editor's owner put `emojiCompletions()` in its state: the hook adds none of its own. */
+const ownedByEditor = (state: EditorState) => facetValue(state, emojiCompletionsEnabled);
+
+/**
+ * Offer the `:` completions while the component is mounted, supplying emoji-components' store to
+ * the editor and configuring the list with `options`.
+ */
+export function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }: UseEmojiCompletionsOptions = {}): void {
+  useEditorEmojiStore();
+  useCompartment(
+    listOptions,
+    useMemo(() => completionOptions.of({ limit, minQuery, matchBy, rank, keywords }), [limit, minQuery, matchBy, rank, keywords]),
+  );
+  useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
 }

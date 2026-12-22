@@ -1,10 +1,18 @@
-import { type Command, correction, Effect } from "@editor-components/core";
-import { changedMapping, editorError, isDOMNode, mapPos } from "@editor-components/core/internal";
-
-import type { Node as PMNode } from "prosemirror-model";
+import { Command, correction, Effect, Prec } from "@editor-components/core";
+import { changedMapping, editorError, isDOMNode, mapPos, isInCode, arrowIsForward } from "@editor-components/core/internal";
+import type { Node as PMNode, Fragment, Slice, NodeType, Schema } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { sharedEnds } from "./text";
+import { undoInputRule, InputRule } from "prosemirror-inputrules";
+
+/** How many characters `a` and `b` share at the start, and then at the end: what an edit from one to the other leaves. */
+export function sharedEnds(a: string, b: string): { start: number; end: number } {
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  return { start, end };
+}
 
 /**
  * Where an equation's TeX is edited: `"popover"` in a field anchored to the equation (the `/react`
@@ -282,4 +290,278 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
   });
   modes.set(plugin, edit);
   return plugin;
+};
+
+/**
+ * Inline math from the selection (⌘⌥E): the selected text in a line becomes the equation's source.
+ * With nothing selected, an empty equation goes in at the cursor, open for editing.
+ */
+export const mathInlineFromSelection: Command = (state, dispatch) => {
+  const type = state.schema.nodes.math_inline;
+  const { $from, $to, from, to, empty } = state.selection;
+  if (!type || !$from.sameParent($to) || !$from.parent.inlineContent || isInCode($from)) return false;
+  if (!$from.parent.canReplaceWith($from.index(), $to.indexAfter(), type)) return false;
+  if (!dispatch) return true;
+  const latex = empty ? "" : state.doc.textBetween(from, to, " ");
+  const tr = state.tr.replaceWith(from, to, type.create(null, latex ? state.schema.text(latex) : null));
+  dispatch((latex ? tr : enterMathIn(tr, from, "start", mathEditModeOf(state))).scrollIntoView());
+  return true;
+};
+
+/**
+ * A block equation, open for editing: in place of an empty paragraph, or after the block the
+ * selection ends in. A selected inline equation turns into a block one, keeping its source.
+ */
+export const insertMathBlock: Command = (state, dispatch) => {
+  const type = state.schema.nodes.math_block;
+  if (!type) return false;
+  const { selection } = state;
+  const inline = selection instanceof NodeSelection && selection.node.type.name === "math_inline" ? selection.node : null;
+  const $to = selection.$to;
+  // The innermost line the selection ends in, so a list item or a table cell keeps the equation;
+  // none when a block is selected whole.
+  let depth = $to.depth;
+  while (depth > 0 && !$to.node(depth).isTextblock) depth--;
+  const block = depth > 0 ? $to.node(depth) : null;
+  // A line holding only the selected equation is empty once it goes.
+  const emptyLine = !!block && (block.content.size === 0 || (!!inline && block.childCount === 1));
+  const from = !block ? $to.pos : emptyLine ? $to.before(depth) : $to.after(depth);
+  const $at = state.doc.resolve(from);
+  if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
+  if (!dispatch) return true;
+  const tr = state.tr;
+  if (inline) tr.delete(selection.from, selection.to);
+  const at = tr.mapping.map(from);
+  tr.replaceWith(at, emptyLine && block ? tr.mapping.map(from + block.nodeSize) : at, type.create(null, inline?.content));
+  dispatch(enterMathIn(tr, at, inline ? "end" : "start", mathEditModeOf(state)).scrollIntoView());
+  return true;
+};
+
+export const insertMathInline = Command.define({ name: "insertMathInline", keys: ["Mod-Alt-e"], prec: Prec.high, fallback: mathInlineFromSelection });
+
+/**
+ * A slice as plain text, with each whole equation in dollar signs: `$$x^2$$` in a line, which Notion
+ * reads as an inline equation where one dollar is text, and `$$` lines around a block.
+ */
+export function mathClipboardText(slice: Slice): string {
+  return text(slice.content, slice.openStart, slice.openEnd);
+}
+
+function text(fragment: Fragment, openStart: number, openEnd: number): string {
+  let out = "";
+  fragment.forEach((node, _offset, index) => {
+    const first = index === 0;
+    const last = index === fragment.childCount - 1;
+    const open = (first && openStart > 0) || (last && openEnd > 0);
+    const math: boolean = isMath(node);
+    if (node.isText) out += node.text;
+    // Part of one equation's source copies as just that.
+    else if (math) out += open ? node.textContent : node.isBlock ? `$$\n${node.textContent}\n$$` : `$$${node.textContent}$$`;
+    else if (node.isLeaf) out += node.type.spec.leafText?.(node) ?? "";
+    else out += text(node.content, first ? Math.max(openStart - 1, 0) : 0, last ? Math.max(openEnd - 1, 0) : 0);
+    if (node.isBlock && !last) out += "\n\n";
+  });
+  return out;
+}
+
+/** Plain text on the clipboard with equations in dollar signs, as Notion, Markdown and most math editors read them. */
+export const mathClipboardPlugin = () => new Plugin({ props: { clipboardTextSerializer: (slice) => mathClipboardText(slice) } });
+
+/** Take out the equation at `pos`: an inline one goes, a block one becomes an empty line, the cursor there. */
+function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction) => void) {
+  const node = state.doc.nodeAt(pos);
+  if (!isMath(node)) return false;
+  if (!dispatch) return true;
+  const tr = Effect.add(state.tr, setOpen.of(null));
+  const paragraph = state.schema.nodes.paragraph;
+  const $pos = state.doc.resolve(pos);
+  if (node.isBlock && paragraph && $pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, paragraph)) {
+    tr.replaceWith(pos, pos + node.nodeSize, paragraph.create());
+    tr.setSelection(TextSelection.create(tr.doc, pos + 1));
+  } else {
+    tr.delete(pos, pos + node.nodeSize);
+    tr.setSelection(Selection.near(tr.doc.resolve(pos)));
+  }
+  dispatch(tr.scrollIntoView());
+  return true;
+}
+
+/**
+ * An arrow key, by the cursor: next to an inline equation it opens it from that side (the cursor at
+ * its source's near end); at the edge of an equation's source it leaves on that side. In place, an
+ * arrow off the end of a line onto a block equation opens it too; with a popover that selects it.
+ */
+export const mathArrow =
+  (dir: "left" | "right" | "up" | "down"): Command =>
+  (state, dispatch, view) => {
+    if (view && !view.editable) return false;
+    const { selection } = state;
+    if (!(selection instanceof TextSelection) || !selection.empty) return false;
+    const $cursor = selection.$from;
+    const horizontal = dir === "left" || dir === "right";
+    const forward = arrowIsForward(view, dir, $cursor.pos);
+    if (isMath($cursor.parent)) {
+      const atEdge = horizontal
+        ? $cursor.parentOffset === (forward ? $cursor.parent.content.size : 0)
+        : $cursor.parent.isBlock && (!view || view.endOfTextblock(dir));
+      return atEdge && closeMathTo(forward ? "after" : "before")(state, dispatch);
+    }
+    if (horizontal) {
+      const node = forward ? $cursor.nodeAfter : $cursor.nodeBefore;
+      if (node?.type.name === "math_inline")
+        return openMathAt(forward ? $cursor.pos : $cursor.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
+    }
+    if (mathEditModeOf(state) === "in-place" && $cursor.depth > 0 && view?.endOfTextblock(dir)) {
+      const $edge = state.doc.resolve(forward ? $cursor.after() : $cursor.before());
+      const node = forward ? $edge.nodeAfter : $edge.nodeBefore;
+      if (node?.type.name === "math_block")
+        return openMathAt(forward ? $edge.pos : $edge.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
+    }
+    return false;
+  };
+
+/** Enter: on a selected equation, open it; in an equation's source, leave it. */
+export const mathEnter: Command = (state, dispatch, view) => {
+  const { selection } = state;
+  if (selection instanceof NodeSelection && isMath(selection.node))
+    return (!view || view.editable) && openMathAt(selection.from, { select: mathEditModeOf(state) === "in-place" ? "end" : "all" })(state, dispatch);
+  return !!openOf(state) && closeMath(state, dispatch);
+};
+
+/** Shift-Enter in a block equation's source: a new line. In an inline one, leave it. */
+export const mathNewline: Command = (state, dispatch) => {
+  const { $from, $to } = state.selection;
+  if (!$from.sameParent($to) || !isMath($from.parent)) return false;
+  if ($from.parent.isInline) return closeMath(state, dispatch);
+  dispatch?.(state.tr.insertText("\n").scrollIntoView());
+  return true;
+};
+
+/** ⌘A in an equation's source selects the source first, as in a code block. */
+export const mathSelectAll: Command = (state, dispatch) => {
+  const { $from, $to } = state.selection;
+  if (!$from.sameParent($to) || !isMath($from.parent)) return false;
+  const from = $from.start();
+  const to = $from.end();
+  if ($from.pos === from && $to.pos === to) return false;
+  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
+  return true;
+};
+
+/**
+ * Backspace (`forward` for Delete) by an equation: right after (before) an inline one it selects it,
+ * so a second press deletes it; in an empty source it takes the equation out, and at the start
+ * (end) of a full one it does nothing rather than reach past it.
+ */
+export const mathDelete =
+  (forward: boolean): Command =>
+  (state, dispatch) => {
+    const { selection } = state;
+    if (selection instanceof NodeSelection && isMath(selection.node) && selection.node.content.size === 0) return removeMath(state, selection.from, dispatch);
+    if (!(selection instanceof TextSelection) || !selection.empty) return false;
+    const $cursor = selection.$from;
+    if (isMath($cursor.parent)) {
+      if ($cursor.parentOffset !== (forward ? $cursor.parent.content.size : 0)) return false;
+      return $cursor.parent.content.size === 0 ? removeMath(state, $cursor.before(), dispatch) : true;
+    }
+    const node = forward ? $cursor.nodeAfter : $cursor.nodeBefore;
+    if (node?.type.name !== "math_inline") return false;
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, forward ? $cursor.pos : $cursor.pos - node.nodeSize)));
+    return true;
+  };
+
+/**
+ * Backspace right after `$$` and a space made a block equation (which opens it, selected for a
+ * popover): put the text back, as the history's Backspace does, with the cursor after it rather
+ * than the restored line selected.
+ */
+export const undoMathRule: Command = (state, dispatch) => {
+  const { selection } = state;
+  if (!(selection instanceof NodeSelection) || !isMath(selection.node)) return false;
+  return undoInputRule(state, dispatch && ((tr) => dispatch(tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(selection.to)), -1)))));
+};
+
+/**
+ * TeX between dollar signs, as Pandoc and most Markdown math reads it: the opening `$` has no
+ * backslash, word character or digit before it and no space after it (so `US$5`, `\$` and
+ * `$ 5` stay text); the closing one, the `$` being typed, has no space or backslash before it (so
+ * "$5 and $10" stays text). The source holds no `$`.
+ */
+const source = String.raw`([^\s$\\]|[^\s$][^$]*[^\s$\\])`;
+const opening = String.raw`(?<![\\$\w])`;
+const single = new RegExp(String.raw`${opening}\$${source}\$$`);
+const double = new RegExp(String.raw`${opening}\$\$${source}\$\$$`);
+
+/**
+ * Whether a rule's match is plain text the person typed: all of it in one line, none of it code or
+ * inside another node, and not after an open backtick. The input-rules plugin reads the line's text with an equation's source in
+ * it, so a match can reach across an equation, or into a code span, without this.
+ */
+function plainText(state: EditorState, start: number, end: number, typed: string) {
+  const $start = state.doc.resolve(start);
+  if (isInCode($start) || end > $start.end()) return false;
+  let plain = true;
+  $start.parent.nodesBetween(start - $start.start(), end - $start.start(), (node) => {
+    if (!node.isText || node.marks.some((mark) => mark.type.spec.code)) plain = false;
+    return false;
+  });
+  if (!plain || state.doc.textBetween(start, end) + typed.slice(-1) !== typed) return false;
+  // After an odd number of backticks the dollar signs are in a code span still being typed.
+  return (state.doc.textBetween($start.start(), start, null, "\ufffc").split("`").length - 1) % 2 === 0;
+}
+
+const inlineRule = (regexp: RegExp, type: NodeType) =>
+  new InputRule(
+    regexp,
+    (state, match, start, end) => {
+      const $start = state.doc.resolve(start);
+      const source = match[1];
+      if (!source || !plainText(state, start, end, match[0]) || !$start.parent.canReplaceWith($start.index(), $start.index(), type)) return null;
+      // The rule fires on the closing `$`, which isn't in the document yet; `end` is where it would go.
+      return state.tr.replaceWith(start, end, type.create(null, state.schema.text(source))).scrollIntoView();
+    },
+    { inCode: false, inCodeMark: false },
+  );
+
+/** `$x^2$` or `$$x^2$$`, closed in a line, becomes inline math with the source between the dollar signs. */
+export const inlineMathRules = (schema: Schema) => {
+  const type = schema.nodes.math_inline;
+  return type ? [inlineRule(double, type), inlineRule(single, type)] : [];
+};
+
+/** The line the cursor is in, where it starts, if it holds just `$$` and can become a block equation. */
+function mathLine(state: EditorState): { from: number; type: NodeType } | null {
+  const type = state.schema.nodes.math_block;
+  const { $from, empty } = state.selection;
+  if (!type || !empty || $from.depth === 0 || isInCode($from) || !$from.parent.isTextblock) return null;
+  if ($from.parent.textContent !== "$$" || $from.parentOffset !== $from.parent.content.size) return null;
+  const $line = state.doc.resolve($from.before());
+  return $line.parent.canReplaceWith($line.index(), $line.index() + 1, type) ? { from: $from.before(), type } : null;
+}
+
+/** Replace the `$$` line with an open block equation. */
+function blockFromLine(state: EditorState, { from, type }: { from: number; type: NodeType }) {
+  // The `$$` goes, then the line changes type, so Backspace right after (undoing these steps) leaves
+  // the cursor after the `$$` it puts back.
+  const tr = state.tr.delete(from + 1, state.selection.from).setBlockType(from + 1, from + 1, type);
+  return enterMathIn(tr, from, "start", mathEditModeOf(state));
+}
+
+/** `$$` and a space on an empty line becomes a block equation, open for editing. */
+export const blockMathRule = () =>
+  new InputRule(
+    /^\$\$\s$/,
+    (state) => {
+      const line = mathLine(state);
+      return line && blockFromLine(state, line);
+    },
+    { inCode: false, inCodeMark: false },
+  );
+
+/** Enter on a line of just `$$` makes it a block equation, open for editing. */
+export const blockMathOnEnter: Command = (state, dispatch) => {
+  const line = mathLine(state);
+  if (!line) return false;
+  dispatch?.(blockFromLine(state, line).scrollIntoView());
+  return true;
 };

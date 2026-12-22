@@ -1,3 +1,6 @@
+import { useEditorView } from "@editor-components/react";
+import { useEffect, useSyncExternalStore } from "react";
+
 type Katex = typeof import("katex").default;
 
 /** An equation as KaTeX HTML, or KaTeX's message when the source doesn't parse (shown instead). */
@@ -89,4 +92,22 @@ export function renderMath(latex: string, displayMode: boolean): Rendered | null
   if (cache.size > 500 && !oldest.done) cache.delete(oldest.value);
   cache.set(key, out);
   return out;
+}
+
+/**
+ * Whether KaTeX is here, with its faces in the editor's document; starts loading them once drawn,
+ * when they aren't. Without a view (`Editor.Static`, a sent message) that is the page's document.
+ */
+export function useKatex(): boolean {
+  const view = useEditorView();
+  const ownerDocument = view?.dom.ownerDocument ?? globalThis.document ?? null;
+  const ready = useSyncExternalStore(
+    subscribeKatex,
+    () => !!ownerDocument && hasKatex(ownerDocument),
+    () => false,
+  );
+  useEffect(() => {
+    if (!ready && ownerDocument) loadKatex(ownerDocument).catch(() => {});
+  }, [ready, ownerDocument]);
+  return ready;
 }

@@ -3,10 +3,8 @@ import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia, insertImageInline } from "./commands";
 import { type Node, Schema } from "prosemirror-model";
-import { mediaBlock, isFileURL } from "./blocks";
-import type { MediaFileOptions } from "./spec";
-import { measureImage } from "./measure";
-import { mediaAttrsOf, parseMediaAlign, parseMediaWidth } from "./schema";
+import { mediaBlock, isFileURL, alignOf } from "./blocks";
+import { type MediaFileOptions, measureImage, mediaAttrsOf, parseMediaAlign, parseMediaWidth } from "./schema";
 import {
   container,
   htmlElement,
@@ -18,7 +16,6 @@ import {
   tokenAttrs,
   writeContainer,
 } from "@editor-components/markdown/rules";
-import { alignOf } from "./markdown";
 import { inlineImageAttrsOf, imageNode, imageInlineNode } from "./image-schema";
 
 /** A lone URL that names an image by its extension, or a `data:image` URL. */

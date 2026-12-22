@@ -8,9 +8,7 @@ import { Fragment, type Node, type Schema } from "prosemirror-model";
 import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
-import { Activity, DEFAULT_IDLE_AFTER, identify } from "./caret";
-import { type Collaborator, cursorsWith } from "./plugin";
-import { presencePlugin } from "./presence";
+import { Activity, type Collaborator, cursorsWith, DEFAULT_IDLE_AFTER, identify, presencePlugin } from "./plugin";
 
 /** Where a person's cursor is, as Automerge cursors into the text: what travels in presence. */
 export interface AutomergeCursor {

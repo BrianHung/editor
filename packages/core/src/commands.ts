@@ -2,10 +2,10 @@ import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark,
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command as PMCommand, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { keymap as keymapFacet } from "./facet";
-import { type Extension, Facet, facetValue, locate, Prec, union } from "./facet";
+import { keymap as keymapFacet, type Extension, Facet, facetValue, locate, Prec, union, type ExtensionContext } from "./facet";
 import { sequence } from "./transaction";
 import { mac } from "./dom";
+import { type InputRule, undoInputRule } from "prosemirror-inputrules";
 
 // Commands over node and mark types. Each also takes a type's name, looked up in the state's
 // schema, and doesn't apply where the schema has no such type.
@@ -310,3 +310,9 @@ export const redo = define({ name: "redo", keys: ["Mod-Shift-z", "Mod-y"], prec:
 export const indent = define({ name: "indent", keys: ["Tab"] });
 /** The Shift-Tab command, with no fallback. */
 export const outdent = define({ name: "outdent", keys: ["Shift-Tab"] });
+
+/** Input rules, gathered into the editor's one input-rules plugin. Backspace right after a rule undoes it. */
+export const inputRule = Facet.define<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({
+  name: "inputRule",
+  enables: Prec.high(deleteBackward.handlers.of(undoInputRule)),
+});

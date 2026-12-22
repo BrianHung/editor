@@ -1,9 +1,36 @@
 import { codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
-import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
+import {
+  type NodeViewComponentProps,
+  useCopy,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useNodeProps,
+  usePhrase,
+  useMergedRef,
+} from "@editor-components/react";
 import { type ComponentType, forwardRef, useCallback } from "react";
-import { CodeBlockHeader } from "./header";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
+import { CopyButton, LanguageButton, WrapButton } from "./parts";
+
+/**
+ * The header `codeBlock.views` draws by default: the language at the start, which opens the
+ * language menu, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`). Unstyled but for
+ * this package's `styles.css`: compose the parts, `CodeBlock.LanguageButton`, `CodeBlock.CopyButton`
+ * and `CodeBlock.WrapButton`, for your own.
+ */
+export function CodeBlockHeader() {
+  return (
+    <>
+      <LanguageButton />
+      <span data-slot="code-actions">
+        <CopyButton />
+        <WrapButton />
+      </span>
+    </>
+  );
+}
 
 /** The code block a view draws, from its node props: what it puts in `CodeBlockContext`. */
 function useCodeBlockState(): UseCodeBlock {
@@ -111,3 +138,20 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     );
   });
 }
+
+/**
+ * A code block's caption, the `figcaption` under its code: the document's text, edited as any text
+ * is. Empty, it shows "Write a caption…" as `data-placeholder`.
+ */
+export const CodeCaptionView = forwardRef<HTMLElement, NodeViewComponentProps>(function CodeCaptionView({ nodeProps, children, ...props }, ref) {
+  const say = usePhrase();
+  const empty = !nodeProps.node.content.size;
+  const { contentDOMRef } = nodeProps;
+  // The figcaption is both the node's element and the one that holds its text.
+  const element = useMergedRef(contentDOMRef, ref);
+  return (
+    <figcaption {...props} ref={element} data-placeholder={empty ? say("Write a caption…") : undefined}>
+      {children}
+    </figcaption>
+  );
+});

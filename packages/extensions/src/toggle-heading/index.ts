@@ -8,7 +8,7 @@ import { heading } from "../heading";
 import { blockType, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { liftTarget } from "prosemirror-transform";
-import { folding } from "../toggle-list/fold-plugin";
+import { folding } from "../toggle-list/fold";
 import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
 

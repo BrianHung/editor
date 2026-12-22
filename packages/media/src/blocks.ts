@@ -1,15 +1,23 @@
 import { type Command, deleteBackward, enter, type Extension, keymap, plugins, Prec, union } from "@editor-components/core";
-import { pasteOneLine } from "@editor-components/core/internal";
-
+import { pasteOneLine, insertParagraph } from "@editor-components/core/internal";
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { link } from "@editor-components/extensions/link";
-import { type EditorState, Plugin } from "prosemirror-state";
-import { mediaKeys } from "./keymap";
-import { isCopiedImage, pasteMediaURL } from "./paste";
-import { measureMedia, mediaPlugin } from "./plugin";
-import { isMedia, type MediaBlockSpec, mediaBlocks, specFor } from "./spec";
-import { uploadMedia, replaceMedia, retryMediaUpload } from "./upload";
-import { mediaAttrs, mediaAttrsOf, mediaFigureAttrs, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, uploadAttrs } from "./schema";
+import { type EditorState, Plugin, NodeSelection } from "prosemirror-state";
+import { isCopiedImage, pasteMediaURL, measureMedia, mediaPlugin, uploadMedia, replaceMedia, retryMediaUpload } from "./upload";
+import {
+  isMedia,
+  type MediaBlockSpec,
+  mediaBlocks,
+  specFor,
+  mediaAttrs,
+  mediaAttrsOf,
+  mediaFigureAttrs,
+  parseMediaAlign,
+  parseMediaFigure,
+  parseMediaSize,
+  parseMediaWidth,
+  uploadAttrs,
+} from "./schema";
 import {
   insertMedia,
   placeMedia,
@@ -24,7 +32,27 @@ import {
   openMediaPicker,
   openMediaPickerAt,
   closeMediaPicker,
+  captionedBlockKeys,
 } from "./commands";
+import type { Node } from "prosemirror-model";
+
+/**
+ * The keys around media blocks (those that pass `test`): the captioned blocks' keys, ⌘⌥M to the
+ * caption and back, and Escape to close the picker.
+ */
+function mediaKeys(test: (node: Node) => boolean): { keys: Record<string, Command>; enter: Command; backspace: Command } {
+  const { Enter, Backspace, ...arrows } = captionedBlockKeys(test);
+  const enterOnBlock: Command = (state, dispatch) => {
+    const { selection } = state;
+    return selection instanceof NodeSelection && test(selection.node) && insertParagraph(selection.to)(state, dispatch);
+  };
+  return {
+    keys: { ...arrows, Escape: closeMediaPicker, "Mod-Alt-m": toggleMediaCaption },
+    // Enter and Backspace go through core's `enter` and `deleteBackward`, as handlers.
+    enter: (state, dispatch, view) => Enter(state, dispatch, view) || enterOnBlock(state, dispatch),
+    backspace: Backspace,
+  };
+}
 
 /**
  * Whether `text` is a lone link to a file of this kind: an `http(s)` URL ending in one of
@@ -208,3 +236,11 @@ mediaBlock.retryUpload = retryMediaUpload;
  * or one that takes links, returning whether one did.
  */
 mediaBlock.pasteURL = pasteMediaURL;
+
+/* What the media blocks' Markdown rules share. */
+
+/** An alignment other than the default, which is left out. */
+export const alignOf = (align: string) => (align === "center" ? null : align);
+
+/** An address with no scheme (relative), or one a media block may load as `kind`. */
+export const safeSrc = (src: string | undefined, kind?: string) => (src && (!/^[a-z][a-z\d+.-]*:/i.test(src) || isSafeMediaSrc(src, kind)) ? src : "");

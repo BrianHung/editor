@@ -1,10 +1,9 @@
 import { nodeSpecs, Prec, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
-import { mediaBlock } from "./blocks";
-import type { MediaFileOptions } from "./spec";
+import { mediaBlock, safeSrc } from "./blocks";
+import type { MediaFileOptions } from "./schema";
 import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
-import { safeSrc } from "./markdown";
 import { type FileAttrs, fileNameOf, fileAttrsOf, fileNode, fileAttrsFrom } from "./file-schema";
 
 /** A link a file block takes: any `http(s)` address, named by its last path part. */

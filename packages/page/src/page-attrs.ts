@@ -1,10 +1,95 @@
-import { nodeAttr, plugins, union, ViewPlugin } from "@editor-components/core";
+import { nodeAttr, plugins, union, ViewPlugin, type Command } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, pageFonts } from "./attrs";
 import { markdownRules } from "@editor-components/markdown/rules";
-import { pageAttrsOf, setPageAttrs } from "./commands";
+
+// The page's settings and their defaults.
+
+/** The typeface a page's text is set in. */
+export type PageFont = "default" | "serif" | "mono";
+
+const pageFonts: readonly PageFont[] = ["default", "serif", "mono"];
+
+/**
+ * A page's own settings, kept as the `doc` node's attributes, so they travel with the document's
+ * JSON, merge as one value each in collaboration, and undo like any edit.
+ */
+export interface PageAttrs {
+  /** The text column takes the page's whole width, less its gutters. */
+  fullWidth: boolean;
+  /** The cover image's URL, across the top of the page; `null` for none. */
+  cover: string | null;
+  /** Which part of a cover taller than its band shows: 0 is its top, 100 its bottom. */
+  coverPosition: number;
+  /** The page's icon: an emoji, or an image's URL; `null` for none. */
+  icon: string | null;
+  /** The typeface of the page's text and title. */
+  font: PageFont;
+  /** The text is set a size smaller. */
+  smallText: boolean;
+}
+
+/** Each setting's value on a new page. */
+export const DEFAULT_PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
+
+/** The settings' names, in `DEFAULT_PAGE_ATTRS`'s order. */
+export const PAGE_ATTR_NAMES: readonly (keyof PageAttrs)[] = ["fullWidth", "cover", "coverPosition", "icon", "font", "smallText"];
+
+/** Whether `value` is one the setting `name` can take. */
+export function isPageAttr(name: keyof PageAttrs, value: unknown): boolean {
+  switch (name) {
+    case "fullWidth":
+    case "smallText":
+      return typeof value === "boolean";
+    case "cover":
+    case "icon":
+      return value === null || typeof value === "string";
+    case "coverPosition":
+      return typeof value === "number" && value >= 0 && value <= 100;
+    case "font":
+      return pageFonts.some((font) => font === value);
+  }
+}
+
+/** The page's settings in `state`, with the defaults for any the document doesn't have. */
+export const pageAttrsOf = (state: EditorState): PageAttrs => {
+  const attrs = state.doc.attrs;
+  const read = <K extends keyof PageAttrs>(name: K): PageAttrs[K] => (name in attrs ? attrs[name] : DEFAULT_PAGE_ATTRS[name]);
+  return {
+    fullWidth: read("fullWidth"),
+    cover: read("cover"),
+    coverPosition: read("coverPosition"),
+    icon: read("icon"),
+    font: read("font"),
+    smallText: read("smallText"),
+  };
+};
+
+/**
+ * Change some of the page's settings, in one undoable step: `pageAttrs.set({ fullWidth: true })`.
+ * Fails, changing nothing, when the editor has no `pageAttrs()`, nothing would change, or a
+ * value is one the page can't take.
+ */
+const setPageAttrs =
+  (attrs: Partial<PageAttrs>): Command =>
+  (state, dispatch) => {
+    if (!PAGE_ATTR_NAMES.every((name) => name in state.doc.attrs)) return false;
+    const changed = PAGE_ATTR_NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
+    if (!changed.length || !changed.every((name) => isPageAttr(name, attrs[name]))) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      for (const name of changed) tr.setDocAttribute(name, attrs[name]);
+      dispatch(tr);
+    }
+    return true;
+  };
+
+/** The page's title as text, or null when the page has no title node (no `pageTitle`). */
+export const pageTitleOf = (state: EditorState): string | null => {
+  const first = state.doc.firstChild;
+  return first?.type.name === "title" ? first.textContent : null;
+};
 
 /** The editor's element says it is a page (`data-page`), and how its settings lay it out. */
 const pageDOMAttrs = (state: EditorState): Record<string, string> => {

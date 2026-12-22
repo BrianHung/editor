@@ -4,29 +4,6 @@ import { Command, Extension, Facet } from "@editor-components/core";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-declare class CompletionContext {
-    readonly state: EditorState;
-    readonly pos: number;
-    readonly explicit: boolean;
-    constructor(state: EditorState, pos: number, explicit: boolean);
-    textBefore(): string;
-    matchBefore(expr: RegExp): {
-        from: number;
-        to: number;
-        text: string;
-    } | null;
-    trigger(chars: string, { spaced }?: {
-        spaced?: boolean | undefined;
-    }): {
-        from: number;
-        queryFrom: number;
-        to: number;
-        query: string;
-    } | null;
-    get aborted(): boolean;
-    addEventListener(_type: "abort", listener: () => void): void;
-    get signal(): AbortSignal;
-}
 type LabelMatchRanges = readonly (readonly [
     number,
     number
@@ -72,6 +49,29 @@ interface CompletionOption<C extends Completion = Completion> {
     section: CompletionSection | null;
     source: number;
 }
+declare class CompletionContext {
+    readonly state: EditorState;
+    readonly pos: number;
+    readonly explicit: boolean;
+    constructor(state: EditorState, pos: number, explicit: boolean);
+    textBefore(): string;
+    matchBefore(expr: RegExp): {
+        from: number;
+        to: number;
+        text: string;
+    } | null;
+    trigger(chars: string, { spaced }?: {
+        spaced?: boolean | undefined;
+    }): {
+        from: number;
+        queryFrom: number;
+        to: number;
+        query: string;
+    } | null;
+    get aborted(): boolean;
+    addEventListener(_type: "abort", listener: () => void): void;
+    get signal(): AbortSignal;
+}
 interface AutocompleteState {
     options: readonly CompletionOption[];
     highlighted: number;
@@ -83,6 +83,13 @@ interface AutocompleteState {
     parent: CompletionOption | null;
     path: readonly number[];
 }
+declare function autocompleteOf(state: EditorState): AutocompleteState | null;
+interface AutocompleteOptions {
+    sources?: readonly CompletionSource[] | undefined;
+    activateOnTyping?: boolean | undefined;
+    closeOnBlur?: boolean | undefined;
+    submenuKeys?: boolean | undefined;
+}
 declare function highlightCompletion(index: number): Command;
 interface CompletionListOptions {
     ifCurrent?: string | undefined;
@@ -90,13 +97,6 @@ interface CompletionListOptions {
     label?: string | undefined;
     columns?: number | undefined;
 }
-interface AutocompleteOptions {
-    sources?: readonly CompletionSource[] | undefined;
-    activateOnTyping?: boolean | undefined;
-    closeOnBlur?: boolean | undefined;
-    submenuKeys?: boolean | undefined;
-}
-declare function autocompleteOf(state: EditorState): AutocompleteState | null;
 declare const completionSource: Facet<CompletionSource, readonly CompletionSource[]>;
 declare function autocompletion({ sources, ...options }?: AutocompleteOptions): Extension;
 declare namespace autocompletion {
@@ -159,6 +159,16 @@ interface UseAutocomplete<C extends Completion = Completion> {
     close: () => void;
 }
 declare function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C>;
+interface UseCompletionPreviewOptions<T> {
+    open: boolean;
+    highlighted: number;
+    preview: T | undefined;
+}
+interface CompletionPreview<T> {
+    preview: T | undefined;
+    top: number | null;
+}
+declare function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T>;
 interface RootProps<C extends Completion = Completion> {
     value: UseAutocomplete<C>;
     children?: ReactNode | undefined;
@@ -216,14 +226,4 @@ interface UseCompletionListOptions {
     columns?: number | undefined;
 }
 declare function useCompletionList({ id, label, ownKeys, columns }: UseCompletionListOptions): void;
-interface UseCompletionPreviewOptions<T> {
-    open: boolean;
-    highlighted: number;
-    preview: T | undefined;
-}
-interface CompletionPreview<T> {
-    preview: T | undefined;
-    top: number | null;
-}
-declare function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T>;
 export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };

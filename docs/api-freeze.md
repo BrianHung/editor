@@ -1069,3 +1069,34 @@ members; import the root's under another name (`table as tables`), as before.
 |---|---|---|---|
 | react (tokens) | 777 `--editor-*` tokens (380 with defaults, 84 nested fallbacks): colours, borders, radii, shadows, motion and every part's sizes | 65: type, spacing, icon sizes, the selection tint, menu and toolbar sizes, page and table measures, code's colours, and the values parts set as they run | Colours, borders, corners and shadows are shadcn's variables (`--background`, `--popover`, `--accent`, `--border`, `--ring`, `--radius`, `--muted-foreground`), read directly, so the editor takes the app's shadcn theme with nothing to map. A size is fixed in the part's classes unless a theme needs to set it. |
 | react (styles) | `styles/{notion,linear,slack,claude,chatgpt}.css` in `@editor-components/react` | each in its registry block (`notion-page`, `linear-issue`, `slack-composer`, `claude-composer`, `chatgpt-composer`), installed with it | The package ships the neutral default only; a product look is the block's own CSS, written as rules over the parts' `data-slot` and `cn-*` hooks. |
+
+### Marijn round 4: one module per concept
+
+No public name or import path changed: the moves merge a feature's schema, commands, keys, plugin
+and helpers into one module, as CodeMirror and Wordgard group them (C7). Source files went from 420
+to 266; the median from 73 to 113 lines (core 93 → 203, extensions 75 → 96). The API snapshots
+changed only in how the declaration bundler prints equal types (`typeof isSafeURL` written out). Six
+names that tests reach now sit in a feature's entry, marked `@internal`: `clipboardText`,
+`normalizePastedHTML` and `COPIED_FROM` (`/clipboard`), `blockJSONToHTML` (`/clipboard/block-json`),
+`outdentList` (`/flat-list`) and `insertHardBreak` (`/hard-break`).
+
+#### Considered
+
+- **Extensions' one entry per small feature.** Thirty features are under 150 lines (`/bold` 63,
+  `/doc` 8, `/gap-cursor` 14), each its own import path, so the package's median stays near 100.
+  Entries by concept (`/marks` for bold, italic, strike, underline, code, sub- and superscript)
+  would put it near 200, but every one of those paths is in the docs and the registry.
+- **Helpers kept beside their features.** `color/values.ts`, `toggle-list/fold.ts`,
+  `block-types/turn-into.ts` with `utils/text-block.ts`, markdown's `rules.ts` apart from its
+  `syntax.ts`, media's per-type schema files and collaboration's `automerge-positions.ts` stay
+  their own modules. Merged, a feature's top-level statements would ride in every bundle that
+  imports the helper (`check-markdown-free`), or the entry would export internals.
+- **The six `@internal` names.** Tests could reach them through their features
+  (`clipboard.text`, `flatList.outdent`), but that adds public members; `count-exports` counts them
+  until it learns to skip `@internal`, as the rubric treats it.
+- **A core `announce`.** Autocomplete and block selection each still make a live region; one
+  `announce` effect in core, as CodeMirror's `EditorView.announce`, is a new public name (C10).
+- **File-wide lint exemptions.** `check-helpers` exempts whole files, so `react/src/hooks.ts` may now
+  call `useLayoutEffect` anywhere in it, and `code-block.ts` and `table-of-contents.ts` may probe
+  attributes by name. Scoping an exemption to one function would keep the rule as tight as before.
+- **Mermaid's download timer** revokes the object URL a second after the click, and nothing owns it.

@@ -2,9 +2,18 @@ import { type Extension, onEffect, plugins, Prec, union } from "@editor-componen
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
-import { addAttachments, convertAttachmentToText, removeAttachment, retryAttachment, canSend } from "./commands";
-import { handlersOf, connectComposer } from "./view";
 import {
+  addAttachments,
+  convertAttachmentToText,
+  removeAttachment,
+  retryAttachment,
+  canSend,
+  handlersOf,
+  connectComposer,
+  composerListener,
+  composerPlugin,
+  attachmentFilesOf,
+  uploadProgressOf,
   cancelEdit,
   focusAttachments,
   newLine,
@@ -22,7 +31,8 @@ import {
   editLastMessage,
   recallNextMessage,
   recallPreviousMessage,
-} from "./keys";
+  pasteAsAttachment,
+} from "./view";
 import {
   cancelled,
   composerConfig,
@@ -37,12 +47,10 @@ import {
   sendRule,
   trayFocusRequested,
   attachmentsOf,
+  type ComposerOptions,
 } from "./state";
-import type { ComposerOptions } from "./types";
-import { composerListener, composerPlugin, attachmentFilesOf, uploadProgressOf } from "./view";
-import { pasteAsAttachment } from "./paste";
 
-export type { PasteAsAttachmentOptions } from "./paste";
+export type { PasteAsAttachmentOptions } from "./view";
 export { composerConfig, composerOf } from "./state";
 export type {
   Attachment,
@@ -56,7 +64,7 @@ export type {
   SendRule,
   SentAttachment,
   UploadProgress,
-} from "./types";
+} from "./state";
 
 /** Files pasted or dropped in the box: the app's `onFiles`, else the tray, else on to the editor. */
 function takeFiles(files: File[], view: EditorView): boolean {

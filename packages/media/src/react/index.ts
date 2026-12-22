@@ -5,11 +5,11 @@
  */
 export * as MediaBlock from "./parts";
 export { file } from "./views";
-export { FileView } from "./file-view";
+export { FileView } from "./views";
 export { image } from "./views";
-export { ImageView } from "./image-view";
-export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-file";
-export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-image";
+export { ImageView } from "./views";
+export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-media";
+export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-media";
 export { type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";
 export {
   type MediaBlockOptions,
@@ -20,5 +20,5 @@ export {
 } from "./use-media-block";
 export { type UseVideoPicker, type UseVideoToolbar, useVideoPicker, useVideoToolbar } from "./use-media";
 export { video } from "./views";
-export { VideoView } from "./video-view";
+export { VideoView } from "./views";
 export type { MediaViewsOptions } from "./views";

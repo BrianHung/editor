@@ -3,8 +3,7 @@ import { paragraph } from "../src/paragraph";
 import { union } from "@editor-components/core";
 import { setup, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { clipboard } from "../src/clipboard";
-import { clipboardText } from "../src/clipboard/copy";
+import { clipboard, clipboardText } from "../src/clipboard";
 import { flatList } from "../src/flat-list";
 
 test("a partial flat numbered copy counts from its first item", () => {

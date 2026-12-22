@@ -15,7 +15,7 @@ import {
   completionSource,
   autocompletion,
 } from "../src";
-import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/commands";
+import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/view";
 import { valid } from "../src/state";
 
 let current: ReturnType<typeof setup> | undefined;

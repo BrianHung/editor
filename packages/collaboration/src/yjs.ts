@@ -1,9 +1,8 @@
 import { type Extension, facetValue, plugins, union } from "@editor-components/core";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
 import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
-
 import type { Node } from "prosemirror-model";
-import { type EditorState, Plugin } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import {
   absolutePositionToRelativePosition,
   type ProsemirrorBinding,
@@ -15,11 +14,45 @@ import {
 } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
-import { writeAppended } from "./appended";
-import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
-import { bindingTransactions } from "./history";
-import { type Collaborator, cursorsWith } from "./plugin";
-import { presencePlugin } from "./presence";
+import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs, bindingTransactions, type Collaborator, cursorsWith, presencePlugin } from "./plugin";
+import type { EditorView } from "prosemirror-view";
+
+const key = new PluginKey<boolean>("writeAppended");
+
+/**
+ * A binding draws what it brings in (another peer's change, or this editor's own undo) as a
+ * transaction it doesn't write back, so what other plugins append to that transaction (a new
+ * block's id, a table made whole) would stay in this editor, unseen by the replica and its peers
+ * until the next edit here carried it along. This notes when a transaction the binding `drew` had
+ * such an append, and once the binding has finished drawing, `write`s the document to the replica:
+ * in a task of its own, as loro-prosemirror's undo ends in one.
+ */
+function writeAppended(drew: (tr: Transaction) => boolean, write: (view: EditorView) => void) {
+  return new Plugin<boolean>({
+    key,
+    state: {
+      init: () => false,
+      apply(tr, appended) {
+        const root: Transaction | undefined = tr.getMeta("appendedTransaction");
+        return root !== undefined && drew(root) && (appended || tr.docChanged);
+      },
+    },
+    view: (view) => {
+      const win = view.dom.ownerDocument.defaultView ?? globalThis;
+      let timer: ReturnType<typeof win.setTimeout> | undefined;
+      return {
+        update(view) {
+          if (!key.getState(view.state) || timer !== undefined) return;
+          timer = win.setTimeout(() => {
+            timer = undefined;
+            write(view);
+          });
+        },
+        destroy: () => win.clearTimeout(timer),
+      };
+    },
+  });
+}
 
 /** What y-prosemirror's `ySyncPlugin` takes besides the fragment. */
 export type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;

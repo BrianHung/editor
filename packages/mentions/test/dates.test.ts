@@ -11,8 +11,7 @@ import type { EditorView } from "prosemirror-view";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { dateMentions } from "../src/dates";
-import { fromISODateTime, normalizeDate, toISODateTime } from "../src/dates/dates";
-import { parseDate } from "../src/dates/parse";
+import { fromISODateTime, normalizeDate, toISODateTime, parseDate } from "../src/dates/dates";
 
 /** A date as one line, its range with an arrow ("Today 3:00 PM → Dec 12 5:00 PM"). */
 function formatDate(...args: Parameters<typeof dateMentions.formatRange>): string {
