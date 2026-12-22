@@ -838,6 +838,81 @@ the feature itself, so an entry exports the feature and its commands. 668 export
 | core | `Effect.define<T>()`, `Effect.define({ map })` | `Effect.define<T>({ name })`, `Effect.define({ name, map })` | A name to debug by, as Wordgard's `Effect.define({ name })`; an effect prints as `Effect:<name>`. |
 | core | `ExtensionContext.facet(f)` in any input | `facet.compute(deps, (ctx) => …)`, whose `ctx.facet` reads only `deps` | CodeMirror's `facet.compute`: an input derived from other facets declares them. A facet made `static: true` (node specs, views) refuses one. `enables` takes `(self) => extension` for a facet that computes from itself. |
 
+### Audit rubric 2: commands as members, a 43-name core root
+
+A feature's commands join its parts as members (naming.md R4): `heading.set`, `codeBlock.exit`,
+`mediaBlock.setAlign`. Commands stay verbs, readers stay `…Of`. What the registry calls by name
+stays top-level (`toggleBold`, `setCodeWrap`, the table line commands, `openCompletion`), and so
+does what the Kept table lists. A change command that acts on both kinds of change
+(`acceptChange`, `goToChange`) stays top-level in review. `check-commands` lists a feature's command
+members too, so the dry-run test and the creator-shape rules still reach them.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `getHTML`, `getText`, `GetHTMLOptions` | `htmlOf`, `textOf`, `HTMLOptions` | R30: a reader is `…Of`. |
+| core | `isEditable` | `mode.isEditable` | A member of `mode`, beside `mode.allowDocChange`. |
+| core | `combineConfig` | `Facet.combineConfig` | What a config facet's `combine` calls. |
+| core | `FacetConfig`, `EffectSpec`, `EffectType` | `Facet.Spec`, `Effect.Spec`, `Effect.Type` | Types in the namespace of the class they describe (C6). |
+| core | `ComponentTypes`, `Components`, `NodeComponent`, `MarkComponent`, `nodeComponents`, `markComponents`, `textDirection`, `Direction` (root) | the same, from `@editor-components/core/binding` | For code binding a view layer, not for an app. |
+| core | `textDirectionAt` | `textDirection.at` | Member. |
+| core/internal | `allowDocChange`, `bookkeeping`, `directEdit`, `isAllowedDocChange`, `isEditorError` | not exported | The first three are `mode.*`; nothing outside core read the other two. |
+| extensions | `toggleCallout` | `callout.toggle` | Member. |
+| extensions | `setHeading`, `toggleHeading` | `heading.set`, `heading.toggle` | Members. |
+| extensions | `setParagraph`, `leaveQuote` | `paragraph.set`, `blockquote.leave` | Members. |
+| extensions | `continueList`, `continueOrLeaveList` | `list.continue`, `list.continueOrLeave` | Members. |
+| extensions | `toggleToggleList` | `collapsibleList.toggle` | Member. |
+| extensions | `isToggleHeading`, `setToggleHeading` | `collapsibleHeading.isActive`, `collapsibleHeading.set` | Members. |
+| extensions | `toggleChecked` | `checklist.toggleChecked` | Member. |
+| extensions | `setLink`, `removeLink` | `link.set`, `link.remove` | Members. |
+| extensions | `isFocusMode`, `setFocusMode`, `toggleFocusMode` | `focusMode.isEnabled`, `.set`, `.toggle` | Members. |
+| extensions | `isInvisibleCharacters`, `setInvisibleCharacters`, `toggleInvisibleCharacters` | `invisibleCharacters.isVisible`, `.set`, `.toggle` | Members. |
+| extensions | `setTextAlign`, `textAlignOf` | `textAlign.set`, `textAlign.alignmentOf` | Members. |
+| extensions | `toggleBackground` | `color.toggleBackground` | Member. The rest of color is the registry's. |
+| extensions | `pasteSourceReaders`, `pastedBlockParsers`, `pastedInlineParsers`, `parsersOf` | `clipboard.sourceReaders`, `.blockParsers`, `.inlineParsers`, `.parsersOf` | Members. |
+| extensions | `addBlock`, `selectBlockAt`, `deletionRange`, `isFixed` | `blockActions.add`, `.selectAt`, `.deletionRange`, `.isFixed` | Members. The moves and `blockRangeAt` are the registry's. |
+| extensions | `insertHardBreak`, `defaultTypographyRules` | not exported; `typography.defaultRules` | Nothing outside the package used them. |
+| code-block | `exitCodeBlock`, `codeBlockToParagraph`, `deleteCodeBlock`, `deleteCodeBlockAt`, `indentCode`, `outdentCode`, `newlineKeepingIndent`, `leaveCodeAfterBlankLines`, `leaveCodeAfterFence`, `leaveCodeBelow`, `toggleCodeWrap`, `toggleCodeWrapAt`, `toggleCodeCaption`, `toggleCodeCaptionAt`, `exitCodeCaption`, `openCodeLanguageMenu`, `openCodeLanguageMenuAt`, `closeCodeLanguageMenu` | `codeBlock.exit`, `.toParagraph`, `.delete`, `.deleteAt`, `.indent`, `.outdent`, `.newlineKeepingIndent`, `.leaveAfterBlankLines`, `.leaveAfterFence`, `.leaveBelow`, `.toggleWrap`, `.toggleWrapAt`, `.toggleCaption`, `.toggleCaptionAt`, `.exitCaption`, `.openLanguageMenu`, `.openLanguageMenuAt`, `.closeLanguageMenu` | Members. The setters stay: the registry calls them. |
+| media | `insertMedia`, `placeMedia`, `setMediaAttrs`, `setMediaAlign`, `setMediaLink`, `removeMedia`, `removeMediaAt`, `editMediaCaption`, `editMediaCaptionAt`, `toggleMediaCaption`, `openMediaPicker`, `openMediaPickerAt`, `closeMediaPicker`, `uploadMedia`, `replaceMedia`, `retryMediaUpload`, `pasteMediaURL` | `mediaBlock.insert`, `.place`, `.setAttrs`, `.setAlign`, `.setLink`, `.remove`, `.removeAt`, `.editCaption`, `.editCaptionAt`, `.toggleCaption`, `.openPicker`, `.openPickerAt`, `.closePicker`, `.upload`, `.replace`, `.retryUpload`, `.pasteURL` | Members of the layer every media block shares. |
+| review | `showReview`, `hideReview`, `undoAcceptChange`, `redoAcceptChange` | `review.show`, `.hide`, `.undoAccept`, `.redoAccept` | Members. |
+| review | `proposeEdit`, `blocksReplaced`, `blocksReplacedReasons` | `suggestions.propose`, `.blocksReplaced`, `.blocksReplacedReasons` | Members. |
+| composer | `addAttachments`, `convertAttachmentToText`, `removeAttachment`, `retryAttachment`, `canSend`, `attachmentFilesOf`, `uploadProgressOf`, `connectComposer`, `isComposerEmpty`, `isSending`, `sendRefusalOf`, `sendRule`, `trayFocusRequested` | `composer.addAttachments`, `.convertAttachmentToText`, `.removeAttachment`, `.retryAttachment`, `.canSend`, `.attachmentFilesOf`, `.uploadProgressOf`, `.connect`, `.isEmpty`, `.isSending`, `.refusalOf`, `.sendRule`, `.trayFocusRequested` | Members. The named key commands stay (Kept). |
+| math | `openMathAt`, `setMathSource`, `mathEditingOf`, `mathOpened`, `insertMathBlock` | `math.openAt`, `.setSource`, `.editingOf`, `.opened`, `.insertBlock` | Members. `insertMathInline` is the registry's. |
+| math/react | `MathBlockView`, `MathInlineView` | not exported | Only `math.views` draws with them. |
+| columns | `insertColumns`, `placeBeside`, `setColumnWidths`, `wrapInColumns`, `columnWidthsPreviewOf`, `previewColumnWidths` | `columns.insert`, `.placeBeside`, `.setWidths`, `.wrap`, `.widthsPreviewOf`, `.previewWidths` | Members. |
+| embed | `insertEmbed`, `insertBookmark`, `convertEmbed`, `setEmbedAttrs` | `embed.insert`, `.insertBookmark`, `.convert`, `.setAttrs` | Members. |
+| table | `insertTable`, `exitTable`, `resizeTable`, `toggleTableHeader`, `previewTableResize` | `table.insert`, `.exit`, `.resize`, `.toggleHeader`, `.previewResize` | Members. The line commands are the registry's. |
+| find | `openFind`, `openFindWith`, `closeFind`, `replaceMatch`, `replaceAllMatches`, `setFindQuery`, `setFindReplacement` | `find.open`, `.openWith`, `.close`, `.replace`, `.replaceAll`, `.setQuery`, `.setReplacement` | Members. |
+| autocomplete | `acceptCompletion`, `acceptCompletionAt`, `closeCompletion`, `highlightCompletion`, `setCompletionList` | `autocompletion.accept`, `.acceptAt`, `.close`, `.highlight`, `.setList` | Members. `openCompletion` and `openCompletionWith` are the registry's. |
+| link-popover | `closeLinkPopover`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt` | `linkPopover.close`, `.closeEditor`, `.isEditorOpen`, `.previewTargetAt` | Members. |
+| mentions/dates | `insertDateMention`, `insertToday`, `openDatePickerAt`, `closeDatePicker`, `setMentionDate` | `dateMentions.insert`, `.insertToday`, `.openPickerAt`, `.closePicker`, `.setDate` | Members. |
+| page | `setPageAttrs` | `pageAttrs.set` | Member. |
+
+Modules follow concepts: in extensions, each feature's `commands.ts`, feature file and `index.ts`
+are one `index.ts` (color keeps its feature and its values apart, and color and toggle-list keep the
+entry apart from the feature, so `resolveColor` and `isFolded` bundle alone); code-block's keys and
+options join its commands; media/react's three features are one `views.ts`; composer's handlers and
+progress join its view. No file's length allowance was raised.
+
+| Measure | Before | After |
+|---|---|---|
+| Runtime names / entry exports, all packages | 596 / 612 | 457 / 473 |
+| core (root, binding, internal) | 103 (49, 13, 41) | 95 (43, 16, 36) |
+| extensions | 129 / 135 | 97 / 103 |
+| code-block | 28 / 29 | 10 / 11 |
+| media | 37 / 40 | 20 / 23 |
+| composer | 28 | 15 |
+| review | 18 | 11 |
+| autocomplete | 15 | 10 |
+| link-popover | 13 | 9 |
+| find | 13 | 6 |
+| math | 13 / 14 | 6 / 7 |
+| table | 16 / 17 | 11 / 12 |
+| mentions | 15 / 17 | 10 / 12 |
+| embed | 10 / 11 | 6 / 7 |
+| page | 9 | 8 |
+| columns | 8 | 2 |
+| Median source file (`packages/*/src`, no tests) | 61 lines, 478 files | 74 lines, 419 files |
+
 ## Kept
 
 | Package | Name | Reason |
