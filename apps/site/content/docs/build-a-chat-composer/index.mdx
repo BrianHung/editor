@@ -6,8 +6,6 @@ description: A team chat's message box where Enter sends, with formatting, @ and
 import { ChatComposerDemo } from "@/pages/examples/guide-chat-composer/demo";
 import demo from "@/pages/examples/guide-chat-composer/demo.tsx?raw";
 
-<PreRelease />
-
 A team chat's message box: Enter sends, Shift+Enter breaks a line, and ↑ in the empty box edits your last message.
 
 <ComponentPreview code={demo}>
@@ -22,10 +20,6 @@ A team chat's message box: Enter sends, Shift+Enter breaks a line, and ↑ in th
 
 <PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/formatting-toolbar @editor/mention-menu @editor/autocomplete-menu @editor/emoji-picker @editor/link-dialog @editor/editor-icons @editor/sample-data @editor/style-portal" />
 
-Or install the finished block, with drafts, schedule and its own `/` list:
-
-<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
-
 </TabPanel>
 
 <TabPanel label="Manual">
@@ -37,6 +31,10 @@ Then copy the code above into `components/chat-composer.tsx`.
 </TabPanel>
 
 </TabPanels>
+
+Or install the finished block, with drafts, schedule and its own `/` list:
+
+<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
 Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
 

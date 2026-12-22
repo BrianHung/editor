@@ -85,6 +85,9 @@ test("channel box guide: send, format, mentions, link, edit", async ({ page }) =
   await dialog.getByRole("textbox", { name: "Link" }).fill("example.com");
   await page.keyboard.press("Enter");
   await expect(box.locator('a[href="https://example.com"]')).toHaveText("docs");
+  // Enter sends once the dialog has closed and the box has its focus back.
+  await expect(dialog).toBeHidden();
+  await expect(box).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sent).toHaveCount(2);
 

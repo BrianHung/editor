@@ -6,8 +6,6 @@ description: A page you write docs in, with blocks and Markdown, a / menu, a blo
 import { DocEditorDemo } from "@/pages/examples/guide-doc-editor/demo";
 import demo from "@/pages/examples/guide-doc-editor/demo.tsx?raw";
 
-<PreRelease />
-
 A page you write docs in: type Markdown or press `/` for blocks, drag them by the handle, select text to format or comment on it.
 
 <ComponentPreview code={demo}>
@@ -22,10 +20,6 @@ A page you write docs in: type Markdown or press `/` for blocks, drag them by th
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/page-header @editor/slash-menu @editor/block-handle @editor/formatting-toolbar @editor/link-popover @editor/mention-menu @editor/emoji-menu @editor/comment-composer @editor/comment-threads @editor/sample-data @editor/style-portal" />
 
-Or install the finished block, with its sidebar, top bar and outline:
-
-<PackageManagers dlx="shadcn@latest add @editor/notion-page" />
-
 </TabPanel>
 
 <TabPanel label="Manual">
@@ -37,6 +31,10 @@ Then copy the code above into `components/doc-editor.tsx`.
 </TabPanel>
 
 </TabPanels>
+
+Or install the finished block, with its sidebar, top bar and outline:
+
+<PackageManagers dlx="shadcn@latest add @editor/notion-page" />
 
 Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
 

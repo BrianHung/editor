@@ -6,8 +6,6 @@ description: The box you prompt a model or an agent in, with Markdown and highli
 import { PromptBoxDemo } from "@/pages/examples/guide-prompt-box/demo";
 import demo from "@/pages/examples/guide-prompt-box/demo.tsx?raw";
 
-<PreRelease />
-
 The box you prompt a model or an agent in: Enter sends, Stop ends the reply, and the model and its mode sit under the box.
 
 <ComponentPreview code={demo}>
@@ -22,12 +20,6 @@ The box you prompt a model or an agent in: Enter sends, Stop ends the reply, and
 
 <PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/autocomplete-menu @editor/editor-menu @editor/editor-icons @editor/guess-language @editor/sample-data @editor/style-portal" />
 
-Or install a finished block, with voice buttons and `@` menus, in either arrangement:
-
-<PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
-
-<PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
-
 </TabPanel>
 
 <TabPanel label="Manual">
@@ -39,6 +31,12 @@ Then copy the code above into `components/prompt-box.tsx`.
 </TabPanel>
 
 </TabPanels>
+
+Or install a finished block, with voice buttons and `@` menus, in either arrangement:
+
+<PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
+
+<PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
 
 Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
 

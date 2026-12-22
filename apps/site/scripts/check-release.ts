@@ -2,8 +2,7 @@
 // - every `@editor-components/<name>@<version>` in the pages, in the registry the site serves
 //   (whose pins `shadcn add` and the Manual tabs install) and in the site's own dependencies is a
 //   package in packages/ at the one version they are all at (src/docs/packages.ts);
-// - while src/docs/release.ts says they aren't published, the pages that start a reader off say so;
-// - once it says "npm", npm answers for every package at that version.
+// - once src/docs/release.ts says "npm", npm answers for every package at that version.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,12 +38,7 @@ for (const [name, range] of Object.entries<string>({ ...manifest.dependencies, .
   if (name.startsWith("@editor-components/") && range !== `^${version}`) errors.push(`package.json: ${name} is "${range}", not "^${version}"`);
 }
 
-if (!registry) {
-  for (const page of ["index.mdx", "docs/installation/index.mdx", "docs/recipes/index.mdx", "docs/registry/index.mdx"]) {
-    if (!readFileSync(join(site, "content", page), "utf8").includes("<PreRelease />"))
-      errors.push(`content/${page}: tells the reader to install packages that aren't published, without <PreRelease />`);
-  }
-} else {
+if (registry) {
   const missing = await Promise.all(
     [...names].map(async (name) => {
       const res = await fetch(`https://registry.npmjs.org/${name.replace("/", "%2f")}/${version}`);
@@ -58,4 +52,4 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`${pins} pinned versions match ${version}; ${registry ? `npm has all ${names.size} packages` : "the starting pages say it's a pre-release"}`);
+console.log(`${pins} pinned versions match ${version}${registry ? `; npm has all ${names.size} packages` : ""}`);

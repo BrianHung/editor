@@ -6,8 +6,6 @@ description: An issue's description with tracker-style Markdown, a / menu, a too
 import { IssueEditorDemo } from "@/pages/examples/guide-issue-editor/demo";
 import demo from "@/pages/examples/guide-issue-editor/demo.tsx?raw";
 
-<PreRelease />
-
 An issue's description, written in Markdown with `/` and `@`, and a comment box under it where `⌘Enter` sends.
 
 <ComponentPreview code={demo}>
@@ -22,10 +20,6 @@ An issue's description, written in Markdown with `/` and `@`, and a comment box 
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/slash-menu @editor/block-handle @editor/formatting-toolbar @editor/link-popover @editor/mention-menu @editor/emoji-menu @editor/comment-composer @editor/message-composer @editor/sample-data @editor/style-portal" />
 
-Or install the finished block, with its breadcrumb, properties and activity:
-
-<PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
-
 </TabPanel>
 
 <TabPanel label="Manual">
@@ -37,6 +31,10 @@ Then copy the code above into `components/issue-editor.tsx`.
 </TabPanel>
 
 </TabPanels>
+
+Or install the finished block, with its breadcrumb, properties and activity:
+
+<PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
 
 Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
 
