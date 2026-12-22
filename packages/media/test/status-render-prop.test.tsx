@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { Effect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
@@ -34,7 +35,7 @@ function Probe() {
 test("MediaBlock.Status renders on failure or staleness", async () => {
   // MediaBlock.Status draws its `render` element when the upload failed or went stale, as it does while uploading
   const { container } = render(
-    <Editor.Root extension={union(basicSetup(), image(), nodeComponents.of({ image: View }))} defaultContent="<p></p>">
+    <Editor.Root extension={union(basicSetup(), image(), nodeComponents.of({ image: View }))} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p()))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

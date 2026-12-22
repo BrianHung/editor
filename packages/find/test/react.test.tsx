@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -34,7 +35,7 @@ function Bar() {
 test("the find bar's keys, options and Escape", async () => {
   // the find bar: typing finds, Enter and Shift-Enter move, options toggle, Escape gives the text focus
   render(
-    <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>Tea, tea and more TEA</p>">
+    <Editor.Root extension={union(basicSetup(), find())} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("Tea, tea and more TEA")))}>
       <Probe />
       <Editor.Content />
       <Bar />
@@ -90,7 +91,7 @@ function Refs() {
 
 test("every part forwards a ref to its element", async () => {
   render(
-    <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>Tea</p>">
+    <Editor.Root extension={union(basicSetup(), find())} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("Tea")))}>
       <Editor.Content />
       <Refs />
     </Editor.Root>,

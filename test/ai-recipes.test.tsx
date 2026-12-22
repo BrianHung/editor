@@ -3,7 +3,7 @@ import { composer } from "@editor-components/composer";
 import { type EditorMode, type Extension, union } from "@editor-components/core";
 import { pageTitle } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
-import { setup } from "@editor-components/test-utils";
+import { setup, docOf } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -70,7 +70,7 @@ function Grab({ onView }: { onView: (view: EditorView) => void }) {
 
 function AskAi({ mode, onView }: { mode: EditorMode; onView: (view: EditorView) => void }) {
   return (
-    <Editor.Root extension={basicSetup()} defaultContent="<p>one two three</p>" mode={mode}>
+    <Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("one two three")))} mode={mode}>
       <Editor.Content />
       <Grab onView={onView} />
       <AiEdit transport={mockChatTransport({ reply: () => "2", delay: 0 })}>

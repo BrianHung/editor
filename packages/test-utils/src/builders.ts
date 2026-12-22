@@ -11,7 +11,7 @@ export type Builder = (attrsOrFirst?: Attrs | Child, ...children: Child[]) => Ta
 /** A builder of marked text, a child of a node's builder. */
 export type MarkBuilder = (attrsOrFirst?: Attrs | Child, ...children: Child[]) => Child;
 
-/** The short names ProseMirror's own tests use, for the types an extension has. */
+/** The short names ProseMirror's own tests use (prosemirror-tables' for tables), for the types an extension has. */
 const SHORT = {
   p: { nodeType: "paragraph" },
   h1: { nodeType: "heading", level: 1 },
@@ -22,6 +22,10 @@ const SHORT = {
   li: { nodeType: "list_item" },
   pre: { nodeType: "code_block" },
   hr: { nodeType: "horizontal_rule" },
+  table: { nodeType: "table" },
+  tr: { nodeType: "table_row" },
+  td: { nodeType: "table_cell" },
+  th: { nodeType: "table_header" },
   br: { nodeType: "hard_break" },
   quote: { nodeType: "blockquote" },
   a: { markType: "link", href: "https://example.com" },

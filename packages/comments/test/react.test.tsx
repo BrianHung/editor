@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -28,7 +29,7 @@ function Margin() {
 test("useComments lists anchors with boxes and the active one", async () => {
   // useComments lists the anchors with a box to position against, and follows the active one
   render(
-    <Editor.Root extension={union(basicSetup(), comments())} defaultContent="<p>hello world</p>">
+    <Editor.Root extension={union(basicSetup(), comments())} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hello world")))}>
       <Editor.Content />
       <Margin />
     </Editor.Root>,

@@ -1,4 +1,4 @@
-import { stateOf, docOf } from "@editor-components/test-utils";
+import { docOf, stateOf } from "@editor-components/test-utils";
 import {
   Command,
   Compartment,
@@ -392,8 +392,8 @@ test("useCompartment swaps facet values under Provider", async () => {
 test("a new extension after mount warns once in development", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const { rerender } = render(<Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} />);
-  rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
-  rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
+  rerender(<Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hi")))} />);
+  rerender(<Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hi")))} />);
   await act(async () => {});
   expect(warn.mock.calls.filter(([message]) => String(message).includes("reads `extension` and `schema` once"))).toHaveLength(1);
   warn.mockRestore();

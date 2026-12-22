@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
@@ -34,7 +35,10 @@ function Probe() {
 // Wrapping a heading in a quote redraws its element, but the headings array is kept: no heading changed.
 test("the active heading watches a redrawn heading's element", async () => {
   render(
-    <Editor.Root extension={union(basicSetup(), blockIds(), tableOfContents())} defaultContent="<p>a</p><h2>Goals</h2><p>b</p>">
+    <Editor.Root
+      extension={union(basicSetup(), blockIds(), tableOfContents())}
+      defaultContent={docOf(basicSetup(), ({ doc, h2, p }) => doc(p("a"), h2("Goals"), p("b")))}
+    >
       <Editor.Content />
       <Probe />
     </Editor.Root>,

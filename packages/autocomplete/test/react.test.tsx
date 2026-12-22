@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { createState, plugin, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -99,7 +100,7 @@ test("typing a trigger under Editor.Root opens the list", async () => {
   render(
     <Editor.Root
       extension={union(basicSetup(), mark(true), autocompletion({ sources: [people] }), mark(false))}
-      defaultContent="<p></p>"
+      defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p()))}
       onStateChange={(_, transactions) => void (updating && inUpdate.push(...transactions))}
     >
       <Menu />

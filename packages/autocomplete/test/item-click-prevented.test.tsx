@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -38,7 +39,7 @@ function Menu() {
 // stops Composer.Send, Expand, Stop, Cancel and the attachment buttons.
 test("an Item whose onClick prevents the default doesn't pick", async () => {
   render(
-    <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p></p>">
+    <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p()))}>
       <Menu />
       <Editor.Content />
     </Editor.Root>,

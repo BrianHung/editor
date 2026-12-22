@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { phrases, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -150,7 +151,10 @@ test("header parts take a button's props, children and phrases", async () => {
 test("lineNumbers draws a gutter that follows the lines", async () => {
   // with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added
   render(
-    <Editor.Root extension={union(basicSetup(), codeBlock.views({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
+    <Editor.Root
+      extension={union(basicSetup(), codeBlock.views({ lineNumbers: true }))}
+      defaultContent={docOf(basicSetup(), ({ doc, pre }) => doc(pre("a\nb")))}
+    >
       <Probe />
       <Editor.Content />
     </Editor.Root>,

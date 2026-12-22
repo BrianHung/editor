@@ -17,14 +17,14 @@ import { isAllowedDocChange } from "../src/transaction";
 describe("ProseMirror from the wild drops in as it is", () => {
   test("stock schemas, tables and plugins work", () => {
     // prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins
-    const state = createState(
+    const state = stateOf(
       union(
         nodeSpecs.of(nodes),
         nodeSpecs.of(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         markSpecs.of(marks),
         plugin.of([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
       ),
-      { content: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>" },
+      ({ doc, em, p, table, td, tr }) => doc(p("a ", em("b")), table(tr(td(p("c"))))),
     );
     expect(state.schema.topNodeType.name).toBe("doc");
     expect(Object.keys(state.schema.nodes)).toEqual(expect.arrayContaining(["paragraph", "image", "table", "table_cell"]));
