@@ -108,12 +108,12 @@ const extension = page({ title: "Untitled" });
 
 ### Settings
 
-The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `setPageAttrs` changes any of them in one step:
+The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `pageAttrs.set` changes any of them in one step:
 
 ```ts
-import { pageAttrsOf, setPageAttrs } from "@editor-components/page";
+import { pageAttrsOf, pageAttrs } from "@editor-components/page";
 
-setPageAttrs({ cover: "/covers/lake.jpg", font: "serif" })(view.state, view.dispatch);
+pageAttrs.set({ cover: "/covers/lake.jpg", font: "serif" })(view.state, view.dispatch);
 pageAttrsOf(view.state).font; // "serif"
 ```
 

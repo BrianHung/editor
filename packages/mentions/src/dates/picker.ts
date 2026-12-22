@@ -61,7 +61,7 @@ export const closeDatePicker: Command = (state, dispatch) => {
   return true;
 };
 
-/** A change a date picker makes to a date mention; see `setMentionDate`. */
+/** A change a date picker makes to a date mention; see `dateMentions.setDate`. */
 export type DateChange =
   /** The days picked on the calendar, as ISO days, keeping their times: `to` the end's, null for none, left out to keep it. */
   | { days: { from: string; to?: string | null | undefined } }
@@ -142,7 +142,7 @@ export const setMentionDate =
     return true;
   };
 
-/** Options for `insertDateMention`. */
+/** Options for `dateMentions.insert`. */
 export interface InsertDateMentionOptions {
   /** What it replaces, as `insertMention` takes it: a completion's `@query`. Default: the selection. */
   range?: { from: number; to: number } | undefined;

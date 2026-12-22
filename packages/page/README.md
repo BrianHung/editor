@@ -15,17 +15,17 @@ The `/react` entry also needs `@base-ui/react`, a peer, so an app that already u
 ```ts
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { pageAttrs, pageAttrsOf, setPageAttrs } from "@editor-components/page";
+import { pageAttrs, pageAttrsOf } from "@editor-components/page";
 
 const extension = union(basicSetup(), pageAttrs());
 
-setPageAttrs({ fullWidth: true, font: "serif" })(view.state, view.dispatch);
+pageAttrs.set({ fullWidth: true, font: "serif" })(view.state, view.dispatch);
 pageAttrsOf(view.state).font; // "serif"
 ```
 
 ## Settings
 
-`PageAttrs` are the `doc` node's attributes, so they are in the document's JSON (`{ "type": "doc", "attrs": { "fullWidth": true }, … }`) and change like any edit. `setPageAttrs` changes any of them in one undoable step, and fails when nothing would change. `pageAttrsOf(state)` reads them, with the defaults (not full width, no cover, the cover centered at 50, no icon, the default font, normal-size text) for any the document doesn't have.
+`PageAttrs` are the `doc` node's attributes, so they are in the document's JSON (`{ "type": "doc", "attrs": { "fullWidth": true }, … }`) and change like any edit. `pageAttrs.set` changes any of them in one undoable step, and fails when nothing would change. `pageAttrsOf(state)` reads them, with the defaults (not full width, no cover, the cover centered at 50, no icon, the default font, normal-size text) for any the document doesn't have.
 
 | Setting         | Default     | What it does                                                         |
 | --------------- | ----------- | -------------------------------------------------------------------- |

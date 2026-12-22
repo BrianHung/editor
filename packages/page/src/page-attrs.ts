@@ -4,7 +4,7 @@ import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, pageFonts } from "./attrs";
 import { markdownRules } from "@editor-components/markdown/rules";
-import { pageAttrsOf } from "./commands";
+import { pageAttrsOf, setPageAttrs } from "./commands";
 
 /** The editor's element says it is a page (`data-page`), and how its settings lay it out. */
 const pageDOMAttrs = (state: EditorState): Record<string, string> => {
@@ -27,7 +27,7 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
 /**
  * Makes the editor a page: its element gets `data-page`, which lays its blocks out on the page's
  * grid (a text column with room either side, so a block can sit wider than the text), and the `doc`
- * node gets the page's settings, `PageAttrs`, set with `setPageAttrs`. The element gets
+ * node gets the page's settings, `PageAttrs`, set with `pageAttrs.set`. The element gets
  * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out. The caret
  * is kept clear of the top and bottom of what scrolls the page.
  */
@@ -112,3 +112,10 @@ pageAttrs.markdown = markdownRules.of({
 
 /** Every `PageFont`, in the order a menu offers them. */
 pageAttrs.fonts = pageFonts;
+
+/**
+ * Change some of the page's settings, in one undoable step: `pageAttrs.set({ fullWidth: true })`.
+ * Fails, changing nothing, when the editor has no `pageAttrs()`, nothing would change, or a
+ * value is one the page can't take.
+ */
+pageAttrs.set = setPageAttrs;

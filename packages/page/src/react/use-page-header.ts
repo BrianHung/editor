@@ -1,4 +1,4 @@
-import { type PageAttrs, pageAttrsOf, setPageAttrs } from "@editor-components/page";
+import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
 import { shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { useCallback, useMemo, useState } from "react";
 
@@ -15,7 +15,7 @@ export function usePageAttrs(): UsePageAttrs {
   const view = useEditorView();
   const editable = useEditable();
   const attrs = useEditorState(pageAttrsOf, shallowEqual);
-  const set = useCallback((next: Partial<PageAttrs>) => !!view && setPageAttrs(next)(view.state, view.dispatch), [view]);
+  const set = useCallback((next: Partial<PageAttrs>) => !!view && pageAttrs.set(next)(view.state, view.dispatch), [view]);
   return useMemo(() => ({ ...attrs, set, editable }), [attrs, set, editable]);
 }
 

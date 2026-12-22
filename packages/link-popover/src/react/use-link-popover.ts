@@ -2,7 +2,7 @@ import { indent, Prec } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 
 import { linkAt, link } from "@editor-components/extensions/link";
-import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { linkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, type RefObject, useCallback, useMemo, useRef, useState } from "react";
@@ -157,7 +157,7 @@ function usePopoverFocus() {
   // Focus leaving both the text and the popover closes the link editor too.
   const blurred = useCallback(() => {
     setFocused(false);
-    if (view && !view.isDestroyed) closeLinkEditor(view.state, view.dispatch);
+    if (view && !view.isDestroyed) linkPopover.closeEditor(view.state, view.dispatch);
   }, [view]);
   useFocusChange((has, event) => {
     if (has || !event) setFocused(has);
@@ -181,7 +181,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
   const close = useCallback(
     ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
-      closeLinkPopover(view.state, view.dispatch);
+      linkPopover.close(view.state, view.dispatch);
       if (focus) view.focus();
     },
     [view],
@@ -190,7 +190,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
   const remove = useCallback(() => {
     if (!view) return;
     // Taking the link off closes the editor; with no link there, close it all the same.
-    if (!link.remove(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
+    if (!link.remove(view.state, view.dispatch)) linkPopover.closeEditor(view.state, view.dispatch);
     view.focus();
   }, [view]);
 
@@ -208,7 +208,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
         setInvalid(true);
         return false;
       }
-      if (!link.set(href)(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
+      if (!link.set(href)(view.state, view.dispatch)) linkPopover.closeEditor(view.state, view.dispatch);
       view.focus();
       return true;
     },

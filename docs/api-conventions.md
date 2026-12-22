@@ -154,7 +154,7 @@ acceptChange(id);
     `math.openAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
     `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `columns.setWidths(widths, pos?)` and
-    `columns.previewWidths(widths, pos?)`, `embed.convert(to, pos?)`, `setMentionDate(value, pos?)`.
+    `columns.previewWidths(widths, pos?)`, `embed.convert(to, pos?)`, `dateMentions.setDate(value, pos?)`.
     What else narrows the block goes in one options object with it, never as a positional optional
     after another: `mediaBlock.setAttrs(attrs, { pos, name: "image" })`, `mediaBlock.setLink(url, { attrs, pos })`.
     `scripts/check-commands.mjs` fails on a creator with two optional parameters in a row, but
@@ -248,7 +248,7 @@ and are named for what they return:
 |---|---|---|
 | `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
 | `is<Thing>(state)` | Yes or no | `mode.isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
-| `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
+| `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `linkPopover.previewTargetAt` |
 
 A plugin's state changes through effects: `Effect.define<T>({ name })` makes one, a command adds it with
 `Effect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through

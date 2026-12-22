@@ -1,6 +1,6 @@
 import { isDOMElement, isDOMNode } from "@editor-components/core/internal";
 
-import { isLinkEditorOpen, type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
+import { linkPopover, type LinkPreviewTarget } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";
 import { elementAnchor, rangeAnchor, shallowEqual, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
 import type { Dispatch, PointerEvent as ReactPointerEvent } from "react";
@@ -145,7 +145,7 @@ function usePointerAndKeys(view: EditorView | null, dispatch: Dispatch<Action>) 
     const { dom } = view;
     const over = (event: PointerEvent) => {
       const element = isDOMElement(event.target) ? event.target.closest("a[href], [data-node=mention]") : null;
-      const target = element && dom.contains(element) ? previewTargetAt(view, element) : null;
+      const target = element && dom.contains(element) ? linkPopover.previewTargetAt(view, element) : null;
       dispatch(element && target ? { type: "over", preview: { source: element, target } } : { type: "leave" });
     };
     // Onto the card is staying, which the card says.
@@ -170,7 +170,7 @@ function useUncovered(focused: boolean) {
   const covering = useEditorState((state) => {
     const range = linkPopoverTarget(state);
     // At a resting cursor the popover shows only while the text has focus; an edit shows regardless.
-    if (range && (focused || isLinkEditorOpen(state))) return { from: range.from, to: range.to };
+    if (range && (focused || linkPopover.isEditorOpen(state))) return { from: range.from, to: range.to };
     const { selection } = state;
     return selection.empty ? null : { from: selection.from, to: selection.to };
   }, shallowEqual);

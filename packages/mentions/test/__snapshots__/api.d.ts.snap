@@ -53,9 +53,10 @@ export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpe
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";
-import { Filled, Command } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
+import { Filled } from "@editor-components/core";
 import { Node } from "prosemirror-model";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 declare function toISODate(date: Date): string;
 declare function fromISODate(iso: string): Date | null;
 interface DateOptions {
@@ -79,6 +80,35 @@ declare function formatDateRange(value: string | DateValue, { today, locale }?: 
     end: string | null;
 };
 declare function dateLabel(value: string | DateValue): string;
+interface DatePicker extends Filled<DateValue> {
+    pos: number;
+}
+declare function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null;
+declare const datePickerOf: (state: EditorState) => DatePicker | null;
+type DateChange = {
+    days: {
+        from: string;
+        to?: string | null | undefined;
+    };
+} | {
+    time: string;
+    of?: "start" | "end" | undefined;
+} | {
+    includeEnd: boolean;
+} | {
+    includeTime: boolean;
+} | {
+    format: DateFormat | null;
+} | {
+    timeZone: string | null;
+};
+interface InsertDateMentionOptions {
+    range?: {
+        from: number;
+        to: number;
+    } | undefined;
+    open?: boolean | undefined;
+}
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 declare function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday;
 interface DateSuggestion {
@@ -100,40 +130,6 @@ interface MentionAttrs {
     format?: string | null | undefined;
 }
 declare const mentionLocaleOf: (state: EditorState) => Intl.LocalesArgument;
-interface DatePicker extends Filled<DateValue> {
-    pos: number;
-}
-declare function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null;
-declare const datePickerOf: (state: EditorState) => DatePicker | null;
-declare const openDatePickerAt: (pos: number) => Command;
-declare const closeDatePicker: Command;
-type DateChange = {
-    days: {
-        from: string;
-        to?: string | null | undefined;
-    };
-} | {
-    time: string;
-    of?: "start" | "end" | undefined;
-} | {
-    includeEnd: boolean;
-} | {
-    includeTime: boolean;
-} | {
-    format: DateFormat | null;
-} | {
-    timeZone: string | null;
-};
-declare const setMentionDate: (value: string | DateValue | DateChange, pos?: number) => Command;
-interface InsertDateMentionOptions {
-    range?: {
-        from: number;
-        to: number;
-    } | undefined;
-    open?: boolean | undefined;
-}
-declare const insertDateMention: (date: string | DateValue, { range, open }?: InsertDateMentionOptions) => Command;
-declare const insertToday: Command;
 interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
@@ -150,8 +146,13 @@ declare namespace dateMentions {
     var toISO: typeof toISODate;
     var firstDayOfWeek: typeof firstDayOfWeek;
     var suggestions: typeof dateSuggestions;
+    var insertToday: prosemirror_state.Command;
+    var insert: (date: string | DateValue, { range, open }?: InsertDateMentionOptions) => _editor_components_core.Command;
+    var closePicker: prosemirror_state.Command;
+    var openPickerAt: (pos: number) => _editor_components_core.Command;
+    var setDate: (value: string | DateValue | DateChange, pos?: number) => _editor_components_core.Command;
 }
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateMentions, datePickerOf, dateValueOf, insertDateMention, insertToday, mentionLocaleOf, openDatePickerAt, setMentionDate };
+export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, dateMentions, datePickerOf, dateValueOf, mentionLocaleOf };
 
 // ./react
 import * as react from "react";
