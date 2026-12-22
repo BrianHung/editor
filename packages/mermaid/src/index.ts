@@ -1,7 +1,7 @@
 import { codeBlock } from "@editor-components/code-block";
-import { type Command, nodeAttr } from "@editor-components/core";
+import { type Command, nodeAttr, plugin, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { diagramSize, downloadDiagram } from "./image";
+import { diagramSize, downloadDiagram, downloadsPlugin } from "./image";
 
 export type { DiagramImageOptions } from "./image";
 
@@ -31,6 +31,19 @@ const setCodePreview =
     return true;
   };
 
+// The block's `preview` attribute: code, diagram or both.
+const preview = nodeAttr.of({
+  type: "code_block",
+  attr: "preview",
+  default: null,
+  validate: "string|null",
+  toDOM: (value) => (isMode(value) && value !== "split" ? { "data-preview": value } : null),
+  parseDOM: (dom) => {
+    const mode = dom.getAttribute("data-preview");
+    return isMode(mode) && mode !== "split" ? mode : null;
+  },
+});
+
 /**
  * Code blocks in Mermaid draw their diagram: `attrs.preview` says whether the block shows its code,
  * the diagram or both (`"split"`, what `null` means), kept in the document as `data-preview`. Draw
@@ -38,17 +51,7 @@ const setCodePreview =
  * `codeBlock({ preview })` from `@editor-components/code-block/react`.
  */
 export function mermaid() {
-  return nodeAttr.of({
-    type: "code_block",
-    attr: "preview",
-    default: null,
-    validate: "string|null",
-    toDOM: (value) => (isMode(value) && value !== "split" ? { "data-preview": value } : null),
-    parseDOM: (dom) => {
-      const mode = dom.getAttribute("data-preview");
-      return isMode(mode) && mode !== "split" ? mode : null;
-    },
-  });
+  return union(preview, plugin.of(downloadsPlugin));
 }
 
 /** What `renderMermaid` gives: the diagram's SVG, or why it couldn't be drawn. */
@@ -130,7 +133,10 @@ mermaid.diagramSize = diagramSize;
 /** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */
 mermaid.diagramZoom = diagramZoom;
 
-/** Save a drawn diagram as `name` (default `"diagram"`), as an SVG, PNG or JPEG (`diagramImage`). */
+/**
+ * Save a drawn diagram of `view` as `name` (default `"diagram"`), as an SVG, PNG or JPEG
+ * (`diagramImage`). The file stays the editor's until its next download, or until it is destroyed.
+ */
 mermaid.download = downloadDiagram;
 
 /**

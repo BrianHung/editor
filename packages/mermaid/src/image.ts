@@ -1,4 +1,6 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, ViewPlugin } from "@editor-components/core";
+import { Plugin, type PluginView } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
   const box = svg.viewBox?.baseVal;
   if (box?.width && box.height) return { width: box.width, height: box.height };
@@ -62,7 +64,31 @@ export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml",
 
 const EXTENSIONS: Record<string, string> = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg" };
 
+/**
+ * The file of an editor's last download: the browser reads it after the click, so its object URL
+ * lives until the editor's next download, or the editor goes.
+ */
+class Downloads implements PluginView {
+  private url: string | null = null;
+
+  keep(url: string) {
+    this.destroy();
+    this.url = url;
+  }
+
+  destroy() {
+    if (this.url) URL.revokeObjectURL(this.url);
+    this.url = null;
+  }
+}
+
+const downloads = ViewPlugin.define("diagramDownloads", () => new Downloads());
+
+/** The plugin `mermaid()` adds, which owns each editor's downloaded file. */
+export const downloadsPlugin = new Plugin({ view: downloads.view });
+
 export async function downloadDiagram(
+  view: EditorView,
   svg: SVGSVGElement,
   { name = "diagram", ...options }: DiagramImageOptions & { name?: string | undefined } = {},
 ): Promise<void> {
@@ -72,5 +98,9 @@ export async function downloadDiagram(
   link.href = url;
   link.download = `${name}.${EXTENSIONS[blob.type] ?? "svg"}`;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // An editor without `mermaid()`, or one destroyed while the image was drawn, keeps nothing: the
+  // click has taken the file.
+  const owner = downloads.get(view);
+  if (owner) owner.keep(url);
+  else URL.revokeObjectURL(url);
 }

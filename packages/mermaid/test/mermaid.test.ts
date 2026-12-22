@@ -2,7 +2,7 @@ import { nodeSpecs, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { mermaid, renderMermaid } from "../src";
 import { diagramImage } from "../src/image";
 
@@ -139,4 +139,31 @@ describe("a Mermaid code block", () => {
     });
     expect(text).toMatch(/^<svg[^>]* width="120" height="40"/);
   });
+});
+
+test("the editor owns its last download's file", async () => {
+  // the editor owns its downloaded file: the next download revokes the last one's URL, and destroying the editor revokes its own
+  current = setup(union(basicSetup(), mermaid()), "<p>x</p>");
+  const made: string[] = [];
+  const revoked: string[] = [];
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static override createObjectURL = () => `blob:${made.push(made.length)}`;
+      static override revokeObjectURL = (url: string) => void revoked.push(url);
+    },
+  );
+  // jsdom navigates on a link's click, which it doesn't implement.
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 10 10");
+  await mermaid.download(current.view, svg);
+  await mermaid.download(current.view, svg);
+  expect(revoked).toEqual(["blob:1"]);
+  current.destroy();
+  current = undefined;
+  expect(revoked).toEqual(["blob:1", "blob:2"]);
+  expect(click).toHaveBeenCalledTimes(2);
+  click.mockRestore();
+  vi.unstubAllGlobals();
 });

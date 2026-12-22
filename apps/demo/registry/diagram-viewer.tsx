@@ -40,6 +40,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
   const { shown, diagram } = useMermaidDiagram();
   const [open, setOpen] = useState<SVGSVGElement | null>(null);
   const say = usePhrase();
+  const view = useEditorView();
   if (!shown) return null;
   return (
     <>
@@ -64,7 +65,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
           onMouseDown={keepFocus()}
           onClick={() => {
             const svg = diagram();
-            if (svg) void mermaid.download(svg, { type: "image/jpeg", background: groundOf(svg) });
+            if (view && svg) void mermaid.download(view, svg, { type: "image/jpeg", background: groundOf(svg) });
           }}
         >
           <EditorIcons.download aria-hidden className="size-(--editor-icon-size)" />
