@@ -59,21 +59,46 @@ function pinned(name) {
 }
 const pin = (dep) => (/(?<=.)@/.test(dep) ? dep : dep in versions ? `${dep}@${versions[dep]}` : exact.has(dep) ? `${dep}@${exact.get(dep)}` : pinned(dep));
 
-// Each item declares what its files import, so `npx shadcn add` installs all of it.
+// Each item declares what its files import, so `npx shadcn add` installs all of it, and imports
+// each of its items where shadcn puts it: a part (`registry:ui`) in `components/ui`, a block or
+// component in `components`, a library in `lib`, a file at its target. An import of the right item
+// from the wrong folder builds here, where every file sits in `registry/`, and fails in an app.
 const packageOf = (spec) => spec.split("/", spec.startsWith("@") ? 2 : 1).join("/");
-const undeclared = json(join(demo, "registry.json")).items.flatMap((item) => {
+const FOLDERS = { "registry:ui": "components/ui", "registry:component": "components", "registry:block": "components", "registry:lib": "lib", "registry:hook": "hooks" };
+const registryItems = json(join(demo, "registry.json")).items;
+/** `@/components/ui/editor-menu` → `editor-menu`: which of our items puts a file there. */
+const installs = new Map(
+  registryItems.flatMap((item) =>
+    item.files.map((file) => {
+      const at = file.target ? file.target.replace(/^@?components\//, "components/") : `${FOLDERS[file.type]}/${file.path.split("/").pop()}`;
+      return [`@/${at.replace(/\.(tsx?|css)$/, "")}`, item.name];
+    }),
+  ),
+);
+const ours = new Set(registryItems.map((item) => item.name));
+/** The item an `@/` import needs, or why it can't resolve once installed. */
+function itemAt(spec) {
+  const item = installs.get(spec);
+  if (item) return { item };
+  // shadcn's own items: `@/components/ui/button`, `@/lib/utils`.
+  const name = spec.split("/").pop();
+  if (/^@\/(components\/ui|lib)\/[^/]+$/.test(spec) && !ours.has(name)) return { item: name };
+  const where = [...installs].find(([, item]) => item === name)?.[0];
+  return { wrong: where ? `@editor/${name} installs at ${where}` : "no item installs it" };
+}
+const undeclared = registryItems.flatMap((item) => {
   const deps = new Set((item.dependencies ?? []).map((dep) => dep.replace(/(?<=.)@[^/]*$/, "")));
   const items = new Set((item.registryDependencies ?? []).map((dep) => dep.replace(NAMESPACE, "")));
   const imports = item.files.flatMap((file) => [...readFileSync(join(demo, file.path), "utf8").matchAll(/^import [^;]*?from "([^"]+)"/gms)].map((m) => m[1]));
-  return (
-    imports
-      // A part (`@/components/ui/<name>`), a block (`@/components/<name>`) or a library (`@/lib/<name>`) is the registry item of that name.
-      .map((spec) => (/^@\/(components|lib)\//.test(spec) ? spec.replace(/^@\/(components\/(ui\/)?|lib\/)/, "") : packageOf(spec)))
-      .filter((need) => !["react", "react-dom"].includes(need) && !need.startsWith(".") && !deps.has(need) && !items.has(need))
-      .map((need) => `${item.name}: ${need}`)
-  );
+  return imports.flatMap((spec) => {
+    if (spec.startsWith(".") || ["react", "react-dom"].includes(spec)) return [];
+    if (!spec.startsWith("@/")) return deps.has(packageOf(spec)) ? [] : [`${item.name}: ${packageOf(spec)}`];
+    const need = itemAt(spec);
+    if (need.wrong) return [`${item.name}: ${spec}, but ${need.wrong}`];
+    return need.item === item.name || items.has(need.item) ? [] : [`${item.name}: ${need.item}`];
+  });
 });
-if (undeclared.length) throw new Error(`registry.json leaves out what these items import:\n  ${[...new Set(undeclared)].join("\n  ")}`);
+if (undeclared.length) throw new Error(`registry.json: these items' imports won't resolve once installed:\n  ${[...new Set(undeclared)].join("\n  ")}`);
 
 const tmp = mkdtempSync(join(tmpdir(), "editor-registry-"));
 try {

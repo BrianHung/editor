@@ -10,7 +10,7 @@ import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
-import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, useMenuFilter } from "@/components/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, useMenuFilter } from "@/components/ui/editor-menu";
 import { messageView, Message } from "@/components/message";
 import { toolbarButton } from "@/components/ui/formatting-toolbar";
 import { cn } from "@/lib/utils";
