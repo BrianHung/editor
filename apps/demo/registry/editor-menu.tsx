@@ -153,6 +153,8 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
     "data-menu"?: string | undefined;
   };
 
+const besideFallback = { fallbackAxisSide: "end" } as const;
+
 /** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
 function EditorMenuContent({
   anchor,
@@ -183,7 +185,9 @@ function EditorMenuContent({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
-        collisionAvoidance={collisionAvoidance}
+        // Beside its trigger, it drops below or above where neither side has room (a phone), as a
+        // submenu does; Base UI keeps a menu that opens below or above on that axis, scrolled to fit.
+        collisionAvoidance={collisionAvoidance ?? (side === "top" || side === "bottom" ? undefined : besideFallback)}
         collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
         sticky={sticky}
