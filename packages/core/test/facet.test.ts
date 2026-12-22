@@ -259,3 +259,39 @@ test("one object given twice is one input; a number stays two", () => {
   expect(facetValue(state, objects)).toHaveLength(2);
   expect(facetValue(state, numbers)).toEqual([1, 1]);
 });
+
+test("an input computed from a plugin's state and a facet follows both", () => {
+  const counter = new PluginKey<number>("counter");
+  const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
+  const step = Facet.define<number, number>({ name: "step", combine: (inputs) => inputs[0] ?? 1 });
+  const total = Facet.define<number, number>({ name: "total", combine: (inputs) => inputs[0] ?? 0 });
+  let state = createState(
+    union(
+      base,
+      plugin.of(count),
+      step.of(10),
+      total.compute([step, counter], (ctx) => ctx.facet(step) * (ctx.plugin(counter) ?? 0)),
+    ),
+  );
+  expect(facetValue(state, total)).toBe(0);
+  state = state.apply(state.tr.insertText("ab", 1));
+  expect(facetValue(state, total)).toBe(10);
+  expect(() =>
+    createState(
+      union(
+        base,
+        total.compute([step], (ctx) => ctx.plugin(counter) ?? 0),
+      ),
+    ),
+  ).toThrow(/isn't among its dependencies/);
+});
+
+test("compare keeps a value a reconfiguration makes again the same", () => {
+  const mode = Compartment.define();
+  const sameWords = (a: readonly string[], b: readonly string[]) => a.join() === b.join();
+  const words = Facet.define<string, readonly string[]>({ name: "words", combine: (inputs) => [...inputs], compare: sameWords });
+  const state = createState(union(base, words.of("a"), mode.of(words.of("b"))));
+  const before = facetValue(state, words);
+  expect(facetValue(state.apply(Effect.add(state.tr, mode.reconfigure(words.of("b")))), words)).toBe(before);
+  expect(facetValue(state.apply(Effect.add(state.tr, mode.reconfigure(words.of("c")))), words)).toEqual(["a", "c"]);
+});

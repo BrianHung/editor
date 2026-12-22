@@ -10,7 +10,9 @@ interface ExtensionContext {
 }
 interface ComputeContext extends ExtensionContext {
     facet<I, O>(facet: Facet<I, O>): O;
+    plugin<T>(key: PluginKey<T>): T | undefined;
 }
+type Dependency = Facet<never, unknown> | PluginKey;
 interface Extension {
     readonly extension?: never;
 }
@@ -27,13 +29,14 @@ declare class Facet<I, O = readonly I[]> {
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(spec: Facet.Spec<I, O>): Facet<I, O>;
     of(value: I): Extension;
-    compute(deps: readonly Facet<never, unknown>[], get: (ctx: ComputeContext) => I): Extension;
+    compute(deps: readonly Dependency[], get: (ctx: ComputeContext) => I): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }
 declare namespace Facet {
     interface Spec<I, O> {
         combine?(inputs: readonly I[]): O;
+        compare?(a: O, b: O): boolean;
         enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
         name: string;
         static?: boolean | undefined;
@@ -275,7 +278,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type Dependency, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -353,7 +356,9 @@ interface ExtensionContext {
 }
 interface ComputeContext extends ExtensionContext {
     facet<I, O>(facet: Facet<I, O>): O;
+    plugin<T>(key: PluginKey<T>): T | undefined;
 }
+type Dependency = Facet<never, unknown> | PluginKey;
 interface Extension {
     readonly extension?: never;
 }
@@ -362,13 +367,14 @@ declare class Facet<I, O = readonly I[]> {
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(spec: Facet.Spec<I, O>): Facet<I, O>;
     of(value: I): Extension;
-    compute(deps: readonly Facet<never, unknown>[], get: (ctx: ComputeContext) => I): Extension;
+    compute(deps: readonly Dependency[], get: (ctx: ComputeContext) => I): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }
 declare namespace Facet {
     interface Spec<I, O> {
         combine?(inputs: readonly I[]): O;
+        compare?(a: O, b: O): boolean;
         enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
         name: string;
         static?: boolean | undefined;

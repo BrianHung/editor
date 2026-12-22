@@ -27,6 +27,7 @@ function rowPos(view: EditorView, row: Element): number {
     const pos = view.posAtDOM(row, 0) - 1;
     return view.state.doc.nodeAt(pos)?.type.name === "column_list" ? pos : -1;
   } catch {
+    // posAtDOM throws for a node the view no longer draws, between a change and its redraw.
     return -1;
   }
 }

@@ -22,6 +22,7 @@ import { assertIn, schemaOf } from "./schema";
 import { Effect, effectValues } from "./transaction";
 import {
   computeContext,
+  type Dependency,
   type ExtensionContext,
   type Extension,
   facetValues,
@@ -196,10 +197,11 @@ export class Compartment {
 
 /**
  * Every part in an extension tree, highest precedence first, each once, where it is highest: a
- * part, or the same object or function given to one facet again (a feature added twice, as `history()` is in
- * CodeMirror, gives its specs and plugins once). A compartment holds what `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher
- * precedence is left out of its records at lower ones, so `Prec.high(nodeSpecs.of({ doc }))`
- * replaces the `doc` another extension gives; at one precedence, two values for a name throw.
+ * part, or the same object or function given to one facet again (a feature added twice, as
+ * `history()` is in CodeMirror, gives its specs and plugins once). A compartment holds what
+ * `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher precedence is left out
+ * of its records at lower ones, so `Prec.high(nodeSpecs.of({ doc }))` replaces the `doc` another
+ * extension gives; at one precedence, two values for a name throw.
  */
 export function flatten(extension: Extension, contents: ReadonlyMap<Compartment, Extension> = new Map()): Part[] {
   const out: { part: Part; level: number; order: number }[] = [];
@@ -364,7 +366,7 @@ export function resolveExtension(
   if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, contents))
     return { schema, plugins: [...before.plugins], components: before.made.components };
   const old = before?.made;
-  const { values, make, once } = partMaker(schema, groups);
+  const { values, make, once } = partMaker(schema, groups, before?.values);
   const made = { plugins: new Map<Part, PartOutput<Plugin>>(), rules: new Map<Part, PartOutput<InputRule>>(), bindings: new Map<Part, PartOutput<Bindings>>() };
   const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
   const commandKeys = new Map<Command, Set<string>>();
@@ -427,8 +429,8 @@ export function resolveExtension(
  * inputs to read), `make`, which makes a plugin, keymap or rule part, and `once`, which makes a part
  * again only when the inputs of a facet it was computed from changed (a compartment's `reconfigure`).
  */
-function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>) {
-  const values = facetValues(schema, groups, madeFacets);
+function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>, previous?: ReadonlyMap<Facet<unknown, unknown>, unknown>) {
+  const values = facetValues(schema, groups, madeFacets, previous);
   const ctx: ExtensionContext = { schema };
   const valueIn = (facet: Facet<unknown, unknown>) => (values.has(facet) ? values.get(facet) : facet.default);
   /** What a part given as a function makes: computed from its dependencies, or made for this editor from the schema. */
@@ -445,8 +447,9 @@ function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, 
 /** The inputs of every facet `part` is computed from, and of those they are computed from. */
 function readOf(part: Part, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>): Map<Facet<unknown, unknown>, readonly Part[]> {
   const read = new Map<Facet<unknown, unknown>, readonly Part[]>();
-  const visit = (deps: readonly Facet<unknown, unknown>[]) => {
+  const visit = (deps: readonly Dependency[]) => {
     for (const dep of deps) {
+      if (!(dep instanceof Facet)) continue;
       if (read.has(dep)) continue;
       const inputs = groups.get(dep) ?? [];
       read.set(dep, inputs);
@@ -550,14 +553,19 @@ const reconfigured = Effect.define<{ compartment: Compartment; extension: Extens
  * reaches past facet values (plugins, keys, rules, nodes, views) or changes a facet a part read as
  * it was made, which only a new configuration makes.
  */
-function swappedValues(built: Built, contents: ReadonlyMap<Compartment, Extension>, schema: Schema): Map<Facet<unknown, unknown>, unknown> | null {
+function swappedValues(
+  built: Built,
+  contents: ReadonlyMap<Compartment, Extension>,
+  schema: Schema,
+  previous: ReadonlyMap<Facet<unknown, unknown>, unknown>,
+): Map<Facet<unknown, unknown>, unknown> | null {
   const groups = byFacet(flatten(built.root, contents));
   const before = byFacet(built.made.parts);
   for (const facet of builtinFacets) if (!sameItems(groups.get(facet) ?? [], before.get(facet) ?? [])) return null;
   // A part computed from a facet's value (`facet.compute`) would keep the old one: only a new configuration makes it again.
   for (const made of [built.made.plugins, built.made.rules, built.made.bindings])
     for (const { read } of made.values()) for (const [facet, inputs] of read) if (!sameItems(inputs, groups.get(facet) ?? [])) return null;
-  return facetValues(schema, groups, madeFacets);
+  return facetValues(schema, groups, madeFacets, previous);
 }
 
 /**
@@ -568,7 +576,7 @@ function applySwaps(built: Built, tr: Transaction, value: Swapped | null): Swapp
   let next = value;
   for (const { compartment, extension } of effectValues(tr, reconfigured)) {
     const contents = new Map(next?.contents ?? built.contents).set(compartment, extension);
-    const values = next?.unsettled ? null : swappedValues(built, contents, tr.doc.type.schema);
+    const values = next?.unsettled ? null : swappedValues(built, contents, tr.doc.type.schema, next?.values ?? built.values);
     next = { built, contents, values: values ?? next?.values ?? built.values, unsettled: !values };
   }
   return next;

@@ -5,6 +5,7 @@ export {
   type CombinedConfig,
   type Extension,
   type ComputeContext,
+  type Dependency,
   type ExtensionContext,
   Facet,
   facetValue,

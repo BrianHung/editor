@@ -110,6 +110,7 @@ function place(text: Text, version: Version, cursor: A.Cursor): number | null {
     try {
       pos = editorPosAt(text.adapter, version.spans, A.getCursorPosition(version.doc, text.path, cursor));
     } catch {
+      // Automerge throws for a cursor into changes this replica hasn't received: no place yet.
       pos = null;
     }
     version.placed.set(cursor, pos);

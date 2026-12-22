@@ -540,6 +540,7 @@ const vscodePastePlugin = (as: "code" | "lines" = "code") =>
         try {
           mode = JSON.parse(data.getData("vscode-editor-data") || "null")?.mode;
         } catch {
+          // Data another app wrote under VS Code's type that isn't JSON: paste it as any other text.
           return false;
         }
         if (typeof mode !== "string") return false;
