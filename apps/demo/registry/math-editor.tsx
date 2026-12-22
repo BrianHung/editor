@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 /**
  * The popover for an equation's TeX, under the equation while it is open. The equation previews in
  * place as you type, and says so while the TeX doesn't parse. Your `EditorPopoverContent`, anchored to the
- * equation, in shadcn's popover colours. With `math({ edit: "in-place" })` the source
+ * equation, in shadcn's popover colors. With `math({ edit: "in-place" })` the source
  * is edited in the line instead, and this never opens.
  */
 export function MathEditor({ className, ...props }: EditorPopoverContentProps) {

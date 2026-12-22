@@ -31,7 +31,9 @@
     --editor-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     /* Code's typeface; --font-mono is Tailwind's. */
     --editor-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    /* The text's size; headings scale from it. */
     --editor-font-size: 1rem;
+    /* The text's line height. */
     --editor-line-height: 1.5;
 
     /* # Spacing */
@@ -59,7 +61,9 @@
     --editor-selected: oklch(from var(--primary, oklch(0.205 0 0)) 0.62 max(c, 0.17) calc(h + clamp(0, (0.03 - c) * 1000, 1) * (255 - h)) / 16%);
 
     /* # Menus and toolbars */
+    /* A menu's width. */
     --editor-menu-width: 20rem;
+    /* A menu row's height. */
     --editor-menu-item-height: 1.75rem;
     /* From a trigger's chip to its menu. */
     --editor-menu-trigger-gap: 4px;
@@ -90,6 +94,7 @@
        break out of the column adds to its own. */
 
     /* # Toolbars */
+    /* A toolbar button's width and height. */
     --editor-toolbar-button-size: 1.75rem;
 
     /* # Tables */
@@ -119,36 +124,52 @@
     --editor-composer-max-height: 12rem;
 
     /* # Code's colors, by kind of token (@editor-components/code-highlights) */
+    /* Code that is none of the kinds below. */
     --editor-code-text: currentColor;
+    /* Comments. */
     --editor-code-comment: #737373;
-    /* --editor-code-comment-font-style (unset). */
+    /* --editor-code-comment-font-style (unset): Comments' font style, such as `italic`. Without it,
+       the code's own. */
+    /* Keywords: `const`, `if`, `return`. */
     --editor-code-keyword: light-dark(#d32a61, #ff678d);
+    /* Operators: `=`, `+`, `=>`. */
     --editor-code-operator: #08c0ef;
+    /* Brackets, commas and semicolons. */
     --editor-code-punctuation: #636363;
+    /* Strings. */
     --editor-code-string: light-dark(#199f43, #5ecc71);
+    /* Regular expressions. */
     --editor-code-regex: light-dark(#17a5af, #64d1db);
+    /* Numbers. */
     --editor-code-number: light-dark(#1ca1c7, #68cdf2);
+    /* Constants: `true`, `null`, and names in capitals. */
     --editor-code-constant: light-dark(#d5a910, #ffd452);
+    /* Functions where they are called or defined. */
     --editor-code-function: light-dark(#693acf, #9d6afb);
+    /* Types. */
     --editor-code-type: light-dark(#a631be, #d568ea);
     /* --editor-code-class (unset): A class where one is named or made: `class Foo`, `new Foo`.
        Without it, the type's color. */
+    /* Variables. */
     --editor-code-variable: light-dark(#d47628, #ffa359);
+    /* Properties: the `b` in `a.b`. */
     --editor-code-property: light-dark(#d47628, #ffa359);
+    /* Attributes in markup. */
     --editor-code-attribute: light-dark(#18a46c, #60d199);
+    /* Tags in markup. */
     --editor-code-tag: light-dark(#d5512f, #ff855e);
 
     /* # Set by the parts as they run, not themed */
-    /* --editor-code-theme-background (unset): A highlighter theme's own colors. */
-    /* --editor-code-theme-foreground (unset). */
+    /* --editor-code-theme-background (unset): A highlighter theme's background. */
+    /* --editor-code-theme-foreground (unset): A highlighter theme's text color. */
     /* --editor-media-width (unset): An image's or embed's frame, from the block. */
-    /* --editor-media-height (unset). */
-    /* --editor-media-aspect (unset). */
+    /* --editor-media-height (unset): An image's or embed's height, from the block. */
+    /* --editor-media-aspect (unset): An image's or embed's aspect ratio, from the block. */
     /* --editor-column-width (unset): A column's share of its row. */
     /* --editor-column-preview-width (unset; falls back to --editor-column-width): Its share while a
        resize previews it. */
     /* --editor-fade (unset): A scrolling row's mask (`editor-scroll-fade`). */
-    /* --editor-fade-start (unset). */
-    /* --editor-fade-end (unset). */
+    /* --editor-fade-start (unset): How far the mask fades at the row's start. */
+    /* --editor-fade-end (unset): How far the mask fades at the row's end. */
   }
 }

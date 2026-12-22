@@ -1974,6 +1974,13 @@
 /* "Type to filter", after a lone `/` */
 @layer editor-components.autocomplete {
   @scope (.style-claude) {
+    /* Claude draws no chip behind the `/`, `@` or `:` being typed. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
+      margin-inline: 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
       color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
     }
@@ -2069,7 +2076,7 @@
   }
 }
 /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
-   * a dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't colour code there), in
+   * a dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't color code there), in
    * 14/21, padded 8px with 16px around it; code in a line 13.5px, 1px by 4px in; a quote's rule wide
    * and faint, its text dimmed, 16px in. */
 @layer editor-components.styles {

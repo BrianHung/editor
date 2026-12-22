@@ -229,7 +229,7 @@ test("prompt box: ``` and space open dark code at once", async ({ page }) => {
   await page.keyboard.type('``` const a = "x"; // hi');
   const code = text.locator("pre");
   await expect(code).toHaveText('const a = "x"; // hi');
-  // claude.ai doesn't colour code in its box: the box has no highlighter to load.
+  // claude.ai doesn't color code in its box: the box has no highlighter to load.
   await expect(code.locator("[data-code-token]")).toHaveCount(0);
   expect(await code.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color, getComputedStyle(el).borderRadius])).toEqual([
     "rgb(40, 44, 52)",

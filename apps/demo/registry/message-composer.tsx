@@ -4,7 +4,7 @@ import { Composer as ComposerPrimitive, useComposer } from "@editor-components/c
 import { useMergedRef } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { MenuPlacement } from "@/components/ui/menu-placement";
+import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";

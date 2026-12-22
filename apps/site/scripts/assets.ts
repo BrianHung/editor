@@ -72,10 +72,7 @@ const rules: MarkdownRules = {
     RegistryInstall: ({ items = "" }) => `\`\`\`bash\nnpm install ${registryInstall(items)}\n\`\`\``,
     TokenTables: () =>
       Object.entries(api.tokenTables)
-        .map(
-          ([family, rows]) =>
-            `### ${family[0]?.toUpperCase()}${family.slice(1)}\n\n${markdownTable(["Token", "Default (light / dark)", "What it styles"], rows)}`,
-        )
+        .map(([heading, rows]) => `### ${heading}\n\n${markdownTable(["Token", "Default (light / dark)", "What it styles"], rows)}`)
         .join("\n\n"),
     PhraseTable: () => markdownTable(["Phrase", "From"], api.phraseRows),
     PartsData: ({ parts = "" }) =>

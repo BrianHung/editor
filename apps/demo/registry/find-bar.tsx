@@ -48,7 +48,7 @@ const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-mut
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
  * it. It stays open while you click in the text, and Escape closes it. Needs `find()`; put
- * `findHighlights` on `Editor.Content` to see the matches. In shadcn's popover colours,
+ * `findHighlights` on `Editor.Content` to see the matches. In shadcn's popover colors,
  * 8px in from the frame's corner.
  */
 export type FindBarProps = EditorPopoverContentProps & {

@@ -16,7 +16,7 @@ import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
 import { message, MessageComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
-import { StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/color-palette";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ClaudeCompletions, claudeCompletions, claudeMentionChips, UploadingAddMenu } from "./claude-menus";
@@ -56,7 +56,7 @@ const claudeMessage = () =>
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
     // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts
-    // with a line after it, in plain grey, as claude.ai doesn't colour code in its box (so no `codeHighlights`);
+    // with a line after it, in plain grey, as claude.ai doesn't color code in its box (so no `codeHighlights`);
     // undo a word at a time; **bold** and *italic* show their asterisks while the caret is in them,
     // and `code` and ~~struck~~ drop their markers.
     composer({ attachments: true }),

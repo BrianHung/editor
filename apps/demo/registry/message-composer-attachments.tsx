@@ -57,8 +57,8 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
         <span className="cn-message-composer-attachments-attachment-card flex gap-1.5 text-muted-foreground text-xs">{meta}</span>
       </span>
       {action}
-      <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
-      <ComposerPrimitive.AttachmentRetry className="cn-message-composer-attachments-attachment-retry ml-1 font-medium text-destructive text-xs group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
+      <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-foreground/10 [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
+      <ComposerPrimitive.AttachmentRetry className="cn-message-composer-attachments-attachment-retry ml-1 font-medium text-destructive text-xs group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-background/60" />
       <ComposerPrimitive.AttachmentRemove className="cn-message-composer-attachments-attachment-remove absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-(--editor-icon-size-sm)" />
       </ComposerPrimitive.AttachmentRemove>

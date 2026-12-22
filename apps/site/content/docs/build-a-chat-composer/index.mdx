@@ -1,12 +1,12 @@
 ---
 title: Build a chat composer
-description: "A message box where Enter sends, with formatting, mentions, emoji and files."
+description: "A message box for team chat, with formatting, mentions, emoji and files."
 ---
 
 import { ChatComposerDemo } from "@/pages/examples/guide-chat-composer/demo";
 import demo from "@/pages/examples/guide-chat-composer/demo.tsx?raw";
 
-A message box for team chat. Enter sends, Shift+Enter starts a new line, and ↑ in an empty box edits your last message.
+Enter sends, Shift+Enter starts a new line, and ↑ in an empty box edits your last message.
 
 <ComponentPreview code={demo}>
   <ChatComposerDemo />
@@ -45,10 +45,10 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 | Enter sends, Shift+Enter breaks a line, Enter in a list starts the next item | [`composer.sendOnEnter()`, `composer.newLineOnShiftEnter()`, `composer.continueListOnSend()`](/docs/message-composer/) |
 | `*bold*` and `_italic_` as chat apps write them | [`message({ inlineSyntax: "chat" })`](/docs/message-composer/) |
 | Formatting folded behind `Aa` | [`FormattingToolbar collapsible`](/docs/formatting-toolbar/) |
-| `⌘⇧X` strike, `⌘⇧C` code, `⌘⇧U` a link | [`strike.toggle.keys(…)`, `linkPopover.edit.keys(…)`](/docs/keymap/) |
+| `⌘⇧X` strike, `⌘⇧C` code, `⌘⌥⇧C` a code block | [`strike.toggle.keys(…)`, `code.toggle.keys(…)`, `codeBlock.set.keys(…)`](/docs/keymap/) |
 | `@` people and `#` channels | [`MentionMenu`](/docs/mention-menu/), [`completionSource.of(channels)`](/docs/autocomplete-menu/) |
 | `:smi` offers the shortest shortcode first, and a picker beside the text | [`emojiCompletions({ rank: "shortest" })`, `EmojiPickerButton`](/docs/emoji/) |
-| `⌘⇧U` opens an "Add link" dialog | [`LinkDialog`](/docs/link-popover/) |
+| `⌘⇧U` opens an "Add link" dialog | [`linkPopover.edit.keys(…)`](/docs/keymap/), [`LinkDialog`](/docs/link-popover/) |
 | Files wait under the text | [`composer({ attachments: true })`, `MessageComposer.Attach`](/docs/message-composer/) |
 | Backspace after a mention turns it back into text | [`mentions.unmentionBackward`](/docs/mention-menu/) |
 | ↑ in the empty box edits your last message | [`composer.editLastOnArrowUp()`](/docs/message-composer/) |

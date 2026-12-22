@@ -1,12 +1,11 @@
 import { EmojiProvider, type Frequents } from "emoji-components";
 import * as React from "react";
-import { palette } from "@/components/ui/color-palette";
-import { StylePortal } from "@/components/ui/style-portal";
+import { palette, StylePortal } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
 import { notionPalette } from "@/registry/blocks/notion-page/notion-data";
 import type { StyleId } from "./style";
 
-export { lightDark as ld } from "@/components/ui/style-portal";
+export { lightDark as ld } from "@/components/ui/color-palette";
 
 /** Each style's colors for text and backgrounds: Notion's own, the registry's nine for the rest. */
 export const PALETTES: Record<StyleId, typeof palette> = { notion: notionPalette, linear: palette, slack: palette, claude: palette, chatgpt: palette };

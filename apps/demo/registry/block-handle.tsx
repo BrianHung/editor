@@ -7,8 +7,7 @@ import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@e
 import { useEditorState, useExtension, usePortalContainer, useTextDirection, usePhrase } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
-import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState } from "@/components/ui/block-menu-state";
-import { useMoveTo } from "@/components/ui/block-menu-sections";
+import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState, useMoveTo } from "@/components/ui/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/lib/editor-icons";

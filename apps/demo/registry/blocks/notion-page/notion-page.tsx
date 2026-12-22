@@ -35,7 +35,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageAppearanceItems, PageHeader } from "@/components/ui/page-header";
 import { PageOutline } from "@/components/ui/page-outline";
 import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
-import { StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/color-palette";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

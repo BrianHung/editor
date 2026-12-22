@@ -39,7 +39,7 @@ export interface LinkSuggestion {
  * The link at the cursor, in `EditorPopoverContent` under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
- * shadcn's popover colours. Needs link; adds linkPopover while mounted.
+ * shadcn's popover colors. Needs link; adds linkPopover while mounted.
  *
  * Given `suggestions`, the field has a list under it ("Recents", a heading until a search), narrowed by the typed title, and an
  * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
@@ -69,7 +69,7 @@ export interface ToolbarLinkFieldProps extends Omit<ComponentProps<"div">, "chil
 /**
  * The selection toolbar turned into the link's field (`linkPopover.editorHost`): wrap the toolbar's buttons
  * in it, and its Link button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather
- * than opening the popover. Enter links the text, Escape or back returns to the buttons. In shadcn's popover colours.
+ * than opening the popover. Enter links the text, Escape or back returns to the buttons. In shadcn's popover colors.
  */
 export function ToolbarLinkField({ children, ...props }: ToolbarLinkFieldProps) {
   useExtension(holdsLinkField);

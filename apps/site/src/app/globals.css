@@ -28,3 +28,19 @@ nav[aria-label="Docs"] a {
   padding-block: 5px;
   line-height: 1.25;
 }
+
+/* The page's highlight in the editor's selection tint, so selected text on the docs reads as it does
+   in the editor: --primary's hue, or blue where --primary is gray. */
+@layer base {
+  ::selection {
+    background: var(--editor-selected);
+  }
+}
+
+/* On a phone a preview's Copy button grows to a 40px target, over the code's first line: the code
+   starts below it. */
+@media (width < 40rem) {
+  [data-slot="preview"] + div pre {
+    padding-top: 3rem;
+  }
+}

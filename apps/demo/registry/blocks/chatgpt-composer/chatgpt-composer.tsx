@@ -32,7 +32,7 @@ import {
 import { guessLanguage } from "@/components/guess-language";
 import { message, MessageComposer, useFilePicker } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
-import { StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/color-palette";
 import {
   chatgptMentionChips,
   ChatGPTMenus,

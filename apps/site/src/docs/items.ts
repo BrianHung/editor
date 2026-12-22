@@ -2,10 +2,8 @@
 // it has one (`page#section`); any other item's page is `/docs/<item>/`. check-usage holds each to a
 // page and section that exist.
 export const DOC_FOR_ITEM: Record<string, string> = {
-  "autocomplete-menu-state": "autocomplete-menu",
   "autocomplete-row": "autocomplete-menu",
   "block-menu-sections": "block-menu",
-  "block-menu-state": "block-menu",
   "chat-thread": "recipes",
   "chatgpt-composer": "recipes",
   "claude-composer": "recipes",
@@ -18,7 +16,6 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "notion-page": "recipes",
   "sample-data": "recipes",
   "slack-composer": "recipes",
-  "style-portal": "recipes",
   "user-avatar": "recipes",
   "code-language-menu": "code-block",
   "column-controls": "columns",
@@ -41,7 +38,6 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   init: "installation",
   "link-preview": "link-popover",
   "math-editor": "math",
-  "menu-placement": "autocomplete-menu",
   "mock-chat-transport": "ai-chat",
   "page-outline": "table-of-contents",
   "page-preview": "link-popover",
@@ -53,4 +49,4 @@ export const DOC_FOR_ITEM: Record<string, string> = {
 };
 
 // Items other items install, with no page of their own, as shadcn's `lib/utils` has none.
-export const PLUMBING = new Set(["init", "menu-placement", "autocomplete-menu-state", "block-menu-state", "style-portal", "sample-data", "guess-language"]);
+export const PLUMBING = new Set(["init", "sample-data", "guess-language"]);

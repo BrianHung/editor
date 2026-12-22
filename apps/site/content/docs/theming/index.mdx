@@ -22,7 +22,7 @@ The parts read these variables, each with a neutral fallback for apps without sh
 
 ## The editor's own tokens
 
-A token is one of the editor's own CSS variables, `--editor-*`, for what shadcn has no variable for: typeface, text size, block spacing, icon and row sizes. The thirty or so tokens are in `@editor-components/react/tokens.css`, in the lowest layer, so your values win. Set one on `:root`, or on an element to change it there only:
+A token is one of the editor's own CSS variables, `--editor-*`, for what shadcn has no variable for: typeface, text size, block spacing, icon and row sizes. Their defaults are in `@editor-components/react/tokens.css`, in the lowest layer, so your values win. Set one on `:root`, or on an element to change it there only:
 
 ```css
 .compact-editor {

@@ -528,7 +528,7 @@ block that imitates one.**
 *Ours:* `message-composer`, `color-menu`, `block-menu`. Under `blocks/` only: `chatgpt-composer`.
 
 **R35. A CSS token is `--editor-<component>-<property>`, and only a size or spacing shadcn/ui has
-no variable for. Colours, borders, corners and shadows are shadcn's variables, read directly.**
+no variable for. Colors, borders, corners and shadows are shadcn's variables, read directly.**
 *Because:* CodeMirror puts every class under `cm-` and Wordgard under `wg-`: one prefix per library,
 so nothing leaks into or out of a host. We use variables instead of scoped CSS-in-JS (see
 from-codemirror-and-wordgard.md), so the prefix goes on the variable.

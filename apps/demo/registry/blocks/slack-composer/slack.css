@@ -2667,3 +2667,17 @@
     }
   }
 }
+@layer editor-components.autocomplete {
+  @scope (.style-slack) {
+    /* Slack draws no chip behind the `/`, `@` or `:` being typed. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
+      margin-inline: 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
+      color: inherit;
+    }
+  }
+}

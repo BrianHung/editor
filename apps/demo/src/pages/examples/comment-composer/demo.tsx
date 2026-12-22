@@ -12,7 +12,7 @@ import { message } from "@/components/message-composer";
 import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { people } from "@/components/sample-data";
-import { StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/color-palette";
 
 const mentionable: Mentionable[] = [
   ...people.slice(0, 3),
