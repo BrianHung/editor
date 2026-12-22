@@ -1,7 +1,7 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { type Command, Facet, facetValue, phrase, type Phrases, phrases } from "@editor-components/core";
-import { textBlockType } from "./turn-into";
+import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/schema";
 
 export { setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";

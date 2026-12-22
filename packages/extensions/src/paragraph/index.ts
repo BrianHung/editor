@@ -1,7 +1,7 @@
 import type { NodeSpec } from "prosemirror-model";
 import { type Command, keymap, nodeSpecs, Prec, union, type Extension } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType } from "../block-types";
-import { textBlockType } from "../block-types/turn-into";
+import { textBlockType } from "../utils/text-block";
 import { markdownRules } from "@editor-components/markdown/rules";
 import { inAutolink } from "../utils/markdown";
 
