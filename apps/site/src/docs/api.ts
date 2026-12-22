@@ -77,8 +77,8 @@ export const extensionParts: [string, string][] = [
 
 export const extensionPoints: [string, string][] = [
   [
-    "Facet.define<Input, Output>({ combine, enables })",
-    "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration; `facet.compute(deps, (ctx) => …)` adds an input computed from other facets' values.",
+    "Facet.define<Input, Output>({ combine, compare, enables })",
+    "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration; `facet.compute(deps, (ctx) => …)` adds an input computed from other facets' values, and from a plugin's state when `deps` names its key (`ctx.plugin(key)`). `compare` says when a value combined again is the same.",
   ],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   [
@@ -396,6 +396,11 @@ export const featureCommands: string[][] = [
   ["`insertMathInline`", "`@editor-components/math`", "⌘⌥E: the selected text as an inline equation"],
   ["`toggleHighlight`", "`@editor-components/extensions/color`", "⌘⇧H: a background, `color`'s `highlight`"],
   ["`focusToolbar`", "`@editor-components/toolbar`", "Alt+F10: into the toolbar over the selection"],
+  ["`heading.toggle({ level })`", "`@editor-components/extensions/heading`", "⌘⌥1 to ⌘⌥4: a heading of that level, one named command per level"],
+  ["`paragraph.set`", "`@editor-components/extensions/paragraph`", "⌘⌥0: back to text"],
+  ["`flatList.toggle({ kind })`", "`@editor-components/extensions/flat-list`", "⌘⇧8, ⌘⇧7: a bulleted or numbered item; a to-do and a toggle have no key"],
+  ["`find.open`, `find.next`, `find.prev`, `find.close`", "`@editor-components/find`", "⌘F, ⌘G, ⇧⌘G, Escape"],
+  ["`blockSelection.toggle`, `.selectAll`, `.moveUp`, `.extendUp`", "`@editor-components/block-selection`", "Escape, ⌘A, ↑ and ↓, ⇧↑ and ⇧↓"],
 ];
 
 export const keymapRecipes: string[][] = [

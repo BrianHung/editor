@@ -1133,3 +1133,62 @@ the published types' cross-package imports.
 
 - **One import path per extension** (`/bold`, `/gap-cursor`): they tree-shake, and they are what
   people expect from Tiptap. The rubric's C7 median leaves those files out.
+
+### Freeze round: the last names, named shortcuts, an owned undo grouping
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| markdown | `markdownRules` | `markdownRule` | One rule per input, so singular (naming R12). `RECORD_FACETS` no longer lists it. |
+| core | `ResolvedExtension`, `ResolveExtensionOptions` in the root | in `@editor-components/core/binding`, beside `resolveExtension` | One entry for the function and its types. `/binding` is the one the ProseMirror guide already imports `dispatchTransaction` from, so the path without React stays one import line. |
+| extensions (heading) | `heading.toggle({ level })` returned a plain command; ⌘⌥1… a plain keymap | the same call returns one `Command.Named` per level (`toggleHeading1`…), whose keys `.keys()` moves | Every shortcut is a named command (api-conventions, Commands), so `heading.toggle({ level: 4 }).keys([])` frees ⌘⌥4. |
+| extensions (paragraph) | `paragraph.set`, a plain command; ⌘⌥0 a plain keymap | `paragraph.set`, a named command (`setParagraph`) | Same rule. |
+| extensions (flat-list) | `toggleList({ kind })`, a free export; ⌘⇧8 and ⌘⇧7 a plain keymap | `flatList.toggle({ kind })`, one named command per kind | Commands are members (R4), and the keys move with `.keys()`. |
+| find | `find.open`, `find.next`, `find.prev`, `find.close` plain commands; ⌘F, ⌘G, ⇧⌘G and Escape a plain keymap | named commands (`openFind`, `findNext`, `findPrev`, `closeFind`) | Same rule. |
+| block-selection | Escape, ⌘A, ↑, ↓, ⇧↑, ⇧↓ in plain keymaps | `blockSelection.toggle`, `.selectAll`, `.moveUp`, `.moveDown`, `.extendUp`, `.extendDown`, named commands | Accessibility says every key in its tables runs a named command. |
+| extensions (block types) | `BlockType.keys`, a string beside the binding | also `BlockType.command`; `blockTypesOf` gives `keys` as the command is bound in that editor | A menu shows a rebinding, not the default. |
+| extensions (history) | `history.join` handed prosemirror-history a transaction whose `getMeta` pretended to be `"appendedTransaction"` | prosemirror-history records its events; a plugin of ours groups them into undo steps, and an undo takes a step's events in one transaction | No upstream meta is faked. `docs/upstream/prosemirror-history-join.md` stays the proposal for doing it upstream. |
+| core | `Facet.Spec` without `compare`; `compute` from facets only | `compare(a, b)`; `compute` takes plugin keys among its deps (`ctx.plugin(key)`), and then follows that plugin's state as `from` does | CodeMirror's `compare` and `compute([field])`. Both additive. |
+| extensions (color) | its commands exported from `color.ts` though reached only as `color` members | not exported | One way to reach each: `color.setColor`. |
+
+Module shape (C7): core and extensions have 28 files, median 206 lines (31 files, 170 before); all
+packages 219 files, median 142 (225, 130). The Text block type and the title helpers live in
+`block-types`; `collapsibleList` and `color` are their entries; `useCompletionList` joins
+`useAutocomplete`, and the emoji hooks join `EmojiPicker`. Core's shared names are `@internal` at
+their declarations as well as on the root's export statements, which the types' bundler needs: 65
+tags in src, 31 before.
+
+#### Kept
+
+- **Hooks beside a part namespace** (`use-find.ts` beside `parts.tsx`): `export * as Find from
+  "./parts"` takes every export of its module, so a hook merged in would become `Find.useFind`.
+- **`diagnostic-codes.ts`**: `check-diagnostics --write` writes it.
+- **Block handle's ⌘⌃L** (copy a link to the block): bound by the registry's block menu, not a
+  package, so it is the app's keymap.
+
+## Frozen surface
+
+The public API at the freeze. A name below changes only with a major version. Everything marked
+`@internal`, and every module no `exports` entry names, is not API.
+
+- **core** (`@editor-components/core`): `Facet` (`define`, `of`, `compute`, `from`,
+  `combineConfig`), `Prec`, `Compartment`, `Effect`, `Command` (`define`, `sequence`, `keysOf`,
+  `Named`), `ViewPlugin`, `requestMeasure`, `union`, `facetValue`; the built-in facets `nodeSpecs`,
+  `markSpecs`, `nodeAttr`, `nodeViews`, `plugin`, `keymap`, `inputRule`, `correction`,
+  `dispatchFilter`, `transactionListener`, `onEffect`, `phrases` with `phrase`, `announce`;
+  `createState`, `parseContent`, `setContent`, `mode`, `modeOf`, `setMode`; the named commands
+  `enter`, `deleteBackward`, `deleteForward`, `undo`, `redo`, `indent`, `outdent`; the commands over
+  types (`toggleMark`, `setBlockType`, `toggleBlockType`, `toggleWrap`, `insertNode`,
+  `clearFormatting`, `isActive`); `attrsReader`; the diagnostic types. `/binding`: everything for code
+  that binds a view to a state or a replica, `resolveExtension` with `ResolvedExtension` and
+  `ResolveExtensionOptions` among it. `/serialize`.
+- **Features**: one bare-noun function per entry (`heading()`, `history()`, `find()`), with its
+  commands, readers, effects and Markdown rules as members (`heading.toggle`, `history.join`,
+  `find.open`, `bold.markdown`). Every shortcut a feature binds is a member that is a
+  `Command.Named`, moved with `.keys(keys)`.
+- **Facets** are named for one input (`markdownRule`, `completionSource`); plural only for a record
+  keyed by name (`nodeSpecs`, `markSpecs`, `nodeViews`, `nodeComponents`, `markComponents`,
+  `phrases`).
+- **React**: per package, a part namespace (`Find`, `BlockHandle`, `Composer`), the `use<Part>` hook
+  it is built from, and the views of its nodes; `@editor-components/react`'s `Editor` parts and hooks.
+- **Counts**: 313 names in 329 entry exports (`count-exports`); core 69: the root 44, `/binding` 23,
+  `/serialize` 2.
