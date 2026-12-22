@@ -24,8 +24,9 @@ const groups = (page: Page, menu: string) =>
     .getByRole("group")
     .evaluateAll((els) => els.map((el) => el.querySelector("[data-slot=autocomplete-group-label]")?.textContent));
 
-test("a / pick logs nothing to the console", { tag: "@landing" }, async ({ page }) => {
-  // A pick closes the menu inside its own dispatch; nothing it does then may warn (React's flushSync in a lifecycle).
+test("a / pick and the block menu log nothing", { tag: "@landing" }, async ({ page }) => {
+  // A pick closes the menu inside its own dispatch, and the block menu's lists come and go as it
+  // opens; nothing either does then may warn (React's flushSync in a lifecycle).
   const logged: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "warning" || message.type() === "error") logged.push(message.text());
@@ -41,6 +42,15 @@ test("a / pick logs nothing to the console", { tag: "@landing" }, async ({ page 
   await expect(page.getByRole("listbox", { name: "Blocks" })).toBeHidden();
   await page.keyboard.type("Picked");
   await expect(text.locator("h2", { hasText: "Picked" })).toBeVisible();
+  await text.locator(":scope > p").first().hover();
+  await page.getByRole("button", { name: "Block options" }).first().click();
+  const menu = page.locator("[data-menu=block]");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
   expect(logged).toEqual([]);
 });
 
