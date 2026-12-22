@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const lineEnd = process.platform === "darwin" ? "Meta+ArrowRight" : "End";
 
-test("Markdown in and out of the page", async ({ page, browserName }) => {
+test("Markdown in and out of the page", { tag: "@landing" }, async ({ page, browserName }) => {
   // Markdown in and out: the page reads as Markdown as it changes, pasted Markdown becomes blocks, and a copy is Markdown
   await page.goto("/examples/markdown/");
   const text = page.getByLabel("Markdown demo");

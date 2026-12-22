@@ -54,7 +54,7 @@ test("after a line menu closes, a click places the cursor", async ({ page }) => 
   await expect(table.locator("td").first()).toHaveText("first");
 });
 
-test("the row bar adds rows in one undo step", async ({ page }) => {
+test("the row bar adds rows in one undo step", { tag: "@landing" }, async ({ page }) => {
   // dragging the row bar adds rows as it goes, one undo takes them back, and the controls still work after
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

@@ -226,7 +226,8 @@ test("a code block's Copy copies its code with no view", async () => {
   expect(container.querySelector("[data-slot=code-copy]")?.hasAttribute("data-copied")).toBe(true);
 });
 
-test("streaming 5,000 tokens redraws only the open block", () => {
+// 1,500 tokens: the redraws grow with the square of the reply, and 120 blocks show any one redrawn.
+test("streaming 1,500 tokens redraws only the open block", () => {
   const block = (i: number) =>
     i % 3 === 0
       ? `Paragraph ${i} with **bold**, \`code\` and a [link](https://example.com/${i}).\n\n`
@@ -234,8 +235,8 @@ test("streaming 5,000 tokens redraws only the open block", () => {
         ? `- item ${i}\n- another, *emphasised*\n\n`
         : `\`\`\`ts\nconst x${i} = ${i};\nconsole.log(x${i});\n\`\`\`\n\n`;
   let reply = "";
-  for (let i = 0; reply.length < 5000 * 4; i++) reply += block(i);
-  reply = reply.slice(0, 5000 * 4);
+  for (let i = 0; reply.length < 1500 * 4; i++) reply += block(i);
+  reply = reply.slice(0, 1500 * 4);
   const shown = (markdown: string, streaming = true) => (
     <Message.Root extension={extension} markdown={markdown} streaming={streaming}>
       <Message.Content />
@@ -249,12 +250,12 @@ test("streaming 5,000 tokens redraws only the open block", () => {
     // The blocks finished by halfway, all but the one being written.
     if (at === half) written = [...content(container).children].slice(0, -1);
   }
-  expect(written.length).toBeGreaterThan(150);
+  expect(written.length).toBeGreaterThan(45);
   // Each is still the element it was drawn as: nothing redrew it as the rest came.
   const kept = [...content(container).children].slice(0, written.length);
   expect(kept.filter((block, i) => block !== written[i])).toEqual([]);
   act(() => rerender(shown(reply, false)));
-  expect(content(container).childElementCount).toBeGreaterThan(300);
+  expect(content(container).childElementCount).toBeGreaterThan(90);
 }, 60_000);
 
 /** The message as its extension's Markdown writes it, for a test to read. */

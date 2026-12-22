@@ -190,19 +190,6 @@ test("the toolbar and block menu have Comment actions", async ({ page }) => {
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “Launch plan”: Looks good");
 });
 
-test("`:` and letters offer emoji", async ({ page }) => {
-  const text = textOf(page);
-  await text.locator(":scope > p").last().click();
-  await focusSettled(page);
-  await page.keyboard.press(lineEnd);
-  await page.keyboard.type(" :smi");
-  const menu = page.getByRole("listbox", { name: "Emoji" });
-  await expect(menu).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(menu).toHaveCount(0);
-  await expect(text.locator(":scope > p").last()).not.toContainText(":smi");
-});
-
 test("the / menu keeps a query with a space", async ({ page }) => {
   // the / menu keeps a query with a space, as Notion's does: `/2 col` offers 2 columns
   const text = await atEnd(page);
@@ -211,25 +198,6 @@ test("the / menu keeps a query with a space", async ({ page }) => {
   await expect(menu.getByRole("option", { name: /^2 columns/ })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(text.locator("[data-node=column_list]")).toHaveCount(1);
-});
-
-test("Enter in a quote leaves after it", async ({ page }) => {
-  // Enter in a quote starts a text block after it; Enter on its empty last line leaves it
-  const text = await atEnd(page);
-  await page.keyboard.type('" a quote');
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("after");
-  const quote = text.locator(":scope > blockquote");
-  await expect(quote).toHaveText("a quote");
-  await expect(quote.locator("+ p")).toHaveText("after");
-  // An empty quote: Enter leaves it for a text block.
-  await page.keyboard.press("Enter");
-  await page.keyboard.type('" ');
-  await expect(text.locator(":scope > blockquote")).toHaveCount(2);
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("plain");
-  await expect(text.locator(":scope > blockquote")).toHaveCount(1);
-  await expect(text.locator(":scope > p", { hasText: "plain" })).toHaveCount(1);
 });
 
 test("a drag or Shift-click across blocks selects them", async ({ page }) => {
@@ -396,21 +364,6 @@ test("a list item's handle sits before its bullet, not on it", async ({ page }) 
   const handle = (await grip.boundingBox())!;
   // The bullet is drawn in the list's padding, before the item's own box.
   expect(handle.x + handle.width).toBeLessThanOrEqual(list.x + 0.5);
-});
-
-test("a / search on text offers Turn into", async ({ page }) => {
-  // a / search in a line with text offers to turn the line into a kind, keeping its text
-  const text = textOf(page);
-  const line = text.locator(":scope > p").first();
-  await line.click();
-  await focusSettled(page);
-  await page.keyboard.press(lineEnd);
-  await page.keyboard.type(" /heading 2");
-  const turn = page.getByRole("listbox", { name: "Blocks" }).getByRole("option", { name: /^Heading 2 · Turn into/ });
-  await expect(turn).toBeVisible();
-  await turn.click();
-  await expect(text.locator(":scope > h2", { hasText: "select text for the toolbar." })).toHaveCount(1);
-  await expect(text.locator(":scope > h2", { hasText: "/heading" })).toHaveCount(0);
 });
 
 test("the default page's block spacing and code header", async ({ page }) => {

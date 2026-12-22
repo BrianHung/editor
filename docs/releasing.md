@@ -58,6 +58,7 @@ This publishes nothing and changes nothing you commit. Work in a throwaway copy,
 ```bash
 cp -cR editor /tmp/editor-rehearsal     # macOS clone; node_modules comes along, its links stay inside
 cd /tmp/editor-rehearsal
+npm run verify:release                  # the full matrix: every browser, the long fuzz, the site, every install
 npx changeset version                   # versions and changelogs, as the version pull request would
 npm run build:packages
 npm run check:exports
@@ -68,7 +69,8 @@ npm run release:dry-run                 # npm publish --dry-run for each package
 ```
 
 Every package should print `ready`. `check:pack` also runs in `npm run verify` and in CI, on the
-unversioned packages.
+unversioned packages. `npm run verify:release` is the release's gate: nothing is published from a
+commit it hasn't passed on (docs/testing.md).
 
 ## Once: set up npm and GitHub
 

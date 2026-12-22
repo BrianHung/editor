@@ -12,7 +12,7 @@ async function lastStep(page: Page, guide: string, label: string): Promise<Locat
   return text;
 }
 
-test("page guide: Markdown, /, toolbar, @, comments, words", async ({ page }) => {
+test("page guide: Markdown, /, toolbar, @, comments, words", { tag: "@landing" }, async ({ page }) => {
   const text = await lastStep(page, "doc-editor", "Page text");
   await text.locator("p").last().click();
 
@@ -49,7 +49,7 @@ test("page guide: Markdown, /, toolbar, @, comments, words", async ({ page }) =>
   await expect(page.getByRole("dialog", { name: "Comments" }).getByRole("article")).toHaveText([/Which Friday\?/]);
 });
 
-test("channel box guide: send, format, mentions, link, edit", async ({ page }) => {
+test("channel box guide: send, format, mentions, link, edit", { tag: "@landing" }, async ({ page }) => {
   const box = await lastStep(page, "chat-composer", "Message #general");
   await box.click();
   const sent = page.locator("[data-slot=message]");
@@ -100,7 +100,7 @@ test("channel box guide: send, format, mentions, link, edit", async ({ page }) =
   await expect(sent.last()).toContainText("docs!");
 });
 
-test("issue guide: quotes, code, toolbar, keys, @, comment", async ({ page }) => {
+test("issue guide: quotes, code, toolbar, keys, @, comment", { tag: "@landing" }, async ({ page }) => {
   const text = await lastStep(page, "issue-editor", "Issue description");
   await text.locator(":scope > p").last().click();
 
@@ -143,7 +143,7 @@ test("issue guide: quotes, code, toolbar, keys, @, comment", async ({ page }) =>
   await expect(page.getByRole("article", { name: "Comment" })).toHaveText("Looks good\nShip it");
 });
 
-test("prompt box guide: marks, / skills, paste, stop, ↑", async ({ page }) => {
+test("prompt box guide: marks, / skills, paste, stop, ↑", { tag: "@landing" }, async ({ page }) => {
   const box = await lastStep(page, "prompt-box", "How can I help you today?");
   await box.click();
 

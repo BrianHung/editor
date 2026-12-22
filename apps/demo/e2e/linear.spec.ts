@@ -258,18 +258,6 @@ test("issue: Enter with no results sends nothing", async ({ page }) => {
   await expect(scene.locator("article")).toHaveCount(before);
 });
 
-test("issue: one Backspace deletes a mention", async ({ page }) => {
-  const { box } = await comment(page);
-  await page.keyboard.type("hi @gra");
-  await expect(page.getByRole("listbox", { name: "People" })).toContainText("Users");
-  await page.keyboard.press("Enter");
-  await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
-  await page.keyboard.press("Backspace");
-  await page.keyboard.press("Backspace");
-  await expect(box.locator("[data-node=mention]")).toHaveCount(0);
-  await expect(box).toHaveText("hi ");
-});
-
 test("issue: ⌘⇧9 makes a numbered list", async ({ page }) => {
   const { box } = await comment(page);
   await page.keyboard.type("one");

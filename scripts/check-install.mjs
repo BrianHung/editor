@@ -16,7 +16,9 @@
 // - Recipes: each app recreation (`notion-page`, `slack-composer`, …) added alone to a fresh app with
 //   npm, as its docs page says, then a page that renders it type-checked and built.
 // The @editor-components packages come from the tarballs (npm `overrides`); everything else from npm.
-// `--keep` leaves the apps in place and prints where; `--only <app>` checks one of them.
+// `--keep` leaves the apps in place and prints where; `--only <app>` checks one of them; `--quick`,
+// the landing gate's, checks the Components app alone: npm, the page editor's items, type-checked.
+// Package managers cache where scripts/caches.mjs says.
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -24,9 +26,13 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { promisify } from "node:util";
 import { publicPackages, publishedManifest, root } from "./manifest.mjs";
+import { cacheEnv } from "./caches.mjs";
+
+Object.assign(process.env, cacheEnv());
 
 const keep = process.argv.includes("--keep");
-const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+const quick = process.argv.includes("--quick");
+const only = quick ? "components" : process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -127,12 +133,22 @@ function layered(dir) {
     throw new Error(`${dir}: the CSS's layers are ${order.join(", ")}; the editor's must be after base and before utilities`);
 }
 
-const work = mkdtempSync(join(tmpdir(), "editor-install-"));
+// The quick check keeps its app between runs, in node_modules/.cache: only our packages, and the
+// lockfile that pins their tarballs, are installed afresh, as removing and reinstalling three hundred
+// others took most of its time. The full check starts from nothing.
+const quickWork = join(root, "node_modules/.cache/check-install-quick");
+if (quick)
+  for (const stale of ["packs", "components/package-lock.json", "components/node_modules/@editor-components"])
+    rmSync(join(quickWork, stale), { recursive: true, force: true });
+const work = quick ? (mkdirSync(quickWork, { recursive: true }), quickWork) : mkdtempSync(join(tmpdir(), "editor-install-"));
 try {
   // The tarballs, each with the manifest it is published with.
   const tarballs = {};
   const packs = join(work, "packs");
+  // The quick check packs only what its one app installs.
+  const packing = quick ? ourPackages(pageEditorPackages()) : null;
   for (const { dir, manifest } of publicPackages()) {
+    if (packing && !packing.has(manifest.name)) continue;
     const out = join(packs, manifest.name.split("/")[1]);
     mkdirSync(out, { recursive: true });
     const [packed] = JSON.parse(execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", out], { cwd: dir, encoding: "utf8" }));
@@ -201,12 +217,14 @@ try {
   }
   const install = (name, dir, pm = "npm") => {
     console.log(`\n${name}: installing with ${pm}`);
-    run(pm, pm === "npm" ? ["install", "--no-audit", "--no-fund", "--loglevel=error"] : ["install"], dir);
+    // The quick check trusts the cache's package metadata; the full one asks the registry, as a new app would.
+    run(pm, pm === "npm" ? ["install", "--no-audit", "--no-fund", "--loglevel=error", ...(quick ? ["--prefer-offline"] : [])] : ["install"], dir);
   };
+  // The quick check type-checks; the full one builds too, and checks the built CSS's layers.
   const build = (name, dir) => {
-    console.log(`${name}: type-checking and building`);
+    console.log(`${name}: type-checking${quick ? "" : " and building"}`);
     run("npx", ["tsc", "-p", "."], dir);
-    run("npx", ["vite", "build", "--logLevel", "error"], dir);
+    if (!quick) run("npx", ["vite", "build", "--logLevel", "error"], dir);
   };
   /**
    * The registry as the site serves it, on localhost, with our packages as this release's tarballs,
@@ -274,7 +292,9 @@ try {
         ),
         // pnpm reads its overrides here, and runs only the build scripts it is allowed to.
         ...(pm === "pnpm" && {
-          "pnpm-workspace.yaml": `allowBuilds:\n  esbuild: true\noverrides:\n${Object.entries(tarball)
+          "pnpm-workspace.yaml": `${process.env.PNPM_STORE_DIR ? `storeDir: ${JSON.stringify(process.env.PNPM_STORE_DIR)}\n` : ""}allowBuilds:\n  esbuild: true\noverrides:\n${Object.entries(
+            tarball,
+          )
             .map(([n, t]) => `  "${n}": "${t}"\n`)
             .join("")}`,
         }),
@@ -293,6 +313,21 @@ try {
       ...(item.dependencies ?? []).map((dep) => spec(dep)[0]),
       ...(item.registryDependencies ?? []).filter((dep) => dep.startsWith("@editor/")).flatMap((dep) => itemPackages(dep.slice("@editor/".length), seen)),
     ];
+  }
+
+  /** The packages the page editor's registry items, and the items they need, list in their `dependencies`. */
+  function pageEditorPackages() {
+    const names = new Set();
+    const seen = new Set();
+    const visit = (name) => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      const item = json(join(registry, `${name}.json`));
+      for (const dep of item.dependencies ?? []) names.add(dep.lastIndexOf("@") > 0 ? dep.slice(0, dep.lastIndexOf("@")) : dep);
+      for (const dep of item.registryDependencies ?? []) if (dep.startsWith("@editor/")) visit(dep.slice("@editor/".length));
+    };
+    visit("page-editor");
+    return names;
   }
 
   /**
@@ -431,7 +466,7 @@ try {
       });
       install("components", dir);
       build("components", dir);
-      layered(dir);
+      if (!quick) layered(dir);
     },
 
     // Registry: the shadcn CLI adding item after item from the `@editor` namespace
@@ -509,8 +544,8 @@ try {
   };
   if (only && !(only in checks)) throw new Error(`--only: no check ${only}; one of ${Object.keys(checks).join(", ")}`);
   for (const [name, check] of Object.entries(checks)) if (!only || only === name) await check();
-  console.log("\nThe documented quickstarts install, type-check and build.");
+  console.log(`\nThe documented quickstarts install, type-check${quick ? "" : " and build"}.`);
 } finally {
-  if (keep) console.log(`Left in ${work}`);
+  if (keep || quick) console.log(`Left in ${work}`);
   else rmSync(work, { recursive: true, force: true });
 }

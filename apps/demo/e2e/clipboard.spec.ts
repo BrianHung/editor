@@ -36,7 +36,7 @@ test("word processor lists paste nested without markers", async ({ page }) => {
   await expect(items.first()).not.toContainText("·");
 });
 
-test("an online document pastes with its formatting", async ({ page }) => {
+test("an online document pastes with its formatting", { tag: "@landing" }, async ({ page }) => {
   // a Google Doc pastes with its headings, marks, to-dos, table and code, and colors from the page's palette
   const text = await atEnd(page);
   await paste(text, { "text/html": fixture("google-docs/document.html"), "text/plain": fixture("google-docs/document.txt") });

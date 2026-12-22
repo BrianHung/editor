@@ -1,0 +1,9 @@
+{
+  // Every package's sources and tests as one program, for `npm run verify`: the packages import each
+  // other's sources, so thirty programs check core thirty times where one checks it once. Core is
+  // left to its own program, as its tests type a `ComponentTypes` that React's augmentation, in one
+  // program with the react package, would widen. `npm run verify:release` checks each package alone.
+  "extends": "./tsconfig.base.json",
+  "include": ["packages/*/src", "packages/*/test"],
+  "exclude": ["packages/core/test", "packages/test-utils/test"]
+}
