@@ -50,11 +50,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 | `@` people and dates | [`MentionMenu`](/docs/mention-menu/) |
 | `:` emoji | [`EmojiMenu`](/docs/emoji/) |
 | Toggles that fold any block, and Tab to nest in one | [`pageSetup({ lists: "flat" })`](/docs/toggle-heading/) |
-| `⌘⌥4` makes a to-do, `⌘⌥7` a toggle | [`Prec.high(keymap.of(…))`](/docs/keymap/) |
+| `⌘⌥4` makes a to-do, `⌘⌥7` a toggle | [`flatList.toggle({ kind }).keys(…)`](/docs/keymap/) |
 | Comments on text, with threads in the margin | [`comments()`](/docs/comments/), [`CommentPopover`](/docs/comment-composer/), [`CommentThreads`](/docs/comments/) |
 
 ## Notes
 
-- **`Prec.high` on the keymap.** The page binds `⌘⌥4` to Heading 4. When two extensions bind the same key, the higher precedence runs first. See [Keymap](/docs/keymap/).
+- **`.keys()` moves a command's keys.** Each block's shortcut is a named command, so `.keys(keys)` binds it to other keys in place of its own, and `.keys([])` unbinds it: Heading 4 gives up `⌘⌥4` for the to-do. See [Keymap](/docs/keymap/).
 - **Your app keeps the threads.** `comments()` anchors the commented text through edits, and `post` stores each thread by comment id. See [Comments](/docs/comments/).
 - **Other languages.** `phrases.of` maps the English text to yours. See [Translating the editor](/docs/translating/).

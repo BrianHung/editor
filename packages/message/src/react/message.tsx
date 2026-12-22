@@ -2,7 +2,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { createState, type Extension, facetValue, parseContent, editorError } from "@editor-components/core";
 
 import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "@editor-components/markdown";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 import { copyOf } from "@editor-components/message";
 import { Editor, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
@@ -51,7 +51,7 @@ function madeFor(extension: Extension): Made {
   let found = made.get(extension);
   if (!found) {
     const state = createState(extension);
-    found = { schema: state.schema, markdown: facetValue(state, markdownRules).length ? markdownOf(state) : null };
+    found = { schema: state.schema, markdown: facetValue(state, markdownRule).length ? markdownOf(state) : null };
     made.set(extension, found);
   }
   return found;

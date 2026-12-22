@@ -1,4 +1,4 @@
-import { deleteBackward, deleteForward, Effect, enter, keymap, plugin, Prec, union, changedMapping } from "@editor-components/core";
+import { Command, deleteBackward, deleteForward, Effect, enter, plugin, Prec, union, changedMapping } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
@@ -20,6 +20,19 @@ import { marquee, selectAcrossBlocks, shiftClick } from "./marquee";
 
 export { keepBlockSelection } from "./commands";
 export { BlockSelection, isBlockSelection } from "./selection";
+
+const moveUp = Command.define({ name: "moveBlockSelectionUp", keys: ["ArrowUp"], prec: Prec.high, fallback: moveBlockSelection(-1) });
+const moveDown = Command.define({ name: "moveBlockSelectionDown", keys: ["ArrowDown"], prec: Prec.high, fallback: moveBlockSelection(1) });
+const extendUp = Command.define({ name: "extendBlockSelectionUp", keys: ["Shift-ArrowUp"], prec: Prec.high, fallback: extendBlockSelection(-1) });
+const extendDown = Command.define({ name: "extendBlockSelectionDown", keys: ["Shift-ArrowDown"], prec: Prec.high, fallback: extendBlockSelection(1) });
+const selectAll = Command.define({ name: "selectAllBlocks", keys: ["Mod-a"], prec: Prec.default, fallback: selectAllBlocks });
+// Low, so an open menu, find or an equation takes Escape first.
+const toggle = Command.define({
+  name: "toggleBlockSelection",
+  keys: ["Escape"],
+  prec: Prec.low,
+  fallback: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view),
+});
 
 /** Options for `blockSelection`. */
 export interface BlockSelectionOptions {
@@ -112,18 +125,28 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         },
       }),
     ),
-    Prec.high(
-      keymap.of({
-        ArrowUp: moveBlockSelection(-1),
-        ArrowDown: moveBlockSelection(1),
-        "Shift-ArrowUp": extendBlockSelection(-1),
-        "Shift-ArrowDown": extendBlockSelection(1),
-      }),
-    ),
+    union(moveUp.keymap, moveDown.keymap, extendUp.keymap, extendDown.keymap),
     Prec.high(union(enter.handler.of(editBlockSelection), deleteBackward.handler.of(deleteBlockSelection), deleteForward.handler.of(deleteBlockSelection))),
-    keymap.of({ "Mod-a": selectAllBlocks }),
+    selectAll.keymap,
     announce ? announceCount : union(),
-    // Last, so an open menu, find or an equation takes Escape first.
-    Prec.low(keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) })),
+    toggle.keymap,
   );
 }
+
+/** Select the block above the selected blocks (↑). Move it with `blockSelection.moveUp.keys(keys)`. */
+blockSelection.moveUp = moveUp;
+
+/** Select the block below the selected blocks (↓). */
+blockSelection.moveDown = moveDown;
+
+/** Grow or shrink the selected blocks upward (⇧↑). */
+blockSelection.extendUp = extendUp;
+
+/** Grow or shrink the selected blocks downward (⇧↓). */
+blockSelection.extendDown = extendDown;
+
+/** Select every block (⌘A), once the block's text is all selected. */
+blockSelection.selectAll = selectAll;
+
+/** Select the block with the cursor, or the blocks the selection is in, or put the cursor back when blocks are selected (Escape). */
+blockSelection.toggle = toggle;

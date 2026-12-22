@@ -304,7 +304,7 @@ of attributes) and ProseMirror's `nodeViews` prop (a record keyed by node name) 
 | `markSpecs` | a record of mark specs by name | `markSpecs.of({ strong: spec })` |
 | `nodeViews` | a record of node views by name | `nodeViews.of({ table: (node) => new TableView(node) })` |
 | `nodeComponents`, `markComponents` | a record of components by name | `nodeComponents.of({ image: ImageView })` |
-| `markdownRules` | a record of rules by node, mark and token name | `markdownRules.of({ nodes, tokens })` |
+| `markdownRule` | one rule (nodes, marks and tokens it reads and writes) | `markdownRule.of({ nodes, tokens })` |
 | `keymap` | one keymap (a record of keys) | `keymap.of({ "Mod-b": bold.toggle })` |
 | `inputRule` | one rule (or the rules one call makes) | `inputRule.of(rule)` |
 | `nodeAttr` | one attribute on some node types | `nodeAttr.of({ type: "*", attr: "id", ... })` |
@@ -347,9 +347,9 @@ second extension per format. A companion call that people must remember (`define
 beside `defineHeading()`) is the bug class this removes.
 *Ours:*
 
-- `heading()` includes `markdownRules.of({ ... })`. The rules are plain data and writer functions,
+- `heading()` includes `markdownRule.of({ ... })`. The rules are plain data and writer functions,
   so the root entry still never loads markdown-it. Only `markdown()` (from
-  `@editor-components/markdown`, which reads the facet) loads it. The `markdownRules` facet and the
+  `@editor-components/markdown`, which reads the facet) loads it. The `markdownRule` facet and the
   writer helpers move to an entry with no markdown-it import (`@editor-components/core` or
   `@editor-components/markdown/rules`).
 - `import { codeBlock } from "@editor-components/code-block/react"` is the root `codeBlock()` plus
@@ -664,7 +664,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineLoroCursors` | `loroCursors()` | packages/collaboration/src/loro.ts |  |
 | `defineLoroSync` | `loroSync()` | packages/collaboration/src/loro.ts |  |
 | `defineMarkComponents` | `markComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
-| `defineMarkdown` | `markdownRules.of({...})` | packages/markdown/src/rules.ts | The facet, in an entry without markdown-it (R16) |
+| `defineMarkdown` | `markdownRule.of({...})` | packages/markdown/src/rules.ts | The facet, in an entry without markdown-it (R16) |
 | `defineMarkdownCopy` | `markdownCopy()` | packages/markdown/src/markdown.ts | `markdown()` is `markdownCopy()` with `markdownPaste()` |
 | `defineMarkdownMarks` | `markdownMarks()` | packages/extensions/src/markdown-marks/index.ts |  |
 | `defineMarkdownPaste` | `markdownPaste()` | packages/markdown/src/markdown.ts |  |
@@ -737,10 +737,10 @@ Facets renamed by R12, beside the table above: `facets.nodes` becomes `nodeSpecs
 `inputRule`, `facets.nodeAttrs` becomes `nodeAttr` and `facets.dispatchFilters` becomes
 `dispatchFilter`. `transactionListeners` becomes `transactionListener`, `completionSources`
 becomes `completionSource`, `blockTypes` becomes `blockType`, `embedProviders` becomes
-`embedProvider`, `positionFinders` becomes `positionFinder`, `sendRules` becomes `sendRule`,
+`embedProvider`, `positionFinders` becomes `positionFinder`, `sendRules` becomes `sendRule`, `markdownRules` becomes `markdownRule`,
 `pasteLinkChoices` becomes `link.pasteChoice`, and `filePasteHandlers` and `fileDropHandlers`
-become `filePasteHandler` and `fileDropHandler`. `nodeViews`, `nodeComponents`, `markComponents`
-and `markdownRules` stay plural, because one input holds several things keyed by name. `facets.plugins`
+become `filePasteHandler` and `fileDropHandler`. `nodeViews`, `nodeComponents` and `markComponents`
+stay plural, because one input holds several things keyed by name. `facets.plugins`
 becomes `plugin` and `keptPositions` becomes `keptPosition`: one input is one plugin source and one
 list of positions, as one input to `keymap` is one keymap. `scripts/check-api.mjs` fails a facet whose
 `name` isn't its binding, or is plural where one input isn't a record (`RECORD_FACETS` in

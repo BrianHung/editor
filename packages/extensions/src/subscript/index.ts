@@ -1,6 +1,6 @@
 import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, markSpecs, union, type Extension } from "@editor-components/core";
-import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 
 const toggleSubscript = Command.define({ name: "toggleSubscript", keys: ["Mod-,"], prec: Prec.default, fallback: toggleMark("subscript") });
 
@@ -20,7 +20,7 @@ export function subscript(): Extension {
 const element = htmlElement("html_sub", (tag) => /^(sub)$/.test(tag));
 
 /** Subscript as `<sub>`, which Markdown has no syntax for. */
-subscript.markdown = markdownRules.of({
+subscript.markdown = markdownRule.of({
   marks: { subscript: { open: "<sub>", close: "</sub>" } },
   tokens: { html_sub: { mark: "subscript" } },
   plugins: [element],

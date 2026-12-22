@@ -169,7 +169,7 @@ export const joinAfterList =
   };
 
 /** What a list's block type says, whichever schema makes the list: nested lists, flat ones, the to-do block. */
-type ListTypeText = Pick<BlockType, "id" | "title" | "description" | "keywords" | "icon" | "markdown" | "keys">;
+type ListTypeText = Pick<BlockType, "id" | "title" | "description" | "keywords" | "icon" | "markdown">;
 
 export const listTypes = {
   bullet: {
@@ -179,7 +179,6 @@ export const listTypes = {
     keywords: ["ul", "unordered"],
     icon: "bulletList",
     markdown: "-",
-    keys: "Mod-Shift-8",
   },
   ordered: {
     id: "numbered-list",
@@ -188,7 +187,6 @@ export const listTypes = {
     keywords: ["ol", "ordered"],
     icon: "orderedList",
     markdown: "1.",
-    keys: "Mod-Shift-7",
   },
   task: {
     id: "to-do-list",

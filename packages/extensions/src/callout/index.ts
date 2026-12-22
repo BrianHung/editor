@@ -2,7 +2,7 @@ import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeSp
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
 import { blockType, turnInto } from "../block-types";
 import { liftAtLineStart } from "../utils/schema";
-import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { container, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 /** Wrap the selected blocks in a callout, or lift them out of the one they are in. */
 const toggleCallout: Command = toggleWrap("callout");
@@ -94,7 +94,7 @@ const ALERTS: Record<string, { icon: string; color: string }> = {
  * Callouts as a container with their icon and color: `:::callout{icon="💡" color="gray"}`, the
  * blocks, then `:::`. GitHub's alerts (`> [!TIP]`) read as callouts too.
  */
-callout.markdown = markdownRules.of({
+callout.markdown = markdownRule.of({
   containers: { callout: true },
   nodes: {
     callout: (state, node) => writeContainer(state, node, "callout", calloutAttrsOf(node), (inner) => inner.renderContent(node)),

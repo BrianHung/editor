@@ -2,8 +2,9 @@
 
 import { comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
-import { keymap, Prec, union } from "@editor-components/core";
-import { toggleList } from "@editor-components/extensions/flat-list";
+import { union } from "@editor-components/core";
+import { flatList } from "@editor-components/extensions/flat-list";
+import { heading } from "@editor-components/extensions/heading";
 import { useState } from "react";
 import { CommentPopover } from "@/components/comment-composer";
 import { CommentThreads, type Threads } from "@/components/comment-threads";
@@ -22,14 +23,12 @@ const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Try Markdown: <code>##
 const setup = pageSetup({ title: "New page", placeholder: "Press / to insert blocks", mentions: { selectable: false }, lists: "flat" });
 
 const extension = union(
-  Prec.high(
-    keymap.of({
-      "Mod-Alt-4": toggleList({ kind: "task" }),
-      "Mod-Alt-5": toggleList({ kind: "bullet" }),
-      "Mod-Alt-6": toggleList({ kind: "ordered" }),
-      "Mod-Alt-7": toggleList({ kind: "toggle" }),
-    }),
-  ),
+  // ⌘⌥4 to ⌘⌥7 make a to-do, a bulleted or numbered item and a toggle, so Heading 4 gives up ⌘⌥4.
+  heading.toggle({ level: 4 }).keys([]),
+  flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]),
+  flatList.toggle({ kind: "bullet" }).keys(["Mod-Shift-8", "Mod-Alt-5"]),
+  flatList.toggle({ kind: "ordered" }).keys(["Mod-Shift-7", "Mod-Alt-6"]),
+  flatList.toggle({ kind: "toggle" }).keys(["Mod-Alt-7"]),
   // Comments as marks on their text, which follow it through edits; the threads are yours to keep.
   comments(),
 );

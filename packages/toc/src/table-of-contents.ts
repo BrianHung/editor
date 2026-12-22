@@ -12,7 +12,7 @@ import {
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
-import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { leafContainer, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { Plugin, PluginKey, type Transaction, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { resolveColor } from "@editor-components/extensions/color";
@@ -296,7 +296,7 @@ export function tableOfContents() {
 }
 
 /** A table of contents is drawn from the headings, so it is an empty container in their place: `:::toc` and `:::`, with its color. */
-tableOfContents.markdown = markdownRules.of({
+tableOfContents.markdown = markdownRule.of({
   containers: { table_of_contents: true },
   nodes: { table_of_contents: (state, node) => writeContainer(state, node, "toc", tableOfContentsAttrsOf(node)) },
   tokens: { container_toc: { node: "table_of_contents", getAttrs: (token) => ({ color: tokenAttrs(token).color ?? null }) } },

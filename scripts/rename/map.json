@@ -537,8 +537,8 @@
     {
       "kind": "facetOf",
       "old": "defineMarkdown",
-      "new": "markdownRules.of",
-      "facet": "markdownRules",
+      "new": "markdownRule.of",
+      "facet": "markdownRule",
       "note": "The facet, in an entry without markdown-it (R16)"
     },
     {

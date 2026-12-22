@@ -1,6 +1,6 @@
 import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, markSpecs, union, type Extension } from "@editor-components/core";
-import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 
 const toggleSuperscript = Command.define({ name: "toggleSuperscript", keys: ["Mod-."], prec: Prec.default, fallback: toggleMark("superscript") });
 
@@ -20,7 +20,7 @@ export function superscript(): Extension {
 const element = htmlElement("html_sup", (tag) => /^(sup)$/.test(tag));
 
 /** Superscript as `<sup>`, which Markdown has no syntax for. */
-superscript.markdown = markdownRules.of({
+superscript.markdown = markdownRule.of({
   marks: { superscript: { open: "<sup>", close: "</sup>" } },
   tokens: { html_sup: { mark: "superscript" } },
   plugins: [element],

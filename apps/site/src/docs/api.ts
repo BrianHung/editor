@@ -948,7 +948,7 @@ export const markdownFunctions: [string, string][] = [
   ],
   ["markdownPaste({ test? })", "Pasted plain text that `test` takes for Markdown (`looksLikeMarkdown` by default) becomes blocks."],
   ["markdownCopy()", "The clipboard's plain text is what was copied, as Markdown."],
-  ["markdownRules.of(rule)", "Adds a rule for nodes and marks. The first rule for a name wins."],
+  ["markdownRule.of(rule)", "Adds a rule for nodes and marks. The first rule for a name wins."],
   ["container(name)", "A markdown-it plugin reading `:::name{attrs}` as `container_<name>_open` and `_close` tokens."],
   ["leafContainer(name, { caption? })", "The same for a block whose content is a caption, or none."],
   ["htmlElement(name, match, { atom? })", "Reads inline HTML elements as tokens."],
@@ -1061,7 +1061,7 @@ export const completionKeys: string[][] = [
 
 export const turnIntoKeys: string[][] = [
   ["⌘⌥0", "Text"],
-  ["⌘⌥1 to ⌘⌥6", "Heading 1 to 6"],
+  ["⌘⌥1 to ⌘⌥4", "Heading 1 to 4, or to the level `heading({ levels })` offers, at most 6"],
   ["⌘⇧8, ⌘⇧7", "Bulleted and numbered list"],
   ["⌘⇧9", "Quote"],
   ["Alt+F10", "Moves focus into the formatting toolbar, whose first control is Turn into; Escape goes back to the text"],

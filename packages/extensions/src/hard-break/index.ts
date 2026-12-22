@@ -1,6 +1,6 @@
 import { correction, type Extension, keymap, nodeSpecs, union, type Command, changedRanges } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
-import { markdownRules, htmlElement } from "@editor-components/markdown/rules";
+import { markdownRule, htmlElement } from "@editor-components/markdown/rules";
 import type { Node, NodeSpec } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 
@@ -82,7 +82,7 @@ const oneLine = (textblock: Node) => !!textblock.type.spec.tableRole || textbloc
  * Line breaks as a backslash at the end of the line, or `<br>` where the block is one line: a
  * table's cell, a heading. `<br>` and two trailing spaces read as one too.
  */
-hardBreak.markdown = markdownRules.of({
+hardBreak.markdown = markdownRule.of({
   nodes: {
     hard_break: (state, node, parent, index) => {
       for (let i = index + 1; i < parent.childCount; i++)

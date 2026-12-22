@@ -1,4 +1,4 @@
-import { keymap, plugin, union, type Command, Effect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
+import { Command, plugin, Prec, union, Effect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { scrollerOf } from "@editor-components/extensions/scroller";
@@ -197,15 +197,20 @@ function selectedQuery(state: EditorState): string | undefined {
  * Open find (⌘F), looking for the selected text, or else the last query, and select the first match
  * from the selection on. A find bar's field takes focus when find opens.
  */
-const openFind: Command = (state, dispatch) => {
-  const find = key.getState(state);
-  if (!find) return false;
-  const selected = selectedQuery(state);
-  // With regular expressions on, the text is still what to find: escaped.
-  const query = selected && find.options.regex ? selected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : selected;
-  dispatch?.(update(state, find, { open: true, query: query ?? find.query }));
-  return true;
-};
+const openFind = Command.define({
+  name: "openFind",
+  keys: ["Mod-f"],
+  prec: Prec.default,
+  fallback: (state, dispatch) => {
+    const find = key.getState(state);
+    if (!find) return false;
+    const selected = selectedQuery(state);
+    // With regular expressions on, the text is still what to find: escaped.
+    const query = selected && find.options.regex ? selected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : selected;
+    dispatch?.(update(state, find, { open: true, query: query ?? find.query }));
+    return true;
+  },
+});
 
 /** Open find looking for `query`, as `openFind` does the selected text. */
 const openFindWith =
@@ -255,23 +260,35 @@ const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.
 const replaceAllMatches: Command = (state, dispatch, view) => !!key.getState(state)?.open && mode.isEditable(state) && replaceAll(state, dispatch, view);
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
-const closeFind: Command = (state, dispatch) => {
-  const find = key.getState(state);
-  if (!find?.open) return false;
-  dispatch?.(update(state, find, { open: false }));
-  return true;
-};
+const closeFind = Command.define({
+  name: "closeFind",
+  keys: ["Escape"],
+  prec: Prec.default,
+  fallback: (state, dispatch) => {
+    const find = key.getState(state);
+    if (!find?.open) return false;
+    dispatch?.(update(state, find, { open: false }));
+    return true;
+  },
+});
+
+const findNextMatch = Command.define({ name: "findNext", keys: ["Mod-g"], prec: Prec.default, fallback: findNext });
+const findPrevMatch = Command.define({ name: "findPrev", keys: ["Shift-Mod-g"], prec: Prec.default, fallback: findPrev });
 
 /**
  * Find and replace, on prosemirror-search: whether find is open, the matches marked in the text
  * (`.ProseMirror-search-match`, and `.ProseMirror-active-search-match` on the selected one), and
  * its keys: ⌘F opens find, ⌘G and ⇧⌘G select the next and previous match, and Escape closes it.
+ * Each is a named command: `find.open.keys(["Mod-Shift-f"])` moves one.
  */
 export function find() {
   return union(
     plugin.of(() => [findPlugin(), search()]),
     revealSelectedMatch,
-    keymap.of({ "Mod-f": openFind, "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind }),
+    openFind.keymap,
+    findNextMatch.keymap,
+    findPrevMatch.keymap,
+    closeFind.keymap,
   );
 }
 
@@ -282,10 +299,10 @@ export function find() {
 find.open = openFind;
 
 /** Select the next match, wrapping from the last to the first (⌘G): prosemirror-search's `findNext`. */
-find.next = findNext;
+find.next = findNextMatch;
 
 /** Select the previous match, wrapping from the first to the last (⇧⌘G): prosemirror-search's `findPrev`. */
-find.prev = findPrev;
+find.prev = findPrevMatch;
 
 /** Open find looking for `query`, as `find.open` does the selected text. */
 find.openWith = openFindWith;

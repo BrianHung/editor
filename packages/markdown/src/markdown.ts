@@ -5,7 +5,7 @@ import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
 import { Fragment, type Node, type Schema, Slice, type Mark } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
-import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
+import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRule, type NodeSerializer } from "./rules";
 import { type Marker, markersOf, type StateClass, startsLine } from "./syntax";
 
 /** A line that ends front matter. */
@@ -456,13 +456,13 @@ export class Markdown {
 const built = new WeakMap<readonly MarkdownRule[], Markdown>();
 
 /**
- * The editor's Markdown, from the rules its extension added (`markdownRules`), built once for its
+ * The editor's Markdown, from the rules its extension added (`markdownRule`), built once for its
  * configuration: `markdownOf(view.state).serialize(view.state.doc)`.
  */
 export function markdownOf(state: EditorState): Markdown {
-  const rules = facetValue(state, markdownRules);
+  const rules = facetValue(state, markdownRule);
   if (!rules.length)
-    throw editorError("markdown/no-rules", "This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRules.of`.");
+    throw editorError("markdown/no-rules", "This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRule.of`.");
   let markdown = built.get(rules);
   if (!markdown || markdown.schema !== state.schema) built.set(rules, (markdown = new Markdown(state.schema, rules)));
   return markdown;
@@ -492,7 +492,7 @@ export function markdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions
     new Plugin({
       props: {
         clipboardTextParser(text, $context, plain, view) {
-          if (plain || isInCode($context) || !facetValue(view.state, markdownRules).length || !test(text)) return passOn;
+          if (plain || isInCode($context) || !facetValue(view.state, markdownRule).length || !test(text)) return passOn;
           // Open, so a single line of text joins the line it lands in, as pasted HTML does; a title
           // the schema adds to every document isn't part of what was pasted.
           return markdownSlice(view.state, text);
@@ -524,7 +524,7 @@ export function markdownCopy() {
       props: {
         clipboardTextSerializer(slice, view) {
           // An empty string leaves the text to ProseMirror.
-          if (!facetValue(view.state, markdownRules).length) return "";
+          if (!facetValue(view.state, markdownRule).length) return "";
           const markdown = markdownOf(view.state);
           const { schema } = markdown;
           const part = partOfOne(slice);

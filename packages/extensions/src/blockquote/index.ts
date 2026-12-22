@@ -16,7 +16,7 @@ import {
 import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 
 const toggleBlockquote = Command.define({
   name: "toggleBlockquote",
@@ -78,7 +78,7 @@ const blockquoteParts = sameFor(
         keywords: ["blockquote"],
         icon: "quote",
         markdown: trigger,
-        keys: "Mod-Shift-9",
+        command: toggleBlockquote,
         node: "blockquote",
         turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
         active: (state) => isActive(state, "blockquote"),
@@ -93,7 +93,7 @@ export function blockquote({ trigger = ">", enter: onEnter = "continue" }: Block
 }
 
 /** Quotes as `> `. */
-blockquote.markdown = markdownRules.of({
+blockquote.markdown = markdownRule.of({
   nodes: { blockquote: (state, node) => state.wrapBlock("> ", null, node, () => state.renderContent(node)) },
   tokens: { blockquote: { block: "blockquote" } },
 });

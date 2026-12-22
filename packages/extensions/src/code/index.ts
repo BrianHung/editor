@@ -1,6 +1,6 @@
 import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
 import { markRule, markType } from "../utils/schema";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 import type { Node, MarkSpec } from "prosemirror-model";
 
 const toggleCode = Command.define({ name: "toggleCode", keys: ["Mod-e"], prec: Prec.default, fallback: toggleMark("code") });
@@ -41,7 +41,7 @@ function fence(text: string): { open: string; close: string } {
 const textOf = (node: Node | null) => node?.text ?? "";
 
 /** Inline code in backticks, as many as it needs (`fence`). */
-code.markdown = markdownRules.of({
+code.markdown = markdownRule.of({
   marks: {
     code: {
       escape: false,

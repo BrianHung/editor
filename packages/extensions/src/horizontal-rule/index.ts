@@ -3,7 +3,7 @@ import { type Command, insertNode, inputRule, nodeSpecs, union, type Extension, 
 import { blockType } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 
 const insertHorizontalRule: Command = insertNode("horizontal_rule");
 
@@ -46,7 +46,7 @@ export function horizontalRule(): Extension {
  * Dividers as `---`, and as `***` where one opens the document, where `---` would open front matter,
  * or a list's item, where `- ---` would read as one divider.
  */
-horizontalRule.markdown = markdownRules.of({
+horizontalRule.markdown = markdownRule.of({
   nodes: {
     horizontal_rule: (state, node, parent, index) => {
       const opens = index === 0 && (parent.type === parent.type.schema.topNodeType || parent.type.isInGroup("flatList") || parent.type.name === "list_item");

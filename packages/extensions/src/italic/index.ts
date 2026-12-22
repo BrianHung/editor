@@ -1,7 +1,7 @@
 import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
-import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
 
 const toggleItalic = Command.define({ name: "toggleItalic", keys: ["Mod-i"], prec: Prec.default, fallback: toggleMark("em") });
@@ -42,7 +42,7 @@ export function italic({ delimiters = ITALIC_DELIMITERS }: ItalicOptions = {}): 
 const element = htmlElement("html_em", (tag) => tag === "em" || tag === "i");
 
 /** Italic as `*`, `_` or `<em>`, whichever reads back where it opens (`delimiterWriter`). */
-italic.markdown = markdownRules.of({
+italic.markdown = markdownRule.of({
   marks: { em: delimiterWriter({ delimiter: "*", underscores: "_", element: "em" }) },
   tokens: { em: { mark: "em" }, html_em: { mark: "em" } },
   plugins: [element],

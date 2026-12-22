@@ -37,7 +37,7 @@ import {
 import { history } from "@editor-components/extensions/history";
 import type { Attrs, NodeType, Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction, Plugin, PluginKey, type PluginView, TextSelection } from "prosemirror-state";
-import { markdownRules, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { markdownRule, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { EditorView } from "prosemirror-view";
@@ -278,7 +278,7 @@ const convertEmbed =
 /** A link as every path into an embed takes it (`parseEmbedURL`), or "" for none or an unsafe one. */
 const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "") : "");
 
-const embedMarkdown = markdownRules.of({
+const embedMarkdown = markdownRule.of({
   containers: { embed: true, bookmark: true },
   nodes: {
     embed: (state, node) => {

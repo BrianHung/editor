@@ -8,7 +8,7 @@ import { blockType, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { liftTarget } from "prosemirror-transform";
 import { folding } from "../toggle-list/fold";
-import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
+import { markdownRule, writeContainer } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
 
 const headingAttrsOf = heading.attrsOf;
@@ -173,7 +173,7 @@ export function collapsibleHeading(): Extension {
 }
 
 /** Toggle headings as a container holding the heading and its blocks: `:::toggle`, `## Heading`, the blocks, `:::`. */
-collapsibleHeading.markdown = markdownRules.of({
+collapsibleHeading.markdown = markdownRule.of({
   containers: { toggle_heading: true },
   nodes: {
     toggle_heading: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => inner.renderContent(node)),

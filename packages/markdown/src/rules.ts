@@ -50,7 +50,7 @@ export interface MarkdownRule {
 }
 
 /** Markdown rules, highest priority first. The first rule for a node, mark or token is the one used. */
-export const markdownRules = Facet.define<MarkdownRule>({ name: "markdownRules" });
+export const markdownRule = Facet.define<MarkdownRule>({ name: "markdownRule" });
 
 export { delimiterFlanks, type Flank } from "./syntax";
 export {

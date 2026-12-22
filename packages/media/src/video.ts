@@ -4,7 +4,7 @@ import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
 import { mediaBlock, isFileURL, isSafeMediaSrc, alignOf, safeSrc } from "./blocks";
 import { type MediaFileOptions, measureVideo, parseMediaAlign, parseMediaWidth } from "./schema";
-import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { leafContainer, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { videoAttrsOf, videoNode } from "./video-schema";
 
 /** A link to a video file, by its extension (`.mp4`, `.webm`, `.mov`…), or a `data:video` URL. */
@@ -41,7 +41,7 @@ export function video({ upload, accept = (file) => file.type.startsWith("video/"
 }
 
 /** Videos as a `:::video` container with their address, poster, title, width and alignment, and their caption. */
-video.markdown = markdownRules.of({
+video.markdown = markdownRule.of({
   containers: { video: true },
   nodes: {
     video: (state, node) => {

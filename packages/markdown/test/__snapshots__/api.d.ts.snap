@@ -100,5 +100,5 @@ interface MarkdownRule {
     escapeAfter?: Readonly<Record<string, RegExp>> | undefined;
     frontMatter?: FrontMatterRule | undefined;
 }
-declare const markdownRules: Facet<MarkdownRule, readonly MarkdownRule[]>;
-export { type AttrValue, type Flank, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, type MarkdownItPlugin, type MarkdownRule, type NodeSerializer, closedBefore, closingToken, container, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, markdownRules, parseAttrs, skipBlankLine, tokenAttrs, writeContainer };
+declare const markdownRule: Facet<MarkdownRule, readonly MarkdownRule[]>;
+export { type AttrValue, type Flank, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, type MarkdownItPlugin, type MarkdownRule, type NodeSerializer, closedBefore, closingToken, container, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, markdownRule, parseAttrs, skipBlankLine, tokenAttrs, writeContainer };

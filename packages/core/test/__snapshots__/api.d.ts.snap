@@ -90,33 +90,11 @@ interface NodeAttrSpec extends AttributeSpec {
 declare const nodeAttr: Facet<NodeAttrSpec, readonly NodeAttrSpec[]>;
 declare const nodeSpecs: Facet<Readonly<Record<string, NodeSpec>>, Readonly<Record<string, NodeSpec>>>;
 declare const markSpecs: Facet<Readonly<Record<string, MarkSpec>>, Readonly<Record<string, MarkSpec>>>;
-interface ComponentTypes {
-}
-type NodeComponent = ComponentTypes extends {
-    node: infer C;
-} ? C : unknown;
-type MarkComponent = ComponentTypes extends {
-    mark: infer C;
-} ? C : unknown;
 declare class Compartment {
     static define(name?: string): Compartment;
     of(extension: Extension): Extension;
     get(state: EditorState): Extension | undefined;
     reconfigure(extension: Extension): Effect<unknown>;
-}
-interface Components {
-    nodes: Readonly<Record<string, NodeComponent>>;
-    marks: Readonly<Record<string, MarkComponent>>;
-}
-interface ResolvedExtension {
-    schema: Schema;
-    plugins: Plugin[];
-    components: Components;
-}
-interface ResolveExtensionOptions {
-    schema?: Schema | undefined;
-    compartments?: ReadonlyMap<Compartment, Extension> | undefined;
-    state?: EditorState | undefined;
 }
 type Content = Node | Record<string, unknown> | string;
 declare function parseContent(schema: Schema, content: Content): Node;
@@ -297,7 +275,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -429,7 +407,7 @@ declare function textDirectionAt(view: EditorView, pos: number): Direction;
 declare const keepsBlockMarks: Facet<boolean, boolean>;
 declare function nodeMarksAsAttrs(): Extension;
 declare function withNodeMarks(doc: Node): Node;
-export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, historyTransaction, isRemoteTransaction, isUndoRedo, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, historyTransaction, isRemoteTransaction, isUndoRedo, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

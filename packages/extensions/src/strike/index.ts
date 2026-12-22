@@ -1,7 +1,7 @@
 import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
-import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
 
 const toggleStrike = Command.define({
@@ -40,7 +40,7 @@ export function strike(): Extension {
 const element = htmlElement("html_s", (tag) => /^(s|del|strike)$/.test(tag));
 
 /** Strikethrough as GitHub's `~~`, or `<s>` where that wouldn't read back (`delimiterWriter`). */
-strike.markdown = markdownRules.of({
+strike.markdown = markdownRule.of({
   marks: { strike: delimiterWriter({ delimiter: "~~", element: "s" }) },
   tokens: { s: { mark: "strike" }, html_s: { mark: "strike" } },
   plugins: [element],

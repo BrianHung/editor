@@ -9,7 +9,7 @@ import { blockType, turnInto } from "../block-types";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { liftAtLineStart, nodeType, sharedAttrs } from "../utils/schema";
 import { isTaskList } from "../utils/task";
-import { markdownRules, skipBlankLine, type Token } from "@editor-components/markdown/rules";
+import { markdownRule, skipBlankLine, type Token } from "@editor-components/markdown/rules";
 import { bulletAt, listMarkers } from "../utils/markdown";
 
 const isItem = (node: Node) => node.type === node.type.schema.nodes.list_item;
@@ -205,6 +205,7 @@ export function list(): Extension {
     ]),
     blockType.of({
       ...listTypes.bullet,
+      command: toggleBulletList,
       group: "list",
       node: "bullet_list",
       turnInto: turnInto(toggleBulletList, { into: "bullet_list", children: true }),
@@ -212,6 +213,7 @@ export function list(): Extension {
     }),
     blockType.of({
       ...listTypes.ordered,
+      command: toggleOrderedList,
       group: "list",
       node: "ordered_list",
       turnInto: turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
@@ -254,7 +256,7 @@ const isFence = (node: Node) => node.type.name === "code_block" || node.type.nam
  * list's `tight` says. A list right after one of its kind takes the other marker (`*`, `1)`), so the
  * two stay apart.
  */
-list.markdown = markdownRules.of({
+list.markdown = markdownRule.of({
   nodes: {
     bullet_list: (state, node, parent, index) => {
       const bullet = bulletAt(parent, index);

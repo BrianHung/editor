@@ -66,12 +66,12 @@ async function stream(reply: AsyncIterable<string>, show: (doc: Node) => void) {
 
 ## A rule of your own
 
-`markdownRules.of(rule)` adds a rule for your own node. The first rule for a name wins, so `Prec.high` replaces a package's rule. The facet and writer helpers are in `@editor-components/markdown/rules`, which doesn't load markdown-it.
+`markdownRule.of(rule)` adds a rule for your own node. The first rule for a name wins, so `Prec.high` replaces a package's rule. The facet and writer helpers are in `@editor-components/markdown/rules`, which doesn't load markdown-it.
 
 ```ts
-import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { container, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
-markdownRules.of({
+markdownRule.of({
   nodes: {
     spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
   },

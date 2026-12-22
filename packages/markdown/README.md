@@ -26,7 +26,7 @@ const text = markdown.serialize(state.doc);
 const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 ```
 
-`markdownOf(state)` returns the editor's `Markdown`, built once from the rules in its `markdownRules` facet. `markdown.serializer` is a prosemirror-markdown `MarkdownSerializer`, and `markdown.parser` a `MarkdownParser`. `new Markdown(schema, rules)` builds one without an editor. A rule for a node the schema lacks is skipped.
+`markdownOf(state)` returns the editor's `Markdown`, built once from the rules in its `markdownRule` facet. `markdown.serializer` is a prosemirror-markdown `MarkdownSerializer`, and `markdown.parser` a `MarkdownParser`. `new Markdown(schema, rules)` builds one without an editor. A rule for a node the schema lacks is skipped.
 
 Each extension exposes its rules as a member, for a schema that wants them without the extension. Rules without options are a value (`heading.markdown`, `table.markdown`, `image.markdown`). Rules with options are a function (`codeBlock.markdown({ captions })`, `color.markdown({ highlight })`, `mentions.markdown({ kinds })`). The rules, the facet and the syntax helpers live in `@editor-components/markdown/rules`, which doesn't load markdown-it. Only the root entry, with `markdownOf`, loads it.
 
@@ -117,12 +117,12 @@ union(extension, markdownPaste(), markdownCopy());
 
 ## A rule of your own
 
-A rule maps node and mark names to prosemirror-markdown's writers, and markdown-it's token names to parse specs. `markdownRules.of(rule)` adds one. The first rule for a name wins, so `Prec.high(markdownRules.of(rule))` replaces a package's.
+A rule maps node and mark names to prosemirror-markdown's writers, and markdown-it's token names to parse specs. `markdownRule.of(rule)` adds one. The first rule for a name wins, so `Prec.high(markdownRule.of(rule))` replaces a package's.
 
 ```ts
-import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { container, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
-markdownRules.of({
+markdownRule.of({
   containers: { spoiler: true },
   nodes: {
     spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),

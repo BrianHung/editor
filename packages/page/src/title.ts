@@ -3,7 +3,7 @@ import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugin,
 import type { Node } from "prosemirror-model";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 
 /** Options for `pageTitle`. */
 export interface PageTitleOptions {
@@ -109,7 +109,7 @@ function withTitle(doc: Node, title: string | undefined): Node {
  * The title as front matter's `title`. Reading Markdown without a `title` takes a first `# heading`
  * as the title, as in a README.
  */
-pageTitle.markdown = markdownRules.of({
+pageTitle.markdown = markdownRule.of({
   // The title is written as front matter.
   nodes: { title: () => {} },
   frontMatter: {

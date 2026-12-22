@@ -44,7 +44,7 @@ import {
   figureAround,
 } from "./caption";
 import { ReplaceAroundStep } from "prosemirror-transform";
-import { formatAttrs, type MarkdownItPlugin, type MarkdownSerializerState, markdownRules, parseAttrs, type Token } from "@editor-components/markdown/rules";
+import { formatAttrs, type MarkdownItPlugin, type MarkdownSerializerState, markdownRule, parseAttrs, type Token } from "@editor-components/markdown/rules";
 
 /** A language a code block can be in: its id ('' for plain text) and the name shown for it. */
 export interface CodeLanguage {
@@ -636,7 +636,7 @@ const captionedFences: MarkdownItPlugin = (md) => {
  * With `captions: false`, as `codeBlock({ captions: false })` has it, a fence's caption is dropped.
  */
 const codeBlockMarkdown = ({ captions = true }: Pick<CodeBlockOptions, "captions"> = {}) =>
-  markdownRules.of({
+  markdownRule.of({
     plugins: captions ? [captionedFences] : [],
     nodes: {
       code_block: (state, node) => writeFence(state, node, null, node),
@@ -775,7 +775,7 @@ export function codeBlock({
       keywords: ["codeblock", "pre"],
       icon: "codeBlock",
       markdown: "```",
-      keys: "Mod-Alt-c",
+      command: setCodeBlock,
       node: "code_block",
       turnInto: turnInto((state, dispatch, view) => setBlockTypeKeepingAttrs("code_block", { language: language() })(state, dispatch, view)),
       active: (state) => isActive(state, "code_block"),

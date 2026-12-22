@@ -28,8 +28,6 @@ export {
   nodeViews,
   plugin,
   type PluginSource,
-  type ResolvedExtension,
-  type ResolveExtensionOptions,
 } from "./config";
 export { inputRule } from "./commands";
 export { onEffect, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";

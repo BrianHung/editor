@@ -1,8 +1,8 @@
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
-import { attrsReader, type Command, type Extension, toggleBlockType, inputRule, isActive, keymap, nodeSpecs, union, sameFor } from "@editor-components/core";
+import { attrsReader, Command, type Extension, Prec, toggleBlockType, inputRule, isActive, nodeSpecs, union, sameFor } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { textblockRule, nodeType } from "../utils/schema";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 
 const headingAttrs = { level: { default: 1, validate: "number" } } as const satisfies Record<string, AttributeSpec>;
 
@@ -11,8 +11,19 @@ const headingAttrsOf = attrsReader(headingAttrs);
 /** Make the selected textblocks headings of `level`. */
 const setHeading = (attrs: { level: number }): Command => setBlockTypeKeepingAttrs("heading", attrs);
 
-/** Make the selected textblocks headings of `level`, or paragraphs again when they already are. */
-const toggleHeading = (attrs: { level: number }): Command => toggleBlockType("heading", attrs);
+/** Each level's toggle, made once, so its keys can be moved: `heading.toggle({ level: 4 }).keys([])`. */
+const toggles = new Map<number, Command.Named>();
+
+/** Make the selected textblocks headings of `level`, or paragraphs again when they already are: ⌘⌥1 to ⌘⌥6. */
+function toggleHeading({ level }: { level: number }): Command.Named {
+  let toggle = toggles.get(level);
+  if (!toggle) {
+    const keys = level >= 1 && level <= 6 ? [`Mod-Alt-${level}`] : [];
+    toggle = Command.define({ name: `toggleHeading${level}`, keys, prec: Prec.default, fallback: toggleBlockType("heading", { level }) });
+    toggles.set(level, toggle);
+  }
+  return toggle;
+}
 
 /** Options for `heading`. */
 export interface HeadingOptions {
@@ -49,7 +60,7 @@ const headingParts = sameFor((levels: number): Extension => {
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return union(
     nodeSpecs.of(headingSpecs),
-    keymap.of(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
+    ...range.map((level) => toggleHeading({ level }).keymap),
     inputRule.of(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
     ...range.map((level) =>
       blockType.of({
@@ -60,7 +71,7 @@ const headingParts = sameFor((levels: number): Extension => {
         keywords: [`h${level}`, ...(KEYWORDS[level] ?? [])],
         icon: `heading${level}`,
         markdown: "#".repeat(level),
-        keys: `Mod-Alt-${level}`,
+        command: toggleHeading({ level }),
         node: "heading",
         attrs: { level },
         turnInto: turnInto(setHeading({ level })),
@@ -72,7 +83,7 @@ const headingParts = sameFor((levels: number): Extension => {
 });
 
 /** Headings as `#` to `######`. Setext headings (underlined with `===`) read as headings too. */
-heading.markdown = markdownRules.of({
+heading.markdown = markdownRule.of({
   nodes: {
     heading: (state, node) => {
       state.write(`${"#".repeat(headingAttrsOf(node).level)} `);
@@ -89,5 +100,9 @@ heading.attrsOf = headingAttrsOf;
 /** Make the selected textblocks headings of `level`: `heading.set({ level })`. */
 heading.set = setHeading;
 
-/** Make the selected textblocks headings of `level`, or paragraphs again when they already are. */
+/**
+ * Make the selected textblocks headings of `level`, or paragraphs again when they already are: ⌘⌥1
+ * to ⌘⌥6 for the levels offered. The same named command for a level each time, so
+ * `heading.toggle({ level: 1 }).keys(["Mod-Shift-1"])` moves its key.
+ */
 heading.toggle = toggleHeading;

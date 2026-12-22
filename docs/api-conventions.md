@@ -17,7 +17,7 @@ against both notes.
   its own root entry by package name (`@editor-components/table`, not `../index`), so the root
   entry's plugin keys exist once. Biome enforces this.
 - A `/markdown` entry, where there is one, adds the package's Markdown rules for
-  `@editor-components/markdown`: `define<Feature>Markdown()`, through the `markdownRules` facet, so
+  `@editor-components/markdown`: `define<Feature>Markdown()`, through the `markdownRule` facet, so
   the root entry never loads markdown-it. Like `/react`, it imports its root entry by package name.
 - `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
   feature doesn't bring in the others.
@@ -551,7 +551,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `find/outside-root` | Error | <Find.<part>> must be inside <Find.Root>. |
 | `link-popover/missing-extension` | Error | useLinkPopover needs linkPopover() in the editor's extension. |
 | `link-popover/outside-root` | Error | <LinkPopover.<part>> must be inside <LinkPopover.Root>. |
-| `markdown/no-rules` | Error | This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRules.of`. |
+| `markdown/no-rules` | Error | This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRule.of`. |
 | `math/no-equation` | RangeError | No equation at <pos>. |
 | `media/invalid-align` | RangeError | Unknown media alignment: <…> |
 | `media/invalid-aspect-ratio` | RangeError | Unknown media aspect ratio: <…> |

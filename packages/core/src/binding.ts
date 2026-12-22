@@ -12,7 +12,7 @@
  */
 
 export { addTransactionListener, dispatchTransaction, filterDispatch, recordTransactions } from "./view";
-export { resolveExtension, settle } from "./config";
+export { type ResolvedExtension, type ResolveExtensionOptions, resolveExtension, settle } from "./config";
 export { carryOver, copyMeta, isRemoteTransaction, rebaseTransaction } from "./transaction";
 export { historyTransaction, isUndoRedo, type KeptPosition, keptPosition, positionFinder, remoteEffect, remoteTransaction } from "./transaction";
 export { readMutations } from "./dom";

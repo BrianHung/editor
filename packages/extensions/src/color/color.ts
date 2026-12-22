@@ -20,7 +20,7 @@ import {
   paletteCSS,
   paletteLabel,
 } from "./values";
-import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
+import { markdownRule, htmlElement, htmlTag } from "@editor-components/markdown/rules";
 
 type TextRange = { from: number; to: number };
 
@@ -192,7 +192,7 @@ const tagOf = (mark: Mark) => (colorAttrsOf(mark).background ? "mark" : "span");
  * background, `color`'s. A block's color is left out.
  */
 const colorMarkdown = ({ highlight = "yellow" }: Pick<ColorOptions, "highlight"> = {}) =>
-  markdownRules.of({
+  markdownRule.of({
     marks: {
       color: {
         open: (_state, mark) => htmlTag(tagOf(mark), { "data-color": colorAttrsOf(mark).color, "data-background": colorAttrsOf(mark).background }),

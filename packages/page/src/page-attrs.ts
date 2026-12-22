@@ -1,7 +1,7 @@
 import { nodeAttr, plugin, union, ViewPlugin, type Command, editorError, isDOMNode } from "@editor-components/core";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 
 // The page's settings and their defaults.
 
@@ -179,7 +179,7 @@ const pressKeepsPageStill = new Plugin({
 });
 
 /** The page's settings as front matter: each that isn't its default (`icon`, `cover`, `fullWidth`…), as JSON values. */
-pageAttrs.markdown = markdownRules.of({
+pageAttrs.markdown = markdownRule.of({
   frontMatter: {
     write: (doc) =>
       Object.fromEntries(

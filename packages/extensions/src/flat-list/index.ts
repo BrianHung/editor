@@ -1,5 +1,5 @@
 import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
-import { deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugin, union, type Command, changedRanges } from "@editor-components/core";
+import { Command, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, plugin, Prec, union, changedRanges } from "@editor-components/core";
 import { type BlockType, blockType, turnInto } from "../block-types";
 import {
   createListEventPlugin,
@@ -26,7 +26,7 @@ import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskIt
 import { blockOfFirstLine } from "../utils/schema";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
 import {
-  markdownRules,
+  markdownRule,
   type MarkdownItPlugin,
   type MarkdownSerializerState,
   type StateCore,
@@ -182,11 +182,25 @@ export type ListKind = "bullet" | "ordered" | "task" | "toggle";
  */
 export type ItemKind = ListKind | "plain";
 
+/** The keys each kind's toggle has by default. */
+const TOGGLE_KEYS: Record<ListKind, readonly string[]> = { bullet: ["Mod-Shift-8"], ordered: ["Mod-Shift-7"], task: [], toggle: [] };
+
+/** Each kind's toggle, made once, so its keys can be moved. */
+const kindToggles = new Map<ListKind, Command.Named>();
+
 /**
  * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
  * they already are, take them out of their list (⌘⇧8, ⌘⇧7).
  */
-export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatList(createToggleListCommand({ kind }));
+function toggleFlatList({ kind }: { kind: ListKind }): Command.Named {
+  let toggle = kindToggles.get(kind);
+  if (!toggle) {
+    const fallback = withFlatList(createToggleListCommand({ kind }));
+    toggle = Command.define({ name: `toggle${kind[0]?.toUpperCase()}${kind.slice(1)}List`, keys: TOGGLE_KEYS[kind], prec: Prec.default, fallback });
+    kindToggles.set(kind, toggle);
+  }
+  return toggle;
+}
 
 /** Whether `node` is a flat list's item with a marker, which Markdown writes in a list: not a plain item. */
 const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isInGroup("flatList") && flatListAttrsOf(node).kind !== "plain";
@@ -365,7 +379,7 @@ const flatItems: MarkdownItPlugin = (md) => {
  * parts two lists by their delimiters), and what is nested under an item is indented under it. A
  * plain item is its blocks, its line and those under it one after another.
  */
-const flatListMarkdown = markdownRules.of({
+const flatListMarkdown = markdownRule.of({
   containers: { list: (node) => runOf(node) === "toggle" },
   nodes: {
     list: (state, node, parent, index) => {
@@ -494,7 +508,8 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     deleteBackward.handler.of(keepingPlainItems(joinAfterList(isListNode))),
     indent.handler.of(indentList),
     outdent.handler.of(outdentList),
-    keymap.of({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
+    toggleFlatList({ kind: "bullet" }).keymap,
+    toggleFlatList({ kind: "ordered" }).keymap,
     toggleChecked.keymap,
     todoShortcuts,
     inputRule.of(() => [
@@ -520,10 +535,18 @@ const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "attr
   group: "list",
   node: "list",
   attrs: { kind },
+  command: toggleFlatList({ kind }),
   // Never toggled off: an item this kind already stays one.
   turnInto: turnInto(withFlatList(createWrapInListCommand<ListAttributes>({ kind })), { into: "list", children: true }),
   active: (state) => listKindOf(state) === kind,
 });
+
+/**
+ * Make the selected blocks items of `kind`, turn the items they are into that kind, or, when they
+ * already are, take them out of their list: ⌘⇧8 and ⌘⇧7 for bulleted and numbered. The same named
+ * command for a kind each time, so `flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"])` binds one.
+ */
+flatList.toggle = toggleFlatList;
 
 /** A flat list's items as Markdown's lists, toggles in a `:::toggle` container. */
 flatList.markdown = flatListMarkdown;

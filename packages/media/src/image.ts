@@ -10,7 +10,7 @@ import {
   htmlElement,
   type MarkdownItPlugin,
   type MarkdownSerializerState,
-  markdownRules,
+  markdownRule,
   type StateCore,
   type Token,
   tokenAttrs,
@@ -132,7 +132,7 @@ const imageBlocks: MarkdownItPlugin = (md) => {
  * Images as `![alt](src "title")`, in a `:::figure` container with their caption, width or
  * alignment. An image alone in its paragraph reads as an image block.
  */
-image.markdown = markdownRules.of({
+image.markdown = markdownRule.of({
   containers: { image: isFigure },
   nodes: {
     image: (state, node) => {

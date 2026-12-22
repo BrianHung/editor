@@ -5,7 +5,7 @@ import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { folding } from "./fold";
 import { nodeType } from "../utils/schema";
-import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
+import { markdownRule, writeContainer } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
 
 /** Wrap the selection in a toggle list, or lift it out of one. */
@@ -58,7 +58,7 @@ export function collapsibleList({ trigger = ">" }: ToggleListOptions = {}): Exte
 }
 
 /** Toggle lists as a container holding the list: `:::toggle`, `- ` items, `:::`. Each item's first line is its summary. */
-collapsibleList.markdown = markdownRules.of({
+collapsibleList.markdown = markdownRule.of({
   containers: { toggle_list: true },
   nodes: {
     toggle_list: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => inner.renderList(node, "  ", () => "- ")),

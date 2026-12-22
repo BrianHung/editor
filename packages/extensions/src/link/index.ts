@@ -23,7 +23,7 @@ import { type EditorState, Plugin, type PluginView, PluginKey, TextSelection } f
 import { canMark, withTyped, markType, canMarkAt } from "../utils/schema";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorView } from "prosemirror-view";
-import { type MarkSerializerSpec, markdownRules } from "@editor-components/markdown/rules";
+import { type MarkSerializerSpec, markdownRule } from "@editor-components/markdown/rules";
 import { inAutolink } from "../utils/markdown";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { history } from "@editor-components/extensions/history";
@@ -459,7 +459,7 @@ const linkWriter: MarkSerializerSpec = {
  * Links as `[text](href "title")`, or `<href>` when the text is the address; an address with a
  * space is `[text](<a b.html>)`. Bare addresses read as links, as on GitHub.
  */
-link.markdown = markdownRules.of({
+link.markdown = markdownRule.of({
   marks: { link: linkWriter },
   tokens: { link: { mark: "link", getAttrs: (token) => ({ href: token.attrGet("href"), title: token.attrGet("title") || null }) } },
 });

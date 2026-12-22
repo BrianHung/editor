@@ -24,11 +24,11 @@ interface FindState {
 declare function findOf(state: EditorState): FindState;
 declare function find(): _editor_components_core.Extension;
 declare namespace find {
-    var open: prosemirror_state.Command;
-    var next: prosemirror_state.Command;
-    var prev: prosemirror_state.Command;
+    var open: Command.Named;
+    var next: Command.Named;
+    var prev: Command.Named;
     var openWith: (query: string) => Command;
-    var close: prosemirror_state.Command;
+    var close: Command.Named;
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
     var setQuery: (query: string, options?: Partial<FindOptions>) => Command;

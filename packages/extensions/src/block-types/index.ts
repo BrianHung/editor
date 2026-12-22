@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { type Command, Facet, facetValue, phrase, type Phrases, phrases } from "@editor-components/core";
+import { Command, Facet, facetValue, keymap, phrase, type Phrases, phrases } from "@editor-components/core";
 import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/schema";
 
@@ -35,8 +35,13 @@ export interface BlockType {
   icon?: string | undefined;
   /** What typed at a line's start makes it: `"##"`, `"-"`, `"[]"`. */
   markdown?: string | undefined;
-  /** The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. */
+  /**
+   * The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. With `command`, `blockTypesOf`
+   * gives the first key it is bound to, so a menu shows a rebinding (`command.keys(keys)`).
+   */
   keys?: string | undefined;
+  /** The named command its keys run: `heading.toggle({ level: 1 })`. */
+  command?: Command.Named | undefined;
   /**
    * The node it makes, by its schema name: `"heading"`, `"bullet_list"`, `"list"` for a flat list's
    * every kind. With `attrs`, it says which block this is in the document, for an app that maps
@@ -63,6 +68,16 @@ const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
 /** Each list of block types in each translation's words, as `blockTypesOf` gives it. */
 const inWords = new WeakMap<readonly BlockType[], WeakMap<readonly Phrases[], readonly BlockType[]>>();
 
+/** Each list of block types with the keys bound in each configuration, as `blockTypesOf` gives it. */
+const withKeys = new WeakMap<readonly BlockType[], WeakMap<object, readonly BlockType[]>>();
+
+/** `type` with the key its command is bound to in `state`'s editor, or none when it is bound to none. */
+function bound(state: EditorState, type: BlockType): BlockType {
+  if (!type.command) return type;
+  const keys = Command.keysOf(state, type.command)[0];
+  return keys === type.keys ? type : { ...type, keys };
+}
+
 /** `type` in the words of `state`'s editor; its English title stays one of its keywords, so a search in English still finds it. */
 function translated(state: EditorState, type: BlockType): BlockType {
   const title = phrase(state, type.title);
@@ -74,8 +89,8 @@ function translated(state: EditorState, type: BlockType): BlockType {
 /**
  * The kinds of block the editor of `state` offers: its extensions' (`blockType`), and Text first
  * whenever the schema has a `paragraph` and no extension gave it a type, with their titles and
- * descriptions as its `phrases` translate them. The same list for the same configuration, so a
- * selector that reads it re-renders only when it changes.
+ * descriptions as its `phrases` translate them and the keys their commands are bound to. The same
+ * list for the same configuration, so a selector that reads it re-renders only when it changes.
  */
 export function blockTypesOf(state: EditorState): readonly BlockType[] {
   const types = facetValue(state, blockType);
@@ -83,6 +98,15 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
   if (state.schema.nodes.paragraph && !types.some((type) => type.node === "paragraph")) {
     list = withText.get(types) ?? [textBlockType, ...types];
     withText.set(types, list);
+  }
+  if (list.some((type) => type.command)) {
+    // The keymaps are one array per configuration: whatever rebinds a key changes them.
+    const keymaps = facetValue(state, keymap);
+    let byKeys = withKeys.get(list);
+    if (!byKeys) withKeys.set(list, (byKeys = new WeakMap()));
+    let keyed = byKeys.get(keymaps);
+    if (!keyed) byKeys.set(keymaps, (keyed = list.map((type) => bound(state, type))));
+    list = keyed;
   }
   const records = facetValue(state, phrases);
   if (!records.length) return list;

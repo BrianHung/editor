@@ -406,13 +406,13 @@ const creatorsOn = ({
   "codeBlock.toggleWrapAt": () => [codeBlock.codeBlock.toggleWrapAt(codePos)],
   toggleFoldAt: () => [toggleList.toggleFoldAt(togglePos), toggleList.toggleFoldAt(toggleHeadingPos)],
   "heading.toggle": () => [heading.heading.toggle({ level: 2 })],
-  toggleList: () => [flatList.toggleList({ kind: "bullet" })],
+  "flatList.toggle": () => [flatList.flatList.toggle({ kind: "bullet" })],
   toggleMark: () => [core.toggleMark("bold")],
   "table.toggleHeader": () => [table.table.toggleHeader(tablePos, "row"), table.table.toggleHeader(tablePos, "column")],
   toggleWrap: () => [core.toggleWrap("blockquote")],
   turnInto: () => [
     blockTypes.turnInto(heading.heading.set({ level: 2 })),
-    blockTypes.turnInto(flatList.toggleList({ kind: "bullet" }), { into: "list", children: true }),
+    blockTypes.turnInto(flatList.flatList.toggle({ kind: "bullet" }), { into: "list", children: true }),
   ],
   "columns.wrap": () => [columns.columns.wrap(2)],
 });

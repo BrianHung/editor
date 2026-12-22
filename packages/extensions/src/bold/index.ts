@@ -1,7 +1,7 @@
 import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
-import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
 
 const toggleBold = Command.define({ name: "toggleBold", keys: ["Mod-b"], prec: Prec.default, fallback: toggleMark("strong") });
@@ -51,7 +51,7 @@ export function bold({ delimiters = BOLD_DELIMITERS }: BoldOptions = {}): Extens
 const element = htmlElement("html_strong", (tag) => tag === "strong" || tag === "b");
 
 /** Bold as `**`, `__` or `<strong>`, whichever reads back where it opens (`delimiterWriter`). */
-bold.markdown = markdownRules.of({
+bold.markdown = markdownRule.of({
   marks: { strong: delimiterWriter({ delimiter: "**", underscores: "__", element: "strong" }) },
   tokens: { strong: { mark: "strong" }, html_strong: { mark: "strong" } },
   plugins: [element],

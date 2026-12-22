@@ -72,7 +72,7 @@ call sites.
 
 On v3 the facet helpers wait for v3-marijn's exported facets and `Facet`, `Effect` and `Compartment`
 classes; on v3-marijn they apply (`keymap.of`, `plugins.of`, `nodeViews.of`, `nodeAttr.of`,
-`inputRule.of`, `markdownRules.of`, `Facet.define`, `Effect.define`, `Compartment.define`). The e2e
+`inputRule.of`, `markdownRule.of`, `Facet.define`, `Effect.define`, `Compartment.define`). The e2e
 suite wasn't run: the final application runs `npm run verify`.
 
 ## What is left by hand
@@ -81,7 +81,7 @@ These are what `apply.ts` reports on v3 and on v3-marijn.
 
 1. **Companion folds (R16): 37 members and 2 splits.** `heading` needs a `markdown` member (and
    `codeBlock` a `views` member from `/react`) before the call sites can move. The Markdown rules import
-   `@editor-components/markdown`, which loads markdown-it, so the `markdownRules` facet and its writer
+   `@editor-components/markdown`, which loads markdown-it, so the `markdownRule` facet and its writer
    helpers first move to an entry without it, as R16 says. Then add the members and run `apply.ts`
    again. `defineMediaMarkdown` (into `image`, `video`, `file`) and `definePageMarkdown` (into
    `pageAttrs`, `pageTitle`) split by hand.

@@ -8,16 +8,16 @@ import { basicSetup } from "@editor-components/basic";
 import { math } from "@editor-components/math";
 import { describe, expect, test } from "vitest";
 import { Markdown, markdownOf } from "../src";
-import { container, markdownRules, tokenAttrs, writeContainer } from "../src/rules";
+import { container, markdownRule, tokenAttrs, writeContainer } from "../src/rules";
 import { builders, markdownFor } from "./setup";
 
-const rulesOf = (state: EditorState) => facetValue(state, markdownRules);
+const rulesOf = (state: EditorState) => facetValue(state, markdownRule);
 
 describe("rules through the facet", () => {
   test("a custom node's Markdown container round-trips", () => {
     const spoiler = union(
       nodeSpecs.of({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
-      markdownRules.of({
+      markdownRule.of({
         containers: { spoiler: true },
         nodes: {
           spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
@@ -36,7 +36,7 @@ describe("rules through the facet", () => {
   });
 
   test("a higher rule for a node wins", () => {
-    const loud = markdownRules.of({
+    const loud = markdownRule.of({
       nodes: {
         horizontal_rule: (state, node) => {
           state.write("***");

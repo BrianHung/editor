@@ -19,12 +19,12 @@ import {
   OPTIONAL,
   mentionText,
 } from "./schema";
-import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
+import { markdownRule, htmlElement, htmlTag } from "@editor-components/markdown/rules";
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });
 
 const mentionsMarkdown = ({ kinds = defaultMentionKinds }: Pick<MentionsOptions, "kinds"> = {}) =>
-  markdownRules.of({
+  markdownRule.of({
     nodes: {
       mention: (state, node) => {
         const attrs = mentionAttrsOf(node);

@@ -5,7 +5,7 @@ import { insertColumns, wrapInColumns, placeBeside, setColumnWidths, column, col
 import { columnsCorrection, columnsPlugin, columnWidthsPreviewOf, previewColumnWidths } from "./plugin";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
-import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { container, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 type Dir = "up" | "down" | "left" | "right";
 
@@ -113,7 +113,7 @@ const columnKeys: Record<string, Command> = {
   ArrowRight: arrow("right"),
 };
 
-const columnsMarkdown = markdownRules.of({
+const columnsMarkdown = markdownRule.of({
   containers: { column_list: true, column: true },
   nodes: {
     column_list: (state, node) => writeContainer(state, node, "columns", {}, (inner) => inner.renderContent(node)),

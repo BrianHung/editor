@@ -1,4 +1,4 @@
-import { markdownRules, inlineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown/rules";
+import { markdownRule, inlineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown/rules";
 import type { Node } from "prosemirror-model";
 import { TableMap } from "prosemirror-tables";
 
@@ -30,7 +30,7 @@ function writeCell(state: MarkdownSerializerState, cell: Node) {
   state.write(inlineMarkdown(state, cell, "|").replace(/\|/g, "\\|"));
 }
 
-export const tableMarkdown = markdownRules.of({
+export const tableMarkdown = markdownRule.of({
   nodes: {
     table: (state, node) => {
       const map = TableMap.get(node);

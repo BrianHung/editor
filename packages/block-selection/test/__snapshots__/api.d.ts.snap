@@ -43,6 +43,14 @@ interface BlockSelectionOptions {
     announce?: boolean | undefined;
 }
 declare function blockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): _editor_components_core.Extension;
+declare namespace blockSelection {
+    var moveUp: Command.Named;
+    var moveDown: Command.Named;
+    var extendUp: Command.Named;
+    var extendDown: Command.Named;
+    var selectAll: Command.Named;
+    var toggle: Command.Named;
+}
 export { BlockSelection, type BlockSelectionOptions, blockSelection, isBlockSelection, keepBlockSelection };
 
 // ./react

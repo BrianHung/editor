@@ -1,12 +1,11 @@
 import type { NodeSpec } from "prosemirror-model";
-import { type Command, keymap, nodeSpecs, Prec, union, type Extension } from "@editor-components/core";
+import { Command, nodeSpecs, Prec, union, type Extension } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType } from "../block-types";
 import { textBlockType } from "../utils/text-block";
-import { markdownRules } from "@editor-components/markdown/rules";
+import { markdownRule } from "@editor-components/markdown/rules";
 import { inAutolink } from "../utils/markdown";
 
-/** Make the selected textblocks paragraphs. */
-const setParagraph: Command = setBlockTypeKeepingAttrs("paragraph");
+const setParagraph = Command.define({ name: "setParagraph", keys: ["Mod-Alt-0"], prec: Prec.default, fallback: setBlockTypeKeepingAttrs("paragraph") });
 
 // One object for every call, so adding the feature twice adds one spec.
 const paragraphSpecs = { paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } } satisfies Record<
@@ -21,14 +20,14 @@ let made: Extension | undefined;
 export function paragraph(): Extension {
   return (made ??= union(
     Prec.highest(nodeSpecs.of(paragraphSpecs)),
-    keymap.of({ "Mod-Alt-0": setParagraph }),
-    blockType.of({ ...textBlockType, keys: "Mod-Alt-0" }),
+    setParagraph.keymap,
+    blockType.of({ ...textBlockType, command: setParagraph }),
     paragraph.markdown,
   ));
 }
 
 /** Paragraphs as Markdown. An empty paragraph has no Markdown, so it is left out. */
-paragraph.markdown = markdownRules.of({
+paragraph.markdown = markdownRule.of({
   nodes: {
     paragraph: (state, node) => {
       state.renderInline(node);
@@ -39,5 +38,5 @@ paragraph.markdown = markdownRules.of({
   tokens: { paragraph: { block: "paragraph" } },
 });
 
-/** Make the selected textblocks paragraphs: ⌘⌥0. */
+/** Make the selected textblocks paragraphs: ⌘⌥0. Move it with `paragraph.set.keys(keys)`. */
 paragraph.set = setParagraph;

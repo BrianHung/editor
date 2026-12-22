@@ -26,7 +26,7 @@ import {
   inlineMathRules,
 } from "./editing";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
-import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown/rules";
+import { markdownRule, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown/rules";
 import { tex } from "@mdit/plugin-tex";
 
 /** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */
@@ -150,7 +150,7 @@ const texInLine = (tex: string) =>
     .replace(/(?<!\\)((?:\\\\)*)\$/g, (_, backslashes: string) => `${backslashes}\\$`)
     .replace(/(?<!\\)\\(?:\\\\)*$/, (end) => `${end}\\`);
 
-const mathMarkdown = markdownRules.of({
+const mathMarkdown = markdownRule.of({
   nodes: {
     math_inline: (state, node) => {
       // An empty equation has nothing to write: `$$` would read back as text.
@@ -279,7 +279,7 @@ const defineInlineMath = () =>
       group: "math",
       keywords: ["math", "tex", "latex", "katex"],
       icon: "mathInline",
-      keys: "Mod-Alt-e",
+      command: insertMathInline,
       node: "math_inline",
       insert: mathInlineFromSelection,
     }),

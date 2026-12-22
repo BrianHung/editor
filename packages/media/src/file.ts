@@ -3,7 +3,7 @@ import { blockType } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
 import { mediaBlock, safeSrc } from "./blocks";
 import type { MediaFileOptions } from "./schema";
-import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { leafContainer, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { type FileAttrs, fileNameOf, fileAttrsOf, fileNode, fileAttrsFrom } from "./file-schema";
 
 /** A link a file block takes: any `http(s)` address, named by its last path part. */
@@ -31,7 +31,7 @@ export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
 }
 
 /** Files as an empty `:::file` container with their address, name, size and type. */
-file.markdown = markdownRules.of({
+file.markdown = markdownRule.of({
   containers: { file: true },
   nodes: {
     file: (state, node) => {

@@ -72,6 +72,7 @@ interface BlockType {
     icon?: string | undefined;
     markdown?: string | undefined;
     keys?: string | undefined;
+    command?: Command.Named | undefined;
     node?: string | undefined;
     attrs?: Attrs | undefined;
     insert?: Command | undefined;
@@ -437,14 +438,15 @@ declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
 type ListKind = "bullet" | "ordered" | "task" | "toggle";
 type ItemKind = ListKind | "plain";
-declare const toggleList: ({ kind }: {
+declare function toggleFlatList({ kind }: {
     kind: ListKind;
-}) => Command;
+}): Command.Named;
 interface FlatListOptions {
     toggleTrigger?: ">" | null | undefined;
 }
 declare function flatList({ toggleTrigger }?: FlatListOptions): _editor_components_core.Extension;
 declare namespace flatList {
+    var toggle: typeof toggleFlatList;
     var markdown: _editor_components_core.Extension;
     var attrsOf: (of: {
         readonly attrs: prosemirror_model.Attrs;
@@ -468,7 +470,7 @@ declare namespace flatList {
         };
     }>;
 }
-export { type FlatListOptions, type ItemKind, type ListKind, flatList, isFolded, toggleFold, toggleFoldAt, toggleList };
+export { type FlatListOptions, type ItemKind, type ListKind, flatList, isFolded, toggleFold, toggleFoldAt };
 
 // ./focus-mode
 import * as prosemirror_state from "prosemirror-state";
@@ -503,6 +505,9 @@ export { hardBreak };
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
+declare function toggleHeading({ level }: {
+    level: number;
+}): Command.Named;
 interface HeadingOptions {
     levels?: number | undefined;
 }
@@ -520,9 +525,7 @@ declare namespace heading {
     var set: (attrs: {
         level: number;
     }) => Command;
-    var toggle: (attrs: {
-        level: number;
-    }) => Command;
+    var toggle: typeof toggleHeading;
 }
 export { type HeadingOptions, heading };
 
@@ -707,12 +710,11 @@ declare function markdownMarks({ delimiters, show }?: MarkdownMarksOptions): _ed
 export { type MarkdownMarksOptions, markdownMarks };
 
 // ./paragraph
-import * as prosemirror_state from "prosemirror-state";
-import { Extension } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 declare function paragraph(): Extension;
 declare namespace paragraph {
     var markdown: Extension;
-    var set: prosemirror_state.Command;
+    var set: Command.Named;
 }
 export { paragraph };
 
