@@ -4,7 +4,7 @@ import { codeBlock } from "@editor-components/code-block";
 import { useCopy, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A fenced block drawn as a message's is: our code block header, with its language and Copy, over the code. */

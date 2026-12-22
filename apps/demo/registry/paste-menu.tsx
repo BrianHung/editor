@@ -7,7 +7,7 @@ import { shallowEqual, useEditorState, useEditorView, useExtension, usePhrase } 
 import { type ComponentProps, type ReactNode, useEffect, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** How each choice reads, in Notion's order: what extensions offer and keeping the link. */

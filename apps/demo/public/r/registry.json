@@ -29,9 +29,9 @@
     },
     {
       "name": "editor-icons",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Editor Icons",
-      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
+      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib, in lib/editor-icons.tsx. Installed with the items that draw icons; the one file to edit to use lucide-react or your own set.",
       "dependencies": [
         "sf-symbols-lib@^2.0.1"
       ],
@@ -42,7 +42,7 @@
       "files": [
         {
           "path": "registry/editor-icons.tsx",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ]
     },

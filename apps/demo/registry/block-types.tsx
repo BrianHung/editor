@@ -5,7 +5,7 @@ import { useEditorState, usePhrase } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
 import { type ReactNode, useMemo } from "react";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 
 /*
  * The kinds of block the editor offers come from its extensions (`blockType` in

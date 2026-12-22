@@ -15,7 +15,7 @@ import {
   EditorMenuRadioGroup,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EmojiPickerPanel } from "@/components/ui/emoji-picker";
 import { MediaLinkForm, MediaPickerTabs, mediaSurface } from "@/components/ui/media-controls";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";

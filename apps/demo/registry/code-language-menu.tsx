@@ -5,7 +5,7 @@ import { Combobox } from "@base-ui/react/combobox";
 import type { CodeLanguage } from "@editor-components/code-block";
 import { CodeBlock, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import type { ComponentProps } from "react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { menuMotion } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";

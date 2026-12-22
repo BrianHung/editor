@@ -6,7 +6,7 @@ import { setChecklist } from "@editor-components/extensions/checklist";
 import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { toggleOrderedList } from "@editor-components/extensions/list";
 import { type BlockLooks, listTypes } from "@/components/ui/block-types";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { BlockItem, BlockMenu, BubbleToolbar, HighlightButton, LinkButton, MarkButtons, MarkItem, ToolbarMenu } from "@/components/ui/formatting-toolbar";
 import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";

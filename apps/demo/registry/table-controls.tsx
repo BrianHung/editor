@@ -4,7 +4,7 @@ import { usePhrase } from "@editor-components/react";
 import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, type TableAxis } from "@editor-components/table";
 import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorPopoverContent } from "@/components/ui/editor-popover";

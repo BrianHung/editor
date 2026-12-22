@@ -13,7 +13,7 @@ import { unmentionBackward, mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import type { BlockLooks } from "@/components/ui/block-types";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   EditorMenu,
   EditorMenuContent,

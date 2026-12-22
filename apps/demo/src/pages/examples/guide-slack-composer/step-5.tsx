@@ -18,7 +18,7 @@ import { message, MessageComposer, type MessageOptions } from "@/components/mess
 import { people } from "@/components/sample-data";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import {
   BlockTypeButton,

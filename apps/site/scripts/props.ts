@@ -75,7 +75,6 @@ const TABLES: Record<string, Spec> = {
   datePickerProps: { from: "@/components/ui/date-picker", type: "Props<typeof $.DatePicker>" },
   diagramActionsProps: { from: "@/components/ui/diagram-viewer", type: "$.DiagramActionsProps" },
   diagramViewerProps: { from: "@/components/ui/diagram-viewer", type: "$.DiagramViewerProps" },
-  editorIconProps: { from: "@/components/ui/editor-icons", type: "$.EditorIconProps" },
   editorMenuContentProps: { from: "@/components/ui/editor-menu", type: "$.EditorMenuContentProps", rest: "Base UI's `Menu.Popup`'s" },
   editorMenuItemProps: { from: "@/components/ui/editor-menu", type: "$.EditorMenuItemProps", rest: "Base UI's `Menu.Item`'s" },
   editorTooltipProps: { from: "@/components/ui/editor-tooltip", type: "$.EditorTooltipProps" },

@@ -36,7 +36,7 @@ import {
   type useMenuFilter,
   type useMenuFocus,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A menu's `finalFocus`: where its last action asked for focus, or else `fallback`. */

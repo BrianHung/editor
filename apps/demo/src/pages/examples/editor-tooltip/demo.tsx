@@ -4,7 +4,7 @@ import { toggleItalic } from "@editor-components/extensions/italic";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
 
 import type { Command } from "@editor-components/core";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 const extension = basicSetup();

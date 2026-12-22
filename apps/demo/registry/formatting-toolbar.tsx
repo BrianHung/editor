@@ -12,7 +12,7 @@ import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } fro
 import { listTypes } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   ClearFormattingButton,
   CodeBlockButton,

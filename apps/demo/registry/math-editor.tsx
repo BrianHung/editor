@@ -3,7 +3,7 @@
 import { usePhrase } from "@editor-components/react";
 import { MathEditor as Parts, useMathEditor } from "@editor-components/math/react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";

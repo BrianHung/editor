@@ -14,7 +14,7 @@ import {
   EditorMenuTrigger,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip, KeyNames, keyLabels } from "@/components/ui/editor-tooltip";
 import { toolbarButton, toolbarIcon, toolbarMenu, useMarks } from "@/components/ui/toolbar-buttons";
 import { cn } from "@/lib/utils";

@@ -16,7 +16,9 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["utils"],
+      "registryDependencies": [
+        "utils"
+      ],
       "css": {
         "@layer theme, base, components, editor-components, utilities": {},
         "@import \"@editor-components/react/tokens.css\"": {},
@@ -27,15 +29,20 @@
     },
     {
       "name": "editor-icons",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Editor Icons",
-      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
-      "dependencies": ["sf-symbols-lib"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib, in lib/editor-icons.tsx. Installed with the items that draw icons; the one file to edit to use lucide-react or your own set.",
+      "dependencies": [
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/editor-icons.tsx",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ]
     },
@@ -44,8 +51,16 @@
       "type": "registry:ui",
       "title": "Block Types",
       "description": "How the editor's block types look (the blockType facet of @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
-      "dependencies": ["@editor-components/core", "@editor-components/extensions", "@editor-components/react", "prosemirror-state"],
-      "registryDependencies": ["@editor/init", "@editor/editor-icons"],
+      "dependencies": [
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/react",
+        "prosemirror-state"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/editor-icons"
+      ],
       "files": [
         {
           "path": "registry/block-types.tsx",
@@ -58,8 +73,14 @@
       "type": "registry:ui",
       "title": "Editor Popover",
       "description": "The popup for your shadcn Popover that the editor's popovers open in: Base UI's positioner and popup, placed against an anchor of the editor's (the selection, a link, a block) with its collision props, and portalled into the editor's container, which shadcn's PopoverContent doesn't pass on. No look of its own.",
-      "dependencies": ["@base-ui/react", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/editor-popover.tsx",
@@ -72,8 +93,19 @@
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "The editor's menus on your shadcn dropdown-menu: its root, trigger, groups and submenus, with a popup that portals into the editor and rows in the editor's look, each with an icon, description and a command's keys. The + menu of a message box, a toolbar's Turn into.",
-      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "dropdown-menu", "@editor/editor-icons", "@editor/editor-tooltip", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/core",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "dropdown-menu",
+        "@editor/editor-icons",
+        "@editor/editor-tooltip",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/editor-menu.tsx",
@@ -86,8 +118,17 @@
       "type": "registry:ui",
       "title": "Editor Tooltip",
       "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: your shadcn Tooltip and Kbd, its delay, side and look from the --editor-tooltip-* tokens.",
-      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "kbd", "tooltip"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/core",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "kbd",
+        "tooltip"
+      ],
       "files": [
         {
           "path": "registry/editor-tooltip.tsx",
@@ -100,8 +141,14 @@
       "type": "registry:ui",
       "title": "Autocomplete Row",
       "description": "A completion's row in an Autocomplete Menu: its icon, label with the match marked, detail, badge and shortcut (MenuRow and its parts), Match for text that isn't a label, EnterHint, and MenuSkeleton rows while a source searches.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "dependencies": [
+        "@editor-components/autocomplete",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/autocomplete-row.tsx",
@@ -114,8 +161,13 @@
       "type": "registry:ui",
       "title": "Menu Placement",
       "description": "Where an Autocomplete Menu opens: below or above the query's chip, against an element of the app's, clear of a box or inside a region. MenuPlacement sets it for every menu inside; useMenuPlacement gives Base UI's positioner its props.",
-      "dependencies": ["@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/editor-menu"],
+      "dependencies": [
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/editor-menu"
+      ],
       "files": [
         {
           "path": "registry/menu-placement.tsx",
@@ -128,8 +180,14 @@
       "type": "registry:ui",
       "title": "Autocomplete Menu State",
       "description": "An Autocomplete Menu without its look: AutocompleteMenuRoot, which shows its trigger's list (open when empty or while a source answers, if asked), keeps the list it closed on while it fades, and knows whether the keys or the pointer highlight; useAutocompleteMenu for a popover of your own, and useAutocompleteMenuState for a part of your own.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/autocomplete-row"],
+      "dependencies": [
+        "@editor-components/autocomplete",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/autocomplete-row"
+      ],
       "files": [
         {
           "path": "registry/autocomplete-menu-state.tsx",
@@ -142,7 +200,11 @@
       "type": "registry:ui",
       "title": "Autocomplete Menu",
       "description": "The list a trigger opens (/, @, :) in a Base UI popover under its query, ready-made or from its parts (Root, Positioner, Popup, List, Item, Empty, Pending, Footer, CloseItem, Preview): sections, a preview beside the highlighted row, placeholder rows while a source searches, and a footer, in your own popover too. On @editor-components/autocomplete.",
-      "dependencies": ["@base-ui/react", "@editor-components/autocomplete", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/autocomplete",
+        "@editor-components/react"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -203,7 +265,13 @@
         "@editor-components/react",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/editor-icons", "@editor/autocomplete-row"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/autocomplete-menu",
+        "@editor/editor-icons",
+        "@editor/autocomplete-row"
+      ],
       "files": [
         {
           "path": "registry/mention-menu.tsx",
@@ -216,8 +284,18 @@
       "type": "registry:ui",
       "title": "Emoji Menu",
       "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs emoji.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/emoji", "@editor-components/react", "emoji-components"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/autocomplete-row"],
+      "dependencies": [
+        "@editor-components/autocomplete",
+        "@editor-components/emoji",
+        "@editor-components/react",
+        "emoji-components"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/autocomplete-menu",
+        "@editor/autocomplete-row"
+      ],
       "files": [
         {
           "path": "registry/emoji-menu.tsx",
@@ -230,8 +308,20 @@
       "type": "registry:ui",
       "title": "Emoji Picker",
       "description": "An emoji picker in your Popover, opened from a toolbar or composer button; it inserts at the selection.",
-      "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/emoji",
+        "emoji-components",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons",
+        "button",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/emoji-picker.tsx",
@@ -244,14 +334,18 @@
       "type": "registry:ui",
       "title": "Color Palette",
       "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables color's names resolve to. Edit it, or bring your own.",
-      "dependencies": ["@editor-components/extensions"],
+      "dependencies": [
+        "@editor-components/extensions"
+      ],
       "files": [
         {
           "path": "registry/color-palette.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "color-menu",
@@ -266,7 +360,14 @@
         "prosemirror-view",
         "@editor-components/toolbar"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/color-palette", "@editor/editor-menu", "@editor/editor-icons", "button"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/color-palette",
+        "@editor/editor-menu",
+        "@editor/editor-icons",
+        "button"
+      ],
       "files": [
         {
           "path": "registry/color-menu.tsx",
@@ -279,7 +380,11 @@
       "type": "registry:ui",
       "title": "Block Handle",
       "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu, also with ⌘/ from the text. Parts (Root, Positioner, Add, Menu, Drag, MenuContent) on @editor-components/block-handle's, for a menu of your own; Block Menu by default.",
-      "dependencies": ["@base-ui/react", "@editor-components/block-handle", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/block-handle",
+        "@editor-components/react"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -313,7 +418,11 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "@editor/block-types", "@editor/editor-menu"],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/block-types",
+        "@editor/editor-menu"
+      ],
       "files": [
         {
           "path": "registry/block-menu-state.tsx",
@@ -357,7 +466,11 @@
       "type": "registry:ui",
       "title": "Block Menu",
       "description": "A block's actions: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, the host's comment and own actions, and who last edited it. In the block handle's menu or a ⋯ button (BlockActionsButton), with their keys.",
-      "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/extensions",
+        "@editor-components/react"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -388,7 +501,15 @@
         "@editor-components/toolbar",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/block-types", "@editor/editor-tooltip", "@editor/editor-icons", "button", "separator"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/block-types",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "button",
+        "separator"
+      ],
       "files": [
         {
           "path": "registry/toolbar-buttons.tsx",
@@ -401,7 +522,10 @@
       "type": "registry:ui",
       "title": "Toolbar Menus",
       "description": "A formatting toolbar's buttons that open a Base UI menu: BlockMenu (the block types, or some, as Turn into or List) and ToolbarMenu for what doesn't fit (MarkItem, BlockItem), with BubblePartProvider and useBubblePart to keep a bubble toolbar open while focus is in one.",
-      "dependencies": ["@editor-components/react", "@editor-components/toolbar"],
+      "dependencies": [
+        "@editor-components/react",
+        "@editor-components/toolbar"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -456,8 +580,20 @@
       "type": "registry:ui",
       "title": "Math Editor",
       "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs math from @editor-components/math/react.",
-      "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "textarea", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/math",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons",
+        "button",
+        "popover",
+        "textarea",
+        "@editor/editor-popover"
+      ],
       "css": {
         "@import \"@editor-components/math/katex.css\"": {}
       },
@@ -473,8 +609,14 @@
       "type": "registry:ui",
       "title": "Editor Calendar",
       "description": "A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's menu tokens.",
-      "dependencies": ["react-day-picker"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
+      "dependencies": [
+        "react-day-picker"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons"
+      ],
       "files": [
         {
           "path": "registry/editor-calendar.tsx",
@@ -487,8 +629,20 @@
       "type": "registry:ui",
       "title": "Date Picker",
       "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions from @editor-components/mentions/dates and /react.",
-      "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
-      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-calendar", "@editor/editor-icons", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/mentions",
+        "@editor-components/react",
+        "react-day-picker"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "popover",
+        "@editor/editor-calendar",
+        "@editor/editor-icons",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/date-picker.tsx",
@@ -501,7 +655,12 @@
       "type": "registry:ui",
       "title": "Media Controls",
       "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On your Button, Input and Popover.",
-      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/media",
+        "@editor-components/react",
+        "@editor-components/toolbar"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -525,7 +684,11 @@
       "type": "registry:ui",
       "title": "Image Controls",
       "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs image from @editor-components/media/react.",
-      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/media",
+        "@editor-components/react"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -550,8 +713,14 @@
       "type": "registry:ui",
       "title": "Video Controls",
       "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video from @editor-components/media/react.",
-      "dependencies": ["@editor-components/media", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/media-controls"],
+      "dependencies": [
+        "@editor-components/media",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/media-controls"
+      ],
       "files": [
         {
           "path": "registry/video-controls.tsx",
@@ -564,7 +733,11 @@
       "type": "registry:ui",
       "title": "File Block",
       "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs file from @editor-components/media.",
-      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/media",
+        "@editor-components/react"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -588,119 +761,153 @@
       "type": "registry:lib",
       "title": "Embed Provider: YouTube",
       "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-youtube.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-vimeo",
       "type": "registry:lib",
       "title": "Embed Provider: Vimeo",
       "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-vimeo.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-loom",
       "type": "registry:lib",
       "title": "Embed Provider: Loom",
       "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-loom.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-figma",
       "type": "registry:lib",
       "title": "Embed Provider: Figma",
       "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-figma.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-codepen",
       "type": "registry:lib",
       "title": "Embed Provider: CodePen",
       "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-codepen.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-google-maps",
       "type": "registry:lib",
       "title": "Embed Provider: Google Maps",
       "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-google-maps.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-spotify",
       "type": "registry:lib",
       "title": "Embed Provider: Spotify",
       "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-spotify.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-provider-x",
       "type": "registry:lib",
       "title": "Embed Provider: X",
       "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to embed({ providers }); edit it as you like.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "files": [
         {
           "path": "registry/embed-provider-x.ts",
           "type": "registry:lib"
         }
       ],
-      "registryDependencies": ["@editor/init"]
+      "registryDependencies": [
+        "@editor/init"
+      ]
     },
     {
       "name": "embed-providers",
       "type": "registry:lib",
       "title": "Embed Providers",
       "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for embed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
-      "dependencies": ["@editor-components/embed"],
+      "dependencies": [
+        "@editor-components/embed"
+      ],
       "registryDependencies": [
         "@editor/init",
         "@editor/embed-provider-youtube",
@@ -724,8 +931,16 @@
       "type": "registry:ui",
       "title": "Embed Controls",
       "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs embed from @editor-components/embed/react.",
-      "dependencies": ["@editor-components/core", "@editor-components/embed", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/media-controls", "@editor/editor-icons"],
+      "dependencies": [
+        "@editor-components/core",
+        "@editor-components/embed",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/media-controls",
+        "@editor/editor-icons"
+      ],
       "files": [
         {
           "path": "registry/embed-controls.tsx",
@@ -738,8 +953,19 @@
       "type": "registry:ui",
       "title": "Paste Menu",
       "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (mentions with resolveLink, embed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/core", "@editor-components/extensions", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/autocomplete-menu", "@editor/editor-icons", "utils", "@editor/autocomplete-row"],
+      "dependencies": [
+        "@editor-components/autocomplete",
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/autocomplete-menu",
+        "@editor/editor-icons",
+        "utils",
+        "@editor/autocomplete-row"
+      ],
       "files": [
         {
           "path": "registry/paste-menu.tsx",
@@ -752,8 +978,22 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs find.",
-      "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input-group", "popover", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/extensions",
+        "@editor-components/find",
+        "@editor-components/react",
+        "@editor-components/toolbar"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons",
+        "button",
+        "input-group",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/find-bar.tsx",
@@ -766,8 +1006,18 @@
       "type": "registry:ui",
       "title": "Code Language Menu",
       "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs codeBlock from @editor-components/code-block/react.",
-      "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons", "@editor/editor-tooltip"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/code-block",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/editor-icons",
+        "@editor/editor-tooltip"
+      ],
       "files": [
         {
           "path": "registry/code-language-menu.tsx",
@@ -780,7 +1030,11 @@
       "type": "registry:ui",
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs table.",
-      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react",
+        "@editor-components/table"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -802,8 +1056,16 @@
       "type": "registry:ui",
       "title": "Link Preview",
       "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/link-popover",
+        "@editor-components/react",
+        "prosemirror-view"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/link-preview.tsx",
@@ -816,8 +1078,15 @@
       "type": "registry:ui",
       "title": "Page Preview",
       "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a link preview's card on a page mention or link.",
-      "dependencies": ["@editor-components/basic", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "dependencies": [
+        "@editor-components/basic",
+        "@editor-components/core",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/page-preview.tsx",
@@ -838,7 +1107,15 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input", "popover", "@editor/editor-popover"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-icons",
+        "button",
+        "input",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/link-popover.tsx",
@@ -851,8 +1128,20 @@
       "type": "registry:ui",
       "title": "Diagram Viewer",
       "description": "Expand and Download for a diagram's code block: the diagram over the page in your Dialog, zoomed by a click or the bar near the bottom (your Buttons in a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs mermaid and MermaidPreview.",
-      "dependencies": ["@base-ui/react", "@editor-components/mermaid", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-tooltip", "@editor/editor-icons", "button", "dialog", "separator"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/mermaid",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "button",
+        "dialog",
+        "separator"
+      ],
       "files": [
         {
           "path": "registry/diagram-viewer.tsx",
@@ -865,7 +1154,11 @@
       "type": "registry:ui",
       "title": "Page Header",
       "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
-      "dependencies": ["@base-ui/react", "@editor-components/page", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/page",
+        "@editor-components/react"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -1016,8 +1309,21 @@
       "type": "registry:block",
       "title": "Comment Composer",
       "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save. CommentPopover opens one under an editor's selection, for a comment on it.",
-      "dependencies": ["@base-ui/react", "@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-view"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message-composer", "popover", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/react",
+        "prosemirror-view"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/message-composer",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/comment-composer.tsx",
@@ -1039,7 +1345,11 @@
         "@editor-components/message",
         "@editor-components/react"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/message-composer"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/message-composer"
+      ],
       "files": [
         {
           "path": "registry/message.tsx",
@@ -1052,7 +1362,9 @@
       "type": "registry:component",
       "title": "Mock Chat Transport",
       "description": "A ChatTransport for the AI SDK's useChat that streams the reply you give it a few characters at a time, in the browser: for a demo or a test, with no server and no API key.",
-      "dependencies": ["ai"],
+      "dependencies": [
+        "ai"
+      ],
       "files": [
         {
           "path": "registry/mock-chat-transport.ts",
@@ -1073,7 +1385,14 @@
         "@editor-components/react",
         "ai"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/message", "@editor/message-composer", "@editor/editor-icons", "button"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/message",
+        "@editor/message-composer",
+        "@editor/editor-icons",
+        "button"
+      ],
       "files": [
         {
           "path": "registry/ai-chat.tsx",
@@ -1086,8 +1405,17 @@
       "type": "registry:component",
       "title": "Streamdown Reply",
       "description": "An assistant's reply parsed and streamed by Streamdown and drawn by the editor's content styles: the code block header with its language and Copy, links and tables, so a reply looks like a Message. For AiChat's renderReply.",
-      "dependencies": ["@editor-components/code-block", "@editor-components/react", "streamdown"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/ai-chat", "@editor/editor-icons"],
+      "dependencies": [
+        "@editor-components/code-block",
+        "@editor-components/react",
+        "streamdown"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/ai-chat",
+        "@editor/editor-icons"
+      ],
       "files": [
         {
           "path": "registry/streamdown-reply.tsx",
@@ -1111,7 +1439,14 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message", "@editor/formatting-toolbar", "button"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/message",
+        "@editor/formatting-toolbar",
+        "button"
+      ],
       "files": [
         {
           "path": "registry/ai-edit.tsx",
@@ -1124,8 +1459,17 @@
       "type": "registry:ui",
       "title": "Column Controls",
       "description": "The handle between two columns: a line down the gap that drags to share the row between them. Needs columns.",
-      "dependencies": ["@base-ui/react", "@editor-components/columns", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-popover"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/columns",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/column-controls.tsx",
@@ -1138,8 +1482,15 @@
       "type": "registry:ui",
       "title": "Table of Contents",
       "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs tableOfContents.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react", "@editor-components/toc"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "dependencies": [
+        "@editor-components/extensions",
+        "@editor-components/react",
+        "@editor-components/toc"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/table-of-contents.tsx",
@@ -1152,8 +1503,14 @@
       "type": "registry:ui",
       "title": "Page Outline",
       "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs tableOfContents.",
-      "dependencies": ["@editor-components/react", "@editor-components/toc"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "dependencies": [
+        "@editor-components/react",
+        "@editor-components/toc"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/page-outline.tsx",
@@ -1166,8 +1523,14 @@
       "type": "registry:ui",
       "title": "Style Portal",
       "description": "Gives a style's menus and popovers somewhere to open: a portal root with the style's class, and its palette written as CSS variables. lightDark() picks a color by the color scheme.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/color-palette"],
+      "dependencies": [
+        "@editor-components/extensions",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/color-palette"
+      ],
       "files": [
         {
           "path": "registry/style-portal.tsx",
@@ -1180,7 +1543,11 @@
       "type": "registry:ui",
       "title": "User Avatar",
       "description": "A person's initials on a colored tile or circle, on your Avatar, for mentions, comments and member lists.",
-      "registryDependencies": ["@editor/init", "utils", "avatar"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "avatar"
+      ],
       "files": [
         {
           "path": "registry/user-avatar.tsx",
@@ -1193,8 +1560,14 @@
       "type": "registry:ui",
       "title": "Mention Chip",
       "description": "Mentions drawn as an app's chips: each kind's own icon and label in the mention's slots, every other kind as it was. Data in, by kind: `mentionChips({ kinds: { issue: { icon } } })`.",
-      "dependencies": ["@editor-components/core", "@editor-components/mentions", "@editor-components/react"],
-      "registryDependencies": ["@editor/init"],
+      "dependencies": [
+        "@editor-components/core",
+        "@editor-components/mentions",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init"
+      ],
       "files": [
         {
           "path": "registry/mention-chip.tsx",
@@ -1207,8 +1580,16 @@
       "type": "registry:ui",
       "title": "Model Menu",
       "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
-      "dependencies": ["@base-ui/react", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/editor-icons"
+      ],
       "files": [
         {
           "path": "registry/model-menu.tsx",
@@ -1221,8 +1602,20 @@
       "type": "registry:ui",
       "title": "Link Dialog",
       "description": "A modal for a link's text and address, on your Dialog, Input and Button: Add a link, or Edit with Remove, over the selection or the link at the cursor.",
-      "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/link-popover", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/editor-icons", "utils", "button", "dialog", "input"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/extensions",
+        "@editor-components/link-popover",
+        "@editor-components/react"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/editor-icons",
+        "utils",
+        "button",
+        "dialog",
+        "input"
+      ],
       "files": [
         {
           "path": "registry/link-dialog.tsx",
@@ -1235,8 +1628,13 @@
       "type": "registry:component",
       "title": "Sample Data",
       "description": "Stand-ins to replace with your own: people to mention, simulateSearch() over a list with a delay and cancelling, and an upload that keeps each file as a blob: URL.",
-      "dependencies": ["@editor-components/media"],
-      "registryDependencies": ["@editor/init", "@editor/mention-menu"],
+      "dependencies": [
+        "@editor-components/media"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/mention-menu"
+      ],
       "files": [
         {
           "path": "registry/sample-data.ts",
@@ -1249,7 +1647,9 @@
       "type": "registry:component",
       "title": "Guess Language",
       "description": "guessLanguage(): a pasted snippet's language from its shape, for a code block's label, or nothing when it can't tell.",
-      "registryDependencies": ["@editor/init"],
+      "registryDependencies": [
+        "@editor/init"
+      ],
       "files": [
         {
           "path": "registry/guess-language.ts",
@@ -1262,8 +1662,17 @@
       "type": "registry:component",
       "title": "Chat Thread",
       "description": "A conversation's messages, the person's in bubbles with their files and the replies streaming in, scrolled to the latest; useSimulatedChat() stands in for a model.",
-      "dependencies": ["@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-model"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/message"],
+      "dependencies": [
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/react",
+        "prosemirror-model"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/message"
+      ],
       "files": [
         {
           "path": "registry/chat-thread.tsx",

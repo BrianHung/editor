@@ -15,7 +15,7 @@ import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row
 import { blockIcon, inOrder } from "@/components/ui/block-types";
 import { ColorSwatch, colorName } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { keyLabels } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 

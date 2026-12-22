@@ -5,7 +5,7 @@ import { useEditorView, useExtension, usePhrase, usePortalContainer } from "@edi
 import { type ComponentProps, type FormEvent, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 

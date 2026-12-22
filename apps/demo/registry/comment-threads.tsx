@@ -10,7 +10,7 @@ import { message } from "@/components/message-composer";
 import { messageView, Message } from "@/components/message";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 

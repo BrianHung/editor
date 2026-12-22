@@ -11,7 +11,7 @@ import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBloc
 import { useMoveTo } from "@/components/ui/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 const extension = blockHandle();

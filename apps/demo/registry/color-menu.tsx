@@ -30,7 +30,7 @@ import {
   useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
 

@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useMergedRef, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EditorMenuRadioGroup, EditorMenuRadioItem } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A model, or any one of a few choices like it: a mode, an effort. */

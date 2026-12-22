@@ -6,7 +6,7 @@ import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { openLink } from "@/components/ui/link-popover";
 import type { LinkPreviewTarget } from "@/components/ui/link-preview";
 import { cn } from "@/lib/utils";

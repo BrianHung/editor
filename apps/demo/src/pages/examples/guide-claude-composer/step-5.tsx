@@ -16,7 +16,7 @@ import { blobUpload } from "@/components/sample-data";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { StylePortal } from "@/components/ui/style-portal";
 

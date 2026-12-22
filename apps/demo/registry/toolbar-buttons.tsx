@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { commandOf, currentChoice, listTypes, useBlockChoices } from "@/components/ui/block-types";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A mark the toolbar offers: its name in the schema, its label, icon, and the command whose keys its tooltip names. */

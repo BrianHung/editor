@@ -898,4 +898,4 @@ of asking the user's Content parts to forward it. This replaces round 2's "Your 
 | registry | English labels in items ("Turn into", "Copy link", …) | through `usePhrase()`, so a phrase record translates a page editor | The German e2e opens the block menu and finds no English. |
 | site | the demos' `dropdown-menu` and `tooltip` were the demo's, edited to forward `anchor` | docs-ui's own again | The registry needs no edited parts. |
 | registry build | (none) | fails unless every `@editor-components/*` package has one version, which the items pin | `shadcn add` installs a set built together. |
-
+| registry | `@editor/editor-icons` a `registry:ui` item at `components/ui/editor-icons.tsx`, with a docs page | a `registry:lib` item at `lib/editor-icons.tsx`, added with the items that draw icons; Styling's Icons section says how to swap the set | shadcn/ui documents no icon module as a component; like `lib/utils`, it is plumbing with one file to edit. |

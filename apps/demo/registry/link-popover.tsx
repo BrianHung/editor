@@ -7,7 +7,7 @@ import { isComposingKey, keepFocus, useEditorState, useExtension, useLatest, use
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { Input } from "@/components/ui/input";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";

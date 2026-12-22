@@ -6,7 +6,7 @@ import { useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-com
 import { closeBubbleMenu } from "@editor-components/toolbar";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";

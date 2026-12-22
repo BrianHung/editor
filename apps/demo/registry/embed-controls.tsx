@@ -5,7 +5,7 @@ import { facetValue } from "@editor-components/core";
 import { embedProvider, embed } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
 import { shallowEqual, useEditorState, usePhrase } from "@editor-components/react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   MediaAlignMenu,
   MediaCaptionButton,

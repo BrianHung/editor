@@ -5,7 +5,7 @@ import type { Command } from "@editor-components/core";
 import { useEditorView, useMergedRef, usePortalContainer, useTextDirection } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import type { EditorPlacementProps } from "@/components/ui/editor-popover";
 import { ariaKeyShortcuts, useShortcut } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";

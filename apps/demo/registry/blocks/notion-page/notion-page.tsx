@@ -27,7 +27,7 @@ import { commentOnBlock, page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu-sections";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import type { LinkSuggestion } from "@/components/ui/link-popover";

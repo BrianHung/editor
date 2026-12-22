@@ -5,7 +5,7 @@ import { type CodePreview, codePreviewOf, setCodePreview } from "@editor-compone
 import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { BlockActionsButton } from "@/components/ui/block-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, codeHeaderButton } from "@/components/ui/code-language-menu";

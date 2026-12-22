@@ -7,7 +7,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 
 import { BlockHandle } from "@/components/ui/block-handle";
 import { onBlock, useBlockMenu } from "@/components/ui/block-menu-state";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 
 const extension = union(basicSetup(), blockSelection());

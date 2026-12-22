@@ -6,7 +6,7 @@ import { EmojiPicker } from "@editor-components/emoji/react";
 import { emojiPickerInitialFocus } from "emoji-components";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorPopoverContent } from "@/components/ui/editor-popover";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";

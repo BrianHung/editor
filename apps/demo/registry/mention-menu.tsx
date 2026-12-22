@@ -15,7 +15,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useMemo, useRef } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { EnterHint, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** What a mention can point at. Any other string is a kind of your own. */

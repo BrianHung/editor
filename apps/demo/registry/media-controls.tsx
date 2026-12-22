@@ -21,7 +21,7 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Input } from "@/components/ui/input";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";

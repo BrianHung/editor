@@ -4,7 +4,7 @@ import { union } from "@editor-components/core";
 import type { MediaUpload } from "@editor-components/media";
 import { Editor, keepFocus, useCommand } from "@editor-components/react";
 import * as React from "react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";

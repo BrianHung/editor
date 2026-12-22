@@ -3,7 +3,7 @@ import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { message, MessageComposer } from "@/components/message-composer";
 

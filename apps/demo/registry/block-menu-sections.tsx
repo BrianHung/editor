@@ -45,7 +45,7 @@ import {
   useCloseSubmenu,
   useMenuFilter,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /*

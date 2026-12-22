@@ -8,7 +8,7 @@ import { keepFocus, useEditorView, useIsomorphicLayoutEffect, usePhrase, usePort
 import { type ComponentProps, type MouseEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";

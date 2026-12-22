@@ -10,7 +10,7 @@ import { type ComponentProps, type ReactNode, useRef } from "react";
 import { messageView, Message } from "@/components/message";
 import { MessageComposer, useComposer } from "@/components/message-composer";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** Every turn is drawn with this, and the box writes the same nodes, so a reply copied into it arrives as it was shown. */
