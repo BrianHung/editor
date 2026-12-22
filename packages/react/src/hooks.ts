@@ -10,13 +10,42 @@ import {
   modeOf,
   type TransactionUpdate,
   Prec,
+  facetValue,
+  type Phrases,
+  phrases,
 } from "@editor-components/core";
-import { addTransactionListener } from "@editor-components/core/binding";
+import { addTransactionListener, type Direction, textDirection } from "@editor-components/core/binding";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type RefCallback } from "react";
-import { useEditorContext } from "./context";
-import { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
+import {
+  type DependencyList,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type RefCallback,
+  useLayoutEffect,
+  useContext,
+  useState,
+} from "react";
+import { useEditorContext, EditorContext, type EditorStore } from "./context";
+import { translate } from "@editor-components/core/internal";
+
+/** `useLayoutEffect` in a browser, `useEffect` on a server, where React 18 warns about a layout effect it can't run. */
+export const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * `value` as of the last committed render, for a callback that runs later (a key, a listener) to
+ * read: a render React throws away never sets it. React's `useEffectEvent`, where it is stable.
+ */
+export function useLatest<T>(value: T): { readonly current: T } {
+  const latest = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    latest.current = value;
+  });
+  return latest;
+}
 
 /*
  * Hooks over the nearest `<Editor.Root>` or `<Editor.Provider>`. They hand out ProseMirror's own state and view: read
@@ -224,4 +253,83 @@ export function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<
     },
     [own, passed],
   );
+}
+
+/** Says a phrase in the editor's words: `say("Copy code")`, `say("$1 of $2", 3, 12)`. */
+export type Say = (english: string, ...insert: unknown[]) => string;
+
+const none: readonly Phrases[] = [];
+const unchanging = () => () => {};
+const noStore: EditorStore | null = null;
+
+/**
+ * A function that says a phrase as the nearest editor's `phrases` translate it, as `phrase(state, …)`
+ * does: the same translation for node views, plugin views and React parts. Outside an editor, and
+ * for phrases no translation has, it says the English. The component re-renders only when the
+ * translations change.
+ */
+export function usePhrase(): Say {
+  const store = useContext(EditorContext)?.store ?? noStore;
+  const read = () => (store ? facetValue(store.get(), phrases) : none);
+  const records = useSyncExternalStore(store ? store.subscribe : unchanging, read, read);
+  return useCallback<Say>((english, ...insert) => translate(records, english, insert), [records]);
+}
+
+/**
+ * Which way the nearest editor's text runs, read from its DOM as core's `textDirection` reads it (a
+ * `dir` attribute or CSS `direction` on the editor or anything around it), as of its last state:
+ * for a part placed beside the text (a block's handle at the line's start), or a popup portalled out
+ * of the editor that should run the same way (`dir={useTextDirection()}`). `"ltr"` until the view
+ * mounts, and outside an editor.
+ */
+export function useTextDirection(): Direction {
+  const context = useContext(EditorContext);
+  const view = context?.view;
+  const read = () => (view && !view.isDestroyed ? textDirection(view) : "ltr");
+  return useSyncExternalStore(context ? context.store.subscribe : unchanging, read, read);
+}
+
+/** What `useCopy` gives: `copy(text)` puts text on the clipboard, and `copied` is true for a moment after. */
+export interface UseCopy {
+  copied: boolean;
+  copy: (text: string) => void;
+}
+
+/** Options for `useCopy`. */
+export interface UseCopyOptions {
+  /** How long `copied` stays true after a copy, in ms. Default 1500. */
+  duration?: number | undefined;
+}
+
+/**
+ * Copy text to the clipboard, with `copied` true for `duration` ms after (for a "Copied" label or a
+ * check), from the last copy. A refused copy (no permission, or the page isn't focused) copied
+ * nothing, so nothing shows.
+ */
+export function useCopy({ duration = 1500 }: UseCopyOptions = {}): UseCopy {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
+  const copy = useCallback(
+    (text: string) => {
+      navigator.clipboard?.writeText(text).then(
+        () => {
+          if (!live.current) return;
+          setCopied(true);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setCopied(false), duration);
+        },
+        () => {},
+      );
+    },
+    [duration],
+  );
+  return { copied, copy };
 }

@@ -32,7 +32,7 @@ const rules = [
   {
     form: /\buseLayoutEffect\b/,
     use: "useIsomorphicLayoutEffect from @editor-components/react, which a server renders without React 18's warning",
-    unless: (file) => file === "packages/react/src/layout-effect.ts",
+    unless: (file) => file === "packages/react/src/hooks.ts",
     registry: true,
   },
   { form: /\/Mac\|iP/, use: "prosemirror-keymap's own `Mod`, or a named command, rather than a test of the platform" },

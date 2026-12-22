@@ -1,8 +1,7 @@
 import type { EditorMode } from "@editor-components/core";
 import { ProseMirrorDoc, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps } from "react";
-import { useMode } from "../hooks";
-import { usePhrase } from "../phrase";
+import { useMode, usePhrase } from "../hooks";
 
 /** Props for `Editor.Content`: `ProseMirrorDoc`'s, and `unstyled`. */
 export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
