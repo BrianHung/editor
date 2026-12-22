@@ -2,12 +2,9 @@ import { nodeSpecs, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
-import { mediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
-import type { MediaFileOptions } from "./spec";
-import { measureVideo } from "./measure";
-import { parseMediaAlign, parseMediaWidth } from "./schema";
+import { mediaBlock, isFileURL, isSafeMediaSrc, alignOf, safeSrc } from "./blocks";
+import { type MediaFileOptions, measureVideo, parseMediaAlign, parseMediaWidth } from "./schema";
 import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
-import { alignOf, safeSrc } from "./markdown";
 import { videoAttrsOf, videoNode } from "./video-schema";
 
 /** A link to a video file, by its extension (`.mp4`, `.webm`, `.mov`…), or a `data:video` URL. */
