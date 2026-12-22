@@ -2,8 +2,7 @@ import { isDOMElement } from "@editor-components/core/internal";
 import { type MathExit, math } from "@editor-components/math";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
-import { renderMath } from "./render";
-import { useKatex } from "./use-katex";
+import { renderMath, useKatex } from "./render";
 
 /** How `UseMathEditor.close` closes the equation. */
 export interface MathCloseOptions extends CloseOptions {

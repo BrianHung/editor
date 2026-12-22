@@ -172,8 +172,8 @@ class HandleView implements PluginView {
     private readonly win: Window & typeof globalThis,
   ) {
     // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
-    // as Notion's phone app shows none, and the block's menu is ⌘/ away. Nor does a device whose
-    // primary pointer can't hover, whatever pointer the events claim.
+    // and the block's menu is ⌘/ away. Nor does a device whose primary pointer can't hover, whatever
+    // pointer the events claim.
     this.canHover = this.win.matchMedia?.("(hover: hover)");
     view.dom.addEventListener("mousemove", this.move);
     this.win.addEventListener("pointerdown", this.pointer, true);

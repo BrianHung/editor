@@ -1,14 +1,14 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, RefCallback, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect } from "react";
+import { ComponentProps, ReactNode, RefCallback, DependencyList, useEffect, ComponentType, SyntheticEvent, MouseEventHandler } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
 import { Extension, Content as Content$1, EditorMode, Command, Compartment, Effect, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
-export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
 import { Direction } from "@editor-components/core/binding";
+export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
     unstyled?: boolean | undefined;
@@ -49,6 +49,10 @@ type index_parts_StaticProps = StaticProps;
 declare namespace index_parts {
     export { index_parts_Content as Content, type index_parts_ContentProps as ContentProps, index_parts_Provider as Provider, type index_parts_ProviderProps as ProviderProps, index_parts_Root as Root, type index_parts_RootProps as RootProps, index_parts_Static as Static, type index_parts_StaticProps as StaticProps };
 }
+declare const useIsomorphicLayoutEffect: typeof useEffect;
+declare function useLatest<T>(value: T): {
+    readonly current: T;
+};
 declare function shallowEqual<T>(a: T, b: T): boolean;
 declare function useEditorState(): EditorState;
 declare function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
@@ -69,6 +73,17 @@ type SetRef<T> = RefCallback<T> | {
     current: T | null;
 } | null | undefined;
 declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
+type Say = (english: string, ...insert: unknown[]) => string;
+declare function usePhrase(): Say;
+declare function useTextDirection(): Direction;
+interface UseCopy {
+    copied: boolean;
+    copy: (text: string) => void;
+}
+interface UseCopyOptions {
+    duration?: number | undefined;
+}
+declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
 declare module "@editor-components/core/binding" {
     interface ComponentTypes {
         node: ComponentType<NodeViewComponentProps>;
@@ -89,14 +104,6 @@ interface DocRange {
 declare function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null;
 declare function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor;
 declare function lineAnchor(view: EditorView, pos: number): VirtualAnchor;
-interface UseCopy {
-    copied: boolean;
-    copy: (text: string) => void;
-}
-interface UseCopyOptions {
-    duration?: number | undefined;
-}
-declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
 declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
 declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) => (event: E) => void;
 interface CloseOptions {
@@ -107,19 +114,12 @@ interface FieldKeyEvent {
     readonly currentTarget: EventTarget & Element;
 }
 declare function fieldKeyDown<E extends FieldKeyEvent>(user: ((event: E) => void) | undefined, own: (event: E) => void, pass?: (event: E) => void): (event: E) => void;
-declare const useIsomorphicLayoutEffect: typeof useEffect;
-declare function useLatest<T>(value: T): {
-    readonly current: T;
-};
 interface PortalContainerProviderProps {
     container: HTMLElement | null;
     children?: ReactNode | undefined;
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-type Say = (english: string, ...insert: unknown[]) => string;
-declare function usePhrase(): Say;
-declare function useTextDirection(): Direction;
 export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type Say, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
 
 // ./tokens

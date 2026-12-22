@@ -1,6 +1,5 @@
 import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
-import { markRule } from "../utils/rules";
-import { markType } from "../utils/schema";
+import { markRule, markType } from "../utils/schema";
 import { markdownRules } from "@editor-components/markdown/rules";
 import type { Node, MarkSpec } from "prosemirror-model";
 

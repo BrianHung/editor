@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { embed, type EmbedProvider } from "../src";
-import { pasteAs } from "../src/commands";
+import { pasteAs } from "../src/embed";
 
 const player: EmbedProvider = {
   name: "player",

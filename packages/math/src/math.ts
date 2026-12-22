@@ -1,8 +1,10 @@
 import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
-import { insertMathBlock, mathInlineFromSelection, insertMathInline } from "./commands";
 import {
+  insertMathBlock,
+  mathInlineFromSelection,
+  insertMathInline,
   closeMath,
   type MathEditMode,
   mathEditingPlugin,
@@ -12,12 +14,172 @@ import {
   mathEditingOf,
   mathOpened,
   closeMathTo,
+  mathArrow,
+  mathDelete,
+  mathEnter,
+  mathNewline,
+  mathSelectAll,
+  undoMathRule,
+  mathClipboardPlugin,
+  blockMathOnEnter,
+  blockMathRule,
+  inlineMathRules,
 } from "./editing";
-import { mathArrow, mathDelete, mathEnter, mathNewline, mathSelectAll, undoMathRule } from "./keys";
-import { mathClipboardPlugin } from "./clipboard";
-import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
-import { isDisplayed, mathBlockSpec, mathInlineSpec, texOf } from "./schema";
-import { mathMarkdown } from "./markdown";
+import { isDOMElement } from "@editor-components/core/internal";
+import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
+import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown/rules";
+import { tex } from "@mdit/plugin-tex";
+
+/** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */
+function texOf(dom: Element): string | null {
+  return (
+    dom.querySelector('annotation[encoding="application/x-tex"]')?.textContent ??
+    (dom.matches("math[alttext]") ? dom : dom.querySelector("math[alttext]"))?.getAttribute("alttext") ??
+    dom.querySelector("img[alt]")?.getAttribute("alt") ??
+    null
+  );
+}
+
+/** Wikipedia marks displayed math by its fallback image's class; the element is a span either way. */
+const isDisplayed = (dom: Element) => dom.querySelector(".mwe-math-fallback-image-display") !== null;
+
+/** MathML shown as a block. */
+const isBlockMath = (dom: Element) => dom.getAttribute("display") === "block";
+
+/**
+ * A rule that reads rendered math (KaTeX, MathML, Wikipedia) from elements matching `tag`, its TeX
+ * as the node's text. The rendered markup inside is never parsed as content.
+ */
+const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => true, priority?: number): TagParseRule => ({
+  tag,
+  ...(priority === undefined ? {} : { priority }),
+  getAttrs: (dom) => (accept(dom) && texOf(dom) !== null ? null : false),
+  getContent: (dom, schema: Schema) => {
+    const tex = isDOMElement(dom) ? texOf(dom)?.trim() : undefined;
+    return tex ? Fragment.from(schema.text(tex)) : Fragment.empty;
+  },
+});
+
+const mathInlineSpec: NodeSpec = {
+  group: "inline",
+  inline: true,
+  content: "text*",
+  marks: "",
+  code: true,
+  atom: true,
+  selectable: true,
+  parseDOM: [
+    { tag: "span[data-node=math_inline]", preserveWhitespace: "full" },
+    rendered("span.katex"),
+    rendered("span.mwe-math-element", (dom) => !isDisplayed(dom)),
+    rendered("math[alttext]", (dom) => !isBlockMath(dom)),
+  ],
+  toDOM: () => ["span", { "data-node": "math_inline" }, 0],
+};
+
+const mathBlockSpec: NodeSpec = {
+  group: "block",
+  content: "text*",
+  marks: "",
+  code: true,
+  atom: true,
+  selectable: true,
+  defining: true,
+  // Above the inline rules: KaTeX's displayed math is a .katex inside a .katex-display.
+  parseDOM: [
+    { tag: "div[data-node=math_block]", preserveWhitespace: "full" },
+    rendered("span.katex-display", undefined, 60),
+    rendered("span.mwe-math-element", isDisplayed, 60),
+    rendered("math[alttext]", isBlockMath, 60),
+  ],
+  toDOM: () => ["div", { "data-node": "math_block" }, 0],
+};
+
+/** `<span data-node="math_inline">`, the equation's HTML, read as the equation. */
+const element = htmlElement("html_math_inline", (tag, attrs) => tag === "span" && attrs["data-node"] === "math_inline", { atom: true });
+
+/** ```` ```math ```` reads as a block equation, as GitHub shows it. */
+const mathFence: MarkdownItPlugin = (md) => {
+  md.core.ruler.push("math_fence", (state) => {
+    for (const token of state.tokens) if (token.type === "fence" && token.info.trim() === "math") token.type = "math_block";
+  });
+};
+
+/** Backslashes right before `end` in `src`. */
+function backslashesBefore(src: string, end: number): number {
+  let count = 0;
+  while (src.charCodeAt(end - count - 1) === 0x5c) count++;
+  return count;
+}
+
+/**
+ * `$…$` in a line, as pandoc reads it: no space after the opening `$`, none before the closing one
+ * and no digit after it (`$5 and $6`, `$5-$10` stay text), and a `\$` inside is the TeX's own. In
+ * place of @mdit/plugin-tex's rule, which wants no letter or digit outside the dollars either, so an
+ * equation against a word (`US$x$`) couldn't be written with them.
+ */
+const inlineDollars: MarkdownItPlugin = (md) => {
+  const { isWhiteSpace } = md.utils;
+  const isDigit = (code: number) => code >= 0x30 && code <= 0x39;
+  md.inline.ruler.at("math_inline_dollar", (state, silent) => {
+    const { src, pos, posMax } = state;
+    const first = src.charCodeAt(pos + 1);
+    if (src.charCodeAt(pos) !== 0x24 || pos + 1 >= posMax || first === 0x24 || isWhiteSpace(first)) return false;
+    for (let end = src.indexOf("$", pos + 2); end !== -1 && end < posMax; end = src.indexOf("$", end + 1)) {
+      if (backslashesBefore(src, end) % 2 || isWhiteSpace(src.charCodeAt(end - 1)) || isDigit(src.charCodeAt(end + 1))) continue;
+      if (!silent) {
+        const token = state.push("math_inline", "math", 0);
+        token.markup = "$";
+        token.content = src.slice(pos + 1, end);
+      }
+      state.pos = end + 1;
+      return true;
+    }
+    return false;
+  });
+};
+
+/**
+ * TeX as `$…$` keeps it, on one line: a line break as a space, which TeX reads it as; each `$` not
+ * already escaped escaped, and a backslash ending it doubled, so neither closes it early or late; and
+ * trimmed, as a closing `$` can't have a space before it.
+ */
+const texInLine = (tex: string) =>
+  tex
+    .replace(/[ \t]*\r?\n[ \t]*/g, " ")
+    .trim()
+    .replace(/(?<!\\)((?:\\\\)*)\$/g, (_, backslashes: string) => `${backslashes}\\$`)
+    .replace(/(?<!\\)\\(?:\\\\)*$/, (end) => `${end}\\`);
+
+const mathMarkdown = markdownRules.of({
+  nodes: {
+    math_inline: (state, node) => {
+      // An empty equation has nothing to write: `$$` would read back as text.
+      const tex = texInLine(node.textContent);
+      if (tex) state.text(`$${tex}$`, false);
+    },
+    // The fences with `write` and the source with `text`, as prosemirror-markdown's `code_block`:
+    // inside a quote or a list, each line of the source gets the quote's `> ` or the item's indent.
+    math_block: (state, node) => {
+      const source = node.textContent.trim();
+      const fence = /\$\$[ \t]*$/m.test(source) ? "`".repeat(Math.max(3, ...[...source.matchAll(/`{3,}/g)].map((m) => m[0].length + 1))) : null;
+      state.write(fence ? `${fence}math\n` : "$$\n");
+      state.text(source, false);
+      state.write("\n");
+      state.write(fence ?? "$$");
+      state.closeBlock(node);
+    },
+  },
+  tokens: {
+    // The TeX is the node's text: open the node, add the token's content, close it.
+    math_inline: { block: "math_inline", noCloseToken: true },
+    html_math_inline: { block: "math_inline", noCloseToken: true },
+    math_block: { block: "math_block", noCloseToken: true },
+  },
+  plugins: [(md) => md.use(tex, { render: (content) => content }), inlineDollars, element, mathFence],
+  escape: /\$/,
+  escapeAfter: { math_inline: /\d/ },
+});
 
 /** Options for `math`. */
 export interface MathOptions {

@@ -1,7 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
-import * as prosemirror_model from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
+import { NodeSpec } from "prosemirror-model";
 type MathEditMode = "popover" | "in-place";
 type MathSelect = "start" | "end" | "all";
 type MathExit = "before" | "after" | "select";
@@ -22,8 +22,8 @@ interface MathOptions {
 declare function math({ edit, inline }?: MathOptions): _editor_components_core.Extension;
 declare namespace math {
     var markdown: _editor_components_core.Extension;
-    var blockSpec: prosemirror_model.NodeSpec;
-    var inlineSpec: prosemirror_model.NodeSpec;
+    var blockSpec: NodeSpec;
+    var inlineSpec: NodeSpec;
     var openAt: (pos: number, { select }?: OpenMathOptions) => _editor_components_core.Command;
     var setSource: (latex: string) => _editor_components_core.Command;
     var editingOf: (state: prosemirror_state.EditorState) => MathEditing | null;

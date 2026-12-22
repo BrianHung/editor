@@ -1,10 +1,8 @@
 import { type Extension, Facet, facetValue, plugins, Prec, union } from "@editor-components/core";
-import { type AutocompleteOptions, config } from "./config";
-import { completionKeys } from "./keys";
-import { autocompletePlugin } from "./plugin";
-import type { CompletionSource } from "./types";
-import { matchLabel, matchKeyword } from "./match";
+import { type AutocompleteOptions, config } from "./state";
 import {
+  completionKeys,
+  autocompletePlugin,
   completionOptionId,
   acceptCompletion,
   acceptCompletionAt,
@@ -13,15 +11,17 @@ import {
   setCompletionList,
   openCompletion,
   openCompletionWith,
-} from "./commands";
+} from "./view";
+import type { CompletionSource } from "./completion";
+import { matchLabel, matchKeyword } from "./list";
 
-export { CompletionContext } from "./context";
-export type { LabelMatch, LabelMatchRanges } from "./match";
-export type { CompletionListOptions } from "./commands";
-export type { AutocompleteOptions } from "./config";
-export type { AutocompleteState } from "./active";
+export { CompletionContext } from "./completion";
+export type { LabelMatch, LabelMatchRanges } from "./list";
+export type { CompletionListOptions } from "./view";
+export type { AutocompleteOptions } from "./state";
+export type { AutocompleteState } from "./state";
 export { autocompleteOf } from "./state";
-export type { Completion, CompletionResult, CompletionSection, CompletionSource, CompletionOption } from "./types";
+export type { Completion, CompletionResult, CompletionSection, CompletionSource, CompletionOption } from "./completion";
 
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's

@@ -14,8 +14,7 @@ import {
   TableMap,
   tableNodeTypes,
 } from "prosemirror-tables";
-import { previewKey, setPreview } from "./preview";
-import { resizedBy, resizeTransaction, type TableAxis, type TableResize, tableNodeAt, tableRect } from "./resize";
+import { previewKey, setPreview, resizedBy, resizeTransaction, type TableAxis, type TableResize, tableNodeAt, tableRect } from "./preview";
 
 export type { TableAxis, TableResize };
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { blockJSONToHTML } from "../src/clipboard/block-json/reader";
+import { blockJSONToHTML } from "../src/clipboard/block-json";
 
 // The clipboard's JSON is untrusted (any page can put this type on the clipboard in its copy
 // handler). `children` guards only against a block listed under itself, so blocks listing the same

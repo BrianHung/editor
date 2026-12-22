@@ -2,7 +2,7 @@ import { Fragment, type Node, type NodeSpec, Slice } from "prosemirror-model";
 import { type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { Command, Prec } from "@editor-components/core";
-import { targetCodeBlock } from "./schema";
+import { targetCodeBlock } from "./code-block";
 import { blockWidth } from "@editor-components/extensions/block-width";
 
 /*

@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { table } from "@editor-components/table";
 import { setup, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { normalizePastedHTML } from "../src/clipboard/paste";
+import { normalizePastedHTML } from "../src/clipboard";
 
 // `monospaceCode`'s last pass wraps every element styled in a monospace font in `<code>`, a cell
 // too: `<tr><code><td>` is not a table the HTML parser keeps (it fosters the `<code>` out of the

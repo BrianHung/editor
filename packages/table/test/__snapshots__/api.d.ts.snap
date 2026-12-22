@@ -7,10 +7,6 @@ interface TableResize {
     row?: number | undefined;
     column?: number | undefined;
 }
-interface TableLine {
-    axis: TableAxis;
-    index: number;
-}
 interface TableResizePreview {
     pos: number;
     row: number;
@@ -22,6 +18,10 @@ type TablePreviewPart = {
 } | {
     row: readonly TableCellTag[];
 };
+interface TableLine {
+    axis: TableAxis;
+    index: number;
+}
 interface InsertTableOptions {
     rows: number;
     columns: number;

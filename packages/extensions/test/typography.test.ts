@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { doc } from "../src/doc";
-import { insertHardBreak } from "../src/hard-break/commands";
+import { insertHardBreak } from "../src/hard-break";
 import { paragraph } from "../src/paragraph";
 import { type TypographyOptions, type TypographyRule, typography } from "../src/typography";
 import { basicSetup } from "@editor-components/basic";

@@ -55,6 +55,7 @@ export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml",
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.92));
     return blob ?? file;
   } catch {
+    // A diagram the browser can't decode or draw (a foreign font, a tainted canvas) is given as its SVG.
     return file;
   }
 }

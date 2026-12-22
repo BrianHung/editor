@@ -1,10 +1,9 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import * as prosemirror_model from "prosemirror-model";
-import { Node, Attrs } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
+import { Attrs, NodeSpec, Node } from "prosemirror-model";
 interface CodeLanguage {
     id: string;
     label: string;
@@ -36,9 +35,9 @@ declare namespace codeBlock {
             readonly validate: "boolean";
         };
     }>;
-    export var spec: prosemirror_model.NodeSpec;
-    export var captionSpec: prosemirror_model.NodeSpec;
-    export var figureSpec: prosemirror_model.NodeSpec;
+    export var spec: NodeSpec;
+    export var captionSpec: NodeSpec;
+    export var figureSpec: NodeSpec;
     export var leaveOnTripleEnter: () => Extension;
     export var leaveOnClosingFence: () => Extension;
     export var leaveOnArrowDown: () => Extension;

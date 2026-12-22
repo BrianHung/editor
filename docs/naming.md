@@ -615,7 +615,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineCompartment` | `Compartment.define(name?)` | packages/core/src/compartment.ts | R7 |
 | `defineComposer` | `composer()` | packages/composer/src/index.ts |  |
 | `defineCompositionSpan` | `compositionSpan()` | packages/extensions/src/composition-span/index.ts |  |
-| `defineDateMentionViews` | folded into `dateMentions()` from `mentions/react` | packages/mentions/src/react/date-view.tsx |  |
+| `defineDateMentionViews` | folded into `dateMentions()` from `mentions/react` | packages/mentions/src/react/view.tsx |  |
 | `defineDateMentions` | `dateMentions()` | packages/mentions/src/dates/index.ts |  |
 | `defineDoc` | `doc()` | packages/extensions/src/doc/index.ts | Brings the `text` node (R20) |
 | `defineDropIndicator` | `dropIndicator()` | packages/extensions/src/drop-indicator/index.ts |  |
@@ -636,7 +636,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineFlatList` | `flatList()` | packages/extensions/src/flat-list/index.ts |  |
 | `defineFlatListMarkdown` | folded into `flatList()` | packages/extensions/src/markdown/flat-list.ts |  |
 | `defineFocusMode` | `focusMode()` | packages/extensions/src/focus-mode/index.ts |  |
-| `defineFolding` | `folding()` | packages/extensions/src/toggle-list/fold-plugin.ts |  |
+| `defineFolding` | `folding()` | packages/extensions/src/toggle-list/fold.ts |  |
 | `defineGapCursor` | `gapCursor()` | packages/extensions/src/gap-cursor/index.ts | Wraps prosemirror-gapcursor (R20) |
 | `defineHardBreak` | `hardBreak()` | packages/extensions/src/hard-break/index.ts |  |
 | `defineHardBreakMarkdown` | folded into `hardBreak()` | packages/extensions/src/markdown/hard-break.ts |  |
@@ -648,14 +648,14 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineImage` | `image()` | packages/media/src/image.ts |  |
 | `defineImageViews` | folded into `image()` from `/react` | packages/media/src/react/image.tsx |  |
 | `defineInactiveSelection` | `inactiveSelection()` | packages/extensions/src/inactive-selection/index.ts |  |
-| `defineInputRule` | `inputRule.of(rule)` | packages/core/src/input-rules.ts | R12: singular, like `schemaElement` |
+| `defineInputRule` | `inputRule.of(rule)` | packages/core/src/commands.ts | R12: singular, like `schemaElement` |
 | `defineInvisibleCharacters` | `invisibleCharacters()` | packages/extensions/src/invisible-characters/index.ts |  |
 | `defineItalic` | `italic()` | packages/extensions/src/italic/index.ts |  |
 | `defineItalicMarkdown` | folded into `italic()` | packages/extensions/src/markdown/italic.ts |  |
 | `defineKeymap` | `keymap.of(keys)` | packages/core/src/builtins.ts | R12, R20 |
 | `defineLastColorKey` | `lastColorKey()` | apps/demo/registry/color-menu.tsx |  |
 | `defineLink` | `link()` | packages/extensions/src/link/index.ts | Collision noted (R20) |
-| `defineLinkLookups` | `linkLookups()` | packages/mentions/src/links.ts |  |
+| `defineLinkLookups` | `linkLookups()` | packages/mentions/src/schema.ts |  |
 | `defineLinkMarkdown` | folded into `link()` | packages/extensions/src/markdown/link.ts |  |
 | `defineLinkPopover` | `linkPopover()` | packages/link-popover/src/popover.ts |  |
 | `defineList` | `list()` | packages/extensions/src/list/index.ts | Collision noted (R20) |
@@ -664,9 +664,9 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineLoroSync` | `loroSync()` | packages/collaboration/src/loro.ts |  |
 | `defineMarkComponents` | `markComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
 | `defineMarkdown` | `markdownRules.of({...})` | packages/markdown/src/rules.ts | The facet, in an entry without markdown-it (R16) |
-| `defineMarkdownCopy` | `markdownCopy()` | packages/markdown/src/clipboard.ts | `markdown()` is `markdownCopy()` with `markdownPaste()` |
+| `defineMarkdownCopy` | `markdownCopy()` | packages/markdown/src/markdown.ts | `markdown()` is `markdownCopy()` with `markdownPaste()` |
 | `defineMarkdownMarks` | `markdownMarks()` | packages/extensions/src/markdown-marks/index.ts |  |
-| `defineMarkdownPaste` | `markdownPaste()` | packages/markdown/src/clipboard.ts |  |
+| `defineMarkdownPaste` | `markdownPaste()` | packages/markdown/src/markdown.ts |  |
 | `defineMarks` | `markSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
 | `defineMath` | `math()` | packages/math/src/index.ts |  |
 | `defineMathMarkdown` | folded into `math()` | packages/math/src/markdown/index.ts |  |
@@ -686,14 +686,14 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineNodeComponents` | `nodeComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
 | `defineNodeViews` | `nodeViews.of({...})` | packages/core/src/builtins.ts | R12: plural, keyed by name |
 | `defineNodes` | `nodeSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
-| `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/reader.ts | Named for the format it reads (R17) |
+| `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/index.ts | Named for the format it reads (R17) |
 | `definePage` | `pageSetup()`, named for `basicSetup()` and apart from `@editor-components/page` | apps/demo/registry/page-extensions.ts |  |
 | `definePageAttrs` | `pageAttrs()` | packages/page/src/index.ts |  |
 | `definePageMarkdown` | folded into `pageAttrs()` and `pageTitle()` | packages/page/src/markdown/index.ts |  |
 | `definePageTitle` | `pageTitle()` | packages/page/src/title.ts |  |
 | `defineParagraph` | `paragraph()` | packages/extensions/src/paragraph/index.ts |  |
 | `defineParagraphMarkdown` | folded into `paragraph()` | packages/extensions/src/markdown/paragraph.ts |  |
-| `definePasteAsAttachment` | `pasteAsAttachment()` | packages/composer/src/paste.ts | A behaviour preset (R17) |
+| `definePasteAsAttachment` | `pasteAsAttachment()` | packages/composer/src/view.ts | A behaviour preset (R17) |
 | `definePlaceholder` | `placeholder()` | packages/extensions/src/placeholder/index.ts |  |
 | `definePlugin` | `plugins.of(source)` | packages/core/src/builtins.ts | R12: one input can make several plugins |
 | `defineReview` | `review()` | packages/review/src/review.ts |  |

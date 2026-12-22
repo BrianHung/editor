@@ -4,7 +4,7 @@ import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { insertHardBreak } from "../src/hard-break/commands";
+import { insertHardBreak } from "../src/hard-break";
 import { invisibleCharacters, type InvisibleCharactersOptions } from "../src/invisible-characters";
 import { basicSetup } from "@editor-components/basic";
 

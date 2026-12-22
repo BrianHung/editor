@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Activity } from "../src/caret";
+import { Activity } from "../src/plugin";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

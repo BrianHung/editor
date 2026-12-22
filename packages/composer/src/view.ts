@@ -1,9 +1,21 @@
-import { Effect, transactionListener, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
-import { effectsIn } from "@editor-components/core/internal";
+import {
+  Effect,
+  transactionListener,
+  type TransactionUpdate,
+  ViewPlugin,
+  Command,
+  mode,
+  enter,
+  type Extension,
+  keymap,
+  Prec,
+  union,
+  plugins,
+} from "@editor-components/core";
+import { effectsIn, isInCode, randomId, skipHistory, textSlice, arrowIsForward, leafText } from "@editor-components/core/internal";
 import type { MediaUploadProgress } from "@editor-components/media";
-import { Plugin, type Transaction } from "prosemirror-state";
+import { Plugin, type Transaction, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { FileStore } from "./files";
 import {
   attached,
   attachmentsOf,
@@ -19,8 +31,81 @@ import {
   messageText,
   ui,
   uploaded,
+  type Attachment,
+  type AttachmentFiles,
+  type ComposerHandlers,
+  type SentAttachment,
+  type UploadProgress,
+  type AttachmentFile,
+  type Attaching,
+  cancelled,
+  editingLast,
+  stopped,
+  isComposerEmpty,
+  ready,
+  refused,
+  refusalOf,
+  sendRefusalOf,
+  trayFocusRequested,
 } from "./state";
-import type { Attachment, AttachmentFiles, ComposerHandlers, SentAttachment, UploadProgress } from "./types";
+import { history } from "@editor-components/extensions/history";
+import { list } from "@editor-components/extensions/list";
+
+/** The largest text file read for its text: past it, counting lines isn't worth holding it all. */
+const READ_LIMIT = 1 << 20;
+
+/**
+ * The tray's files in one view, by attachment id, with an image's object URL: beside the view, as
+ * its upload progress is, never in its state, which holds only plain data.
+ */
+class FileStore implements AttachmentFiles {
+  private files = new Map<string, AttachmentFile>();
+  private listeners = new Set<() => void>();
+
+  get = (id: string): AttachmentFile | null => this.files.get(id) ?? null;
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  ids(): string[] {
+    return [...this.files.keys()];
+  }
+
+  /** Hold a file, and its `text` when it is text pasted; any other text file up to 1 MB is read for it. */
+  add(id: string, file: File, text: string | null = null) {
+    // An object URL is the origin's, not a window's: one made here shows in an editor in an iframe too.
+    this.files.set(id, { file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null, text });
+    this.changed();
+    if (text === null && file.type.startsWith("text/") && file.size <= READ_LIMIT)
+      // In a promise, so a browser without `Blob.text` fails quietly rather than throwing here.
+      Promise.resolve()
+        .then(() => file.text())
+        .then(
+          (read) => this.read(id, file, read),
+          () => {},
+        );
+  }
+
+  private read(id: string, file: File, text: string) {
+    const held = this.files.get(id);
+    if (held?.file !== file) return;
+    this.files.set(id, { ...held, text });
+    this.changed();
+  }
+
+  /** Let go of a file; its preview is revoked unless it went out with a message, whose app has it now. */
+  delete(id: string, revoke: boolean) {
+    const preview = this.files.get(id)?.preview;
+    if (revoke && preview) URL.revokeObjectURL(preview);
+    if (this.files.delete(id)) this.changed();
+  }
+
+  private changed() {
+    for (const listener of this.listeners) listener();
+  }
+}
 
 /**
  * Calls `onSend` for each message that goes out, after the transaction that sent it is applied:
@@ -296,4 +381,270 @@ export function connectComposer(view: EditorView, handlers: ComposerHandlers): (
   return () => {
     if (composer.handlers === handlers) composer.handlers = null;
   };
+}
+
+/**
+ * Whether the message can go now: there is something to send, every file has uploaded, nothing is
+ * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
+ * `disabled` reads; `composer.send` sends.
+ */
+export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
+
+/**
+ * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
+ * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
+ * the editor can edit, and none of the `composer.sendRule` holds it back.
+ */
+const send: Command = (state, dispatch) => {
+  const value = key.getState(state);
+  if (!value || !canSend(state)) return false;
+  if (dispatch) {
+    const tr = Effect.add(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
+    // Undo brings a sent message back, as it would any deleted text: the whole of it, as its own
+    // step, not with the typing just before.
+    dispatch(configOf(state).editing ? ui(tr) : history.isolate(tr).delete(0, state.doc.content.size));
+  }
+  return true;
+};
+
+/** Refuse the send: `onRefused` hears why. Applies when a rule holds back a message that would otherwise go. */
+const refuse: Command = (state, dispatch) => {
+  const reason = sendRefusalOf(state);
+  if (reason === null) return false;
+  dispatch?.(ui(Effect.add(state.tr, refused.of(reason))));
+  return true;
+};
+
+/** Stop the reply coming in: `onStop`. Applies only while one streams (`composerConfig`'s `streaming`). */
+const stop: Command = (state, dispatch) => {
+  if (!key.getState(state) || !configOf(state).streaming) return false;
+  dispatch?.(ui(Effect.add(state.tr, stopped.of(null))));
+  return true;
+};
+
+/** Leave the edit without saving: `onCancel`. Applies only while editing. */
+const cancel: Command = (state, dispatch) => {
+  if (!key.getState(state) || !configOf(state).editing) return false;
+  dispatch?.(ui(Effect.add(state.tr, cancelled.of(null))));
+  return true;
+};
+
+/** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, whose app has an `onEditLast`. */
+const editLast: Command = (state, dispatch, view) => {
+  const value = key.getState(state);
+  if (!value || !handlersOf(view).onEditLast || configOf(state).editing || value.pending || !isComposerEmpty(state)) return false;
+  dispatch?.(ui(Effect.add(state.tr, editingLast.of(null))));
+  return true;
+};
+
+const attach =
+  (files: readonly Attaching[]): Command =>
+  (state, dispatch) => {
+    if (!key.getState(state)?.attachments || !files.length || !mode.isEditable(state)) return false;
+    dispatch?.(ui(Effect.add(state.tr, attached.of(files.map((file) => ({ id: randomId(), ...file }))))));
+    return true;
+  };
+
+/** Show message `index` of the box's history, or with null nothing, the caret at the end: a recall. */
+const recall =
+  (index: number | null): Command =>
+  (state, dispatch) => {
+    const sent = index === null ? null : key.getState(state)?.history[index];
+    if (dispatch) {
+      const tr = sent ? state.tr.replaceWith(0, state.doc.content.size, sent.content) : state.tr.delete(0, state.doc.content.size);
+      dispatch(Effect.add(tr.setSelection(Selection.atEnd(tr.doc)), recalling.of(index)).scrollIntoView());
+    }
+    return true;
+  };
+
+/** Whether the caret is on the text's first line (`"up"`) or its last (`"down"`), where an arrow would leave it. */
+function atEdge(state: EditorState, view: EditorView | undefined, dir: "up" | "down"): boolean {
+  const { $head, empty } = state.selection;
+  const edge = dir === "up" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc);
+  return empty && edge.$head.parent === $head.parent && (!view || view.endOfTextblock(dir));
+}
+
+/** Where the box's history can be recalled: a box that isn't editing, pending, or holding files. */
+function recallable(state: EditorState) {
+  const value = key.getState(state);
+  return value && !configOf(state).editing && !value.pending && !attachmentsOf(state).length && mode.isEditable(state) ? value : null;
+}
+
+/**
+ * Bring back the message sent before the one the box shows: from an empty box, the last one sent;
+ * from a message recalled and unchanged, on its first line, the one before it.
+ */
+const recallPrevious: Command = (state, dispatch, view) => {
+  const value = recallable(state);
+  if (!value) return false;
+  const at = value.recalled ?? (isComposerEmpty(state) ? value.history.length : 0);
+  if (at === 0 || (value.recalled !== null && !atEdge(state, view, "up"))) return false;
+  return recall(at - 1)(state, dispatch);
+};
+
+/** From a message recalled and unchanged, on its last line, the one sent after it, or after the newest an empty box. */
+const recallNext: Command = (state, dispatch, view) => {
+  const value = recallable(state);
+  if (value?.recalled == null || !atEdge(state, view, "down")) return false;
+  return recall(value.recalled + 1 < value.history.length ? value.recalled + 1 : null)(state, dispatch);
+};
+
+/**
+ * Put files in the tray, after those there: each uploads as it goes in, through the app's `upload`.
+ * Not an edit. Applies with `composer`'s `attachments`, in a box that can edit.
+ */
+export const addAttachments = (files: Iterable<File>): Command => attach([...files].map((file) => ({ file })));
+
+/** The file pasted text goes in as, made in the editor's window. */
+const pastedFile = (text: string, view: EditorView): File | null => {
+  const win = view.dom.ownerDocument.defaultView;
+  return win && new win.File([text], "Pasted text.txt", { type: "text/plain" });
+};
+
+/** Put text in the tray as a file, `Pasted text.txt`, as `pasteAsAttachment` does a long paste. Needs the view. */
+export const attachText =
+  (text: string): Command =>
+  (state, dispatch, view) => {
+    const file = view && pastedFile(text, view);
+    return !!file && attach([{ file, text }])(state, dispatch);
+  };
+
+/**
+ * Put a text file from the tray back into the box as text, a paragraph a line (in code, its lines),
+ * over the selection, and take it out of the tray: a pasted text's Edit. Applies to a file whose
+ * text is read. Like the paste that put it in the tray, the move is not undone: undo can't bring
+ * the file back.
+ */
+export const convertAttachmentToText =
+  (id: string): Command =>
+  (state, dispatch, view) => {
+    const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;
+    if (text == null || !state.schema.nodes.paragraph || !mode.isEditable(state)) return false;
+    if (dispatch) {
+      const put = isInCode(state.selection.$from)
+        ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
+        : state.tr.replaceSelection(textSlice(state.schema, text));
+      const tr = skipHistory(Effect.add(put, detached.of(id)));
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+
+/** Take a file out of the tray, stopping its upload. */
+export const removeAttachment =
+  (id: string): Command =>
+  (state, dispatch) => {
+    if (!attachmentsOf(state).some((a) => a.id === id)) return false;
+    dispatch?.(ui(Effect.add(state.tr, detached.of(id))));
+    return true;
+  };
+
+/** Upload again a file whose upload failed. */
+export const retryAttachment =
+  (id: string): Command =>
+  (state, dispatch) => {
+    if (!attachmentsOf(state).some((a) => a.id === id && a.status === "failed")) return false;
+    dispatch?.(ui(Effect.add(state.tr, uploaded.of({ id, status: "uploading" }))));
+    return true;
+  };
+
+/** The caret at the very start of the text, with files in the tray: an arrow back from there goes into it. */
+const intoTray: Command = (state, dispatch) => {
+  const { selection, doc } = state;
+  if (!attachmentsOf(state).length || !selection.empty || selection.from !== Selection.atStart(doc).from) return false;
+  dispatch?.(ui(Effect.add(state.tr, trayFocusRequested.of(null))));
+  return true;
+};
+
+/*
+ * The box's keys, as named commands bound at high priority: above the text's Enter, Escape and
+ * arrows, below an open menu's.
+ */
+
+export const sendMessage = Command.define({
+  name: "sendMessage",
+  keys: ["Enter", "Mod-Enter"],
+  prec: Prec.high,
+  // No IME check here: `composingKeymap` never hands this command a key while an IME composes, and
+  // the Send button should send the word the IME holds.
+  fallback: (state, dispatch) => send(state, dispatch) || refuse(state, dispatch) || !!key.getState(state),
+});
+
+export const newLine = Command.define({ name: "newLine", keys: ["Shift-Enter"], prec: Prec.high, fallback: enter });
+
+export const cancelEdit = Command.define({ name: "cancelEdit", keys: ["Escape"], prec: Prec.high, fallback: cancel });
+
+export const stopReply = Command.define({ name: "stopReply", keys: ["Escape"], prec: Prec.high, fallback: stop });
+
+export const editLastMessage = Command.define({ name: "editLastMessage", keys: ["ArrowUp"], prec: Prec.high, fallback: editLast });
+
+export const recallPreviousMessage = Command.define({ name: "recallPreviousMessage", keys: ["ArrowUp"], prec: Prec.high, fallback: recallPrevious });
+export const recallNextMessage = Command.define({ name: "recallNextMessage", keys: ["ArrowDown"], prec: Prec.high, fallback: recallNext });
+
+export const focusAttachments = Command.define({ name: "focusAttachments", keys: ["ArrowUp"], prec: Prec.high, fallback: intoTray });
+
+/**
+ * The arrow pointing back along the line, ← or in right-to-left text →, runs `composer.focusAttachments`
+ * while ↑ does: rebinding the command takes the arrow with it.
+ */
+const backInto =
+  (dir: "left" | "right"): Command =>
+  (state, dispatch, view) =>
+    !arrowIsForward(view, dir, state.selection.head) && Command.keysOf(state, focusAttachments).includes("ArrowUp") && focusAttachments(state, dispatch, view);
+
+/** ← (→ in right-to-left text) at the start of the text goes into the tray, as ↑ does. */
+export const trayArrows: Extension = Prec.high(keymap.of({ ArrowLeft: backInto("left"), ArrowRight: backInto("right") }));
+
+/*
+ * Key behaviours, each binding one of the box's commands; with none, Enter sends, Shift+Enter
+ * starts a line and Escape cancels an edit.
+ */
+
+export const sendOnEnter = (): Extension => sendMessage.keys(["Enter", "Mod-Enter"]);
+
+export const sendOnModEnter = (): Extension => sendMessage.keys(["Mod-Enter"]);
+
+export const newLineOnShiftEnter = (): Extension => newLine.keys(["Shift-Enter"]);
+
+export const newLineOnEnter = (): Extension => newLine.keys(["Enter", "Shift-Enter"]);
+
+export const cancelOnEscape = (): Extension => cancelEdit.keys(["Escape"]);
+
+export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(["ArrowUp"]), recallNextMessage.keys(["ArrowDown"]));
+
+export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
+
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandlers.of(list.continueOrLeave), newLine.handlers.of(list.continueOrLeave));
+
+/** Options for `pasteAsAttachment`. */
+export interface PasteAsAttachmentOptions {
+  /**
+   * How long pasted text must be to go to the tray, in characters: 5,000 by default, about where
+   * chat boxes that do this switch (between 4,000 and 10,000).
+   */
+  minLength?: number | undefined;
+}
+
+export function pasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension {
+  // Before the text's own paste handling (Markdown, code from an editor, at high priority), which would
+  // take it inline, whatever order the extensions come in.
+  return Prec.highest(
+    plugins.of(
+      new Plugin({
+        props: {
+          handlePaste(view, event, slice) {
+            const data = event.clipboardData;
+            const table = !view.state.schema.nodes.table && /<table[\s>]/i.test(data?.getData("text/html") ?? "");
+            const text = table ? slice.content.textBetween(0, slice.content.size, "\n", leafText) : (data?.getData("text/plain") ?? "");
+            if (text.length < minLength || !mode.isEditable(view.state)) return false;
+            const { onFiles } = handlersOf(view);
+            if (!onFiles) return attachText(text)(view.state, view.dispatch, view);
+            const file = pastedFile(text, view);
+            if (file) onFiles([file]);
+            return !!file;
+          },
+        },
+      }),
+    ),
+  );
 }

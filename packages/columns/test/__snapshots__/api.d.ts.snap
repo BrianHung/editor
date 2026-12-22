@@ -1,6 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
 type ColumnSide = "left" | "right";
 interface PlaceBesideOptions {
     from: number;
@@ -19,12 +20,12 @@ interface ColumnWidthsPreview {
 declare function columns(): _editor_components_core.Extension;
 declare namespace columns {
     var markdown: _editor_components_core.Extension;
-    var insert: (count: number) => _editor_components_core.Command;
-    var placeBeside: ({ from, to, target, side }: PlaceBesideOptions) => _editor_components_core.Command;
-    var setWidths: (widths: readonly number[], pos?: number) => _editor_components_core.Command;
-    var wrap: (count: number) => _editor_components_core.Command;
+    var insert: (count: number) => Command;
+    var placeBeside: ({ from, to, target, side }: PlaceBesideOptions) => Command;
+    var setWidths: (widths: readonly number[], pos?: number) => Command;
+    var wrap: (count: number) => Command;
     var widthsPreviewOf: (state: prosemirror_state.EditorState) => ColumnWidthsPreview | null;
-    var previewWidths: (widths: readonly number[] | null, pos?: number) => _editor_components_core.Command;
+    var previewWidths: (widths: readonly number[] | null, pos?: number) => Command;
 }
 export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columns };
 

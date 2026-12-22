@@ -1,8 +1,6 @@
 import { inputRule, plugins, Prec, union } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
-import { emojiShortcodeRule } from "./rules";
-import { emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore } from "./store";
-import { insertEmoji } from "./commands";
+import { emojiShortcodeRule, emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore, insertEmoji } from "./completions";
 
 export { emojiCompletions, type EmojiCompletion, type EmojiCompletionsOptions } from "./completions";
 export type { EmojiKeywords, EmojiMatch, EmojiRank } from "./search";

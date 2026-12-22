@@ -9,8 +9,7 @@ import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { mentions, type LinkMetadata, type ResolveLink } from "../src";
-import { linkHost } from "../src/links";
-import { linkMention } from "../src/links";
+import { linkHost, linkMention } from "../src/schema";
 
 const b = tagged(union(basicSetup(), mentions()));
 

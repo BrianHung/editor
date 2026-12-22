@@ -1,9 +1,9 @@
 // .
-import { EditorView } from "prosemirror-view";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command, Facet } from "@editor-components/core";
+import { EditorView } from "prosemirror-view";
 type LinkPreviewTarget = {
     kind: "link";
     href: string;
@@ -17,7 +17,6 @@ type LinkPreviewTarget = {
     label: string;
     pos: number;
 };
-declare function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null;
 interface LinkPopoverState {
     editing: boolean;
     dismissed: boolean;
@@ -33,7 +32,7 @@ declare namespace linkPopover {
     var close: prosemirror_state.Command;
     var closeEditor: prosemirror_state.Command;
     var isEditorOpen: (state: EditorState) => boolean;
-    var previewTargetAt: typeof previewTargetAt;
+    var previewTargetAt: (view: EditorView, element: Element) => LinkPreviewTarget | null;
     var edit: Command.Named;
     var openEditor: prosemirror_state.Command;
     var editorOf: typeof linkEditorOf;
@@ -43,10 +42,10 @@ export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, ty
 
 // ./react
 import * as react from "react";
-import { FocusEvent, ReactNode, PointerEvent } from "react";
+import { FocusEvent, PointerEvent, ReactNode } from "react";
 import { useRender } from "@base-ui/react/use-render";
-import { VirtualAnchor, CloseOptions } from "@editor-components/react";
 import { LinkPreviewTarget } from "@editor-components/link-popover";
+import { VirtualAnchor, CloseOptions } from "@editor-components/react";
 interface UseLinkPopover {
     open: boolean;
     mode: "view" | "edit";
@@ -72,6 +71,23 @@ interface UseLinkPopover {
     };
 }
 declare function useLinkPopover(): UseLinkPopover;
+interface UseLinkPreviewOptions {
+    delay?: number | undefined;
+    closeDelay?: number | undefined;
+}
+interface UseLinkPreview {
+    open: boolean;
+    target: LinkPreviewTarget | null;
+    pending: LinkPreviewTarget | null;
+    anchor: VirtualAnchor | null;
+    popupProps: {
+        "data-slot": "link-preview";
+        onPointerEnter: () => void;
+        onPointerLeave: (e: PointerEvent) => void;
+    };
+    close: () => void;
+}
+declare function useLinkPreview({ delay, closeDelay }?: UseLinkPreviewOptions): UseLinkPreview;
 interface RootProps {
     value: UseLinkPopover;
     children?: ReactNode | undefined;
@@ -100,21 +116,4 @@ type parts_RootProps = RootProps;
 declare namespace parts {
     export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root, type parts_RootProps as RootProps };
 }
-interface UseLinkPreviewOptions {
-    delay?: number | undefined;
-    closeDelay?: number | undefined;
-}
-interface UseLinkPreview {
-    open: boolean;
-    target: LinkPreviewTarget | null;
-    pending: LinkPreviewTarget | null;
-    anchor: VirtualAnchor | null;
-    popupProps: {
-        "data-slot": "link-preview";
-        onPointerEnter: () => void;
-        onPointerLeave: (e: PointerEvent) => void;
-    };
-    close: () => void;
-}
-declare function useLinkPreview({ delay, closeDelay }?: UseLinkPreviewOptions): UseLinkPreview;
 export { parts as LinkPopover, type UseLinkPopover, type UseLinkPreview, type UseLinkPreviewOptions, useLinkPopover, useLinkPreview };

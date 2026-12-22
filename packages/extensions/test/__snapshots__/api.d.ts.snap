@@ -286,7 +286,6 @@ interface PasteSourceReader<Source extends PasteSource> {
     type: string;
     toHTML(data: string, doc: Document, state: EditorState): string | null;
 }
-declare const blockJSON: PasteSourceReader<"blockJSON">;
 interface JSONBlock extends PastedBlock {
     properties?: Record<string, unknown> | undefined;
     format?: Record<string, unknown> | undefined;
@@ -305,6 +304,7 @@ declare module "@editor-components/extensions/clipboard" {
         };
     }
 }
+declare const blockJSON: PasteSourceReader<"blockJSON">;
 export { type JSONBlock, type JSONBlockContext, blockJSON };
 
 // ./code
@@ -428,10 +428,10 @@ declare function formatFileSize(bytes: number | null | undefined): string;
 export { type FileDropOptions, type FileHandler, type FilePasteOptions, fileDropHandler, filePasteHandler, formatFileSize };
 
 // ./flat-list
+import * as prosemirror_model from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
-import * as prosemirror_model from "prosemirror-model";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
@@ -607,11 +607,16 @@ declare namespace italic {
 export { type ItalicOptions, italic };
 
 // ./link
-import * as _editor_components_core from "@editor-components/core";
-import { Command, Extension } from "@editor-components/core";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Extension, Facet } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
+interface SafeURLOptions {
+    schemes?: readonly string[] | undefined;
+    data?: readonly string[] | ((type: string) => boolean) | undefined;
+    relative?: boolean | undefined;
+}
 interface PastedLink {
     from: number;
     to: number;
@@ -622,12 +627,6 @@ interface PasteLinkChoice {
     command: (link: PastedLink) => Command;
 }
 declare function pasteLinkChoicesOf(state: EditorState): string[];
-interface SafeURLOptions {
-    schemes?: readonly string[] | undefined;
-    data?: readonly string[] | ((type: string) => boolean) | undefined;
-    relative?: boolean | undefined;
-}
-declare function isSafeURL(url: string, { schemes, data, relative }?: SafeURLOptions): boolean;
 interface LinkRange {
     from: number;
     to: number;
@@ -657,13 +656,13 @@ declare namespace link {
             readonly validate: "string|null";
         };
     }>;
-    var isSafeURL: typeof isSafeURL;
+    var isSafeURL: (url: string, { schemes, data, relative }?: SafeURLOptions) => boolean;
     var normalizeHref: (input: string) => string | null;
     var set: (href: string, { title }?: SetLinkOptions) => Command;
     var remove: prosemirror_state.Command;
     var at: typeof linkAt;
     var pasteAs: (kind: string, link?: PastedLink) => Command;
-    var pasteChoice: _editor_components_core.Facet<PasteLinkChoice, readonly PasteLinkChoice[]>;
+    var pasteChoice: Facet<PasteLinkChoice, readonly PasteLinkChoice[]>;
     var pasteChoicesOf: typeof pasteLinkChoicesOf;
     var pastedOf: (state: EditorState) => PastedLink | null;
 }

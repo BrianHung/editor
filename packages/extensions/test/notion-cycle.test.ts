@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { blockJSONToHTML } from "../src/clipboard/block-json/reader";
+import { blockJSONToHTML } from "../src/clipboard/block-json";
 
 // The JSON is read as untrusted, but a block listed among its own children recurses forever.
 test("a self-containing block doesn't overflow the stack", () => {

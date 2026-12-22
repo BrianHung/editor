@@ -4,13 +4,11 @@ import { type AttributeSpec, type Node, NodeRange, type Attrs, type NodeType, ty
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
 import type { EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { forListItem, outdentListItem, toggleList, holdsItems, indentListItem, isItemOf, joinAfterList } from "../utils/list";
+import { forListItem, outdentListItem, toggleList, holdsItems, indentListItem, isItemOf, joinAfterList, listTypes } from "../utils/list";
 import { blockType, turnInto } from "../block-types";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
-import { liftAtLineStart } from "../utils/lift";
+import { liftAtLineStart, nodeType, sharedAttrs } from "../utils/schema";
 import { isTaskList } from "../utils/task";
-import { nodeType, sharedAttrs } from "../utils/schema";
-import { listTypes } from "../utils/list-types";
 import { markdownRules, skipBlankLine, type Token } from "@editor-components/markdown/rules";
 import { bulletAt, listMarkers } from "../utils/markdown";
 
@@ -64,7 +62,7 @@ const inItemBody = (state: EditorState) => {
 
 // ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
 // command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
-// only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
+// only the line, leaving the item whole: only an item's first line starts the next.
 // That is the base keymap's split, but for an empty line, which its `liftEmptyBlock` would lift
 // out of the item, splitting the item there.
 const splitItem: Command = (state, dispatch, view) => {

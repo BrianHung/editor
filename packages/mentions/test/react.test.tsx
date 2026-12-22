@@ -7,7 +7,7 @@ import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { dateMentions, mentions, useDatePicker } from "../src/react";
-import { useToday } from "../src/react/use-today";
+import { useToday } from "../src/react/use-date-picker";
 
 afterEach(cleanup);
 

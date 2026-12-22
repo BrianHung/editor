@@ -5,7 +5,7 @@
     "why": "`ViewPlugin` is where an editor's own instance lives: prosemirror-view keeps plugin views where nothing else can reach them, so one map per plugin, keyed by the view, is the mechanism every other package uses in place of its own."
   },
   {
-    "file": "packages/core/src/content.ts",
+    "file": "packages/core/src/config.ts",
     "name": "document",
     "why": "`parseContent` takes no view: it parses HTML in the page's own document, or without one on a server."
   },
@@ -25,7 +25,7 @@
     "why": "loro-prosemirror calls `createCursor` with no view, so the caret is made in the page's document; the view adopts it into its own as it draws the widget."
   },
   {
-    "file": "packages/mentions/src/react/use-today.ts",
+    "file": "packages/mentions/src/react/use-date-picker.ts",
     "name": "document",
     "why": "Today is the same in every editor: one store for the page, which looks again when the page is shown."
   },

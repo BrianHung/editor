@@ -1,5 +1,5 @@
 // .
-import { Schema, AttributeSpec, NodeType, MarkSpec, NodeSpec, Node, Attrs, MarkType } from "prosemirror-model";
+import { Schema, Node, AttributeSpec, NodeType, MarkSpec, NodeSpec, Attrs, MarkType } from "prosemirror-model";
 import { PluginKey, Command as Command$1, EditorState, Transaction, Plugin, PluginView } from "prosemirror-state";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { Mappable } from "prosemirror-transform";
@@ -118,6 +118,18 @@ interface ResolveExtensionOptions {
     compartments?: ReadonlyMap<Compartment, Extension> | undefined;
     state?: EditorState | undefined;
 }
+type Content = Node | Record<string, unknown> | string;
+declare function parseContent(schema: Schema, content: Content): Node;
+interface CreateStateOptions {
+    schema?: Schema | undefined;
+    content?: Content | undefined;
+    selection?: "start" | "end" | undefined;
+}
+declare function createState(extension: Extension, { schema: given, content, selection }?: CreateStateOptions): EditorState;
+declare function setContent(content: Content): Command$1;
+type Phrases = Readonly<Record<string, string>>;
+declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
+declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
 declare const toggleMark: (type: MarkType | string, attrs?: Attrs | null, options?: Parameters<typeof toggleMark$1>[2]) => Command$1;
 declare const setBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
 declare const toggleBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
@@ -155,6 +167,7 @@ declare const undo: Command.Named;
 declare const redo: Command.Named;
 declare const indent: Command.Named;
 declare const outdent: Command.Named;
+declare const inputRule: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
 declare class ViewPlugin<V extends PluginView> {
     static define<V extends PluginView>(name: string, create: (view: EditorView) => V): ViewPlugin<V>;
     toString(): string;
@@ -180,16 +193,6 @@ interface TransactionUpdate {
 type TransactionListener = (update: TransactionUpdate) => void;
 declare const transactionListener: Facet<TransactionListener, readonly TransactionListener[]>;
 declare function onEffect<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension;
-declare const inputRule: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
-type Content = Node | Record<string, unknown> | string;
-declare function parseContent(schema: Schema, content: Content): Node;
-interface CreateStateOptions {
-    schema?: Schema | undefined;
-    content?: Content | undefined;
-    selection?: "start" | "end" | undefined;
-}
-declare function createState(extension: Extension, { schema: given, content, selection }?: CreateStateOptions): EditorState;
-declare function setContent(content: Content): Command$1;
 type EditorMode = "edit" | "suggest" | "comment" | "view";
 interface ModeOptions {
     mode?: EditorMode | undefined;
@@ -203,9 +206,6 @@ declare namespace mode {
 }
 declare const setMode: (mode: EditorMode) => Command$1;
 declare function modeOf(state: EditorState): EditorMode;
-type Phrases = Readonly<Record<string, string>>;
-declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
-declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
 type Named = {
     string: string;
     number: number;
@@ -409,22 +409,29 @@ declare function addTransactionListener(view: EditorView, listener: TransactionL
 declare function filterDispatch(state: EditorState, tr: Transaction): Transaction | null;
 declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
 declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
-declare function nodeMarksAsAttrs(): Extension;
-declare function withNodeMarks(doc: Node): Node;
 type Direction = "ltr" | "rtl";
 declare function textDirection(view: EditorView): Direction;
 declare namespace textDirection {
     var at: typeof textDirectionAt;
 }
 declare function textDirectionAt(view: EditorView, pos: number): Direction;
+declare function nodeMarksAsAttrs(): Extension;
+declare function withNodeMarks(doc: Node): Node;
 export { type ComponentTypes, type Components, type Direction, type MarkComponent, type NodeComponent, addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, isRemoteTransaction, markComponents, nodeComponents, nodeMarksAsAttrs, readMutations, rebaseTransaction, recordTransactions, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./internal
 import { PluginKey, Transaction, EditorState, Command } from "prosemirror-state";
-import { Mappable, Mapping } from "prosemirror-transform";
-import { Schema, DOMOutputSpec, ResolvedPos, Node as Node$1, Slice, NodeType, Fragment } from "prosemirror-model";
+import { Mapping, Mappable } from "prosemirror-transform";
+import { ResolvedPos, Node as Node$1, Slice, Schema, DOMOutputSpec, NodeType, Fragment } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
 declare const blockMarks: Facet<readonly string[], readonly string[]>;
+declare const randomId: () => string;
+declare const leafText: (leaf: Node$1) => string;
+declare const isInCode: ($pos: ResolvedPos) => boolean;
+declare function textSlice(schema: Schema, text: string): Slice;
+declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
+type Phrases = Readonly<Record<string, string>>;
+declare function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string;
 interface ExtensionContext {
     schema: Schema;
 }
@@ -459,6 +466,13 @@ declare function combineConfig<Options extends object, const Defaults extends {
 }>(inputs: readonly Options[], defaults: Defaults, combine?: {
     [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined>;
 }): CombinedConfig<Options, Defaults>;
+declare function changedMapping(tr: Transaction): Mapping;
+declare function mapPos(pos: number, mapping: Mappable): number | undefined;
+declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
+declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
+    from: number;
+    to: number;
+}[];
 declare class EffectType<T> {
     of(value: T): Effect<T>;
     toString(): string;
@@ -495,25 +509,18 @@ declare const skipHistory: (tr: Transaction) => Transaction;
 declare const skipsHistory: (tr: Transaction) => boolean;
 declare function imeCompositionOf(tr: Transaction): number | null;
 declare const isDirectEdit: (tr: Transaction) => boolean;
-declare function changedMapping(tr: Transaction): Mapping;
-declare function mapPos(pos: number, mapping: Mappable): number | undefined;
-declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
-declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
-    from: number;
-    to: number;
-}[];
 declare const isDOMNode: (value: unknown) => value is Node;
 declare const isDOMElement: (value: unknown) => value is Element;
 declare function watchCompositions(doc: Document): void;
 declare const isComposingKey: (event: KeyboardEvent) => boolean;
 declare const isComposing: (view: EditorView, event: KeyboardEvent) => boolean;
+type Direction = "ltr" | "rtl";
+declare function directionOf(element: Element): Direction;
+type ArrowDirection = "left" | "right" | "up" | "down";
+declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
 declare function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec;
 declare function sameFor<A extends readonly unknown[], T>(make: (...args: A) => T): (...args: A) => T;
-declare const randomId: () => string;
-declare const leafText: (leaf: Node$1) => string;
-declare const isInCode: ($pos: ResolvedPos) => boolean;
-declare function textSlice(schema: Schema, text: string): Slice;
-declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
+declare const keepsBlockMarks: Facet<boolean, boolean>;
 interface DiagnosticCodes {
     "autocomplete/outside-root": "autocomplete";
     "autocomplete/source-failed": "autocomplete";
@@ -593,13 +600,6 @@ interface InsertParagraphOptions {
 }
 declare const insertParagraph: (pos: number, { type, content }?: InsertParagraphOptions) => Command;
 declare function ariaKeyShortcuts(keys: readonly string[]): string;
-declare const keepsBlockMarks: Facet<boolean, boolean>;
-type Phrases = Readonly<Record<string, string>>;
-declare function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string;
-type Direction = "ltr" | "rtl";
-declare function directionOf(element: Element): Direction;
-type ArrowDirection = "left" | "right" | "up" | "down";
-declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
 export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, ariaKeyShortcuts, arrowIsForward, blockMarks, changedMapping, changedRanges, directionOf, editorError, effectsIn, historyTransaction, imeCompositionOf, insertParagraph, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransaction, sameFor, skipHistory, skipsHistory, textSlice, translate, watchCompositions };
 
 // ./serialize
