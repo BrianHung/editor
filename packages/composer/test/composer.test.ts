@@ -4,7 +4,7 @@ import { addTransactionListener, recordTransactions } from "@editor-components/c
 
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
-import { attachText } from "../src/commands";
+import { attachText } from "../src/view";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";

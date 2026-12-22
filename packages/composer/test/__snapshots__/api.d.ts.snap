@@ -1,11 +1,14 @@
 // .
-import { MediaUpload } from "@editor-components/media";
+import * as _editor_components_core from "@editor-components/core";
+import { Facet, Filled, Extension } from "@editor-components/core";
+import { Node } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import { Node } from "prosemirror-model";
-import * as _editor_components_core from "@editor-components/core";
-import { Extension, Facet, Filled } from "@editor-components/core";
+import { MediaUpload } from "@editor-components/media";
 import { EditorView } from "prosemirror-view";
+declare const composerConfig: Facet<ComposerConfig, Filled<ComposerConfig>>;
+declare function composerOf(state: EditorState): ComposerState | null;
+declare function isComposerEmpty(state: EditorState): boolean;
 interface Attachment {
     id: string;
     name: string;
@@ -61,14 +64,11 @@ interface ComposerConfig {
     streaming?: boolean | undefined;
 }
 type SendRule = (state: EditorState) => string | null;
+declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 interface PasteAsAttachmentOptions {
     minLength?: number | undefined;
 }
 declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
-declare const composerConfig: Facet<ComposerConfig, Filled<ComposerConfig>>;
-declare function composerOf(state: EditorState): ComposerState | null;
-declare function isComposerEmpty(state: EditorState): boolean;
-declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 declare function composer({ attachments, placeholderDecoration, editing, placeholder: placeholderText, streaming, }?: ComposerOptions): Extension;
 declare namespace composer {
     var sendOnEnter: () => Extension;

@@ -693,7 +693,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `definePageTitle` | `pageTitle()` | packages/page/src/title.ts |  |
 | `defineParagraph` | `paragraph()` | packages/extensions/src/paragraph/index.ts |  |
 | `defineParagraphMarkdown` | folded into `paragraph()` | packages/extensions/src/markdown/paragraph.ts |  |
-| `definePasteAsAttachment` | `pasteAsAttachment()` | packages/composer/src/paste.ts | A behaviour preset (R17) |
+| `definePasteAsAttachment` | `pasteAsAttachment()` | packages/composer/src/view.ts | A behaviour preset (R17) |
 | `definePlaceholder` | `placeholder()` | packages/extensions/src/placeholder/index.ts |  |
 | `definePlugin` | `plugins.of(source)` | packages/core/src/builtins.ts | R12: one input can make several plugins |
 | `defineReview` | `review()` | packages/review/src/review.ts |  |
