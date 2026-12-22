@@ -65,8 +65,12 @@ export function selectionOf(doc: Tagged): Selection {
   return new TextSelection($a, b === undefined ? $a : doc.resolve(b));
 }
 
-/** A state of the extension holding `doc`, selected as its tags say. */
-export function stateOf(extension: Extension, doc: Tagged): EditorState {
+/**
+ * A state of the extension holding `doc`, selected as its tags say: a tagged document, or one built
+ * from the extension's own builders (`({ doc, p }) => doc(p("one<a>"))`).
+ */
+export function stateOf(extension: Extension, content: Tagged | ((nodes: Builders) => Tagged)): EditorState {
+  const doc = typeof content === "function" ? content(tagged(extension)) : content;
   const state = createState(extension, { schema: doc.type.schema, content: doc });
   // A node in the schema is used as it is, tags and all.
   return state.apply(state.tr.setSelection(selectionOf(doc)));

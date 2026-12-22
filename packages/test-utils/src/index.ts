@@ -2,7 +2,7 @@ import { type Command, createState, type Extension } from "@editor-components/co
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { type Builders, stateOf, type Tagged, tagged } from "./builders";
+import { type Builders, stateOf, type Tagged } from "./builders";
 
 /**
  * A plain ProseMirror view of the extension, and a person at its keyboard. `content` is HTML, a
@@ -12,9 +12,8 @@ import { type Builders, stateOf, type Tagged, tagged } from "./builders";
 export function setup(extension: Extension, content?: string | Tagged | ((nodes: Builders) => Tagged)) {
   const place = document.createElement("div");
   document.body.append(place);
-  const built = typeof content === "function" ? content(tagged(extension)) : content;
   const view: EditorView = new EditorView(place, {
-    state: typeof built === "object" ? stateOf(extension, built) : createState(extension, { content: built }),
+    state: typeof content === "string" || content === undefined ? createState(extension, { content }) : stateOf(extension, content),
     // As Editor.Root dispatches: through the extensions' dispatch filters, recorded for the listeners.
     dispatchTransaction,
   });
