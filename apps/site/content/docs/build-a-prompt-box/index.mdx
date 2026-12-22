@@ -1,0 +1,68 @@
+---
+title: Build a prompt box
+description: The box you prompt a model or an agent in, with Markdown and highlighted code, long pastes as file cards, / commands and skills, a + menu, the model and its mode under it, Stop while a reply streams, and keys left to the app.
+---
+
+import { PromptBoxDemo } from "@/pages/examples/guide-prompt-box/demo";
+import demo from "@/pages/examples/guide-prompt-box/demo.tsx?raw";
+
+<PreRelease />
+
+The box you prompt a model or an agent in: Enter sends, Stop ends the reply, and the model and its mode sit under the box.
+
+<ComponentPreview code={demo}>
+  <PromptBoxDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="CLI">
+
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/autocomplete-menu @editor/editor-menu @editor/editor-icons @editor/guess-language @editor/sample-data @editor/style-portal" />
+
+Or install a finished block, with voice buttons and `@` menus, in either arrangement:
+
+<PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
+
+<PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<RegistryInstall items="message-composer,message,autocomplete-menu,editor-menu,editor-icons,guess-language,sample-data,style-portal" />
+
+Then copy the code above into `components/prompt-box.tsx`.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
+
+```css title="app/globals.css"
+@import "@editor-components/react/styles/claude.css";
+```
+
+## What's in it
+
+| Interaction | Provided by |
+| --- | --- |
+| Enter sends, Shift+Enter breaks a line | [`composer.sendOnEnter()`, `composer.newLineOnShiftEnter()`](/docs/message-composer/) |
+| `**bold**` keeps its asterisks while the caret is in it | [`markdownMarks({ show: "at-caret" })`](/docs/markdown/) |
+| ```` ``` ```` and a space start a code block; a closing fence or ↓ leaves it | [`message({ code: { fenceOn: "space" } })`, `codeBlock.leaveOnClosingFence()`](/docs/code-block/) |
+| Code colored as what it looks like | [`codeHighlights({ guessLanguage })`](/docs/code-block/) |
+| Stop while the reply streams, and the box docks under the conversation | [`MessageComposer streaming onStop docked`](/docs/message-composer/), [`Message`](/docs/message/) |
+| A long paste becomes a file card | [`composer.pasteAsAttachment()`, `MessageComposer.PastedAttachment`](/docs/message-composer/) |
+| `/` commands and skills; a skill goes in as one unit | [`completionSource`, `AutocompleteMenu`](/docs/autocomplete-menu/), [`insertMention`](/docs/mention-menu/) |
+| `+` adds files and turns commands on | [`EditorMenu`, `useFilePicker`](/docs/editor-menu/) |
+| The model and its mode under the box | [`EditorMenuRadioGroup`, `EditorMenuCheckboxItem`](/docs/editor-menu/) |
+| `⌘B`, `⌘I`, `⌘E` and `⌘K` go to the app; ↑ recalls the last message | [`Prec.high(keymap.of(…))`, `editLink.keys([])`, `composer.recallOnArrows()`](/docs/keymap/) |
+
+## Notes
+
+- **A source that calls into React state is added by a part.** `CommandMenu` adds the `/` source with `useExtension` while it is mounted, so a command can call `setTool`; the rest of the extension stays one value made outside the component. See [Autocomplete Menu](/docs/autocomplete-menu/).
+- **Keys the app keeps.** A command that returns true has handled its key, so `Prec.high(keymap.of({ "Mod-b": () => true }))` stops bold, and `editLink.keys([])` unbinds `⌘K`. See [Keymap](/docs/keymap/).
+- **Wire it to a model.** `useConversation` stands in for your stream; [AI chat](/docs/ai-chat/) connects the box to the AI SDK.

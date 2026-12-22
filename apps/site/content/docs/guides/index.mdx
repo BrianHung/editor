@@ -1,26 +1,15 @@
 ---
 title: Guides
-description: Build a Notion-style page, a Linear-style issue, and Slack, ChatGPT and Claude-style message boxes from an empty shadcn/ui app, one interaction at a time, learning the API as you go.
+description: Four editors people already know, each composed from the registry's parts on one page, with the interactions it has and what provides each.
 ---
 
 <PreRelease />
 
-Each guide starts from an empty shadcn/ui app and ends where a [Recipes](/docs/recipes/) block does. Every step adds one thing people notice in the app, shows the lines it changes, says which part of the API they use, and runs on the page as it stands. A guide takes one to two hours.
+Each guide is one working example: a live demo with its code, how to install it, and a table of what people do in it and which extension or part provides that.
 
-| Guide | What you build | Steps | Time |
-| --- | --- | --- | --- |
-| [Build a Notion-style page](/docs/build-a-notion-page/) | Blocks and Markdown, `/`, the block handle, the toolbar, `@` and `:`, toggles, comments, another language | 8 | About 2 hours |
-| [Build a Linear issue editor](/docs/build-a-linear-issue-editor/) | A description with Linear's Markdown, `/`, toolbar and keys, `@` issues, `:` emoji, and a comment box | 7 | About 1 hour 40 minutes |
-| [Build a Slack message box](/docs/build-a-slack-message-box/) | Enter to send, formatting, `@` and `#`, emoji, the link dialog, files, ↑ to edit | 7 | About 1 hour 40 minutes |
-| [Build a ChatGPT prompt box](/docs/build-a-chatgpt-prompt-box/) | Enter to send and Stop, Markdown and code, long pastes as files, `/` tools, `+` and the model | 7 | About 1 hour 35 minutes |
-| [Build a Claude prompt box](/docs/build-a-claude-prompt-box/) | Markdown at the caret, long pastes as cards, `/` skills, `+` and the model, a docked reply box | 7 | About 1 hour 35 minutes |
+- [Build a doc editor](/docs/build-a-doc-editor/): a page you write docs in, with blocks, `/`, a block handle, a toolbar, `@` and comments.
+- [Build an issue editor](/docs/build-an-issue-editor/): an issue's description in Markdown, with its own keys, `@` issues, and a comment box under it.
+- [Build a chat composer](/docs/build-a-chat-composer/): a team chat's message box, where Enter sends and ↑ edits your last message.
+- [Build a prompt box](/docs/build-a-prompt-box/): the box you prompt a model in, with `/` commands, long pastes as cards, the model under it and Stop.
 
-Along the way they cover the ideas the rest of these docs build on:
-
-- **Features and options.** `page()`, `message()` and `composer()` are bundles of features, each a function named for what it adds, with one options object; a feature's members, such as `composer.sendOnEnter()`, are its behaviours one at a time.
-- **Parts.** A registry part inside the editor finds it through context and adds what it needs while it is mounted, so a menu or a toolbar is a child you place.
-- **Commands.** A key, a button and a menu item each run a command. A named command carries its keys, and `.keys()` moves them.
-- **Facets and precedence.** Menus show what the `completionSource` facet's sources answer, and `Prec.high` puts your keys ahead of the ones a bundle brings.
-- **Phrases.** Every word the editor reads through `phrases` is a key in English, and `phrases.of` translates it.
-
-[Concepts](/docs/concepts/) explains each of these in full.
+[Concepts](/docs/concepts/) explains the ideas they share: features and options, parts, commands, facets and precedence, and phrases.
