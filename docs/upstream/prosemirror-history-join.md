@@ -65,4 +65,4 @@ The patch is `prosemirror-history-join.patch`, against `main` at 1.5.3 (`89ddb9d
 
 ## See Also
 
-- A burst grouping, which joins every change made in quick succession wherever it is, and uses the `composition` meta until this lands.
+- A burst grouping, which joins every change made in quick succession wherever it is. Until this lands, Editor Components groups the history's events into undo steps in a plugin of its own, and an undo takes back each event of a step in one transaction.

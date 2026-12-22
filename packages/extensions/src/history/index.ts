@@ -1,4 +1,5 @@
 import {
+  Command,
   dispatchFilter,
   Effect,
   mode,
@@ -93,31 +94,87 @@ const lastEdit = new PluginKey<Transaction | null>("lastEdit");
 /** What `history.join` marks: an edit undone with the one before it. */
 const joined = Effect.define<true>({ name: "historyJoin" });
 
-// The root a joined edit is given as, as far as prosemirror-history's own apply sees it: one with no
-// history meta, so the edit goes into the latest undo event, as an appended transaction does, unless
-// the history was just closed or undone. The `joinHistory` drafted for prosemirror-history
-// (docs/upstream/prosemirror-history-join.md) does this with a meta of its own.
-const noRoot = { getMeta: () => undefined };
+/** What `history.isolate` marks: an edit that starts an undo step, which an edit before it can't join. */
+const isolated = Effect.define<true>({ name: "historyIsolate" });
 
-/** prosemirror-history's plugin, which takes an edit `history.join` marks into the latest undo event. */
-function joiningHistory(options: { depth: number; newGroupDelay: number }): Plugin {
-  const pm = pmHistory(options);
-  const field = pm.spec.state;
-  if (!field) return pm;
-  return new Plugin({
-    ...pm.spec,
-    state: {
-      init: field.init,
-      apply(tr, value, oldState, newState) {
-        if (!Effect.valuesOf(tr, joined).length) return field.apply(tr, value, oldState, newState);
-        const asAppended: Transaction = Object.create(tr, {
-          getMeta: { value: (key: string | Plugin | PluginKey) => (key === "appendedTransaction" ? noRoot : tr.getMeta(key)) },
-        });
-        return field.apply(asAppended, value, oldState, newState);
-      },
-    },
-  });
+/**
+ * The undo steps, each as how many of prosemirror-history's events it takes back, latest last, and
+ * whether the latest step is open for an edit `history.join` marks.
+ */
+interface UndoSteps {
+  done: readonly number[];
+  undone: readonly number[];
+  open: boolean;
 }
+
+const undoSteps = new PluginKey<UndoSteps>("undoSteps");
+
+/** `steps`, oldest first, holding `events` in all: the history drops its oldest events past its depth. */
+function holding(steps: readonly number[], events: number): readonly number[] {
+  let extra = steps.reduce((sum, n) => sum + n, 0) - events;
+  if (extra === 0) return steps;
+  if (extra < 0) return [...Array.from({ length: -extra }, () => 1), ...steps];
+  const kept = [...steps];
+  while (extra > 0 && kept.length) {
+    const first = kept[0] ?? 0;
+    if (first > extra) kept[0] = first - extra;
+    else kept.shift();
+    extra -= first;
+  }
+  return kept;
+}
+
+/** Moves the latest step of `from`, `events` long, onto `to`: an undo or a redo. */
+function moveStep(from: readonly number[], to: readonly number[], events: number): [readonly number[], readonly number[]] {
+  const left = [...from];
+  let taken = 0;
+  while (taken < events && left.length) taken += left.pop() ?? 0;
+  return [left, [...to, events]];
+}
+
+/**
+ * prosemirror-history records its events; this plugin groups them into undo steps. An event it
+ * starts closes the previous step, unless `history.join` marked its edit and that step is still open;
+ * an undo or a redo takes a whole step. With no edits joined, a step is an event.
+ */
+const stepsPlugin = new Plugin<UndoSteps>({
+  key: undoSteps,
+  state: {
+    init: (_, state) => ({ done: holding([], undoDepth(state)), undone: holding([], redoDepth(state)), open: false }),
+    apply(tr, steps, oldState, newState) {
+      const before = undoDepth(oldState);
+      const after = undoDepth(newState);
+      const isolates = Effect.valuesOf(tr, isolated).length > 0;
+      if (before === after && redoDepth(oldState) === redoDepth(newState) && !isolates) return steps;
+      let { done, undone, open } = steps;
+      if (isHistoryTransaction(tr)) {
+        if (after < before) [done, undone] = moveStep(done, undone, before - after);
+        else if (after > before) [undone, done] = moveStep(undone, done, after - before);
+        open = false;
+      } else {
+        if (isolates) open = false;
+        // A new event: one more, or, past the depth, fewer once the oldest are dropped.
+        if (after !== before && tr.docChanged && !skipsHistory(tr)) {
+          const top = done.at(-1);
+          const joins = open && top !== undefined && Effect.valuesOf(tr, joined).length > 0;
+          done = joins ? [...done.slice(0, -1), top + 1] : [...done, 1];
+          open = true;
+        }
+      }
+      return { done: holding(done, after), undone: holding(undone, redoDepth(newState)), open };
+    },
+  },
+});
+
+/** Undo or redo the latest step, each of its events, as one transaction. */
+const stepCommand =
+  (redo: boolean): Command =>
+  (state, dispatch, view) => {
+    if (!mode.isEditable(state)) return false;
+    const run = redo ? historyRedo : historyUndo;
+    const events = undoSteps.getState(state)?.[redo ? "undone" : "done"].at(-1) ?? 1;
+    return events > 1 ? Command.sequence(...Array.from({ length: events }, () => run))(state, dispatch, view) : run(state, dispatch, view);
+  };
 
 /** Where `group` places each recorded edit: a split starts an undo step, a join keeps it in the last. */
 const placeEdits = (group: UndoGrouping, delay: number) =>
@@ -146,10 +203,11 @@ const historyParts = sameFor(
     group: Exclude<HistoryOptions["group"], undefined>,
   ): Extension =>
     union(
-      plugin.of(joiningHistory({ depth, newGroupDelay })),
+      // In this order: the steps read the events the history has just recorded.
+      plugin.of([pmHistory({ depth, newGroupDelay }), stepsPlugin]),
       historyTransaction.of(isHistoryTransaction),
-      undo.handler.of((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
-      redo.handler.of((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
+      undo.handler.of(stepCommand(false)),
+      redo.handler.of(stepCommand(true)),
       group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay),
     ),
 );
@@ -168,7 +226,7 @@ export function history({ depth = 200, newGroupDelay = 500, group = history.grou
  * Start an undo step with `tr`: prosemirror-history's `closeHistory`, as Wordgard's `history.isolate`.
  * To close the step after an edit, dispatch an empty transaction so marked. Returns `tr`.
  */
-history.isolate = (tr: Transaction): Transaction => closeHistory(tr);
+history.isolate = (tr: Transaction): Transaction => closeHistory(Effect.add(tr, isolated.of(true)));
 
 /**
  * Undo `tr` with the edit before it, wherever each is and however long after it comes: what
@@ -189,10 +247,10 @@ history.ungrouped = (tr: Transaction): Transaction => tr.setMeta(ungroupedKey, t
 history.skip = skipHistory;
 
 /** How many undo steps `state` has. */
-history.undoDepth = (state: EditorState): number => undoDepth(state);
+history.undoDepth = (state: EditorState): number => undoSteps.getState(state)?.done.length ?? undoDepth(state);
 
 /** How many redo steps `state` has. */
-history.redoDepth = (state: EditorState): number => redoDepth(state);
+history.redoDepth = (state: EditorState): number => undoSteps.getState(state)?.undone.length ?? redoDepth(state);
 
 /** The undo groupings `history` comes with, for `HistoryOptions.group`. */
 history.grouping = {

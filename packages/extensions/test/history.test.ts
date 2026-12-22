@@ -1,4 +1,4 @@
-import { undo, union } from "@editor-components/core";
+import { redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -71,6 +71,28 @@ test('group "burst": typing and formatting undo as one', () => {
   select(1, 4);
   press("Mod-b");
   expect(view.state.doc.toString()).toBe('doc(paragraph(strong("one"), " ", strong("two"), " three"))');
+  run(undo);
+  expect(view.state.doc.textContent).toBe("");
+});
+
+test("history.join: far-apart edits undo and redo as one step, until an isolate", () => {
+  const { run, view } = editor();
+  const edit = (pos: number, text: string, mark = history.join) => view.dispatch(mark(view.state.tr.insertText(text, pos)));
+  edit(1, "end", (tr) => tr);
+  edit(1, "start ");
+  edit(10, " middle");
+  edit(1, "next ", history.isolate);
+  expect(view.state.doc.textContent).toBe("next start end middle");
+  expect(history.undoDepth(view.state)).toBe(2);
+  run(undo);
+  expect(view.state.doc.textContent).toBe("start end middle");
+  run(undo);
+  expect([view.state.doc.textContent, history.undoDepth(view.state), history.redoDepth(view.state)]).toEqual(["", 0, 2]);
+  run(redo);
+  expect(view.state.doc.textContent).toBe("start end middle");
+  // After an undo there is no step to join: the joined edit starts one.
+  run(undo);
+  edit(1, "again");
   run(undo);
   expect(view.state.doc.textContent).toBe("");
 });
