@@ -51,8 +51,21 @@ const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null }
 /** Opens the submenu around it, while it is closed. */
 const SubmenuPress = createContext<(() => void) | null>(null);
 
-/** Whether a popup is a submenu's, which opens beside its row at once, its first row level with it. */
-const InSubmenu = createContext(false);
+/**
+ * A submenu's popup, which opens beside its row at once, its first row level with it: the row, or
+ * null outside a submenu.
+ */
+const InSubmenu = createContext<{ current: HTMLElement | null } | null>(null);
+
+/**
+ * A submenu's `finalFocus`: back to its row while the menu around it stays open (← or Escape), and
+ * nowhere when the whole menu closed (a pick, a press outside), whose own `finalFocus`
+ * (`useMenuFocus`) says where focus goes. Base UI's default sends it to the row, which is closing
+ * too, and so on to the menu's button: a pick that changed nothing, so drew nothing first, left
+ * focus on the button.
+ */
+const submenuFinalFocus = (row: { current: HTMLElement | null }) => () =>
+  row.current?.closest("[role=menu]")?.hasAttribute("data-open") === true;
 
 /**
  * The root: your `DropdownMenu`, not modal by default, so the page stays live and the editor keeps
@@ -129,6 +142,7 @@ function EditorMenuContent({
   ...props
 }: EditorMenuContentProps) {
   const submenu = useContext(InSubmenu);
+  const finalFocus = useMemo(() => submenu && submenuFinalFocus(submenu), [submenu]);
   const editorContainer = usePortalContainer();
   // The editor's direction, so `align="start"` and the menu's text follow it out of the editor.
   const dir = useTextDirection();
@@ -155,7 +169,8 @@ function EditorMenuContent({
           data-slot="editor-menu-content"
           dir={dir}
           ref={ref}
-          data-submenu={submenu || undefined}
+          data-submenu={submenu ? true : undefined}
+          {...(finalFocus && { finalFocus })}
           className={cn(
             menuSurface,
             "editor-menu-scroll-fade max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]",
@@ -405,6 +420,7 @@ function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<type
   const actions = useRef<MenuPrimitive.Root.Actions | null>(null);
   const own = useRef<MenuPrimitive.Root.Actions | null>(null);
   const [open, setOpen] = useState(props.defaultOpen ?? false);
+  const row = useRef<HTMLElement | null>(null);
   const track = (next: boolean) => {
     if (parent && next) parent.current = actions.current;
     else if (parent?.current === actions.current) parent.current = null;
@@ -423,7 +439,7 @@ function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<type
     >
       <SubmenuPress.Provider value={open ? null : () => track(true)}>
         <OpenSubmenu.Provider value={own}>
-          <InSubmenu.Provider value={true}>{children}</InSubmenu.Provider>
+          <InSubmenu.Provider value={row}>{children}</InSubmenu.Provider>
         </OpenSubmenu.Provider>
       </SubmenuPress.Provider>
     </DropdownMenuSub>
@@ -431,11 +447,17 @@ function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<type
 }
 
 /** The row that opens a submenu to its side: put an `EditorMenuContent` after it, in an `EditorSubmenu`. */
-function EditorSubmenuTrigger({ className, icon, description, children, onClick, ...props }: MenuPrimitive.SubmenuTrigger.Props & RowProps) {
+function EditorSubmenuTrigger({ className, icon, description, children, onClick, ref, ...props }: MenuPrimitive.SubmenuTrigger.Props & RowProps) {
   const openByPress = useContext(SubmenuPress);
+  const row = useContext(InSubmenu);
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="editor-submenu-trigger"
+      ref={(element: HTMLDivElement | null) => {
+        if (row) row.current = element;
+        if (typeof ref === "function") return ref(element);
+        if (ref) ref.current = element;
+      }}
       onClick={(event) => {
         // A click from the keys or a touch is Base UI's, which opens and closes on them itself.
         const { nativeEvent } = event;
