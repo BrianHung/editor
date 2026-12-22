@@ -112,7 +112,7 @@ function SelectRow({
         <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-editor-menu-muted")}>
           <Select.Value className="max-w-40 truncate" />
           <Select.Icon>
-            <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm)" />
+            <EditorIcons.dropdown aria-hidden />
           </Select.Icon>
         </Select.Trigger>
         <Select.Portal container={container}>

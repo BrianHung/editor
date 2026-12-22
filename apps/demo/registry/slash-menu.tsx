@@ -98,7 +98,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     label: type.title,
     keywords: type.keywords && [...type.keywords],
     section: slashGroups[type.group] ?? type.group,
-    icon: Icon && <Icon className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))]" />,
+    icon: Icon && <Icon className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
     shortcut: type.keys && keyLabels(type.keys),
     description: type.description,
     markdown: type.markdown,
@@ -232,7 +232,7 @@ export function slashCompletions({
   };
 }
 
-/** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
+/** A block's row: its icon (on a tile where a style draws one), its label, a description where the style shows one, and its Markdown and keys. */
 export function BlockRow({
   option,
   className,
@@ -244,7 +244,7 @@ export function BlockRow({
   const { icon, description, shortcut, markdown, action } = option.completion;
   return (
     <span data-slot="slash-menu-row" className={cn("contents", className)} {...props}>
-      <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
+      <span className="flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
         {icon}
       </span>
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
@@ -312,14 +312,14 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
       {
         id: "duplicate",
         label: phrase(state, "Duplicate"),
-        icon: <EditorIcons.copy className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))]" />,
+        icon: <EditorIcons.copy className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
         shortcut: keyLabels("Mod-d"),
         apply: runBlock(duplicateBlock),
       },
       {
         id: "delete",
         label: phrase(state, "Delete"),
-        icon: <EditorIcons.trash className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))]" />,
+        icon: <EditorIcons.trash className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
         apply: runBlock(deleteBlock),
       },
     ]);

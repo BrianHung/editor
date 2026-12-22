@@ -80,7 +80,7 @@ export function BlockMenu({
   side = "bottom",
   sideOffset = 6,
   openOnHover = side === "right",
-  chevron = <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm) opacity-60" />,
+  chevron = <EditorIcons.dropdown aria-hidden />,
   tooltip = true,
   shortcuts = false,
   ...props

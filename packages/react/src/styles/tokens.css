@@ -50,12 +50,17 @@
        the page's own ::selection, or the browser's. */
 
     /* # Icons: one scale every part's icons take */
-    /* Chevrons, checks, and icons beside small text. */
+    /* A dropdown's chevron, quieter than the button's icon. */
+    --editor-icon-size-xs: 0.625rem;
+    /* Submenu chevrons, checks, and icons beside small text. */
     --editor-icon-size-sm: 0.875rem;
     /* Menu rows, toolbar buttons, handles. */
     --editor-icon-size: 1rem;
-    /* A `/` menu option's tile, a file's icon, a message box's buttons. */
+    /* A file's icon, a message box's buttons. */
     --editor-icon-size-lg: 1.25rem;
+    /* How much each outlined icon is emboldened: 0 for the symbols' own hairline, more to sit with
+       heavier text. */
+    --editor-icon-weight: 0.25px;
 
     /* # Borders and corners */
     /* Lines: a table's rules, a divider, a switch's track. */
@@ -796,8 +801,9 @@
     --editor-menu-item-spacing: 0px;
     /* Between an item's label and a description beside it. */
     --editor-menu-description-gap: 0.25rem;
-    /* Whether an item shows its description. */
-    --editor-menu-description-display: block;
+    /* Whether an item shows its description: `block` under its label, `inline` after it. Rows are
+       one line by default. */
+    --editor-menu-description-display: none;
     /* A person's picture in the `@` menu. */
     --editor-menu-avatar-size: 1.25rem;
     /* A person's name in the `@` menu. */
@@ -805,18 +811,20 @@
     /* --editor-menu-item-padding-y (unset). */
     /* --editor-menu-label-padding (unset): Around a Base UI menu's group label. */
     /* --editor-menu-detail-size (unset): The detail at a row's end. Without it, inherited. */
+    /* Whether a suggestion shows its detail after its label: a person's team, a date. */
+    --editor-menu-detail-display: inline;
     /* --editor-menu-identifier-width (unset): A mention row's identifier column (an issue's
        ENG-123). */
     /* --editor-menu-skeleton (unset): Rows while a source searches. */
     /* --editor-menu-skeleton-height (unset). */
 
     /* # A menu's icons */
-    /* A `/` menu option's icon box. */
-    --editor-menu-icon-size: 2.5rem;
-    --editor-menu-icon-background: var(--background, light-dark(#ffffff, #171717));
-    --editor-menu-icon-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
+    /* --editor-menu-icon-size (unset; falls back to --editor-icon-size): A `/` menu option's icon
+       box: a bare glyph by default, a tile with a style's border and background. */
+    --editor-menu-icon-background: transparent;
+    --editor-menu-icon-border: transparent;
     --editor-menu-icon-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    /* --editor-menu-icon-glyph-size (unset; falls back to --editor-icon-size-lg): The glyph in it. */
+    /* --editor-menu-icon-glyph-size (unset; falls back to --editor-icon-size): The glyph in it. */
     /* --editor-menu-item-icon-size (unset; falls back to --editor-icon-size): Any other menu item's
        icon box. */
     /* --editor-menu-icon-foreground (unset; falls back to --editor-menu-muted). */

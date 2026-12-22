@@ -158,7 +158,9 @@
     --editor-menu-padding-inline: 4px;
     --editor-menu-font-size: 14px;
     --editor-menu-line-height: 1.2;
+    --editor-menu-description-display: block;
     --editor-menu-icon-size: 2.875rem;
+    --editor-menu-icon-glyph-size: 1.25rem;
     --editor-menu-icon-radius: 4px;
     --editor-menu-icon-border: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.094));
     --editor-menu-icon-background: light-dark(#fff, #191919);

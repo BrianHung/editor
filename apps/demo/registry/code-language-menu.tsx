@@ -19,7 +19,7 @@ export function CodeHeaderLanguage({ className, ...props }: Omit<ComponentProps<
   return (
     <CodeBlock.LanguageButton data-slot="code-language" className={cn("inline-flex items-center gap-1 whitespace-nowrap", className)} {...props}>
       {label}
-      <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm)" />
+      <EditorIcons.dropdown aria-hidden />
     </CodeBlock.LanguageButton>
   );
 }

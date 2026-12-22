@@ -86,6 +86,7 @@
     --editor-menu-width: 240px;
     --editor-menu-max-height: 495px;
     --editor-menu-description-display: none;
+    --editor-menu-detail-display: none;
     /* Linear's `/` menu ends each row with the Markdown that makes it, not its keys. */
     --editor-menu-shortcut-display: none;
     --editor-menu-markdown-display: flex;

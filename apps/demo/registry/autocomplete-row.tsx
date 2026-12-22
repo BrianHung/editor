@@ -144,7 +144,7 @@ export function MenuRow({
         <MenuLabel option={option} className="truncate" />
         {action && <span className="flex-none text-editor-menu-muted"> · {action}</span>}
         {detail && (
-          <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-description-display)]">
+          <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-detail-display)]">
             {detail}
           </span>
         )}

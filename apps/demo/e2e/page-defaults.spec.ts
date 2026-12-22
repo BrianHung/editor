@@ -124,8 +124,8 @@ test("the / menu offers blocks with their Markdown", async ({ page }) => {
   const text = await atEnd(page);
   const menu = page.getByRole("listbox", { name: "Blocks" });
   await page.keyboard.type("/");
-  // An option's name is its label, then its description.
-  const option = (name: string) => menu.getByRole("option", { name: new RegExp(`^${name} `) });
+  // An option's name is its label, then its Markdown; its description shows only where a style asks.
+  const option = (name: string) => menu.getByRole("option", { name: new RegExp(`^${name}( |$)`) });
   for (const name of ["Heading 4", "Toggle list", "Callout", "Video", "Embed"]) await expect(option(name)).toHaveCount(1);
   await expect(option("Heading 1").locator("[data-slot=slash-menu-markdown]")).toHaveText("#");
   await expect(option("Heading 1").locator("[data-slot=slash-menu-markdown]")).toBeVisible();

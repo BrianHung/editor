@@ -107,9 +107,12 @@ export type EditorIcon = ComponentType<EditorIconProps>;
 
 type Glyph = typeof SFBold;
 
-/** Each path in full ink (the artwork's own 85% reads grey beside text), outlined by `--sf-weight` to embolden it. */
+/**
+ * --editor-icon-size unless its className sizes it, each path in full ink (the artwork's own 85% reads
+ * grey beside text), outlined by --editor-icon-weight to embolden it, or by the symbol's own `--sf-weight`.
+ */
 const ink =
-  "shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
+  "size-(--editor-icon-size) shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight,var(--editor-icon-weight))] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
 
 /** Each symbol's artwork, in its own units: the box it is cropped to. */
 const ARTWORK: Record<string, [width: number, height: number]> = {
@@ -210,21 +213,21 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
  * weight, and never past `REACH` of the box on its longer side. Fitting the longer side instead makes
  * a wide `</>` or `…` short and a tall copy icon big beside a compact B.
  */
-const AREA = 0.75;
+const AREA = 0.68;
 const REACH = 0.92;
 
 /**
  * An SF symbol in a box its `className` sizes, by `AREA` and centred: each symbol's artwork is
  * cropped to itself, so drawn edge to edge every one would be a different size. Its strokes are
- * thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the text beside it; 0
- * for a glyph that is bold already.
+ * outlined --editor-icon-weight wider, to sit with the text beside it, or `weight` pixels for this
+ * symbol alone: 0 for a glyph that is bold already.
  */
-function sf(Glyph: Glyph, { weight = 0.5, className: own }: { weight?: number | undefined; className?: string | undefined } = {}): EditorIcon {
+function sf(Glyph: Glyph, { weight, className: own }: { weight?: number | undefined; className?: string | undefined } = {}): EditorIcon {
   const name = Glyph.displayName ?? "";
   const [width, height] = ARTWORK[name] ?? [24, 24];
   const side = Math.max(Math.sqrt(width * height) / AREA, Math.max(width, height) / REACH);
   const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
-  const style: CSSProperties & { "--sf-weight": string } = { "--sf-weight": `${weight}px` };
+  const style: CSSProperties & { "--sf-weight"?: string } = weight === undefined ? {} : { "--sf-weight": `${weight}px` };
   const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
     <Glyph aria-hidden={hidden} viewBox={viewBox} className={cn(ink, own, className)} style={style} />
   );
@@ -232,11 +235,11 @@ function sf(Glyph: Glyph, { weight = 0.5, className: own }: { weight?: number | 
   return Icon;
 }
 
-const dots = (vertical: boolean) => [-6, 0, 6].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
+const dots = (vertical: boolean) => [-6.5, 0, 6.5].flatMap((along) => [-3, 3].map((across) => (vertical ? [across, along] : [along, across])));
 
 /**
- * Six dots in two rows of three, the handle people know for dragging: 2.5 units wide, 5 apart across
- * and 6 along. SF Symbols has no such glyph (its ellipsis is three), so it is drawn here; `vertical`
+ * Six dots in two rows of three, the handle people know for dragging: 3.5 units wide, 6 apart across
+ * and 6.5 along, as heavy as the `+` beside it. SF Symbols has no such glyph (its ellipsis is three), so it is drawn here; `vertical`
  * stands the rows upright.
  */
 function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconProps & { vertical: boolean }) {
@@ -244,11 +247,14 @@ function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconP
     // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled control, hidden from assistive tech by default
     <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="currentColor" className={cn(ink, className)}>
       {dots(vertical).map(([x, y]) => (
-        <circle key={`${x},${y}`} cx={x} cy={y} r={1.25} />
+        <circle key={`${x},${y}`} cx={x} cy={y} r={1.75} />
       ))}
     </svg>
   );
 }
+const ChevronDown = sf(SFChevronDown);
+/** A dropdown button's chevron: smaller and quieter than the button's own icon. */
+const Dropdown = ({ className, ...props }: EditorIconProps) => <ChevronDown className={cn("size-(--editor-icon-size-xs) opacity-60", className)} {...props} />;
 const GripVertical = (props: EditorIconProps) => <Grip vertical {...props} />;
 const GripHorizontal = (props: EditorIconProps) => <Grip vertical={false} {...props} />;
 
@@ -345,7 +351,8 @@ export const EditorIcons = {
   check: sf(SFCheckmark),
   chevronLeft: sf(SFChevronLeft),
   chevronRight: sf(SFChevronRight),
-  chevronDown: sf(SFChevronDown),
+  chevronDown: ChevronDown,
+  dropdown: Dropdown,
   chevronUp: sf(SFChevronUp),
   // Message boxes
   at: sf(SFAt),

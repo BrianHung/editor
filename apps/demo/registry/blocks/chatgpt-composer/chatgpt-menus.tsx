@@ -253,7 +253,7 @@ function Row({
       {Icon && (
         <span
           aria-hidden
-          className="flex size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))] flex-none items-center justify-center text-editor-menu-icon-foreground"
+          className="flex size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon-foreground"
         >
           <Icon size={18} />
         </span>
