@@ -264,6 +264,7 @@ export function BlockRow({
           {markdown && (
             <kbd
               aria-hidden
+              dir="ltr"
               data-slot="slash-menu-markdown"
               className="font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] [display:var(--editor-menu-markdown-display)]"
             >
@@ -273,6 +274,7 @@ export function BlockRow({
           {shortcut && (
             <kbd
               aria-hidden
+              dir="ltr"
               data-slot="slash-menu-shortcut"
               className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
             >

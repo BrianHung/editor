@@ -52,3 +52,27 @@ test("RTL: the block handle and slash menu sit on the right", { tag: "@landing" 
   // Its right edge on the chip's, as its left edge is in left-to-right text.
   expect(Math.abs(menu.x + menu.width - (chip.x + chip.width))).toBeLessThan(3);
 });
+
+test("RTL: ← opens a block menu's submenu, → closes it", async ({ page }) => {
+  // in right-to-left text the menu's keys follow its chevrons, and its shortcuts and counts still read left to right
+  await page.goto("/?dir=rtl");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.press("ControlOrMeta+/");
+  const menu = page.getByRole("menu", { name: "Block" });
+  // ⌘ left of D, as on the key caps.
+  const keys = menu.getByRole("menuitem", { name: "Duplicate" }).locator("[data-slot=editor-menu-shortcut] > kbd");
+  await expect(keys).toHaveText(["⌘", "D"]);
+  expect((await keys.first().boundingBox())!.x).toBeLessThan((await keys.last().boundingBox())!.x);
+  await expect(menu.locator("[data-slot=block-menu-footer] bdi")).toHaveText(/^\d+ words?, \d+ characters?$/);
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "Turn into" })).toHaveAttribute("data-highlighted", "");
+  const submenu = page.locator("[data-menu=turn-into]");
+  await page.keyboard.press("ArrowRight");
+  await expect(submenu).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(submenu).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(submenu).toHaveCount(0);
+  await expect(menu).toBeVisible();
+});

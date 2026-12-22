@@ -1,5 +1,6 @@
 "use client";
 
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
 import { useEditorView, usePortalContainer, useTextDirection } from "@editor-components/react";
@@ -69,14 +70,18 @@ const submenuFinalFocus = (row: { current: HTMLElement | null }) => () =>
 
 /**
  * The root: your `DropdownMenu`, not modal by default, so the page stays live and the editor keeps
- * its selection painted while the menu is open.
+ * its selection painted while the menu is open. Its keys follow the editor's text direction, which
+ * Base UI reads from its `DirectionProvider` and not from the page: in right-to-left text ← opens a
+ * submenu and → closes it, as its chevrons point.
  */
 function EditorMenu({ modal = false, ...props }: ComponentProps<typeof DropdownMenu>) {
   const submenu = useRef<MenuPrimitive.Root.Actions | null>(null);
   return (
-    <OpenSubmenu.Provider value={submenu}>
-      <DropdownMenu data-slot="editor-menu" modal={modal} {...props} />
-    </OpenSubmenu.Provider>
+    <DirectionProvider direction={useTextDirection()}>
+      <OpenSubmenu.Provider value={submenu}>
+        <DropdownMenu data-slot="editor-menu" modal={modal} {...props} />
+      </OpenSubmenu.Provider>
+    </DirectionProvider>
   );
 }
 
@@ -211,7 +216,8 @@ const shortcutAria = (shortcut: string | readonly string[]) => ariaKeyShortcuts(
 
 /**
  * Keys at a row's end, `⌘U`, each in its own `<kbd>`, boxed --editor-menu-key-size square where a
- * style sets --editor-menu-key-border. Screen readers hear the row's `aria-keyshortcuts` instead.
+ * style sets --editor-menu-key-border, and in that order in right-to-left text too. Screen readers
+ * hear the row's `aria-keyshortcuts` instead.
  */
 function EditorMenuShortcut({
   keys,
@@ -224,6 +230,8 @@ function EditorMenuShortcut({
   return (
     <kbd
       aria-hidden
+      // Keys read left to right in right-to-left text too: ⌘⇧M, not M⇧⌘.
+      dir="ltr"
       data-slot="editor-menu-shortcut"
       className={cn(
         "ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))]",

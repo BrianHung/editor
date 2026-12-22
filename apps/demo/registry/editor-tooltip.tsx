@@ -162,7 +162,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
           >
             <span>{label}</span>
             {keys && (
-              <span data-slot="editor-tooltip-keys" className="flex gap-(--editor-tooltip-key-gap)">
+              <span data-slot="editor-tooltip-keys" dir="ltr" className="flex gap-(--editor-tooltip-key-gap)">
                 {keys.map((key, i) => (
                   <Kbd
                     // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.

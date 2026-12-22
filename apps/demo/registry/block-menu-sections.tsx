@@ -135,9 +135,10 @@ export function BlockMenuFooter({
           <span>{edited.when}</span>
         </>
       )}
-      <span>
+      {/* Isolated, so the count leads its words in right-to-left text, as in a translation's own order. */}
+      <bdi className="self-start">
         {say(words === 1 ? "$1 word" : "$1 words", words)}, {say(characters === 1 ? "$1 character" : "$1 characters", characters)}
-      </span>
+      </bdi>
     </div>
   );
 }
