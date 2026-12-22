@@ -2,7 +2,7 @@ import { nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoice } from "@editor-components/extensions/link";
-import { mediaBlock, insertMedia } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProvider, genericProvider } from "./providers";
@@ -24,7 +24,7 @@ export interface EmbedOptions {
    * Bookmark, and Embed when a provider takes it, in the paste menu (`pasteLinkChoice` from
    * `@editor-components/extensions/link`); `"embed"` embeds it at once when a provider takes it;
    * `"link"` leaves it to the text, offering neither. Undo after either turns it back into the link.
-   * Image and video addresses go first (media's `pasteMediaURL`). Default `"menu"`.
+   * Image and video addresses go first (media's `mediaBlock.pasteURL`). Default `"menu"`.
    */
   paste?: EmbedPaste | undefined;
   /**
@@ -74,7 +74,7 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       keywords: ["iframe", "video", "page", "link", "frame"],
       icon: "embed",
       node: "embed",
-      insert: insertMedia("embed"),
+      insert: mediaBlock.insert("embed"),
     }),
     embed.markdown,
   );

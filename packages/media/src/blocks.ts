@@ -5,11 +5,26 @@ import { fileDropHandler, filePasteHandler } from "@editor-components/extensions
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { mediaKeys } from "./keymap";
-import { isCopiedImage } from "./paste";
+import { isCopiedImage, pasteMediaURL } from "./paste";
 import { measureMedia, mediaPlugin } from "./plugin";
 import { isMedia, type MediaBlockSpec, mediaBlocks, specFor } from "./spec";
-import { uploadMedia } from "./upload";
+import { uploadMedia, replaceMedia, retryMediaUpload } from "./upload";
 import { mediaAttrs, mediaAttrsOf, mediaFigureAttrs, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, uploadAttrs } from "./schema";
+import {
+  insertMedia,
+  placeMedia,
+  setMediaAttrs,
+  setMediaAlign,
+  setMediaLink,
+  removeMedia,
+  removeMediaAt,
+  editMediaCaption,
+  editMediaCaptionAt,
+  toggleMediaCaption,
+  openMediaPicker,
+  openMediaPickerAt,
+  closeMediaPicker,
+} from "./commands";
 
 /**
  * Whether `text` is a lone link to a file of this kind: an `http(s)` URL ending in one of
@@ -108,3 +123,88 @@ mediaBlock.uploadAttrs = uploadAttrs;
  * else, such as `javascript:`, is dropped. The link extension's `link.isSafeURL` reads it.
  */
 mediaBlock.isSafeSrc = isSafeMediaSrc;
+
+/**
+ * A media block of type `name`, selected, in place of an empty line or after the block the selection
+ * ends in, with a line kept below it to write on. Without a source it waits for one, its picker
+ * open: the `/` menu's "Image" is `mediaBlock.insert("image")`.
+ */
+mediaBlock.insert = insertMedia;
+
+/**
+ * Put `block` in place of `from`–`to` (nothing, for an insertion), selected, with a line kept below
+ * it to write on when it ends what it is in (the page, a column, a list item). What every media block
+ * goes in by: `mediaBlock.insert`, a pasted link, an embed made from a link.
+ */
+mediaBlock.place = placeMedia;
+
+/**
+ * Change some of a media block's attributes (its `width`, `align`, `alt`…), the selected block's
+ * by default; it stays selected if it was. Attributes it doesn't have, and `undefined` ones, are left.
+ * `name` limits it to one kind of block, and types `attrs` as that kind's: `mediaBlock.setAttrs({ alt }, { pos, name: "image" })`.
+ * Fails when the block has every one already.
+ */
+mediaBlock.setAttrs = setMediaAttrs;
+
+/** Align a media block narrower than its column, the selected one by default: `start`, `center` or `end`. */
+mediaBlock.setAlign = setMediaAlign;
+
+/**
+ * Give a media block (the one whose picker is open, else the selected one) a link as its source, from its picker, with any
+ * other attributes (`{ attrs: { alt } }`), and close the picker. A link the block doesn't take but another
+ * claims turns it into that block, keeping its caption, width and alignment. A link in place of an
+ * upload stops the upload. Fails, changing nothing, when no block takes the link.
+ */
+mediaBlock.setLink = setMediaLink;
+
+/** Remove the selected media block, the cursor going to the nearest line. */
+mediaBlock.remove = removeMedia;
+
+/** Remove the media block at `pos`, as `mediaBlock.remove` does the selected one. */
+mediaBlock.removeAt = removeMediaAt;
+
+/** Put the cursor at the end of the selected media block's caption, which shows while it is there. */
+mediaBlock.editCaption = editMediaCaption;
+
+/** Put the cursor at the end of the caption of the media block at `pos`. */
+mediaBlock.editCaptionAt = editMediaCaptionAt;
+
+/**
+ * ⌘⌥M: from a selected media block to the end of its caption; from the caption back to the block.
+ * An empty caption hides again once the cursor leaves it.
+ */
+mediaBlock.toggleCaption = toggleMediaCaption;
+
+/** Open the selected media block's picker: to give it a source, or another one. */
+mediaBlock.openPicker = openMediaPicker;
+
+/** Open the picker of the media block at `pos`, selecting it. */
+mediaBlock.openPickerAt = openMediaPickerAt;
+
+/** Close the media picker. Fails when none is open, so Escape goes on to others. */
+mediaBlock.closePicker = closeMediaPicker;
+
+/**
+ * Upload files and put each in as the media block that takes it (an image file as an image, a
+ * video as a video, any other file as a file block), where they were dropped or pasted (`pos`), or
+ * at the selection. Each block shows its file while it uploads. Resolves, when every upload has
+ * finished, with whether any file was taken.
+ */
+mediaBlock.upload = uploadMedia;
+
+/**
+ * Upload a file as the source of the media block at `pos` (the selected one by default): its first
+ * file, or one in place of its source. The block shows the file meanwhile and takes the file's
+ * attributes (`fileAttrs`); the new source and those attributes are one undo step. Resolves with
+ * whether the source is in.
+ */
+mediaBlock.replace = replaceMedia;
+
+/** Upload again the file that failed to upload into the media block at `pos` (the selected one by default). Resolves with whether it uploaded. */
+mediaBlock.retryUpload = retryMediaUpload;
+
+/**
+ * Put a link pasted alone on an empty line into the block that takes it, a media block of its file
+ * or one that takes links, returning whether one did.
+ */
+mediaBlock.pasteURL = pasteMediaURL;

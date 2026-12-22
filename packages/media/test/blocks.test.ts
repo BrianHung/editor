@@ -4,7 +4,7 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { file, image, video, insertMedia, toggleMediaCaption } from "../src";
+import { file, image, video, mediaBlock } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(basicSetup(), image(), video(), file()), content));
@@ -76,7 +76,7 @@ test("media block keys for caption and new lines", () => {
   // a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below
   const { view, doc, run, press, type, select } = page("<p></p>");
   select(1);
-  run(insertMedia("image"));
+  run(mediaBlock.insert("image"));
   expect(doc()).toBe("doc(image, paragraph)");
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 
@@ -108,10 +108,10 @@ test("Enter and Backspace around media are core commands", () => {
 });
 
 test("media block keys can be unbound or rebound", () => {
-  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption })), basicSetup(), image()), "<p></p>");
+  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption })), basicSetup(), image()), "<p></p>");
   const { view, run, press, select } = current;
   select(1);
-  run(insertMedia("image"));
+  run(mediaBlock.insert("image"));
   expect(press("Mod-Alt-m")).toBe(false);
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
   expect(press("Mod-Alt-c")).toBe(true);

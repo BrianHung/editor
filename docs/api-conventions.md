@@ -135,7 +135,7 @@ acceptChange(id);
   its own with required arguments, named for what it takes, so there is one way to write each call.
   So:
   - a command for the selection's block is a value, and the same for another block is `…At(pos)`:
-    `codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
+    `codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
     `acceptCompletion` and `acceptCompletionAt(index)`;
   - a command with a configured form is a value, and the configured form a creator named for what
     it adds: `openFind` and `openFindWith(query)`, `openCompletion` and `openCompletionWith("/")`,
@@ -150,13 +150,13 @@ acceptChange(id);
   ProseMirror's own `tr.setNodeMarkup(pos, …)` and `NodeSelection.create(doc, pos)` name it. Every
   command puts it in one of two places:
   - **first and required, in an `…At` creator**, beside a value for the selection's block:
-    `toggleFold` and `toggleFoldAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
+    `toggleFold` and `toggleFoldAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
     `openMathAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
     `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `setColumnWidths(widths, pos?)` and
     `previewColumnWidths(widths, pos?)`, `convertEmbed(to, pos?)`, `setMentionDate(value, pos?)`.
     What else narrows the block goes in one options object with it, never as a positional optional
-    after another: `setMediaAttrs(attrs, { pos, name: "image" })`, `setMediaLink(url, { attrs, pos })`.
+    after another: `mediaBlock.setAttrs(attrs, { pos, name: "image" })`, `mediaBlock.setLink(url, { attrs, pos })`.
     `scripts/check-commands.mjs` fails on a creator with two optional parameters in a row, but
     core's `toggleMark(type, attrs?, options?)`, which keeps prosemirror-commands' signature.
 

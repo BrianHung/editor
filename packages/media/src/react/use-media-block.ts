@@ -1,16 +1,7 @@
 import type { Filled } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 
-import {
-  closeMediaPicker,
-  type MediaAlign,
-  type MediaWidth,
-  openMediaPickerAt,
-  removeMediaAt,
-  retryMediaUpload,
-  setMediaAttrs,
-  mediaBlock,
-} from "@editor-components/media";
+import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
@@ -210,15 +201,15 @@ function useMediaActions(view: EditorView | null, getPos: () => number) {
   const setPickerOpen = useCallback(
     (open: boolean) => {
       if (!view || open === (mediaPickerOf(view.state) === getPos())) return;
-      (open ? openMediaPickerAt(getPos()) : closeMediaPicker)(view.state, view.dispatch);
+      (open ? mediaBlock.openPickerAt(getPos()) : mediaBlock.closePicker)(view.state, view.dispatch);
     },
     [view, getPos],
   );
   const retry = useCallback(() => {
-    if (view && !view.isDestroyed) void retryMediaUpload(view, getPos());
+    if (view && !view.isDestroyed) void mediaBlock.retryUpload(view, getPos());
   }, [view, getPos]);
   const remove = useCallback(() => {
-    if (view && !view.isDestroyed) removeMediaAt(getPos())(view.state, view.dispatch);
+    if (view && !view.isDestroyed) mediaBlock.removeAt(getPos())(view.state, view.dispatch);
   }, [view, getPos]);
 
   return { select, setPickerOpen, retry, remove };
@@ -263,7 +254,7 @@ function useMediaResize({ view, editable, frame, node, getPos, width, height, al
     // A width of its own puts a block that reached past the column back in it.
     const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width, layout: null };
     const changed = side === "bottom" ? next.height !== height : next.width !== width;
-    if (changed) setMediaAttrs(attrs, { pos: getPos() })(view.state, view.dispatch);
+    if (changed) mediaBlock.setAttrs(attrs, { pos: getPos() })(view.state, view.dispatch);
   };
 
   const startResize = (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => {

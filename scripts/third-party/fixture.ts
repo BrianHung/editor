@@ -6,7 +6,7 @@ import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension, nodeComponents } from "@editor-components/core/binding";
 import { embed, type EmbedProvider, embedProvider, insertEmbed } from "@editor-components/embed";
-import { insertMedia } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { audio } from "./audio";
@@ -46,8 +46,8 @@ const selected = () => (view.state.selection instanceof NodeSelection ? view.sta
 
 // MediaBlockAttrs
 // @ts-expect-error `loop` is the audio block's boolean.
-insertMedia("audio", { loop: "yes" });
-check(run(insertMedia("audio", { src: "https://example.com/a.mp3", loop: true })), "insertMedia didn't put in the audio block");
+mediaBlock.insert("audio", { loop: "yes" });
+check(run(mediaBlock.insert("audio", { src: "https://example.com/a.mp3", loop: true })), "insertMedia didn't put in the audio block");
 check(selected()?.type.name === "audio" && selected()?.attrs.loop === true, "the audio block isn't in, selected, with its attributes");
 
 // Embed providers

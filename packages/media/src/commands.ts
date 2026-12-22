@@ -50,7 +50,7 @@ const keepSelected = (state: EditorState, tr: Transaction, pos: number) =>
 /**
  * Put `block` in place of `from`–`to` (nothing, for an insertion), selected, with a line kept below
  * it to write on when it ends what it is in (the page, a column, a list item). What every media block
- * goes in by: `insertMedia`, a pasted link, an embed made from a link.
+ * goes in by: `mediaBlock.insert`, a pasted link, an embed made from a link.
  */
 export function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction {
   tr.replaceWith(from, to, block);
@@ -61,7 +61,7 @@ export function placeMedia(tr: Transaction, from: number, to: number, block: Nod
 }
 
 /**
- * The attributes of each media block, by node name, for `insertMedia` and `setMediaAttrs`. A block
+ * The attributes of each media block, by node name, for `mediaBlock.insert` and `mediaBlock.setAttrs`. A block
  * of your own adds its own: `declare module "@editor-components/media" { interface MediaBlockAttrs { audio: AudioAttrs } }`.
  */
 export interface MediaBlockAttrs {
@@ -87,7 +87,7 @@ export function givingWay(state: EditorState, at: number): number {
 /**
  * A media block of type `name`, selected, in place of an empty line or after the block the selection
  * ends in, with a line kept below it to write on. Without a source it waits for one, its picker
- * open: the `/` menu's "Image" is `insertMedia("image")`.
+ * open: the `/` menu's "Image" is `mediaBlock.insert("image")`.
  */
 export const insertMedia =
   <N extends string>(name: N, attrs: Partial<MediaBlockAttrsOf<N>> = {}): Command =>
@@ -104,7 +104,7 @@ export const insertMedia =
     return true;
   };
 
-/** Which media block `setMediaAttrs` changes. */
+/** Which media block `mediaBlock.setAttrs` changes. */
 export interface SetMediaAttrsOptions<N extends string = string> {
   /** The block's position. Default: the selected block. */
   pos?: number | undefined;
@@ -115,7 +115,7 @@ export interface SetMediaAttrsOptions<N extends string = string> {
 /**
  * Change some of a media block's attributes (its `width`, `align`, `alt`…), the selected block's
  * by default; it stays selected if it was. Attributes it doesn't have, and `undefined` ones, are left.
- * `name` limits it to one kind of block, and types `attrs` as that kind's: `setMediaAttrs({ alt }, { pos, name: "image" })`.
+ * `name` limits it to one kind of block, and types `attrs` as that kind's: `mediaBlock.setAttrs({ alt }, { pos, name: "image" })`.
  * Fails when the block has every one already.
  */
 export const setMediaAttrs =
@@ -140,7 +140,7 @@ export const setMediaAlign = (align: MediaAlign, pos?: number): Command => setMe
 /** Remove the selected media block, the cursor going to the nearest line. */
 export const removeMedia: Command = remove();
 
-/** Remove the media block at `pos`, as `removeMedia` does the selected one. */
+/** Remove the media block at `pos`, as `mediaBlock.remove` does the selected one. */
 export const removeMediaAt = (pos: number): Command => remove(pos);
 
 function remove(pos?: number): Command {
@@ -224,7 +224,7 @@ function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: 
   return null;
 }
 
-/** Which media block `setMediaLink` changes, and what else it sets. */
+/** Which media block `mediaBlock.setLink` changes, and what else it sets. */
 export interface SetMediaLinkOptions {
   /** Other attributes to set with the link: `{ alt }`. */
   attrs?: Readonly<Record<string, unknown>> | undefined;

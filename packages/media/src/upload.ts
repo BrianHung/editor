@@ -608,7 +608,7 @@ export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState
  * Upload files and put each in as the media block that takes it (an image file as an image, a
  * video as a video, any other file as a file block), one after another in the order given, where
  * they were dropped or pasted (`pos`), or at the selection, in place of the empty line the cursor is
- * on as `insertMedia` puts a block. Each block goes in at once and shows its file while it uploads; other
+ * on as `mediaBlock.insert` puts a block. Each block goes in at once and shows its file while it uploads; other
  * peers see it uploading. A file no block takes is left out. Resolves when every upload has
  * finished, with whether any file was taken.
  */
@@ -677,7 +677,7 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   return replaceMediaWith(view, file, pos);
 }
 
-/** `replaceMedia`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
+/** `mediaBlock.replace`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
 export function replaceMediaWith(view: EditorView, file: File, pos?: number, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const block = blockAt(view.state, pos);
   if (!block || !mediaKey.getState(view.state) || !mode.isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);

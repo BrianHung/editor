@@ -6,7 +6,7 @@ import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { image, video, insertMedia, setMediaLink } from "@editor-components/media";
+import { image, video, mediaBlock } from "@editor-components/media";
 import { type BookmarkMetadata, embed, type EmbedOptions, type EmbedProvider, embedProvider, insertBookmark, insertEmbed, setEmbedAttrs } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
 
@@ -203,19 +203,19 @@ test("video pickers and embeds swap by link kind", () => {
   // a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video
   const { view, doc, run, select, press, type } = (current = setup(union(basicSetup(), video(), embed({ providers: [player] })), "<p></p>"));
   select(1);
-  run(insertMedia("video"));
+  run(mediaBlock.insert("video"));
   press("Mod-Alt-m");
   type("Demo");
   press("Mod-Alt-m");
-  expect(run(setMediaLink("https://example.com/page", { pos: 0 }))).toBe(false);
-  expect(run(setMediaLink("https://video.example/v/abc", { pos: 0 }))).toBe(true);
+  expect(run(mediaBlock.setLink("https://example.com/page", { pos: 0 }))).toBe(false);
+  expect(run(mediaBlock.setLink("https://video.example/v/abc", { pos: 0 }))).toBe(true);
   expect(doc()).toBe('doc(embed("Demo"), paragraph)');
   // At its provider's shape; its size changes, never its link.
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", aspectRatio: 16 / 9 });
   expect(run(setEmbedAttrs({ height: 240, url: "https://example.com" }, 0))).toBe(true);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", height: 240 });
 
-  expect(run(setMediaLink("https://cdn.example/clip.mp4", { pos: 0 }))).toBe(true);
+  expect(run(mediaBlock.setLink("https://cdn.example/clip.mp4", { pos: 0 }))).toBe(true);
   expect(doc()).toBe('doc(video("Demo"), paragraph)');
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 });

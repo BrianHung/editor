@@ -1,15 +1,5 @@
 import { isDOMElement } from "@editor-components/core/internal";
-import {
-  closeMediaPicker,
-  editMediaCaptionAt,
-  type MediaAlign,
-  type MediaWidth,
-  openMediaPickerAt,
-  removeMediaAt,
-  setMediaAttrs,
-  setMediaLink,
-  mediaBlock,
-} from "@editor-components/media";
+import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, replaceMediaWith, selectedMediaOf, spansWidth } from "#internal";
 import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
 import { type CloseOptions, elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
@@ -183,7 +173,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
     setAlign: useCallback(
       (align: MediaAlign) => {
         const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
-        if (pos !== null && node) run(setMediaAttrs(spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }, { pos }));
+        if (pos !== null && node) run(mediaBlock.setAttrs(spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }, { pos }));
       },
       [run, view, pos],
     ),
@@ -193,20 +183,20 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
         const dom = view.nodeDOM(pos);
         const column = isDOMElement(dom) ? dom.clientWidth : 0;
         // A size of its own puts a block that reached past the column back in it.
-        run(setMediaAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, { pos }));
+        run(mediaBlock.setAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, { pos }));
       },
       [run, view, pos],
     ),
-    setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs({ width, layout: null }, { pos })), [run, pos]),
+    setWidth: useCallback((width: MediaWidth) => pos !== null && run(mediaBlock.setAttrs({ width, layout: null }, { pos })), [run, pos]),
     setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(layout, pos)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
       if (block?.inCaption) selectBlock(view, pos);
-      else run(editMediaCaptionAt(pos));
+      else run(mediaBlock.editCaptionAt(pos));
     }, [run, view, pos, block?.inCaption]),
     // The picker takes focus, not the text.
-    replace: useCallback(() => pos !== null && view && openMediaPickerAt(pos)(view.state, view.dispatch), [view, pos]),
-    remove: useCallback(() => pos !== null && run(removeMediaAt(pos)), [run, pos]),
+    replace: useCallback(() => pos !== null && view && mediaBlock.openPickerAt(pos)(view.state, view.dispatch), [view, pos]),
+    remove: useCallback(() => pos !== null && run(mediaBlock.removeAt(pos)), [run, pos]),
     anchor: useFrameAnchor(view, pos),
     popupProps,
   };
@@ -257,7 +247,7 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
   const close = useCallback(
     ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
-      closeMediaPicker(view.state, view.dispatch);
+      mediaBlock.closePicker(view.state, view.dispatch);
       if (focus) view.focus();
     },
     [view],
@@ -272,7 +262,7 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
     submit: useCallback(
       (url: string, attrs?: Record<string, unknown>) => {
         if (!view || pos === null) return false;
-        const done = setMediaLink(url, { attrs, pos })(view.state, view.dispatch);
+        const done = mediaBlock.setLink(url, { attrs, pos })(view.state, view.dispatch);
         if (done) view.focus();
         return done;
       },
