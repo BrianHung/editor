@@ -1,5 +1,4 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -9,6 +8,7 @@ import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 import { link, type PasteLinkChoice } from "../src/link";
 import { basicSetup } from "@editor-components/basic";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const b = tagged<"code">(basicSetup());
 

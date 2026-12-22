@@ -1,14 +1,13 @@
-import { type Command, facetValue } from "@editor-components/core";
+import { type Command, facetValue, arrowIsForward } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import type { Node, NodeType, ResolvedPos } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
-import { isMedia, mediaBlocks, mediaSourceOf, mediaSpec, type MediaAlign, type MediaAttrs } from "./schema";
+import { isMedia, mediaBlockFacet, mediaSourceOf, mediaSpec, type MediaAlign, type MediaAttrs } from "./schema";
 import type { FileAttrs } from "./file-schema";
 import type { ImageAttrs } from "./image-schema";
 import type { VideoAttrs } from "./video-schema";
 import { mediaPickerOf, setMediaPicker } from "./upload";
-import { arrowIsForward } from "@editor-components/core/internal";
 import type { EditorView } from "prosemirror-view";
 
 /*
@@ -330,7 +329,7 @@ function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: 
   if (!node || !own) return null;
   const attrs = own.link?.(url, state);
   if (attrs) return { type: node.type, attrs };
-  for (const spec of facetValue(state, mediaBlocks)) {
+  for (const spec of facetValue(state, mediaBlockFacet)) {
     const type = state.schema.nodes[spec.name];
     const claimed = spec.claimLinks && spec.name !== own.name && type && spec.link?.(url, state);
     if (claimed) return { type, attrs: claimed };

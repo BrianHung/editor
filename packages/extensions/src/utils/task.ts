@@ -1,5 +1,4 @@
-import { attrsReader, Command, phrases, plugins, Prec } from "@editor-components/core";
-import { ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core/internal";
+import { attrsReader, Command, phrases, plugin, Prec, ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import { type AttributeSpec, DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "./schema";
@@ -27,7 +26,7 @@ export const checkboxName = "Done";
  * markup draws it again. In English there is no node view: `toDOM` already says it.
  */
 export const namedBoxes = (name: string) =>
-  plugins.compute([phrases], (ctx) => {
+  plugin.compute([phrases], (ctx) => {
     const said = translate(ctx.facet(phrases), checkboxName, []);
     if (said === checkboxName) return [];
     return new Plugin({
@@ -115,7 +114,7 @@ const tickAtCursor: Command = (state, dispatch) => {
 export const toggleChecked = Command.define({ name: "toggleChecked", keys: ["Mod-Enter"], prec: Prec.default, fallback: tickAtCursor });
 
 /** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `checklist.toggleChecked` is bound to. */
-export const todoShortcuts = plugins.of(
+export const todoShortcuts = plugin.of(
   new Plugin({
     props: {
       attributes: (state): Record<string, string> => {

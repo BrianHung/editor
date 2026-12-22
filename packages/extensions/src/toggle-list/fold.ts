@@ -1,5 +1,21 @@
-import { Command, Effect, Prec, deleteBackward, deleteForward, enter, phrase, plugins, union } from "@editor-components/core";
-import { isInCode, mapPos, skipHistory, ariaKeyShortcuts, changedMapping, changedRanges, insertParagraph } from "@editor-components/core/internal";
+import {
+  Command,
+  Effect,
+  Prec,
+  deleteBackward,
+  deleteForward,
+  enter,
+  phrase,
+  plugin,
+  union,
+  isInCode,
+  mapPos,
+  skipHistory,
+  ariaKeyShortcuts,
+  changedMapping,
+  changedRanges,
+  insertParagraph,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, Selection, NodeSelection, TextSelection, type Transaction, Plugin } from "prosemirror-state";
 import { DecorationSet, Decoration, type EditorView } from "prosemirror-view";
@@ -452,10 +468,10 @@ const foldPlugin = () =>
 /** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins at a toggle's edges, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const folding = Prec.high(
   union(
-    plugins.of(foldPlugin()),
+    plugin.of(foldPlugin()),
     toggleFold.keymap,
-    enter.handlers.of(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
-    deleteBackward.handlers.of(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
-    deleteForward.handlers.of(joinForwardAcrossToggle),
+    enter.handler.of(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
+    deleteBackward.handler.of(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
+    deleteForward.handler.of(joinForwardAcrossToggle),
   ),
 );

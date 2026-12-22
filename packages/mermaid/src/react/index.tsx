@@ -2,7 +2,7 @@ import { useCodeBlock } from "@editor-components/code-block/react";
 import { type MermaidResult, type RenderMermaidOptions, renderMermaid, mermaid } from "@editor-components/mermaid";
 import { usePhrase, useEditorView } from "@editor-components/react";
 import { useEffect, useRef, useState } from "react";
-import { isDOMElement } from "@editor-components/core/internal";
+import { isDOMElement } from "@editor-components/core";
 
 /** Props for `MermaidPreview`. */
 export interface MermaidPreviewProps extends RenderMermaidOptions {

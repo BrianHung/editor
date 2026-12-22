@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { isComposingKey, watchCompositions } from "../src/internal";
+import { isComposingKey, watchCompositions } from "../src";
 
 // What a text field outside the editor (a link's, an equation's) asks before it takes Enter. jsdom
 // says it is Safari, whose Enter that commits Japanese, Chinese or Korean text comes after

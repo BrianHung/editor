@@ -790,7 +790,7 @@ test("convertAttachmentToText puts a text file back in the box", async () => {
 });
 
 test("Edit in code puts the text back as code lines", () => {
-  const { view, run } = (current = setup(union(composer({ attachments: true }), basicSetup()), "<pre><code>a</code></pre>"));
+  const { view, run } = (current = setup(union(composer({ attachments: true }), basicSetup()), ({ doc, pre }) => doc(pre("a"))));
   composer.connect(view, {});
   run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));

@@ -1,9 +1,9 @@
 import type { Filled } from "@editor-components/core";
-import { editorError, isDOMElement } from "@editor-components/core/internal";
 import { dateMentions, type DateChange, type DatePicker, type DateValue } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { editorError, isDOMElement } from "@editor-components/core";
 
 /** The date mention whose picker is open, and what can be done to it; what a date picker is built from. */
 export interface UseDatePicker {

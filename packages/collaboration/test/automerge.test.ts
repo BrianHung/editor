@@ -48,7 +48,7 @@ test("remote cursors are drawn and the selection is sent", async () => {
     markSpecs.of(marks.toObject()),
     automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
   );
-  current = setup(extension, "<p>Hello world</p>");
+  current = setup(extension, ({ doc, p }) => doc(p("Hello world")));
   const { view } = current;
   emit();
   await Promise.resolve();
@@ -80,7 +80,7 @@ test("a peer without user or cursor is named by its id", async () => {
       markSpecs.of(marks.toObject()),
       automergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p }),
     ),
-    "<p>Hi</p>",
+    ({ doc, p }) => doc(p("Hi")),
   );
   const { view } = current;
   emit();

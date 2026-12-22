@@ -1,13 +1,14 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
 import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { createState, nodeSpecs, plugins, union } from "../src";
+import { nodeSpecs, plugin, union } from "../src";
 
 const extension = union(
   nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} }),
   // jsdom has no layout to scroll by.
-  plugins.of(new Plugin({ props: { handleScrollToSelection: () => true } })),
+  plugin.of(new Plugin({ props: { handleScrollToSelection: () => true } })),
 );
 
 const press = (view: EditorView, detail: number) => {
@@ -24,7 +25,7 @@ test("a fresh first click after a double click is single", () => {
   // jsdom has no layout: a press lands in "word", and a selection has no boxes.
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {
-    state: createState(extension, { content: "<p>one word here</p>" }),
+    state: stateOf(extension, ({ doc, p }) => doc(p("one word here"))),
   });
   view.posAtCoords = () => ({ pos: 7, inside: 0, affinity: 0 });
 

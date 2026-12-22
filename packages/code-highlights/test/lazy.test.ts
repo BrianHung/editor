@@ -1,6 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
-import { createState, Effect, plugins, union } from "@editor-components/core";
-import { effectsIn } from "@editor-components/core/internal";
+import { createState, Effect, plugin, union, effectsIn } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
@@ -44,7 +44,7 @@ test("Pierre loads once on first language, again after failure", async () => {
     return highlights;
   });
   const extension = union(basicSetup(), codeHighlights({ highlights: load }));
-  const state = createState(extension, { content: "<p>Intro</p><pre><code>plain</code></pre>" });
+  const state = stateOf(extension, ({ doc, p, pre }) => doc(p("Intro"), pre("plain")));
   const view = new EditorView(document.createElement("div"), { state });
   const spans = () => view.dom.querySelectorAll("span[data-code-token]").length;
   expect(load).not.toHaveBeenCalled();
@@ -144,7 +144,7 @@ test("a destroyed view frees only its own state's tokenizers", async () => {
   await tick();
   expect([edited(), count.disposed]).toEqual([1, 0]);
   // Another state, with its own tokenizers and other plugins: the first one's is freed, the new one's kept.
-  view.updateState(createState(union(extension, plugins.of(new Plugin({}))), { content }));
+  view.updateState(createState(union(extension, plugin.of(new Plugin({}))), { content }));
   await tick();
   expect([count.made, count.disposed]).toEqual([2, 1]);
   expect(edited()).toBe(2);

@@ -1,5 +1,4 @@
-import { plugins } from "@editor-components/core";
-import { changedMapping, changedRanges } from "@editor-components/core/internal";
+import { plugin, changedMapping, changedRanges } from "@editor-components/core";
 
 import type { Mark, Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -120,5 +119,5 @@ function atCaret(delimiters: Readonly<Record<string, string>>) {
  * are unchanged.
  */
 export function markdownMarks({ delimiters = DELIMITERS, show = "always" }: MarkdownMarksOptions = {}) {
-  return plugins.of(show === "at-caret" ? atCaret(delimiters) : always(delimiters));
+  return plugin.of(show === "at-caret" ? atCaret(delimiters) : always(delimiters));
 }

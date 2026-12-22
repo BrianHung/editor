@@ -1,6 +1,5 @@
-import { attrsReader } from "@editor-components/core";
+import { attrsReader, addAttrs } from "@editor-components/core";
 import { type AttributeSpec, DOMSerializer, type Schema } from "prosemirror-model";
-import { addAttrs } from "@editor-components/core/internal";
 
 /** Which of the two a value colors. */
 export type ColorKind = "color" | "background";

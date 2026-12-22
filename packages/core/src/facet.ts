@@ -185,7 +185,7 @@ export declare namespace Facet {
     combine?(inputs: readonly I[]): O;
     /**
      * An extension added, once, to any editor that has an input to this facet. A function is given the
-     * facet, for an extension computed from it: `enables: (self) => plugins.compute([self], …)`.
+     * facet, for an extension computed from it: `enables: (self) => plugin.compute([self], …)`.
      */
     enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
     /** The facet's name, for errors and debugging: what its inputs are, singular for one-at-a-time inputs (`completionSource`). */

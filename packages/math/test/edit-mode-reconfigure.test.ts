@@ -7,7 +7,7 @@ import { math } from "../src";
 
 test("a reconfigured math({ edit }) edits the new way", () => {
   const slot = Compartment.define();
-  const { view, run, destroy } = setup(union(basicSetup(), slot.of(math({ edit: "popover" }))), "<p>a</p>");
+  const { view, run, destroy } = setup(union(basicSetup(), slot.of(math({ edit: "popover" }))), ({ doc, p }) => doc(p("a")));
   view.dispatch(view.state.tr.insert(2, view.state.schema.nodes.math_inline!.create(null, view.state.schema.text("x^2"))));
   view.dispatch(Effect.add(view.state.tr, slot.reconfigure(math({ edit: "in-place" }))));
   run(math.openAt(2, { select: "end" }));

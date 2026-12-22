@@ -1,5 +1,4 @@
-import { type Command, Effect, plugins } from "@editor-components/core";
-import { skipHistory } from "@editor-components/core/internal";
+import { type Command, Effect, plugin, skipHistory } from "@editor-components/core";
 
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -34,7 +33,7 @@ export interface FocusModeOptions {
  * Turn it on and off with `focusMode.set(on)` or `focusMode.toggle`.
  */
 export function focusMode({ enabled = false }: FocusModeOptions = {}) {
-  return plugins.of(
+  return plugin.of(
     new Plugin<boolean>({
       key,
       state: {

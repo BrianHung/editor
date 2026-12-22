@@ -2,7 +2,7 @@ import { Fragment } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { history, undo } from "prosemirror-history";
 import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
-import { tagged } from "@editor-components/test-utils";
+import { tagged, stateOf } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
@@ -21,7 +21,7 @@ import {
   nodeAttr,
   nodeSpecs,
   nodeViews,
-  plugins,
+  plugin,
   Prec,
   setBlockType,
   toggleMark,
@@ -29,7 +29,8 @@ import {
 } from "../src";
 import { textOf } from "../src/serialize";
 import { filterDispatch, isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
-import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransaction, textSlice } from "../src/internal";
+import { changedMapping, changedRanges, randomId, textSlice } from "../src";
+import { remoteEffect, remoteTransaction } from "../src/binding";
 
 import { mapEffects } from "../src/transaction";
 
@@ -175,7 +176,7 @@ test("changedRanges counts content changes with empty maps", () => {
       parseDOM: [{ tag: "a[href]", getAttrs: (d) => ({ href: d.getAttribute("href") }) }],
     },
   });
-  const state = createState(union(basics(), link), { content: '<p>one</p><p><a href="a">ab</a>c</p>' });
+  const state = stateOf(union(basics(), link), ({ a, doc, p }) => doc(p("one"), p(a({ href: "a" }, "ab"), "c")));
   const over = state.tr.addMark(6, 9, state.schema.marks.link!.create({ href: "b" }));
   const after = state.apply(over);
   // prosemirror-transform inverts it into a step of several mark steps, a class it doesn't export.
@@ -188,7 +189,7 @@ test("changedRanges counts content changes with empty maps", () => {
 
 test("whole-document replacement counts only differences", () => {
   // changedRanges and changedMapping: a step that replaces the whole document, as y-prosemirror's do, counts only where it differs
-  const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p>" });
+  const state = stateOf(basics(), ({ doc, p }) => doc(p("one"), p("two"), p("three")));
   const local = state.tr.insertText("!", 4); // "one!", before the rewrite
   const after = state.apply(local);
   // Another peer's "X" at the start of "three", the rest of the document the same nodes.
@@ -215,7 +216,7 @@ test("whole-document replacement counts only differences", () => {
 
 test("changedMapping keeps two far-apart changes apart", () => {
   // changedMapping: two changes far apart in one whole-document replace are two ranges, and what lies between them stays
-  const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p><p>four</p>" });
+  const state = stateOf(basics(), ({ doc, p }) => doc(p("one"), p("two"), p("three"), p("four")));
   const { doc, schema } = state;
   const edit = (node: (typeof doc)["firstChild"] & {}, text: string) => node.copy(node.content.addToStart(schema.text(text)));
   // Another peer typed at the start of "one" and of "four", sent as one replace with the nodes it
@@ -234,7 +235,7 @@ test("changedMapping keeps two far-apart changes apart", () => {
   expect(mapping.map(doc.content.size)).toBe(doc.content.size + 3);
   // Inside a block both changed nodes share, by its content: a nested change is narrowed too.
   const blockquote = nodeSpecs.of({ blockquote: { content: "block+", group: "block", parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0] } });
-  const nested = createState(union(basics(), blockquote), { content: "<blockquote><p>one</p><p>two</p></blockquote><p>three</p>" });
+  const nested = stateOf(union(basics(), blockquote), ({ doc, p, quote }) => doc(quote(p("one"), p("two")), p("three")));
   const quote = nested.doc.child(0);
   const inner = quote.copy(quote.content.replaceChild(1, edit(quote.child(1), "X")));
   const deep = nested.tr.replaceWith(0, nested.doc.content.size, nested.doc.content.replaceChild(0, inner));
@@ -243,7 +244,7 @@ test("changedMapping keeps two far-apart changes apart", () => {
 
 test("effects map through later steps or are dropped", () => {
   // an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried
-  const state = createState(basics(), { content: "<p>hello world</p>" });
+  const state = stateOf(basics(), ({ doc, p }) => doc(p("hello world")));
   const at = Effect.define<number>({ name: "at", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const plain = Effect.define<number>({ name: "plain" });
   const tr = state.tr.insertText("Oh, ", 1);
@@ -261,9 +262,9 @@ test("rebaseTransaction moves steps and effects, keeps meta", () => {
   // rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused
   const extension = union(
     basics(),
-    plugins.of(() => history()),
+    plugin.of(() => history()),
   );
-  const state = createState(extension, { content: "<p>hello world</p>" });
+  const state = stateOf(extension, ({ doc, p }) => doc(p("hello world")));
   const at = Effect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
   const { state: now, transactions } = state.applyTransaction(typed);
@@ -323,7 +324,7 @@ describe("input rules", () => {
   test("Backspace takes back the last rule, bound once", () => {
     // Backspace takes back the rule that just fired, bound once however many extensions add rules
     const view = mount(union(basics(), inputRule.of(new InputRule(/->$/, "→")), inputRule.of(new InputRule(/<-$/, "←"))));
-    expect(facetValue(view.state, deleteBackward.handlers).filter((handler) => handler === undoInputRule)).toHaveLength(1);
+    expect(facetValue(view.state, deleteBackward.handler).filter((handler) => handler === undoInputRule)).toHaveLength(1);
     type(view, "a<-");
     expect(deleteBackward(view.state, view.dispatch)).toBe(true);
     expect(view.state.doc.textContent).toBe("a<-");
@@ -360,7 +361,7 @@ describe("resolving again", () => {
   test("returns a state's plugins and adopts other editors", () => {
     // hands back a state's plugins, the input rules' and node views' included, and makes another editor its own
     const each: Plugin[] = [];
-    const made = plugins.of(() => each[each.push(new Plugin({})) - 1] ?? []);
+    const made = plugin.of(() => each[each.push(new Plugin({})) - 1] ?? []);
     const ext = union(basics(), made, rule(), nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) }));
     const state = createState(ext);
     const again = resolveExtension(ext, { schema: state.schema, state }).plugins;
@@ -376,7 +377,7 @@ describe("resolving again", () => {
     const key = new PluginKey("one");
     const a = new Plugin({ key });
     const b = new Plugin({ key });
-    const resolved = resolveExtension(union(basics(), plugins.of(a), plugins.of(b), plugins.of(new Plugin({ key: new PluginKey("one") }))));
+    const resolved = resolveExtension(union(basics(), plugin.of(a), plugin.of(b), plugin.of(new Plugin({ key: new PluginKey("one") }))));
     expect(resolved.plugins).toContain(a);
     expect(resolved.plugins).not.toContain(b);
     // A key made apart is another key, however it is named. The others are the transaction log's
@@ -394,7 +395,7 @@ describe("resolving again", () => {
 });
 
 test("content from another schema is carried over through its JSON", () => {
-  const theirs = createState(basics(), { content: "<p>hi</p>" }).doc;
+  const theirs = stateOf(basics(), ({ doc, p }) => doc(p("hi"))).doc;
   const mine = createState(basics(), { content: theirs });
   expect(mine.doc.type.schema).not.toBe(theirs.type.schema);
   expect(mine.doc.toJSON()).toEqual(theirs.toJSON());
@@ -447,7 +448,7 @@ test("effects are typed values read back in order", () => {
 test("a dispatch filter replaces or drops a transaction", () => {
   // a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one
   const later: string[] = [];
-  const state = createState(
+  const state = stateOf(
     union(
       basics(),
       Prec.high(dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr))),
@@ -456,7 +457,7 @@ test("a dispatch filter replaces or drops a transaction", () => {
         return tr.setMeta("seen", true);
       }),
     ),
-    { content: "<p>hi</p>" },
+    ({ doc, p }) => doc(p("hi")),
   );
   expect(filterDispatch(state, state.tr.setMeta("drop", true).setMeta("name", "dropped"))).toBeNull();
   expect(filterDispatch(state, state.tr.setMeta("name", "kept"))?.getMeta("seen")).toBe(true);

@@ -9,7 +9,7 @@ import { columns } from "../src";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(union(basicSetup(), columns()), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), columns()), content));
 afterEach(() => current?.destroy());
 
 const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
@@ -53,7 +53,7 @@ test("a pasted row flattens; unsized columns get equal shares", () => {
 
 test("/3 columns replaces an empty line; Turn into keeps text", () => {
   // /3 columns takes an empty line's place, with the cursor in the first; Turn into keeps the text
-  const { view, doc, select, type } = page("<p>Intro</p><p></p>");
+  const { view, doc, select, type } = page(({ doc, p }) => doc(p("Intro"), p()));
   select(at(view, "") + 1);
   view.dispatch(view.state.tr);
   columns.insert(3)(view.state, view.dispatch);
@@ -72,7 +72,7 @@ test("/3 columns replaces an empty line; Turn into keeps text", () => {
 
 test("dropping beside a block or column makes or grows a row", () => {
   // a block dropped beside another makes a row; beside a column, a new column; leaving one column unwraps it
-  const { view, doc } = page("<p>A</p><p>B</p><p>C</p>");
+  const { view, doc } = page(({ doc, p }) => doc(p("A"), p("B"), p("C")));
   const move = (text: string, target: number, side: "left" | "right") => {
     const pos = at(view, text);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
@@ -97,7 +97,7 @@ test("dropping beside a block or column makes or grows a row", () => {
 });
 
 test("placeBeside refuses a block that holds the dragged one", () => {
-  const { view, doc } = page("<blockquote><p>A</p></blockquote><p>B</p>");
+  const { view, doc } = page(({ doc, p, quote }) => doc(quote(p("A")), p("B")));
   const quote = 0;
   const a = at(view, "A");
   const command = columns.placeBeside({ from: a, to: a + view.state.doc.nodeAt(a)!.nodeSize, target: quote, side: "right" });
@@ -255,7 +255,7 @@ test("two editors from one extension each draw their own columns", () => {
 });
 
 test("Turn into 2 columns puts the block in the first of two", () => {
-  const { view, doc, select } = page("<p>Intro</p><p>Two</p>");
+  const { view, doc, select } = page(({ doc, p }) => doc(p("Intro"), p("Two")));
   select(9);
   blockTypesOf(view.state).find((t) => t.id === "columns-2")!.turnInto!(view.state, view.dispatch);
   expect(doc()).toBe('doc(paragraph("Intro"), column_list(column(paragraph("Two")), column(paragraph)))');

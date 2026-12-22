@@ -1,6 +1,5 @@
 import { useRender } from "@base-ui/react/use-render";
 import type { Command } from "@editor-components/core";
-import { directionOf, editorError, isDOMElement } from "@editor-components/core/internal";
 
 import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
@@ -9,6 +8,7 @@ import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
 import { nameOf, useAttachmentFile, useAttachmentProgress } from "./attachment-stores";
+import { directionOf, editorError, isDOMElement } from "@editor-components/core";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];
 

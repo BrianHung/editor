@@ -3,7 +3,9 @@
 // delete another's output; this catches that, and any other missing entry, before a package can be
 // published without it. It also fails when a package's `src/styles.css` isn't exported as
 // `./styles.css`, or a CSS export isn't layered as scripts/css.mjs says, or a built declaration file
-// still has an `@internal` one (`stripInternal`, in tsconfig.base.json, should have left it out).
+// still has an `@internal` one (`stripInternal`, in tsconfig.base.json, should have left it out), or
+// imports a name from another package's entry that the entry's published declarations don't have:
+// the packages share core's `@internal` names, which a published signature must never name.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,8 +63,54 @@ for (const dir of readdirSync(root)) {
     if (readFileSync(file, "utf8").includes("@internal")) missing.push(`${file.slice(root.length)} declares something @internal`);
 }
 
+// The names each package entry's built declarations export, by its import path.
+const declared = new Map();
+for (const dir of readdirSync(root)) {
+  const file = join(root, dir, "package.json");
+  if (!existsSync(file)) continue;
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  for (const [subpath, target] of Object.entries(manifest.exports ?? {})) {
+    const types = typeof target === "object" && target !== null ? target.types : undefined;
+    if (typeof types !== "string" || !existsSync(join(root, dir, types))) continue;
+    const text = readFileSync(join(root, dir, types), "utf8");
+    const names = new Set();
+    for (const [, list] of text.matchAll(/export\s*(?:type\s*)?\{([^}]*)\}/g))
+      for (const name of list.split(","))
+        names.add(
+          name
+            .trim()
+            .replace(/^type\s+/, "")
+            .split(/\s+as\s+/)
+            .pop(),
+        );
+    for (const [, name] of text.matchAll(/export\s+(?:declare\s+)?(?:const|let|function|class|interface|type|namespace|enum)\s+([\w$]+)/g)) names.add(name);
+    declared.set(join(manifest.name, subpath), names);
+  }
+}
+for (const dir of readdirSync(root)) {
+  const dist = join(root, dir, "dist");
+  if (!existsSync(dist)) continue;
+  for (const file of declarations(dist))
+    for (const [, list, from] of readFileSync(file, "utf8").matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](@editor-components\/[^'"]+)['"]/g)) {
+      const names = declared.get(from);
+      if (!names) continue;
+      for (const name of list.split(",").map(
+        (n) =>
+          n
+            .trim()
+            .replace(/^type\s+/, "")
+            .split(/\s+as\s+/)[0],
+      ))
+        if (name && !names.has(name)) missing.push(`${file.slice(root.length)} imports ${name} from ${from}, whose declarations don't export it`);
+    }
+}
+
 if (missing.length) {
-  console.error(`Exports with no built file, CSS that isn't layered, or @internal declarations:\n  ${missing.join("\n  ")}`);
+  console.error(
+    `Exports with no built file, CSS that isn't layered, @internal declarations, or imports of names an entry's types lack:\n  ${missing.join("\n  ")}`,
+  );
   process.exit(1);
 }
-console.log("Every export has its built file, every stylesheet is exported and layered, and no declaration is @internal.");
+console.log(
+  "Every export has its built file, every stylesheet is exported and layered, no declaration is @internal, and every declaration imports only what an entry declares.",
+);

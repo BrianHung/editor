@@ -105,12 +105,12 @@ const extension = union(
   dropIndicator(),
   clickBelow(),
   baseKeymap(),
-  clipboard.sourceReaders.of(blockJSON),
+  clipboard.sourceReader.of(blockJSON),
   callout(),
   table(),
   image,
 );
-const editor = (content = "<p></p>") => (current = setup(extension, content));
+const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup(extension, content));
 
 /** Paste clipboard data, as a paste event carries it. */
 function paste(view: ReturnType<typeof setup>["view"], data: Record<string, string | undefined>) {
@@ -376,7 +376,7 @@ describe("block-based notes app", () => {
     // Shift held in one editor leaves another from the same extension pasting Notion's blocks
     const held = editor();
     held.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true }));
-    const other = setup(extension, "<p></p>");
+    const other = setup(extension, ({ doc, p }) => doc(p()));
     // One clipboard plugin, made once for the schema, in both.
     const pasting = (ed: typeof held) => ed.view.state.plugins.find((plugin) => plugin.props.handlePaste);
     expect(pasting(other)).toBe(pasting(held));
@@ -428,7 +428,7 @@ describe("pasted colors", () => {
   });
 
   test("are dropped without a palette to match", () => {
-    const ed = (current = setup(union(basicSetup(), table()), "<p></p>"));
+    const ed = (current = setup(union(basicSetup(), table()), ({ doc, p }) => doc(p())));
     ed.select(1);
     paste(ed.view, { "text/html": read("google-docs/document.html") });
     expect(ed.view.state.doc.toString()).not.toContain("color(");
@@ -506,7 +506,7 @@ describe("copied out", () => {
     const before = ed.view.state.doc;
     const { dom, text } = copyAll(ed);
     for (const html of [dom.innerHTML, dom.innerHTML.replace(/ data-pm-slice="[^"]*"/, "")]) {
-      const into = setup(extension, "<p></p>");
+      const into = setup(extension, ({ doc, p }) => doc(p()));
       into.select(1);
       paste(into.view, { "text/html": html, "text/plain": text });
       expect(into.view.state.doc.toJSON()).toEqual(before.toJSON());
@@ -590,7 +590,7 @@ describe("in a message box: no tables, a line per block", () => {
 
   test("a pasted table comes in as a Markdown table", () => {
     // a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused
-    const ed = (current = setup(message, "<p></p>"));
+    const ed = (current = setup(message, ({ doc, p }) => doc(p())));
     ed.select(1);
     paste(ed.view, {
       "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><b>Ada</b></td><td><p>3</p><p>6|7</p></td></tr><tr><td>Bo</td></tr></table>",
@@ -602,7 +602,7 @@ describe("in a message box: no tables, a line per block", () => {
 
   test('tableText "lines" pastes a line per row, tab-separated', () => {
     // with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart
-    const ed = (current = setup(union(doc(), paragraph(), clipboard({ tableText: "lines" })), "<p></p>"));
+    const ed = (current = setup(union(doc(), paragraph(), clipboard({ tableText: "lines" })), ({ doc, p }) => doc(p())));
     ed.select(1);
     paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
     expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');

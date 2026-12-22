@@ -1,5 +1,4 @@
-import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, type Extension } from "@editor-components/core";
-import { skipHistory, sameFor } from "@editor-components/core/internal";
+import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, type Extension, skipHistory, sameFor } from "@editor-components/core";
 
 import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
@@ -111,10 +110,10 @@ export interface BlockKeysOptions {
 const blockKeysParts = sameFor(
   (keepFirstHeading: Exclude<BlockKeysOptions["keepFirstHeading"], undefined>, tabNests: Exclude<BlockKeysOptions["tabNests"], undefined>): Extension =>
     union(
-      deleteBackward.handlers.of(backspaceToParagraph(keepFirstHeading)),
-      tabNests ? Prec.low(indent.handlers.of(nestInBlockAbove)) : union(),
+      deleteBackward.handler.of(backspaceToParagraph(keepFirstHeading)),
+      tabNests ? Prec.low(indent.handler.of(nestInBlockAbove)) : union(),
       keymap.of({ "Mod-a": selectBlockThenAll }),
-      Prec.lowest(union(indent.handlers.of(keepFocus), outdent.handlers.of(keepFocus))),
+      Prec.lowest(union(indent.handler.of(keepFocus), outdent.handler.of(keepFocus))),
     ),
 );
 

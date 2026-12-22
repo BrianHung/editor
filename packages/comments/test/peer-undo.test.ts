@@ -27,7 +27,7 @@ const enterOver = (peer: Peer, from: number, to: number) => {
 describe("undo after a peer edit restores a comment, mapped", () => {
   for (const concurrent of [false, true])
     test(concurrent ? "the peer's edit concurrent with this one's" : "the peer's edit after this one's", () => {
-      const { peers, sync } = collabPeers("<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p><p>zzz</p>", { ada: extension, bob: extension });
+      const { peers, sync } = collabPeers(({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij"), p("zzz")), { ada: extension, bob: extension });
       const [ada, bob] = peers as [Peer, Peer];
       press(ada, comments.add("c1", { from: 14, to: 20 }));
       // Two Enters over overlapping selections, one history event: the cut ends' text comes back twice.
@@ -55,7 +55,7 @@ test("random local and peer edits undo to marked positions", () => {
   const marked = union(extension, markSpecs.of({ ref: { attrs: { id: { default: "" } }, inclusive: false, excludes: "", toDOM: () => ["span", 0] } }));
   const failures: string[] = [];
   for (let round = 0; round < 300; round++) {
-    const { peers, sync } = collabPeers("<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p><p>zz abc</p>", { ada: marked, bob: marked });
+    const { peers, sync } = collabPeers(({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij"), p("zz abc")), { ada: marked, bob: marked });
     const [ada, bob] = peers as [Peer, Peer];
     const chars = (s: EditorState) => {
       const out: number[] = [];

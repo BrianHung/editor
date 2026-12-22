@@ -1,6 +1,5 @@
-import { createState, parseContent, plugins, union } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core/binding";
-import { remoteTransaction } from "@editor-components/core/internal";
+import { createState, parseContent, plugin, union } from "@editor-components/core";
+import { filterDispatch, remoteTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { commentsOf, comments } from "@editor-components/comments";
@@ -27,8 +26,8 @@ async function peers(content: string) {
     union(
       basicSetup(),
       comments(),
-      plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
-      plugins.of(yUndoPlugin()),
+      plugin.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+      plugin.of(yUndoPlugin()),
       remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       yjsPositions(),
     );

@@ -1,9 +1,8 @@
-import { type Command, enter, inputRule, isActive, nodeSpecs, plugins, setBlockType, union, type Extension } from "@editor-components/core";
+import { type Command, enter, inputRule, isActive, nodeSpecs, plugin, setBlockType, union, type Extension, isDOMElement } from "@editor-components/core";
 import { Schema, type NodeSpec } from "prosemirror-model";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { closingToken, markdownRules, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown/rules";
 import { bulletAt } from "../utils/markdown";
-import { isDOMElement } from "@editor-components/core/internal";
 import { splitBlockAs } from "prosemirror-commands";
 import { Plugin } from "prosemirror-state";
 import { textblockRule, nodeType } from "../utils/schema";
@@ -187,11 +186,11 @@ let made: Extension | undefined;
 export function checklist(): Extension {
   return (made ??= union(
     nodeSpecs.of(checklistSpecs),
-    enter.handlers.of(continueTodo),
+    enter.handler.of(continueTodo),
     toggleChecked.keymap,
     todoShortcuts,
     inputRule.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
-    plugins.of(pressToTick()),
+    plugin.of(pressToTick()),
     namedBoxes("checklist_item"),
     blockType.of({
       ...listTypes.task,

@@ -1,6 +1,18 @@
-import { Command, Effect, Facet, facetValue, plugins, Prec, union, attrsReader } from "@editor-components/core";
+import {
+  Command,
+  Effect,
+  Facet,
+  facetValue,
+  plugin,
+  Prec,
+  union,
+  attrsReader,
+  changedMapping,
+  effectsIn,
+  skipHistory,
+  skipsHistory,
+} from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, PluginKey, type Transaction, NodeSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";
@@ -191,7 +203,7 @@ export const editLink = Command.define({ name: "editLink", keys: ["Mod-k"], prec
  * the card the pointer opens never shows over the popover's own link.
  */
 export function linkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
-  return union(plugins.of(linkPopoverPlugin(atCursor)), editLink.keymap);
+  return union(plugin.of(linkPopoverPlugin(atCursor)), editLink.keymap);
 }
 
 /** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. Fails when it isn't open. */

@@ -15,7 +15,7 @@ const row = (...columns: string[]) => `<div data-node="column_list">${columns.ma
  * and a row's columns 192 wide with gaps of 12. `posAtCoords` finds the text nearest a point, as
  * ProseMirror's does. `measured` counts the blocks whose box was read.
  */
-function laidOut(content: string) {
+function laidOut(content: Parameters<typeof setup>[1]) {
   current = setup(union(basicSetup(), columns()), content);
   const { view } = current;
   const boxes: { pos: number; rect: DOMRect; row?: boolean }[] = [];
@@ -63,7 +63,7 @@ const dist = (rect: DOMRect, x: number) => (x < rect.left ? rect.left - x : x > 
 
 test("drop targets beside a block on the page", () => {
   // beside a block on the page: past its right edge, or well past its left; over it, none
-  const { drop } = laidOut("<p>A</p><p>B</p>");
+  const { drop } = laidOut(({ doc, p }) => doc(p("A"), p("B")));
   expect(drop(720, 50)).toEqual({ drop: { pos: 3, side: "right" }, measured: 1 });
   expect(drop(40, 10)).toEqual({ drop: { pos: 0, side: "left" }, measured: 1 });
   expect(drop(80, 10).drop).toBeNull();

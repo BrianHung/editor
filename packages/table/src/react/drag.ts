@@ -1,6 +1,5 @@
 import type { TableAxis } from "@editor-components/table";
 import { tableResizePreviewOf } from "#internal";
-import { isDOMElement } from "@editor-components/core/internal";
 import { TableMap } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -13,6 +12,7 @@ import {
   useState,
 } from "react";
 import type { VirtualAnchor } from "@editor-components/react";
+import { isDOMElement } from "@editor-components/core";
 
 /* Measuring the drawn tables: which one is under the pointer, its lines, and where its controls go. */
 

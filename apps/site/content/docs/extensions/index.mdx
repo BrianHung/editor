@@ -10,13 +10,13 @@ An [extension](/docs/concepts/#extensions) is a value that holds nodes, marks, p
 <PackageManagers install="@editor-components/core" />
 
 ```ts title="editor.ts"
-import { createState, isActive, markSpecs, nodeSpecs, plugins, union } from "@editor-components/core";
+import { createState, isActive, markSpecs, nodeSpecs, plugin, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
-const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugins.of(history()));
+const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()));
 const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view.state, "strong");

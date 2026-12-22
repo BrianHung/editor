@@ -1,5 +1,4 @@
-import { type Command, Effect, Facet, facetValue } from "@editor-components/core";
-import { changedMapping, mapPos, skipHistory } from "@editor-components/core/internal";
+import { type Command, Effect, Facet, facetValue, changedMapping, mapPos, skipHistory } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap, addColumn, addRow, removeColumn, removeRow, type TableRect } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";

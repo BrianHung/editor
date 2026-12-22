@@ -1,4 +1,5 @@
 // .
+import { EditorView } from "prosemirror-view";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import { Node } from "prosemirror-model";
@@ -11,7 +12,7 @@ interface DiagramImageOptions {
     scale?: number | undefined;
     background?: string | undefined;
 }
-declare function downloadDiagram(svg: SVGSVGElement, { name, ...options }?: DiagramImageOptions & {
+declare function downloadDiagram(view: EditorView, svg: SVGSVGElement, { name, ...options }?: DiagramImageOptions & {
     name?: string | undefined;
 }): Promise<void>;
 type CodePreview = "code" | "preview" | "split";

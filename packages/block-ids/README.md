@@ -35,7 +35,7 @@ Existing ids are kept. Blocks loaded without one get an id at the first edit.
 
 Only the peer that makes a block gives it an id. block-ids never assigns or changes ids in a remote transaction, so every peer sees the same ids. When two people split or paste at once, each gives an id to the block they made, and both copies agree.
 
-block-ids detects remote transactions with `isRemoteTransaction` from `@editor-components/core/binding`. The `yjsSync`, `loroSync` and `automergeSync` bindings in `@editor-components/collaboration` register theirs. Your own binding marks each transaction with the `remoteEffect` effect, or registers its plugin key with `remoteTransaction`. Both are in `@editor-components/core/internal`; see core's Collaboration section.
+block-ids detects remote transactions with `isRemoteTransaction` from `@editor-components/core/binding`. The `yjsSync`, `loroSync` and `automergeSync` bindings in `@editor-components/collaboration` register theirs. Your own binding marks each transaction with the `remoteEffect` effect, or registers its plugin key with `remoteTransaction`. Both are in `@editor-components/core/binding`; see core's Collaboration section.
 
 ```ts fragment
 view.dispatch(Effect.add(tr, remoteEffect.of(true)));

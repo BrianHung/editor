@@ -19,7 +19,7 @@ test("a bookmark lookup survives a plugin change", async () => {
           }),
       }),
     ),
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
   );
   embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);

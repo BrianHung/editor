@@ -127,7 +127,7 @@ describe("Backspace at an item's start makes it text where it is", () => {
     const {
       peers: [a, b],
       sync,
-    } = collabPeers("<ul><li><p>one</p></li><li><p>two</p></li></ul>", { a: extension, b: extension });
+    } = collabPeers(({ doc, li, p, ul }) => doc(ul(li(p("one")), li(p("two")))), { a: extension, b: extension });
     // The start of "two".
     a!.edit((state) => state.tr.setSelection(TextSelection.create(state.doc, 10)));
     a!.edit((state) => {

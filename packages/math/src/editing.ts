@@ -1,5 +1,4 @@
-import { Command, correction, Effect, Prec } from "@editor-components/core";
-import { changedMapping, editorError, isDOMNode, mapPos, isInCode, arrowIsForward } from "@editor-components/core/internal";
+import { Command, correction, Effect, Prec, changedMapping, editorError, isDOMNode, mapPos, isInCode, arrowIsForward } from "@editor-components/core";
 import type { Node as PMNode, Fragment, Slice, NodeType, Schema } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";

@@ -1,6 +1,5 @@
-import { createState, Effect, type Extension, onEffect, union } from "@editor-components/core";
-import { dispatchTransaction } from "@editor-components/core/binding";
-import { changedMapping, remoteEffect } from "@editor-components/core/internal";
+import { createState, Effect, type Extension, onEffect, union, changedMapping } from "@editor-components/core";
+import { dispatchTransaction, remoteEffect } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";

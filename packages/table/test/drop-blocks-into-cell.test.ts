@@ -14,7 +14,9 @@ afterEach(() => current?.destroy());
 // selection, which on a drop is the dragged text outside the table, not the drop point.
 test.each([false, true])("paragraphs dropped into a cell become lines (moved: %s)", (move) => {
   // paragraphs dropped into a cell become its lines, as pasted ones do, and end selected there (moved: %s)
-  const { view, doc } = (current = setup(union(basicSetup(), table({ resizable: false })), "<p>x</p><p>y</p><table><tr><td>a</td><td>b</td></tr></table>"));
+  const { view, doc } = (current = setup(union(basicSetup(), table({ resizable: false })), ({ doc, p, table, td, tr }) =>
+    doc(p("x"), p("y"), table(tr(td("a"), td("b")))),
+  ));
   // Select "x" to "y" across the two paragraphs: what is dragged.
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
   const slice = view.state.selection.content();

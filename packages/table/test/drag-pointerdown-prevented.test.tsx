@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -38,7 +39,7 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
 // takes on a grip, a "+" bar or the corner starts no drag.
 test("TableControls.Add respects a prevented onPointerDown", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")))))}>
       <Probe />
       <Editor.Content />
       <Controls />

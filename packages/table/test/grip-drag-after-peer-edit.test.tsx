@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -45,7 +46,7 @@ test("a grip-dragged row moves after a peer adds a row above", async () => {
   };
   try {
     render(
-      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></table>">
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")), tr(td("c")))))}>
         <Probe />
         <Editor.Content />
         <Controls />

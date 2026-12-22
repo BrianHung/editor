@@ -1,5 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { createState } from "@editor-components/core";
+
 import { markdownOf } from "@editor-components/markdown";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
@@ -8,9 +9,7 @@ import { codeBlock } from "../src";
 // `normalizeCodeLanguage` keeps inner spaces, and the fence writes the language bare, so a language
 // with a space ("Objective C", from an agent or a page's `data-language`) reads back as its first word.
 test("a language with a space survives a Markdown round trip", () => {
-  const state = createState(basicSetup(), {
-    content: "<pre><code>x</code></pre>",
-  });
+  const state = stateOf(basicSetup(), ({ doc, pre }) => doc(pre("x")));
   let next: EditorState = state;
   codeBlock.setLanguage("Objective C", 0)(state, (tr) => (next = state.apply(tr)));
   const markdown = markdownOf(next);

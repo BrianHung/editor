@@ -1,4 +1,4 @@
-import { plugins, type Extension } from "@editor-components/core";
+import { plugin, type Extension } from "@editor-components/core";
 import { gapCursor as pmGapCursor } from "prosemirror-gapcursor";
 
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
@@ -11,4 +11,4 @@ let made: Extension | undefined;
  * `.ProseMirror-gapcursor`, which `@editor-components/react`'s content styles draw as a line
  * in the text's color.
  */
-export const gapCursor = (): Extension => (made ??= plugins.of(pmGapCursor()));
+export const gapCursor = (): Extension => (made ??= plugin.of(pmGapCursor()));

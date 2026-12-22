@@ -1,5 +1,5 @@
 import { loroCursors, loroSync } from "@editor-components/collaboration/loro";
-import { parseContent, plugins, Prec, redo, undo, union } from "@editor-components/core";
+import { parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo as loroRedo, undo as loroUndo, updateLoroToPmState } from "loro-prosemirror";
@@ -58,7 +58,7 @@ function loro(r: Replica, seed?: string) {
   let undoPlugin: Plugin | undefined;
   return union(
     basicSetup(),
-    plugins.of(({ schema }) => {
+    plugin.of(({ schema }) => {
       if (seed && r.doc.getMap("doc").size === 0) {
         updateLoroToPmState(r.doc, new Map(), EditorState.create({ doc: parseContent(schema, seed) }));
         r.doc.commit();
@@ -67,11 +67,11 @@ function loro(r: Replica, seed?: string) {
     }),
     // Another peer's edits, and the shared document's first load, are known as theirs.
     loroSync({ doc: r.doc }),
-    plugins.of(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
+    plugin.of(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
     loroCursors({ store: r.cursors, user: r.person }),
     // ⌘Z and the undo command are Loro's, the only history: ahead of the one `basicSetup` brings, and
     // with nothing left to undo they stop rather than reach it.
-    Prec.highest(union(undo.handlers.of(only(loroUndo)), redo.handlers.of(only(loroRedo)))),
+    Prec.highest(union(undo.handler.of(only(loroUndo)), redo.handler.of(only(loroRedo)))),
   );
 }
 

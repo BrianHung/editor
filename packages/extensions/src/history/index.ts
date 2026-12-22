@@ -1,6 +1,18 @@
-import { dispatchFilter, mode, plugins, redo, undo, union, type Extension } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
-import { historyTransaction, imeCompositionOf, skipHistory, skipsHistory, sameFor } from "@editor-components/core/internal";
+import {
+  dispatchFilter,
+  Effect,
+  mode,
+  plugin,
+  redo,
+  undo,
+  union,
+  type Extension,
+  imeCompositionOf,
+  skipHistory,
+  skipsHistory,
+  sameFor,
+} from "@editor-components/core";
+import { isRemoteTransaction, historyTransaction } from "@editor-components/core/binding";
 
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -76,51 +88,53 @@ export interface HistoryOptions {
   group?: UndoGrouping | undefined;
 }
 
-/** The edit the history recorded last, and the run of joined edits it is in. */
-interface LastEdit {
-  tr: Transaction | null;
-  run: number;
+const lastEdit = new PluginKey<Transaction | null>("lastEdit");
+
+/** What `history.join` marks: an edit undone with the one before it. */
+const joined = Effect.define<true>({ name: "historyJoin" });
+
+// The root a joined edit is given as, as far as prosemirror-history's own apply sees it: one with no
+// history meta, so the edit goes into the latest undo event, as an appended transaction does, unless
+// the history was just closed or undone. The `joinHistory` drafted for prosemirror-history
+// (docs/upstream/prosemirror-history-join.md) does this with a meta of its own.
+const noRoot = { getMeta: () => undefined };
+
+/** prosemirror-history's plugin, which takes an edit `history.join` marks into the latest undo event. */
+function joiningHistory(options: { depth: number; newGroupDelay: number }): Plugin {
+  const pm = pmHistory(options);
+  const field = pm.spec.state;
+  if (!field) return pm;
+  return new Plugin({
+    ...pm.spec,
+    state: {
+      init: field.init,
+      apply(tr, value, oldState, newState) {
+        if (!Effect.valuesOf(tr, joined).length) return field.apply(tr, value, oldState, newState);
+        const asAppended: Transaction = Object.create(tr, {
+          getMeta: { value: (key: string | Plugin | PluginKey) => (key === "appendedTransaction" ? noRoot : tr.getMeta(key)) },
+        });
+        return field.apply(asAppended, value, oldState, newState);
+      },
+    },
+  });
 }
 
-const lastEdit = new PluginKey<LastEdit>("lastEdit");
-
-/**
- * The IME composition number prosemirror-history reads for edits of run `run`. It has no public way
- * to put an edit in the step before it wherever each is: it joins one to the step before only when
- * it is next to it, or when both carry the same composition number. So a grouping that joins
- * (`"join"`, as `history.grouping.burst` does) gives its runs numbers no view gives (the view counts
- * up from 1). This is the one meta of prosemirror-history's that the packages set, and only a
- * grouping that joins sets it; `docs/upstream/prosemirror-history-join.md` proposes `joinHistory`
- * in its place.
- */
-const runComposition = (run: number) => -2 - run;
-
-/**
- * Where `group` places each recorded edit: a split starts an undo step, a join keeps it in the last.
- * Only a grouping that `joins` numbers its runs, so that a join finds the run before it.
- */
-const placeEdits = (group: UndoGrouping, delay: number, joins: boolean) =>
+/** Where `group` places each recorded edit: a split starts an undo step, a join keeps it in the last. */
+const placeEdits = (group: UndoGrouping, delay: number) =>
   union(
-    plugins.of(
-      new Plugin<LastEdit>({
+    plugin.of(
+      new Plugin<Transaction | null>({
         key: lastEdit,
         state: {
-          init: () => ({ tr: null, run: 0 }),
-          apply(tr, last, state) {
-            if (!placed(tr, state)) return last;
-            const composition: unknown = tr.getMeta("composition");
-            return { tr, run: typeof composition === "number" && composition < -1 ? -2 - composition : last.run };
-          },
+          init: () => null,
+          apply: (tr, last, state) => (placed(tr, state) ? tr : last),
         },
       }),
     ),
     dispatchFilter.of((tr, state) => {
-      const last = lastEdit.getState(state);
-      if (!last || !placed(tr, state)) return tr;
-      const place = group({ tr, state, previous: last.tr, delay });
-      if (place === "nearby") return tr;
-      if (place === "join") return tr.setMeta("composition", runComposition(last.run));
-      return joins ? history.isolate(tr).setMeta("composition", runComposition(last.run + 1)) : history.isolate(tr);
+      if (!placed(tr, state)) return tr;
+      const place = group({ tr, state, previous: lastEdit.getState(state) ?? null, delay });
+      return place === "join" ? history.join(tr) : place === "split" ? history.isolate(tr) : tr;
     }),
   );
 
@@ -132,11 +146,11 @@ const historyParts = sameFor(
     group: Exclude<HistoryOptions["group"], undefined>,
   ): Extension =>
     union(
-      plugins.of(pmHistory({ depth, newGroupDelay })),
+      plugin.of(joiningHistory({ depth, newGroupDelay })),
       historyTransaction.of(isHistoryTransaction),
-      undo.handlers.of((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
-      redo.handlers.of((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
-      group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay, !neverJoins.has(group)),
+      undo.handler.of((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
+      redo.handler.of((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
+      group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay),
     ),
 );
 
@@ -157,6 +171,14 @@ export function history({ depth = 200, newGroupDelay = 500, group = history.grou
 history.isolate = (tr: Transaction): Transaction => closeHistory(tr);
 
 /**
+ * Undo `tr` with the edit before it, wherever each is and however long after it comes: what
+ * `history.grouping.burst` does to quick edits. After an undo, or a `history.isolate`, there is no
+ * step to join, and `tr` starts one. Marked with an effect of its own, never prosemirror-history's
+ * IME `composition` meta, which stays the view's. Returns `tr`.
+ */
+history.join = (tr: Transaction): Transaction => Effect.add(tr, joined.of(true));
+
+/**
  * Leave `tr` where prosemirror-history's own grouping puts it, which `history`'s `group` doesn't
  * change: an edit that follows on from the one before it, such as the suggest mode's record of an
  * IME's text. Returns `tr`.
@@ -171,9 +193,6 @@ history.undoDepth = (state: EditorState): number => undoDepth(state);
 
 /** How many redo steps `state` has. */
 history.redoDepth = (state: EditorState): number => redoDepth(state);
-
-/** The groupings `history` comes with that never join distant edits, so never number their runs. */
-const neverJoins = new Set<UndoGrouping>();
 
 /** The undo groupings `history` comes with, for `HistoryOptions.group`. */
 history.grouping = {
@@ -192,5 +211,3 @@ history.grouping = {
   /** Typing a word at a time: a space typed after a word starts a step, so the word before it is one of its own. */
   word: ({ tr, state }) => (typesSpaceAfterWord(tr, state) ? "split" : "nearby"),
 } as const satisfies Record<string, UndoGrouping>;
-
-neverJoins.add(history.grouping.typing).add(history.grouping.word);

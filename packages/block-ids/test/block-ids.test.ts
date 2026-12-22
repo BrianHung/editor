@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
 import { createState, setBlockType, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
@@ -87,7 +88,7 @@ test("default ids are 12 hex characters without randomUUID", () => {
   const randomUUID = crypto.randomUUID;
   Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
   try {
-    let state = createState(union(basicSetup(), blockIds()), { content: "<p>One</p>" });
+    let state = stateOf(union(basicSetup(), blockIds()), ({ doc, p }) => doc(p("One")));
     state = apply(state, state.tr.insertText("!", 1));
     const [id] = ids(state);
     expect(id).toMatch(/^[0-9a-f]{12}$/);

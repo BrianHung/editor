@@ -249,7 +249,7 @@ test("issue: Enter with no results sends nothing", async ({ page }) => {
   await page.keyboard.type("/zzzz");
   // Shown beside the list, which holds only options, and said by the editor's live region.
   await expect(page.getByText("No results found")).toBeVisible();
-  await expect(page.locator("[data-slot=autocomplete-announcer]", { hasText: "Blocks, no results" })).toHaveCount(1);
+  await expect(page.locator("[data-slot=editor-announcer]", { hasText: "Blocks, no results" })).toHaveCount(1);
   await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(box).toHaveText("/zzzz");

@@ -169,7 +169,7 @@ export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
   const onComment = useLatest(props.onComment);
   const keys = useMemo(
     () =>
-      commentOnSelection.handlers.of((state, _, view) => {
+      commentOnSelection.handler.of((state, _, view) => {
         if (state.selection.empty || !view || !onComment.current) return false;
         onComment.current(view);
         return true;

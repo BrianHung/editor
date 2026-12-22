@@ -1,7 +1,6 @@
 import { commentsOf, comments } from "@editor-components/comments";
-import { Compartment, mode, modeOf, parseContent, setMode, union, Effect } from "@editor-components/core";
+import { Compartment, mode, modeOf, parseContent, setMode, union, Effect, skipHistory } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
-import { skipHistory } from "@editor-components/core/internal";
 
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { focusMode } from "@editor-components/extensions/focus-mode";

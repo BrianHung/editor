@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
@@ -21,7 +22,7 @@ function Probe() {
 test.fails("a render before selectionchange keeps the caret move", async () => {
   // a render between a caret the browser moved and its selectionchange doesn't lose the move
   render(
-    <Editor.Root extension={basicSetup()} defaultContent="<p>hello</p>">
+    <Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hello")))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

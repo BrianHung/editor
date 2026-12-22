@@ -116,7 +116,7 @@ test("random typing then reject: undo takes only the reject", () => {
 
 test("review.select and review.goTo survive peer edits", () => {
   // review.select moves by id and review.goTo by direction; another peer's edit keeps the current change
-  const { peers, sync } = collabPeers("<p>One</p><p>Two!</p><p>Three!</p>", { ada: extension, bob: extension });
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("One"), p("Two!"), p("Three!")), { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   const run = (command: Command) => command(ada.state, (tr) => ada.edit(() => tr));
   run(review.show("<p>One</p><p>Two</p><p>Three</p>"));
@@ -415,7 +415,7 @@ test("with collab, accepting during peer typing stays in sync", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>Brand new text</p>", { a: union(extension, mode({ mode: "edit" })), b: extension });
+  } = collabPeers(({ doc, p }) => doc(p("Brand new text")), { a: union(extension, mode({ mode: "edit" })), b: extension });
   const on = (command: Command) =>
     a!.edit((state) => {
       let made: Transaction | undefined;
@@ -433,7 +433,7 @@ test("with collab, accepting during peer typing stays in sync", () => {
 // prosemirror-transform inverts an AddMarkStep over text that had the same mark type with other
 // attributes into a step whose map is empty; the review reads where it wrote all the same.
 test("undoing a link over a link shows no change", () => {
-  current = setup(union(basicSetup(), review(), mode({ mode: "edit" })), '<p><a href="https://a.example">ab</a>c</p>');
+  current = setup(union(basicSetup(), review(), mode({ mode: "edit" })), ({ a, doc, p }) => doc(p(a({ href: "https://a.example" }, "ab"), "c")));
   const { view, run } = current;
   run(review.show('<p><a href="https://a.example">ab</a>c</p>'));
   view.dispatch(view.state.tr.addMark(1, 4, view.state.schema.marks.link!.create({ href: "https://b.example" })));

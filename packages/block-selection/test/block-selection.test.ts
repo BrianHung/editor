@@ -1,5 +1,4 @@
 import { createState, Effect, requestMeasure, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { color } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -10,13 +9,14 @@ import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test
 import { EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const extension = union(basicSetup(), blockSelection({ marquee: false }));
 const replacing = union(basicSetup(), blockSelection({ marquee: false, typingReplaces: true }));
 const { doc, p, ul, li } = tagged(extension);
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content: string | Tagged, ext = extension) => (current = setup(ext, content));
+const page = (content: Parameters<typeof setup>[1], ext = extension) => (current = setup(ext, content));
 /** The blocks from the one at `<a>` to the one at `<b>`. */
 const blocksTagged = (doc: Tagged) => BlockSelection.create(doc, doc.tag.a ?? 0, doc.tag.b);
 afterEach(() => {
@@ -26,7 +26,7 @@ afterEach(() => {
 
 const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) => b.node.textContent) : null);
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
-const status = () => document.querySelector("[data-slot=block-selection-announcer]")?.textContent;
+const status = () => document.querySelector("[data-slot=editor-announcer]")?.textContent;
 
 test("keyboard block selection: select, grow, move, edit, all", () => {
   // from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all
@@ -70,7 +70,7 @@ test("a second Escape clears the selected blocks", () => {
 
 test("BlockSelection.create round-trips JSON and maps", () => {
   // an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it
-  const { view } = page("<p>one</p><p>two</p><p>three</p>");
+  const { view } = page(({ doc, p }) => doc(p("one"), p("two"), p("three")));
   const { doc } = view.state;
   // Up from "three" (at 10) to "two" (at 5): the anchor after "three", the head before "two".
   const selection = BlockSelection.create(doc, 10, 5);
@@ -94,7 +94,7 @@ test("BlockSelection.create round-trips JSON and maps", () => {
 });
 
 test("BlockSelection refuses positions that don't bound blocks", () => {
-  const { doc } = page("<p>one</p><p>two</p>").view.state;
+  const { doc } = page(({ doc, p }) => doc(p("one"), p("two"))).view.state;
   expect(() => BlockSelection.create(doc, 2)).toThrow(RangeError);
   expect(() => Selection.fromJSON(doc, { type: "block", anchor: 0, head: 0 })).toThrow(RangeError);
   expect(() => Selection.fromJSON(doc, { type: "block", anchor: "0" })).toThrow(RangeError);
@@ -103,7 +103,7 @@ test("BlockSelection refuses positions that don't bound blocks", () => {
 test("BlockSelection.between selects the blocks at positions", () => {
   // BlockSelection.between takes positions anywhere and selects the blocks they are in, keeping the direction
   // one: 0–5, the list: 5–22 (its items 6–13 and 13–21), three: 22–29.
-  const { doc } = page("<p>one</p><ul><li><p>two</p></li><li><p>four</p></li></ul><p>three</p>").view.state;
+  const { doc } = page(({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("four"))), p("three"))).view.state;
   const between = (anchor: number, head: number) => {
     const sel = BlockSelection.between(doc.resolve(anchor), doc.resolve(head));
     return sel && [sel.anchor, sel.head, texts(sel)];
@@ -202,7 +202,7 @@ test("a text action is its own transaction, meta kept", () => {
 
 test("peer edits keep the same blocks selected", () => {
   // another peer's edits, a block before them and text inside one, keep the same blocks selected
-  const { peers, sync } = collabPeers("<p>one</p><p>two</p><p>three</p>", { ada: extension, bob: extension });
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("one"), p("two"), p("three")), { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   ada.edit((state) => state.tr.setSelection(BlockSelection.create(state.doc, 5, 10)));
   bob.edit((state) => state.tr.insert(0, state.schema.nodes.paragraph!.create(null, state.schema.text("zero"))).insertText("!", 15));
@@ -211,7 +211,7 @@ test("peer edits keep the same blocks selected", () => {
 });
 
 test("a margin drag survives a peer shortening the document", () => {
-  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), "<p>one</p><p>two two two</p>"));
+  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), ({ doc, p }) => doc(p("one"), p("two two two"))));
   select(view.state.doc.content.size - 1);
   const doc = view.dom.ownerDocument;
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
@@ -223,7 +223,7 @@ test("a margin drag survives a peer shortening the document", () => {
 });
 
 test("a margin drag starts a box in an editor inside a dialog", () => {
-  const { view } = (current = setup(union(basicSetup(), blockSelection()), "<p>one</p><p>two</p>"));
+  const { view } = (current = setup(union(basicSetup(), blockSelection()), ({ doc, p }) => doc(p("one"), p("two"))));
   const page = view.dom.parentElement!;
   page.setAttribute("role", "dialog");
   const doc = view.dom.ownerDocument;
@@ -365,7 +365,7 @@ test("a margin drag measures only the blocks at its edges", () => {
 
 test("a margin drag measures blocks inside the padding", () => {
   // in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none
-  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), "<p>b0</p><p>b1</p><p>b2</p>"));
+  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), ({ doc, p }) => doc(p("b0"), p("b1"), p("b2"))));
   const doc = view.dom.ownerDocument;
   select(2);
   // The editor from x 0 to 700 and y 0 to 170, padded 40px above and below and 100px beside: its

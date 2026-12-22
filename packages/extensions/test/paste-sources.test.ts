@@ -44,10 +44,10 @@ test("a custom paste source uses its own parsers", () => {
       doc(),
       paragraph(),
       clipboard(),
-      clipboard.sourceReaders.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
-      clipboard.blockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
+      clipboard.sourceReader.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
+      clipboard.blockParser.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
     ),
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
   );
   const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
     clipboardData: {

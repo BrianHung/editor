@@ -3,7 +3,7 @@ import { blockActions } from "@editor-components/extensions/block-actions";
 import { defaultAction, keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
 import type { UseBlockHandle } from "./use-block-handle";
-import { editorError } from "@editor-components/core/internal";
+import { editorError } from "@editor-components/core";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 

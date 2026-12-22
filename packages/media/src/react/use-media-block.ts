@@ -1,5 +1,4 @@
 import type { Filled } from "@editor-components/core";
-import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
@@ -19,6 +18,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { editorError, isDOMNode } from "@editor-components/core";
 
 /** Whether something (a block, a file) is being dragged over one window's page, shared by every block in it. */
 class Dragging {

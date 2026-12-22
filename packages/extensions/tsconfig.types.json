@@ -7,8 +7,13 @@
     "rootDir": "src",
     "outDir": ".types",
     "customConditions": [],
-    // Its own features, which its clipboard imports by name, are the ones being built.
-    "paths": { "@editor-components/extensions/*": ["./src/*/index.ts"] }
+    // Its own features, which its clipboard imports by name, are the ones being built. Core's
+    // declarations keep what it marks `@internal`, which the packages share (core's tsconfig.types.json).
+    "paths": {
+      "@editor-components/extensions/*": ["./src/*/index.ts"],
+      "@editor-components/core": ["../core/.types/index.d.ts"],
+      "@editor-components/core/*": ["../core/.types/*.d.ts"]
+    }
   },
   "include": ["src"]
 }

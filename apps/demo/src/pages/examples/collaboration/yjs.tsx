@@ -1,5 +1,5 @@
 import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
-import { parseContent, plugins, Prec, redo, undo, union } from "@editor-components/core";
+import { parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, mediaUpload, uploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
@@ -114,7 +114,7 @@ function yjs(r: Replica, seed?: string) {
     uploadPresence.of(awarenessUploads(r)),
     // Another peer's edits are known as theirs.
     yjsSync(r.fragment),
-    plugins.of(({ schema }) => {
+    plugin.of(({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
       undoPlugin ??= yUndoPlugin();
       return undoPlugin;
@@ -122,7 +122,7 @@ function yjs(r: Replica, seed?: string) {
     yjsCursors({ awareness: r.awareness, user: r.person }),
     // ⌘Z and the undo command are Yjs's, the only history: ahead of the one `basicSetup` brings, and
     // with nothing left to undo they stop rather than reach it.
-    Prec.highest(union(undo.handlers.of(only(undoCommand)), redo.handlers.of(only(redoCommand)))),
+    Prec.highest(union(undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand)))),
   );
 }
 

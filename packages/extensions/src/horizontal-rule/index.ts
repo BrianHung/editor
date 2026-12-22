@@ -1,6 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import { type Command, insertNode, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
-import { isInCode } from "@editor-components/core/internal";
+import { type Command, insertNode, inputRule, nodeSpecs, union, type Extension, isInCode } from "@editor-components/core";
 import { blockType } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";

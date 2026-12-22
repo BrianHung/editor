@@ -1,5 +1,4 @@
-import { type Command, type Content, setContent } from "@editor-components/core";
-import { editorError, logWarning } from "@editor-components/core/internal";
+import { type Command, type Content, setContent, editorError, logWarning } from "@editor-components/core";
 
 import { type Attachment, composer, composerOf } from "@editor-components/composer";
 import { takesFiles } from "#internal";

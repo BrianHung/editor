@@ -14,10 +14,13 @@
 // - entry exports: the sum over entries, so a name exported from two entries counts twice. This is
 //   the number that falls when a second way in to the same thing is removed.
 // It reads the source entries (the `@editor-components/source` condition), so it needs no build.
+// Names marked `@internal` (an export statement or a declaration in the entry) aren't counted: the
+// published types leave them out (`stripInternal`), as the rubric treats them.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import ts from "typescript";
 
 const SOURCE = "@editor-components/source";
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -63,7 +66,25 @@ async function exportsOf(file) {
     ],
   });
   const output = Object.values(result.metafile.outputs).find((o) => o.entryPoint);
-  return [...output.exports].sort();
+  const internal = internalNames(file);
+  return [...output.exports].filter((name) => !internal.has(name)).sort();
+}
+
+/** The names an entry marks `@internal`: in an export statement's doc comment, or a declaration's. */
+function internalNames(file) {
+  const text = readFileSync(file, "utf8");
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const marked = (node) =>
+    ts.getJSDocTags(node).some((tag) => tag.tagName.text === "internal") || /@internal\b/.test(text.slice(node.getFullStart(), node.getStart()));
+  const names = new Set();
+  for (const statement of source.statements) {
+    if (!marked(statement)) continue;
+    if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause))
+      for (const element of statement.exportClause.elements) names.add(element.name.text);
+    else if (ts.isVariableStatement(statement)) for (const d of statement.declarationList.declarations) ts.isIdentifier(d.name) && names.add(d.name.text);
+    else if (statement.name && ts.isIdentifier(statement.name)) names.add(statement.name.text);
+  }
+  return names;
 }
 
 /** Files outside `skip` whose text may name an export. */

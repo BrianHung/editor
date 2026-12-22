@@ -1,5 +1,5 @@
-import { type Tagged, tagged } from "@editor-components/test-utils";
-import { createState, type Extension, nodeAttr, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
+import { type Tagged, tagged, stateOf } from "@editor-components/test-utils";
+import { createState, type Extension, nodeAttr, nodeSpecs, plugin, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { history } from "@editor-components/extensions/history";
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -57,7 +57,7 @@ const cells = (view: EditorView) => {
 /** Marks each new cell, after the change that made it, as block ids do. */
 const marksCells = union(
   nodeAttr.of({ type: "table_cell", attr: "seen", default: false }),
-  plugins.of(
+  plugin.of(
     new Plugin({
       appendTransaction: (_trs, _old, state) => {
         const tr = state.tr;
@@ -270,7 +270,7 @@ test("a sticky header re-added before a frame still sticks", () => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, {
-    state: createState(union(basicSetup(), table()), { content: "<table><tr><th>a</th></tr><tr><td>b</td></tr></table>" }),
+    state: stateOf(union(basicSetup(), table()), ({ doc, table, td, th, tr }) => doc(table(tr(th("a")), tr(td("b"))))),
   });
   const v = view;
   // The page scrolled 50px past the table's top: its header row is kept in view, moved down by as much.

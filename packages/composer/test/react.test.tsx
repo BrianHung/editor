@@ -1,4 +1,5 @@
-import { createState, type EditorMode, type Extension, union } from "@editor-components/core";
+import { stateOf } from "@editor-components/test-utils";
+import { type EditorMode, type Extension, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
@@ -189,7 +190,7 @@ test("Send runs composer.send, honouring its handlers", async () => {
   const onSend = vi.fn();
   // A length limit, as an app adds one: over it, the send key and the button both keep the text.
   const overLimit = vi.fn((state: import("prosemirror-state").EditorState, dispatch?: unknown) => !!dispatch && state.doc.textContent.length > 5);
-  render(<Box onSend={onSend} more={composer.send.handlers.of(overLimit)} />);
+  render(<Box onSend={onSend} more={composer.send.handler.of(overLimit)} />);
   type("far too long");
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
@@ -673,7 +674,7 @@ test("the box takes an app's schema with the message's nodes", async () => {
 
 /** A view the app makes and owns, its state in React: the box's parts serve it through Editor.Provider. */
 function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void; editing?: boolean }) {
-  const [initial] = useState(() => createState(union(composer({ attachments: true }), extension), { content: "<p></p>" }));
+  const [initial] = useState(() => stateOf(union(composer({ attachments: true }), extension), ({ doc, p }) => doc(p())));
   const [current, setCurrent] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);

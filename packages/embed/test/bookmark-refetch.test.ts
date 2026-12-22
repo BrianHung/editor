@@ -18,7 +18,7 @@ test("caption typing doesn't refetch a failed bookmark", async () => {
         },
       }),
     ),
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
   );
   embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   for (let i = 0; i < 5; i++) await Promise.resolve();

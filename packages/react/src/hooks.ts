@@ -13,6 +13,7 @@ import {
   facetValue,
   type Phrases,
   phrases,
+  translate,
 } from "@editor-components/core";
 import { addTransactionListener, type Direction, textDirection } from "@editor-components/core/binding";
 import type { EditorState } from "prosemirror-state";
@@ -30,7 +31,6 @@ import {
   useState,
 } from "react";
 import { useEditorContext, EditorContext, type EditorStore } from "./context";
-import { translate } from "@editor-components/core/internal";
 
 /** `useLayoutEffect` in a browser, `useEffect` on a server, where React 18 warns about a layout effect it can't run. */
 export const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;

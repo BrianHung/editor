@@ -1,5 +1,5 @@
-import { isDOMElement } from "@editor-components/core/internal";
 import type { EditorView } from "prosemirror-view";
+import { isDOMElement } from "@editor-components/core";
 
 /**
  * What a popover is positioned against: the shape Base UI's `anchor` and Floating UI's virtual

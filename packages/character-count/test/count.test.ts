@@ -1,5 +1,4 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
@@ -7,6 +6,7 @@ import { setup, tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { characterCountOf, characterCount } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const b = tagged(basicSetup());
 

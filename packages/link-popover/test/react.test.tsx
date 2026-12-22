@@ -1,8 +1,7 @@
 import { Effect, nodeSpecs, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, docOf } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -11,6 +10,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { linkPopover } from "../src";
 import { previewTargetOf } from "../src/popover";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
+import { remoteEffect } from "@editor-components/core/binding";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
@@ -120,7 +120,7 @@ test("a script link from stored JSON shows no link to open", async () => {
 
 test("⌘K edits selections or links; local edits close it", () => {
   // ⌘K edits a selection or a link, not a bare cursor; another peer's edit keeps it open, an edit or a click here closes it
-  const { view, press, select } = setup(extension, '<p>read the <a href="https://a.com">guide</a> now</p>');
+  const { view, press, select } = setup(extension, ({ a, doc, p }) => doc(p("read the ", a({ href: "https://a.com" }, "guide"), " now")));
   select(3);
   expect(press("Mod-k")).toBe(false);
   select(1, 5);
@@ -227,7 +227,7 @@ test("a preview reads the link or mention after a delay", async () => {
   // Without a link popover, the cursor in a link is a target; with one, the popover shows it.
   await cursor(6);
   expect(previewTargetOf(view.state)).toMatchObject({ kind: "link", href: "https://a.com" });
-  expect(previewTargetOf(setup(extension, '<p><a href="https://a.com">here</a></p>').view.state)).toBe(null);
+  expect(previewTargetOf(setup(extension, ({ a, doc, p }) => doc(p(a({ href: "https://a.com" }, "here")))).view.state)).toBe(null);
 
   await act(async () => {
     view.focus();
@@ -252,7 +252,7 @@ test("the pointer's card waits while its text is selected", async () => {
   window.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof window.matchMedia;
   try {
     render(
-      <Editor.Root extension={extension} defaultContent='<p>see <a href="https://a.com">here</a> now</p>'>
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ a, doc, p }) => doc(p("see ", a({ href: "https://a.com" }, "here"), " now")))}>
         <Probe />
         <Editor.Content />
         <Preview />

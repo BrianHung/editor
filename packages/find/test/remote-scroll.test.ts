@@ -1,10 +1,10 @@
 import { Effect, requestMeasure, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
 import { find } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const b = tagged(basicSetup());
 

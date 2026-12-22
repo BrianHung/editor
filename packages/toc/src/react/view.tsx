@@ -2,10 +2,10 @@ import { resolveColor } from "@editor-components/extensions/color";
 import { type NodeViewComponentProps, usePhrase, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { type Heading, type ScrollToHeadingOptions, tableOfContents } from "@editor-components/toc";
 import { forwardRef, type CSSProperties, type MouseEvent, useCallback, useMemo, useEffect, useState } from "react";
-import { isDOMElement } from "@editor-components/core/internal";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { addTransactionListener } from "@editor-components/core/binding";
 import { scrollerOf } from "@editor-components/extensions/scroller";
+import { isDOMElement } from "@editor-components/core";
 
 /** How far a link sits in, as `--editor-toc-depth`. */
 const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth });

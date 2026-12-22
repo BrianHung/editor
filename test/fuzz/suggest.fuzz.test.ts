@@ -7,13 +7,12 @@ import {
   enter,
   type Extension,
   mode,
-  plugins,
+  plugin,
   setBlockType,
   toggleMark,
   undo,
   union,
 } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { suggestions, type ReplacedBlocks, review } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
@@ -22,6 +21,7 @@ import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirr
 import { EditorState, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Step } from "prosemirror-transform";
 import { type Action, fuzz, numbers, pick, random } from "./kit";
+import { remoteEffect } from "@editor-components/core/binding";
 
 // The suggest mode records each edit as marks to accept or reject, while a peer shares the document
 // over prosemirror-collab: it types while this author composes (in other blocks: two edits of one
@@ -50,7 +50,7 @@ const suggesting = (clientID: string): Extension =>
     basicSetup(),
     suggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
     mode({ mode: "suggest" }),
-    plugins.of(() => collab({ clientID })),
+    plugin.of(() => collab({ clientID })),
   );
 
 /** `doc` with every suggestion accepted, or rejected. */
@@ -93,7 +93,7 @@ async function execute(actions: Action[]) {
     union(
       basicSetup(),
       suggestions(),
-      plugins.of(() => collab({ clientID: "b" })),
+      plugin.of(() => collab({ clientID: "b" })),
     ),
     { content },
   );

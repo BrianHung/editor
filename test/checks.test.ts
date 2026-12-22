@@ -2,7 +2,7 @@
 // The repository's checks fail on what they are for: a check that can't fail guards nothing.
 import { expect, test } from "vitest";
 import { isEditorToken } from "../packages/react/src/styles/tokens";
-import { attrsReads, booleanBundles, camelCaseValues, misreadFallbacks, productNames, undeclaredTokens, usedTokens } from "../scripts/rules";
+import { attrsReads, booleanBundles, camelCaseValues, facetNameProblems, misreadFallbacks, productNames, undeclaredTokens, usedTokens } from "../scripts/rules";
 
 test("an options interface over the boolean budget fails", () => {
   // an options interface over the boolean budget fails, however its booleans are written
@@ -108,4 +108,15 @@ test("a token is used where a part names it", () => {
   const { names, families } = usedTokens(source.join(""));
   expect([...names]).toEqual(["--editor-menu-muted"]);
   expect(families).toEqual(["--editor-swatch-ring-", "--editor-code-"]);
+});
+
+test("a facet named for what it collects fails", () => {
+  const source = `
+export const keymap = Facet.define<readonly KeyBinding[]>({ name: "keymap" });
+export const nodeSpecs = Facet.define<Record<string, NodeSpec>>({ name: "nodeSpecs" });
+export const keepsBlockMarks = Facet.define<boolean, boolean>({ name: "keepsBlockMarks" });
+const blockWidthFacet = Facet.define<WidthInput>({ name: "blockWidth" });
+export const readers = Facet.define<Reader>({ name: "readers" });
+const config = Facet.define<Options>({ name: "autocompleteConfig" });`;
+  expect(facetNameProblems("facets.ts", source).map(({ line }) => line)).toEqual([6, 7]);
 });

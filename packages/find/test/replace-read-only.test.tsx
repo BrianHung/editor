@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -21,7 +22,7 @@ function Probe() {
 test("a read-only mode disables Replace and Replace all", async () => {
   // in a mode that can't edit, Replace and Replace all are disabled and the commands don't apply
   render(
-    <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>tea tea</p>" mode="view">
+    <Editor.Root extension={union(basicSetup(), find())} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("tea tea")))} mode="view">
       <Probe />
       <Editor.Content />
       <Bar />

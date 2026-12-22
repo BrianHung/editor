@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { Command, createState, type Extension, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
@@ -42,7 +43,7 @@ test("linkPopover.edit moves with bind, and bind([]) takes ⌘K off", () => {
 test("open and close in one sequence leave it closed", () => {
   // each of a transaction's effects is read, in order: the editor opened and closed in one sequence is closed, and the link it dismissed no longer is
   const extension = union(basicSetup(), linkPopover());
-  const state = createState(extension, { content: '<p>read the <a href="https://a.com">guide</a></p>' });
+  const state = stateOf(extension, ({ a, doc, p }) => doc(p("read the ", a({ href: "https://a.com" }, "guide"))));
   const at = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 12)));
   let current = at;
   const run = (command: Command) => command(current, (tr) => (current = current.apply(tr)));

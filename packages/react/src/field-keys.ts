@@ -1,4 +1,14 @@
-import { isComposingKey, watchCompositions } from "@editor-components/core/internal";
+import { ariaKeyShortcuts as ariaKeys, isComposingKey as composingKey, watchCompositions } from "@editor-components/core";
+
+/**
+ * Whether a key belongs to an IME composition, from the event alone: what a text field of the app's
+ * own asks before it acts on Enter, so it agrees with the library's fields. Core's, typed here
+ * because core's is not public.
+ */
+export const isComposingKey: (event: KeyboardEvent) => boolean = composingKey;
+
+/** Keys as ProseMirror names them (`Mod-Shift-b`), as `aria-keyshortcuts` writes them (`Meta+Shift+B`). */
+export const ariaKeyShortcuts: (keys: readonly string[]) => string = ariaKeys;
 
 /** A key event as a field's handler gets it. */
 export interface FieldKeyEvent {

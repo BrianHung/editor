@@ -16,7 +16,8 @@ const paste = (view: ReturnType<typeof setup>["view"], text: string) => {
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const editor = (content = "<p></p>", base = everything()) => (current = setup(union(base, markdownPaste(), markdownCopy()), content));
+const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), base = everything()) =>
+  (current = setup(union(base, markdownPaste(), markdownCopy()), content));
 
 describe("pasting Markdown", () => {
   test("becomes headings, lists, to-dos, code, tables, marks", () => {
@@ -51,11 +52,11 @@ describe("pasting Markdown", () => {
 
   test("plain text and code paste as is; inline Markdown joins", () => {
     // a line of plain text, or text in code, is pasted as it is; inline Markdown joins the line
-    const plain = editor("<p>ab</p>");
+    const plain = editor(({ doc, p }) => doc(p("ab")));
     plain.select(2);
     paste(plain.view, "plain words");
     expect(plain.doc()).toBe('doc(paragraph("aplain wordsb"))');
-    const inline = editor("<p>ab</p>");
+    const inline = editor(({ doc, p }) => doc(p("ab")));
     inline.select(2);
     paste(inline.view, "**bold**");
     expect(inline.doc()).toBe('doc(paragraph("a", strong("bold"), "b"))');
@@ -105,11 +106,11 @@ describe("copying as Markdown", () => {
     const code = editor('<pre data-language="ts"><code>const answer = 42;</code></pre>');
     code.view.dispatch(code.view.state.tr.setSelection(TextSelection.create(code.view.state.doc, 7, 13)));
     expect(copied(code.view)).toBe("answer");
-    const heading = editor("<h2>hello world</h2>");
+    const heading = editor(({ doc, h2 }) => doc(h2("hello world")));
     heading.view.dispatch(heading.view.state.tr.setSelection(TextSelection.create(heading.view.state.doc, 7, 12)));
     expect(copied(heading.view)).toBe("world");
     // Within a list item, still the line's text.
-    const item = editor("<ul><li><p>one two</p></li></ul>");
+    const item = editor(({ doc, li, p, ul }) => doc(ul(li(p("one two")))));
     item.view.dispatch(item.view.state.tr.setSelection(TextSelection.create(item.view.state.doc, 7, 10)));
     expect(copied(item.view)).toBe("two");
   });
@@ -148,7 +149,7 @@ describe("copying as Markdown", () => {
   });
 
   test("words inside a line, with their marks", () => {
-    const { view } = editor("<p>a <em>bc</em> d</p>");
+    const { view } = editor(({ doc, em, p }) => doc(p("a ", em("bc"), " d")));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 7)));
     expect(copied(view)).toBe("*bc* d");
   });

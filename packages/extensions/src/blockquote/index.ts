@@ -1,6 +1,18 @@
 import type { NodeSpec } from "prosemirror-model";
-import { Command, Prec, toggleWrap, enter, inputRule, isActive, nodeSpecs, union, type Extension } from "@editor-components/core";
-import { insertParagraph, isInCode, sameFor } from "@editor-components/core/internal";
+import {
+  Command,
+  Prec,
+  toggleWrap,
+  enter,
+  inputRule,
+  isActive,
+  nodeSpecs,
+  union,
+  type Extension,
+  insertParagraph,
+  isInCode,
+  sameFor,
+} from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
@@ -54,7 +66,7 @@ const blockquoteSpecs = {
 const blockquoteParts = sameFor(
   (trigger: Exclude<BlockquoteOptions["trigger"], undefined>, onEnter: Exclude<BlockquoteOptions["enter"], undefined>): Extension =>
     union(
-      onEnter === "leave" ? enter.handlers.of(leaveQuote) : union(),
+      onEnter === "leave" ? enter.handler.of(leaveQuote) : union(),
       nodeSpecs.of(blockquoteSpecs),
       toggleBlockquote.keymap,
       inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),

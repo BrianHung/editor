@@ -13,7 +13,7 @@ test.each([
   ["VS Code, lines", "lines", '{"mode":"python"}'],
   ["plain text", "code", ""],
 ] as const)("%s: lines pasted in a caption stay in it", (_name, pasteFromEditor, vscode) => {
-  const { view, destroy } = setup(union(doc(), paragraph(), codeBlock({ pasteFromEditor })), "<pre><code>x</code></pre><p>end</p>");
+  const { view, destroy } = setup(union(doc(), paragraph(), codeBlock({ pasteFromEditor })), ({ doc, p, pre }) => doc(pre("x"), p("end")));
   codeBlock.setCaption("note", 0)(view.state, view.dispatch);
   const captionStart = 1 + view.state.doc.firstChild!.firstChild!.nodeSize + 1;
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, captionStart + 2)));

@@ -10,9 +10,15 @@ import {
   keymap,
   Prec,
   union,
-  plugins,
+  plugin,
+  effectsIn,
+  isInCode,
+  randomId,
+  skipHistory,
+  textSlice,
+  arrowIsForward,
+  leafText,
 } from "@editor-components/core";
-import { effectsIn, isInCode, randomId, skipHistory, textSlice, arrowIsForward, leafText } from "@editor-components/core/internal";
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -614,7 +620,7 @@ export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(
 
 export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
-export const continueListOnSend = (): Extension => union(sendMessage.keyHandlers.of(list.continueOrLeave), newLine.handlers.of(list.continueOrLeave));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler.of(list.continueOrLeave), newLine.handler.of(list.continueOrLeave));
 
 /** Options for `pasteAsAttachment`. */
 export interface PasteAsAttachmentOptions {
@@ -629,7 +635,7 @@ export function pasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions
   // Before the text's own paste handling (Markdown, code from an editor, at high priority), which would
   // take it inline, whatever order the extensions come in.
   return Prec.highest(
-    plugins.of(
+    plugin.of(
       new Plugin({
         props: {
           handlePaste(view, event, slice) {

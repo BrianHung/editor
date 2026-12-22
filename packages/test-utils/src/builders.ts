@@ -11,7 +11,7 @@ export type Builder = (attrsOrFirst?: Attrs | Child, ...children: Child[]) => Ta
 /** A builder of marked text, a child of a node's builder. */
 export type MarkBuilder = (attrsOrFirst?: Attrs | Child, ...children: Child[]) => Child;
 
-/** The short names ProseMirror's own tests use, for the types an extension has. */
+/** The short names ProseMirror's own tests use (prosemirror-tables' for tables), for the types an extension has. */
 const SHORT = {
   p: { nodeType: "paragraph" },
   h1: { nodeType: "heading", level: 1 },
@@ -22,10 +22,21 @@ const SHORT = {
   li: { nodeType: "list_item" },
   pre: { nodeType: "code_block" },
   hr: { nodeType: "horizontal_rule" },
+  table: { nodeType: "table" },
+  tr: { nodeType: "table_row" },
+  td: { nodeType: "table_cell" },
+  th: { nodeType: "table_header" },
   br: { nodeType: "hard_break" },
   quote: { nodeType: "blockquote" },
   a: { markType: "link", href: "https://example.com" },
 } satisfies Record<string, Attrs>;
+
+/**
+ * The builders `tagged` gives: the document, ProseMirror's short names, the common marks (`strong`,
+ * `em`, `code`, `a` for a link) and `Names`. A name the schema lacks is undefined at run time.
+ */
+export type Builders<Names extends string = never> = Record<"doc" | Exclude<keyof typeof SHORT, "a"> | Names, Builder> &
+  Record<"a" | "strong" | "em" | "code", MarkBuilder> & { schema: Schema };
 
 /**
  * prosemirror-test-builder's builders for an extension's schema: one per node and mark type, by
@@ -33,9 +44,7 @@ const SHORT = {
  * child's `<a>`, `<b>` and other tags are positions, read back from the result's `tag`:
  * `const { doc, p } = tagged(extension); doc(p("one<a>"), p("two"))`.
  */
-export function tagged<const Names extends string = never>(
-  extension: Extension,
-): Record<"doc" | Exclude<keyof typeof SHORT, "a"> | Names, Builder> & Record<"a", MarkBuilder> & { schema: Schema } {
+export function tagged<const Names extends string = never>(extension: Extension): Builders<Names> {
   // The names are the ones destructured (`const { doc, p, callout } = tagged<"callout">(ext)`): an extension's type doesn't hold its nodes.
   const { schema } = createState(extension);
   const names: Record<string, Attrs> = {};
@@ -45,7 +54,7 @@ export function tagged<const Names extends string = never>(
     if (schema.nodes[type] || schema.marks[type]) names[name] = attrs;
   }
   // prosemirror-test-builder types every name as either kind; the schema says which each is.
-  return builders(schema, names) as unknown as ReturnType<typeof tagged<Names>>;
+  return builders(schema, names) as unknown as Builders<Names>;
 }
 
 /**
@@ -60,8 +69,15 @@ export function selectionOf(doc: Tagged): Selection {
   return new TextSelection($a, b === undefined ? $a : doc.resolve(b));
 }
 
-/** A state of the extension holding `doc`, selected as its tags say. */
-export function stateOf(extension: Extension, doc: Tagged): EditorState {
+/** The document `build` makes from the extension's own builders: `docOf(extension, ({ doc, p }) => doc(p("one")))`. */
+export const docOf = (extension: Extension, build: (nodes: Builders) => Tagged): Tagged => build(tagged(extension));
+
+/**
+ * A state of the extension holding `doc`, selected as its tags say: a tagged document, or one built
+ * from the extension's own builders (`({ doc, p }) => doc(p("one<a>"))`).
+ */
+export function stateOf(extension: Extension, content: Tagged | ((nodes: Builders) => Tagged)): EditorState {
+  const doc = typeof content === "function" ? docOf(extension, content) : content;
   const state = createState(extension, { schema: doc.type.schema, content: doc });
   // A node in the schema is used as it is, tags and all.
   return state.apply(state.tr.setSelection(selectionOf(doc)));

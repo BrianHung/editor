@@ -26,13 +26,16 @@ export {
   nodeAttr,
   nodeSpecs,
   nodeViews,
-  plugins,
+  plugin,
   type PluginSource,
   type ResolvedExtension,
   type ResolveExtensionOptions,
 } from "./config";
 export { inputRule } from "./commands";
 export { onEffect, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
+
+// What a screen reader says of what it can't see.
+export { announce } from "./view";
 
 // A state, its content and its mode.
 export { type Content, type CreateStateOptions, createState, parseContent, setContent } from "./config";
@@ -62,3 +65,29 @@ export { phrase, type Phrases, phrases } from "./config";
 export { type AttrsOf, attrsReader } from "./schema";
 export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic";
 export type { DiagnosticCodes } from "./diagnostic-codes";
+
+// What the other @editor-components packages share. Left out of the published types
+// (`stripInternal`): not API, and it may change in any release.
+/** @internal */
+export {
+  changedMapping,
+  changedRanges,
+  effectsIn,
+  imeCompositionOf,
+  isDirectEdit,
+  mapPos,
+  mapPosOrNull,
+  positionFinderOf,
+  skipHistory,
+  skipsHistory,
+} from "./transaction";
+/** @internal */
+export { type ArrowDirection, arrowIsForward, directionOf, isComposing, isComposingKey, isDOMElement, isDOMNode, watchCompositions } from "./dom";
+/** @internal */
+export { addAttrs, sameFor } from "./schema";
+/** @internal */
+export { blockMark, isInCode, leafText, pasteOneLine, randomId, textSlice, translate } from "./config";
+/** @internal */
+export { type EditorErrorOptions, editorError, logWarning } from "./diagnostic";
+/** @internal */
+export { ariaKeyShortcuts, insertParagraph, type InsertParagraphOptions } from "./commands";

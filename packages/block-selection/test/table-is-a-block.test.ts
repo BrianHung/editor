@@ -12,7 +12,7 @@ afterEach(() => ed?.destroy());
 // A table's rows and cells move as lines, but the table itself is a block: ↑/↓ over selected blocks
 // go past it, and Shift-↑/↓ grow over it.
 test("↓ and Shift-↑ over selected blocks treat a table as a block", () => {
-  ed = setup(extension, "<p>A</p><table><tr><td>a</td><td>b</td></tr></table><p>C</p>");
+  ed = setup(extension, ({ doc, p, table, td, tr }) => doc(p("A"), table(tr(td("a"), td("b"))), p("C")));
   const { view, press, select } = ed;
   const texts = () => (isBlockSelection(view.state.selection) ? view.state.selection.blocks.map((b) => b.node.textContent) : null);
   select(1);

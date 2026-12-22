@@ -16,7 +16,7 @@ Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
-const page = (content?: string) => (current = setup(basicSetup(), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(basicSetup(), content));
 afterEach(() => current?.destroy());
 
 test("``` makes a code block at once, in the default language", () => {
@@ -27,7 +27,7 @@ test("``` makes a code block at once, in the default language", () => {
 
 test("a new code block starts in the current default language", () => {
   let last = "python";
-  const { view, select } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: () => last })), "<p>x</p><p>y</p>"));
+  const { view, select } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: () => last })), ({ doc, p }) => doc(p("x"), p("y"))));
   const code = blockTypesOf(view.state).find((type) => type.id === "code")!;
   code.turnInto!(view.state, view.dispatch, view);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");
@@ -63,7 +63,7 @@ test("leaveCodeOnTripleEnter leaves on a second blank line", () => {
 });
 
 /** Paragraphs and code blocks, with `options`. */
-const plain = (options?: Parameters<typeof codeBlock>[0], content?: string, ...ways: Extension[]) =>
+const plain = (options?: Parameters<typeof codeBlock>[0], content?: Parameters<typeof setup>[1], ...ways: Extension[]) =>
   (current = setup(union(doc(), paragraph(), codeBlock(options), ...ways), content));
 
 test("leaveCodeOnClosingFence leaves on a last-line fence", () => {
@@ -142,7 +142,7 @@ test("lineAfterFence adds an empty line after a final block", () => {
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
   // Not before a block that follows, and not without the option.
-  const middle = plain({ lineAfterFence: true }, "<p></p><p>x</p>");
+  const middle = plain({ lineAfterFence: true }, ({ doc, p }) => doc(p(), p("x")));
   middle.type("```");
   expect(middle.doc()).toBe('doc(code_block, paragraph("x"))');
   const off = plain({ fenceOn: "space" });
@@ -382,7 +382,7 @@ test("codeLanguageLabel and normalizeCodeLanguage are exported", () => {
 
 test("the package's keys are named commands", () => {
   const moved = union(basicSetup(), codeBlock.toggleCaption.keys(["Mod-Shift-m"]), codeBlock.exit.keys([]), codeBlock.set.keys([]));
-  const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
+  const { view, select, press, doc } = (current = setup(moved, ({ doc, pre }) => doc(pre("x"))));
   expect(Command.keysOf(view.state, codeBlock.toggleCaption)).toEqual(["Mod-Shift-m"]);
   expect(Command.keysOf(view.state, codeBlock.exitCaption)).toEqual(["Escape"]);
   select(2);
@@ -406,7 +406,7 @@ test("a language named like an Object member is ordinary", () => {
 test("captions: false removes the caption nodes and keys", () => {
   // with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code
   const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
-  const { view, select, press, doc: outline, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
+  const { view, select, press, doc: outline, run } = (current = setup(plain, ({ doc, pre }) => doc(pre("x"))));
   expect(view.state.schema.nodes.code_figure).toBeUndefined();
   expect(view.state.schema.nodes.code_caption).toBeUndefined();
   select(2);

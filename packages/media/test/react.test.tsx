@@ -1,5 +1,5 @@
+import { docOf } from "@editor-components/test-utils";
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -9,6 +9,7 @@ import { afterEach, expect, test } from "vitest";
 import { uploadPresence, type UploadPresenceEntry } from "../src";
 import { image, useImageToolbar } from "../src/react";
 import { useDragging } from "../src/react/use-media-block";
+import { remoteEffect } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 
@@ -161,7 +162,7 @@ function DragProbe() {
 test("a desktop drag raises the frames' shield", async () => {
   // a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again
   render(
-    <Editor.Root extension={extension} defaultContent="<p></p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p()))}>
       <DragProbe />
       <Editor.Content />
     </Editor.Root>,

@@ -1,11 +1,10 @@
 import { type Command, Effect, union } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { TextSelection } from "prosemirror-state";
@@ -21,6 +20,7 @@ function formatDate(...args: Parameters<typeof dateMentions.formatRange>): strin
 import { hasDatePicker } from "#internal";
 import { openDatePickerAt } from "../src/dates/picker";
 import { mentions } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const docs = tagged(union(basicSetup(), mentions(), dateMentions()));
 
@@ -204,8 +204,8 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content: string | Tagged = docs.doc(docs.p("Due"))) =>
-  (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), mentions(), dateMentions()), content));
+const page = (content: Parameters<typeof setup>[1] = docs.doc(docs.p("Due"))) =>
+  (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), mentions(), dateMentions()), content));
 
 test("exported dates paste as date mentions with ranges", () => {
   const { view } = page(docs.doc(docs.p()));
@@ -346,7 +346,7 @@ describe("date mentions", () => {
   test("the picker follows its mention through a replace", () => {
     // the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does
     const extension = union(basicSetup(), mentions(), dateMentions());
-    const { peers, sync } = collabPeers("<p>Due</p><p>Later</p>", { ada: extension, bob: extension }, { wholeDocument: true });
+    const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Due"), p("Later")), { ada: extension, bob: extension }, { wholeDocument: true });
     const [ada, bob] = peers;
     if (!ada || !bob) throw new Error("No peers.");
     const run = (command: Command) => command(ada.state, (tr) => ada.edit(() => tr));

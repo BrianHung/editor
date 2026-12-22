@@ -1,21 +1,21 @@
+import { stateOf } from "@editor-components/test-utils";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
+  announce,
   Compartment,
   correction,
-  createState,
   Effect,
   type Extension,
   nodeSpecs,
   onEffect,
-  plugins,
+  plugin,
   transactionListener,
   type TransactionUpdate,
   union,
 } from "../src";
-import { addTransactionListener, dispatchTransaction, settle } from "../src/binding";
-import { remoteEffect } from "../src/internal";
+import { addTransactionListener, dispatchTransaction, remoteEffect, settle } from "../src/binding";
 
 import { recordTransactions } from "../src/view";
 
@@ -31,7 +31,7 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 function mount(...extensions: Extension[]) {
-  view = new EditorView(document.createElement("div"), { state: createState(union(nodes, ...extensions), { content: "<p>hello</p>" }), dispatchTransaction });
+  view = new EditorView(document.createElement("div"), { state: stateOf(union(nodes, ...extensions), ({ doc, p }) => doc(p("hello"))), dispatchTransaction });
   return view;
 }
 
@@ -139,7 +139,7 @@ test("an appended transaction is heard after its root", () => {
       trs.some((tr) => tr.docChanged && !tr.getMeta("appended")) ? state.tr.insertText("?").setMeta("appended", true) : null,
   });
   const v = mount(
-    plugins.of(appender),
+    plugin.of(appender),
     transactionListener.of(({ transactions }) => order.push(...transactions.map((tr) => (tr.getMeta("appended") ? "appended" : "typed")))),
   );
   v.dispatch(v.state.tr.insertText("!"));
@@ -154,7 +154,7 @@ test("a reconfigured view hears each transaction once", () => {
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  v.updateState(settle(applyLogged(v, pingedState, Effect.add(pingedState.tr, slot.reconfigure(plugins.of(new Plugin({})))))));
+  v.updateState(settle(applyLogged(v, pingedState, Effect.add(pingedState.tr, slot.reconfigure(plugin.of(new Plugin({})))))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });
@@ -224,7 +224,7 @@ test("a controller listens to every view through its extension", () => {
 test("without a view a state keeps no history of states", async () => {
   // without a view, a state holds neither the states before it nor their transactions
   // A server or an agent: states made one after another, none of them shown.
-  let state = createState(nodes, { content: "<p>hello</p>" });
+  let state = stateOf(nodes, ({ doc, p }) => doc(p("hello")));
   const first = new WeakRef(state);
   const firstTr = new WeakRef(state.tr.insertText("!"));
   state = state.apply(firstTr.deref() ?? state.tr);
@@ -266,4 +266,19 @@ test("a correction joins its edit and skips a peer's", () => {
   // Applied without the view's dispatch, as a test or a server does: corrected all the same.
   const applied = v.state.apply(v.state.tr.insertText("y", 1));
   expect(applied.doc.textContent).toBe("yxhelloo!");
+});
+
+test("announce is said from the view's own live region", () => {
+  // announce is said from a polite live region the view owns: each dispatch's announcements in place of the last, an empty one clears them, and the region goes with the view
+  const view = mount();
+  const region = () => view.dom.ownerDocument.querySelector("[data-slot=editor-announcer]");
+  expect(region()?.getAttribute("role")).toBe("status");
+  view.dispatch(Effect.add(view.state.tr, announce.of("Folded"), announce.of("3 lines")));
+  expect([...(region()?.children ?? [])].map((line) => line.textContent)).toEqual(["Folded", "3 lines"]);
+  view.dispatch(Effect.add(view.state.tr, announce.of("Folded")));
+  expect(region()?.textContent).toBe("Folded");
+  view.dispatch(Effect.add(view.state.tr, announce.of("")));
+  expect(region()?.textContent).toBe("");
+  view.destroy();
+  expect(region()).toBeNull();
 });

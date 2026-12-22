@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -21,7 +22,10 @@ function Probe() {
 test("useSelectedBlocks counts list items, not the list", async () => {
   // useSelectedBlocks counts the blocks the selection holds: both items of a list are two, not the list
   render(
-    <Editor.Root extension={union(basicSetup(), blockSelection({ marquee: false }))} defaultContent="<ul><li><p>a</p></li><li><p>b</p></li></ul>">
+    <Editor.Root
+      extension={union(basicSetup(), blockSelection({ marquee: false }))}
+      defaultContent={docOf(basicSetup(), ({ doc, li, p, ul }) => doc(ul(li(p("a")), li(p("b")))))}
+    >
       <Editor.Content />
       <Probe />
     </Editor.Root>,

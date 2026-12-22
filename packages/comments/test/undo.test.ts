@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
-import { collabPeers } from "@editor-components/test-utils";
+import { collabPeers, stateOf } from "@editor-components/test-utils";
 import { redo, undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
@@ -144,7 +144,7 @@ test("the undoing peer has the comment back whole", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>0123456789abc</p>", { a: extension, b: extension });
+  } = collabPeers(({ doc, p }) => doc(p("0123456789abc")), { a: extension, b: extension });
   const command = (make: Command) => (state: EditorState) => {
     let made: Transaction | undefined;
     make(state, (tr) => void (made = tr));
@@ -194,7 +194,7 @@ describe("undo restores an end to its position before the edit", () => {
       [1, 18],
       [6, 12],
     ] as const) {
-      let state = createState(extension, { content: "<p>abc abc</p><p>def</p>" });
+      let state = stateOf(extension, ({ doc, p }) => doc(p("abc abc"), p("def")));
       state = run(state, comments.add("c", { from: 5, to: 7 }));
       const before = anchor(state);
       state = apply(state, history.isolate(state.tr).delete(from, Math.min(to, state.doc.content.size)));
@@ -213,7 +213,7 @@ test("random cross-paragraph edits undo and redo comments", () => {
   };
   const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, to }) => `${id} ${from}-${to}`);
   for (let round = 0; round < 300; round++) {
-    let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
+    let state = stateOf(extension, ({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij")));
     const textAt = () => {
       const out: number[] = [];
       state.doc.descendants((node, pos) => {

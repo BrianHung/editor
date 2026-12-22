@@ -1,5 +1,15 @@
-import { Effect, nodeSpecs, plugins, requestMeasure, union, attrsReader, type Command } from "@editor-components/core";
-import { changedMapping, changedRanges, isDOMElement } from "@editor-components/core/internal";
+import {
+  Effect,
+  nodeSpecs,
+  plugin,
+  requestMeasure,
+  union,
+  attrsReader,
+  type Command,
+  changedMapping,
+  changedRanges,
+  isDOMElement,
+} from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
@@ -269,8 +279,8 @@ const targetPlugin = new Plugin<Target | null>({
 export function tableOfContents() {
   return union(
     nodeSpecs.of({ table_of_contents: tableOfContentsSpec }),
-    plugins.of(outlinePlugin),
-    plugins.of(targetPlugin),
+    plugin.of(outlinePlugin),
+    plugin.of(targetPlugin),
     blockType.of({
       id: "table-of-contents",
       title: "Table of contents",

@@ -42,8 +42,8 @@ export const emojiConfig = Facet.define<{ store: EmojiStore | undefined; lazy: b
  * How the `:` list offers emoji, over `emojiCompletions`' own options: each field from the
  * first input that sets it. `useEmojiCompletions` swaps its options into `listOptions`.
  */
-export const completionOptions = Facet.define<EmojiCompletionsOptions, EmojiCompletionsOptions>({
-  name: "emojiCompletionOptions",
+export const emojiCompletionConfig = Facet.define<EmojiCompletionsOptions, EmojiCompletionsOptions>({
+  name: "emojiCompletionConfig",
   combine: (inputs) => Facet.combineConfig(inputs, { limit: undefined, minQuery: undefined, matchBy: undefined, rank: undefined, keywords: undefined }),
 });
 
@@ -59,7 +59,7 @@ const typedEmoji = Effect.define<string>({ name: "typedEmoji" });
 export const emojiStoreOf = (state: EditorState): EmojiStore | null => facetValue(state, emojiConfig).store;
 
 /** How the `:` list offers emoji, as `useEmojiCompletions` last said. */
-const configuredCompletionsOf = (state: EditorState): EmojiCompletionsOptions => facetValue(state, completionOptions);
+const configuredCompletionsOf = (state: EditorState): EmojiCompletionsOptions => facetValue(state, emojiCompletionConfig);
 
 /** Unless `lazy`, starts loading the data once the editor is on the page, and a store supplied since as it comes. */
 export const emojiPlugin = new Plugin({

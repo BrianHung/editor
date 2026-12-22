@@ -11,7 +11,7 @@ let editor: ReturnType<typeof setup> | undefined;
 afterEach(() => editor?.destroy());
 
 /** An editor in the suggest mode with a comment on "world". */
-function commented(html: string) {
+function commented(html: Parameters<typeof setup>[1]) {
   editor = setup(union(basicSetup(), suggestions(), comments(), mode({ mode: "edit" })), html);
   const { view } = editor;
   let from = -1;
@@ -33,7 +33,7 @@ const commentedText = (view: ReturnType<typeof commented>) => {
 // suggestion (which should leave the document, comments included, as before) orphans it for good.
 test("a comment survives a rejected quote suggestion", () => {
   // a comment on text a suggestion wraps in a quote is still on that text after the suggestion is rejected
-  const view = commented("<p>Hello world</p><p>next</p>");
+  const view = commented(({ doc, p }) => doc(p("Hello world"), p("next")));
   const range = view.state.doc.resolve(3).blockRange()!;
   view.dispatch(view.state.tr.wrap(range, findWrapping(range, view.state.schema.nodes.blockquote!)!));
   setMode("edit")(view.state, view.dispatch);
@@ -46,7 +46,7 @@ test("a comment survives a rejected quote suggestion", () => {
 // deletion, which changes nothing until someone accepts it, already orphans the comment on the
 // struck text (and `onChange` reports it orphaned). In one paragraph the same deletion keeps it.
 test("a suggested cross-paragraph delete keeps the comment", () => {
-  const view = commented("<p>Hello world</p><p>next one</p>");
+  const view = commented(({ doc, p }) => doc(p("Hello world"), p("next one")));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 17)).deleteSelection());
   expect(commentedText(view)).toEqual({ text: "world", orphaned: false });
 });

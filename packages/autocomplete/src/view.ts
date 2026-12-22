@@ -1,5 +1,18 @@
-import { Effect, phrase, type Filled, ViewPlugin, Command, facetValue, Prec, mode } from "@editor-components/core";
-import { editorError, skipHistory, arrowIsForward, isComposing } from "@editor-components/core/internal";
+import {
+  announce,
+  Effect,
+  phrase,
+  type Filled,
+  ViewPlugin,
+  Command,
+  facetValue,
+  Prec,
+  mode,
+  editorError,
+  skipHistory,
+  arrowIsForward,
+  isComposing,
+} from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
 import { CompletionContext, type CompletionOption } from "./completion";
@@ -23,7 +36,7 @@ import {
   startEffect,
   submenuEffect,
   type AutocompleteOptions,
-  config,
+  autocompleteConfig,
 } from "./state";
 
 /** The list an announcement is about: its name, and what it shows. */
@@ -60,24 +73,15 @@ interface Heard {
 }
 
 /**
- * What a screen reader hears of the list, from a live region of the editor's own: the text keeps
- * focus, and `aria-activedescendant` on a contenteditable is followed unreliably, so the list says
- * how many options it has and which one is highlighted, in the words of the editor's `phrases`.
- * An editor's live region: out of sight, on the page from the time the editor announces (`announce`), so
- * a screen reader is already listening to it when a list opens.
+ * What a screen reader hears of the list (`announce`): the text keeps focus, and
+ * `aria-activedescendant` on a contenteditable is followed unreliably, so the list says how many
+ * options it has and which one is highlighted, in the words of the editor's `phrases`.
  */
 class Announcer {
-  readonly region: HTMLElement;
   private heard: Heard | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(doc: Document) {
-    this.region = doc.createElement("div");
-    this.region.setAttribute("role", "status");
-    this.region.setAttribute("data-slot", "autocomplete-announcer");
-    this.region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
-    doc.body.append(this.region);
-  }
+  constructor(private readonly view: EditorView) {}
 
   /** Say what changed in the list on screen (null while none is), in the words of `state`'s editor. */
   update(list: AnnouncedList | null, state: EditorState) {
@@ -97,19 +101,17 @@ class Announcer {
     else if (was.highlighted !== heard.highlighted && option) this.say(optionText(state, option, heard.highlighted, heard.count));
   }
 
-  /**
-   * Put `message` in the region once things rest. Emptied first, so the same words said again
-   * (back to an option, or to a count) are heard again.
-   */
+  /** Announce `message` once things rest, so arrowing past options says only the last; "" clears what was said. */
   private say(message: string) {
     clearTimeout(this.timer);
-    this.region.textContent = "";
-    if (message) this.timer = setTimeout(() => (this.region.textContent = message), DELAY);
+    this.timer = setTimeout(() => {
+      const { view } = this;
+      if (!view.isDestroyed) view.dispatch(ui(view.state, announce.of(message)));
+    }, DELAY);
   }
 
   destroy() {
     clearTimeout(this.timer);
-    this.region.remove();
   }
 }
 
@@ -289,13 +291,13 @@ export class CompletionView implements PluginView {
   private readonly queries = new Set<Query>();
   private due = false;
   private blurTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The editor's live region, which says what the list on screen is. */
+  /** What says what the list on screen is. */
   private readonly announcer: Announcer;
   /** The key held (`hold`), the event itself, to press again where no list opens: the view's, not the state's. */
   private held: KeyboardEvent | null = null;
 
   constructor(private readonly view: EditorView) {
-    this.announcer = new Announcer(view.dom.ownerDocument);
+    this.announcer = new Announcer(view);
     this.update();
   }
 
@@ -440,7 +442,7 @@ const inGrid =
 const withSubmenuKeys =
   (command: Command): Command =>
   (state, dispatch, view) =>
-    !!openList(state) && !ownsKeys(state) && facetValue(state, config).submenuKeys && command(state, dispatch, view);
+    !!openList(state) && !ownsKeys(state) && facetValue(state, autocompleteConfig).submenuKeys && command(state, dispatch, view);
 
 /**
  * ← or → over an open list: in a grid, the option on that side; with submenu keys, into the
@@ -479,7 +481,7 @@ export const completionKeys = {
     "closeCompletion",
     ["Escape"],
     (state, dispatch, view) =>
-      (facetValue(state, config).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
+      (facetValue(state, autocompleteConfig).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
   ),
   keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
 } satisfies Record<string, Command.Named>;

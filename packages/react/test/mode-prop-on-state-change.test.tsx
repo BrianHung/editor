@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { modeOf } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
@@ -15,7 +16,12 @@ const extension = basicSetup();
 test("onStateChange hears the transaction a new mode prop makes", async () => {
   const states: EditorState[] = [];
   const tree = (mode: "edit" | "view") => (
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode={mode} onStateChange={(state) => states.push(state)}>
+    <Editor.Root
+      extension={extension}
+      defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}
+      mode={mode}
+      onStateChange={(state) => states.push(state)}
+    >
       <Editor.Content />
     </Editor.Root>
   );

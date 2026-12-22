@@ -1,5 +1,4 @@
 import { useRender } from "@base-ui/react/use-render";
-import { editorError } from "@editor-components/core/internal";
 import { type ComposerHandlers, composerOf, composer, composerConfig } from "@editor-components/composer";
 import { rootSettings } from "#internal";
 import {
@@ -115,6 +114,7 @@ export {
   Attachments,
   type AttachmentsProps,
 } from "./attachments";
+import { editorError } from "@editor-components/core";
 
 /**
  * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the

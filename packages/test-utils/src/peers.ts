@@ -1,11 +1,11 @@
-import { createState, Effect, type Extension, plugins, union } from "@editor-components/core";
-import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
-import { changedMapping, positionFinder, remoteEffect, skipHistory } from "@editor-components/core/internal";
+import { createState, Effect, type Extension, plugin, union, changedMapping, skipHistory } from "@editor-components/core";
+import { filterDispatch, recordTransactions, positionFinder, remoteEffect } from "@editor-components/core/binding";
 
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type Mapping, Step } from "prosemirror-transform";
+import { type Builders, docOf, type Tagged } from "./builders";
 
 /** One person's copy of a shared document. */
 export interface Peer {
@@ -40,7 +40,7 @@ export interface CollabPeersOptions {
    */
   wholeDocument?: boolean | undefined;
   /**
-   * With `wholeDocument`, find kept positions (`keptPositions`) through the steps the change stands
+   * With `wholeDocument`, find kept positions (`keptPosition`) through the steps the change stands
    * for, as a binding that follows them does (y-prosemirror through relative positions). Default
    * true; false leaves them to `changedMapping`'s diff.
    */
@@ -53,7 +53,7 @@ export interface CollabPeersOptions {
  * whole-document replace.
  */
 export function collabPeers(
-  content: string | Record<string, unknown>,
+  content: string | Record<string, unknown> | ((nodes: Builders) => Tagged),
   extensions: Record<string, Extension>,
   { wholeDocument = false, findPositions = true }: CollabPeersOptions = {},
 ) {
@@ -67,9 +67,9 @@ export function collabPeers(
           : extension
         : union(
             extension,
-            plugins.of(() => collab({ clientID: name })),
+            plugin.of(() => collab({ clientID: name })),
           ),
-      { content },
+      { content: typeof content === "function" ? docOf(extension, content) : content },
     );
     // What runs prosemirror-collab: the state itself, or the copy beside it.
     let shadow = wholeDocument ? EditorState.create({ schema: state.schema, doc: state.doc, plugins: [collab({ clientID: name })] }) : null;

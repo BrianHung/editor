@@ -6,7 +6,7 @@ import { doc } from "@editor-components/extensions/doc";
 import { history, type UndoGrouping } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { suggestions, review } from "@editor-components/review";
-import { setup } from "@editor-components/test-utils";
+import { type Builders, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, beforeEach, vi } from "vitest";
@@ -24,7 +24,7 @@ import { type Action, fuzz, numbers, pick, random } from "./kit";
 //   leaves what rejecting gives as it was;
 // - undoing everything gives back the document the run started with.
 
-const START = "<p>One two</p><p>Three</p>";
+const START = ({ doc, p }: Builders) => doc(p("One two"), p("Three"));
 const LIMIT = 16;
 const DELAY = 500;
 

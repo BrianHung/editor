@@ -68,7 +68,7 @@ export function ColorSwatch({
 }
 
 /** ⌘⇧H (`color.toggleHighlight`, wherever it is bound) applies the color picked last; before any, `color`'s background. */
-export const lastColorKey = () => Prec.high(color.toggleHighlight.handlers.of(color.applyLast));
+export const lastColorKey = () => Prec.high(color.toggleHighlight.handler.of(color.applyLast));
 
 /** English, with `$1` in it filled in: what `say` is outside an editor's words. */
 const english: Say = (text, ...insert) => text.replace("$1", String(insert[0] ?? ""));

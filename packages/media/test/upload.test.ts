@@ -1,5 +1,4 @@
 import { type EditorMode, Effect, type Extension, mode, setMode, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
@@ -22,6 +21,7 @@ import {
   type UploadPresence,
   type UploadPresenceEntry,
 } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 let current: { destroy(): void } | undefined;
 // Time is the test's: a frame, a grace period or ten minutes pass when it says.
@@ -47,7 +47,7 @@ function controlled() {
 const pdf = () => new File(["%PDF"], "report.pdf", { type: "application/pdf" });
 const png = (name = "chart.png") => new File(["png"], name, { type: "image/png" });
 const kinds = (upload: MediaUpload) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
-const page = (upload: MediaUpload, content = "<p></p>", extra?: Extension) => {
+const page = (upload: MediaUpload, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
   const editor = setup(extra ? union(kinds(upload), extra) : kinds(upload), content);
   current = editor;
   return editor;
@@ -95,7 +95,7 @@ function presenceRoom() {
 /** Peers Ada and Ben, each with an editor on their state, as a binding keeps them, and presence between them. */
 function twoEditors(upload: MediaUpload, room = presenceRoom()) {
   const extension = (name: string) => union(kinds(upload), uploadPresence.of(room.peer(name)));
-  const { peers, sync } = collabPeers("<p></p>", { ada: extension("ada"), ben: extension("ben") });
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p()), { ada: extension("ada"), ben: extension("ben") });
   const views = (peers as [Peer, Peer]).map((peer) => {
     const view: EditorView = new EditorView(document.createElement("div"), {
       state: peer.state,
@@ -124,7 +124,7 @@ function twoEditors(upload: MediaUpload, room = presenceRoom()) {
 test("pasted files go in at once in order with progress", async () => {
   // pasted files go in at once, in order, as the block that takes each; each shows its file and progress, then takes its address
   const { upload, calls } = controlled();
-  const { view, doc, select } = page(upload, "<p>Above</p><p></p>");
+  const { view, doc, select } = page(upload, ({ doc, p }) => doc(p("Above"), p()));
   select(8);
   const clipboardData = { files: [png(), pdf(), new File(["mp4"], "clip.mp4", { type: "video/mp4" })], getData: () => "" };
   expect(view.someProp("handlePaste", (f) => f(view, { clipboardData } as unknown as ClipboardEvent, Slice.empty))).toBe(true);
@@ -147,7 +147,7 @@ test("pasted files go in at once in order with progress", async () => {
 test("an upload on an empty line takes the line's place", () => {
   // a file uploaded on an empty line with text below goes in place of the line, as insertMedia's block does
   const { upload } = controlled();
-  const { view, doc, select } = page(upload, "<p></p><p>Next</p>");
+  const { view, doc, select } = page(upload, ({ doc, p }) => doc(p(), p("Next")));
   select(1);
   void mediaBlock.upload(view, [png(), pdf()]);
   expect(doc()).toBe('doc(image, file, paragraph("Next"))');
@@ -356,7 +356,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
   // in every mode, an upload under way still puts its address in, and never as a suggestion
   for (const editorMode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), "<p></p>");
+    const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), ({ doc, p }) => doc(p()));
     select(1);
     const done = mediaBlock.upload(view, [png()]);
     await settled();
@@ -372,7 +372,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
 test("in the comment and view modes, nothing uploads", async () => {
   for (const editorMode of ["comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, destroy } = setup(union(kinds(upload), mode({ mode: editorMode })), "<p></p>");
+    const { view, destroy } = setup(union(kinds(upload), mode({ mode: editorMode })), ({ doc, p }) => doc(p()));
     expect(await mediaBlock.upload(view, [png()])).toBe(false);
     expect(view.state.doc.toString()).toBe("doc(paragraph)");
     expect(calls).toHaveLength(0);
@@ -388,7 +388,7 @@ test("upload presence spans before and briefly after", async () => {
   const ada = room.peer("ada");
   const { view, select } = page(
     upload,
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
     uploadPresence.of({ ...ada, publish: (uploads) => (sent.push(view.state.doc.toString()), ada.publish(uploads)) }),
   );
   select(1);
@@ -562,8 +562,8 @@ test("upload effects in one transaction apply in order", async () => {
 test("two editors from one extension each keep their own uploads", async () => {
   const { upload, calls } = controlled();
   const extension = kinds(upload);
-  const a = setup(extension, "<p></p>");
-  const b = setup(extension, "<p></p>");
+  const a = setup(extension, ({ doc, p }) => doc(p()));
+  const b = setup(extension, ({ doc, p }) => doc(p()));
   a.select(1);
   b.select(1);
   void mediaBlock.upload(a.view, [png()]);
@@ -598,7 +598,7 @@ test("a file pasted on a selected block goes after it", async () => {
   void mediaBlock.upload(view, [png()]);
   expect(doc()).toBe('doc(paragraph("x"), image, image, paragraph("y"))');
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/1.png");
-  const end = page(upload, "<p>text</p>");
+  const end = page(upload, ({ doc, p }) => doc(p("text")));
   end.select(5);
   void mediaBlock.upload(end.view, [png()]);
   expect(end.doc()).toBe('doc(paragraph("text"), image, paragraph)');

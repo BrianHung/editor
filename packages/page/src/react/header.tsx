@@ -14,8 +14,8 @@ import {
   useState,
 } from "react";
 import { usePhrase, shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import { editorError } from "@editor-components/core/internal";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
+import { editorError } from "@editor-components/core";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);

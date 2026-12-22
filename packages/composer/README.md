@@ -130,7 +130,7 @@ Each key runs a named command, bound at high precedence:
 
 By default, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit or stops a reply.
 
-The Send button also runs `composer.send`. Key-only behavior is a key handler (`composer.send.keyHandlers`), which the button never runs.
+The Send button also runs `composer.send`. Key-only behavior is a key handler (`composer.send.keyHandler`), which the button never runs.
 
 A send rule decides whether a message may be sent. Add one with `composer.sendRule.of(rule)`; `rule(state)` returns a reason it can't, or null. `composer.canSend` and the Send button ask rules often, so a rule must only answer, never act. Show the reason in `onRefused(reason)`, which runs once per refused send.
 

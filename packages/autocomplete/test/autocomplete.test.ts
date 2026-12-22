@@ -1,5 +1,4 @@
 import { Command, Compartment, Effect, mode, nodeSpecs, phrases, setMode, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -17,6 +16,7 @@ import {
 } from "../src";
 import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/view";
 import { valid } from "../src/state";
+import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (...sources: CompletionSource[]) => (current = setup(union(basicSetup(), autocompletion({ sources }))));
@@ -107,7 +107,7 @@ test("keywords match at word starts, labels inside words", async () => {
 
 test("edits that keep the cursor in the query keep the list open", async () => {
   // edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite
-  const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
+  const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), ({ doc, h2, p }) => doc(h2("Plan"), p())));
   select(view.state.doc.content.size - 1);
   type("/h");
   await settle();
@@ -300,7 +300,7 @@ test("grid arrows move rows and options; list arrows move caret", async () => {
 test("an open list is announced and pointed at by the text", async () => {
   // while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on
   const { view, type, press, run } = editor(slash);
-  const region = document.querySelector("[data-slot=autocomplete-announcer]");
+  const region = document.querySelector("[data-slot=editor-announcer]");
   // On the page before any list opens, so a screen reader is listening when one does.
   expect(region?.getAttribute("role")).toBe("status");
   type("/h");
@@ -324,6 +324,7 @@ test("an open list is announced and pointed at by the text", async () => {
     expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-1");
     expect(region?.textContent).toBe("Heading 2, 2 of 2");
     press("Escape");
+    vi.advanceTimersByTime(150);
     expect(region?.textContent).toBe("");
     for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) expect(view.dom.hasAttribute(name)).toBe(false);
   } finally {
@@ -339,7 +340,7 @@ test("announcements are said in the editor's phrases", async () => {
   const { type, press, run } = (current = setup(
     union(basicSetup(), autocompletion({ sources: [slash] }), phrases.of({ "$1, $2 results": "$2 in $1", "$1, $2 of $3": "$1 ($2/$3)" })),
   ));
-  const said = () => document.querySelector("[data-slot=autocomplete-announcer]")?.textContent;
+  const said = () => document.querySelector("[data-slot=editor-announcer]")?.textContent;
   type("/h");
   await settle();
   vi.useFakeTimers();
@@ -476,7 +477,9 @@ test("no source is asked until a view owns the state", async () => {
 
 test.each(["view", "comment"] as const)("in the %s mode the slash menu does nothing", async (editorMode) => {
   // in the %s mode the slash menu neither opens nor inserts, and the text is unchanged
-  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), "<p></p>"));
+  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), ({ doc, p }) =>
+    doc(p()),
+  ));
   type("/h1");
   expect(autocompleteOf(view.state)).toBeNull();
   press("Enter");

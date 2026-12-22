@@ -1,7 +1,6 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { useRender } from "@base-ui/react/use-render";
-import { type Command, isActive, mode, toggleBlockType, toggleMark } from "@editor-components/core";
-import { isDOMElement } from "@editor-components/core/internal";
+import { type Command, isActive, mode, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
 import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";

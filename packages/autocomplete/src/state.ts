@@ -1,5 +1,4 @@
-import { Effect, type Filled, Facet } from "@editor-components/core";
-import { changedMapping, effectsIn } from "@editor-components/core/internal";
+import { Effect, type Filled, Facet, changedMapping, effectsIn } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";
@@ -395,7 +394,7 @@ type Config = Filled<Omit<AutocompleteOptions, "sources">>;
 const first = <T>(higher: T): T => higher;
 
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
-export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
+export const autocompleteConfig = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
   name: "autocompleteConfig",
   // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
   combine: (inputs) =>

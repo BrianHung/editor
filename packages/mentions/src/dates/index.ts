@@ -1,4 +1,4 @@
-import { plugins, union } from "@editor-components/core";
+import { plugin, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import {
   mentionLocale,
@@ -49,7 +49,7 @@ export interface DateMentionsOptions {
  */
 export function dateMentions({ locale }: DateMentionsOptions = {}) {
   return union(
-    plugins.of(datePickerPlugin()),
+    plugin.of(datePickerPlugin()),
     locale === undefined ? union() : mentionLocale.of(locale),
     blockType.of({
       id: "date",

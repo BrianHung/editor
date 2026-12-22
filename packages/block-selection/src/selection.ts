@@ -1,9 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark, PluginKey, type EditorState } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
-import { editorError } from "@editor-components/core/internal";
-import { Effect, phrase } from "@editor-components/core";
-import type { EditorView } from "prosemirror-view";
+import { announce, dispatchFilter, Effect, phrase, editorError } from "@editor-components/core";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;
@@ -152,25 +150,15 @@ export const key = new PluginKey<SelectionBookmark | null>("block-selection");
 /** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
 export const setBefore = Effect.define<SelectionBookmark | null>({ name: "setBefore", map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });
 
-const say = (state: EditorState, count: number) => (count === 1 ? phrase(state, "1 block selected") : phrase(state, "$1 blocks selected", count));
+const said = (state: EditorState, count: number) => (count === 1 ? phrase(state, "1 block selected") : phrase(state, "$1 blocks selected", count));
 
-/** A live region, out of sight, that says how many blocks are selected as the selection changes, in the editor's words. */
-export function announcer(view: EditorView) {
-  const doc = view.dom.ownerDocument;
-  const region = doc.createElement("div");
-  region.setAttribute("role", "status");
-  region.setAttribute("data-slot", "block-selection-announcer");
-  region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
-  doc.body.append(region);
-  let count = 0;
-  return {
-    update(view: EditorView) {
-      const { selection } = view.state;
-      const next = isBlockSelection(selection) ? selection.blocks.length : 0;
-      if (next === count) return;
-      count = next;
-      region.textContent = next ? say(view.state, next) : "";
-    },
-    destroy: () => region.remove(),
-  };
-}
+const blocksIn = (selection: Selection) => (isBlockSelection(selection) ? selection.blocks.length : 0);
+
+/**
+ * A transaction that changes how many blocks are selected says the new count (`announce`), in the
+ * editor's words, and one that leaves the blocks clears it.
+ */
+export const announceCount = dispatchFilter.of((tr, state) => {
+  const count = blocksIn(tr.selection);
+  return count !== blocksIn(state.selection) ? Effect.add(tr, announce.of(count ? said(state, count) : "")) : tr;
+});

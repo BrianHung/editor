@@ -1,5 +1,17 @@
-import { type Command, indent, keymap, nodeSpecs, nodeViews, outdent, plugins, Prec, union } from "@editor-components/core";
-import { arrowIsForward, isDOMElement, insertParagraph } from "@editor-components/core/internal";
+import {
+  type Command,
+  indent,
+  keymap,
+  nodeSpecs,
+  nodeViews,
+  outdent,
+  plugin,
+  Prec,
+  union,
+  arrowIsForward,
+  isDOMElement,
+  insertParagraph,
+} from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection, type Transaction, type EditorState } from "prosemirror-state";
@@ -328,14 +340,14 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
     resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
     Prec.high(
       union(
-        resizable ? plugins.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
+        resizable ? plugin.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         // A table selected whole is a block (the block handle selects it so), not all its cells.
-        plugins.of(tableEditing({ allowTableNodeSelection: true })),
-        plugins.of(selectionEdges),
-        plugins.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
-        plugins.of(previewPlugin),
-        indent.handlers.of(tabAddingRows),
-        outdent.handlers.of(goToNextCell(-1)),
+        plugin.of(tableEditing({ allowTableNodeSelection: true })),
+        plugin.of(selectionEdges),
+        plugin.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
+        plugin.of(previewPlugin),
+        indent.handler.of(tabAddingRows),
+        outdent.handler.of(goToNextCell(-1)),
         keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
         keymap.of({ ArrowDown: arrowOut("down"), ArrowLeft: arrowOut("left"), ArrowRight: arrowOut("right") }),
       ),

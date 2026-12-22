@@ -10,7 +10,7 @@ import { outdentList } from "../src/flat-list";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(flatListSetup(), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(flatListSetup(), content));
 afterEach(() => current?.destroy());
 
 /** The document as an outline: each list item by its kind (`task[x]` when ticked), its text, and what it holds. */
@@ -212,7 +212,7 @@ describe("flat list keys", () => {
 
   test("folds in one transaction apply in order", () => {
     // folds in one transaction apply in order: two of one toggle leave it open, one each folds both
-    const { press, type, view, run } = page("<p></p>");
+    const { press, type, view, run } = page(({ doc, p }) => doc(p()));
     type("> one");
     press("Enter");
     type("inside");

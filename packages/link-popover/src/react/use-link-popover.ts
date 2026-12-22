@@ -1,5 +1,4 @@
-import { indent, Prec } from "@editor-components/core";
-import { editorError, isDOMNode, isDOMElement } from "@editor-components/core/internal";
+import { indent, Prec, editorError, isDOMNode, isDOMElement } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { linkPopover, linkPopoverOf, type LinkPreviewTarget } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";
@@ -245,7 +244,7 @@ function useTabIntoPopover(viewing: boolean, popover: RefObject<HTMLElement | nu
     useMemo(
       () =>
         Prec.highest(
-          indent.handlers.of(() => {
+          indent.handler.of(() => {
             const now = latest.current;
             const first = now.viewing ? now.popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
             first?.focus();

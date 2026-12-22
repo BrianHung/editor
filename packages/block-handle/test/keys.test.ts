@@ -1,6 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 import { Command, createState, Effect, type Extension, union } from "@editor-components/core";
-import { dispatchTransaction } from "@editor-components/core/binding";
-import { remoteEffect } from "@editor-components/core/internal";
+import { dispatchTransaction, remoteEffect } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
@@ -93,7 +93,7 @@ test("each of a transaction's effects is read in order", async () => {
 test("two editors keep their own hovered block and menu", async () => {
   const extension = union(basicSetup(), blockHandle());
   const a = mount(extension, "<p>one</p><p>two</p>", 2);
-  const b = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>one</p><p>two</p>" }), dispatchTransaction });
+  const b = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("one"), p("two"))), dispatchTransaction });
   await point(a, 6);
   blockHandle.openMenuAtPointer(b.state, b.dispatch);
   expect([blockHandle.hoverOf(a)?.get(), blockHandle.hoverOf(b)?.get()]).toEqual([5, null]);

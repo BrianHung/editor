@@ -1,5 +1,4 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -10,6 +9,7 @@ import { afterEach, expect, test } from "vitest";
 import { type MathEditMode, math as mathCommands } from "../src";
 import { math, MathEditor, useMathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
+import { remoteEffect } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 
@@ -95,7 +95,7 @@ test("the popover edits, previews and closes on Enter", async () => {
   expect(input().value).toBe("x");
   await act(async () => void fireEvent.change(input(), { target: { value: "\\frac{" } }));
   expect(inline().hasAttribute("data-invalid")).toBe(true);
-  expect(screen.getByRole("status").textContent).toMatch(/KaTeX parse error/);
+  expect(document.querySelector("[data-slot=math-editor-error]")?.textContent).toMatch(/KaTeX parse error/);
   expect(input().getAttribute("aria-invalid")).toBe("true");
   await act(async () => void fireEvent.change(input(), { target: { value: "\\frac{1}{2}" } }));
   expect(part(inline(), "render").querySelector(".mfrac")).not.toBeNull();

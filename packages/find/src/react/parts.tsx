@@ -1,7 +1,6 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
-import { type Command, keymap, Prec } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { announce, type Command, Effect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
 import { type FindOptions, find as search } from "@editor-components/find";
 import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, useMergedRef, usePhrase } from "@editor-components/react";
@@ -18,7 +17,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useRef,
 } from "react";
 import { focusField, type UseFind } from "./use-find";
 
@@ -67,19 +66,6 @@ export interface RootProps extends useRender.ComponentProps<"div"> {
   children?: ReactNode | undefined;
 }
 
-/** Hidden from the eye, not from a screen reader. */
-const visuallyHidden = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  margin: -1,
-  padding: 0,
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;
-
 /**
  * A find bar: a search landmark holding the replacement text and announcing the count, with
  * `data-open`, `data-empty` and `data-invalid`. F6 moves focus between the text and the open bar,
@@ -112,15 +98,19 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     ),
   );
 
-  // Say the count once typing pauses, rather than after every letter.
-  const count = find.open ? countText(find, say) : "";
-  const [announced, setAnnounced] = useState("");
-  useEffect(() => {
-    const timer = setTimeout(() => setAnnounced(count), 300);
-    return () => clearTimeout(timer);
-  }, [count]);
-
   const view = useEditorView();
+  // The count, said once typing pauses rather than after every letter (`announce`), and cleared as find closes.
+  const count = find.open ? countText(find, say) : "";
+  const said = useRef("");
+  useEffect(() => {
+    if (!view || count === said.current) return;
+    const timer = setTimeout(() => {
+      said.current = count;
+      if (!view.isDestroyed) view.dispatch(skipHistory(Effect.add(view.state.tr, announce.of(count))));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [count, view]);
+
   const handle = keyHandler({
     Escape: () => find.close(),
     F6: () => view?.focus(),
@@ -140,14 +130,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
       onKeyDown: fieldKeyDown(onKeyDown, (e: KeyboardEvent<HTMLDivElement>) => {
         if (handle(view, e)) e.preventDefault();
       }),
-      children: (
-        <>
-          {children}
-          <span aria-live="polite" style={visuallyHidden}>
-            {announced}
-          </span>
-        </>
-      ),
+      children,
     },
   });
   return <FindContext.Provider value={context}>{element}</FindContext.Provider>;

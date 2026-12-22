@@ -17,8 +17,8 @@ export const WIKI = "text/x-wiki";
 
 export const wikiPaste = () =>
   union(
-    clipboard.blockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
-    clipboard.sourceReaders.of({
+    clipboard.blockParser.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
+    clipboard.sourceReader.of({
       source: "wiki",
       type: WIKI,
       toHTML(data, doc, state) {

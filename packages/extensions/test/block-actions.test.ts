@@ -15,7 +15,7 @@ import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(basicSetup(), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(basicSetup(), content));
 afterEach(() => current?.destroy());
 
 const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
@@ -40,7 +40,7 @@ const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.conten
 
 describe("moving blocks from the keyboard", () => {
   test("⌘⇧↑ and ⌘⇧↓ move the cursor's block", () => {
-    const { view, press, select } = page("<p>one</p><p>two</p><p>three</p>");
+    const { view, press, select } = page(({ doc, p }) => doc(p("one"), p("two"), p("three")));
     select(8); // "tw|o"
     expect(press("Mod-Shift-ArrowUp")).toBe(true);
     expect(blocks(view).slice(0, 3)).toEqual(["two", "one", "three"]);
@@ -63,16 +63,15 @@ describe("moving blocks from the keyboard", () => {
   });
 
   test("a selection across blocks moves them together", () => {
-    const { view, press, select } = page("<p>one</p><p>two</p><p>three</p>");
+    const { view, press, select } = page(({ doc, p }) => doc(p("one"), p("two"), p("three")));
     select(2, 8);
     press("Mod-Shift-ArrowDown");
     expect(blocks(view).slice(0, 3)).toEqual(["three", "one", "two"]);
   });
 
   test("table cells don't move or duplicate as blocks", () => {
-    const { view, press, select } = (current = setup(
-      union(basicSetup(), table()),
-      "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>",
+    const { view, press, select } = (current = setup(union(basicSetup(), table()), ({ doc, table, td, tr }) =>
+      doc(table(tr(td("a"), td("b")), tr(td("c"), td("d")))),
     ));
     const before = view.state.doc.toString();
     select(posOf(view, "b"));
@@ -105,7 +104,7 @@ describe("moving blocks from the keyboard", () => {
 
 describe("duplicating and deleting blocks", () => {
   test("⌘D duplicates the block below in one undo step", () => {
-    const { view, press, select } = page("<h2>Title</h2><p>after</p>");
+    const { view, press, select } = page(({ doc, h2, p }) => doc(h2("Title"), p("after")));
     select(3);
     press("Mod-d");
     expect(view.state.doc.child(1).type.name).toBe("heading");
@@ -115,7 +114,7 @@ describe("duplicating and deleting blocks", () => {
   });
 
   test("blockActions.remove removes the block and keeps a cursor", () => {
-    const { view, run, select } = page("<p>one</p><p>two</p>");
+    const { view, run, select } = page(({ doc, p }) => doc(p("one"), p("two")));
     select(7);
     run(blockActions.remove);
     expect(blocks(view)).toEqual(["one"]);
@@ -160,7 +159,7 @@ class Span extends Selection {
 }
 
 test("moving a block keeps any selection on it", () => {
-  const { view, run } = page("<p>one</p><p>two</p>");
+  const { view, run } = page(({ doc, p }) => doc(p("one"), p("two")));
   view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(1), view.state.doc.resolve(3))));
   run(blockActions.moveDown);
   expect(blocks(view)).toEqual(["two", "one"]);
@@ -171,7 +170,7 @@ test("moving a block keeps any selection on it", () => {
 describe("colors", () => {
   test("text color and background are set and read apart", () => {
     // text color and background are set apart, by a palette's name or a CSS color, and read back
-    const { view, run, select, press } = page("<p>hello</p>");
+    const { view, run, select, press } = page(({ doc, p }) => doc(p("hello")));
     select(1, 6);
     run(color.set("red"));
     press("Mod-Shift-h");
@@ -192,7 +191,7 @@ describe("colors", () => {
   });
 
   test("inline code, which excludes every other mark, takes no color", () => {
-    const { view, select } = page("<p><code>hello</code></p>");
+    const { view, select } = page(({ code, doc, p }) => doc(p(code("hello"))));
     select(1, 6);
     expect(color.set("red")(view.state)).toBe(false);
     select(3);
@@ -202,7 +201,7 @@ describe("colors", () => {
   test("a palette is CSS for both schemes, and HTML for one", () => {
     const palette = { red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } };
     expect(color.paletteCSS(palette, ".app")).toBe(".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: light-dark(#fdebec, #522e2a);\n}\n");
-    const { view, run, select } = page("<p>hi</p>");
+    const { view, run, select } = page(({ doc, p }) => doc(p("hi")));
     select(1, 3);
     run(color.setBackground("red"));
     const html = htmlOf(view.state.doc, { serializer: color.serializer(view.state.schema, { palette, scheme: "dark" }) });
@@ -211,7 +210,7 @@ describe("colors", () => {
   });
 
   test("blocks given colors keep them beside their other styles", () => {
-    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p>");
+    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), ({ doc, p }) => doc(p("x")));
     current.run(textAlign.set("center"));
     current.run(color.setBlock({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
@@ -226,7 +225,7 @@ describe("colors", () => {
   test("a palette's HTML writes block and mark colors", () => {
     // a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
-    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
+    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), ({ doc, p }) => doc(p("x"), p("y")));
     current.run(textAlign.set("center"));
     current.run(color.setBlock({ background: "gray" }));
     current.select(4, 5);
@@ -241,7 +240,7 @@ describe("colors", () => {
   });
 
   test("subscript and superscript replace each other", () => {
-    const { view, select, press } = page("<p>x2</p>");
+    const { view, select, press } = page(({ doc, p }) => doc(p("x2")));
     select(2, 3);
     press("Mod-.");
     press("Mod-,");
@@ -263,7 +262,7 @@ describe("alignment", () => {
 
 describe("the selection while focus is elsewhere", () => {
   test("shaded after blur, not while focused", () => {
-    const { view, select } = page("<p>hello</p>");
+    const { view, select } = page(({ doc, p }) => doc(p("hello")));
     select(1, 6);
     view.dom.dispatchEvent(new FocusEvent("focus"));
     expect(view.dom.querySelector("[data-inactive-selection]")).toBeNull();

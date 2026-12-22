@@ -1,6 +1,5 @@
-import { type Command, correction, Effect } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedRanges, isUndoRedo, skipHistory } from "@editor-components/core/internal";
+import { type Command, correction, Effect, changedRanges, skipHistory } from "@editor-components/core";
+import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside, rowAt, type ColumnDrop, findColumnDrop, columnListDepth, columnWidthOf } from "./commands";

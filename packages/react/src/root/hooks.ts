@@ -1,6 +1,16 @@
-import { type Compartment, type Content, type DiagnosticCode, type EditorMode, type Extension, parseContent, setMode, union } from "@editor-components/core";
+import {
+  type Compartment,
+  type Content,
+  type DiagnosticCode,
+  type EditorMode,
+  type Extension,
+  parseContent,
+  setMode,
+  union,
+  changedMapping,
+  logWarning,
+} from "@editor-components/core";
 import { filterDispatch, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
-import { changedMapping, logWarning } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

@@ -1,7 +1,7 @@
 import { type EditorState, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { createState, nodeSpecs, plugins, requestMeasure, union, ViewPlugin } from "../src";
+import { createState, nodeSpecs, plugin, requestMeasure, union, ViewPlugin } from "../src";
 
 const nodes = nodeSpecs.of({
   doc: { content: "paragraph+" },
@@ -22,10 +22,10 @@ class Counter {
 }
 
 const counter = ViewPlugin.define("counter", () => new Counter());
-const plugin = new Plugin({ view: counter.view });
+const counted = new Plugin({ view: counter.view });
 
 function view() {
-  return new EditorView(document.createElement("div"), { state: createState(union(nodes, plugins.of(plugin))) });
+  return new EditorView(document.createElement("div"), { state: createState(union(nodes, plugin.of(counted))) });
 }
 
 test("each editor has its own instance, reached from its view", () => {
@@ -73,7 +73,7 @@ test("asked before its view exists, the instance is there", () => {
       return {};
     },
   });
-  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, plugins.of([asks, plugin]))) });
+  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, plugin.of([asks, counted]))) });
   expect(early).toBeInstanceOf(Counter);
   expect(counter.get(v)).toBe(early);
   v.dispatch(v.state.tr.insertText("a"));
@@ -106,7 +106,7 @@ test("a remounted view gets a new instance", () => {
 });
 
 test("a plugin passed to the view directly is found", () => {
-  const v = new EditorView(document.createElement("div"), { state: createState(nodes), plugins: [plugin] });
+  const v = new EditorView(document.createElement("div"), { state: createState(nodes), plugins: [counted] });
   const own = counter.get(v);
   expect(own).toBeInstanceOf(Counter);
   v.dispatch(v.state.tr.insertText("a"));

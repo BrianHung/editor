@@ -1,7 +1,7 @@
 import { mode, requestMeasure, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { suggestions } from "@editor-components/review";
-import { collabPeers, setup, tagged, type Tagged } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { find, findOf } from "../src";
@@ -9,7 +9,7 @@ import { find, findOf } from "../src";
 const b = tagged(union(basicSetup(), find()));
 
 let current: ReturnType<typeof setup> | undefined;
-const editor = (content: string | Tagged) => (current = setup(union(basicSetup(), find()), content));
+const editor = (content: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), find()), content));
 afterEach(() => current?.destroy());
 
 /** The text of each match, and of the current one. */
@@ -95,7 +95,7 @@ test("matches follow edits, and replacing selects the next", () => {
 
 test("peer edits move matches and keep the current one", () => {
   // another peer's edit moves the matches with the text, and the current match stays current
-  const { peers, sync } = collabPeers("<p>one fish, two fish</p>", {
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("one fish, two fish")), {
     ada: union(basicSetup(), find()),
     bob: union(basicSetup(), find()),
   });
@@ -138,7 +138,7 @@ test("a match scrolls clear of the scroller's padding", () => {
 
 test("in suggest mode a replaced match is struck and skipped", () => {
   // in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on
-  current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), "<p>cat cat</p>");
+  current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), ({ doc, p }) => doc(p("cat cat")));
   const { run, view } = current;
   run(find.openWith("cat"));
   run(find.setReplacement("dog"));

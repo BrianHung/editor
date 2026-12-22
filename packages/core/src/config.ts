@@ -14,7 +14,7 @@ import {
 import { type Command, EditorState, Plugin, type PluginKey, type Transaction, Selection } from "prosemirror-state";
 import type { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { correctionsAfter, measureCycle, transactionLog } from "./view";
+import { announcements, correctionsAfter, measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./commands";
 import { assertIn, schemaOf } from "./schema";
@@ -47,7 +47,7 @@ import {
 export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
 
 /** ProseMirror plugins, highest precedence first. */
-export const plugins = Facet.define<PluginSource>({ name: "plugins" });
+export const plugin = Facet.define<PluginSource>({ name: "plugin" });
 
 /** Node views by node name, as ProseMirror's `nodeViews` prop. A node's highest view or component draws it. */
 export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews", static: true });
@@ -66,9 +66,9 @@ export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState)
 export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
 
 /** Marks, by name, that every node holding blocks allows as node marks. */
-export const blockMarks = Facet.define<readonly string[], readonly string[]>({
+export const blockMark = Facet.define<readonly string[], readonly string[]>({
   combine: (lists) => [...new Set(lists.flat())],
-  name: "blockMarks",
+  name: "blockMark",
   static: true,
 });
 
@@ -377,7 +377,7 @@ export function resolveExtension(
   // Keys a keymap bound to `null`, which no lower keymap gets.
   const unbound = new Set<string>();
   for (const part of parts) {
-    if (isInput(part, plugins)) {
+    if (isInput(part, plugin)) {
       const source = part.value;
       pluginList.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? make(part, source) : source].flat()));
     } else if (isInput(part, keymap)) {
@@ -403,7 +403,7 @@ export function resolveExtension(
   if (rulesPlugin) pluginList.splice(rulesAt, 0, rulesPlugin.plugin);
   const viewsPlugin = resolveViews(old?.viewsPlugin ?? null, views);
   if (viewsPlugin) pluginList.push(viewsPlugin.plugin);
-  pluginList.push(clickCount, transactionLog, measureCycle);
+  pluginList.push(clickCount, transactionLog, measureCycle, announcements);
   const components = resolveComponents(old?.components, nodeComponentList, markComponentList);
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
   const built = configuration(
@@ -523,17 +523,17 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
 const byNameFacets: ReadonlySet<Facet<unknown, unknown>> = new Set<Facet<never, unknown>>([nodeSpecs, markSpecs, nodeComponents, markComponents]);
 
 /** The facets whose parts the configuration makes into plugins itself, so their computed inputs are computed there. */
-const madeFacets: ReadonlySet<Facet<unknown, unknown>> = new Set<Facet<never, unknown>>([plugins, keymap, inputRule]);
+const madeFacets: ReadonlySet<Facet<unknown, unknown>> = new Set<Facet<never, unknown>>([plugin, keymap, inputRule]);
 
 /** The facets whose inputs only a new configuration applies. */
 const builtinFacets: readonly Facet<never, unknown>[] = [
   nodeSpecs,
   markSpecs,
   nodeAttr,
-  blockMarks,
+  blockMark,
   dispatchFilter,
   correction,
-  plugins,
+  plugin,
   keymap,
   inputRule,
   nodeViews,

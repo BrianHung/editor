@@ -25,7 +25,7 @@ test("a remote whole-document change redraws the highlight", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>ab ab</p>", { a: ext, b: ext }, { wholeDocument: true });
+  } = collabPeers(({ doc, p }) => doc(p("ab ab")), { a: ext, b: ext }, { wholeDocument: true });
   // A comment on the first "ab".
   a!.edit((s) => addEffectsOf(s));
   function addEffectsOf(s: EditorState) {

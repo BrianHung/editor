@@ -1,6 +1,5 @@
-import { type Extension, plugins, union } from "@editor-components/core";
+import { type Extension, plugin, union, skipsHistory } from "@editor-components/core";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
-import { skipsHistory } from "@editor-components/core/internal";
 
 import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
 import {
@@ -79,10 +78,10 @@ function historyAware<D extends LoroDoc>(doc: D) {
  * writes a node's attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`).
  */
 export function loroSync(options: LoroSyncPluginProps): Extension {
-  const { doc, plugin } = historyAware(options.doc);
+  const { doc, plugin: undoTracker } = historyAware(options.doc);
   return union(
     nodeMarksAsAttrs(),
-    plugins.of([plugin, LoroSyncPlugin({ ...options, doc })]),
+    plugin.of([undoTracker, LoroSyncPlugin({ ...options, doc })]),
     bindingTransactions(
       (tr) => {
         const type = tr.getMeta(loroSyncPluginKey)?.type;
@@ -177,6 +176,6 @@ export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: Lor
 
   return union(
     cursorsWith(() => activity),
-    plugins.of([cursors, presence]),
+    plugin.of([cursors, presence]),
   );
 }

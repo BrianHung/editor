@@ -1,10 +1,24 @@
-import { Effect, type Extension, Facet, facetValue, mode, transactionListener, ViewPlugin } from "@editor-components/core";
-import { editorError, mapPosOrNull, randomId, skipHistory, changedMapping, changedRanges, effectsIn } from "@editor-components/core/internal";
+import {
+  Effect,
+  type Extension,
+  Facet,
+  facetValue,
+  mode,
+  transactionListener,
+  ViewPlugin,
+  editorError,
+  mapPosOrNull,
+  randomId,
+  skipHistory,
+  changedMapping,
+  changedRanges,
+  effectsIn,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction, NodeSelection, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { givingWay, mediaAt, mediaInsertPoint, placeMedia, insertMedia } from "./commands";
-import { mediaAttrsOf, optionalTextAttr, type MediaBlockSpec, type MediaSize, mediaSpec, specFor, isMedia, textAttr, mediaBlocks } from "./schema";
+import { mediaAttrsOf, optionalTextAttr, type MediaBlockSpec, type MediaSize, mediaSpec, specFor, isMedia, textAttr, mediaBlockFacet } from "./schema";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedNodes } from "@editor-components/extensions/changes";
 
@@ -36,7 +50,7 @@ function pastedURL(data: DataTransfer | null): string | null {
  */
 export function pasteMediaURL(view: EditorView, url: string): boolean {
   if (!onEmptyLine(view.state)) return false;
-  const specs = facetValue(view.state, mediaBlocks);
+  const specs = facetValue(view.state, mediaBlockFacet);
   const file = specs.find((spec) => spec.fileURL?.(url));
   if (file && insertMedia(file.name, { [file.source ?? "src"]: url })(view.state, view.dispatch)) return true;
   return specs.some((spec) => spec.pasteLink?.(view, url));
@@ -520,7 +534,7 @@ export interface MediaUploadOptions {
 export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const appUpload: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
+const mediaUploadFacet: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });
@@ -530,7 +544,7 @@ const appUpload: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<Medi
  * its own: `mediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
  * Without one, files become `data:` URLs.
  */
-export const mediaUpload = (upload: MediaUpload): Extension => appUpload.of(upload);
+export const mediaUpload = (upload: MediaUpload): Extension => mediaUploadFacet.of(upload);
 
 /** A file as a `data:` URL: the upload when the app has none. */
 const readAsDataURL: MediaUpload = (file, { signal }) =>
@@ -550,7 +564,7 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
   });
 
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
-export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, appUpload) ?? readAsDataURL;
+export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, mediaUploadFacet) ?? readAsDataURL;
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for

@@ -1,8 +1,8 @@
-import { Command, createState, mode, union } from "@editor-components/core";
+import { Command, mode, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { TextSelection } from "prosemirror-state";
 import { basicSetup } from "@editor-components/basic";
-import { collabPeers } from "@editor-components/test-utils";
+import { collabPeers, stateOf } from "@editor-components/test-utils";
 import { redo, undo } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -14,7 +14,7 @@ afterEach(() => view?.destroy());
 // "<p>hello world</p>": h is at 1, the space at 6, w at 7.
 function setup(onChange?: (comments: readonly CommentRange[]) => void) {
   const extension = union(basicSetup(), comments({ onChange }));
-  view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello world</p>" }), dispatchTransaction });
+  view = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("hello world"))), dispatchTransaction });
   return (command: ReturnType<typeof comments.add>) => command(view.state, view.dispatch);
 }
 
@@ -95,7 +95,7 @@ test("overlapping comments split; a click picks the shortest", () => {
 test("with two peers, only the editing peer reports anchors", () => {
   // with two peers, an edit moves the anchors on both, and only the peer that made it reports them
   const reports = { ada: vi.fn(), bob: vi.fn() };
-  const { peers, sync } = collabPeers("<p>hello world</p>", {
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("hello world")), {
     ada: union(basicSetup(), comments({ onChange: reports.ada })),
     bob: union(basicSetup(), comments({ onChange: reports.bob })),
   });
@@ -124,7 +124,7 @@ test("with two peers, only the editing peer reports anchors", () => {
 test("whole-document replacement keeps every anchor", () => {
   // a binding that replaces the whole document on each remote change (y-prosemirror) keeps every anchor on its text
   const { peers, sync } = collabPeers(
-    "<p>hello world</p><p>second line</p>",
+    ({ doc, p }) => doc(p("hello world"), p("second line")),
     { ada: union(basicSetup(), comments()), bob: union(basicSetup(), comments()) },
     { wholeDocument: true },
   );
@@ -161,7 +161,7 @@ test("whole-document replacement keeps every anchor", () => {
 test("far-apart edits in one replace keep every anchor", () => {
   // two edits far apart that arrive in one whole-document replace (a batch, a reconnect) keep every anchor between them
   const { peers, sync } = collabPeers(
-    "<p>first</p><p>hello world</p><p>second line</p><p>last</p>",
+    ({ doc, p }) => doc(p("first"), p("hello world"), p("second line"), p("last")),
     { ada: union(basicSetup(), comments()), bob: union(basicSetup(), comments()) },
     { wholeDocument: true },
   );
@@ -186,7 +186,7 @@ test("far-apart edits in one replace keep every anchor", () => {
 test("each local change is reported once, peer changes never", () => {
   // each change made here is reported once, when the view is shown several at once, and another peer's never
   const reports = { ada: vi.fn(), bob: vi.fn() };
-  const { peers, sync } = collabPeers("<p>hello world</p>", {
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("hello world")), {
     ada: union(basicSetup(), comments({ onChange: reports.ada })),
     bob: union(basicSetup(), comments({ onChange: reports.bob })),
   });
@@ -211,7 +211,7 @@ test("each local change is reported once, peer changes never", () => {
 
 test("comment mode adds, replies and resolves without editing", () => {
   // in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it
-  const { peers, sync } = collabPeers("<p>hello world</p>", {
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("hello world")), {
     ada: union(basicSetup(), mode({ mode: "edit" })),
     bo: union(basicSetup(), comments(), mode({ mode: "comment" })),
   });

@@ -28,7 +28,7 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 /** A basic page with `html`, the cursor in the text `at`. */
-function page(html: string, at = "x", extension = basicSetup()) {
+function page(html: Parameters<typeof setup>[1], at = "x", extension = basicSetup()) {
   current = setup(extension, html);
   const { view, select } = current;
   let found = -1;
@@ -41,7 +41,7 @@ function page(html: string, at = "x", extension = basicSetup()) {
 
 describe("blockTypes", () => {
   test("each extension adds its own kinds of block", () => {
-    const { view } = page("<p>x</p>");
+    const { view } = page(({ doc, p }) => doc(p("x")));
     const ids = blockTypesOf(view.state).map((type) => type.id);
     expect(ids).toEqual(expect.arrayContaining(["text", "heading-1", "heading-4", "bulleted-list", "to-do-list", "toggle-list", "quote", "code", "divider"]));
     expect(ids).not.toContain("heading-5");
@@ -49,7 +49,7 @@ describe("blockTypes", () => {
   });
 
   test("a flat list's kinds have the same ids as nested lists'", () => {
-    const { view } = page("<p>x</p>", "x", flatListSetup());
+    const { view } = page(({ doc, p }) => doc(p("x")), "x", flatListSetup());
     const lists = blockTypesOf(view.state).filter((type) => type.group === "list");
     expect(lists.map((type) => [type.id, type.node, type.attrs])).toEqual([
       ["bulleted-list", "list", { kind: "bullet" }],
@@ -61,7 +61,7 @@ describe("blockTypes", () => {
 
   test("every kind names its node and distinguishing attrs", () => {
     // every kind names the node it makes, and the attributes that tell it from others of that node
-    const { view } = page("<p>x</p>");
+    const { view } = page(({ doc, p }) => doc(p("x")));
     const types = blockTypesOf(view.state);
     for (const type of types) expect(type.node && view.state.schema.nodes[type.node]).toBeTruthy();
     expect(types.filter((type) => type.node === "heading").map((type) => type.attrs)).toEqual([{ level: 1 }, { level: 2 }, { level: 3 }, { level: 4 }]);

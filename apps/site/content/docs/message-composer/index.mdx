@@ -380,7 +380,7 @@ const extension = union(composer(), composer.sendRule.of((state) => (state.doc.t
 
 A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.canSend` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
 
-`composer.send.keyHandlers.of(fn)` gives the send key another meaning, which the button ignores. With `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
+`composer.send.keyHandler.of(fn)` gives the send key another meaning, which the button ignores. With `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
 ### In an editor of yours
 

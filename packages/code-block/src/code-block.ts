@@ -8,14 +8,21 @@ import {
   isActive,
   nodeSpecs,
   outdent,
-  plugins,
+  plugin,
   Prec,
   union,
   keymap,
   Effect,
   attrsReader,
+  isInCode,
+  pasteOneLine,
+  sameFor,
+  insertParagraph,
+  changedMapping,
+  mapPosOrNull,
+  skipHistory,
+  textSlice,
 } from "@editor-components/core";
-import { isInCode, pasteOneLine, sameFor, insertParagraph, changedMapping, mapPosOrNull, skipHistory, textSlice } from "@editor-components/core/internal";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
@@ -460,9 +467,9 @@ function toggleWrap(pos?: number): Command {
  * always a new line: `union(codeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`.
  */
 
-const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handlers.of(leaveCodeAfterBlankLines));
+const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handler.of(leaveCodeAfterBlankLines));
 
-const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handlers.of(leaveCodeAfterFence));
+const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handler.of(leaveCodeAfterFence));
 
 const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });
 
@@ -717,8 +724,8 @@ export interface CodeBlockOptions {
 }
 
 // Made once (for each option they take), so the feature added twice adds the same parts.
-const languageMenu = plugins.of(languageMenuPlugin());
-const vscodePaste = sameFor((pasteFromEditor: NonNullable<CodeBlockOptions["pasteFromEditor"]>) => plugins.of(vscodePastePlugin(pasteFromEditor)));
+const languageMenu = plugin.of(languageMenuPlugin());
+const vscodePaste = sameFor((pasteFromEditor: NonNullable<CodeBlockOptions["pasteFromEditor"]>) => plugin.of(vscodePastePlugin(pasteFromEditor)));
 let madeCaptions: Extension | undefined;
 
 /**
@@ -741,15 +748,15 @@ export function codeBlock({
     nodeSpecs.of({ code_block: codeBlockSpec }),
     blockWidth({ type: "code_block" }),
     captionNodes,
-    !indentUnit ? union() : union(indent.handlers.of(indentCodeWith(indentUnit)), outdent.handlers.of(outdentCodeWith(indentUnit))),
-    enter.handlers.of(newlineKeepingIndent),
-    deleteBackward.handlers.of(codeBlockToParagraph),
-    setCodeBlock.handlers.of(makeCodeBlock),
-    exitCodeBlock.handlers.of(exitCode),
+    !indentUnit ? union() : union(indent.handler.of(indentCodeWith(indentUnit)), outdent.handler.of(outdentCodeWith(indentUnit))),
+    enter.handler.of(newlineKeepingIndent),
+    deleteBackward.handler.of(codeBlockToParagraph),
+    setCodeBlock.handler.of(makeCodeBlock),
+    exitCodeBlock.handler.of(exitCode),
     languageMenu,
     fenceOn === "backticks"
       ? inputRule.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
-      : enter.handlers.of(fenceOnEnter(language, lineAfterFence)),
+      : enter.handler.of(fenceOnEnter(language, lineAfterFence)),
     fenceOn === "space"
       ? inputRule.of(
           () =>
@@ -781,18 +788,18 @@ export function codeBlock({
 function captionParts(): Extension {
   return (madeCaptions ??= union(
     nodeSpecs.of({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
-    plugins.of(
+    plugin.of(
       new Plugin({
         props: { handlePaste: (view, _event, slice) => view.state.selection.$from.parent.type.name === "code_caption" && pasteOneLine(view, slice) },
       }),
     ),
     blockWidth({ type: "code_figure" }),
-    enter.handlers.of(leaveCodeCaption),
-    deleteBackward.handlers.of(deleteCodeCaptionBackward),
+    enter.handler.of(leaveCodeCaption),
+    deleteBackward.handler.of(deleteCodeCaptionBackward),
     // Before the code's own ⌘Enter, which would leave the code for a line inside the figure.
-    Prec.high(exitCodeBlock.handlers.of(exitCodeFigure)),
-    toggleCodeCaption.handlers.of(toggleSelectedCodeCaption),
-    exitCodeCaption.handlers.of(leaveCaptionToCode),
+    Prec.high(exitCodeBlock.handler.of(exitCodeFigure)),
+    toggleCodeCaption.handler.of(toggleSelectedCodeCaption),
+    exitCodeCaption.handler.of(leaveCaptionToCode),
   ));
 }
 

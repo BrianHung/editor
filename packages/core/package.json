@@ -36,11 +36,6 @@
       "types": "./dist/binding.d.ts",
       "default": "./dist/binding.js"
     },
-    "./internal": {
-      "@editor-components/source": "./src/internal.ts",
-      "types": "./dist/internal.d.ts",
-      "default": "./dist/internal.js"
-    },
     "./serialize": {
       "@editor-components/source": "./src/serialize.ts",
       "types": "./dist/serialize.d.ts",
@@ -49,7 +44,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsup",
+    "build": "rm -rf dist .types && tsup && tsc -p tsconfig.types.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build"

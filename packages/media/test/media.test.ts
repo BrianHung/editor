@@ -33,7 +33,7 @@ const audio = nodeSpecs.of({
 const page = (upload: MediaUpload, measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) =>
   (current = setup(
     union(basicSetup(), audio, mediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure })),
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
   ));
 
 test("a custom media node opens and closes its picker", () => {
@@ -123,7 +123,7 @@ test("naturalWidth keeps shape and no width", async () => {
         naturalWidth: true,
       }),
     ),
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
   ));
   select(1);
   run(mediaBlock.insert("audio"));
@@ -151,7 +151,7 @@ test("a link on an empty line becomes a file block", () => {
         pasteLink: (view, url) => mediaBlock.insert("card", { url })(view.state, view.dispatch),
       }),
     ),
-    "<p></p><p>text</p>",
+    ({ doc, p }) => doc(p(), p("text")),
   ));
   const paste = (text: string) =>
     view.someProp("handlePaste", (f) =>

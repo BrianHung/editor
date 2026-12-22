@@ -7,7 +7,7 @@ import { useEmojiLabels, useEmojiStore } from "emoji-components";
 import type { EditorState } from "prosemirror-state";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo, useEffect, useSyncExternalStore } from "react";
 import { type EmojiCompletion, emoji, type EmojiCompletionsOptions } from "@editor-components/emoji";
-import { emojiStoreOf, emojiConfig, suppliedStore, completionOptions, emojiCompletionsEnabled, emojiCompletionSource, listOptions } from "#internal";
+import { emojiStoreOf, emojiConfig, suppliedStore, emojiCompletionConfig, emojiCompletionsEnabled, emojiCompletionSource, listOptions } from "#internal";
 import { facetValue } from "@editor-components/core";
 
 /**
@@ -270,7 +270,7 @@ export function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }
   useEditorEmojiStore();
   useCompartment(
     listOptions,
-    useMemo(() => completionOptions.of({ limit, minQuery, matchBy, rank, keywords }), [limit, minQuery, matchBy, rank, keywords]),
+    useMemo(() => emojiCompletionConfig.of({ limit, minQuery, matchBy, rank, keywords }), [limit, minQuery, matchBy, rank, keywords]),
   );
   useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
 }

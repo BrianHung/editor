@@ -1,5 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
-import { createState, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Slice } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -16,7 +17,7 @@ const ids = (state: EditorState) => {
 
 test("pasting a block keeps the id on the empty one there", () => {
   // pasting a copy of a block keeps the id on the block already there, even when it is empty
-  let state = createState(extension, { content: '<p data-block-id="x">Copied</p><p data-block-id="y">End</p>' });
+  let state = stateOf(extension, ({ doc, p }) => doc(p({ id: "x" }, "Copied"), p({ id: "y" }, "End")));
   // Copy the first block whole, then clear its text (it stays, an empty line with its id).
   const copied = new Slice(state.doc.slice(0, state.doc.child(0).nodeSize).content, 0, 0);
   state = state.apply(state.tr.delete(1, 7));

@@ -186,9 +186,9 @@ review.accept(id);
 - **Named commands** follow the same rule: core's `enter`, `deleteBackward`, `deleteForward`,
   `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })`
   (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`), are values, with methods besides. Other extensions
-  extend one with `command.handlers.of(fn)`. Keys bind to the named command, so a key, a button and a
+  extend one with `command.handler.of(fn)`. Keys bind to the named command, so a key, a button and a
   mobile return key run the same handlers. What a key means besides the command (Enter in a
-  list starts an item where it would send) is `command.keyHandlers.of(fn)`, which only its keys run: a
+  list starts an item where it would send) is `command.keyHandler.of(fn)`, which only its keys run: a
   button that runs the command (Send) never does.
 - A command ProseMirror's own packages export keeps its name only with their signature: core's
   `toggleMark(type, attrs?, options?)`, `setBlockType` and `wrapIn` are prosemirror-commands' own.

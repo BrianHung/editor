@@ -10,7 +10,7 @@ import {
   Fragment,
   type Mark,
 } from "prosemirror-model";
-import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugins } from "./config";
+import { blockMark, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugin } from "./config";
 import { isDOMElement } from "./dom";
 import { Facet, isInput, type Part, type Extension, union } from "./facet";
 import { editorError } from "./diagnostic";
@@ -64,7 +64,7 @@ export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
     const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
   }
-  const marked = [...new Set(valuesOf<readonly string[]>(groups, blockMarks).flat())];
+  const marked = [...new Set(valuesOf<readonly string[]>(groups, blockMark).flat())];
   if (marked.length) {
     // Which nodes hold blocks is known once the content expressions are read: ask a schema without them.
     const plain = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
@@ -272,7 +272,7 @@ const agrees = (node: Node) => JSON.stringify(encoded(node.marks)) === JSON.stri
 export function nodeMarksAsAttrs(): Extension {
   return union(
     nodeAttr.of({ type: (type) => !type.isText && type !== type.schema.topNodeType, attr: ATTR, default: null }),
-    plugins.of(
+    plugin.of(
       new Plugin({
         appendTransaction(transactions, _old, state) {
           if (!transactions.some((tr) => tr.docChanged)) return null;

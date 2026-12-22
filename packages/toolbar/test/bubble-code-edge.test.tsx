@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -26,7 +27,7 @@ function Probe() {
 test("a code-only selection dragged from above has no bubble", async () => {
   // a selection of code alone, dragged from the end of the paragraph above, shows no bubble menu
   render(
-    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent="<p>prose</p><pre><code>code</code></pre>">
+    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent={docOf(basicSetup(), ({ doc, p, pre }) => doc(p("prose"), pre("code")))}>
       <Editor.Content />
       <Probe />
     </Editor.Root>,

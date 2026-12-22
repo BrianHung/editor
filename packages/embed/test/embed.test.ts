@@ -11,7 +11,7 @@ import { image, video, mediaBlock } from "@editor-components/media";
 import { type BookmarkMetadata, embed, type EmbedOptions, type EmbedProvider, embedProvider } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
 
-import { setup, tagged, type Tagged } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 
 const b = tagged(union(basicSetup(), video(), embed()));
 
@@ -29,7 +29,8 @@ const player: EmbedProvider = {
 const VIDEO = "https://video.example/v/abc";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged, options?: EmbedOptions) => (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
+const page = (content?: Parameters<typeof setup>[1], options?: EmbedOptions) =>
+  (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
 afterEach(() => current?.destroy());
 
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */
@@ -322,7 +323,9 @@ test("a found title fills the card outside undo history", async () => {
 test("a lookup fills the card in every mode", async () => {
   // a lookup settles, and fills the card, in every mode: the fill is the editor's own write
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
-  current = setup(union(basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })), "<p></p>");
+  current = setup(union(basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })), ({ doc, p }) =>
+    doc(p()),
+  );
   const { view } = current;
   const url = "https://example.com/";
   embed.insertBookmark(url)(view.state, view.dispatch);

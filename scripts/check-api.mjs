@@ -6,11 +6,13 @@
 // feature is an extension beside it (docs/api-conventions.md, "Options and names"). And when a string
 // value an option takes is camelCase rather than kebab-case (the same section). And when an entry's
 // API names a product (Notion, Slack…): behaviour and formats are named, never the app that has
-// them (the same section).
+// them (the same section). And when a facet's `name` isn't its binding, or is plural though one input
+// isn't a record keyed by name (docs/naming.md, R12).
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { booleanBundles, camelCaseValues, productNames } from "./rules.ts";
+import { booleanBundles, camelCaseValues, facetNameProblems, productNames } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: an `Extension` with a `string`
@@ -24,6 +26,7 @@ const wide = [];
 const bundles = [];
 const camel = [];
 const products = [];
+const facets = [];
 for (const dir of readdirSync(root)) {
   const file = join(root, dir, "package.json");
   if (!existsSync(file) || JSON.parse(readFileSync(file, "utf8")).private) continue;
@@ -41,6 +44,12 @@ for (const dir of readdirSync(root)) {
   for (const { entry, line, name } of productNames(lines.join("\n"))) products.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line} (${entry}): ${name}`);
 }
 
+const sources = execFileSync("git", ["ls-files", "--", "*/src/*"], { cwd: root, encoding: "utf8" })
+  .split("\n")
+  .filter((f) => /\.tsx?$/.test(f));
+for (const file of sources)
+  for (const { line, code } of facetNameProblems(file, readFileSync(join(root, file), "utf8"))) facets.push(`packages/${file}:${line}: ${code}`);
+
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
 if (wide.length)
   console.error(
@@ -53,7 +62,8 @@ if (bundles.length)
 if (camel.length) console.error(`String values in camelCase; write them in kebab-case, as data-* attributes take them:\n  ${camel.join("\n  ")}`);
 if (products.length)
   console.error(`Product names in an entry's API; name the behaviour, or the format (\`./clipboard/block-json\`):\n  ${products.join("\n  ")}`);
-if (missing.length || wide.length || bundles.length || camel.length || products.length) process.exit(1);
+if (facets.length) console.error(`Facets named for something other than one input (docs/naming.md, R12):\n  ${facets.join("\n  ")}`);
+if (missing.length || wide.length || bundles.length || camel.length || products.length || facets.length) process.exit(1);
 console.log(
-  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, and names no product.",
+  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, names no product, and names each facet for one input.",
 );

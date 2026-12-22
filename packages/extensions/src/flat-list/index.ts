@@ -1,5 +1,5 @@
 import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
-import { deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugins, union, type Command } from "@editor-components/core";
+import { deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugin, union, type Command, changedRanges } from "@editor-components/core";
 import { type BlockType, blockType, turnInto } from "../block-types";
 import {
   createListEventPlugin,
@@ -34,7 +34,6 @@ import {
   writeContainer,
 } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
-import { changedRanges } from "@editor-components/core/internal";
 import { splitBlock } from "prosemirror-commands";
 import { liftTarget } from "prosemirror-transform";
 
@@ -486,15 +485,15 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     nodeSpecs.of(flatListSpecs),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
-    plugins.of(createListEventPlugin()),
+    plugin.of(createListEventPlugin()),
     folding,
     namedBoxes("list"),
-    enter.handlers.of(splitPlainLine),
-    enter.handlers.of(keepingPlainItems(createSplitListCommand({ strict: true }))),
-    deleteBackward.handlers.of(keepingPlainItems(joinListUp)),
-    deleteBackward.handlers.of(keepingPlainItems(joinAfterList(isListNode))),
-    indent.handlers.of(indentList),
-    outdent.handlers.of(outdentList),
+    enter.handler.of(splitPlainLine),
+    enter.handler.of(keepingPlainItems(createSplitListCommand({ strict: true }))),
+    deleteBackward.handler.of(keepingPlainItems(joinListUp)),
+    deleteBackward.handler.of(keepingPlainItems(joinAfterList(isListNode))),
+    indent.handler.of(indentList),
+    outdent.handler.of(outdentList),
     keymap.of({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
     toggleChecked.keymap,
     todoShortcuts,

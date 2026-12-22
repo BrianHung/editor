@@ -1,7 +1,7 @@
+import { docOf, stateOf } from "@editor-components/test-utils";
 import {
   Command,
   Compartment,
-  createState,
   dispatchFilter,
   type EditorMode,
   Effect,
@@ -14,7 +14,6 @@ import {
   undo,
   union,
 } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { bold } from "@editor-components/extensions/bold";
 import { history } from "@editor-components/extensions/history";
@@ -42,7 +41,7 @@ import {
   useKeymap,
   useMode,
 } from "../src";
-import { nodeComponents } from "@editor-components/core/binding";
+import { nodeComponents, remoteEffect } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 
@@ -68,7 +67,11 @@ function Probe() {
 
 function App({ onDocChange }: { onDocChange?: (text: string) => void }) {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>hello world</p>" onDocChange={(doc) => onDocChange?.(doc.textContent)}>
+    <Editor.Root
+      extension={extension}
+      defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello world")))}
+      onDocChange={(doc) => onDocChange?.(doc.textContent)}
+    >
       <Probe />
       <BoldButton />
       <Editor.Content />
@@ -130,7 +133,7 @@ function Menu() {
 
 function Host({ open, also = false }: { open: boolean; also?: boolean }) {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       {open && <Menu />}
       {also && <Menu />}
@@ -250,7 +253,7 @@ function Counted() {
 
 test("a part re-renders only when its reading changes", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       <Counted />
       <Editor.Content />
@@ -276,7 +279,7 @@ test("a part re-renders only when its reading changes", async () => {
 const other = union(doc(), paragraph());
 function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
   return (
-    <Editor.Root extension={ext} defaultContent="<p>hi</p>">
+    <Editor.Root extension={ext} defaultContent={docOf(ext, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       {open && <Menu />}
       <Editor.Content />
@@ -345,7 +348,7 @@ test("useCompartment swaps and restores a compartment", async () => {
 });
 
 function Owned({ show, value }: { show: boolean; value: string }) {
-  const [initial] = useState(() => createState(union(extension, mode.of(label.of("tree"))), { content: "<p>hi</p>" }));
+  const [initial] = useState(() => stateOf(union(extension, mode.of(label.of("tree"))), ({ doc, p }) => doc(p("hi"))));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);
@@ -388,9 +391,9 @@ test("useCompartment swaps facet values under Provider", async () => {
 
 test("a new extension after mount warns once in development", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const { rerender } = render(<Editor.Root extension={extension} defaultContent="<p>hi</p>" />);
-  rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
-  rerender(<Editor.Root extension={basicSetup()} defaultContent="<p>hi</p>" />);
+  const { rerender } = render(<Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} />);
+  rerender(<Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hi")))} />);
+  rerender(<Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hi")))} />);
   await act(async () => {});
   expect(warn.mock.calls.filter(([message]) => String(message).includes("reads `extension` and `schema` once"))).toHaveLength(1);
   warn.mockRestore();
@@ -399,7 +402,7 @@ test("a new extension after mount warns once in development", async () => {
 test("hydration matches, then fills content outside history", async () => {
   // hydrating a server render of HTML content matches it, then fills in the content, outside the undo history
   const app = (
-    <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>
@@ -521,7 +524,7 @@ test("a stale change keeps selection, effects and meta", async () => {
   render(
     <Editor.Root
       extension={extension}
-      defaultContent="<p>hello world</p>"
+      defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello world")))}
       onStateChange={(_state, transactions) =>
         seen.push(
           transactions
@@ -605,7 +608,7 @@ test("a null dispatch filter drops the transaction silently", async () => {
     dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr)),
   );
   render(
-    <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>
+    <Editor.Root extension={dropping} defaultContent={docOf(dropping, ({ doc, p }) => doc(p("hi")))} onStateChange={(state) => states.push(state)}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -731,7 +734,12 @@ test("the mode prop makes view and comment read-only", async () => {
   // the mode prop: view and comment are read-only and say so, a remote edit still arrives, and the mode changes while it runs
   const changes: string[] = [];
   const page = (m: EditorMode) => (
-    <Editor.Root extension={extension} defaultContent="<p>hello</p>" mode={m} onDocChange={(doc) => changes.push(doc.textContent)}>
+    <Editor.Root
+      extension={extension}
+      defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}
+      mode={m}
+      onDocChange={(doc) => changes.push(doc.textContent)}
+    >
       <Probe />
       <ModeProbe />
       <Editor.Content />
@@ -787,7 +795,7 @@ function Listener({ name }: { name: string }) {
 function ListeningHost({ name, listening }: { name: string; listening: boolean }) {
   return (
     <StrictMode>
-      <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
         <Probe />
         {listening && <Listener name={name} />}
         <Editor.Content />

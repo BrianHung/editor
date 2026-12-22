@@ -6,7 +6,7 @@ import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p></p>") => (current = setup(union(basicSetup(), typography()), content));
+const page = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup(union(basicSetup(), typography()), content));
 
 describe("Markdown as you type", () => {
   test("~text~ strikes; arrows and signs replace their pairs", () => {

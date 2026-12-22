@@ -1,5 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { type Command, createState, union } from "@editor-components/core";
+import { type Command, union } from "@editor-components/core";
 import { redo, undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
@@ -26,7 +27,7 @@ const enterOver = (state: EditorState, from: number, to: number, close: boolean)
 describe("Enter over a selection twice, undone, restores the comment", () => {
   for (const close of [true, false])
     test(`${close ? "separate" : "grouped"} history events`, () => {
-      let state = createState(extension, { content: "<p>0123456789abcdef</p>" });
+      let state = stateOf(extension, ({ doc, p }) => doc(p("0123456789abcdef")));
       state = run(state, comments.add("c", { from: 3, to: 14 }));
       const start = all(state);
       const seen = [start];
@@ -53,7 +54,7 @@ test("random selection replacements undo and redo the anchors", () => {
   };
   const failures: string[] = [];
   for (let round = 0; round < 400; round++) {
-    let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
+    let state = stateOf(extension, ({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij")));
     const textAt = () => {
       const out: number[] = [];
       state.doc.descendants((node, pos) => {
@@ -106,7 +107,7 @@ test("random selection replacements undo and redo the anchors", () => {
 
 test("Enter over overlapping selections undoes to the original", () => {
   // Enter over two overlapping selections in one history event, undone, puts the comment back as it was, not one longer
-  let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
+  let state = stateOf(extension, ({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij")));
   state = run(state, comments.add("c1", { from: 14, to: 20 }));
   const sel = (s: EditorState, a: number, b: number) => s.apply(s.tr.setSelection(TextSelection.create(s.doc, a, b)));
   state = run(sel(state, 10, 16), splitBlock);

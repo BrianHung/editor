@@ -1,5 +1,4 @@
-import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
-import { isInCode } from "@editor-components/core/internal";
+import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension, isInCode } from "@editor-components/core";
 import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
@@ -145,7 +144,7 @@ export function collapsibleHeading(): Extension {
   return (made ??= union(
     nodeSpecs.of(toggleHeadingSpecs),
     folding,
-    deleteBackward.handlers.of(backspaceToHeading),
+    deleteBackward.handler.of(backspaceToHeading),
     inputRule.of(
       () =>
         new InputRule(/^>\s$/, (state, _match, start, end) => {

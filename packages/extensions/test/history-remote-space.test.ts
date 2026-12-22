@@ -1,5 +1,4 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { setup, tagged } from "@editor-components/test-utils";
 import { undo } from "@editor-components/core";
@@ -7,6 +6,7 @@ import { expect, test } from "vitest";
 import { doc } from "../src/doc";
 import { history } from "../src/history";
 import { paragraph } from "../src/paragraph";
+import { remoteEffect } from "@editor-components/core/binding";
 
 test("another peer's space doesn't split my undo step", () => {
   const extension = union(doc(), paragraph(), history({ group: history.grouping.word }));

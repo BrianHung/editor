@@ -1,7 +1,6 @@
-import { editorError } from "@editor-components/core/internal";
-
 import type { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, createContext, forwardRef, useContext } from "react";
+import { editorError } from "@editor-components/core";
 
 export type { MarkViewComponentProps, NodeViewComponentProps };
 

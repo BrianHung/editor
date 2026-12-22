@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { bold } from "@editor-components/extensions/bold";
 import { act, cleanup, render } from "@testing-library/react";
@@ -20,7 +21,7 @@ function Probe() {
 test("⌘B on a caret survives a meta-only stale transaction", async () => {
   // ⌘B on a caret, then a plugin view's meta-only transaction from the state the view still shows, keeps bold stored
   render(
-    <Editor.Root extension={basicSetup()} defaultContent="<p>hello</p>">
+    <Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hello")))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

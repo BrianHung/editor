@@ -1,5 +1,5 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { dispatchFilter, plugins } from "./config";
+import { dispatchFilter, plugin } from "./config";
 import { Compartment } from "./config";
 import { Facet, type Extension, facetValue, Prec, union } from "./facet";
 import { Effect, isUndoRedo, skipHistory } from "./transaction";
@@ -51,7 +51,7 @@ const guard = new Plugin({
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
 const modeFacet = Facet.define<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  enables: union(plugins.of(guard), Prec.lowest(dispatchFilter.of(unrecorded))),
+  enables: union(plugin.of(guard), Prec.lowest(dispatchFilter.of(unrecorded))),
   name: "mode",
 });
 

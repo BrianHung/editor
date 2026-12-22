@@ -1,15 +1,16 @@
-import { type Command, Effect, transactionListener, type TransactionUpdate } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
 import {
+  type Command,
+  Effect,
+  transactionListener,
+  type TransactionUpdate,
   changedMapping,
   effectsIn,
-  isUndoRedo,
-  keptPositions,
   skipHistory,
   editorError,
   skipsHistory,
   positionFinderOf,
-} from "@editor-components/core/internal";
+} from "@editor-components/core";
+import { isRemoteTransaction, isUndoRedo, keptPosition } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -366,7 +367,7 @@ function wroteAtInnerEdge(tr: Transaction, comments: readonly CommentRange[]): b
 }
 
 /** Each comment's ends, for a binding to find exactly after another peer's change. */
-export const keptEnds = keptPositions.from(key, (comments) =>
+export const keptEnds = keptPosition.from(key, (comments) =>
   (comments?.comments ?? []).flatMap((c) => [
     { pos: c.from, assoc: 1 as const },
     { pos: c.to, assoc: -1 as const },

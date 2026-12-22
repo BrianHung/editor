@@ -1,0 +1,15 @@
+{
+  // Core's declarations with what it marks `@internal`, for the packages that build their types from
+  // other packages' declarations (extensions' tsconfig.types.json): they share core's internals,
+  // which the published `dist` leaves out. Never published (`.types` is outside `files`).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "stripInternal": false,
+    "rootDir": "src",
+    "outDir": ".types"
+  },
+  "include": ["src"]
+}

@@ -49,7 +49,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `subscript`, `superscript` | ⌘, and ⌘.; each takes the other off |
 | `color` | Text and background colors; ⌘⇧H (`color.toggleHighlight`) toggles a background |
 | `link` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
-| `history` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `history` they run prosemirror-history's. `group` says what one undo takes back: `"nearby"` (the default) quick edits at one place, `"burst"` every quick edit wherever it is, `"typing"` quick typing alone with every other edit a step of its own, `"word"` a word typed at a time. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
+| `history` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `history` they run prosemirror-history's. `group` says what one undo takes back: `"nearby"` (the default) quick edits at one place, `"burst"` every quick edit wherever it is, `"typing"` quick typing alone with every other edit a step of its own, `"word"` a word typed at a time. `history.isolate(tr)` starts an undo step with a transaction, and `history.join(tr)` undoes it with the step before, wherever each is. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `blockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `blockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them. The keys are the named commands `blockActions.moveUp`, `blockActions.moveDown` and `blockActions.duplicate`: move one with `blockActions.duplicate.keys(["Mod-Shift-d"])` |
 | `baseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins. Backspace's and Delete's other keys (⌘Backspace, Shift-Backspace, ⌘Delete, and on macOS Ctrl-h, Alt-Backspace and Ctrl-d) run `deleteBackward` and `deleteForward`, so they reach the same handlers |
@@ -238,32 +238,32 @@ On a page, a block can be wider than the text column. `blockWidth({ type, widths
 
 ### Pasting from another editor
 
-`clipboard` reads another editor's own block format before its HTML, through a reader in `clipboard.sourceReaders`. Notion's block JSON is `clipboard.sourceReaders.of(blockJSON)` from `/clipboard/block-json`:
+`clipboard` reads another editor's own block format before its HTML, through a reader in `clipboard.sourceReader`. Notion's block JSON is `clipboard.sourceReader.of(blockJSON)` from `/clipboard/block-json`:
 
 ```ts
 import { union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 
-const pasting = union(clipboard(), clipboard.sourceReaders.of(blockJSON));
+const pasting = union(clipboard(), clipboard.sourceReader.of(blockJSON));
 ```
 
-Each Notion block becomes the matching node. A block whose node the schema lacks becomes its text, such as an equation's TeX. Parsers are typed by `JSONBlock` and `JSONBlockContext`. To read a block type your own way, ahead of the source's parser, use `clipboard.blockParsers` and `clipboard.inlineParsers` from `/clipboard`.
+Each Notion block becomes the matching node. A block whose node the schema lacks becomes its text, such as an equation's TeX. Parsers are typed by `JSONBlock` and `JSONBlockContext`. To read a block type your own way, ahead of the source's parser, use `clipboard.blockParser` and `clipboard.inlineParser` from `/clipboard`.
 
 ```ts
 import { clipboard } from "@editor-components/extensions/clipboard";
 import "@editor-components/extensions/clipboard/block-json";
 
-const quotes = clipboard.blockParsers.of({
+const quotes = clipboard.blockParser.of({
   source: "blockJSON",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
 ```
 
-`clipboard.inlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder, such as Notion's `"d"` for a date or `"e"` for an equation. The highest-precedence parser for a type is used.
+`clipboard.inlineParser.of({ source, annotation, toHTML })` parses an inline placeholder, such as Notion's `"d"` for a date or `"e"` for an equation. The highest-precedence parser for a type is used.
 
-To add a source, extend `PasteSources` and add a reader to `clipboard.sourceReaders`. A reader has the clipboard type its data uses and `toHTML(data, doc, state)`. `toHTML` writes each block through `clipboard.parsersOf(state, source)`, and returns null when the data isn't its own. On paste, the first reader by precedence that finds its type and reads the data wins.
+To add a source, extend `PasteSources` and add a reader to `clipboard.sourceReader`. A reader has the clipboard type its data uses and `toHTML(data, doc, state)`. `toHTML` writes each block through `clipboard.parsersOf(state, source)`, and returns null when the data isn't its own. On paste, the first reader by precedence that finds its type and reads the data wins.
 
 ```ts
 import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
@@ -278,7 +278,7 @@ declare module "@editor-components/extensions/clipboard" {
   }
 }
 
-const wiki = clipboard.sourceReaders.of({
+const wiki = clipboard.sourceReader.of({
   source: "wiki",
   type: "text/x-wiki-blocks",
   toHTML: (data, doc, state) => writeWiki(JSON.parse(data), doc, clipboard.parsersOf(state, "wiki")),

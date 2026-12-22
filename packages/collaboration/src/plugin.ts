@@ -1,9 +1,22 @@
-import { type Command, Effect, type Extension, onEffect, plugins, union, ViewPlugin, dispatchFilter, Prec } from "@editor-components/core";
-import { changedMapping, skipHistory, historyTransaction, remoteTransaction, skipsHistory } from "@editor-components/core/internal";
+import {
+  type Command,
+  Effect,
+  type Extension,
+  onEffect,
+  plugin,
+  union,
+  ViewPlugin,
+  dispatchFilter,
+  Prec,
+  changedMapping,
+  skipHistory,
+  skipsHistory,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView, type DecorationAttrs } from "prosemirror-view";
 import { samePeople } from "./internal";
+import { historyTransaction, remoteTransaction } from "@editor-components/core/binding";
 
 /** Who a collaborator is, as their caret shows it. */
 export interface CollaboratorIdentity {
@@ -267,7 +280,7 @@ export function cursorsWith(activity: () => Activity, initial: readonly Collabor
   const cursors = ViewPlugin.define("cursors", (view) => new Cursors(view, activity()));
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
     cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
-  const plugin = new Plugin<PluginState>({
+  const cursorsPlugin = new Plugin<PluginState>({
     key,
     state: {
       init: (_, { doc }) => {
@@ -291,7 +304,7 @@ export function cursorsWith(activity: () => Activity, initial: readonly Collabor
     view: cursors.view,
   });
   return union(
-    plugins.of(plugin),
+    plugin.of(cursorsPlugin),
     onEffect(replaceCollaborators, ({ moved }, { view }) => {
       const activity = cursors.get(view)?.activity;
       for (const id of moved) activity?.touch(id);
@@ -405,7 +418,7 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
           skipHistory(tr);
           return undoing(state) ? Effect.add(tr, undone.of(true)) : tr;
         }),
-        plugins.of(followsRoot),
+        plugin.of(followsRoot),
       ),
     ),
     remoteTransaction.of((tr) => applied(tr) && !isUndone(tr)),

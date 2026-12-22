@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
-import { setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -14,7 +14,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const { doc: d, p, h1, pre, ul, li } = tagged(union(basicSetup(), invisibleCharacters()));
-const page = (content: string | Tagged, options?: InvisibleCharactersOptions) => (current = setup(union(basicSetup(), invisibleCharacters(options)), content));
+const page = (content: Parameters<typeof setup>[1], options?: InvisibleCharactersOptions) =>
+  (current = setup(union(basicSetup(), invisibleCharacters(options)), content));
 
 /** The indexes of the paragraphs whose ¶ is drawn. */
 const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));

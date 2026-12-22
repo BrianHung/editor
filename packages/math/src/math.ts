@@ -1,4 +1,4 @@
-import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugin, Prec, union, isDOMElement } from "@editor-components/core";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import {
@@ -25,7 +25,6 @@ import {
   blockMathRule,
   inlineMathRules,
 } from "./editing";
-import { isDOMElement } from "@editor-components/core/internal";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown/rules";
 import { tex } from "@mdit/plugin-tex";
@@ -207,18 +206,18 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
     nodeSpecs.of({ math_block: mathBlockSpec }),
     inputRule.of(() => [blockMathRule()]),
-    Prec.highest(deleteBackward.handlers.of(undoMathRule)),
+    Prec.highest(deleteBackward.handler.of(undoMathRule)),
     // Below the history's Backspace, which takes a conversion back first.
-    deleteBackward.handlers.of(mathDelete(false)),
-    deleteForward.handlers.of(mathDelete(true)),
+    deleteBackward.handler.of(mathDelete(false)),
+    deleteForward.handler.of(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
-    Prec.low(plugins.of(mathClipboardPlugin())),
+    Prec.low(plugin.of(mathClipboardPlugin())),
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
-    Prec.high(enter.handlers.of(mathEnter)),
-    Prec.high(enter.handlers.of(blockMathOnEnter)),
+    Prec.high(enter.handler.of(mathEnter)),
+    Prec.high(enter.handler.of(blockMathOnEnter)),
     Prec.high(
       union(
-        plugins.of(mathEditingPlugin(edit)),
+        plugin.of(mathEditingPlugin(edit)),
         removeClosedEmpty(edit),
         keymap.of({
           "Shift-Enter": mathNewline,
@@ -244,7 +243,7 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
       // The block's text becomes the equation's TeX.
       turnInto: turnInto(setBlockTypeKeepingAttrs("math_block")),
     }),
-    inline ? defineInlineMath() : plugins.of(inlineMathAsTex),
+    inline ? defineInlineMath() : plugin.of(inlineMathAsTex),
     math.markdown,
   );
 }

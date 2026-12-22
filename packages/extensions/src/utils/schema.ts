@@ -1,9 +1,9 @@
 import { type Attrs, type MarkType, type Node, type NodeType, type Schema, type Mark, type ResolvedPos, NodeRange } from "prosemirror-model";
-import { editorError, isInCode } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import { type EditorState, type Transaction, TextSelection } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
 import { liftTarget } from "prosemirror-transform";
+import { editorError, isInCode } from "@editor-components/core";
 
 /*
  * A node or mark type by name, for an extension's rules and commands to find a type it defines itself,
