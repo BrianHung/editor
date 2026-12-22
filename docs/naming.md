@@ -664,9 +664,9 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineLoroSync` | `loroSync()` | packages/collaboration/src/loro.ts |  |
 | `defineMarkComponents` | `markComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
 | `defineMarkdown` | `markdownRules.of({...})` | packages/markdown/src/rules.ts | The facet, in an entry without markdown-it (R16) |
-| `defineMarkdownCopy` | `markdownCopy()` | packages/markdown/src/clipboard.ts | `markdown()` is `markdownCopy()` with `markdownPaste()` |
+| `defineMarkdownCopy` | `markdownCopy()` | packages/markdown/src/markdown.ts | `markdown()` is `markdownCopy()` with `markdownPaste()` |
 | `defineMarkdownMarks` | `markdownMarks()` | packages/extensions/src/markdown-marks/index.ts |  |
-| `defineMarkdownPaste` | `markdownPaste()` | packages/markdown/src/clipboard.ts |  |
+| `defineMarkdownPaste` | `markdownPaste()` | packages/markdown/src/markdown.ts |  |
 | `defineMarks` | `markSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
 | `defineMath` | `math()` | packages/math/src/index.ts |  |
 | `defineMathMarkdown` | folded into `math()` | packages/math/src/markdown/index.ts |  |

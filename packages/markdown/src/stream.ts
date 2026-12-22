@@ -1,7 +1,6 @@
 import type { Token } from "markdown-it";
 import { Fragment, type Node } from "prosemirror-model";
-import { frontMatterOf } from "./front-matter";
-import { contentRead, type Markdown } from "./markdown";
+import { frontMatterOf, contentRead, type Markdown } from "./markdown";
 
 /** Markdown read as it arrives: `streamMarkdown(markdown)`. */
 export interface MarkdownStream {

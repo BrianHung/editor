@@ -5,12 +5,6 @@ export { MarkdownSerializer } from "prosemirror-markdown";
 import { Node, Schema, Slice } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { MarkdownIt } from "markdown-it";
-interface MarkdownPasteOptions {
-    test?: ((text: string) => boolean) | undefined;
-}
-declare const looksLikeMarkdown: (text: string) => boolean;
-declare function markdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension;
-declare function markdownCopy(): _editor_components_core.Extension;
 type NodeSerializer = MarkdownSerializer["nodes"][string];
 type MarkSerializerSpec = MarkdownSerializer["marks"][string];
 type MarkdownItPlugin = (md: MarkdownIt) => void;
@@ -38,6 +32,12 @@ declare class Markdown {
 }
 declare function markdownOf(state: EditorState): Markdown;
 declare const markdownSlice: (state: EditorState, text: string) => Slice;
+interface MarkdownPasteOptions {
+    test?: ((text: string) => boolean) | undefined;
+}
+declare const looksLikeMarkdown: (text: string) => boolean;
+declare function markdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension;
+declare function markdownCopy(): _editor_components_core.Extension;
 interface MarkdownStream {
     readonly text: string;
     readonly doc: Node;
@@ -53,7 +53,7 @@ import { Token, MarkdownIt } from "markdown-it";
 export { StateCore, Token } from "markdown-it";
 import { MarkdownSerializerState, MarkdownSerializer, ParseSpec } from "prosemirror-markdown";
 export { MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
-import { Node, Mark } from "prosemirror-model";
+import { Mark, Node } from "prosemirror-model";
 type AttrValue = string | number | boolean | null | undefined;
 declare function formatAttrs(attrs: Readonly<Record<string, AttrValue>>): string;
 declare function parseAttrs(text: string): Record<string, string>;
