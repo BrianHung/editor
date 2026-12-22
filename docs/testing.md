@@ -72,7 +72,7 @@ moves a look fails at landing rather than at release:
 
 
 Everything else runs in the release tier. To add a journey to the landing gate, tag its test and
-keep the gate near 36 tests and five minutes.
+keep the gate near 40 tests and five minutes.
 
 ## Tests removed
 
