@@ -236,7 +236,7 @@ test("grip drags move rows and columns, one undo each", async ({ page }) => {
   expect((await cells())[0]).toEqual(["b", "a", ""]);
 });
 
-test("a row grip selects and rings the row's cells", async ({ page }) => {
+test("a row grip selects and rings the row's cells", { tag: "@landing" }, async ({ page }) => {
   // a row's grip selects the row's cells, ringed in blue with no tint as Notion's are, without scrolling the page
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

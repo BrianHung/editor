@@ -67,7 +67,7 @@ test("issue: description heading sizes and spacing", async ({ page }) => {
     ]);
 });
 
-test("issue, as measured: body text, lists and quotes", async ({ page }) => {
+test("issue, as measured: body text, lists and quotes", { tag: "@landing" }, async ({ page }) => {
   // Linear, as measured: Inter at 15/24px, 450, -0.1px; a list 6px under the text, its items 6px apart and 24px in a level; 22px around a quote and a code block
   const text = await description(page);
   expect(await css(text, ["font-family", "font-size", "line-height", "font-weight", "letter-spacing"])).toEqual({

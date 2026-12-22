@@ -248,7 +248,7 @@ test("chat box: code is highlighted by its look", async ({ page }) => {
   await expect.poll(() => code.locator("[data-code-token]").count()).toBeGreaterThan(0);
 });
 
-test("chat box: one-line code takes its own row", async ({ page }) => {
+test("chat box: one-line code takes its own row", { tag: "@landing" }, async ({ page }) => {
   // ChatGPT: code on one line takes the box's own row, full width, its buttons under it, and Expand shows; its colors are ChatGPT's
   const { scene, text } = await box(page, "ChatGPT");
   // ChatGPT's fence opens as the third backtick goes in.

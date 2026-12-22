@@ -11,7 +11,7 @@ async function slackBox(page: Page) {
   return { slack, box };
 }
 
-test("message box: menus open 17px left of the trigger", async ({ page }) => {
+test("message box: menus open 17px left of the trigger", { tag: "@landing" }, async ({ page }) => {
   const { box } = await slackBox(page);
   await page.keyboard.type("hi @");
   const menu = page.getByRole("listbox", { name: "People" });

@@ -58,9 +58,21 @@ The landing gate's journeys, one test each (`{ tag: "@landing" }`):
 | RTL | rtl: the block handle and slash menu sit on the right |
 | Translated phrases | phrases: a German phrases record translates a page editor |
 
+One measured parity check per look, so a change to a token, a look's CSS or a shared utility that
+moves a look fails at landing rather than at release:
+
+| Look | Test |
+| --- | --- |
+| Default | content-tokens: content.css's new tokens default to what it drew before |
+| Notion | table: a row grip selects and rings the row's cells |
+| Linear | linear: issue, as measured: body text, lists and quotes |
+| Slack | slack: message box: menus open 17px left of the trigger |
+| ChatGPT | composer-parity: chat box: one-line code takes its own row |
+| Claude | claude: prompt box: a long menu fades 28px at each end |
+
 
 Everything else runs in the release tier. To add a journey to the landing gate, tag its test and
-keep the gate near 30 tests and five minutes.
+keep the gate near 36 tests and five minutes.
 
 ## Tests removed
 
