@@ -17,7 +17,7 @@ function DayPicker() {
     view.dispatch(view.state.tr.insertText(space + picked.toLocaleDateString(undefined, { dateStyle: "medium" })));
     view.focus();
   };
-  return <EditorCalendar mode="single" selected={day} onSelect={pick} className="w-fit rounded-editor-menu border border-editor-menu-border" />;
+  return <EditorCalendar mode="single" selected={day} onSelect={pick} className="w-fit rounded-lg border border-border" />;
 }
 
 export function CalendarDemo() {

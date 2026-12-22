@@ -20,7 +20,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 /** The current choice's check: blue, at the row's end, white on the keys' fill. */
 const CHECKED =
-  "[&_[data-slot=editor-menu-check]_svg]:size-5 [&_[data-slot=editor-menu-check]_svg]:text-(--editor-accent) focus-visible:[&_[data-slot=editor-menu-check]_svg]:text-inherit";
+  "cn-claude-composer-checked [&_[data-slot=editor-menu-check]_svg]:size-5 [&_[data-slot=editor-menu-check]_svg]:text-primary focus-visible:[&_[data-slot=editor-menu-check]_svg]:text-inherit";
 /** A choice's title over its description, which wraps. */
 const CHOICE = `${CHECKED} min-h-[46px] items-start pt-1 pb-[5px]`;
 
@@ -30,7 +30,7 @@ function Pill({ children, warn }: { children: ReactNode; warn?: boolean | undefi
     <span
       className={cn(
         "flex h-[18px] items-center gap-1 rounded-[9px] px-1.5 text-[11px] leading-[14px]",
-        warn ? "bg-(--claude-amber-background) text-(--claude-amber)" : "bg-(--claude-pill-background) text-editor-menu-muted",
+        warn ? "bg-(--claude-amber-background) text-(--claude-amber)" : "cn-claude-composer-pill bg-(--claude-pill-background) text-muted-foreground",
       )}
     >
       {children}
@@ -106,11 +106,11 @@ export function ModelMenu({
           <EditorSubmenuTrigger>
             <span className="flex items-center">
               Effort
-              <span className="ml-auto text-[13px] text-editor-menu-muted leading-[17px]">{effort}</span>
+              <span className="cn-claude-composer-model-menu ml-auto text-[13px] text-muted-foreground leading-[17px]">{effort}</span>
             </span>
           </EditorSubmenuTrigger>
           <EditorMenuContent side="right" align="end" sideOffset={2} className="w-80">
-            <p className="px-2.5 py-1 text-[13px] text-editor-menu-muted leading-[17px]">
+            <p className="cn-claude-composer-model-menu-menu-muted px-2.5 py-1 text-[13px] text-muted-foreground leading-[17px]">
               Higher effort means more thorough responses, but takes longer and uses your limits faster.
             </p>
             <ModelMenuItems options={EFFORTS} value={effort} onValueChange={setEffort} itemClassName={CHECKED} />

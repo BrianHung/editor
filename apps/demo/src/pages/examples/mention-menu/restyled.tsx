@@ -12,19 +12,16 @@ const people: Mentionable[] = [
   { id: "grace", kind: "person", label: "Grace Hopper", detail: "Compilers" },
 ];
 
-const tokens = {
-  "--editor-mention-background": "rgb(124 58 237 / 0.12)",
-  "--editor-mention-foreground": "#6d28d9",
-  "--editor-mention-radius": "9999px",
-  "--editor-mention-padding": "0 0.4em",
-  "--editor-mention-prefix-opacity": "0.5",
-  "--editor-menu-radius": "14px",
-  "--editor-menu-highlight": "rgb(124 58 237 / 0.12)",
-} as CSSProperties;
+// shadcn's variables on an element restyle what is inside it: a mention's chip is --muted, the
+// menu's highlighted row --accent and its corners --radius. The chip's own shape is a class's.
+const theme = { "--muted": "rgb(124 58 237 / 0.12)", "--accent": "rgb(124 58 237 / 0.12)", "--radius": "1rem" } as CSSProperties;
 
 export function MentionMenuRestyled() {
   return (
-    <div style={tokens} className="w-full max-w-xl">
+    <div
+      style={theme}
+      className="w-full max-w-xl [&_[data-node=mention]]:rounded-full [&_[data-node=mention]]:px-[0.4em] [&_[data-node=mention]]:text-[#6d28d9] [&_[data-slot=mention-prefix]]:opacity-50"
+    >
       <Editor.Root
         extension={extension}
         defaultContent={`<p>Ask <span data-node="mention" data-kind="person" data-id="ada" data-label="Ada Lovelace">@Ada Lovelace</span> to review it, or type @ for the menu.</p>`}

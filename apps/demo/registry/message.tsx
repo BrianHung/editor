@@ -38,11 +38,9 @@ function Root({ variant = "plain", className, children, ...props }: MessageProps
       data-variant={variant}
       className={cn(
         "min-w-0",
-        variant === "bubble" &&
-          "ml-auto w-fit max-w-(--editor-message-bubble-max-width) rounded-editor-message-bubble bg-editor-message-bubble-background p-(--editor-message-bubble-padding) text-editor-message-bubble-foreground",
+        variant === "bubble" && "cn-message-root ml-auto w-fit max-w-[80%] rounded-[1.125rem] bg-muted p-[0.5rem_1rem] text-inherit",
         // A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size where a style sets one.
-        variant === "bubble" &&
-          "[--editor-message-block-gap:initial] [--editor-message-font-size:var(--editor-message-bubble-font-size)] [--editor-message-font-weight:initial] [--editor-message-font:initial] [--editor-message-letter-spacing:initial] [--editor-message-line-height:var(--editor-message-bubble-line-height)]",
+        variant === "bubble" && "cn-message-bubble",
         className,
       )}
       {...props}

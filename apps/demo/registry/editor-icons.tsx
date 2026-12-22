@@ -112,7 +112,7 @@ type Glyph = typeof SFBold;
  * grey beside text), outlined by --editor-icon-weight to embolden it, or by the symbol's own `--sf-weight`.
  */
 const ink =
-  "size-(--editor-icon-size) shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight,var(--editor-icon-weight))] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
+  "size-(--editor-icon-size) shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight,0.25px)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
 
 /** Each symbol's artwork, in its own units: the box it is cropped to. */
 const ARTWORK: Record<string, [width: number, height: number]> = {

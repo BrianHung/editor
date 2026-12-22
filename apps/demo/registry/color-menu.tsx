@@ -28,11 +28,9 @@ const labelOf = (palette: Palette, value: string) => (value in palette ? color.p
 
 /**
  * A letter in a text color over a background: what a color looks like, beside its name. Each is a
- * palette's name or a CSS color. Its size and corners are --editor-color-swatch-size and -radius (in a
- * menu, --editor-menu-swatch-size and -radius first, which a menu can set for itself); its
- * 1px inner ring --editor-swatch-ring-<name>, by the background or else the text color, falling back
- * to --editor-menu-border. A background alone is a plain tile, as Notion draws one: `letter` shows the
- * A anyway.
+ * palette's name or a CSS color. It has a 1px inner ring in --border; `data-tint` names the
+ * background's color (or else the text's), for a style that tints the ring by it. A background alone
+ * is a plain tile, as Notion draws one: `letter` shows the A anyway.
  */
 export function ColorSwatch({
   color: text,
@@ -54,14 +52,14 @@ export function ColorSwatch({
     <span
       aria-hidden
       data-slot="color-menu-swatch"
+      data-tint={tint ?? undefined}
       className={cn(
-        "flex size-[var(--editor-menu-swatch-size,var(--editor-color-swatch-size,20px))] items-center justify-center rounded-[var(--editor-menu-swatch-radius,var(--editor-color-swatch-radius,4px))] font-medium text-[length:var(--editor-menu-swatch-font-size,var(--editor-color-swatch-font-size,0.8rem))]",
+        "flex size-[20px] items-center justify-center rounded-[4px] font-medium text-[length:0.8rem] shadow-[inset_0_0_0_1px_var(--border)]",
         className,
       )}
       style={{
         color: text ? resolveColor(text, "color") : undefined,
         background: background ? resolveColor(background, "background") : undefined,
-        boxShadow: `inset 0 0 0 1px ${tint ? `var(--editor-swatch-ring-${tint}, var(--editor-menu-border))` : "var(--editor-swatch-ring, var(--editor-menu-border))"}`,
         ...style,
       }}
       {...props}

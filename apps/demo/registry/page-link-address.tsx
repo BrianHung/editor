@@ -30,7 +30,7 @@ function linkNear(doc: Node, href: string, pos: number): number | null {
 
 /** A small button over your ghost `Button`, in the toolbar's hover color. */
 const button =
-  "h-6 flex-none gap-1 rounded-(--editor-toolbar-button-radius) border-0 px-1 font-normal text-[length:inherit] text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground dark:hover:bg-editor-toolbar-hover";
+  "cn-page-link-address h-6 flex-none gap-1 rounded-md border-0 px-1 font-normal text-[length:inherit] text-muted-foreground hover:bg-accent hover:text-popover-foreground dark:hover:bg-accent";
 
 /** The address, Copy and Edit, which puts the cursor in the link and opens its field (⌘K's). */
 function LinkAddress({ href, from }: { href: string; from: number }) {
@@ -45,7 +45,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
     setTimeout(() => !view.isDestroyed && openLink(view));
   };
   return (
-    <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-[var(--editor-link-preview-muted,var(--editor-menu-muted))]">
+    <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-muted-foreground">
       <EditorIcons.open aria-hidden className="size-(--editor-icon-size-sm) flex-none" />
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <Button
@@ -61,7 +61,13 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
           <EditorIcons.copy aria-hidden className="size-(--editor-icon-size-sm)" />
         )}
       </Button>
-      <Button variant="ghost" aria-label={say("Edit link")} onMouseDown={keepFocus()} onClick={edit} className={cn(button, "text-editor-menu-foreground")}>
+      <Button
+        variant="ghost"
+        aria-label={say("Edit link")}
+        onMouseDown={keepFocus()}
+        onClick={edit}
+        className={cn(button, "cn-page-link-address-menu-foreground text-popover-foreground")}
+      >
         {say("Edit")}
       </Button>
     </p>

@@ -51,7 +51,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
             data-active={heading === active ? "" : undefined}
             className={cn(
               at(lineWidth, heading.level - min),
-              "h-0.5 rounded-full bg-[var(--editor-outline-line,var(--editor-placeholder,var(--editor-muted)))] transition-[background-color,box-shadow] duration-200 data-active:bg-[var(--editor-outline-line-active,var(--editor-foreground))] data-active:shadow-(--editor-outline-line-glow)",
+              "h-0.5 rounded-full bg-muted-foreground transition-[background-color,box-shadow] duration-200 data-active:bg-foreground data-active:shadow-none",
             )}
           />
         ))}
@@ -60,7 +60,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
         data-slot="page-outline-nav"
         aria-label={label ?? say("Outline")}
         className={cn(
-          "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto rounded-[var(--editor-outline-radius,var(--editor-menu-radius))] bg-[var(--editor-outline-background,var(--editor-menu-background))] px-3 pt-3 pb-3 opacity-0 shadow-[var(--editor-outline-shadow,var(--editor-menu-shadow))]",
+          "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto rounded-lg bg-popover px-3 pt-3 pb-3 opacity-0 shadow-md",
           "transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none",
           "group-focus-within/outline:pointer-events-auto group-focus-within/outline:translate-x-0 group-focus-within/outline:opacity-100",
           "group-hover/outline:pointer-events-auto group-hover/outline:translate-x-0 group-hover/outline:opacity-100",
@@ -76,7 +76,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
                 onClick={go(heading)}
                 className={cn(
                   at(linkIndent, heading.level - min),
-                  "block rounded-editor-menu-item py-1 pe-1 text-[color:var(--editor-outline-foreground,var(--editor-muted))] text-[13px] leading-[1.3] no-underline transition-colors duration-150 hover:text-[color:var(--editor-outline-hover-foreground,var(--editor-foreground))] hover:bg-(--editor-outline-hover-background) focus-visible:outline-2 focus-visible:outline-(--editor-accent) aria-[current=location]:text-[color:var(--editor-outline-active-foreground,var(--editor-accent))]",
+                  "block rounded-md py-1 pe-1 text-muted-foreground text-[13px] leading-[1.3] no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary",
                 )}
               >
                 <span className="line-clamp-2">{heading.text}</span>

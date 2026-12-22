@@ -11,11 +11,10 @@ interface StyleFile {
   lang: "tsx" | "ts" | "css";
 }
 
-/** The files behind a style: its registry block's, then the style's tokens. */
+/** The files behind a style: its registry block's, the look's stylesheet among them. */
 export function styleFiles(id: StyleId): [StyleFile, ...StyleFile[]] {
   const [first, ...rest] = blockFiles(styleById(id).block);
-  const tokens = { name: `@editor-components/react/styles/${id}.css`, code: styleSheet(id), lang: "css" as const };
-  return first ? [first, ...rest, tokens] : [tokens];
+  return first ? [first, ...rest] : [{ name: `components/${id}.css`, code: styleSheet(id), lang: "css" }];
 }
 
 export function Hero() {

@@ -11,7 +11,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /** A square button in a code block's header, --editor-code-header-height on a side. */
-export const codeHeaderButton = "inline-flex size-(--editor-code-header-height) items-center justify-center p-0";
+export const codeHeaderButton = "cn-code-language-menu-header inline-flex size-6 items-center justify-center p-0";
 
 /** The block's language, with a chevron, opening the language menu. */
 export function CodeHeaderLanguage({ className, ...props }: Omit<ComponentProps<typeof CodeBlock.LanguageButton>, "children">) {
@@ -155,9 +155,9 @@ export function CodeLanguageMenu({
             aria-label={say("Languages")}
             {...props}
             className={cn(
-              "data-[side=bottom]:mt-(--editor-language-menu-offset) data-[side=top]:mb-(--editor-language-menu-offset)",
-              "flex max-h-[min(var(--available-height),var(--editor-language-menu-max-height,15rem))] w-[min(var(--editor-language-menu-width),var(--available-width))] flex-col overflow-hidden font-editor outline-none",
-              "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
+              "data-[side=bottom]:mt-[4px] data-[side=top]:mb-[4px]",
+              "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
+              "rounded-lg border border-border bg-popover [font-weight:400] text-popover-foreground shadow-md",
               menuMotion,
               className,
             )}
@@ -167,12 +167,12 @@ export function CodeLanguageMenu({
               aria-label={say("Search languages")}
               placeholder={say("Search for a language…")}
               data-slot="code-language-menu-search"
-              className="m-[var(--editor-language-search-margin,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)_0)] h-(--editor-language-search-height) flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight,var(--editor-hover))_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] outline-none placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:[box-shadow:var(--editor-language-search-focus-shadow)]"
+              className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground focus:[box-shadow:none]"
             />
-            <Combobox.Empty className="flex min-h-[var(--editor-language-item-height)] items-center px-[calc(var(--editor-menu-padding-inline)+var(--editor-language-item-padding-x))] text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden">
+            <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-muted-foreground empty:hidden">
               {say("No languages")}
             </Combobox.Empty>
-            <Combobox.List className="flex min-h-0 flex-1 flex-col gap-(--editor-menu-item-spacing) overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:hidden">
+            <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden">
               {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}
             </Combobox.List>
           </Combobox.Popup>
@@ -188,11 +188,11 @@ function LanguageItem({ language }: { language: CodeLanguage }) {
     <Combobox.Item
       data-slot="code-language-menu-item"
       value={language}
-      className="flex min-h-[var(--editor-language-item-height)] flex-none cursor-default select-none items-center gap-2 rounded-editor-menu-item px-[var(--editor-language-item-padding-x)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground"
+      className="flex min-h-7 flex-none cursor-default select-none items-center gap-2 rounded-md px-2 text-sm leading-5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
     >
       <span className="flex-1 truncate">{language.label}</span>
       <Combobox.ItemIndicator>
-        <EditorIcons.check aria-hidden className="size-[var(--editor-language-check-size,var(--editor-icon-size-sm))] flex-none" />
+        <EditorIcons.check aria-hidden className="cn-code-language-menu-item-icon size-(--editor-icon-size-sm) flex-none" />
       </Combobox.ItemIndicator>
     </Combobox.Item>
   );

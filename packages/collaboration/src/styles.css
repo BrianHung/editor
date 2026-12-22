@@ -33,8 +33,8 @@
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"]) {
     position: relative;
-    margin-inline: calc(var(--editor-collab-caret-width) / -2);
-    border-inline-start: var(--editor-collab-caret-width) solid var(--editor-collab-color);
+    margin-inline: calc(2px / -2);
+    border-inline-start: 2px solid var(--editor-collab-color);
     word-break: normal;
     pointer-events: none;
   }
@@ -48,19 +48,19 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
     position: absolute;
     inset-block-end: 100%;
-    inset-inline-start: calc(var(--editor-collab-caret-width) * -1);
-    padding: var(--editor-collab-label-padding);
-    border-radius: var(--editor-collab-label-radius);
+    inset-inline-start: calc(2px * -1);
+    padding: 0 4px;
+    border-radius: 3px 3px 3px 0;
     background: var(--editor-collab-color);
-    color: var(--editor-collab-label-foreground);
+    color: #ffffff;
     font-family: var(--editor-font);
-    font-size: var(--editor-collab-label-font-size);
+    font-size: 11px;
     font-style: normal;
-    font-weight: var(--editor-collab-label-font-weight);
-    line-height: var(--editor-collab-label-line-height);
+    font-weight: 500;
+    line-height: 16px;
     white-space: nowrap;
     user-select: none;
-    transition: var(--editor-collab-label-transition);
+    transition: opacity 150ms ease;
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-slot="collaborator-caret"][data-idle]:not(:hover))
@@ -73,6 +73,6 @@
     }
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-collaborator-selection]) {
-    background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
+    background: color-mix(in srgb, var(--editor-collab-color) 25%, transparent);
   }
 }

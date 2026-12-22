@@ -23,16 +23,16 @@ import { ClaudeCompletions, claudeCompletions, claudeMentionChips, UploadingAddM
 import { ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./claude-model-menu";
 import { HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, TIP, VoiceGlyph } from "./claude-ui";
 import { EditorTooltip, EditorTooltipProvider } from "@/components/ui/editor-tooltip";
+import "./claude.css";
 import "./claude-composer.css";
 
 /**
  * Pasted text as Claude's chip: no icon, a shade lighter than the box, its first line and "Pasted ·
  * N lines"; Edit, a pencil, and × as dark circles over its top corner on hover.
  */
-const CLAUDE_PASTED =
-  "max-w-72 border-transparent pl-3.5 [--editor-attachment-background:light-dark(rgb(0_0_0/0.04),rgb(255_255_255/0.06))] [--editor-attachment-remove-background:light-dark(#fff,#262626)] [--editor-attachment-remove-foreground:var(--editor-foreground)]";
+const CLAUDE_PASTED = "cn-claude-pasted max-w-72 border-transparent pl-3.5";
 const CORNER =
-  "absolute -top-1.5 right-5 flex size-5 items-center justify-center rounded-full bg-(--editor-attachment-remove-background) text-(--editor-attachment-remove-foreground) opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100";
+  "cn-claude-composer-corner absolute -top-1.5 right-5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100";
 const pastedOrFile = (attachment: { pasted: boolean }) =>
   attachment.pasted ? (
     <MessageComposer.PastedAttachment
@@ -169,10 +169,7 @@ function DockedBox({ box, children }: BoxProps) {
     <HintingBox
       {...box}
       docked
-      className={cn(
-        "w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]",
-        box.className,
-      )}
+      className={cn("w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap cn-claude-box", box.className)}
     >
       {/* Files above the line, on a row of their own while there are any. */}
       <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full">{pastedOrFile}</MessageComposer.Attachments>
@@ -180,7 +177,8 @@ function DockedBox({ box, children }: BoxProps) {
         <UploadingAddMenu />
       </MessageComposer.Start>
       {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
-      <MessageComposer.Content className="py-[3.5px] pr-1.5 pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full" />
+      {/* 6px on the right, over the look's 8px inset (claude.css). */}
+      <MessageComposer.Content className="py-[3.5px] pr-1.5! pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full" />
       <MessageComposer.End className={`gap-2 group-data-multiline/composer:ml-auto ${TEXT}`}>
         <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
           <VoiceWhileTyping />
@@ -272,7 +270,7 @@ function Scope({ className, children, ...props }: ComponentProps<"div">) {
         <div
           data-slot="claude-composer"
           data-style="claude"
-          className={cn("style-claude @container/claude-box flex w-full flex-col gap-2 [--editor-tooltip-offset:4px]", className)}
+          className={cn("style-claude @container/claude-box flex w-full flex-col gap-2", className)}
           {...props}
         >
           {children}

@@ -93,7 +93,7 @@ export function StreamdownReply({
       <Streamdown
         data-slot="editor-content"
         // In place of Streamdown's space-y-4: the gap between blocks a message has.
-        className="space-y-[var(--editor-message-block-gap,var(--editor-block-gap))] break-words"
+        className="cn-streamdown-reply-streamdown space-y-(--editor-block-gap) break-words"
         components={streamdownComponents}
         isAnimating={streaming}
       >

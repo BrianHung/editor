@@ -62,17 +62,17 @@
     height: auto;
     /* Its shape, kept before the file loads, so nothing below it moves when it does. */
     aspect-ratio: var(--editor-media-aspect, auto);
-    border-radius: var(--editor-media-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
   }
   /* Without the views, as the HTML has it. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="image"] > img, [data-node="video"] > video) {
     display: block;
     max-width: 100%;
     margin-inline: auto;
-    border-radius: var(--editor-media-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(video) {
-    background: var(--editor-media-background);
+    background: var(--muted, light-dark(#f5f5f5, #262626));
     object-fit: contain;
   }
   /* Selected whole: a tint over it, reaching a little past its edges. */
@@ -84,7 +84,7 @@
     z-index: 2;
     inset: -6px;
     border-radius: 4px;
-    background: var(--editor-media-selected-overlay, var(--editor-selected));
+    background: var(--editor-selected);
     pointer-events: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) [data-slot="media-block"][data-selected] ::selection,
@@ -97,8 +97,8 @@
     width: 0;
     min-width: 100%;
     padding: 6px 0 6px 2px;
-    color: var(--editor-media-caption-foreground);
-    font-size: var(--editor-media-caption-size);
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    font-size: 0.875em;
     line-height: 1.4;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-caption="hidden"] figcaption) {
@@ -143,9 +143,9 @@
     width: 6px;
     height: 48px;
     max-height: 50%;
-    border: 1px solid var(--editor-media-handle-border);
+    border: 1px solid color-mix(in oklab, var(--foreground, #000) 25%, transparent);
     border-radius: 9999px;
-    background: var(--editor-media-handle-background);
+    background: color-mix(in oklab, var(--background, #fff) 90%, transparent);
     opacity: 0;
     transition: opacity 150ms ease-out;
   }
@@ -163,7 +163,7 @@
     outline: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible)::after {
-    outline: 2px solid var(--editor-accent);
+    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
     outline-offset: 2px;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -195,8 +195,8 @@
     place-items: center;
     min-height: 4rem;
     aspect-ratio: var(--editor-media-aspect, 16 / 9);
-    border-radius: var(--editor-media-radius);
-    background: var(--editor-media-placeholder-background);
+    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
+    background: var(--muted, light-dark(#f5f5f5, #262626));
   }
   /* An image whose source didn't load: why, in its place, as wide as the column unless it has a width. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]:has([data-slot="media-error"])) {
@@ -208,12 +208,12 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    min-height: var(--editor-media-error-min-height);
+    min-height: 10rem;
     aspect-ratio: var(--editor-media-aspect, auto);
     padding: 1rem;
-    border-radius: var(--editor-media-radius);
-    background: var(--editor-media-error-background);
-    color: var(--editor-media-error-foreground);
+    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     font-size: 0.875rem;
     line-height: 1.5;
     text-align: center;
@@ -223,13 +223,13 @@
     width: 32px;
     height: 32px;
     margin-block-end: 4px;
-    background: var(--editor-media-error-icon, currentColor);
+    background: currentColor;
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3Cpath d='M19 16v3'/%3E%3Cpath d='M19 22h.01'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error-source"]) {
-    color: var(--editor-media-error-source-foreground, inherit);
+    color: inherit;
     font-size: 0.75rem;
   }
   /* How far it has got, over the file; when it failed, why, and Retry. */
@@ -237,7 +237,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--editor-media-placeholder-foreground);
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     font-size: 0.875rem;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]:has(> img, > video)) > :where([data-slot="media-status"]) {
@@ -253,32 +253,32 @@
     border: 0;
     border-radius: 2px;
     appearance: none;
-    background: var(--editor-file-progress-track);
-    color: var(--editor-file-progress-fill, var(--editor-accent));
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
     background: transparent;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value {
-    background: var(--editor-file-progress-fill, var(--editor-accent));
+    background: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
-    background: var(--editor-file-progress-fill, var(--editor-accent));
+    background: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
     min-width: 0;
     overflow: hidden;
-    color: var(--editor-foreground);
+    color: var(--foreground, light-dark(#171717, #fafafa));
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
-    color: var(--editor-file-error-foreground);
+    color: var(--destructive, light-dark(#b91c1c, #f87171));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
     padding: 0 4px;
     border: 0;
-    border-radius: var(--editor-file-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
     background: none;
     color: inherit;
     font: inherit;
@@ -286,7 +286,7 @@
     cursor: pointer;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]):focus-visible {
-    outline: 2px solid var(--editor-accent);
+    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
   }
   /* No source yet: a wide button, with the kind's icon, that opens the picker. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
@@ -295,9 +295,9 @@
     width: 100%;
     padding: 12px 36px 12px 12px;
     border: 0;
-    border-radius: var(--editor-media-placeholder-radius);
-    background: var(--editor-media-placeholder-background);
-    color: var(--editor-media-placeholder-foreground);
+    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     font: inherit;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -305,10 +305,10 @@
     cursor: pointer;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
-    background: var(--editor-media-placeholder-hover-background, var(--editor-hover));
+    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):focus-visible {
-    outline: 2px solid var(--editor-accent);
+    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
     outline-offset: 2px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
@@ -317,7 +317,7 @@
     width: var(--editor-icon-size-lg);
     height: var(--editor-icon-size-lg);
     margin-inline-end: 12px;
-    background: var(--editor-media-placeholder-icon, currentColor);
+    background: currentColor;
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
       center / contain no-repeat;
@@ -330,7 +330,7 @@
     margin-block: 1px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-node="file"]:not([data-empty])) {
-    padding: var(--editor-file-padding);
+    padding: 6px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"] [data-slot="media-placeholder"])::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E");
@@ -338,12 +338,12 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]) :where([data-slot="media-frame"]) {
     display: flex;
     align-items: center;
-    border-radius: var(--editor-file-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
     transition: background-color 20ms ease-in;
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
-      background: var(--editor-file-hover-background, var(--editor-hover));
+      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     }
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-row"]) {
@@ -356,9 +356,9 @@
     display: flex;
     flex: 1;
     align-items: center;
-    gap: var(--editor-file-gap);
+    gap: 3px;
     min-width: 0;
-    min-height: var(--editor-file-row-height);
+    min-height: 28px;
     padding: 2px;
     color: inherit;
     text-decoration: none;
@@ -367,9 +367,9 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
     content: "";
     flex: none;
-    width: var(--editor-file-icon-size, var(--editor-icon-size-lg));
-    height: var(--editor-file-icon-size, var(--editor-icon-size-lg));
-    background: var(--editor-file-icon, currentColor);
+    width: var(--editor-icon-size-lg);
+    height: var(--editor-icon-size-lg);
+    background: currentColor;
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")
       center / 80% no-repeat;
@@ -383,8 +383,8 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
     flex: none;
     margin-inline-start: 3px;
-    color: var(--editor-file-size-foreground);
-    font-size: var(--editor-file-size-font-size);
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    font-size: 12px;
     line-height: 16px;
     white-space: pre;
   }
@@ -404,40 +404,40 @@
     border: 0;
     border-radius: 2px;
     appearance: none;
-    background: var(--editor-file-progress-track);
-    color: var(--editor-file-progress-fill, var(--editor-accent));
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
     background: transparent;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value {
-    background: var(--editor-file-progress-fill, var(--editor-accent));
+    background: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
-    background: var(--editor-file-progress-fill, var(--editor-accent));
+    background: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   /* Failed or unfinished: says so, with Retry or Remove. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
     flex: none;
     margin-inline-start: 6px;
-    color: var(--editor-file-error-foreground);
-    font-size: var(--editor-file-size-font-size);
+    color: var(--destructive, light-dark(#b91c1c, #f87171));
+    font-size: 12px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]) {
     flex: none;
     margin-inline-start: 4px;
     padding: 0 4px;
     border: 0;
-    border-radius: var(--editor-file-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
     background: none;
     color: inherit;
     font: inherit;
-    font-size: var(--editor-file-size-font-size);
+    font-size: 12px;
     text-decoration: underline;
     cursor: pointer;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]):focus-visible {
-    outline: 2px solid var(--editor-accent);
+    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
   }
   /* In a line: as tall as the text. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(img[data-node="image_inline"]) {
@@ -448,6 +448,6 @@
     border-radius: 2px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(img[data-node="image_inline"].ProseMirror-selectednode) {
-    outline: 2px solid var(--editor-accent);
+    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
   }
 }

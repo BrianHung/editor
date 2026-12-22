@@ -1355,9 +1355,6 @@
         "@editor/autocomplete-row",
         "@editor/block-menu-sections"
       ],
-      "css": {
-        "@import \"@editor-components/react/styles/notion.css\"": {}
-      },
       "files": [
         {
           "path": "registry/blocks/notion-page/notion-page.tsx",
@@ -1370,6 +1367,11 @@
         {
           "path": "registry/blocks/notion-page/notion-menus.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/notion-page/notion.css",
+          "type": "registry:file",
+          "target": "@components/notion.css"
         },
         {
           "path": "registry/blocks/notion-page/notion-page.css",
@@ -1422,13 +1424,15 @@
         "@editor/mention-chip",
         "@editor/editor-tooltip"
       ],
-      "css": {
-        "@import \"@editor-components/react/styles/linear.css\"": {}
-      },
       "files": [
         {
           "path": "registry/blocks/linear-issue/linear-issue.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/linear-issue/linear.css",
+          "type": "registry:file",
+          "target": "@components/linear.css"
         },
         {
           "path": "registry/blocks/linear-issue/linear-issue.css",
@@ -1481,13 +1485,15 @@
         "@editor/autocomplete-row",
         "@editor/menu-placement"
       ],
-      "css": {
-        "@import \"@editor-components/react/styles/slack.css\"": {}
-      },
       "files": [
         {
           "path": "registry/blocks/slack-composer/slack-composer.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/slack-composer/slack.css",
+          "type": "registry:file",
+          "target": "@components/slack.css"
         },
         {
           "path": "registry/blocks/slack-composer/slack-composer.css",
@@ -1538,13 +1544,15 @@
         "@editor/autocomplete-row",
         "@editor/editor-popover"
       ],
-      "css": {
-        "@import \"@editor-components/react/styles/chatgpt.css\"": {}
-      },
       "files": [
         {
           "path": "registry/blocks/chatgpt-composer/chatgpt-composer.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt.css",
+          "type": "registry:file",
+          "target": "@components/chatgpt.css"
         },
         {
           "path": "registry/blocks/chatgpt-composer/chatgpt-composer.css",
@@ -1600,13 +1608,15 @@
         "@editor/editor-popover",
         "popover"
       ],
-      "css": {
-        "@import \"@editor-components/react/styles/claude.css\"": {}
-      },
       "files": [
         {
           "path": "registry/blocks/claude-composer/claude-composer.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/claude-composer/claude.css",
+          "type": "registry:file",
+          "target": "@components/claude.css"
         },
         {
           "path": "registry/blocks/claude-composer/claude-composer.css",

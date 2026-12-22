@@ -25,6 +25,7 @@ import { UserAvatar as Avatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 import { LinearMenus, linearMentionView } from "./linear-menus";
 import { LinearToolbar, linearKeys } from "./linear-toolbar";
+import "./linear.css";
 import "./linear-issue.css";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
@@ -61,9 +62,9 @@ const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 const commentExtension = union(composer(), linearMentionView, linearKeys, composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
-const TITLE = "text-(--editor-menu-foreground)";
-const MUTED = "text-(--editor-menu-muted)";
-const DIVIDER = "border-(--editor-border)";
+const TITLE = "cn-linear-issue-title text-popover-foreground";
+const MUTED = "cn-linear-issue-muted text-muted-foreground";
+const DIVIDER = "cn-linear-issue-divider border-border";
 const CARD_SHADOW = "shadow-[0_3px_6px_-2px_lch(0_0_0/0.02),0_1px_1px_lch(0_0_0/0.04)] dark:shadow-[0_0.5px_1px_1px_lch(0_0_0/0.3)]";
 const BODY = "text-[15px] leading-6 font-[450] tracking-[-0.1px]";
 /** The comments' column: 612px from 640px up, 8px further out than the description's. */
@@ -97,7 +98,7 @@ export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">,
         <div
           data-slot="linear-issue"
           data-style="linear"
-          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground) bg-(--linear-panel)", className)}
+          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-editor text-foreground bg-(--linear-panel)", className)}
           {...props}
         >
           <Breadcrumb />
@@ -143,7 +144,7 @@ function Description() {
       <div className="mt-[27.7px] -ml-1.5 flex h-6 w-fit items-center gap-1.5 rounded-full pr-3 pl-1.5 font-medium text-[12px]" aria-hidden>
         <SFPlus size={11} /> Add sub-issues
       </div>
-      <div className="mt-[14.3px] h-px bg-(--editor-border)" />
+      <div className="cn-linear-issue-description mt-[14.3px] h-px bg-border" />
     </>
   );
 }
@@ -163,14 +164,14 @@ function Activity() {
       <div className={`mt-[23.7px] flex h-[16.8px] items-center gap-2 font-medium text-[12px] leading-[16.8px] ${MUTED}`}>
         <Avatar name="Katherine Johnson" size={16} color="#8b5cf6" fontSize={7} />
         <span>
-          <span className="text-(--editor-foreground)">Katherine Johnson</span> created the issue · 3mo ago
+          <span className="cn-linear-issue-activity text-foreground">Katherine Johnson</span> created the issue · 3mo ago
         </span>
       </div>
       <div className="mt-4 flex flex-col gap-4">
         {comments.map((c) => (
           <article
             key={c.id}
-            className={`rounded-[8px] border-(--editor-composer-border) border-[0.5px] bg-(--editor-composer-background) px-4 py-3 ${WIDE} ${CARD_SHADOW}`}
+            className={`cn-linear-issue-activity-article rounded-[8px] border-input border-[0.5px] bg-background px-4 py-3 ${WIDE} ${CARD_SHADOW}`}
           >
             <header className="flex h-5 items-center gap-2">
               <Avatar name={c.author} size={20} color={c.color} fontSize={9} />
@@ -241,7 +242,7 @@ function Properties() {
       <div className={`mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Properties</div>
       <Prop>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <circle cx="7" cy="7" r="6" className="stroke-(--editor-menu-muted)" strokeWidth="1.5" />
+          <circle cx="7" cy="7" r="6" className="cn-linear-issue-properties-circle stroke-muted-foreground" strokeWidth="1.5" />
         </svg>
         Todo
       </Prop>
@@ -263,7 +264,7 @@ function Properties() {
       </Prop>
       <div className={`mt-5 mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Labels</div>
       <div className="-mx-2 flex h-8 items-center gap-2.5 rounded-[6px] px-2 font-medium text-[13px]">
-        <span className="flex h-6 items-center gap-1.5 rounded-full border-(--editor-composer-border) border-[0.5px] px-2 text-[12px]">
+        <span className="cn-linear-issue-properties flex h-6 items-center gap-1.5 rounded-full border-input border-[0.5px] px-2 text-[12px]">
           <span className="size-2 rounded-full bg-[#eb5757]" />
           Bug
         </span>

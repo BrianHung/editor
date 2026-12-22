@@ -195,7 +195,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
       <>
         <span
           aria-hidden
-          className="flex size-(--editor-menu-avatar-size) flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-bold text-[11px] text-editor-avatar-foreground"
+          className="cn-slack-composer-row flex size-5 flex-none items-center justify-center rounded-full bg-muted font-bold text-[11px] text-muted-foreground"
         >
           {member.name[0]}
         </span>
@@ -206,7 +206,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
           </span>
           <Presence presence={member.presence} />
         </span>
-        {member.detail && <span className="truncate text-editor-menu-muted">{member.detail}</span>}
+        {member.detail && <span className="cn-slack-composer-row-menu-muted truncate text-muted-foreground">{member.detail}</span>}
         <EnterHint />
       </>
     );
@@ -232,10 +232,10 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
   if (c.kind === "broadcast")
     return (
       <>
-        <span aria-hidden className="flex w-[15px] flex-none justify-center text-editor-menu-muted">
+        <span aria-hidden className="cn-slack-composer-row-2 flex w-[15px] flex-none justify-center text-muted-foreground">
           <SFMegaphone size={15} />
         </span>
-        <span className="min-w-0 truncate text-editor-menu-muted">
+        <span className="cn-slack-composer-row-3 min-w-0 truncate text-muted-foreground">
           <span className="mr-2 font-bold">@{c.label}</span>
           {c.description}
         </span>
@@ -254,11 +254,11 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
 }
 
 /** As wide as its rows, at least the people menu's width. */
-const NARROW = "w-max min-w-[min(var(--editor-menu-width),var(--available-width))] max-w-(--available-width) [--editor-menu-max-height:18rem]";
+const NARROW = "w-max min-w-[min(var(--editor-menu-width),var(--available-width))] max-w-(--available-width) cn-slack-narrow";
 const LISTS = {
   person: { label: "People", menu: "people", className: NARROW },
   channel: { label: "Channels", menu: "people", className: NARROW },
-  shortcut: { label: "Shortcuts", menu: "shortcuts", className: "w-[min(35.75rem,var(--available-width))] rounded-[8px] [--editor-menu-max-height:262px]" },
+  shortcut: { label: "Shortcuts", menu: "shortcuts", className: "w-[min(35.75rem,var(--available-width))] rounded-[8px] cn-slack-shortcuts" },
 };
 
 /**

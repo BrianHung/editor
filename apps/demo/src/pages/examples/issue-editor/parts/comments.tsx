@@ -29,7 +29,7 @@ export function IssueComments({ mentionable }: { mentionable: Mentionable[] }) {
     <section aria-label="Comments" className="flex flex-col gap-3">
       {comments.map((comment) => (
         <article key={comment.id} className="flex flex-col gap-0.5 text-sm">
-          <span className="font-medium text-(--editor-foreground)">{comment.author}</span>
+          <span className="font-medium text-foreground">{comment.author}</span>
           <Message extension={view} markdown={comment.markdown} content={comment.content} />
         </article>
       ))}

@@ -28,52 +28,55 @@
   editor-components.styles;
 
 @layer editor-components.message {
-  /* A message box's list items keep a little air, unless a style sets its own on [data-slot=message-composer]. */
-  :where([data-slot="message-composer"]) {
-    --editor-list-item-gap: 0.125rem;
+  /* A message box's list items keep a little air, though its blocks have none between them. */
+  :where([data-slot="message-composer"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(li),
+  :where([data-slot="message-composer"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
+    margin-block-start: 0.125rem;
   }
 
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
-    font-family: var(--editor-message-font, var(--editor-font));
-    font-size: var(--editor-message-font-size, var(--editor-font-size));
-    line-height: var(--editor-message-line-height, var(--editor-line-height));
-    font-weight: var(--editor-message-font-weight, var(--editor-font-weight));
-    letter-spacing: var(--editor-message-letter-spacing, var(--editor-letter-spacing, inherit));
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
+    font-weight: 400;
+    letter-spacing: normal;
   }
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
-    margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));
+    margin-block-start: var(--editor-block-gap);
   }
   :where([data-slot="message"])
     :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where(ul, ol, [data-node="checklist_item"])
     + :where(ul, ol, [data-node="checklist_item"]) {
-    margin-block-start: var(--editor-list-run-gap, var(--editor-message-block-gap, var(--editor-block-gap)));
+    margin-block-start: var(--editor-block-gap);
   }
   :where([data-slot="message"])
     :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where([data-node="checklist_item"])
     + :where([data-node="checklist_item"]) {
-    margin-block-start: var(--editor-checklist-run-gap, var(--editor-list-run-gap, var(--editor-message-block-gap, var(--editor-block-gap))));
+    margin-block-start: var(--editor-block-gap);
   }
 
   /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-    border-radius: var(--editor-message-code-inline-radius, var(--editor-code-inline-radius));
-    padding: var(--editor-message-code-inline-padding, var(--editor-code-inline-padding));
-    background: var(--editor-message-code-inline-background, var(--editor-code-inline-background, var(--editor-code-background)));
-    font-size: var(--editor-message-code-inline-font-size, var(--editor-code-inline-font-size, 0.85em));
+    border-radius: 0.25em;
+    padding: 0.1em 0.3em;
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    font-size: 0.85em;
   }
 
   /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */
   :where([data-slot="message-caret"]) {
     display: inline-block;
-    inline-size: var(--editor-message-caret-size);
-    block-size: var(--editor-message-caret-size);
-    margin-inline-start: var(--editor-message-caret-gap);
-    border-radius: var(--editor-message-caret-radius);
-    background: var(--editor-message-caret-color);
+    inline-size: 0.625em;
+    block-size: 0.625em;
+    margin-inline-start: 0.25em;
+    border-radius: 9999px;
+    background: currentColor;
     vertical-align: baseline;
-    animation: editor-message-caret var(--editor-message-caret-duration) ease-in-out infinite;
+    animation: editor-message-caret 1.2s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     :where([data-slot="message-caret"]) {

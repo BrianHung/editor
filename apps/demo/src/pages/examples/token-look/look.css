@@ -1,23 +1,20 @@
 /*
- * A look as an app outside the packages writes one: only tokens tokens.css publishes, set on the
- * app's own root, with no selector into a part. The token-look e2e test holds it to that, and
- * checks each part draws it.
+ * A look as an app outside the packages writes one: shadcn's variables and the editor's own tokens,
+ * set on the app's own root, with no selector into a part. The token-look e2e test holds it to that,
+ * and checks each part draws it.
  */
 .token-look {
   color-scheme: light;
-  --editor-foreground: #3b2f2a;
-  --editor-muted: #8a7a6d;
-  --editor-accent: #b4532a;
-  --editor-border: #e6d9c8;
-  --editor-radius: 2px;
+  --foreground: #3b2f2a;
+  --muted-foreground: #8a7a6d;
+  --primary: #b4532a;
+  --border: #e6d9c8;
+  --radius: 2px;
+  --muted: #f3ebe0;
+  --popover: #fffaf2;
+  --popover-foreground: #3b2f2a;
+  --accent: #f1e4d3;
+  --accent-foreground: #3b2f2a;
   --editor-font: Georgia, serif;
   --editor-font-size: 17px;
-  --editor-code-background: #f3ebe0;
-  --editor-menu-background: #fffaf2;
-  --editor-menu-foreground: #3b2f2a;
-  --editor-menu-border: #e6d9c8;
-  --editor-menu-radius: 2px;
-  --editor-menu-shadow: none;
-  --editor-menu-highlight: #f1e4d3;
-  --editor-menu-item-radius: 0px;
 }

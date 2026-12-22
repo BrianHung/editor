@@ -99,7 +99,7 @@ export function IssueEditorDemo() {
   const [comments, setComments] = useState<readonly SentMessage[]>([]);
   return (
     <StylePortal style="linear">
-      <div data-style="linear" className="style-linear w-full max-w-[596px] font-editor text-(--editor-foreground) text-[15px] leading-6">
+      <div data-style="linear" className="style-linear w-full max-w-[596px] font-editor text-foreground text-[15px] leading-6">
         <h1 className="mb-6 font-semibold text-[24px]">Menus open at the caret</h1>
         <PageEditor.Root defaultContent={DESCRIPTION} setup={setup} extension={description}>
           <PageEditor.Content aria-label="Issue description" />
@@ -112,7 +112,7 @@ export function IssueEditorDemo() {
         </PageEditor.Root>
         {comments.map((comment, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
-          <article key={i} aria-label="Comment" className="mt-4 whitespace-pre-wrap rounded-[8px] border-(--editor-composer-border) border-[0.5px] px-4 py-3">
+          <article key={i} aria-label="Comment" className="mt-4 whitespace-pre-wrap rounded-[8px] border-input border-[0.5px] px-4 py-3">
             {comment.text}
           </article>
         ))}

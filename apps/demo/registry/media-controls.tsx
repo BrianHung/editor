@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 
 /** A 24px toolbar button over your ghost `Button`. */
 export const mediaButton =
-  "h-6 min-w-6 gap-1 rounded-(--editor-toolbar-button-radius) border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-menu-muted aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover dark:hover:bg-editor-toolbar-hover";
+  "cn-media-controls h-6 min-w-6 gap-1 rounded-md border-0 px-1 text-[length:inherit] text-muted-foreground hover:bg-accent hover:text-popover-foreground aria-expanded:bg-accent aria-expanded:text-muted-foreground aria-pressed:text-primary data-popup-open:bg-accent dark:hover:bg-accent";
 
 const extension = bubbleMenu();
 
@@ -83,10 +83,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn(
-            "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-editor-toolbar-background p-0.5 text-editor-menu-foreground shadow-editor-toolbar",
-            className,
-          )}
+          className={cn("flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 text-popover-foreground shadow-md", className)}
           {...props}
         >
           {children}
@@ -316,13 +313,13 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "animate-none! rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "cn-media-controls-surface animate-none! rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, drawn by the --editor-media-field-* tokens. */
 export const mediaField =
-  "h-(--editor-media-field-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight,var(--editor-hover))_40%,transparent))] px-(--editor-media-field-padding-x) py-0 text-base shadow-[var(--editor-media-field-shadow,0_0_0_1px_var(--editor-menu-border))] placeholder:text-[var(--editor-media-field-placeholder,var(--editor-menu-muted))] focus:shadow-[var(--editor-media-field-focus-shadow,0_0_0_1px_var(--editor-accent))] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight,var(--editor-hover))_40%,transparent))]";
+  "cn-media-controls-field h-7 rounded-md border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-muted-foreground focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]";
 /** The button that does what a media popover is for (Embed, Save), in --editor-media-primary-*. */
 export const mediaPrimary =
-  "h-(--editor-media-field-height) gap-0 rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-media-primary-background,var(--editor-accent))] px-2 font-medium text-(--editor-media-primary-foreground) text-sm transition-[background-color,opacity] duration-100 hover:bg-[var(--editor-media-primary-hover-background,color-mix(in_srgb,var(--editor-media-primary-background,var(--editor-accent))_88%,black))] aria-disabled:opacity-40";
+  "cn-media-controls-primary h-7 gap-0 rounded-md border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40";
 
 /** A tab of a media picker: what it is called, and what it shows. */
 export interface MediaPickerTab {
@@ -416,13 +413,10 @@ export function MediaPickerTabs({
   actions?: ReactNode | undefined;
 }) {
   const tab =
-    "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-active:text-editor-menu-foreground";
+    "cn-media-controls-tab relative h-7 rounded-md px-2 text-muted-foreground text-sm outline-none transition-colors duration-100 hover:bg-accent focus-visible:editor-focus-ring data-active:text-popover-foreground";
   return (
     <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
-      <Tabs.List
-        data-slot="media-picker-tab-list"
-        className="relative flex h-(--editor-media-tabs-height) items-center gap-(--editor-media-tabs-gap) px-(--editor-media-tabs-padding-x) shadow-[inset_0_-1px_0_var(--editor-media-tabs-border,var(--editor-menu-border))]"
-      >
+      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)]">
         {tabs.map((t) => (
           <Tabs.Tab key={t.value} value={t.value} data-slot="media-picker-tab" className={tab}>
             {t.label}
@@ -430,7 +424,7 @@ export function MediaPickerTabs({
         ))}
         <Tabs.Indicator
           data-slot="media-picker-tab-indicator"
-          className="absolute bottom-0 left-[calc(var(--active-tab-left)+var(--editor-media-tab-indicator-inset))] h-0.5 w-[calc(var(--active-tab-width)-2*var(--editor-media-tab-indicator-inset))] bg-editor-menu-foreground transition-[left,width] duration-150 ease-out"
+          className="absolute bottom-0 left-[calc(var(--active-tab-left)+0px)] h-0.5 w-[calc(var(--active-tab-width)-2*0px)] bg-popover-foreground transition-[left,width] duration-150 ease-out"
         />
         {actions && (
           <span data-slot="media-picker-actions" className="ms-auto flex items-center">
@@ -439,7 +433,7 @@ export function MediaPickerTabs({
         )}
       </Tabs.List>
       {tabs.map((t) => (
-        <Tabs.Panel key={t.value} value={t.value} data-slot="media-picker-panel" className="p-(--editor-media-picker-padding) outline-none">
+        <Tabs.Panel key={t.value} value={t.value} data-slot="media-picker-panel" className="p-2 outline-none">
           {t.content}
         </Tabs.Panel>
       ))}
@@ -492,7 +486,7 @@ export function MediaLinkForm({
   };
   return (
     // The blocks say what goes in, not the browser: a bare `youtu.be/…` is fine.
-    <form noValidate data-slot="media-link-form" className={cn("flex flex-col gap-(--editor-media-picker-gap)", className)} onSubmit={submit} {...props}>
+    <form noValidate data-slot="media-link-form" className={cn("flex flex-col gap-2", className)} onSubmit={submit} {...props}>
       <Field.Root invalid={invalid} className="flex flex-col gap-1.5">
         <Field.Label className="sr-only">{say("Link")}</Field.Label>
         <Field.Control
@@ -513,15 +507,11 @@ export function MediaLinkForm({
         </Field.Error>
       </Field.Root>
       {children}
-      <Button type="submit" className={cn(mediaPrimary, "w-(--editor-media-primary-width) max-w-full self-center")}>
+      <Button type="submit" className={cn(mediaPrimary, "cn-media-controls-primary-width w-full max-w-full self-center")}>
         {submitLabel}
       </Button>
       {hint && (
-        <p
-          id={hintId}
-          data-slot="media-link-form-hint"
-          className="text-center text-[var(--editor-media-hint-foreground,var(--editor-menu-muted))] text-xs leading-[1.4]"
-        >
+        <p id={hintId} data-slot="media-link-form-hint" className="text-center text-muted-foreground text-xs leading-[1.4]">
           {hint}
         </p>
       )}
@@ -546,10 +536,10 @@ export function MediaUploadButton({
 }) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div data-slot="media-upload-button" className={cn("p-(--editor-media-upload-margin)", className)} {...props}>
+    <div data-slot="media-upload-button" className={cn("p-0", className)} {...props}>
       <Button
         variant="outline"
-        className="h-(--editor-media-upload-height) w-full rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-[var(--editor-media-upload-border,var(--editor-menu-border))] bg-transparent bg-clip-border px-3 text-editor-menu-foreground transition-colors duration-100 hover:bg-editor-menu-hover hover:text-editor-menu-foreground dark:border-[var(--editor-media-upload-border,var(--editor-menu-border))] dark:bg-transparent dark:hover:bg-editor-menu-hover"
+        className="cn-media-controls-button-radius h-8 w-full rounded-md border-border bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:bg-accent hover:text-popover-foreground dark:border-border dark:bg-transparent dark:hover:bg-accent"
         onClick={() => input.current?.click()}
       >
         {label}

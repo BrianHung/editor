@@ -208,7 +208,7 @@ function Row({ option }: { option: CompletionOption<Entry | Artifact> }) {
       <span className="min-w-0 flex-1 truncate">
         <Autocomplete.Label
           option={option}
-          className={`[&_mark]:bg-transparent [&_mark]:text-inherit ${c.kind === "command" ? "[&_mark]:font-(--editor-menu-match-weight)" : "[&_mark]:font-[inherit]"}`}
+          className={`[&_mark]:bg-transparent [&_mark]:text-inherit ${c.kind === "command" ? "cn-claude-composer [&_mark]:font-[inherit]" : "[&_mark]:font-[inherit]"}`}
         />
       </span>
     </>

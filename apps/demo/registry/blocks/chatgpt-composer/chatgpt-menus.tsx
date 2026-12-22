@@ -251,18 +251,15 @@ function Row({
   return (
     <>
       {Icon && (
-        <span
-          aria-hidden
-          className="flex size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon-foreground"
-        >
+        <span aria-hidden className="cn-chatgpt-composer-row flex size-(--editor-icon-size) flex-none items-center justify-center text-muted-foreground">
           <Icon size={18} />
         </span>
       )}
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex-none">{label}</span>
-        {description && <span className="truncate text-editor-menu-muted">{description}</span>}
+        {description && <span className="cn-chatgpt-composer-row-menu-muted truncate text-muted-foreground">{description}</span>}
       </span>
-      {more && <SFChevronRight aria-hidden size={12} className="flex-none text-editor-menu-muted" />}
+      {more && <SFChevronRight aria-hidden size={12} className="cn-chatgpt-composer-row-icon flex-none text-muted-foreground" />}
       {checked && (
         <>
           <SFCheckmark aria-hidden size={12} className="flex-none" />
@@ -276,12 +273,7 @@ function Row({
 /** The last row of `@` and `+`, scrolled with the list, measured in ChatGPT: 14px muted text, 5px by 8px, no rule over it. */
 export function SearchHint({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
-    <div
-      aria-hidden
-      data-slot="chatgpt-composer-search-hint"
-      className={cn("px-2 py-[5px] text-[14px] text-editor-menu-muted leading-5", className)}
-      {...props}
-    >
+    <div aria-hidden data-slot="chatgpt-composer-search-hint" className={cn("px-2 py-[5px] text-[14px] text-muted-foreground leading-5", className)} {...props}>
       Type to search plugins
     </div>
   );

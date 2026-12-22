@@ -19,9 +19,9 @@ function TurnInto() {
           disabled={!type.turnInto}
           onMouseDown={keepFocus()}
           onClick={() => view && type.turnInto?.(view.state, view.dispatch, view)}
-          className="flex items-center gap-1.5 rounded-editor-menu-item border border-editor-menu-border px-2 py-1 text-editor-menu-foreground text-sm aria-pressed:bg-editor-menu-highlight disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-popover-foreground text-sm aria-pressed:bg-accent disabled:opacity-50"
         >
-          {Icon && <Icon className="size-(--editor-icon-size) text-editor-menu-icon-foreground" />}
+          {Icon && <Icon className="size-(--editor-icon-size) text-muted-foreground" />}
           {label}
         </button>
       ))}

@@ -44,6 +44,7 @@ import { StylePortal } from "@/components/ui/style-portal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Directory, SlackMenus, slackSource } from "./slack-menus";
+import "./slack.css";
 import "./slack-composer.css";
 
 /**
@@ -143,7 +144,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
                         <EditorIcons.emoji className="size-[18px]" />
                       </EmojiPickerButton>
                       <Drafts />
-                      <span aria-hidden className="mx-1 h-5 w-px flex-none bg-editor-toolbar-border" />
+                      <span aria-hidden className="cn-slack-composer mx-1 h-5 w-px flex-none bg-border" />
                       <Formatting />
                     </MessageComposer.Start>
                     <MessageComposer.End className="gap-1">
@@ -204,7 +205,7 @@ function Formatting() {
         looks={TEXT_LOOKS}
         side="top"
         escapeTo="button"
-        trigger={() => <EditorIcons.paragraph className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />}
+        trigger={() => <EditorIcons.paragraph className="cn-slack-composer-formatting-icon size-(--editor-icon-size)" />}
       />
       <ToolbarSeparator />
       <LinkButton onLink={(view) => linkPopover.edit(view.state, view.dispatch, view)} />
@@ -240,7 +241,11 @@ function Schedule() {
   return (
     <EditorMenu>
       <EditorTooltip label="Schedule for later">
-        <EditorMenuTrigger render={<Button variant="ghost" />} aria-label="Schedule for later" className={`${toolbarButton} rounded-editor-send`}>
+        <EditorMenuTrigger
+          render={<Button variant="ghost" />}
+          aria-label="Schedule for later"
+          className={`${toolbarButton} rounded-full cn-slack-composer-editor-menu-trigger`}
+        >
           <EditorIcons.schedule className="size-[18px]" />
         </EditorMenuTrigger>
       </EditorTooltip>

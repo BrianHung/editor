@@ -31,7 +31,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
     <kbd
       aria-hidden
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
+      className="ml-auto flex flex-none gap-0 [font-weight:400] font-sans text-xs text-muted-foreground tracking-[0.1em] hidden"
     >
       {typeof keys === "string"
         ? keys
@@ -50,10 +50,7 @@ export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocom
   return (
     <Autocomplete.Label
       data-slot="autocomplete-label"
-      className={cn(
-        "[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)",
-        className,
-      )}
+      className={cn("[&_mark]:bg-transparent [&_mark]:font-[inherit] [&_mark]:text-inherit", className)}
       {...props}
     />
   );
@@ -76,11 +73,7 @@ export function Match({
   return (
     <>
       {text.slice(0, at)}
-      <mark
-        data-slot="autocomplete-row-match"
-        className={cn("bg-(--editor-menu-match-background) font-(--editor-menu-match-weight) text-(--editor-menu-match-color)", className)}
-        {...props}
-      >
+      <mark data-slot="autocomplete-row-match" className={cn("bg-transparent font-[inherit] text-inherit", className)} {...props}>
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -96,7 +89,7 @@ export function EnterHint({ className, children, ...props }: ComponentProps<"kbd
       aria-hidden
       data-slot="autocomplete-row-enter-hint"
       className={cn(
-        "ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-enter-foreground leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]",
+        "ml-auto hidden flex-none rounded-[4px] bg-accent px-1 font-sans text-[13px] text-muted-foreground leading-[21px] group-data-highlighted/item:hidden",
         className,
       )}
       {...props}
@@ -111,10 +104,7 @@ export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="autocomplete-row-badge"
-      className={cn(
-        "flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight,var(--editor-hover)))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none",
-        className,
-      )}
+      className={cn("flex-none rounded-[4px] bg-accent px-[4px] py-[2px] font-medium text-[length:11px] text-primary leading-none", className)}
       {...props}
     />
   );
@@ -135,18 +125,16 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-[var(--editor-menu-icon-highlight-foreground,inherit)]"
+          className="cn-autocomplete-row-menu-row flex size-(--editor-icon-size) flex-none items-center justify-center text-muted-foreground group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
       )}
-      <span className="flex min-w-0 flex-1 items-center gap-(--editor-menu-description-gap)">
+      <span className="cn-autocomplete-row-menu-row-description-gap flex min-w-0 flex-1 items-center gap-1">
         <MenuLabel option={option} className="truncate" />
-        {action && <span className="flex-none text-editor-menu-muted"> · {action}</span>}
+        {action && <span className="cn-autocomplete-row-menu-row-menu-muted flex-none text-muted-foreground"> · {action}</span>}
         {detail && (
-          <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-detail-display)]">
-            {detail}
-          </span>
+          <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-muted-foreground [display:inline]">{detail}</span>
         )}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
@@ -168,18 +156,18 @@ export function MenuSkeleton({
   rows?: readonly number[] | undefined;
 }) {
   return (
-    <div data-slot="autocomplete-row-skeleton" aria-hidden className={cn("flex flex-col gap-(--editor-menu-item-spacing)", className)} {...props}>
+    <div data-slot="autocomplete-row-skeleton" aria-hidden className={cn("flex flex-col gap-0", className)} {...props}>
       {rows.map((width, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.
           key={i}
-          className="flex h-[var(--editor-menu-skeleton-height,calc(var(--editor-menu-item-height)+6px))] items-center gap-(--editor-menu-item-gap) px-(--editor-menu-item-padding-x)"
+          className="cn-autocomplete-row-menu-skeleton flex h-[calc(var(--editor-menu-item-height)+6px)] items-center gap-2 px-2"
         >
-          <span className="flex w-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none justify-center">
-            <span className="h-[18px] w-4 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]" />
+          <span className="cn-autocomplete-row-menu-skeleton-icon-size flex w-(--editor-icon-size) flex-none justify-center">
+            <span className="cn-autocomplete-row-menu-skeleton-menu-skeleton h-[18px] w-4 rounded-[5px] bg-[light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055))]" />
           </span>
           <span
-            className="h-3.5 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]"
+            className="cn-autocomplete-row-menu-skeleton-2 h-3.5 rounded-[5px] bg-[light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055))]"
             style={{ width: `${width * 100}%`, maxWidth: "calc(100% - 2.5rem)" }}
           />
         </div>

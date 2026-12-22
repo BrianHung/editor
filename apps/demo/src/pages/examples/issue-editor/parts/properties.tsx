@@ -26,12 +26,12 @@ export interface Issue {
 }
 
 const trigger =
-  "flex h-8 w-full items-center rounded-md px-2 text-left text-(--editor-foreground) text-sm hover:bg-editor-menu-hover focus-visible:outline-2 focus-visible:outline-(--editor-accent)";
+  "flex h-8 w-full items-center rounded-md px-2 text-left text-foreground text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[5.5rem_1fr] items-center gap-2">
-      <span className="text-(--editor-muted) text-xs">{label}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
       {children}
     </div>
   );

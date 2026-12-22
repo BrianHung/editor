@@ -35,8 +35,8 @@ export function EmojiMenu({ columns = 1, className, limit, minQuery, matchBy, ra
         <AutocompleteMenu.Popup
           menu="emoji"
           className={cn(
-            "max-h-[min(var(--available-height),var(--editor-menu-emoji-max-height))] max-w-(--available-width)",
-            columns > 1 ? "w-max" : "w-(--editor-menu-emoji-width)",
+            "cn-emoji-menu-popup max-h-[min(var(--available-height),18rem)] max-w-(--available-width)",
+            columns > 1 ? "w-max" : "cn-emoji-menu-popup-emoji-width w-72",
             className,
           )}
           {...props}
@@ -61,7 +61,7 @@ export function EmojiMenuRow({ option, ...props }: EmojiMenuItemProps) {
   const { query } = useAutocomplete();
   return (
     <AutocompleteMenu.Item {...props}>
-      <span aria-hidden className="w-(--editor-menu-emoji-size) flex-none text-center text-(length:--editor-menu-emoji-size) leading-none">
+      <span aria-hidden className="cn-emoji-menu-row w-[1.15rem] flex-none text-center text-[length:1.15rem] leading-none">
         {option.completion.emoji?.emoji}
       </span>
       <span className="truncate">
@@ -79,10 +79,7 @@ export function EmojiMenuCell({ option, className, ...props }: EmojiMenuItemProp
     <AutocompleteMenu.Item
       aria-label={name}
       title={name}
-      className={cn(
-        "size-(--editor-menu-emoji-cell-size) min-h-0 justify-center p-0 text-(length:--editor-menu-emoji-cell-glyph-size) leading-none",
-        className,
-      )}
+      className={cn("cn-emoji-menu-item size-9 min-h-0 justify-center p-0 text-[length:1.5rem] leading-none", className)}
       {...props}
     >
       {option.completion.emoji?.emoji}

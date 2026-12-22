@@ -12,7 +12,7 @@ const extension = basicSetup();
 function Buttons() {
   const view = useEditorView();
   const run = (command: Command) => view && command(view.state, view.dispatch, view);
-  const button = "flex size-8 items-center justify-center rounded-editor-menu-item hover:bg-editor-menu-hover";
+  const button = "flex size-8 items-center justify-center rounded-md hover:bg-accent";
   return (
     <div className="flex gap-1">
       <EditorTooltip label="Bold" keys={["⌘", "B"]}>

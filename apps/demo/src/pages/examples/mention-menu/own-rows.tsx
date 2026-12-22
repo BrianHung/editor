@@ -29,9 +29,9 @@ function PeopleMenu() {
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <MenuLabel option={option} className="truncate" />
-              <span className="truncate text-editor-menu-muted text-xs">{person?.detail}</span>
+              <span className="truncate text-muted-foreground text-xs">{person?.detail}</span>
             </span>
-            {person?.badge && <span className="ml-auto rounded-sm border px-1 text-[11px] text-editor-menu-muted">{person.badge}</span>}
+            {person?.badge && <span className="ml-auto rounded-sm border px-1 text-[11px] text-muted-foreground">{person.badge}</span>}
           </>
         );
       }}

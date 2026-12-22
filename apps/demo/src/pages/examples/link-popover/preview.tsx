@@ -22,7 +22,7 @@ const pages: Record<string, { title: string; content: string }> = {
 const people: Record<string, { name: string; role: string }> = { ada: { name: "Ada Lovelace", role: "Engineering" } };
 
 async function preview(target: LinkPreviewTarget) {
-  if (target.kind === "link") return <p className="truncate text-editor-menu-muted">{target.href}</p>;
+  if (target.kind === "link") return <p className="truncate text-muted-foreground">{target.href}</p>;
   await new Promise((resolve) => setTimeout(resolve, 300));
   const page = target.mentionKind === "page" ? pages[target.id] : undefined;
   if (page) return <PagePreview content={page.content} label={page.title} />;
@@ -30,7 +30,7 @@ async function preview(target: LinkPreviewTarget) {
   return person ? (
     <>
       <p className="font-medium">{person.name}</p>
-      <p className="text-editor-menu-muted">{person.role}</p>
+      <p className="text-muted-foreground">{person.role}</p>
     </>
   ) : null;
 }

@@ -25,11 +25,11 @@
 @import "@editor-components/review/styles.css";
 @import "@editor-components/table/styles.css";
 @import "@editor-components/toc/styles.css";
-@import "@editor-components/react/styles/notion.css";
-@import "@editor-components/react/styles/linear.css";
-@import "@editor-components/react/styles/slack.css";
-@import "@editor-components/react/styles/claude.css";
-@import "@editor-components/react/styles/chatgpt.css";
+@import "../registry/blocks/notion-page/notion.css";
+@import "../registry/blocks/linear-issue/linear.css";
+@import "../registry/blocks/slack-composer/slack.css";
+@import "../registry/blocks/claude-composer/claude.css";
+@import "../registry/blocks/chatgpt-composer/chatgpt.css";
 /* The scenes' own chrome, beside the looks. */
 @import "./styles/scenes.css";
 

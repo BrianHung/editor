@@ -42,7 +42,7 @@ export interface CommentThreadsProps extends Omit<EditorPopoverContentProps, "ch
   avatar?: ((author: string) => ReactNode) | undefined;
 }
 
-const initials = (author: string) => <UserAvatar name={author} size={20} color="var(--editor-accent)" fontSize={11} />;
+const initials = (author: string) => <UserAvatar name={author} size={20} color="var(--primary)" fontSize={11} />;
 
 /**
  * The page's comments (`comments`), with their threads kept by the app: a count in the margin
@@ -87,7 +87,7 @@ function ActiveThread({
         initialFocus={false}
         finalFocus={false}
         className={cn(
-          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-(--editor-menu-radius) bg-editor-menu-background p-3 text-editor-menu-foreground text-sm shadow-(--editor-menu-shadow) ring-0 outline-none animate-none!",
+          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-lg bg-popover p-3 text-popover-foreground text-sm shadow-md ring-0 outline-none animate-none!",
           className,
         )}
         {...props}
@@ -98,7 +98,7 @@ function ActiveThread({
             <header data-slot="comment-threads-comment-header" className="flex items-center gap-2">
               {avatar(author)}
               <span className="font-medium">{author}</span>
-              <span className="text-editor-menu-muted text-xs">{say("Just now")}</span>
+              <span className="cn-comment-threads-active-thread text-muted-foreground text-xs">{say("Just now")}</span>
             </header>
             <Message extension={VIEW} content={message.doc} className="pl-7" />
           </article>
@@ -183,7 +183,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
           aria-label={say(marker.count === 1 ? "$1 comment" : "$1 comments", marker.count)}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setActive(marker.ids[0] ?? null)}
-          className="pointer-events-auto absolute flex h-6 items-center gap-1 rounded-(--editor-toolbar-button-radius) px-1 text-[14px] text-editor-muted hover:bg-editor-menu-highlight"
+          className="pointer-events-auto absolute flex h-6 items-center gap-1 rounded-md px-1 text-[14px] text-muted-foreground hover:bg-accent"
           style={{ top: marker.top, left: marker.left }}
         >
           <EditorIcons.comment aria-hidden className="size-(--editor-icon-size)" />

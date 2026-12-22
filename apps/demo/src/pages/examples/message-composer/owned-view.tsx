@@ -62,9 +62,9 @@ export function OwnedViewDemo() {
           <Composer.Root
             placeholder="Describe the issue"
             onSend={({ text }: SentMessage) => setSent((s) => [...s, text])}
-            className="flex flex-col gap-2 rounded-editor-composer border border-editor-composer-border p-(--editor-composer-padding) focus-within:border-editor-composer-focus-border"
+            className="flex flex-col gap-2 rounded-lg border border-input p-3 focus-within:border-ring"
           >
-            <Composer.Content className="min-h-12 px-(--editor-composer-text-inset) [--editor-block-gap:0]" />
+            <Composer.Content className="min-h-12 px-1 [--editor-block-gap:0]" />
             <Composer.Footer className="flex justify-end">
               <Composer.Send className="rounded-md bg-primary px-3 py-1 text-primary-foreground text-sm disabled:opacity-50">Send</Composer.Send>
             </Composer.Footer>

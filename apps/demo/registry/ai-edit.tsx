@@ -131,12 +131,12 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
             {...props}
           >
             {asked && (
-              <div data-slot="ai-edit-reply" className="max-h-72 overflow-y-auto px-(--editor-menu-item-padding-x) py-1">
+              <div data-slot="ai-edit-reply" className="max-h-72 overflow-y-auto px-2 py-1">
                 <Message extension={replies} markdown={reply} streaming={busy} />
               </div>
             )}
             {error && (
-              <p data-slot="ai-edit-error" role="alert" className="px-(--editor-menu-item-padding-x) py-1 text-editor-menu-muted">
+              <p data-slot="ai-edit-error" role="alert" className="px-2 py-1 text-muted-foreground">
                 {error.message || say("Something went wrong.")}
               </p>
             )}
@@ -145,7 +145,7 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
               aria-label={say("Instruction")}
               placeholder={say(asked ? "Tell AI what to do next…" : "Ask AI to edit…")}
               autoComplete="off"
-              className="h-8 rounded-editor-menu-item bg-transparent px-(--editor-menu-item-padding-x) text-editor-menu-foreground outline-none placeholder:text-editor-menu-muted"
+              className="h-8 rounded-md bg-transparent px-2 text-popover-foreground outline-none placeholder:text-muted-foreground"
             />
             <EditorMenuSeparator />
             <Menu.List aria-label={say(asked ? "Use the reply" : "Edits")} className="flex flex-col outline-none">

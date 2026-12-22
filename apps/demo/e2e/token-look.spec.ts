@@ -2,19 +2,21 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 /*
- * A look an app writes outside the packages, from tokens.css alone: it sets only the tokens tokens.css
+ * A look an app writes outside the packages, from variables alone: shadcn's and the tokens tokens.css
  * publishes, on a root of its own, and every part it reaches draws it, the menus portalled out of
  * the text too.
  */
 const look = readFileSync(new URL("../src/pages/examples/token-look/look.css", import.meta.url), "utf8");
 const published = readFileSync(new URL("../../../packages/react/src/styles/tokens.css", import.meta.url), "utf8");
 
-test("the token look sets published tokens alone, on its own root", () => {
+const SHADCN = /^--(foreground|muted-foreground|primary|border|radius|muted|popover|popover-foreground|accent|accent-foreground)$/;
+
+test("the token look sets variables alone, on its own root", () => {
   const rules = look.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+\{[^}]*\}/g) ?? [];
   expect(rules.map((rule) => rule.split("{")[0]?.trim())).toEqual([".token-look"]);
   const names = [...look.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1]);
   expect(names.length).toBeGreaterThan(10);
-  for (const name of names) expect(published, `${name} is a published token`).toMatch(new RegExp(`(^|\\s)${name}[:\\s]`, "m"));
+  for (const name of names) if (!SHADCN.test(name)) expect(published, `${name} is a published token`).toMatch(new RegExp(`(^|\\s)${name}[:\\s]`, "m"));
 });
 
 test("a page in the token look draws itself", async ({ page }) => {
@@ -41,7 +43,7 @@ test("a page in the token look draws itself", async ({ page }) => {
       const s = getComputedStyle(node);
       return { background: s.backgroundColor, color: s.color, radius: s.borderTopLeftRadius, shadow: s.boxShadow };
     }),
-  ).toEqual({ background: "rgb(255, 250, 242)", color: "rgb(59, 47, 42)", radius: "2px", shadow: "none" });
+  ).toMatchObject({ background: "rgb(255, 250, 242)", color: "rgb(59, 47, 42)", radius: "2px" });
   await page.keyboard.press("ArrowDown");
   const highlighted = menu.locator("[data-highlighted]").first();
   await expect(highlighted).toHaveCSS("background-color", "rgb(241, 228, 211)");

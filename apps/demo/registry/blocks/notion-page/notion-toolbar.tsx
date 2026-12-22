@@ -38,9 +38,9 @@ import { notionPalette as palette } from "./notion-data";
  * press come from the --editor-toolbar-* tokens the style sets on the panel.
  */
 const button =
-  "inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] text-editor-toolbar-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] aria-disabled:opacity-40 data-active:text-editor-toolbar-active data-popup-open:bg-editor-toolbar-hover";
+  "cn-notion-page inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] text-current outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] aria-disabled:opacity-40 data-active:text-accent-foreground data-popup-open:bg-accent";
 const glyph = "flex size-5 items-center justify-center";
-const rule = "mx-2 my-1 h-px flex-none bg-editor-toolbar-border";
+const rule = "cn-notion-page-rule mx-2 my-1 h-px flex-none bg-border";
 
 /** A button's name and the keys its command is bound to, stacked, above it. */
 function Hint({
@@ -139,8 +139,8 @@ const MORE: { mark: string; name: string; command: Command.Named }[] = [
 const DEFAULT = "default";
 const name = (value: string) => color.paletteLabel(palette, value);
 const NAMES = Object.keys(palette);
-/** A swatch's 1px inner ring, tinted by its color (--editor-swatch-ring-<color>). */
-const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--editor-swatch-ring-${color}, var(--editor-swatch-ring))` : "var(--editor-swatch-ring)");
+/** A swatch's 1px inner ring, tinted by its color (notion-page.css's --notion-swatch-ring-<color>). */
+const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--notion-swatch-ring-${color}, var(--notion-swatch-ring))` : "var(--notion-swatch-ring)");
 
 /** A swatch's colors: an `A` in the text color over the background, ringed by the background's (or else the text's) tint. */
 function swatchStyle(text: string | undefined, background: string | undefined): CSSProperties & { "--ring": string } {
@@ -164,7 +164,7 @@ function SwatchFace({ text, background }: { text?: string | undefined; backgroun
   );
 }
 
-const cell = "group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-editor-menu-highlight";
+const cell = "cn-notion-page-cell group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-accent";
 
 function Swatch({ value, label, text, background }: { value: string; label: string; text?: string | undefined; background?: string | undefined }) {
   return (
@@ -178,7 +178,7 @@ function Swatch({ value, label, text, background }: { value: string; label: stri
 function SwatchGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <EditorMenuGroup className="px-3 pt-2.5 pb-[5px] last:pb-[13px]">
-      <Menu.GroupLabel className="mb-[7.6px] h-[14.4px] font-medium text-(--editor-menu-group-label-color) text-[12px] leading-[14.4px]">
+      <Menu.GroupLabel className="cn-notion-page-group mb-[7.6px] h-[14.4px] font-medium text-muted-foreground text-[12px] leading-[14.4px]">
         {label}
       </Menu.GroupLabel>
       {children}
@@ -238,7 +238,7 @@ function ColorButton() {
         {...partProps}
         aria-label="Color"
         sideOffset={4}
-        className="w-[190px] min-w-0 p-0 [--editor-menu-radius:10px]"
+        className="cn-notion-color-menu w-[190px] min-w-0 p-0"
         initialFocus={focus.initialFocus}
         finalFocus={focus.finalFocus}
       >
@@ -311,7 +311,7 @@ function EquationButton() {
 }
 
 const row =
-  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-editor-menu-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] data-popup-open:bg-editor-toolbar-hover";
+  "cn-notion-page-row flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] data-popup-open:bg-accent";
 
 /** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
@@ -352,7 +352,7 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
         sideOffset={0}
         tooltip={false}
         className={row}
-        contentClassName="w-[220px] min-w-0 [--editor-menu-item-height:28px] [--editor-menu-item-padding-x:8px] [--editor-menu-item-radius:6px] [--editor-menu-item-gap:8px]"
+        contentClassName="cn-notion-turn-into w-[220px] min-w-0 [--editor-menu-item-height:28px]"
         chevron={<SFChevronRight aria-hidden size={10} className="mr-[3px] flex-none text-(--notion-toolbar-muted)" />}
         trigger={(current) => (
           <>

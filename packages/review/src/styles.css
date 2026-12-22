@@ -29,12 +29,12 @@
   /* Suggested edits, from @editor-components/review's suggestions: inserted text underlined in
      one color, deleted text struck through in another, and a whole block the same. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ins[data-id]) {
-    color: var(--editor-suggestion-inserted);
-    background: var(--editor-suggestion-inserted-background);
+    color: light-dark(#15803d, #4ade80);
+    background: light-dark(rgb(22 163 74 / 0.1), rgb(74 222 128 / 0.12));
     text-decoration: underline;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(del[data-id]) {
-    color: var(--editor-suggestion-deleted);
+    color: light-dark(#b91c1c, #f87171);
     text-decoration: line-through;
   }
 }

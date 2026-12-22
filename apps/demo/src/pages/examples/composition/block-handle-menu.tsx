@@ -19,7 +19,7 @@ function ShortMenu() {
   if (!block) return null;
   const run = (command: Command) => view && command(view.state, view.dispatch, view);
   return (
-    <Menu.List aria-label="Block" className="flex flex-col gap-(--editor-menu-item-spacing) outline-none">
+    <Menu.List aria-label="Block" className="flex flex-col gap-0 outline-none">
       <EditorMenuItem
         icon={<EditorIcons.text className="size-(--editor-icon-size)" />}
         onClick={() => run(onBlock(block, setBlockType("paragraph"), { text: true }))}

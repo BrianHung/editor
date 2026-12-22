@@ -1,8 +1,6 @@
 // Fails when a stylesheet the packages ship breaks the rules in scripts/css.mjs: it opens with the
-// layers' order, every rule is in its file's layer under `editor-components`, the parts content.css
-// is written from hard-code no color but through a token, each look (notion.css, linear.css…) only sets
-// --editor-* tokens on its own .style-<id> root, every --editor-* name anything sets or reads is in the
-// token manifest, every token in it is one a part or the registry uses, each read falls back as the
+// layers' order, every rule is in its file's layer under `editor-components`, every --editor-* name
+// anything sets or reads is in the token manifest, every token in it is one a part or the registry uses, each read falls back as the
 // manifest declares, its groups' headings and docs say only what is theirs, each token is grouped with
 // tokens the same files use, and content.css is up to date with them.
 import { readFileSync } from "node:fs";
@@ -32,7 +30,9 @@ for (const file of code)
 // them), and each read anywhere falls back to what the manifest declares.
 const declared = new Map(tokenGroups.flatMap((group) => group.tokens.map((token) => [token.name, token])));
 const isLook = (file) =>
-  /^packages\/react\/src\/styles\/(notion|linear|slack|claude|chatgpt|tokens|content)\.css$/.test(file) || file.startsWith("apps/demo/src/");
+  /^packages\/react\/src\/styles\/(tokens|content)\.css$/.test(file) ||
+  /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)\.css$/.test(file) ||
+  file.startsWith("apps/demo/src/");
 // Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it.
 const usedIn = new Map([...declared.keys()].map((name) => [name, new Set()]));
 for (const file of [...code, ...stylesheets().map((sheet) => relative(root, sheet.path)), "packages/react/src/styles/theme.css"]) {

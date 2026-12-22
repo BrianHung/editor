@@ -184,11 +184,11 @@ export function dateCompletions({
 /** A person's picture, or their initial on the avatar color. */
 function Avatar({ item }: { item: Mentionable }) {
   return item.avatar ? (
-    <img src={item.avatar} alt="" className="size-(--editor-menu-avatar-size) flex-none rounded-editor-avatar object-cover" />
+    <img src={item.avatar} alt="" className="cn-mention-menu-avatar size-5 flex-none rounded-full object-cover" />
   ) : (
     <span
       aria-hidden
-      className="flex size-(--editor-menu-avatar-size) flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground"
+      className="cn-mention-menu-avatar-avatar-size flex size-5 flex-none items-center justify-center rounded-full bg-muted font-medium text-[0.7rem] text-muted-foreground"
     >
       {item.label[0]}
     </span>
@@ -221,8 +221,10 @@ export function MentionRow({
     return (
       <span {...row}>
         {item.icon ?? <Avatar item={item} />}
-        <MenuLabel option={option} className="truncate font-(--editor-mention-weight)" />
-        {item.detail && <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-editor-menu-highlight-muted">{item.detail}</span>}
+        <MenuLabel option={option} className="cn-mention-menu truncate font-medium" />
+        {item.detail && (
+          <span className="cn-mention-menu-row truncate text-muted-foreground group-data-highlighted/item:text-muted-foreground">{item.detail}</span>
+        )}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
       </span>
@@ -231,10 +233,10 @@ export function MentionRow({
   if (item?.identifier) {
     return (
       <span {...row}>
-        <span aria-hidden className="flex size-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none items-center justify-center">
+        <span aria-hidden className="cn-mention-menu-row-icon-size flex size-(--editor-icon-size) flex-none items-center justify-center">
           <KindIcon item={item} />
         </span>
-        <span data-slot="mention-identifier" className="w-[var(--editor-menu-identifier-width,4em)] flex-none whitespace-nowrap text-editor-menu-muted">
+        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-muted-foreground">
           {item.identifier}
         </span>
         <MenuLabel option={option} className="min-w-0 flex-1 truncate" />
@@ -309,12 +311,7 @@ export function MentionMenu({ sections, dates, empty, className, ...props }: Men
   return (
     <AutocompleteMenu.Root trigger="@" openWhenEmpty openWhilePending={searching}>
       <AutocompleteMenu.Content>
-        <AutocompleteMenu.Popup
-          data-slot="mention-menu"
-          menu="people"
-          className={cn("max-h-[min(var(--available-height),var(--editor-menu-max-height,18rem))]", className)}
-          {...props}
-        >
+        <AutocompleteMenu.Popup data-slot="mention-menu" menu="people" className={cn("max-h-[min(var(--available-height),18rem)]", className)} {...props}>
           <AutocompleteMenu.List<MentionCompletion> aria-label={say(onlyPeople ? "People" : "Mentions")}>
             {(option) => (
               <AutocompleteMenu.Item>

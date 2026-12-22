@@ -81,7 +81,7 @@ export function AiChat({ transport, renderReply, placeholder, className, ...prop
             );
           })}
           {error && (
-            <div data-slot="ai-chat-error" role="alert" className="flex items-center gap-2 text-(--editor-muted) text-[13px]">
+            <div data-slot="ai-chat-error" role="alert" className="flex items-center gap-2 text-muted-foreground text-[13px]">
               {say("Something went wrong.")}
               <Button variant="ghost" size="sm" onClick={() => regenerate()}>
                 {say("Try again")}
@@ -105,8 +105,11 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
               // biome-ignore lint/suspicious/noArrayIndexKey: a turn's files don't move, and the same file can be sent twice.
               <img key={i} src={file.url} alt={file.filename ?? ""} className="size-16 rounded-lg object-cover" />
             ) : (
-              // biome-ignore lint/suspicious/noArrayIndexKey: as above.
-              <span key={i} className="flex items-center gap-1.5 rounded-lg border border-(--editor-border) px-2 py-1 text-(--editor-muted) text-[13px]">
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: as above.
+                key={i}
+                className="cn-ai-chat-user-turn flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-muted-foreground text-[13px]"
+              >
                 <EditorIcons.file className="size-(--editor-icon-size-sm)" />
                 {file.filename}
               </span>
@@ -181,7 +184,7 @@ export function CopyToComposer({
       data-slot="ai-chat-copy"
       variant="ghost"
       size="sm"
-      className={cn("text-(--editor-muted) transition-opacity", className)}
+      className={cn("text-muted-foreground transition-opacity", className)}
       onClick={(event) => {
         onClick?.(event);
         run((state, dispatch) => (dispatch?.(state.tr.replaceSelection(markdownSlice(state, reply)).scrollIntoView()), true));

@@ -1,0 +1,2283 @@
+/*
+ * Claude's prompt box, as measured: tokens and rules under `.style-claude`, so the look applies
+ * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
+ * above the content's in whatever order the files are imported. Put the class on an ancestor of the
+ * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
+ * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+/* Georgia with Noto Serif's metrics (@capsizecss/core's createFontStack), so a reply doesn't move as the serif loads. */
+@layer editor-components.styles {
+  @font-face {
+    font-family: "Noto Serif Fallback";
+    src: local("Georgia");
+    ascent-override: 99.0771%;
+    descent-override: 27.1558%;
+    size-adjust: 107.8957%;
+  }
+}
+@layer editor-components.styles {
+  /* The text grows with the window, as Claude's: 24rem at most, less as the window gets shorter
+ (223px at 645px tall), with Claude's 1rem of bleed; then it scrolls */
+  .style-claude {
+    --editor-menu-scroll-fade: 28px;
+    --editor-menu-scroll-fade-curve: ease;
+    --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --editor-font-size: 15px;
+    --editor-line-height: 21px;
+    --muted-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    --muted: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+    --primary: #257de0;
+    --border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    --popover: light-dark(#fff, #303030);
+    --popover-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --editor-menu-width: 26.25rem;
+    --editor-toolbar-button-size: 28px;
+    --editor-composer-max-height: calc(max(1.75rem, min(24rem, 68vh - 14rem, 100vh - 25.5rem)) + 1rem);
+    --editor-menu-item-height: 28px;
+  }
+}
+/* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens
+ * over 200ms as it takes focus. */
+@layer utilities {
+  :where(.style-claude, .style-claude *).cn-editor-menu-enter {
+    --tw-duration: 0ms;
+    transition-duration: 0ms;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-motion[data-ending-style] {
+    --tw-duration: 0ms;
+    transition-duration: 0ms;
+  }
+}
+/* A long menu's edges fade over 28px where there's more to scroll, eased. */
+@layer utilities {
+  :where(.style-claude, .style-claude *).cn-message-composer-root {
+    --tw-duration: 200ms;
+    transition-duration: 200ms;
+  }
+}
+/* Messages, as Claude shows them: a reply in its serif (Noto Serif stands in for Anthropic Serif,
+ * Georgia sized to it while it loads) at 15px on 21px, 380, -0.02em, its blocks 11.25px apart;
+ * your own in a gray bubble, 12px corners, 12px by 16px in, at most 85% wide, in the box's sans. */
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(code):where(.style-claude, .style-claude *) {
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre):where(.style-claude, .style-claude *) {
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code):where(.style-claude, .style-claude *) {
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):where(.style-claude, .style-claude *) {
+    color: light-dark(#1757ac, #6aabf1);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th):where(.style-claude, .style-claude *) {
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle):where(.style-claude, .style-claude *) {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+}
+@layer editor-components.code-block {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption):where(.style-claude, .style-claude *) {
+    color: light-dark(#737373, #a3a3a3);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="code-header"])
+    :where(button[aria-pressed="true"]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover):where(.style-claude, .style-claude *) {
+      color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover):where(.style-claude, .style-claude *) {
+      color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    }
+  }
+}
+@layer editor-components.columns {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop]):where(.style-claude, .style-claude *)::after {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+}
+@layer editor-components.extensions {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
+  }
+  :where([data-slot="editor-drop-indicator"]):where(.style-claude, .style-claude *) {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where(.editor-drop-cursor):where(.style-claude, .style-claude *) {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-invisible-character"]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
+  }
+  :where([data-slot="editor-markdown-mark"]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark):where(.style-claude, .style-claude *) {
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder]):where(.style-claude, .style-claude *)::before {
+    color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
+      .style-claude,
+      .style-claude *
+    ) {
+    border-color: light-dark(#2563eb, #60a5fa);
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
+      .style-claude,
+      .style-claude *
+    )::after {
+    background: var(--primary-foreground, #fff);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]):where(.style-claude, .style-claude *) {
+    border: none;
+    background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+  }
+}
+@layer editor-components.math {
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="math_inline"], [data-node="math_block"]):hover:where(.style-claude, .style-claude *) {
+      background: light-dark(#f5f5f5, #262626);
+    }
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode):where(.style-claude, .style-claude *) {
+    background: var(--editor-selected);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]):where(.style-claude, .style-claude *) {
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]):where(.style-claude, .style-claude *)::before {
+    background: currentColor;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])):where(.style-claude, .style-claude *) {
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])):where(.style-claude, .style-claude *)::before {
+    background: currentColor;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]):where(.style-claude, .style-claude *) {
+    background: light-dark(rgb(253 235 236), rgb(80 44 41));
+  }
+}
+@layer editor-components.media {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress:where(.style-claude, .style-claude *) {
+    color: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-status"])
+    progress:where(.style-claude, .style-claude *)::-webkit-progress-value {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-status"])
+    progress::-moz-progress-bar:where(.style-claude, .style-claude *) {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])):where(.style-claude, .style-claude *) {
+    color: var(--destructive, light-dark(#b91c1c, #f87171));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-retry"], [data-slot="media-remove"]):where(.style-claude, .style-claude *) {
+    background: none;
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(.style-claude, .style-claude *) {
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]):where(.style-claude, .style-claude *) {
+    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(.style-claude, .style-claude *)::before {
+    background: currentColor;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="file"]:not([data-empty]))
+      :where([data-slot="media-frame"]):hover:where(.style-claude, .style-claude *) {
+      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    }
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]):where(.style-claude, .style-claude *) {
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]):where(.style-claude, .style-claude *)::before {
+    background: currentColor;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]):where(.style-claude, .style-claude *) {
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]):where(.style-claude, .style-claude *)::-webkit-progress-bar {
+    background: transparent;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]):where(.style-claude, .style-claude *)::-webkit-progress-value {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar:where(.style-claude, .style-claude *) {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]):where(.style-claude, .style-claude *) {
+    color: var(--destructive, light-dark(#b91c1c, #f87171));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]):where(.style-claude, .style-claude *) {
+    background: none;
+    color: inherit;
+  }
+}
+@layer editor-components.mentions {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#737373, #a3a3a3);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#1757ac, #6aabf1);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#1757ac, #6aabf1);
+  }
+}
+@layer editor-components.message {
+  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-claude, .style-claude *) {
+    font-family: "Noto Serif", "Noto Serif Fallback", Georgia, serif;
+    font-weight: 380;
+    letter-spacing: -0.02em;
+  }
+  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *):where(.style-claude, .style-claude *) {
+    margin-block-start: 11.25px;
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+}
+@layer utilities {
+  :where(.style-claude, .style-claude *).cn-date-picker-root[data-checked] {
+    background-color: light-dark(#2563eb, #60a5fa);
+  }
+  :is(:where(.group\/item)[data-checked] :where(.style-claude, .style-claude *)[data-slot="editor-menu-switch"]) {
+    background-color: light-dark(#2563eb, #60a5fa);
+  }
+  :where(.style-claude, .style-claude *).cn-link-popover-open {
+    color: light-dark(#1757ac, #6aabf1);
+  }
+  :where(.style-claude, .style-claude *).cn-message-root {
+    max-width: 85%;
+    border-radius: 12px;
+    background-color: light-dark(hsl(0 0% 4.3% / 0.05), hsl(0 0% 100% / 0.05));
+    padding: 12px 16px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-outline-line"] {
+    background-color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
+  }
+  :where(:where(.style-claude, .style-claude *).cn-streamdown-reply-streamdown > :not(:last-child)) {
+    margin-block-start: calc(11.25px * var(--tw-space-y-reverse));
+    margin-block-end: calc(11.25px * calc(1 - var(--tw-space-y-reverse)));
+  }
+}
+/* Skills and artifacts in the text: link-colored, no fill until selected */
+@layer editor-components.code-block {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]):where(.style-claude, .style-claude *)::before {
+    background: light-dark(#e5e5e5, #2e2e2e);
+  }
+}
+@layer editor-components.mentions {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where(.style-claude, .style-claude *) {
+    border-radius: 6px;
+    padding: 0 2px;
+    background: transparent;
+    color: light-dark(#1757ac, #6aabf1);
+    font-weight: 400;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]):where(.style-claude, .style-claude *) {
+    opacity: 0.5;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img):where(.style-claude, .style-claude *) {
+    border-radius: 9999px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#737373, #a3a3a3);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode):where(.style-claude, .style-claude *) {
+    background: rgb(37 125 224 / 0.12);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#1757ac, #6aabf1);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]):where(.style-claude, .style-claude *) {
+    color: light-dark(#1757ac, #6aabf1);
+    font-weight: 400;
+  }
+}
+@layer editor-components.table {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(table[data-stuck])
+    > :where(tbody)
+    > :where(tr:first-child)
+    > :where(th):where(.style-claude, .style-claude *) {
+    box-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
+  }
+}
+@layer utilities {
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu"] {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu-separator"] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu-footer"] {
+    border-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu-preview"] {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 8px 24px rgb(0 0 0 / 0.12),
+      0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-row-enter-hint"] {
+    color: light-dark(#737373, #a3a3a3);
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-row-menu-row {
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer-row {
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page-rule {
+    background-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-slack-composer {
+    background-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="code-language-menu"] {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="comment-threads"] {
+    border-radius: 14px;
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-date-picker-field {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-date-picker-root {
+    background-color: light-dark(#e5e5e5, #2e2e2e);
+  }
+  :where(.style-claude, .style-claude *).cn-date-picker-popup {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-date-picker-editor-popover-content {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-date-picker-options {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-surface {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :is(:where(.group\/item):focus-visible :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted) {
+    color: #fff;
+  }
+  :is(:where(.group\/item)[data-focus-visible] :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted) {
+    color: #fff;
+  }
+  :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted)) {
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
+    margin-top: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
+    margin-top: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
+    margin-bottom: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
+    margin-bottom: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-icon"] {
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-switch"] {
+    background-color: light-dark(#e5e5e5, #2e2e2e);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-separator"] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-header"] {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-skin-tone-options"] {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-categories"] {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-popover"] {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-field {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="find-bar"] {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-formatting-toolbar-root {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  }
+  :where(.style-claude, .style-claude *).cn-image-controls-checkbox {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="link-dialog"] {
+    border-radius: 14px;
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-link-popover-editor-popover-content-menu-radius {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-link-preview-popup-preview-radius {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="math-editor"] {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="media-toolbar-bar"] {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-surface {
+    border-radius: 14px;
+    border-width: 0px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-field {
+    --tw-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="media-picker-tab-list"] {
+    --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04)));
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-button-radius {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-button-radius:where(.dark, .dark *) {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :is(:where(.group\/item)[data-highlighted] :where(.style-claude, .style-claude *).cn-mention-menu-row) {
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-cover-actions"] {
+    border-radius: 14px;
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-outline-nav"] {
+    border-radius: 14px;
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *).cn-slash-menu-block-row {
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *).cn-table-controls-grip {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="toolbar-buttons-separator"] {
+    background-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+}
+/* The keys' highlight is a blue fill; the pointer's a gray one, the row's text keeping its color.
+ * currentColor, not inherit: a custom property set to inherit takes its parent's value of itself. */
+@layer editor-components.toc {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="table_of_contents"])
+    :where([data-slot="toc-link"]:hover):where(.style-claude, .style-claude *) {
+    background: #2476d6;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="table_of_contents"])
+    :where([data-slot="toc-link-text"]):where(.style-claude, .style-claude *) {
+    background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
+  }
+}
+@layer utilities {
+  :where(.style-claude, .style-claude *)[data-slot="ai-edit-input"] {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-menu-list {
+    padding-block: 6px;
+    padding-inline: 6px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu-separator"] {
+    margin-inline: calc(6px * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-menu-status {
+    margin-block: 6px;
+    margin-inline: 6px;
+    font-size: 14px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu-footer"] {
+    padding-block: 6px;
+    padding-inline: 6px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-row-shortcut"] {
+    --tw-tracking: normal;
+    letter-spacing: normal;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-label"] mark {
+    --tw-font-weight: 600;
+    font-weight: 600;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-row-match"] {
+    --tw-font-weight: 600;
+    font-weight: 600;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-row-badge"] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-row-menu-row {
+    width: 20px;
+    height: 20px;
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-row-menu-row-detail-size {
+    display: none;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-row-menu-skeleton-icon-size {
+    width: 20px;
+  }
+  :where(.style-claude, .style-claude *).cn-block-handle {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-block-handle:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-block-handle[data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="block-menu-search"] {
+    border-radius: 6px;
+    background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+    font-size: 14px;
+  }
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer-row {
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *).cn-claude-composer mark {
+    --tw-font-weight: 600;
+    font-weight: 600;
+  }
+  :where(.style-claude, .style-claude *).cn-linear-issue-activity-article {
+    border-color: transparent;
+    background-color: light-dark(#fff, #303030);
+  }
+  :where(.style-claude, .style-claude *).cn-linear-issue-properties {
+    border-color: transparent;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-notion-page-icon:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page {
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-notion-page:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page[data-active] {
+    color: light-dark(rgb(0 0 0 / 0.9), #fff);
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page[data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page-rule {
+    background-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page-cell[data-highlighted] {
+    background-color: #2476d6;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-notion-page-row:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page-row[data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  }
+  :where(.style-claude, .style-claude *).cn-slack-composer {
+    background-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="code-language-menu-search"] {
+    margin: 0.25rem 0.25rem 0;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+    font-size: 14px;
+  }
+  :where(.style-claude, .style-claude *).cn-code-language-menu-empty {
+    padding-inline: calc(6px + 0.5rem);
+    font-size: 14px;
+  }
+  :where(.style-claude, .style-claude *).cn-code-language-menu-list {
+    padding-block: 6px;
+    padding-inline: 6px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="code-language-menu-item"] {
+    border-radius: 8px;
+    font-size: 14px;
+    --tw-leading: 20px;
+    line-height: 20px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="code-language-menu-item"][data-highlighted] {
+    background-color: #2476d6;
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="comment-threads-marker"] {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="comment-threads-marker"]:hover {
+      background-color: #2476d6;
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-date-picker-control:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+      color: currentColor;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-date-picker-item[data-highlighted] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    color: currentColor;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-editor-calendar-cell:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+      color: currentColor;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-editor-calendar-range-start {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *).cn-editor-calendar-range-middle {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *).cn-editor-calendar-range-end {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-surface {
+    padding-block: 6px;
+    padding-inline: 6px;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item {
+    border-radius: 8px;
+    font-size: 14px;
+    --tw-leading: 20px;
+    line-height: 20px;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted]:focus-visible {
+    background-color: #2476d6;
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted][data-focus-visible] {
+    background-color: #2476d6;
+    color: #fff;
+  }
+  :where([data-keys]) :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted] {
+    background-color: #2476d6;
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item[data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :is(:where(.group\/item):focus-visible :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted) {
+    color: #fff;
+  }
+  :is(:where(.group\/item)[data-focus-visible] :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted) {
+    color: #fff;
+  }
+  :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted)) {
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
+    margin-top: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
+    margin-top: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
+    margin-bottom: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
+    margin-bottom: calc(calc(6px + 0px) * -1);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-shortcut"] {
+    --tw-tracking: normal;
+    letter-spacing: normal;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-icon"] {
+    width: 20px;
+    height: 20px;
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-separator"] {
+    margin-inline: calc(6px * -1);
+  }
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup {
+    border-radius: 6px;
+    padding-inline: 8px;
+    padding-block: 4px;
+    --tw-leading: 1.4;
+    line-height: 1.4;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
+    padding-right: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-duration {
+    --tw-duration: 0ms;
+    transition-duration: 0ms;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-tooltip-arrow"] {
+    display: none;
+  }
+  :where(.style-claude, .style-claude *).cn-emoji-picker-icon {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-emoji-picker-icon:hover {
+      background-color: #2476d6;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-emoji-picker-icon:focus-visible {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *).cn-emoji-picker-icon[aria-pressed="true"] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-search-clear"] {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="emoji-picker-search-clear"]:hover {
+      background-color: #2476d6;
+    }
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-cell"] {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker-cell"][data-highlighted] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="emoji-picker"] {
+    font-size: 14px;
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-icon {
+    border-radius: 8px;
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-icon:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+      color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-icon:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-text {
+    border-radius: 8px;
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-text:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+      color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-text:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-field {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-root {
+    padding-block: 6px;
+    padding-inline: 6px;
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-toggle {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-toggle:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-toggle:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-find-bar-toggle[data-pressed] {
+    background-color: #2476d6;
+    color: light-dark(rgb(0 0 0 / 0.9), #fff);
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-find-bar-toggle[data-pressed]:hover {
+      color: light-dark(rgb(0 0 0 / 0.9), #fff);
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-formatting-toolbar-root {
+    border-radius: 14px;
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-formatting-toolbar-default-buttons {
+    font-size: 14px;
+  }
+  :where(.style-claude, .style-claude *).cn-link-dialog-field {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-link-dialog {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-link-dialog-close {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-link-dialog-close:hover {
+      background-color: #2476d6;
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-link-dialog-close:where(.dark, .dark *):hover {
+      background-color: #2476d6;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-link-popover-field {
+    border-radius: 4px;
+  }
+  :where(.style-claude, .style-claude *).cn-link-popover {
+    border-radius: 8px;
+    --tw-duration: 0ms;
+    transition-duration: 0ms;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-link-popover:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-link-popover:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-link-popover-open {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="link-popover-suggestion"] {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="link-popover-suggestion"][data-highlighted] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="link-preview-pending"] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="math-editor-source"] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-media-controls:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls[aria-expanded="true"] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls[data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-media-controls:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *)[data-slot="media-toolbar-bar"] {
+    border-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-field {
+    border-radius: 8px;
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-field:where(.dark, .dark *) {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-primary {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-tab {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-media-controls-tab:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-media-controls-button-radius {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-media-controls-button-radius:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-media-controls-button-radius:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  :is(:where(.group\/item)[data-highlighted] :where(.style-claude, .style-claude *).cn-mention-menu-row) {
+    color: #fff;
+  }
+  :where(.style-claude, .style-claude *).cn-mention-menu-row-icon-size {
+    width: 20px;
+    height: 20px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-message-composer-buttons-quiet:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="message-composer-attach"]:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-message-composer-root {
+    gap: 6px;
+    border-radius: 14px;
+    border-color: transparent;
+    background-color: light-dark(#fff, #303030);
+    padding: 8px;
+    --tw-shadow: 0 4px 20px rgb(0 0 0 / 0.035), 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  :where(.style-claude, .style-claude *).cn-message-composer-root:focus-within {
+    border-color: transparent;
+    --tw-shadow: 0 4px 20px rgb(0 0 0 / 0.075), 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  :where(.style-claude, .style-claude *).cn-message-composer-content {
+    padding-inline: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="message-composer-expand"]:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="message-composer-expand"]:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-page-header-quiet:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-page-header-quiet:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-page-header-quiet[aria-expanded="true"] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *).cn-page-header-remove {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-cover-option"] {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-page-header {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-page-header:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-page-header:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-page-header-cover {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-page-header-cover-menu-item {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-icon-trigger"] {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="page-header-icon-trigger"]:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-icon-trigger"][data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *).cn-page-header-icon {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-font-item"] {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-font-item"][data-highlighted] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-settings-menu"] {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="page-header-settings-menu"]:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *)[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    }
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-header-settings-menu"][aria-expanded="true"] {
+    background-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  }
+  :where(.style-claude, .style-claude *).cn-page-link-address {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-page-link-address:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-page-link-address:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *)[data-slot="page-outline-link"] {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-slash-menu-block-row {
+    width: 20px;
+    height: 20px;
+    color: currentColor;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="slash-menu-shortcut"] {
+    --tw-tracking: normal;
+    letter-spacing: normal;
+  }
+  :where(.style-claude, .style-claude *).cn-table-controls-grip {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-table-controls-add {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-table-controls-add:hover {
+      background-color: #2476d6;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-table-controls-add[data-dragging] {
+    background-color: #2476d6;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="table-of-contents"] {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-table-of-contents-a:hover {
+      background-color: #2476d6;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-toolbar-buttons {
+    border-radius: 8px;
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    --tw-duration: 0ms;
+    transition-duration: 0ms;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-toolbar-buttons:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+      color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-toolbar-buttons:where(.dark, .dark *):hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-toolbar-buttons[aria-expanded="true"] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    color: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  }
+  :where(.style-claude, .style-claude *).cn-toolbar-buttons[data-active] {
+    background-color: transparent;
+    color: light-dark(rgb(0 0 0 / 0.9), #fff);
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-toolbar-buttons[data-active]:hover {
+      background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-toolbar-buttons[data-popup-open] {
+    background-color: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  }
+  :where(.style-claude, .style-claude *)[data-slot="toolbar-buttons-separator"] {
+    background-color: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  }
+}
+/* The reply box under a conversation stops sooner, as Claude's: seven lines and 1.75rem, 40svh at
+ most (175px of text). Claude's 183px scroller starts at its box's edge, its own half rem of
+ padding where ours is the box's, so the box is 227px at the cap */
+@layer utilities {
+  :is(:where(.group\/composer)[data-docked] :where(.style-claude, .style-claude *).cn-message-composer-content) {
+    max-height: max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh));
+  }
+}
+/* Past the cap, Claude's thin scrollbar: a faint thumb, no track */
+@layer utilities {
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer-send {
+    width: 28px;
+    height: 28px;
+  }
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer {
+    background-color: #c6613f;
+    color: #fff;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-chatgpt-composer:hover {
+      background-color: #c6613f;
+      color: #fff;
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-chatgpt-composer:where(.dark, .dark *):hover {
+      background-color: #c6613f;
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-slack-composer-editor-menu-trigger {
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-message-composer-buttons-send {
+    height: 28px;
+    min-width: 28px;
+    border-radius: 8px;
+    background-color: #c6613f;
+    color: #fff;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-message-composer-buttons-send:hover {
+      background-color: #c6613f;
+    }
+  }
+  :where(.style-claude, .style-claude *)[data-slot="message-composer-send"]:has(> svg:only-child) {
+    width: 28px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="message-composer-stop"] {
+    width: 28px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="message-composer-cancel"] {
+    height: 28px;
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="message-composer-attach"] {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  :where(.style-claude, .style-claude *).cn-message-composer-content {
+    scrollbar-color: light-dark(hsl(0 0% 4% / 0.35), hsl(0 0% 96% / 0.35)) transparent;
+  }
+}
+/* An empty box has voice mode where send goes; a conversation's box shows Enter's key, faint */
+@layer utilities {
+  :where(.style-claude, .style-claude *)[data-slot="ai-edit-reply"] {
+    padding-inline: 10px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="ai-edit-error"] {
+    padding-inline: 10px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="ai-edit-input"] {
+    padding-inline: 10px;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-menu-group {
+    padding: 4px;
+    font-weight: 435;
+    font-size: 13px;
+    --tw-leading: 17px;
+    line-height: 17px;
+  }
+  :where([data-slot="autocomplete-group"]:first-child) :where(.style-claude, .style-claude *).cn-autocomplete-menu-group {
+    padding: 4px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu"] {
+    max-height: min(var(--available-height), 24rem);
+    font-weight: 435;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-menu-separator"] {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-menu-status {
+    padding-inline: 10px;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-menu-close-item-kbd {
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="autocomplete-row-shortcut"] {
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *).cn-autocomplete-row-menu-skeleton {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="block-menu-footer"] {
+    padding: 0.25rem 0.5rem;
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *).cn-block-menu-sections-footer {
+    --tw-font-weight: 435;
+    font-weight: 435;
+  }
+  :where(.style-claude, .style-claude *).cn-block-menu-section {
+    padding: 4px;
+    --tw-font-weight: 435;
+    font-weight: 435;
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer-row {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="code-language-menu"] {
+    font-weight: 435;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-surface {
+    --tw-font-weight: 435;
+    font-weight: 435;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-label"] {
+    padding: 6px 10px 4px;
+    --tw-font-weight: 435;
+    font-weight: 435;
+    font-size: 13px;
+    --tw-leading: 17px;
+    line-height: 17px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-shortcut"] {
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="editor-menu-separator"] {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="mention-menu"] {
+    max-height: min(var(--available-height), 24rem);
+  }
+  :where(.style-claude, .style-claude *)[data-slot="message-composer-send"]:disabled {
+    background-color: transparent;
+    color: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
+    display: none;
+  }
+  :where(.style-claude, .style-claude *).cn-slash-menu-icon {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="slash-menu-markdown"] {
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *)[data-slot="slash-menu-shortcut"] {
+    font-size: 13px;
+  }
+  :where(.style-claude, .style-claude *).cn-slash-menu-actions-icon {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.style-claude, .style-claude *).cn-slash-menu-actions-icon-glyph-size {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle,
+   * then a square from there on; numbers 1., a., then i. from there on. */
+@layer editor-components.styles {
+  .style-claude {
+    --editor-list-indent: 2.5em;
+  }
+}
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote, aside):where(.style-claude, .style-claude *) {
+    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote):where(.style-claude, .style-claude *) {
+    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre):where(.style-claude, .style-claude *) {
+    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1):where(.style-claude, .style-claude *) {
+    margin-block-start: 1.4em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2):where(.style-claude, .style-claude *) {
+    margin-block-start: 1.2em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child):where(.style-claude, .style-claude *) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child):where(.style-claude, .style-claude *) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul):where(.style-claude, .style-claude *) {
+    list-style-type: square;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul):where(.style-claude, .style-claude *) {
+    list-style-type: square;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul):where(.style-claude, .style-claude *) {
+    list-style-type: square;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol):where(.style-claude, .style-claude *) {
+    list-style-type: decimal;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol):where(.style-claude, .style-claude *) {
+    list-style-type: lower-alpha;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol):where(.style-claude, .style-claude *) {
+    list-style-type: lower-roman;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol):where(.style-claude, .style-claude *) {
+    list-style-type: lower-roman;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol):where(.style-claude, .style-claude *) {
+    list-style-type: lower-roman;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol):where(.style-claude, .style-claude *) {
+    list-style-type: lower-roman;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p):where(.style-claude, .style-claude *) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr):where(.style-claude, .style-claude *) {
+    margin-block: 0.75rem;
+  }
+  img.ProseMirror-separator:where(.style-claude, .style-claude *) {
+    margin: 0;
+  }
+}
+@layer editor-components.extensions {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(
+      .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
+      .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
+      .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
+      .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]
+    ):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+    > :where(.list-marker):where(.style-claude, .style-claude *) {
+    list-style-type: square;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(
+      [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
+    )
+    > :where(.list-marker):where(.style-claude, .style-claude *) {
+    list-style-type: square;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(
+      [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        .prosemirror-flat-list[data-list-kind="bullet"]
+    )
+    > :where(.list-marker):where(.style-claude, .style-claude *) {
+    list-style-type: square;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+    > :where(.list-marker):where(.style-claude, .style-claude *)::marker {
+    content: counter(editor-list, lower-roman) ". ";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(
+      [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        .prosemirror-flat-list[data-list-kind="ordered"]
+    )
+    > :where(.list-marker):where(.style-claude, .style-claude *)::marker {
+    content: counter(editor-list, lower-roman) ". ";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(
+      [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        .prosemirror-flat-list[data-list-kind="ordered"]
+    )
+    > :where(.list-marker):where(.style-claude, .style-claude *)::marker {
+    content: counter(editor-list, lower-roman) ". ";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+    > :where(:first-child + *):where(.style-claude, .style-claude *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]):where(.style-claude, .style-claude *) {
+    list-style: none;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1):where(.style-claude, .style-claude *) {
+    margin-block-start: 1.4em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2):where(.style-claude, .style-claude *) {
+    margin-block-start: 1.2em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6):where(.style-claude, .style-claude *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="toggle_heading"]:first-child)
+    > :where(:first-child):where(.style-claude, .style-claude *) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]):where(.style-claude, .style-claude *)::before {
+    content: "";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]):where(.style-claude, .style-claude *)::before {
+    content: "Empty toggle. Click or drop blocks inside.";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor):where(.style-claude, .style-claude *)::after {
+    content: "";
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="space"]):where(.style-claude, .style-claude *)::before {
+    content: "·";
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="break"]):where(.style-claude, .style-claude *)::before {
+    content: "¬";
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="paragraph"]):where(.style-claude, .style-claude *)::before {
+    content: "¶";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder]):where(.style-claude, .style-claude *)::before {
+    content: attr(data-placeholder);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]):where(.style-claude, .style-claude *) {
+    margin-block-start: calc((1lh - 13px) / 2 + 0px);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
+      .style-claude,
+      .style-claude *
+    )::after {
+    content: "";
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0px;
+  }
+}
+/* Lists in the prompt box, measured there: 32px in, items with no room between. */
+@layer editor-components.styles {
+  .style-claude [data-slot="message-composer"] {
+    --editor-list-indent: 32px;
+  }
+}
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(li):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(blockquote, aside):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(blockquote):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: 16px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h1):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1.4em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h2):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1.2em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(pre:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 16px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(li > p):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(hr):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: 0.75rem;
+  }
+  img.ProseMirror-separator:where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+}
+@layer editor-components.extensions {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list):where(
+      .style-claude [data-slot="message-composer"],
+      .style-claude [data-slot="message-composer"] *
+    ) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(
+      .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
+      .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
+      .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
+      .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]
+    ):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+    > :where(:first-child + *):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="toggle_heading"])
+    > :where(h1):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1.4em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="toggle_heading"])
+    > :where(h2):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1.2em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="toggle_heading"])
+    > :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="toggle_heading"])
+    > :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="toggle_heading"])
+    > :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="toggle_heading"])
+    > :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="toggle_heading"]:first-child)
+    > :where(:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="checklist-box"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: calc((1lh - 13px) / 2 + 0px);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="callout-icon"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+}
+/* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p):where(.style-claude, .style-claude *) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr):where(.style-claude, .style-claude *) {
+    margin-block: 0.75rem;
+  }
+  img.ProseMirror-separator:where(.style-claude, .style-claude *) {
+    margin: 0;
+  }
+}
+@layer editor-components.message {
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    margin-block-start: 0.25em;
+  }
+}
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(li > p):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(hr):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: 0.75rem;
+  }
+  img.ProseMirror-separator:where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+}
+@layer editor-components.message {
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+}
+/*
+   * A chip's selected fill reaches 2px past its text: a skill takes no room of its own, an artifact
+   * stands 2px apart from the words around it.
+   */
+@layer editor-components.mentions {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where(.style-claude, .style-claude *) {
+    margin-inline: -2px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]):where(.style-claude, .style-claude *) {
+    margin-inline: 0px;
+  }
+}
+/* In dark, the keys' row has a 1px ring inside its fill, in the link blue; in light, none */
+@layer utilities {
+  :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted]:focus-visible {
+    box-shadow: inset 0 0 0 1px light-dark(transparent, light-dark(#1757ac, #6aabf1));
+  }
+  :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted][data-focus-visible] {
+    box-shadow: inset 0 0 0 1px light-dark(transparent, light-dark(#1757ac, #6aabf1));
+  }
+  :where([data-arrowed]) :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted][data-focus-visible] {
+    box-shadow: inset 0 0 0 1px light-dark(transparent, light-dark(#1757ac, #6aabf1));
+  }
+  :where([data-arrowed]) :where(.style-claude, .style-claude *).cn-editor-menu-item[data-highlighted] {
+    box-shadow: inset 0 0 0 1px light-dark(transparent, light-dark(#1757ac, #6aabf1));
+  }
+}
+/* "Type to filter", after a lone `/` */
+@layer editor-components.autocomplete {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder):where(.style-claude, .style-claude *) {
+    color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
+  }
+}
+/* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
+   * before the text; checked, in Claude's blue with a white check, the text struck through and muted. */
+@layer editor-components.extensions {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]):where(.style-claude, .style-claude *) {
+    padding-inline-start: calc(0.625em + 13px + 0.5em);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="task"])
+    > :where(.list-marker):where(.style-claude, .style-claude *) {
+    inset-inline-start: 0.625em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]):where(.style-claude, .style-claude *) {
+    padding-inline-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
+    > :where(.list-marker):where(.style-claude, .style-claude *) {
+    inset-inline-start: var(--editor-list-indent);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+    > :where(p, h1, h2, h3, h4, h5, h6):where(:not(:first-child)):where(.style-claude, .style-claude *) {
+    padding-inline-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]):where(.style-claude, .style-claude *) {
+    padding-inline-start: 1.6em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]):where(.style-claude, .style-claude *) {
+    padding-inline: 0;
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="space"]):where(.style-claude, .style-claude *)::before {
+    inset: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    gap: 0.5em;
+    padding-inline-start: 0.625em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]):where(.style-claude, .style-claude *) {
+    padding-inline-start: calc(0px + 0.625em);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]):where(.style-claude, .style-claude *) {
+    margin-block-start: calc((1lh - 13px) / 2 + 0px);
+    width: 13px;
+    height: 13px;
+    border: 1px solid light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    border-radius: 2px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
+      .style-claude,
+      .style-claude *
+    ) {
+    border-color: light-dark(#2563eb, #60a5fa);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
+      .style-claude,
+      .style-claude *
+    )::after {
+    inset: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]):where(.style-claude, .style-claude *) {
+    gap: 0.5rem;
+    border: none;
+    border-radius: max(0px, calc(var(--radius, 8px) - 2px));
+    padding: 1rem;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]):where(.style-claude, .style-claude *) {
+    width: auto;
+    height: auto;
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]):where(.style-claude, .style-claude *) {
+    padding: 0px;
+  }
+}
+/* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
+   * a dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't colour code there), in
+   * 14/21, padded 8px with 16px around it; code in a line 13.5px, 1px by 4px in; a quote's rule wide
+   * and faint, its text dimmed, 16px in. */
+@layer editor-components.styles {
+  .style-claude [data-slot="message-composer"] {
+    --editor-code-text: rgb(171 178 191);
+  }
+}
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: 16px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h1, h2, h3, h4, h5, h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-end: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h1):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1.4em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h2):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1.2em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 1em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(pre:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 16px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(li > p):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(blockquote):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border-inline-start: 4px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    padding: 0 0 0 16px;
+    color: light-dark(rgb(0 0 0 / 0.57), rgb(255 255 255 / 0.57));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(code):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-size: 13.5px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border-radius: 6px;
+    background: rgb(40 44 52);
+    color: rgb(171 178 191);
+    padding: 8px 8px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(pre code):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border: none;
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: 1em;
+    line-height: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(hr):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: 0.75rem;
+    border: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(a):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    color: light-dark(#1757ac, #6aabf1);
+  }
+  .ProseMirror-hideselection *:where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)::selection {
+    background: transparent;
+  }
+  img.ProseMirror-separator:where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border: none;
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(td, th):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border: 1px solid light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    padding: 0.25rem 0.5rem;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(th):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: inherit;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.selectedCell):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)::after {
+    background: var(--editor-selected);
+    border: 0 solid transparent;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.column-resize-handle):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    background: light-dark(#2563eb, #60a5fa);
+  }
+}
+@layer editor-components.code-block {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(pre:has(> [data-slot="code-header"])):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    padding-block-start: calc(8px + 0.875rem);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="code-header"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    padding: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="code-header"])
+    :where(button):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    padding: 0 0.375rem;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="code-actions"])
+    :where(button):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    padding: 0;
+  }
+}
+@layer editor-components.message {
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(:not(pre) > code):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-size: 13.5px;
+  }
+  :where([data-slot="message-caret"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    border-radius: 9999px;
+  }
+}
+/* Code reaches past the text's 6px on its right, to 8px from the box's edge, and keeps its 16px above
+     it at the top of the box, as Claude's does. */
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-inline-end: -6px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(pre:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 16px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block-start: 0px;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(li > p):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(hr):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin-block: 0.75rem;
+  }
+  img.ProseMirror-separator:where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    margin: 0;
+  }
+}
+@layer utilities {
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="autocomplete-menu"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="autocomplete-menu-preview"] {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.04),
+      0 8px 24px rgb(0 0 0 / 0.32),
+      0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="code-language-menu"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="comment-threads"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-date-picker-popup {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-date-picker-editor-popover-content {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-editor-menu-surface {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="emoji-picker-skin-tone-options"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="emoji-picker-popover"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="find-bar"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-formatting-toolbar-root {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="link-dialog"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-link-popover-editor-popover-content-menu-radius {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-link-preview-popup-preview-radius {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="math-editor"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="media-toolbar-bar"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-media-controls-surface {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-message-composer-root {
+    --tw-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-message-composer-root:focus-within {
+    --tw-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="page-header-cover-actions"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *)[data-slot="page-outline-nav"] {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+  :where(.dark .style-claude, .dark .style-claude *).cn-table-controls-grip {
+    --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+}
+/* A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size. */
+@layer editor-components.message {
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
+    font-family: var(--editor-font);
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(* + *):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
+    margin-block-start: var(--editor-block-gap);
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
+    margin-block-start: 0.25em;
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
+    margin-block-start: 0.25em;
+  }
+}
+@layer utilities {
+  :where(:where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
+    margin-block-start: calc(var(--editor-block-gap) * var(--tw-space-y-reverse));
+    margin-block-end: calc(var(--editor-block-gap) * calc(1 - var(--tw-space-y-reverse)));
+  }
+}

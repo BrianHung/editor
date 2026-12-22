@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const extension = blockHandle();
 
 const handleButton =
-  "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-toolbar-hover";
+  "cn-block-handle flex h-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 
@@ -91,8 +91,8 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
             role="presentation"
             className={cn(
               // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
-              "flex items-center pe-[var(--editor-handle-offset,4px)] font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
-              "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
+              "flex items-center pe-[4px] font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
+              "transition-opacity duration-0 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
               className,
             )}
           >
@@ -174,13 +174,8 @@ function Add({
         </>
       }
     >
-      <Headless.Add
-        data-slot="block-handle-add"
-        insertText={slash ? "/" : undefined}
-        className={cn(handleButton, "w-[var(--editor-handle-add-width,1.25rem)]", className)}
-        {...props}
-      >
-        <EditorIcons.plus aria-hidden className="size-[var(--editor-handle-add-icon-size,var(--editor-handle-icon-size,var(--editor-icon-size)))] flex-none" />
+      <Headless.Add data-slot="block-handle-add" insertText={slash ? "/" : undefined} className={cn(handleButton, "w-5", className)} {...props}>
+        <EditorIcons.plus aria-hidden className="cn-block-handle-add-icon size-(--editor-icon-size) flex-none" />
       </Headless.Add>
     </EditorTooltip>
   );
@@ -240,13 +235,10 @@ function Drag({ className, ...props }: Omit<ComponentProps<typeof Headless.Drag>
     >
       <Headless.Drag
         data-slot="block-handle-drag"
-        render={<EditorMenuTrigger className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab", className)} />}
+        render={<EditorMenuTrigger className={cn(handleButton, "cn-block-handle-editor-menu-trigger w-5 cursor-grab", className)} />}
         {...props}
       >
-        <EditorIcons.gripVertical
-          aria-hidden
-          className="size-[var(--editor-handle-drag-icon-size,var(--editor-handle-icon-size,var(--editor-icon-size)))] flex-none"
-        />
+        <EditorIcons.gripVertical aria-hidden className="cn-block-handle-drag-icon size-(--editor-icon-size) flex-none" />
       </Headless.Drag>
     </EditorTooltip>
   );

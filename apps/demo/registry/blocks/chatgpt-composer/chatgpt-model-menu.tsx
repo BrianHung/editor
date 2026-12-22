@@ -62,7 +62,7 @@ export function ModelPicker({
         collisionPadding={8}
         finalFocus={finalFocus}
         aria-label="Thinking effort"
-        className="block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-(--chatgpt-panel-background) p-0 font-editor text-(--editor-foreground) text-[length:inherit] shadow-(--chatgpt-panel-shadow) ring-0 outline-none backdrop-blur-xl"
+        className="cn-chatgpt-composer-editor-popover-content block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-(--chatgpt-panel-background) p-0 font-editor text-foreground text-[length:inherit] shadow-(--chatgpt-panel-shadow) ring-0 outline-none backdrop-blur-xl"
       >
         {list ? (
           <ModelList
@@ -72,7 +72,7 @@ export function ModelPicker({
               setModel(next);
               change(false);
             }}
-            className="p-1 text-[14px] leading-5 [&_[data-slot=model-menu-option-description]]:text-(--editor-muted) [&_[data-slot=model-menu-option-description]]:leading-[14px]"
+            className="cn-chatgpt-composer-model-list p-1 text-[14px] leading-5 [&_[data-slot=model-menu-option-description]]:text-muted-foreground [&_[data-slot=model-menu-option-description]]:leading-[14px]"
             itemClassName={`min-h-9 rounded-xl px-2.5 py-1.5 ${RING} ${HOVER}`}
           />
         ) : (
@@ -95,7 +95,7 @@ function EffortSlider({ effort, onEffortChange, onOpenList }: { effort: number; 
           className={`flex h-[35px] items-center gap-1 rounded-lg px-1 font-medium text-[16px] ${RING} ${HOVER}`}
         >
           {efforts[effort]?.label}
-          <SFChevronRight aria-hidden size={9} className="text-(--editor-muted)" />
+          <SFChevronRight aria-hidden size={9} className="cn-chatgpt-composer-effort-slider-icon text-muted-foreground" />
         </button>
       </div>
       <Slider.Root

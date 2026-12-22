@@ -114,7 +114,7 @@ function CommandMenu({ onCommand }: { onCommand: (command: Command) => void }) {
 /** A command that's on, before the buttons: a click turns it off. */
 function ToolPill({ tool, onRemove }: { tool: Command; onRemove: () => void }) {
   return (
-    <Button variant="ghost" aria-label={`Remove ${tool.label}`} onClick={onRemove} className="h-8 rounded-editor-menu-item px-2.5 text-(--editor-muted)">
+    <Button variant="ghost" aria-label={`Remove ${tool.label}`} onClick={onRemove} className="h-8 rounded-md px-2.5 text-muted-foreground">
       {tool.label}
     </Button>
   );
@@ -125,7 +125,7 @@ function AddMenu({ onCommand }: { onCommand: (command: Command) => void }) {
   const [pickFiles, picker] = useFilePicker();
   return (
     <EditorMenu>
-      <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className="size-8 rounded-editor-menu-item">
+      <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className="size-8 rounded-md">
         <EditorIcons.plus className="size-(--editor-icon-size)" />
       </EditorMenuTrigger>
       <EditorMenuContent side="bottom" align="start" className="w-60">
@@ -151,11 +151,7 @@ function ModelMenu() {
   const [thinking, setThinking] = useState(false);
   return (
     <EditorMenu>
-      <EditorMenuTrigger
-        render={<Button variant="ghost" />}
-        aria-label={`Model: ${model}`}
-        className="ml-auto h-7 rounded-editor-menu-item px-2.5 text-(--editor-muted)"
-      >
+      <EditorMenuTrigger render={<Button variant="ghost" />} aria-label={`Model: ${model}`} className="ml-auto h-7 rounded-md px-2.5 text-muted-foreground">
         {thinking ? `${model} · Thinking` : model}
       </EditorMenuTrigger>
       <EditorMenuContent side="bottom" align="end" className="w-52">

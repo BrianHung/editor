@@ -52,16 +52,16 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
     margin-top: 0.25rem;
-    border-top: 1px solid var(--editor-math-placeholder-background);
+    border-top: 1px solid var(--muted, light-dark(#f5f5f5, #262626));
     padding-top: 0.25rem;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) {
-    border-radius: var(--editor-math-inline-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
     padding-inline: 0.25em;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) {
     margin-block: 0.5rem;
-    border-radius: var(--editor-math-block-radius);
+    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
     padding: 0.25rem 0.5rem;
     overflow-x: auto;
     text-align: center;
@@ -75,20 +75,20 @@
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):hover {
-      background: var(--editor-math-hover-background, var(--editor-code-background));
+      background: var(--muted, light-dark(#f5f5f5, #262626));
     }
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
-    background: var(--editor-math-selected-background, var(--editor-selected));
+    background: var(--editor-selected);
   }
   /* Nothing to render: a chip in the line, a box for a block, each with an icon. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
     display: inline-flex;
     align-items: center;
-    background: var(--editor-math-placeholder-background);
-    color: var(--editor-math-placeholder-foreground);
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
@@ -105,8 +105,8 @@
     display: flex;
     align-items: center;
     padding: 0.75rem 2.25rem 0.75rem 0.75rem;
-    background: var(--editor-math-placeholder-background);
-    color: var(--editor-math-placeholder-foreground);
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     font-size: 0.875rem;
     text-align: start;
   }
@@ -122,8 +122,8 @@
       center / contain no-repeat;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-    background: var(--editor-math-invalid-background);
-    color: var(--editor-math-invalid-foreground);
+    background: light-dark(rgb(253 235 236), rgb(80 44 41));
+    color: light-dark(rgb(212 76 71), rgb(229 100 88));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-invalid]) {
     text-align: start;

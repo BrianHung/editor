@@ -50,15 +50,16 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BUTTON, HOVER, OPEN, RING } from "./chatgpt-ui";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import "./chatgpt.css";
 import "./chatgpt-composer.css";
 
 /**
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
  * ones: the muted grey on SF's thinner strokes reads dimmer.
  */
-const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) hover:text-(--editor-foreground) aria-expanded:text-(--editor-foreground) ${RING}`;
+const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full text-foreground hover:text-foreground aria-expanded:text-foreground  cn-chatgpt-composer-icon${RING}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
-const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
+const SEND = `cn-chatgpt-composer-send ml-1 size-8 active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 export interface ChatGPTComposerProps extends Omit<ComponentProps<"div">, "children" | "onSend"> {
   /** The empty box's text. Default "Ask ChatGPT". */
   placeholder?: string | undefined;
@@ -218,7 +219,7 @@ export function ChatGPTComposer({
 // Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.
 const TWO_ROWS =
   "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[10px] group-data-multiline/composer:pr-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
-  "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:[--editor-min-height:var(--editor-composer-multiline-min-height,1lh)]";
+  "cn-chatgpt-composer-two-rows group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:[--editor-min-height:1lh]";
 
 /** Start Voice, in Send's place while the box is empty: a filled circle. */
 function StartVoice() {
@@ -228,7 +229,7 @@ function StartVoice() {
       size="icon"
       aria-label="Start Voice"
       onMouseDown={keepFocus()}
-      className={`${BUTTON} ${SEND} rounded-full bg-(--editor-send-background) text-(--editor-send-foreground) hover:bg-(--editor-send-background) hover:text-(--editor-send-foreground) dark:hover:bg-(--editor-send-background)`}
+      className={`${BUTTON} ${SEND} rounded-full bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground dark:hover:bg-primary cn-chatgpt-composer`}
     >
       <SFWaveform size={15} />
     </Button>
@@ -242,14 +243,14 @@ function StartVoice() {
 function ChatGPTPasted() {
   return (
     <MessageComposer.PastedAttachment
-      className="max-w-56 pr-8 [--editor-attachment-background:light-dark(#f5f5f5,#303030)] [--editor-attachment-radius:14px] [--editor-attachment-size:60px] [--editor-attachment-remove-background:light-dark(#5d5d5d,#afafaf)] [--editor-attachment-remove-foreground:light-dark(#fff,#000)] [--editor-attachment-remove-inset:0.375rem]"
+      className="cn-chatgpt-pasted max-w-56 pr-8"
       icon={
         <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
           <SFTextAlignleft size={14} />
         </span>
       }
       meta={
-        <ComposerPrimitive.AttachmentEdit className="flex items-center gap-1 rounded-sm text-[14px] text-(--editor-muted) underline underline-offset-2 outline-none hover:text-(--editor-foreground)">
+        <ComposerPrimitive.AttachmentEdit className="cn-chatgpt-composer-attachment-edit flex items-center gap-1 rounded-sm text-[14px] text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground">
           Show in text field <SFChevronRight aria-hidden size={8} />
         </ComposerPrimitive.AttachmentEdit>
       }
@@ -332,7 +333,7 @@ function ToolPill({ tool, onRemove }: { tool: Tool; onRemove: () => void }) {
       aria-label={`Remove ${tool.pill ?? tool.label}`}
       onMouseDown={keepFocus()}
       onClick={onRemove}
-      className={`group/pill inline-flex h-9 flex-none items-center gap-1 rounded-full pr-3 pl-3.5 text-(--editor-muted) ${RING} ${HOVER}`}
+      className={`cn-chatgpt-composer-tool-pill group/pill inline-flex h-9 flex-none items-center gap-1 rounded-full pr-3 pl-3.5 text-muted-foreground ${RING} ${HOVER}`}
     >
       <span aria-hidden className="grid size-4 place-items-center">
         <tool.icon size={15} className="col-start-1 row-start-1 group-hover/pill:invisible" />

@@ -8,4 +8,4 @@ export const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_
  * tokens, which the look sets (chatgpt-composer.css), and its border and weight give way to the box's.
  */
 export const BUTTON =
-  "border-0 bg-clip-border font-normal transition-none hover:bg-[var(--editor-button-hover,var(--editor-hover))] dark:hover:bg-[var(--editor-button-hover,var(--editor-hover))] aria-expanded:bg-[var(--editor-button-hover,var(--editor-hover))] active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-[var(--editor-button-icon-size,var(--editor-icon-size))]";
+  "cn-chatgpt-composer border-0 bg-clip-border font-normal transition-none hover:bg-accent dark:hover:bg-accent aria-expanded:bg-accent active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-(--editor-icon-size)";

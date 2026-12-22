@@ -87,18 +87,18 @@
    * (`pageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
-    --editor-font: var(--editor-page-font-serif);
+    --editor-font: ui-serif, Georgia, Cambria, serif;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
-    --editor-font: var(--editor-page-font-mono, var(--editor-font-mono));
+    --editor-font: var(--editor-font-mono);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
-    --editor-font-size: var(--editor-page-small-font-size);
+    --editor-font-size: 0.875rem;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="title"]) {
     padding-block-start: 0;
-    font-size: var(--editor-page-title-size);
-    font-weight: var(--editor-page-title-weight);
+    font-size: 2.5rem;
+    font-weight: 700;
     line-height: 1.2;
   }
 }

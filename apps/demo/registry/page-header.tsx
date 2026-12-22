@@ -51,8 +51,8 @@ export const pageCovers: PageCover[] = [
 const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.test(url.trim());
 /** A quiet ghost button over your shadcn `Button`: in --editor-menu-muted, filled --editor-menu-hover under the pointer. */
 const quietButton =
-  "border-0 font-normal text-editor-menu-muted hover:bg-editor-menu-hover hover:text-editor-menu-muted dark:hover:bg-editor-menu-hover aria-expanded:bg-editor-menu-hover aria-expanded:text-editor-menu-muted";
-const removeButton = cn(quietButton, "h-7 rounded-editor-menu-item px-2 text-sm");
+  "cn-page-header-quiet border-0 font-normal text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent aria-expanded:bg-accent aria-expanded:text-muted-foreground";
+const removeButton = cn(quietButton, "cn-page-header-remove h-7 rounded-md px-2 text-sm");
 
 /** Props for a header picker: its popup's, but its content. */
 type PickerProps = Omit<EditorPopoverContentProps, "children">;
@@ -128,7 +128,7 @@ export function CoverPicker({
                         type="button"
                         aria-label={say(cover.label)}
                         aria-pressed={page.cover === cover.url}
-                        className="h-16 overflow-hidden rounded-editor-menu-item outline-none ring-editor-accent hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
+                        className="h-16 overflow-hidden rounded-md outline-none ring-primary hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
                         onClick={() => {
                           page.set({ cover: cover.url, coverPosition: 50 });
                           close();
@@ -200,7 +200,7 @@ export function IconPicker({
                 label: say("Emoji"),
                 content: (
                   <EmojiPickerPanel
-                    className="-m-(--editor-media-picker-padding) w-auto"
+                    className="cn-page-header-emoji-picker-panel -m-2 w-auto"
                     onSelect={(selection) => {
                       page.set({ icon: selection.emoji });
                       close();
@@ -239,9 +239,9 @@ const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.r
 
 /** Add icon and Add cover over your ghost `Button`: --editor-page-action-foreground, filled --editor-page-action-hover. */
 const headerButton =
-  "h-7 gap-1.5 rounded-editor-menu-item border-0 px-2 font-editor font-normal text-[14px] text-[var(--editor-page-action-foreground,var(--editor-muted))] transition-colors duration-100 hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))] hover:text-[var(--editor-page-action-foreground,var(--editor-muted))] dark:hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))]";
+  "cn-page-header h-7 gap-1.5 rounded-md border-0 px-2 font-editor font-normal text-[14px] text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent";
 /** The cover's own buttons: Change, Reposition. */
-const coverButton = cn(quietButton, "h-6 rounded-editor-menu-item px-1.5 font-editor text-[14px]");
+const coverButton = cn(quietButton, "cn-page-header-cover h-6 rounded-md px-1.5 font-editor text-[14px]");
 
 /** The cover across the page, with Change cover and Reposition while the pointer is on it. */
 function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
@@ -254,7 +254,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         data-repositioning={page.repositioning ? "" : undefined}
       />
       {page.repositioning && (
-        <span className="-translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-editor-menu-item bg-black/40 px-3 py-1 font-editor text-[14px] text-white">
+        <span className="cn-page-header-cover-menu-item -translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-md bg-black/40 px-3 py-1 font-editor text-[14px] text-white">
           {say("Drag image to reposition")}
         </span>
       )}
@@ -262,7 +262,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         <div
           data-slot="page-header-cover-actions"
           className={cn(
-            "absolute end-3 top-3 flex gap-0.5 rounded-editor-menu bg-editor-menu-background p-0.5 shadow-editor-menu",
+            "absolute end-3 top-3 flex gap-0.5 rounded-lg bg-popover p-0.5 shadow-md",
             !page.repositioning &&
               "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/cover:opacity-100 has-data-popup-open:opacity-100",
           )}
@@ -332,27 +332,21 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
       )}
     >
       {icon && (
-        <div
-          data-slot="page-header-icon"
-          className={cn(
-            "relative z-[1] ms-(--editor-page-icon-inset,0px)",
-            page.cover && "-mt-[var(--editor-page-icon-overlap,calc(var(--editor-page-icon-size)*0.54))]",
-          )}
-        >
+        <div data-slot="page-header-icon" className={cn("relative z-[1] ms-0", page.cover && "cn-page-header-body -mt-[calc(78px*0.54)]")}>
           {page.editable ? (
             <IconPicker
               trigger={
                 <PopoverTrigger
                   data-slot="page-header-icon-trigger"
                   aria-label={say("Change icon")}
-                  className="flex size-(--editor-page-icon-size) items-center justify-center rounded-editor-menu-item outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover"
+                  className="flex size-[78px] items-center justify-center rounded-md outline-none transition-colors duration-100 hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent"
                 >
                   <PageIconGlyph icon={icon} />
                 </PopoverTrigger>
               }
             />
           ) : (
-            <span className="flex size-(--editor-page-icon-size) items-center justify-center">
+            <span className="cn-page-header-body-icon-size flex size-[78px] items-center justify-center">
               <PageIconGlyph icon={icon} />
             </span>
           )}
@@ -362,7 +356,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
       <div
         data-slot="page-header-actions"
         className={cn(
-          "ms-(--editor-page-actions-inset,0px) flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-node=title]:hover)]/page-header:opacity-100",
+          "ms-0 flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-node=title]:hover)]/page-header:opacity-100",
           icon ? "mt-2" : page.cover ? "mt-4" : "",
           "mb-1",
         )}
@@ -389,7 +383,7 @@ function PageIconGlyph({ icon }: { icon: string }) {
     <Header.Icon
       className={cn(
         "flex size-full items-center justify-center leading-none",
-        isImageIcon(icon) ? "overflow-hidden rounded-editor-menu-item" : "text-[calc(var(--editor-page-icon-size)*0.82)]",
+        isImageIcon(icon) ? "cn-page-header-icon overflow-hidden rounded-md" : "cn-page-header-icon-icon-size text-[calc(78px*0.82)]",
       )}
     />
   );
@@ -398,8 +392,8 @@ function PageIconGlyph({ icon }: { icon: string }) {
 const FONT_LABELS: Record<PageFont, string> = { default: "Default", serif: "Serif", mono: "Mono" };
 const FONT_FAMILIES: Record<PageFont, string> = {
   default: "font-editor",
-  serif: "font-(family-name:--editor-page-font-serif)",
-  mono: "font-[family-name:var(--editor-page-font-mono,var(--editor-font-mono))]",
+  serif: "cn-page-header-serif font-[family-name:ui-serif,Georgia,Cambria,serif]",
+  mono: "cn-page-header-mono font-(family-name:--editor-font-mono)",
 };
 
 /**
@@ -421,7 +415,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
               data-slot="page-header-font-item"
               value={font}
               closeOnClick={false}
-              className="flex h-16 cursor-default flex-col items-center justify-center rounded-editor-menu-item text-editor-menu-muted outline-none data-checked:text-editor-accent data-highlighted:bg-editor-menu-highlight"
+              className="flex h-16 cursor-default flex-col items-center justify-center rounded-md text-muted-foreground outline-none data-checked:text-primary data-highlighted:bg-accent"
             >
               <span aria-hidden className={cn("text-[22px] leading-none", FONT_FAMILIES[font])}>
                 Ag
@@ -463,7 +457,7 @@ export function PageSettingsMenu({ className, ...props }: Omit<ComponentProps<ty
         render={<Button variant="ghost" size="icon-sm" />}
         aria-label={say("Page settings")}
         className={cn(
-          "rounded-(--editor-toolbar-button-radius) border-0 text-editor-muted hover:bg-editor-menu-hover hover:text-editor-muted dark:hover:bg-editor-menu-hover aria-expanded:bg-editor-menu-hover aria-expanded:text-editor-muted",
+          "rounded-md border-0 text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent aria-expanded:bg-accent aria-expanded:text-muted-foreground",
           className,
         )}
         {...props}

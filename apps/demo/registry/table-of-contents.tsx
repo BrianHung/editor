@@ -24,9 +24,9 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
       data-node="table_of_contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
-        "my-1 rounded-editor-menu-item py-1 text-(length:--editor-toc-font-size) leading-[1.3]",
-        !toc.color && "text-[color:var(--editor-toc-foreground,var(--editor-muted))]",
-        "[&.ProseMirror-selectednode]:bg-(--editor-toc-target-background)",
+        "my-1 rounded-md py-1 text-[length:0.875em] leading-[1.3]",
+        !toc.color && "cn-table-of-contents-nav text-muted-foreground",
+        "[&.ProseMirror-selectednode]:bg-[color-mix(in_oklab,var(--primary)_12%,transparent)]",
         className,
       )}
     >
@@ -36,11 +36,11 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
             <a
               key={heading.id ?? i}
               {...toc.getLinkProps(heading)}
-              className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[var(--editor-toc-hover,var(--editor-menu-highlight,var(--editor-hover)))]"
+              className="cn-table-of-contents-a block cursor-pointer truncate px-0.5 py-1.5 hover:bg-accent"
             >
               <span
                 data-slot="toc-link-text"
-                className="ms-[calc(var(--editor-toc-depth)*var(--editor-toc-indent))] bg-[linear-gradient(var(--editor-toc-underline),var(--editor-toc-underline))] bg-bottom bg-repeat-x bg-size-[100%_1px]"
+                className="ms-[calc(var(--editor-toc-depth)*1.5rem)] bg-[linear-gradient(var(--border),var(--border))] bg-bottom bg-repeat-x bg-size-[100%_1px]"
               >
                 {heading.text}
               </span>

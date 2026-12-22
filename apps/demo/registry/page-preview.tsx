@@ -45,7 +45,7 @@ export function PagePreview({ content, extension = basic, label, className, ...p
       <div
         aria-hidden
         data-slot="page-preview-fade"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-b from-transparent to-editor-menu-background"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-b from-transparent to-popover"
       />
     </div>
   );

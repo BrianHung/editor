@@ -110,7 +110,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
     <Toolbar.Root
       data-slot="formatting-toolbar"
       aria-label={say("Formatting")}
-      className={cn("flex min-w-0 items-center gap-(--editor-toolbar-gap) overflow-x-auto [scrollbar-width:none] *:flex-none", className)}
+      className={cn("flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] *:flex-none", className)}
       {...props}
     >
       {open &&
@@ -208,14 +208,14 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
             finalFocus={false}
             role="presentation"
             // Appears by the --editor-toolbar-duration, -delay, -easing and -scale tokens; goes at once.
-            className="origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] delay-(--editor-toolbar-delay) duration-(--editor-toolbar-duration) ease-(--editor-toolbar-easing) data-starting-style:scale-(--editor-toolbar-scale) data-starting-style:opacity-0 motion-reduce:transition-none"
+            className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] delay-[0ms] duration-0 ease-[ease] data-starting-style:scale-100 data-starting-style:opacity-0 motion-reduce:transition-none"
           >
             {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
             <Toolbar.Root
               aria-label={say("Formatting")}
               {...props}
               className={cn(
-                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-[var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline))] text-editor-menu-foreground shadow-editor-toolbar",
+                "cn-formatting-toolbar-root editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
                 className,
               )}
             >
@@ -248,10 +248,10 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
     <>
       <BlockMenu
         label={say("Turn into")}
-        trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>}
+        trigger={(current) => <span className="cn-formatting-toolbar-default-buttons px-0.5 text-sm">{current?.label ?? "Aa"}</span>}
       />
       <ToolbarSeparator />
-      <Toolbar.Group aria-label={say("Text style")} className="flex items-center gap-(--editor-toolbar-gap)">
+      <Toolbar.Group aria-label={say("Text style")} className="cn-formatting-toolbar-group flex items-center gap-0.5">
         <MarkButtons marks={marks} />
         {onLink && <LinkButton onLink={onLink} />}
         <EquationButton />
@@ -259,7 +259,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
         <ClearFormattingButton />
       </Toolbar.Group>
       <ToolbarSeparator />
-      <Toolbar.Group aria-label={say("Blocks")} className="flex items-center gap-(--editor-toolbar-gap)">
+      <Toolbar.Group aria-label={say("Blocks")} className="cn-formatting-toolbar-group-toolbar-gap flex items-center gap-0.5">
         <QuoteButton />
         <CodeBlockButton />
         <BlockMenu
@@ -271,7 +271,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
       {(onComment || actions) && (
         <>
           <ToolbarSeparator />
-          <Toolbar.Group aria-label={say("Actions")} className="flex items-center gap-(--editor-toolbar-gap)">
+          <Toolbar.Group aria-label={say("Actions")} className="cn-formatting-toolbar-group-2 flex items-center gap-0.5">
             {onComment && <CommentButton onComment={onComment} />}
             {actions}
           </Toolbar.Group>

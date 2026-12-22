@@ -299,7 +299,7 @@ export function GalleryPage() {
           appStyle={appStyle}
         >
           <Editor.Root extension={nestedPage} defaultContent={SAMPLES.toolbar}>
-            <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) shadow-editor-menu" />
+            <FormattingToolbar className="mb-3 w-fit rounded-lg border border-border bg-popover py-1 px-1 shadow-md" />
             <Editor.Content aria-label={`${appStyle.label} formatting sample`} />
           </Editor.Root>
         </GalleryCard>
@@ -327,9 +327,9 @@ export function GalleryPage() {
           </Composer>
         </GalleryCard>
         <GalleryCard
-          title="Tokens"
-          description="The style itself: Editor Components' tokens on an ancestor."
-          files={[{ name: `@editor-components/react/styles/${appStyle.id}.css`, code: styleSheet(appStyle.id), lang: "css" }]}
+          title="Stylesheet"
+          description="The look itself: its rules under its class, over shadcn's variables."
+          files={[{ name: `components/${appStyle.id}.css`, code: styleSheet(appStyle.id), lang: "css" }]}
           appStyle={appStyle}
           className="md:col-span-2 xl:col-span-3"
           previewClassName="min-h-0 text-[14px]"

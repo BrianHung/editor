@@ -42,6 +42,7 @@ import { cn } from "@/lib/utils";
 import { notionEmojiKeywords, notionEmojiRank, notionPalette } from "./notion-data";
 import { NotionMenus, notionMentions } from "./notion-menus";
 import { NotionToolbar } from "./notion-toolbar";
+import "./notion.css";
 import "./notion-page.css";
 
 const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
@@ -204,7 +205,7 @@ const Avatar = ({ name, size }: { name: string; size: number }) => <UserAvatar n
 /** Before send in the comment box, as Notion's: a paperclip, and @, which opens the mention menu. */
 function CommentActions() {
   const run = useCommand();
-  const icon = "flex size-6 items-center justify-center rounded-[6px] text-(--editor-muted) hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))]";
+  const icon = "cn-notion-page-icon flex size-6 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-accent";
   return (
     <>
       <span aria-hidden className={icon}>
@@ -215,7 +216,7 @@ function CommentActions() {
         variant="ghost"
         size="icon"
         aria-label="Mention"
-        className="size-6 rounded-[6px] border-0 bg-clip-border text-(--editor-muted) transition-none hover:text-(--editor-muted) aria-expanded:text-(--editor-muted) hover:bg-[var(--editor-button-hover,var(--editor-hover))] dark:hover:bg-[var(--editor-button-hover,var(--editor-hover))] aria-expanded:bg-[var(--editor-button-hover,var(--editor-hover))] active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-[var(--editor-button-icon-size,var(--editor-icon-size))]"
+        className="cn-notion-page size-6 rounded-[6px] border-0 bg-clip-border text-muted-foreground transition-none hover:text-muted-foreground aria-expanded:text-muted-foreground hover:bg-accent dark:hover:bg-accent aria-expanded:bg-accent active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-(--editor-icon-size)"
         onMouseDown={keepFocus()}
         onClick={() => run(autocompletion.openWith("@"))}
       >

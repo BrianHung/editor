@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  * held at the list's top over --editor-menu-group-label-background as the list scrolls.
  */
 const groupLabel =
-  "p-[var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px)] in-[[data-slot=autocomplete-group]:first-child]:p-[var(--editor-menu-first-group-label-padding,var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px))] [position:var(--editor-menu-group-label-position,static)] top-0 z-1 bg-[var(--editor-menu-group-label-background,transparent)] [font-weight:var(--editor-menu-group-label-weight)] text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)] [display:var(--editor-menu-group-label-display)]";
+  "cn-autocomplete-menu-group p-[6px_0.5rem_4px] in-[[data-slot=autocomplete-group]:first-child]:p-[6px_0.5rem_4px] [position:static] top-0 z-1 bg-transparent [font-weight:500] text-xs text-muted-foreground leading-[1.2] [display:block]";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -98,8 +98,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-        "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
+        "relative flex max-h-[min(var(--available-height),22rem)] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
+        "rounded-lg border border-border bg-popover [font-weight:400] text-popover-foreground shadow-md",
         className,
       )}
       {...props}
@@ -135,7 +135,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
           onMouseMove?.(e);
         }}
         className={cn(
-          "editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:p-0",
+          "cn-autocomplete-menu-list editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:p-0",
           className,
         )}
         {...props}
@@ -199,15 +199,9 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && (
-        <div
-          aria-hidden
-          data-slot="autocomplete-menu-separator"
-          className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
-        />
-      )}
+      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="mx-[calc(0.25rem*-1)] mt-1 mb-1 h-[1px] bg-border [display:block]" />}
       <Autocomplete.Group
-        className={columns > 1 ? "grid gap-(--editor-menu-item-spacing)" : "flex flex-col gap-(--editor-menu-item-spacing)"}
+        className={columns > 1 ? "cn-autocomplete-menu-group-item-spacing grid gap-0" : "cn-autocomplete-menu-group-2 flex flex-col gap-0"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
       >
         {group.section && <Autocomplete.GroupLabel className={groupLabel}>{say(group.section.name)}</Autocomplete.GroupLabel>}
@@ -246,7 +240,7 @@ function Item({ className, ...props }: AutocompleteMenuItemProps) {
 }
 
 const status =
-  "my-(--editor-menu-padding-block) mx-(--editor-menu-padding-inline) flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden";
+  "cn-autocomplete-menu-status my-1 mx-1 flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-2 text-sm text-muted-foreground empty:hidden";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 function Empty({ className, children, ...props }: ComponentProps<"div">) {
@@ -284,11 +278,7 @@ function Footer({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="autocomplete-menu-footer"
-      className={cn(
-        "flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) empty:hidden",
-        bare && "border-t-0",
-        className,
-      )}
+      className={cn("flex-none border-border border-t py-1 px-1 empty:hidden", bare && "border-t-0", className)}
       {...props}
     />
   );
@@ -319,7 +309,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
     >
       <span className="flex-1 truncate">{children}</span>
       {hint && (
-        <kbd aria-hidden className="ml-auto flex-none font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">
+        <kbd aria-hidden className="cn-autocomplete-menu-close-item-kbd ml-auto flex-none font-sans text-xs text-muted-foreground">
           {hint}
         </kbd>
       )}
@@ -342,7 +332,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+var(--editor-menu-preview-gap,0.5rem))] w-[var(--editor-menu-preview-width,15rem)] -translate-y-1/2 rounded-[var(--editor-menu-preview-radius,var(--editor-menu-radius))] border-[length:var(--editor-menu-preview-border-width,var(--editor-menu-border-width))] border-editor-menu-border bg-[var(--editor-menu-preview-background,var(--editor-menu-background))] p-[var(--editor-menu-preview-padding,0.5rem)] text-[var(--editor-menu-preview-foreground,var(--editor-menu-foreground))] [box-shadow:var(--editor-menu-preview-shadow,var(--editor-menu-shadow))] [display:var(--editor-menu-preview-display,none)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 rounded-lg border border-border bg-popover p-2 text-popover-foreground [box-shadow:var(--shadow-md)] hidden",
         className,
       )}
       style={{ ...style, top }}

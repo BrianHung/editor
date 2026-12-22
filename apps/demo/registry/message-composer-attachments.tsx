@@ -34,7 +34,7 @@ interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.At
 const FILE_TILE = (
   <span
     aria-hidden
-    className="flex size-9 flex-none items-center justify-center rounded-[calc(var(--editor-attachment-radius)-4px)] bg-(--editor-background) text-(--editor-muted)"
+    className="cn-message-composer-attachments-file-tile flex size-9 flex-none items-center justify-center rounded-[calc(var(--radius)-4px)] text-muted-foreground"
   >
     <EditorIcons.file className="size-(--editor-icon-size)" />
   </span>
@@ -45,9 +45,9 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
   return (
     <ComposerPrimitive.Attachment
       className={cn(
-        "group/attachment relative flex h-(--editor-attachment-size) flex-none items-center gap-2 rounded-editor-attachment border border-editor-attachment-border bg-editor-attachment-background text-left outline-none focus-visible:editor-focus-ring",
-        "max-w-60 pr-3 pl-2 data-image:w-(--editor-attachment-size) data-image:max-w-none data-image:p-0",
-        "data-[status=failed]:border-(--editor-error)",
+        "cn-message-composer-attachments-attachment group/attachment relative flex h-14 flex-none items-center gap-2 rounded-lg border border-border bg-muted text-left outline-none focus-visible:editor-focus-ring",
+        "cn-message-composer-attachments-attachment-attachment-size max-w-60 pr-3 pl-2 data-image:w-14 data-image:max-w-none data-image:p-0",
+        "cn-message-composer-attachments-attachment-error data-[status=failed]:border-destructive",
         className,
       )}
       {...props}
@@ -57,12 +57,12 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
       </ComposerPrimitive.AttachmentPreview>
       <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
         <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
-        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4">{meta}</span>
+        <span className="cn-message-composer-attachments-attachment-card flex gap-1.5 text-muted-foreground text-[12px] leading-4">{meta}</span>
       </span>
       {action}
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
-      <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
-      <ComposerPrimitive.AttachmentRemove className="absolute top-(--editor-attachment-remove-inset,-0.375rem) right-(--editor-attachment-remove-inset,-0.375rem) flex size-5 items-center justify-center rounded-full bg-(--editor-attachment-remove-background,var(--editor-foreground)) text-(--editor-attachment-remove-foreground,var(--editor-background)) opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
+      <ComposerPrimitive.AttachmentRetry className="cn-message-composer-attachments-attachment-retry ml-1 font-medium text-destructive text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
+      <ComposerPrimitive.AttachmentRemove className="cn-message-composer-attachments-attachment-remove absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-(--editor-icon-size-sm)" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
@@ -81,7 +81,7 @@ export function Attachment({ className, ...props }: ComponentProps<typeof Compos
       meta={
         <>
           <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
-          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
+          <ComposerPrimitive.AttachmentError className="cn-message-composer-attachments-attachment-error-error text-destructive" />
         </>
       }
       {...props}
@@ -122,7 +122,7 @@ export function PastedAttachment({ className, icon, meta, action, ...props }: Pa
         action !== undefined ? (
           action
         ) : (
-          <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+          <ComposerPrimitive.AttachmentEdit className="cn-message-composer-attachments-attachment-edit ml-1 rounded-sm font-medium text-muted-foreground text-[12px] opacity-0 outline-none hover:text-foreground focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
         )
       }
       {...props}

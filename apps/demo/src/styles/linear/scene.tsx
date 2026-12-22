@@ -4,7 +4,7 @@ import { SceneFrame } from "../kit";
 /** The linear-issue block in its window. */
 export function LinearScene() {
   return (
-    <SceneFrame label="Linear" styleId="linear" className="border-(--editor-border)">
+    <SceneFrame label="Linear" styleId="linear" className="border-border">
       <LinearIssue />
     </SceneFrame>
   );

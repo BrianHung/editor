@@ -28,11 +28,11 @@
 @layer editor-components.comments {
   /* Commented text, from @editor-components/comments, and the comment that is open. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
-    background: var(--editor-comment-background);
-    border-bottom: var(--editor-comment-underline);
-    padding-bottom: var(--editor-comment-underline-offset);
+    background: light-dark(rgb(234 179 8 / 0.2), rgb(250 204 21 / 0.16));
+    border-bottom: none;
+    padding-bottom: 0;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment][data-active]) {
-    background: var(--editor-comment-active-background);
+    background: light-dark(rgb(234 179 8 / 0.42), rgb(250 204 21 / 0.34));
   }
 }

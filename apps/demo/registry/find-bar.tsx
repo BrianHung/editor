@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
  * accent; the current one a stronger tint and an outline.
  */
 export const findHighlights = cn(
-  "[&_.ProseMirror-search-match]:rounded-[2px] [&_.ProseMirror-search-match]:bg-editor-accent/15",
-  "[&_.ProseMirror-active-search-match]:rounded-[2px] [&_.ProseMirror-active-search-match]:bg-editor-accent/25",
-  "[&_.ProseMirror-active-search-match]:outline-1 [&_.ProseMirror-active-search-match]:outline-editor-accent/60",
+  "cn-find-bar-highlights [&_.ProseMirror-search-match]:rounded-[2px] [&_.ProseMirror-search-match]:bg-primary/15",
+  "cn-find-bar-highlights-accent [&_.ProseMirror-active-search-match]:rounded-[2px] [&_.ProseMirror-active-search-match]:bg-primary/25",
+  "cn-find-bar-highlights-2 [&_.ProseMirror-active-search-match]:outline-1 [&_.ProseMirror-active-search-match]:outline-primary/60",
 );
 
 const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string; icon: EditorIcon }[] = [
@@ -30,18 +30,18 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string;
 
 /** An icon button over your ghost `Button`, sized and colored by the --editor-toolbar-* tokens. */
 const iconButton =
-  "size-(--editor-toolbar-button-size) flex-none rounded-(--editor-toolbar-button-radius) border-0 p-0 text-editor-toolbar-foreground hover:bg-editor-toolbar-hover hover:text-editor-toolbar-foreground dark:hover:bg-editor-toolbar-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-md border-0 p-0 text-current hover:bg-accent hover:text-current dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A word button, Replace and All, over your ghost `Button`. */
 const textButton =
-  "h-(--editor-toolbar-button-size) flex-none gap-0 rounded-(--editor-toolbar-button-radius) border-0 px-2 font-(--editor-toolbar-font-weight) text-editor-toolbar-foreground text-sm hover:bg-editor-toolbar-hover hover:text-editor-toolbar-foreground dark:hover:bg-editor-toolbar-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-text h-(--editor-toolbar-button-size) flex-none gap-0 rounded-md border-0 px-2 text-current text-sm hover:bg-accent hover:text-current dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
 const field =
-  "h-(--editor-toolbar-button-size) w-auto min-w-0 flex-1 rounded-(--editor-menu-item-radius) border-editor-menu-border dark:bg-transparent focus-within:border-editor-accent";
+  "cn-find-bar-field h-(--editor-toolbar-button-size) w-auto min-w-0 flex-1 rounded-md border-border dark:bg-transparent focus-within:border-primary";
 
 /** The text in a field, over your `InputGroupInput`. */
-const input = "h-full px-2 py-0 text-base placeholder:text-editor-menu-muted sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
+const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-muted-foreground sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
 
 /**
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
@@ -86,14 +86,14 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         finalFocus={false}
         className={cn(
           // In from the corner and the frame's sides by --editor-find-inset: the popup's margins, which its positioner wraps.
-          "mx-(--editor-find-inset) mt-(--editor-find-inset) block w-[min(calc(var(--available-width)-2*var(--editor-find-inset)),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
-          "rounded-(--editor-menu-radius) border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0",
+          "mx-[8px] mt-[8px] block w-[min(calc(var(--available-width)-2*8px),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
+          "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
           "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
           className,
         )}
         {...props}
       >
-        <Find.Root value={find} className="flex flex-col gap-1 py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline)">
+        <Find.Root value={find} className="cn-find-bar-root flex flex-col gap-1 py-1 px-1">
           <FindRow />
           {replace && <ReplaceRow />}
         </Find.Root>
@@ -190,21 +190,21 @@ function FindRow() {
             option={option}
             title={say(label)}
             render={<InputGroupButton size="icon-xs" />}
-            className="rounded-(--editor-toolbar-button-radius) text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-muted dark:hover:bg-editor-toolbar-hover data-pressed:bg-editor-menu-highlight data-pressed:text-editor-toolbar-active data-pressed:hover:text-editor-toolbar-active"
+            className="cn-find-bar-toggle rounded-md text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent data-pressed:bg-accent data-pressed:text-accent-foreground data-pressed:hover:text-accent-foreground"
           >
-            <Icon aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+            <Icon aria-hidden className="cn-find-bar-icon-icon-size size-(--editor-icon-size)" />
           </Find.Toggle>
         ))}
       </InputGroup>
-      <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
+      <Find.Count className="cn-find-bar-count min-w-16 flex-none text-center text-muted-foreground text-xs tabular-nums data-empty:text-destructive/80" />
       <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.chevronUp aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+        <EditorIcons.chevronUp aria-hidden className="cn-find-bar-row-icon size-(--editor-icon-size)" />
       </Find.Previous>
       <Find.Next title={`${say("Next match")} ⌘G`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.chevronDown aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+        <EditorIcons.chevronDown aria-hidden className="cn-find-bar-row-icon-icon-size size-(--editor-icon-size)" />
       </Find.Next>
       <Find.Close title={`${say("Close")} Esc`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.close aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+        <EditorIcons.close aria-hidden className="cn-find-bar-row-icon-2 size-(--editor-icon-size)" />
       </Find.Close>
     </div>
   );

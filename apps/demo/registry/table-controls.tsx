@@ -12,11 +12,11 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center rounded-editor-menu-item border border-editor-menu-border bg-editor-menu-background text-editor-menu-muted shadow-editor-menu outline-none hover:text-editor-menu-foreground focus-visible:editor-focus-ring data-active:bg-editor-accent data-active:text-white";
+  "cn-table-controls-grip z-40 flex items-center justify-center rounded-md border border-border bg-popover text-muted-foreground shadow-md outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // Its style is the --editor-table-add-* tokens, falling back to the menus'.
 const add =
-  "z-40 flex items-center justify-center rounded-[var(--editor-table-add-radius,var(--editor-menu-item-radius))] border border-[var(--editor-table-add-border,transparent)] text-[var(--editor-table-add-foreground,var(--editor-menu-muted))] opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight,var(--editor-hover)))] hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight,var(--editor-hover)))] data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-[var(--editor-table-add-icon-size,var(--editor-icon-size-sm))]";
+  "cn-table-controls-add z-40 flex items-center justify-center rounded-md border border-transparent text-muted-foreground opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-accent data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-(--editor-icon-size-sm)";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, measured
@@ -45,7 +45,7 @@ function DropLine({ controls }: { controls: UseTableControls }) {
         role="presentation"
         className={cn(placed, "pointer-events-none")}
       >
-        <Parts.Drop className="bg-editor-accent data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
+        <Parts.Drop className="cn-table-controls-drop bg-primary data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
       </EditorPopoverContent>
     </Popover>
   );
@@ -74,7 +74,11 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
         initialFocus={false}
         finalFocus={false}
         role="presentation"
-        className={cn(placed, part === "add" && (axis === "row" ? "pt-[var(--editor-table-add-offset,4px)]" : "pl-[var(--editor-table-add-offset,4px)]"))}
+        className={cn(
+          placed,
+          part === "add" &&
+            (axis === "row" ? "cn-table-controls-editor-popover-content pt-[4px]" : "cn-table-controls-editor-popover-content-add-offset pl-[4px]"),
+        )}
       >
         {children}
       </EditorPopoverContent>
@@ -165,7 +169,7 @@ export function TableControls() {
               </>
             }
           >
-            <Parts.Add axis="row" className={`${add} h-[var(--editor-table-add-size,16px)] w-(--anchor-width) cursor-row-resize`}>
+            <Parts.Add axis="row" className={`${add} h-[16px] w-(--anchor-width) cursor-row-resize cn-table-controls-add-add-size`}>
               <EditorIcons.plus className="size-(--editor-icon-size-sm)" />
             </Parts.Add>
           </EditorTooltip>
@@ -181,7 +185,7 @@ export function TableControls() {
               </>
             }
           >
-            <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-[var(--editor-table-add-size,16px)] cursor-col-resize`}>
+            <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-[16px] cursor-col-resize cn-table-controls-add-2`}>
               <EditorIcons.plus className="size-(--editor-icon-size-sm)" />
             </Parts.Add>
           </EditorTooltip>

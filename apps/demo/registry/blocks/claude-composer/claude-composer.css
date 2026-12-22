@@ -1,27 +1,23 @@
-/* The box's own parts' colors, beside the look's tokens (@editor-components/react/styles/claude.css). */
+/* The box's own parts' colors, beside the look's tokens (claude.css). */
 @layer editor-components.styles {
+  /* The box's text and its quieter labels */
+  /* A toolbar button's hover and open fill */
+  /* A button's tooltip: near-black in both modes */
+  /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
+  /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
   .style-claude {
-    /* The box's text and its quieter labels */
     --claude-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
     --claude-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
     --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
     --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
     --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
-    /* A toolbar button's hover and open fill */
     --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
     --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
-    /* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
-    --editor-button-hover: var(--claude-button-hover);
-    --editor-button-press: 0px;
-    --editor-button-icon-size: auto;
-    /* A button's tooltip: near-black in both modes */
     --claude-tip-background: #0b0b0b;
     --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
-    /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
     --claude-note-background: light-dark(#0b0b0b, #303030);
     --claude-note-foreground: light-dark(#fff, rgb(255 255 255 / 0.93));
     --claude-note-shadow: var(--claude-tip-shadow);
-    /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
     --claude-tint-blue: light-dark(#1757ac, #6aabf1);
     --claude-tint-orange: light-dark(#90370f, #f18a59);
     --claude-tint-violet: light-dark(#5437b8, #a89af0);
@@ -31,38 +27,143 @@
     --claude-amber-background: rgb(251 179 21 / 0.08);
     --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
   }
-
-  /* An artifact's chip: its 16px icon 2px from the name on each side, sitting on the line (mention-chip) */
+}
+/* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
+@layer utilities {
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-chatgpt-composer:hover {
+      background-color: var(--claude-button-hover);
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-chatgpt-composer:where(.dark, .dark *):hover {
+      background-color: var(--claude-button-hover);
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer[aria-expanded="true"] {
+    background-color: var(--claude-button-hover);
+  }
+  :where(.style-claude, .style-claude *).cn-chatgpt-composer:active:not([aria-haspopup]) {
+    --tw-translate-y: 0px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-claude-composer-icon:hover {
+      background-color: var(--claude-button-hover);
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-claude-composer-icon:where(.dark, .dark *):hover {
+      background-color: var(--claude-button-hover);
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-claude-composer-icon[aria-expanded="true"] {
+    background-color: var(--claude-button-hover);
+  }
+  :where(.style-claude, .style-claude *).cn-claude-composer-icon:active:not([aria-haspopup]) {
+    --tw-translate-y: 0px;
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-notion-page:hover {
+      background-color: var(--claude-button-hover);
+    }
+  }
+  @media (hover: hover) {
+    :where(.style-claude, .style-claude *).cn-notion-page:where(.dark, .dark *):hover {
+      background-color: var(--claude-button-hover);
+    }
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page[aria-expanded="true"] {
+    background-color: var(--claude-button-hover);
+  }
+  :where(.style-claude, .style-claude *).cn-notion-page:active:not([aria-haspopup]) {
+    --tw-translate-y: 0px;
+  }
+}
+/* An artifact's chip: its 16px icon 2px from the name on each side, sitting on the line (mention-chip) */
+@layer editor-components.styles {
   .style-claude [data-node="mention"][data-kind="page"] [data-slot="mention-icon"] {
     width: 16px;
     margin-inline: 2px;
     vertical-align: baseline;
     translate: 0 3px;
   }
-
-  /* The box's buttons' hints: near-black in both modes, the keys after the label, dimmed. */
-  .claude-tip {
-    --editor-tooltip-background: var(--claude-tip-background);
-    --editor-tooltip-foreground: #fff;
-    --editor-tooltip-muted: #fff;
-    --editor-tooltip-radius: 6px;
-    --editor-tooltip-padding-x: 8px;
-    --editor-tooltip-padding-y: 3px;
-    --editor-tooltip-font-size: 13px;
-    --editor-tooltip-font-weight: 400;
-    --editor-tooltip-line-height: 18px;
-    --editor-tooltip-gap: 8px;
-    --editor-tooltip-shadow: var(--claude-tip-shadow);
-    --editor-tooltip-key-foreground: rgb(255 255 255 / 0.57);
-    --editor-tooltip-key-padding: 0px;
-    --editor-tooltip-key-height: auto;
+}
+/* The box's buttons' hints: near-black in both modes, the keys after the label, dimmed. */
+@layer utilities {
+  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup {
+    gap: 8px;
+    border-radius: 6px;
+    background-color: var(--claude-tip-background);
+    padding-inline: 8px;
+    padding-block: 3px;
+    color: #fff;
+    font-size: 13px;
+    --tw-leading: 18px;
+    line-height: 18px;
+    box-shadow: var(--claude-tip-shadow);
   }
+  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup-tooltip-foreground b {
+    color: #fff;
+  }
+  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
+    padding-right: 8px;
+  }
+  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-kbd {
+    height: auto;
+    min-width: auto;
+    padding-inline: 0px;
+    color: rgb(255 255 255 / 0.57);
+  }
+  :where(.claude-tip, .claude-tip *)[data-slot="editor-tooltip-arrow"] {
+    background-color: var(--claude-tip-background);
+    fill: var(--claude-tip-background);
+  }
+}
+@layer editor-components.styles {
   .claude-tip [data-slot="editor-tooltip-keys"] {
     font-size: 12px;
   }
-
+}
+@layer editor-components.styles {
   .dark .style-claude {
     --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
     --claude-note-shadow: var(--claude-tooltip-shadow);
+  }
+}
+@layer utilities {
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
+    margin-bottom: 4px;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="bottom"] {
+    margin-top: 4px;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="left"] {
+    margin-inline-end: 4px;
+  }
+  :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
+    margin-inline-start: 4px;
+  }
+}
+/* A pasted text's card: a faint fill, its remove button a white disc. */
+@layer utilities {
+  :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-claude-composer-corner {
+    background-color: light-dark(#fff, #262626);
+    color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  }
+  :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment {
+    background-color: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+  }
+  :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment-remove {
+    background-color: light-dark(#fff, #262626);
+    color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  }
+}
+/* The box: no gap of its own, and a send button that stays, clear, while there's nothing to send. */
+@layer utilities {
+  :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *)[data-slot="message-composer-send"]:disabled {
+    display: inline-flex;
+  }
+  :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *).cn-message-composer-root {
+    gap: 0px;
   }
 }

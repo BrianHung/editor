@@ -29,7 +29,7 @@ function MoreMenu() {
   const insert = (text: string) => run((state, dispatch) => (dispatch?.(state.tr.insertText(text)), true));
   return (
     <EditorMenu>
-      <EditorMenuTrigger aria-label="More" className="flex size-8 items-center justify-center rounded-editor-menu-item hover:bg-editor-menu-hover">
+      <EditorMenuTrigger aria-label="More" className="flex size-8 items-center justify-center rounded-md hover:bg-accent">
         <EditorIcons.more className="size-(--editor-icon-size)" />
       </EditorMenuTrigger>
       <EditorMenuContent>

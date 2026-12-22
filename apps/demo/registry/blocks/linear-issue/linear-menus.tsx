@@ -173,15 +173,15 @@ export function LinearMenus() {
               )}
             </AutocompleteMenu.List>
             <AutocompleteMenu.Empty>
-              <span className="flex h-[22px] items-center gap-2 text-[13px] text-editor-menu-foreground">
-                No results found <span className="text-editor-menu-muted">Dismiss</span>
+              <span className="cn-linear-issue-menus flex h-[22px] items-center gap-2 text-[13px] text-popover-foreground">
+                No results found <span className="cn-linear-issue-menus-menu-muted text-muted-foreground">Dismiss</span>
               </span>
             </AutocompleteMenu.Empty>
           </AutocompleteMenu.Popup>
           <AutocompleteMenu.Preview />
         </AutocompleteMenu.Content>
       </AutocompleteMenu.Root>
-      <AutocompleteMenu<MentionCompletion> aria-label="People" trigger="@" menu="people" className="[--editor-menu-identifier-width:53px]">
+      <AutocompleteMenu<MentionCompletion> aria-label="People" trigger="@" menu="people" className="cn-linear-people">
         {(option) => <MentionRow option={option} />}
       </AutocompleteMenu>
     </>

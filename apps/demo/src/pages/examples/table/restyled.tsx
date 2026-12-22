@@ -15,20 +15,17 @@ const content = `
   </table>
 `;
 
-// Tokens on an element restyle the tables inside it; the controls take the same accent.
-const look = {
-  "--editor-table-header-background": "light-dark(#eef2ff, #1e1b4b)",
-  "--editor-table-header-foreground": "light-dark(#3730a3, #c7d2fe)",
-  "--editor-table-header-font-weight": "500",
-  "--editor-table-cell-padding": "0.5rem 0.75rem",
-  "--editor-border": "light-dark(#c7d2fe, #3730a3)",
-  "--editor-accent": "light-dark(#4f46e5, #818cf8)",
-} as CSSProperties;
+// shadcn's variables on an element restyle the tables inside it (--border for the rules, --primary
+// for the controls' accent); the header row and the cells' room are classes'.
+const look = { "--border": "light-dark(#c7d2fe, #3730a3)", "--primary": "light-dark(#4f46e5, #818cf8)" } as CSSProperties;
 
 export function TableRestyled() {
   return (
     <Editor.Root extension={extension} defaultContent={content}>
-      <div style={look} className="w-full max-w-xl pt-4 pl-4">
+      <div
+        style={look}
+        className="w-full max-w-xl pt-4 pl-4 [&_td]:px-3 [&_td]:py-2 [&_th]:bg-[light-dark(#eef2ff,#1e1b4b)] [&_th]:px-3 [&_th]:py-2 [&_th]:font-medium [&_th]:text-[light-dark(#3730a3,#c7d2fe)]"
+      >
         <Editor.Content aria-label="Tasks" />
       </div>
       <TableControls />

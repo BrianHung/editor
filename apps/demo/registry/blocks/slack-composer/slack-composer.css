@@ -1,10 +1,24 @@
-/* The box's own parts' colors, beside the look's tokens (@editor-components/react/styles/slack.css). */
+/* The box's own parts' colors, beside the look's tokens (slack.css). */
 @layer editor-components.styles {
+  /* A menu row's second line, a person's presence dot, and the hint under the box */
   .style-slack {
-    /* A menu row's second line, a person's presence dot, and the hint under the box */
     --slack-menu-description: light-dark(rgb(29 28 29 / 0.7), rgb(232 232 232 / 0.7));
     --slack-presence-active: light-dark(#2bac76, #3daa7c);
     --slack-presence-away: light-dark(#5e5d60, #9a9b9e);
     --slack-hint-foreground: light-dark(#616061, #ababad);
+  }
+}
+/* The people and channel lists stop at 18rem; the shortcuts at 262px. */
+@layer utilities {
+  :where(.style-slack .cn-slack-narrow, .style-slack .cn-slack-narrow *)[data-slot="autocomplete-menu"] {
+    max-height: min(var(--available-height), 18rem);
+  }
+}
+@layer utilities {
+  :where(.style-slack .cn-slack-shortcuts, .style-slack .cn-slack-shortcuts *)[data-slot="autocomplete-menu"] {
+    max-height: min(var(--available-height), 262px);
+  }
+  :where(.style-slack .cn-slack-shortcuts, .style-slack .cn-slack-shortcuts *)[data-slot="mention-menu"] {
+    max-height: min(var(--available-height), 262px);
   }
 }

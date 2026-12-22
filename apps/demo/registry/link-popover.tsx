@@ -15,11 +15,11 @@ import { cn } from "@/lib/utils";
 
 /** The address field over your `Input`, in the --editor-link-input-* tokens. */
 const field =
-  "h-7 min-w-0 flex-1 rounded-[var(--editor-link-input-radius,var(--editor-toolbar-button-radius))] border-0 bg-(--editor-link-input-background) px-1.5 py-0 text-base placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) focus-visible:ring-0 aria-invalid:ring-0 data-invalid:text-destructive sm:text-sm md:text-sm dark:bg-(--editor-link-input-background)";
+  "cn-link-popover-field h-7 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1.5 py-0 text-base placeholder:text-muted-foreground focus:shadow-none focus-visible:ring-0 aria-invalid:ring-0 data-invalid:text-destructive sm:text-sm md:text-sm dark:bg-transparent";
 
 /** An icon button over your ghost `Button`, in the toolbar's size and the menu's muted color. */
 const button =
-  "group size-(--editor-toolbar-button-size) flex-none rounded-(--editor-toolbar-button-radius) border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground disabled:opacity-40 dark:hover:bg-editor-toolbar-hover";
+  "cn-link-popover group size-(--editor-toolbar-button-size) flex-none rounded-md border-0 p-0 text-muted-foreground transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:bg-accent hover:text-popover-foreground disabled:opacity-40 dark:hover:bg-accent";
 
 const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
@@ -87,15 +87,15 @@ function InlineLinkField({ placeholder, backLabel, className, ...props }: Omit<T
         data-slot="link-popover-field"
         role="group"
         aria-label={say("Link")}
-        className={cn("flex w-[min(var(--editor-link-popover-width),var(--available-width))] items-center gap-1", className)}
+        className={cn("flex w-[min(22rem,var(--available-width))] items-center gap-1", className)}
         {...props}
       >
         <Button variant="ghost" aria-label={backLabel ?? say("Back")} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
-          <EditorIcons.chevronLeft aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+          <EditorIcons.chevronLeft aria-hidden className="cn-link-popover-inline-link-field-icon size-(--editor-icon-size)" />
         </Button>
         <Parts.Input render={<Input />} className={field} placeholder={placeholder} />
         <Parts.Remove render={<Button variant="ghost" />} className={button}>
-          <EditorIcons.trash aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+          <EditorIcons.trash aria-hidden className="cn-link-popover-inline-link-field-icon-icon-size size-(--editor-icon-size)" />
         </Parts.Remove>
       </div>
     </Parts.Root>
@@ -143,9 +143,9 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           initialFocus={false}
           finalFocus={false}
           className={cn(
-            "data-[side=bottom]:mt-(--editor-link-popover-offset) data-[side=top]:mb-(--editor-link-popover-offset)",
-            "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
-            "rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))] text-editor-menu-foreground text-sm shadow-(--editor-menu-shadow) ring-0",
+            "cn-link-popover-editor-popover-content data-[side=bottom]:mt-[6px] data-[side=top]:mb-[6px]",
+            "cn-link-popover-editor-popover-content-popover-width flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
+            "cn-link-popover-editor-popover-content-menu-radius rounded-lg border border-border bg-popover p-1 text-popover-foreground text-sm shadow-md ring-0",
             "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
             link.mode === "edit" && suggestions && "p-0",
             className,
@@ -163,22 +163,25 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
             ) : (
               <>
                 <Parts.Input render={<Input />} className={field} />
-                <EditorIcons.enter aria-hidden className="me-1.5 size-(--editor-icon-size-sm) flex-none text-editor-menu-muted" />
+                <EditorIcons.enter aria-hidden className="cn-link-popover-popup-icon me-1.5 size-(--editor-icon-size-sm) flex-none text-muted-foreground" />
               </>
             )
           ) : (
             <>
-              <EditorIcons.open aria-hidden className="ms-1.5 size-(--editor-icon-size-sm) flex-none text-editor-menu-muted" />
-              <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
+              <EditorIcons.open
+                aria-hidden
+                className="cn-link-popover-popup-icon-menu-muted ms-1.5 size-(--editor-icon-size-sm) flex-none text-muted-foreground"
+              />
+              <Parts.Open className="cn-link-popover-open min-w-0 flex-1 truncate rounded-md px-1 py-1 text-current underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
               <Parts.Copy render={<Button variant="ghost" />} className={button}>
-                <EditorIcons.copy aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))] group-data-copied:hidden" />
-                <EditorIcons.check aria-hidden className="hidden size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))] group-data-copied:block" />
+                <EditorIcons.copy aria-hidden className="cn-link-popover-popup-icon-icon-size size-(--editor-icon-size) group-data-copied:hidden" />
+                <EditorIcons.check aria-hidden className="cn-link-popover-popup-icon-2 hidden size-(--editor-icon-size) group-data-copied:block" />
               </Parts.Copy>
               <Parts.Edit render={<Button variant="ghost" />} className={button}>
-                <EditorIcons.edit aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+                <EditorIcons.edit aria-hidden className="cn-link-popover-popup-icon-3 size-(--editor-icon-size)" />
               </Parts.Edit>
               <Parts.Remove render={<Button variant="ghost" />} className={button}>
-                <EditorIcons.unlink aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
+                <EditorIcons.unlink aria-hidden className="cn-link-popover-popup-icon-4 size-(--editor-icon-size)" />
               </Parts.Remove>
             </>
           )}
@@ -219,14 +222,16 @@ function SuggestionRow({
       onMouseMove={onHighlight}
       onClick={onPick}
       data-slot="link-popover-suggestion"
-      className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
+      className="flex min-h-7 cursor-default items-center gap-[9px] rounded-md py-1 pr-2 pl-[9px] data-highlighted:bg-accent"
     >
-      <span aria-hidden className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]">
+      <span aria-hidden className="cn-link-popover-suggestion-row flex size-[18px] flex-none items-center justify-center text-muted-foreground">
         {"web" in s ? <EditorIcons.open className="size-(--editor-icon-size)" /> : (s.icon ?? <EditorIcons.page className="size-(--editor-icon-size)" />)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[14px] leading-5">{s.title}</span>
-        {s.description && <span className="truncate text-[12px] text-editor-menu-muted leading-[17px]">{s.description}</span>}
+        {s.description && (
+          <span className="cn-link-popover-suggestion-row-menu-muted truncate text-[12px] text-muted-foreground leading-[17px]">{s.description}</span>
+        )}
       </span>
     </div>
   );
@@ -267,12 +272,7 @@ function EditWithSuggestions({
   const highlighted = shown[Math.min(active, shown.length - 1)];
   return (
     <div data-slot="link-popover-suggestions" className="flex min-w-0 flex-1 flex-col">
-      <div
-        className={cn(
-          "flex items-center gap-1 p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))]",
-          shown.length > 0 && "pb-2",
-        )}
-      >
+      <div className={cn("cn-link-popover-edit-with-suggestions flex items-center gap-1 p-1", shown.length > 0 && "pb-2")}>
         <Parts.Input
           render={<Input />}
           className={field}
@@ -304,7 +304,7 @@ function EditWithSuggestions({
           {!query && (
             <div
               aria-hidden
-              className="mx-2 mt-1.5 mb-2 font-medium text-[12px] leading-[1.2] text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))]"
+              className="cn-link-popover-edit-with-suggestions-label-color mx-2 mt-1.5 mb-2 font-medium text-[12px] leading-[1.2] text-muted-foreground"
             >
               {label}
             </div>

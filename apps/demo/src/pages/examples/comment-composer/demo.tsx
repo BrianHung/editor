@@ -70,7 +70,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
   const [comments, setComments] = React.useState<Comment[]>([{ id: 1, text: "Can we ship this on Friday?" }]);
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
-    <div data-style={styleId} className={`style-${styleId} flex w-full max-w-xl flex-col gap-3 text-(--editor-foreground)`}>
+    <div data-style={styleId} className={`style-${styleId} flex w-full max-w-xl flex-col gap-3 text-foreground`}>
       <StylePortal style={styleId}>
         {comments.map((c) =>
           editing === c.id ? (
@@ -88,7 +88,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
           ) : (
             <p key={c.id} className="flex items-baseline gap-2 text-[14px]">
               <span className="flex-1 whitespace-pre-wrap">{c.text}</span>
-              <button type="button" onClick={() => setEditing(c.id)} className="text-(--editor-muted) text-[13px] hover:underline">
+              <button type="button" onClick={() => setEditing(c.id)} className="text-muted-foreground text-[13px] hover:underline">
                 Edit
               </button>
             </p>
@@ -99,7 +99,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
             placeholder={placeholder}
             onSend={({ text, doc }) => setComments((cs) => [...cs, { id: Date.now(), text, doc }])}
             actions={
-              <button type="button" aria-label="Attach" className="flex size-6 items-center justify-center text-(--editor-muted)">
+              <button type="button" aria-label="Attach" className="flex size-6 items-center justify-center text-muted-foreground">
                 <SFPaperclip size={14} />
               </button>
             }

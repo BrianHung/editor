@@ -1,36 +1,98 @@
-/* The page's own parts' colors, beside the look's tokens (@editor-components/react/styles/notion.css). */
+/* The page's own parts' colors, beside the look's tokens (notion.css). */
 @layer editor-components.styles {
+  /* The page's text, the top bar's buttons and the sidebar's current page */
+  /* Notion's UI font, which the page's text takes too */
+  /* The top bar's workspace name */
+  /* "Edited just now" and the sidebar's section headings: Notion's tertiary text */
+  /* The breadcrumb's / */
+  /* The sidebar's current page and a top bar button under the pointer */
+  /* The workspace's icon and your avatar */
+  /* A toolbar button's keyboard focus */
+  /* The `/` menu's previews of a callout and a code block */
+  /* The toolbar's chevron beside Turn into */
+  /* The toolbar's picked color swatch */
   .style-notion {
-    /* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon its own size */
-    --editor-button-hover: var(--editor-toolbar-hover, var(--editor-hover));
-    --editor-button-press: 0px;
-    --editor-button-icon-size: auto;
-    /* The page's text, the top bar's buttons and the sidebar's current page */
     --notion-ink: light-dark(#2c2c2b, #f0efed);
-    /* Notion's UI font, which the page's text takes too */
     --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
-    /* The top bar's workspace name */
     --notion-muted: light-dark(#7d7a75, #9b9b9b);
-    /* "Edited just now" and the sidebar's section headings: Notion's tertiary text */
     --notion-faint: light-dark(#a19e99, #9b9b9b);
-    /* The breadcrumb's / */
     --notion-separator: light-dark(rgb(55 53 47 / 0.35), rgb(255 255 255 / 0.2));
     --notion-page-background: light-dark(#fff, #191919);
     --notion-sidebar-background: light-dark(#f9f8f7, #202020);
     --notion-sidebar-color: light-dark(#5f5e59, #9b9b9b);
     --notion-sidebar-border: light-dark(#f0efed, rgb(255 255 255 / 0.055));
-    /* The sidebar's current page and a top bar button under the pointer */
     --notion-hover: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-    /* The workspace's icon and your avatar */
     --notion-accent: #e16259;
-    /* A toolbar button's keyboard focus */
     --notion-focus-ring: #2383e2;
-    /* The `/` menu's previews of a callout and a code block */
     --notion-callout-background: light-dark(#f1f1ef, #252525);
     --notion-code-background: light-dark(#f7f6f3, #202020);
-    /* The toolbar's chevron beside Turn into */
     --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
-    /* The toolbar's picked color swatch */
     --notion-swatch-checked-ring: light-dark(rgb(44 44 43), rgb(95 94 89));
+  }
+}
+/* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon its own size */
+@media (hover: hover) {
+  :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:hover) {
+    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  }
+}
+@media (hover: hover) {
+  :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:where(.dark, .dark *):hover) {
+    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  }
+}
+:is(.style-notion, .style-notion *):is(.cn-chatgpt-composer[aria-expanded="true"]) {
+  background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+}
+:is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:active:not([aria-haspopup])) {
+  --tw-translate-y: 0px;
+}
+@media (hover: hover) {
+  :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:hover) {
+    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  }
+}
+@media (hover: hover) {
+  :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:where(.dark, .dark *):hover) {
+    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  }
+}
+:is(.style-notion, .style-notion *):is(.cn-claude-composer-icon[aria-expanded="true"]) {
+  background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+}
+:is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:active:not([aria-haspopup])) {
+  --tw-translate-y: 0px;
+}
+@media (hover: hover) {
+  :is(.style-notion, .style-notion *):is(.cn-notion-page:hover) {
+    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  }
+}
+@media (hover: hover) {
+  :is(.style-notion, .style-notion *):is(.cn-notion-page:where(.dark, .dark *):hover) {
+    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  }
+}
+:is(.style-notion, .style-notion *):is(.cn-notion-page[aria-expanded="true"]) {
+  background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+}
+:is(.style-notion, .style-notion *):is(.cn-notion-page:active:not([aria-haspopup])) {
+  --tw-translate-y: 0px;
+}
+/* The toolbar's color menu: 10px corners. */
+/* Its Turn into menu: 28px rows, 8px in, 6px corners. */
+@layer editor-components.styles {
+  /* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts's. */
+  .style-notion {
+    --notion-swatch-ring: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --notion-swatch-ring-gray: var(--notion-swatch-ring);
+    --notion-swatch-ring-brown: light-dark(rgb(127 51 0 / 0.157), rgb(255 177 129 / 0.192));
+    --notion-swatch-ring-orange: light-dark(rgb(196 88 0 / 0.204), rgb(255 147 75 / 0.28));
+    --notion-swatch-ring-yellow: light-dark(rgb(209 156 0 / 0.282), rgb(255 205 75 / 0.24));
+    --notion-swatch-ring-green: light-dark(rgb(0 96 38 / 0.157), rgb(108 255 172 / 0.157));
+    --notion-swatch-ring-blue: light-dark(rgb(0 118 217 / 0.204), rgb(67 155 255 / 0.24));
+    --notion-swatch-ring-purple: light-dark(rgb(92 0 163 / 0.14), rgb(200 125 255 / 0.2));
+    --notion-swatch-ring-pink: light-dark(rgb(183 0 78 / 0.153), rgb(255 103 177 / 0.23));
+    --notion-swatch-ring-red: light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24));
   }
 }

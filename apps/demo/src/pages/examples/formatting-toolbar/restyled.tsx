@@ -5,20 +5,19 @@ import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 
 const extension = basicSetup();
 
-// Tokens on an element restyle the toolbar inside it and nothing else on the page.
+// Variables on an element restyle the toolbar inside it and nothing else on the page: its buttons'
+// size is the editor's token, the fill under the pointer shadcn's --accent; the corners are a class's.
 const roundToolbar = {
   "--editor-toolbar-button-size": "2.25rem",
-  "--editor-toolbar-button-radius": "9999px",
-  "--editor-toolbar-gap": "0.25rem",
-  "--editor-toolbar-hover": "light-dark(#e0e7ff, #312e81)",
-  "--editor-toolbar-active": "light-dark(#4338ca, #a5b4fc)",
+  "--accent": "light-dark(#e0e7ff, #312e81)",
+  "--accent-foreground": "light-dark(#4338ca, #a5b4fc)",
 } as CSSProperties;
 
 export function RestyledToolbar() {
   return (
     <Editor.Root extension={extension} defaultContent="<p>The same toolbar with round buttons and an accent: select text and try it.</p>">
       <div style={roundToolbar} className="flex w-full max-w-xl flex-col gap-4">
-        <FormattingToolbar className="w-fit rounded-full border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu" />
+        <FormattingToolbar className="w-fit gap-1 rounded-full border border-border bg-popover p-1 shadow-md [&_button]:rounded-full" />
         <Editor.Content aria-label="Restyled formatting toolbar" />
       </div>
     </Editor.Root>

@@ -68,11 +68,8 @@ export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYL
 
 const registry = import.meta.glob<string>("../../registry/*.{ts,tsx}", { eager: true, query: "?raw", import: "default" });
 const blocks = import.meta.glob<string>("../../registry/blocks/*/*", { eager: true, query: "?raw", import: "default" });
-// A style's stylesheet ships in @editor-components/react, as `@editor-components/react/styles/<id>.css`.
-const stylesheets = import.meta.glob<string>("../../../../packages/react/src/styles/*.css", { eager: true, query: "?raw", import: "default" });
-
-/** A style's stylesheet, `@editor-components/react/styles/<id>.css`. */
-export const styleSheet = (id: StyleId) => stylesheets[`../../../../packages/react/src/styles/${id}.css`] ?? "";
+/** A style's stylesheet: its block's `<id>.css`, which `npx shadcn add` writes as `components/<id>.css`. */
+export const styleSheet = (id: StyleId) => blocks[`../../registry/blocks/${styleById(id).block}/${id}.css`] ?? "";
 
 export interface BlockFile {
   /** Where `npx shadcn add` writes it: `components/notion-page.tsx`. */

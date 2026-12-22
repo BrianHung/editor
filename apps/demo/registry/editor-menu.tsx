@@ -21,17 +21,17 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-editor rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) font-(--editor-menu-font-weight) text-editor-menu-foreground text-[length:inherit] shadow-(--editor-menu-shadow) ring-0 outline-none";
+  "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
  * How a menu opens: a fade from --editor-menu-scale over --editor-menu-duration, at once where a
  * style sets 0ms. A list the text opens (`/`, `@`) takes only this, as its rows change with the query.
  */
 export const menuEnter =
-  "origin-[var(--editor-menu-origin,var(--transform-origin))] transition-[opacity,scale] duration-(--editor-menu-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-scale) data-starting-style:opacity-0 motion-reduce:transition-none";
+  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-100 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
 
 /** How a menu opens and closes: `menuEnter`, then back over --editor-menu-exit-duration. */
-export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-scale) data-ending-style:opacity-0 data-ending-style:duration-(--editor-menu-exit-duration)`;
+export const menuMotion = `${menuEnter} data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 cn-editor-menu-motion`;
 
 /**
  * A row, shared with the suggestion menus so `/`, `@` and `+` line up. The pointer highlights it in
@@ -39,11 +39,11 @@ export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-s
  * arrow moved it (`:focus-visible` here, `data-keys`/`data-arrowed` on a filtered menu or a list).
  */
 export const menuItem =
-  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:[box-shadow:var(--editor-menu-focus-ring,none)] in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:var(--editor-menu-highlight-ring,var(--editor-menu-focus-ring,none))] in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground in-data-arrowed:data-highlighted:[box-shadow:var(--editor-menu-highlight-ring,none)] data-popup-open:bg-editor-menu-hover";
+  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-[4px] text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:focus-visible:bg-accent data-highlighted:focus-visible:text-accent-foreground data-highlighted:focus-visible:[box-shadow:none] data-highlighted:data-focus-visible:bg-accent data-highlighted:data-focus-visible:text-accent-foreground data-highlighted:data-focus-visible:[box-shadow:none] in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:none] in-data-keys:data-highlighted:bg-accent in-data-keys:data-highlighted:text-accent-foreground in-data-arrowed:data-highlighted:[box-shadow:none] data-popup-open:bg-accent";
 
 /** A row's muted part (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
 const highlightedMuted =
-  "group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted in-data-keys:group-data-highlighted/item:text-editor-menu-highlight-muted";
+  "cn-editor-menu-highlighted-muted group-focus-visible/item:text-muted-foreground group-data-focus-visible/item:text-muted-foreground in-data-keys:group-data-highlighted/item:text-muted-foreground";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
@@ -108,7 +108,7 @@ const besideFallback = { side: "flip", align: "shift", fallbackAxisSide: "end" }
  * pulled past its own padding and border, beside its row only, not where it dropped under it.
  */
 const submenuAlign =
-  "data-[side=left]:data-[align=start]:-mt-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[side=right]:data-[align=start]:-mt-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[side=left]:data-[align=end]:-mb-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[side=right]:data-[align=end]:-mb-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))]";
+  "cn-editor-menu-submenu-align data-[side=left]:data-[align=start]:-mt-[calc(0.25rem+1px)] data-[side=right]:data-[align=start]:-mt-[calc(0.25rem+1px)] data-[side=left]:data-[align=end]:-mb-[calc(0.25rem+1px)] data-[side=right]:data-[align=end]:-mb-[calc(0.25rem+1px)]";
 
 /** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
 function EditorMenuContent({
@@ -179,10 +179,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn(
-        "p-[var(--editor-menu-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)]",
-        className,
-      )}
+      className={cn("p-[6px_0.5rem_4px] font-medium text-xs text-muted-foreground leading-[1.2]", className)}
       {...props}
     />
   );
@@ -210,18 +207,14 @@ function EditorMenuShortcut({
     <kbd
       aria-hidden
       data-slot="editor-menu-shortcut"
-      className={cn(
-        "ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))]",
-        highlightedMuted,
-        className,
-      )}
+      className={cn("ml-auto flex flex-none gap-0 font-normal font-sans text-xs tracking-[0.1em] text-muted-foreground", highlightedMuted, className)}
       {...props}
     >
       {(typeof keys === "string" ? splitKeys(keys) : keys).map((key, i) => (
         <kbd
           // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
           key={i}
-          className="flex h-(--editor-menu-key-size,auto) w-(--editor-menu-key-size,auto) items-center justify-center rounded-[var(--editor-menu-key-radius,0)] font-[inherit] [border:var(--editor-menu-key-border,none)]"
+          className="cn-editor-menu-shortcut-kbd flex h-auto w-auto items-center justify-center rounded-none font-[inherit] [border:none]"
         >
           {key}
         </kbd>
@@ -245,7 +238,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         <span
           aria-hidden
           data-slot="editor-menu-icon"
-          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-inherit"
+          className="flex size-(--editor-icon-size) flex-none items-center justify-center text-muted-foreground group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
@@ -255,9 +248,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         {description && (
           // Its gap is its ::before's padding, which takes the description's display: beside the label
           // it is room, under it an empty line of no height, so a description never starts indented.
-          <span className="text-editor-menu-muted [display:var(--editor-menu-description-display)] before:ps-(--editor-menu-description-gap) before:content-[''] before:[display:inherit]">
-            {description}
-          </span>
+          <span className="cn-editor-menu-row text-muted-foreground hidden before:ps-1 before:content-[''] before:[display:inherit]">{description}</span>
         )}
       </span>
     </>
@@ -364,9 +355,9 @@ function EditorMenuCheckboxItem({
         <span
           aria-hidden
           data-slot="editor-menu-switch"
-          className="flex h-(--editor-switch-height) w-(--editor-switch-width) flex-none rounded-full bg-[var(--editor-switch-background,var(--editor-border))] p-(--editor-switch-padding) transition-[background] duration-200 group-data-checked/item:bg-[var(--editor-switch-checked-background,var(--editor-accent))]"
+          className="flex h-4.5 w-7.5 flex-none rounded-full bg-border p-[2px] transition-[background] duration-200 group-data-checked/item:bg-primary"
         >
-          <span className="aspect-square h-full rounded-full bg-(--editor-switch-thumb) transition-transform duration-200 ease-out group-data-checked/item:translate-x-[calc(var(--editor-switch-width)-var(--editor-switch-height))] motion-reduce:transition-none" />
+          <span className="cn-editor-menu-checkbox-item aspect-square h-full rounded-full bg-background transition-transform duration-200 ease-out group-data-checked/item:translate-x-3 motion-reduce:transition-none" />
         </span>
       ) : (
         <MenuPrimitive.CheckboxItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
@@ -384,14 +375,7 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
   return (
-    <MenuPrimitive.Separator
-      data-slot="editor-menu-separator"
-      className={cn(
-        "mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
-        className,
-      )}
-      {...props}
-    />
+    <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("mx-[calc(0.25rem*-1)] mt-1 mb-1 h-[1px] bg-border", className)} {...props} />
   );
 }
 
@@ -450,7 +434,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       </Row>
       <EditorIcons.chevronRight
         aria-hidden
-        className={cn("size-(--editor-icon-size-sm) flex-none text-editor-menu-muted rtl:-scale-x-100", highlightedMuted)}
+        className={cn("cn-editor-menu-submenu-trigger-icon size-(--editor-icon-size-sm) flex-none text-muted-foreground rtl:-scale-x-100", highlightedMuted)}
       />
     </MenuPrimitive.SubmenuTrigger>
   );

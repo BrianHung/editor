@@ -20,7 +20,7 @@ export function ToolbarWithOwnButton() {
   return (
     <Editor.Root extension={extension} defaultContent="<p>Select a word, then make it bold, italic, code, or capitals, or make the line a list.</p>">
       <div className="flex w-full max-w-xl flex-col gap-4">
-        <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu">
+        <FormattingToolbar className="w-fit rounded-lg border border-border bg-popover p-1 shadow-md">
           <MarkButtons marks={["strong", "em", "code"]} />
           <ToolbarSeparator />
           <ListButtons />

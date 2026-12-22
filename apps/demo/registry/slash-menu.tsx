@@ -98,7 +98,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     label: type.title,
     keywords: type.keywords && [...type.keywords],
     section: slashGroups[type.group] ?? type.group,
-    icon: Icon && <Icon className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
+    icon: Icon && <Icon className="cn-slash-menu-icon size-(--editor-icon-size)" />,
     shortcut: type.keys && keyLabels(type.keys),
     description: type.description,
     markdown: type.markdown,
@@ -244,17 +244,17 @@ export function BlockRow({
   const { icon, description, shortcut, markdown, action } = option.completion;
   return (
     <span data-slot="slash-menu-row" className={cn("contents", className)} {...props}>
-      <span className="flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
+      <span className="cn-slash-menu-block-row flex size-(--editor-icon-size) flex-none items-center justify-center rounded-md border border-transparent bg-transparent text-muted-foreground">
         {icon}
       </span>
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
-        {action && <span className="text-editor-menu-muted"> · {action}</span>}
+        {action && <span className="cn-slash-menu-block-row-menu-muted text-muted-foreground"> · {action}</span>}
         {description && (
           <>
             {" "}
-            <span className="truncate text-editor-menu-muted text-xs [display:var(--editor-menu-description-display)]">{description}</span>
+            <span className="cn-slash-menu-block-row-description-display truncate text-muted-foreground text-xs hidden">{description}</span>
           </>
         )}
       </span>
@@ -262,20 +262,12 @@ export function BlockRow({
         <span className="ml-auto flex flex-none items-center gap-2">
           {/* The Markdown shows unless a style sets --editor-menu-markdown-display: none; the keys only where it shows shortcuts. */}
           {markdown && (
-            <kbd
-              aria-hidden
-              data-slot="slash-menu-markdown"
-              className="font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] [display:var(--editor-menu-markdown-display)]"
-            >
+            <kbd aria-hidden data-slot="slash-menu-markdown" className="font-sans text-xs text-muted-foreground [display:block]">
               {markdown}
             </kbd>
           )}
           {shortcut && (
-            <kbd
-              aria-hidden
-              data-slot="slash-menu-shortcut"
-              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
-            >
+            <kbd aria-hidden data-slot="slash-menu-shortcut" className="font-normal font-sans text-xs text-muted-foreground tracking-[0.1em] hidden">
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>
           )}
@@ -312,14 +304,14 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
       {
         id: "duplicate",
         label: phrase(state, "Duplicate"),
-        icon: <EditorIcons.copy className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
+        icon: <EditorIcons.copy className="cn-slash-menu-actions-icon size-(--editor-icon-size)" />,
         shortcut: keyLabels("Mod-d"),
         apply: runBlock(blockActions.duplicate),
       },
       {
         id: "delete",
         label: phrase(state, "Delete"),
-        icon: <EditorIcons.trash className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
+        icon: <EditorIcons.trash className="cn-slash-menu-actions-icon-glyph-size size-(--editor-icon-size)" />,
         apply: runBlock(blockActions.remove),
       },
     ]);

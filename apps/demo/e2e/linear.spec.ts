@@ -207,11 +207,9 @@ test("issue, as measured: the comment box row", async ({ page }) => {
   expect([line.top, line.left]).toEqual([12, 44]);
   const send = await inside(scene.getByRole("button", { name: "Send" }), composer);
   expect([send.top, send.right, send.bottom]).toEqual([12, 16, 12]);
-  expect(await css(scene.getByRole("button", { name: "Send" }), ["width", "height", "border-radius"])).toEqual({
-    width: "24px",
-    height: "24px",
-    "border-radius": "9999px",
-  });
+  // A circle: rounded-full, whose radius Chromium reports as the largest length it keeps.
+  expect(await css(scene.getByRole("button", { name: "Send" }), ["width", "height"])).toEqual({ width: "24px", height: "24px" });
+  expect(Number.parseFloat(await scene.getByRole("button", { name: "Send" }).evaluate((el) => getComputedStyle(el).borderRadius))).toBeGreaterThanOrEqual(12);
 });
 
 test("issue: / opens blocks below the caret", async ({ page }) => {

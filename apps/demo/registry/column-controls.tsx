@@ -33,7 +33,7 @@ export function ColumnControls({ className, ...props }: ColumnControlsProps) {
         )}
         {...props}
       >
-        <span data-slot="column-controls-line" className="h-full w-[var(--editor-column-resize-width,4px)] bg-[var(--editor-column-resize-color)]" />
+        <span data-slot="column-controls-line" className="h-full w-[4px] bg-border" />
       </EditorPopoverContent>
     </Popover>
   );

@@ -27,12 +27,12 @@
 
 @layer editor-components.mentions {
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
-    border-radius: var(--editor-mention-radius);
-    padding: var(--editor-mention-padding);
-    background: var(--editor-mention-background);
-    color: var(--editor-mention-foreground);
-    font-weight: var(--editor-mention-font-weight);
-    margin-inline: var(--editor-mention-margin-inline, 0);
+    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
+    padding: 0 0.125em;
+    background: var(--muted, light-dark(#f5f5f5, #262626));
+    color: inherit;
+    font-weight: 500;
+    margin-inline: 0;
     white-space: nowrap;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -47,30 +47,30 @@
     vertical-align: bottom;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
-    opacity: var(--editor-mention-prefix-opacity);
+    opacity: 1;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"]) {
     display: inline-block;
-    width: var(--editor-mention-icon-size);
-    margin-right: var(--editor-mention-icon-gap);
+    width: 1.1em;
+    margin-right: 0.2em;
     line-height: 1;
     text-align: center;
     vertical-align: -0.125em;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
-    width: var(--editor-mention-icon-size);
-    height: var(--editor-mention-icon-size);
-    border-radius: var(--editor-avatar-radius);
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 9999px;
     object-fit: cover;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
-    color: var(--editor-mention-identifier-color, var(--editor-muted));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
-    background: var(--editor-mention-selected-background);
+    background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
-    color: var(--editor-muted);
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="link"]) {
     cursor: pointer;
@@ -82,25 +82,25 @@
    * and -offset. A date's: its color and weight. Each falls back to a mention's own.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
-    margin-inline: var(--editor-page-mention-margin-inline, var(--editor-mention-margin-inline, 0));
-    color: var(--editor-page-mention-foreground, var(--editor-mention-foreground));
+    margin-inline: 0;
+    color: inherit;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"]) {
-    width: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
-    margin-right: var(--editor-page-mention-icon-gap, var(--editor-mention-icon-gap));
+    width: 1.1em;
+    margin-right: 0.2em;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"] img) {
-    width: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
-    height: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+    width: 1.1em;
+    height: 1.1em;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-label"]) {
-    text-decoration-line: var(--editor-page-mention-decoration, none);
-    text-decoration-color: var(--editor-page-mention-underline, currentColor);
-    text-decoration-thickness: var(--editor-page-mention-underline-thickness, auto);
-    text-underline-offset: var(--editor-page-mention-underline-offset, auto);
+    text-decoration-line: none;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: auto;
+    text-underline-offset: auto;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-    color: var(--editor-date-mention-foreground, var(--editor-mention-foreground));
-    font-weight: var(--editor-date-mention-font-weight, var(--editor-mention-font-weight));
+    color: inherit;
+    font-weight: 500;
   }
 }

@@ -150,24 +150,24 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
           <TooltipPrimitive.Popup
             data-slot="editor-tooltip"
             className={cn(
-              "flex w-fit max-w-xs [flex-direction:var(--editor-tooltip-direction)] items-center gap-(--editor-tooltip-gap) whitespace-pre-line rounded-(--editor-tooltip-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-border) bg-(--editor-tooltip-background) px-(--editor-tooltip-padding-x) py-(--editor-tooltip-padding-y) text-center [font-weight:var(--editor-tooltip-font-weight)] font-editor text-[var(--editor-tooltip-muted,var(--editor-tooltip-foreground))] text-(length:--editor-tooltip-font-size) leading-(--editor-tooltip-line-height) [box-shadow:var(--editor-tooltip-shadow)]",
-              "data-[side=top]:mb-(--editor-tooltip-offset) data-[side=bottom]:mt-(--editor-tooltip-offset) data-[side=left]:me-(--editor-tooltip-offset) data-[side=right]:ms-(--editor-tooltip-offset)",
-              "[&_b]:[font-weight:inherit] [&_b]:text-(--editor-tooltip-foreground)",
-              "has-data-[slot=kbd]:pr-(--editor-tooltip-padding-x) **:data-[slot=kbd]:rounded-(--editor-tooltip-key-radius)",
+              "cn-editor-tooltip-popup flex w-fit max-w-xs [flex-direction:row] items-center gap-[6px] whitespace-pre-line rounded-md border-0 border-transparent bg-foreground px-[12px] py-[6px] text-center [font-weight:400] font-editor text-background text-[length:12px] leading-[16px] [box-shadow:none]",
+              "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-[6px] data-[side=bottom]:mt-[6px] data-[side=left]:me-[6px] data-[side=right]:ms-[6px]",
+              "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
+              "cn-editor-tooltip-popup-padding-x has-data-[slot=kbd]:pr-[12px] **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
               // Fades in by the style's --editor-tooltip-duration and -easing; goes at once.
-              "transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
+              "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
               className,
             )}
             {...props}
           >
             <span>{label}</span>
             {keys && (
-              <span data-slot="editor-tooltip-keys" className="flex gap-(--editor-tooltip-key-gap)">
+              <span data-slot="editor-tooltip-keys" className="flex gap-[2px]">
                 {keys.map((key, i) => (
                   <Kbd
                     // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                     key={i}
-                    className="h-(--editor-tooltip-key-height) w-auto min-w-(--editor-tooltip-key-height) rounded-(--editor-tooltip-key-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-key-border) bg-(--editor-tooltip-key-background) px-(--editor-tooltip-key-padding) font-(--editor-tooltip-key-font-weight) font-editor text-[length:inherit] text-[color:var(--editor-tooltip-key-foreground,var(--editor-tooltip-muted,var(--editor-tooltip-foreground)))]"
+                    className="cn-editor-tooltip-kbd h-[18px] w-auto min-w-[18px] rounded-[max(0px,calc(var(--radius)_-_7px))] border-0 border-transparent bg-transparent px-[3px] font-editor text-[length:inherit] text-background"
                   >
                     {key}
                   </Kbd>
@@ -177,7 +177,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
             {/* A square turned 45°, its centre 2px inside the edge, as shadcn/ui's tooltip draws it. */}
             <TooltipPrimitive.Arrow
               data-slot="editor-tooltip-arrow"
-              className="size-(--editor-tooltip-arrow-size) translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-(--editor-tooltip-background) fill-(--editor-tooltip-background) [display:var(--editor-tooltip-arrow-display)] data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"
+              className="size-[10px] translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground [display:block] data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"
             />
           </TooltipPrimitive.Popup>
         </TooltipPrimitive.Positioner>
