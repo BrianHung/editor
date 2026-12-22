@@ -99,7 +99,7 @@ describe("createState", () => {
     expect(again.doc.toJSON()).toEqual(state.doc.toJSON());
   });
 
-  test("a node from a schema with more types comes in as the nearest blocks this one has", () => {
+  test("a node from a richer schema comes in as its nearest blocks", () => {
     const written = createState(basics(), { content: "<h2>Plan</h2><p>a <strong>bold</strong> step</p>" }).doc;
     const shown = createState(union(doc(), text(), paragraph()), { content: written });
     expect(shown.doc.toString()).toBe('doc(paragraph("Plan"), paragraph("a bold step"))');

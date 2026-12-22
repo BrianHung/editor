@@ -31,7 +31,10 @@ function Spark({ size }: { size: number }) {
 }
 
 /** Messages as the box writes them: its lists, quotes, code and chips; a reply's Markdown, and code blocks with Copy. */
-const VIEW = union(claudeMentionChips, messageView({ mentions: { kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } } }, blocks: ["list", "quote", "code"] }));
+const VIEW = union(
+  claudeMentionChips,
+  messageView({ mentions: { kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } } }, blocks: ["list", "quote", "code"] }),
+);
 
 const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "Can you turn my launch notes into a short checklist?" },
