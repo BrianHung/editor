@@ -34,3 +34,21 @@ test("phone: a tap shows no block handle", async ({ page }) => {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await expect(page.getByRole("button", { name: "Block options" })).toHaveCount(0);
 });
+
+test("phone: the toolbar's Turn into opens on the screen", async ({ page }) => {
+  // A menu that opens beside its button has no room either side on a phone: it drops below or above, whole on the screen
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.getByText("Ship the gallery").tap();
+  await page.keyboard.press("End");
+  for (let i = 0; i < 7; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page
+    .locator("[data-slot=bubble-menu]")
+    .getByRole("button", { name: /^Turn into/ })
+    .tap();
+  const menu = page.getByRole("menu", { name: "Turn into" });
+  await expect(menu).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
+});
