@@ -22,7 +22,8 @@ function Probe() {
   return null;
 }
 
-test("useReview steps through the changes, wrapping around, and anchors each to its block", async () => {
+test("useReview steps through changes and anchors them", async () => {
+  // useReview steps through the changes, wrapping around, and anchors each to its block
   render(
     <Editor.Root extension={union(basicSetup(), review())} defaultContent="<p>One</p><p>Two!</p><p>Three</p><p>Four</p>">
       <Editor.Content />

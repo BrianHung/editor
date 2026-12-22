@@ -1,10 +1,14 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, Facet, Filled, Extension } from "@editor-components/core";
+import { Extension, Command, Facet, Filled } from "@editor-components/core";
 import { MediaUpload } from "@editor-components/media";
 import { EditorState } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
+interface PasteAsAttachmentOptions {
+    minLength?: number | undefined;
+}
+declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
 interface Attachment {
     id: string;
     name: string;
@@ -76,10 +80,6 @@ declare const sendRefusalOf: (state: EditorState) => string | null;
 declare const attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
 declare const uploadProgressOf: (view: EditorView) => UploadProgress | null;
 declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
-interface PasteAsAttachmentOptions {
-    minLength?: number | undefined;
-}
-declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
 declare const sendMessage: Command.Named;
 declare const newLine: Command.Named;
 declare const cancelEdit: Command.Named;
@@ -88,16 +88,19 @@ declare const editLastMessage: Command.Named;
 declare const recallPreviousMessage: Command.Named;
 declare const recallNextMessage: Command.Named;
 declare const focusAttachments: Command.Named;
-declare const sendOnEnter: () => Extension;
-declare const sendOnModEnter: () => Extension;
-declare const newLineOnShiftEnter: () => Extension;
-declare const newLineOnEnter: () => Extension;
-declare const cancelOnEscape: () => Extension;
-declare const recallOnArrows: () => Extension;
-declare const editLastOnArrowUp: () => Extension;
-declare const continueListOnSend: () => Extension;
 declare function composer({ attachments, placeholderDecoration, editing, placeholder: placeholderText, streaming, }?: ComposerOptions): Extension;
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composer, composerConfig, composerOf, connectComposer, continueListOnSend, convertAttachmentToText, editLastMessage, editLastOnArrowUp, focusAttachments, isComposerEmpty, isSending, newLine, newLineOnEnter, newLineOnShiftEnter, pasteAsAttachment, recallNextMessage, recallOnArrows, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, sendRule, stopReply, trayFocusRequested, uploadProgressOf };
+declare namespace composer {
+    var sendOnEnter: () => Extension;
+    var sendOnModEnter: () => Extension;
+    var newLineOnEnter: () => Extension;
+    var newLineOnShiftEnter: () => Extension;
+    var cancelOnEscape: () => Extension;
+    var recallOnArrows: () => Extension;
+    var editLastOnArrowUp: () => Extension;
+    var continueListOnSend: () => Extension;
+    var pasteAsAttachment: typeof pasteAsAttachment;
+}
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentsOf, canSend, cancelEdit, composer, composerConfig, composerOf, connectComposer, convertAttachmentToText, editLastMessage, focusAttachments, isComposerEmpty, isSending, newLine, recallNextMessage, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendRefusalOf, sendRule, stopReply, trayFocusRequested, uploadProgressOf };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

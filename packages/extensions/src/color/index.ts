@@ -16,6 +16,5 @@ export {
 export { type Palette, type PaletteEntry, type PaletteValue, paletteCSS, paletteLabel } from "./palette";
 export { matchPalette, type PastedColor } from "./paste";
 export { applyLastColor, type PickedColor, recentColorsOf, rememberColor } from "./recent";
-export { type ColorAttrs, colorAttrsOf, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
-export { colorSerializer } from "./serializer";
+export { type ColorAttrs, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
 export { type ColorOptions, color } from "./color";

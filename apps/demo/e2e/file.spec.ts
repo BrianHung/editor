@@ -21,7 +21,8 @@ const drop = (target: Locator, files: Files) =>
     el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true, ...at }));
   }, files);
 
-test("a pasted file becomes a file block that shows its upload, then downloads by its name; an image stays an image", async ({ page }) => {
+test("a pasted file shows upload, then downloads by name", async ({ page }) => {
+  // a pasted file becomes a file block that shows its upload, then downloads by its name; an image stays an image
   await page.goto("/examples/file/");
   const editor = page.getByLabel("File demo");
   await editor.locator("p").last().click();
@@ -40,7 +41,7 @@ test("a pasted file becomes a file block that shows its upload, then downloads b
   expect((await download).suggestedFilename()).toBe("notes.txt");
 });
 
-test("a dropped file that fails to upload says so, and Retry uploads it", async ({ page }) => {
+test("a failed dropped upload offers Retry", async ({ page }) => {
   await page.goto("/examples/file/");
   const editor = page.getByLabel("File demo");
   await drop(editor.locator("p").first(), [["fail-once.pdf", "application/pdf", "%PDF-1.4"]]);

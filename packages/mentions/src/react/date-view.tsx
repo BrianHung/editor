@@ -1,4 +1,4 @@
-import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, mentionLocaleOf } from "@editor-components/mentions/dates";
+import { type DateValue, datePickerOf, dateValueOf, mentionLocaleOf, dateMentions } from "@editor-components/mentions/dates";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { forwardRef } from "react";
 import { useToday } from "./use-today";
@@ -14,8 +14,8 @@ import type { Filled } from "@editor-components/core";
 function RelativeDate({ value }: { value: Filled<DateValue> }) {
   const today = useToday();
   const locale = useEditorState(mentionLocaleOf);
-  if (!today) return <span data-slot="mention-label">{dateLabel(value)}</span>;
-  const { start, end } = formatDateRange(value, { today, locale });
+  if (!today) return <span data-slot="mention-label">{dateMentions.label(value)}</span>;
+  const { start, end } = dateMentions.formatRange(value, { today, locale });
   if (value.end === null || end === null) {
     return (
       <time data-slot="mention-label" dateTime={value.date}>

@@ -37,7 +37,8 @@ const selectAcross = async () => {
 };
 
 // "Outside code" by default, yet only the block the selection starts in is asked.
-test("a selection over a paragraph and a code block shows the default bubble menu whichever block comes first", async () => {
+test("a paragraph-and-code selection shows the default bubble", async () => {
+  // a selection over a paragraph and a code block shows the default bubble menu whichever block comes first
   mount("<p>prose</p><pre><code>code</code></pre>");
   const proseFirst = await selectAcross();
   cleanup();

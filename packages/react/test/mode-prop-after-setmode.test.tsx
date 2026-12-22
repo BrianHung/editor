@@ -19,7 +19,7 @@ function Probe() {
 // the one module-level `modeCompartment`, which `setMode` swaps. Once anything ran `setMode`, that
 // swap is carried across every later reconfigure (`withSwaps`), and it replaces what the Root's
 // own compartment holds, so the controlled prop never takes effect again.
-test("Editor.Root's mode prop still applies after a part ran setMode", async () => {
+test("Editor.Root's mode prop still applies after setMode", async () => {
   const tree = (mode: "edit" | "view" | "comment") => (
     <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode={mode}>
       <Probe />

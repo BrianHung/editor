@@ -1,5 +1,5 @@
 import { mergeProps } from "@base-ui/react/merge-props";
-import { CompletionContext, completionOptionId } from "@editor-components/autocomplete";
+import { CompletionContext, autocompletion } from "@editor-components/autocomplete";
 import { type UseAutocomplete, useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-components/core";
@@ -106,7 +106,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   const { suggestions, at } = useMemo(() => emojiOptions(list.options), [list.options]);
   const open = list.open && suggestions.length > 0;
   const highlightedIndex = at.indexOf(list.highlighted);
-  const optionId = (index: number) => completionOptionId(id, list, at[index] ?? -1);
+  const optionId = (index: number) => autocompletion.optionId(id, list, at[index] ?? -1);
 
   const { highlight: highlightOption, accept, close } = list;
   const highlight = useCallback(

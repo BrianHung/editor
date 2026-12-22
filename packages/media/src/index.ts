@@ -4,7 +4,7 @@
  * and files that upload into it. `image`, `video` and `file` add each kind;
  * `mediaBlock` makes a node of your own one.
  */
-export { mediaBlock, isSafeMediaSrc } from "./blocks";
+export { mediaBlock } from "./blocks";
 export {
   closeMediaPicker,
   editMediaCaption,
@@ -31,18 +31,10 @@ export { image } from "./image";
 export type { ImageAttrs } from "./image-schema";
 export { pasteMediaURL } from "./paste";
 export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./spec";
-export {
-  type MediaAlign,
-  type MediaAttrs,
-  type MediaWidth,
-  mediaAttrs,
-  mediaAttrsOf,
-  mediaFigureAttrs,
-  parseMediaAlign,
-  parseMediaFigure,
-  parseMediaSize,
-  parseMediaWidth,
-  uploadAttrs,
+export type {
+  MediaAlign,
+  MediaAttrs,
+  MediaWidth,
 } from "./schema";
 export { uploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./upload";
 export { replaceMedia, retryMediaUpload, uploadMedia } from "./upload";

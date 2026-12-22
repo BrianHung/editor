@@ -19,7 +19,7 @@ export interface Folds {
 }
 export const key = new PluginKey<Folds>("toggle-list");
 /** Fold or unfold the toggle at a position. */
-export const flipFold = Effect.define<number>({ map: mapPos });
+export const flipFold = Effect.define<number>({ name: "flipFold", map: mapPos });
 
 /**
  * Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle

@@ -4,7 +4,8 @@ import { builders, markdown, roundTrips } from "./setup";
 const { n, m, text, doc, p } = builders();
 
 describe("what used to be lost", () => {
-  test("a heading or toggle heading with a line break in it writes <br>, and reads back whole", () => {
+  test("a heading with a line break writes <br> and reads back", () => {
+    // a heading or toggle heading with a line break in it writes <br>, and reads back whole
     expect(roundTrips(doc(n("heading", { level: 2 }, "a", n("hard_break"), "b")))).toBe("## a<br>b\n");
     roundTrips(doc(n("toggle_heading", n("heading", { level: 1 }, "a", n("hard_break"), "b"), p("body"))));
   });
@@ -29,7 +30,7 @@ describe("what used to be lost", () => {
     roundTrips(doc(p(text("x.com", m("link", { href: "http://x.com" })))));
   });
 
-  test("a rule, a heading and a rule are no front matter; comments alone aren't either", () => {
+  test("rules and headings alone aren't front matter", () => {
     expect(markdown.parse("---\n# Title\n---\nEnd").toString()).toBe('doc(horizontal_rule, heading("Title"), horizontal_rule, paragraph("End"))');
     expect(markdown.parse("---\n# one\n# two\n---\n").childCount).toBe(4);
     // A comment before a key is still front matter.
@@ -37,7 +38,8 @@ describe("what used to be lost", () => {
   });
 });
 
-test("a link's address with a space in it stays one link, its spaces read back as %20 as markdown-it encodes them", () => {
+test("a link address with a space stays one link", () => {
+  // a link's address with a space in it stays one link, its spaces read back as %20 as markdown-it encodes them
   const link = (href: string) => doc(p(text("x", m("link", { href, title: null }))));
   expect(markdown.serialize(link("a b.html"))).toBe("[x](<a b.html>)\n");
   expect(markdown.parse(markdown.serialize(link("a b.html"))).toJSON()).toEqual(link("a%20b.html").toJSON());

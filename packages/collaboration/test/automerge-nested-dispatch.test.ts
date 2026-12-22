@@ -34,7 +34,8 @@ afterEach(() => view?.destroy());
 // view answers the peer's change with an edit of this editor's own (as an upload finishing, or a
 // view that fixes what it was drawn with, might), and that edit is called remote too: the suggest
 // mode wouldn't record it, comments wouldn't report it, a character limit wouldn't refuse it.
-test("an edit dispatched while another peer's Automerge change is drawn is this editor's own", () => {
+test("an edit dispatched during a remote change is local", () => {
+  // an edit dispatched while another peer's Automerge change is drawn is this editor's own
   const { schema } = basicSchemaAdapter;
   const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hello")])]);
   const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));

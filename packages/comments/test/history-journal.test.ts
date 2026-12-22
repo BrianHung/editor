@@ -1,6 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
-import { closeHistory, redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { splitBlock } from "prosemirror-commands";
 import { describe, expect, test } from "vitest";
@@ -18,11 +19,11 @@ const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, 
 
 /** Enter over a selection, as splitBlock does it: one transaction that deletes then splits. */
 const enterOver = (state: EditorState, from: number, to: number, close: boolean) => {
-  const selected = state.apply((close ? closeHistory(state.tr) : state.tr).setSelection(TextSelection.create(state.doc, from, to)));
+  const selected = state.apply((close ? history.isolate(state.tr) : state.tr).setSelection(TextSelection.create(state.doc, from, to)));
   return run(selected, splitBlock);
 };
 
-describe("Enter over a selection, twice, then undo, puts the comment back", () => {
+describe("Enter over a selection twice, undone, restores the comment", () => {
   for (const close of [true, false])
     test(`${close ? "separate" : "grouped"} history events`, () => {
       let state = createState(extension, { content: "<p>0123456789abcdef</p>" });
@@ -43,7 +44,8 @@ describe("Enter over a selection, twice, then undo, puts the comment back", () =
     });
 });
 
-test("random edits replacing a selection (Enter, typing), grouped or not, undo back to the anchors and redo forward to them", () => {
+test("random selection replacements undo and redo the anchors", () => {
+  // random edits replacing a selection (Enter, typing), grouped or not, undo back to the anchors and redo forward to them
   let seed = 11;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -74,7 +76,7 @@ test("random edits replacing a selection (Enter, typing), grouped or not, undo b
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(6))] ?? a;
       const kind = random(2);
       log.push(`${kind ? "type" : "enter"} ${a}-${b}`);
-      const base = close ? closeHistory(state.tr) : state.tr;
+      const base = close ? history.isolate(state.tr) : state.tr;
       state = apply(state, base.setSelection(TextSelection.create(state.doc, a, b)));
       if (kind === 0) state = run(state, splitBlock);
       else state = apply(state, state.tr.insertText("Q"));
@@ -102,7 +104,8 @@ test("random edits replacing a selection (Enter, typing), grouped or not, undo b
   expect(failures.length, failures.slice(0, 4).join("\n")).toBe(0);
 });
 
-test("Enter over two overlapping selections in one history event, undone, puts the comment back as it was, not one longer", () => {
+test("Enter over overlapping selections undoes to the original", () => {
+  // Enter over two overlapping selections in one history event, undone, puts the comment back as it was, not one longer
   let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
   state = run(state, addComment("c1", { from: 14, to: 20 }));
   const sel = (s: EditorState, a: number, b: number) => s.apply(s.tr.setSelection(TextSelection.create(s.doc, a, b)));

@@ -29,7 +29,8 @@ import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { isAllowedDocChange } from "../src/internal";
 
 describe("ProseMirror from the wild drops in as it is", () => {
-  test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {
+  test("stock schemas, tables and plugins work", () => {
+    // prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins
     const state = createState(
       union(
         nodeSpecs.of(nodes),
@@ -52,7 +53,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
   });
 });
 
-test("a schema given to createState is the state's, with its document used as it is", () => {
+test("createState uses a given schema and its document", () => {
   // A CRDT binding's schema and document: its sync compares node types by identity.
   const schema = new Schema({ nodes, marks });
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("synced")])]);
@@ -66,7 +67,8 @@ describe("adding an extension to a running editor", () => {
   const base = () => union(nodeSpecs.of(nodes), markSpecs.of(marks), plugins.of(history()), keymap.of({ "Mod-z": undo }));
   const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
 
-  test("is state.reconfigure with the union's plugins; the undo history and selection survive", () => {
+  test("is state.reconfigure; history and selection survive", () => {
+    // is state.reconfigure with the union's plugins; the undo history and selection survive
     const extension = base();
     const view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello</p>" }) });
     view.dispatch(view.state.tr.insertText("!", 6));
@@ -94,7 +96,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
     return view;
   };
 
-  test("sequence runs commands in order as one undo step; if one doesn't apply, none do", () => {
+  test("sequence runs commands as one undo step, all or none", () => {
     const view = make();
     expect(Command.sequence(toggleMark("strong"), toggleMark("em"))(view.state, view.dispatch)).toBe(true);
     expect(isActive(view.state, "strong") && isActive(view.state, "em")).toBe(true);
@@ -106,7 +108,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
     view.destroy();
   });
 
-  test("in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches", () => {
+  test("sequence makes every step in a mode that judges edits", () => {
+    // in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches
     const state = createState(union(nodeSpecs.of(nodes), markSpecs.of(marks), mode({ mode: "suggest" })), { content: "<p>ab</p>" });
     const type =
       (text: string): Command =>
@@ -117,7 +120,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
     expect(made && isAllowedDocChange(made)).toBe(false);
   });
 
-  test("run, each command is given the real state the ones before it left; asked without dispatch, none runs", () => {
+  test("sequence gives each command the state before it", () => {
+    // run, each command is given the real state the ones before it left; asked without dispatch, none runs
     const view = make();
     const ran: string[] = [];
     const insertX: Command = (state, dispatch) => {
@@ -151,9 +155,9 @@ describe("helpers: sequence, isActive, content in and out", () => {
     view.destroy();
   });
 
-  test("a sequence carries each command's selection, stored marks and effects", () => {
+  test("sequence carries selection, stored marks and effects", () => {
     const view = make();
-    const ping = Effect.define<string>();
+    const ping = Effect.define<string>({ name: "ping" });
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
       state: createState(
@@ -182,7 +186,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
     view.destroy();
   });
 
-  test("isActive takes a view or a state, and knows marks, textblocks with attrs, and wrappers", () => {
+  test("isActive knows marks, textblocks and wrappers", () => {
+    // isActive takes a view or a state, and knows marks, textblocks with attrs, and wrappers
     const view = make();
     setContent("<blockquote><h2>t</h2></blockquote>")(view.state, view.dispatch);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
@@ -206,7 +211,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
     view.destroy();
   });
 
-  test("setContent parses only when it dispatches: asked whether it applies, it reads nothing", () => {
+  test("setContent parses only when it dispatches", () => {
+    // setContent parses only when it dispatches: asked whether it applies, it reads nothing
     const view = make();
     const bad = setContent({ type: "doc", content: [{ type: "no_such_node" }] });
     expect(bad(view.state)).toBe(true);

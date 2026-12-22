@@ -1,4 +1,4 @@
-import { type CodeBlockOptions, codeBlock, leaveCodeOnArrowDown, leaveCodeOnTripleEnter } from "@editor-components/code-block";
+import { type CodeBlockOptions, codeBlock } from "@editor-components/code-block";
 import { type Extension, union } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockquote } from "@editor-components/extensions/blockquote";
@@ -37,11 +37,11 @@ export interface MessageOptions {
   code?: CodeBlockOptions | undefined;
   /**
    * The keys out of a code block, which a box wants, as its line key (Enter, or Shift+Enter where
-   * Enter sends) is a new line in one: `leaveCodeOnTripleEnter()`, `leaveCodeOnClosingFence()` or
-   * `leaveCodeOnArrowDown()`. Default the first and the last, as most editors.
+   * Enter sends) is a new line in one: `codeBlock.leaveOnTripleEnter()`, `codeBlock.leaveOnClosingFence()` or
+   * `codeBlock.leaveOnArrowDown()`. Default the first and the last, as most editors.
    */
   leaveCode?: Extension | undefined;
-  /** Options for `history`: what one undo takes back, a word (`undoGrouping.word`) or a burst of edits (`undoGrouping.burst`). */
+  /** Options for `history`: what one undo takes back, a word (`history.grouping.word`) or a burst of edits (`history.grouping.burst`). */
   history?: HistoryOptions | undefined;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
   tableText?: TableText | undefined;
@@ -62,7 +62,7 @@ export function message({
   mentions: mentionOptions,
   blocks = ["list", "quote", "code"],
   code: codeBlockOptions,
-  leaveCode = union(leaveCodeOnTripleEnter(), leaveCodeOnArrowDown()),
+  leaveCode = union(codeBlock.leaveOnTripleEnter(), codeBlock.leaveOnArrowDown()),
   history: historyOptions,
   tableText,
   inlineSyntax = "markdown",

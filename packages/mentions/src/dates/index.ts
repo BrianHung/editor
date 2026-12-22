@@ -1,28 +1,21 @@
 import { plugins, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { mentionLocale } from "./locale";
-import { datePickerPlugin, insertToday } from "./picker";
+import { datePickerPlugin, insertToday, dateMentionAttrs } from "./picker";
+import { dateFormats, isDateFormat, dateLabel, dayAndTime, formatDateRange, formatLongDate, fromISODate, toISODate } from "./dates";
+import { firstDayOfWeek, dateSuggestions } from "./parse";
 
-export {
-  type DateFormat,
-  type DateOptions,
-  type DateValue,
-  dateFormats,
-  dateLabel,
-  dayAndTime,
-  formatDateRange,
-  formatLongDate,
-  fromISODate,
-  isDateFormat,
-  toISODate,
+export type {
+  DateFormat,
+  DateOptions,
+  DateValue,
 } from "./dates";
-export { type DateSuggestion, dateSuggestions, firstDayOfWeek, type Weekday } from "./parse";
+export type { DateSuggestion, Weekday } from "./parse";
 export { mentionLocaleOf } from "./locale";
 export {
   closeDatePicker,
   type DateChange,
   type DatePicker,
-  dateMentionAttrs,
   datePickerOf,
   dateValueOf,
   type InsertDateMentionOptions,
@@ -65,3 +58,64 @@ export function dateMentions({ locale }: DateMentionsOptions = {}) {
     }),
   );
 }
+
+/**
+ * The attributes of a mention of a day or a time, or a range of either, given as ISO 8601 (`normalizeDate`):
+ * `kind: "date"`, its `date`, `end`, `timeZone` and `format`; as its id the date, or a range as ISO
+ * 8601 writes one (`2026-12-10/2026-12-12`); and as its label the date written out in English
+ * ("December 25, 2026", `dateLabel`), which is its plain text whoever wrote it. Null when it isn't a date.
+ */
+dateMentions.attrsFor = dateMentionAttrs;
+
+/** The date formats, in the order a picker offers them. */
+dateMentions.formats = dateFormats;
+
+/** Whether a value is one of `dateFormats`. */
+dateMentions.isFormat = isDateFormat;
+
+/**
+ * A date mention's label, the text it is in plain text and Markdown: "December 25, 2026", with its
+ * time at the offset it was written with ("December 25, 2026 3:00 PM UTC-8"), and a range's end after
+ * an arrow. Always in English and from this table rather than `Intl`, so the stored text depends on
+ * neither the writer's locale nor their browser's version of it. Readers see `formatDateRange` in their own.
+ */
+dateMentions.label = dateLabel;
+
+/**
+ * The day an ISO day or time is on, and its 24-hour time, in `timeZone` (or where the code runs):
+ * `{ day: "2026-12-10", time: "15:00" }`. A day is the same day in every zone, with no time. Null for
+ * anything else.
+ */
+dateMentions.dayAndTime = dayAndTime;
+
+/**
+ * A date mention's two ends as it shows them: `{ start: "Today 3:00 PM", end: "4:00 PM" }`, `end`
+ * null without one. Days are written in its format, relative to `today` by default ("Today",
+ * "Tomorrow", "Dec 12", "Jan 20, 2027"); times in the locale and its time zone, or the reader's, with
+ * the zone's name after the last when it has one. An end on the start's day shows its time only.
+ */
+dateMentions.formatRange = formatDateRange;
+
+/** A date written out in full in the locale: "December 10, 2026", "10 décembre 2026". */
+dateMentions.formatLong = formatLongDate;
+
+/** The local midnight starting an ISO 8601 day, or null when `iso` isn't one (`2026-02-30`, `+010240-09-01`). */
+dateMentions.fromISO = fromISODate;
+
+/** `date`'s day where it is read, as ISO 8601: `2026-12-10`. */
+dateMentions.toISO = toISODate;
+
+/**
+ * The day a locale's week starts on, 0 for Sunday as `Date.getDay` counts: Sunday in the US, Monday
+ * in France. From `Intl.Locale`'s week info (`getWeekInfo()`, or the older `weekInfo` getter);
+ * where the runtime has neither (Firefox before 130), Monday, as ISO 8601 has it.
+ */
+dateMentions.firstDayOfWeek = firstDayOfWeek;
+
+/**
+ * The days a query in the `@` list may mean: those whose words it starts (`tom` is Tomorrow, `next f`
+ * the Friday in next week), or the day it names (`dec 25`). With nothing typed, Today and Tomorrow.
+ * Each once, the closest match first; none for a query that names no day. The query's words are
+ * English; the labels are the locale's, from `Intl`.
+ */
+dateMentions.suggestions = dateSuggestions;

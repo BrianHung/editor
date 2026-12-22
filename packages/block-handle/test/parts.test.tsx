@@ -63,7 +63,8 @@ const blocks = () => {
   return out;
 };
 
-test("Add adds another item beside a list item, below or with ⌥ above, and types its insertText into it", async () => {
+test("Add inserts a sibling list item with its insertText", async () => {
+  // Add adds another item beside a list item, below or with ⌥ above, and types its insertText into it
   await mount();
   const add = screen.getByRole("button", { name: "Add a block below" });
   expect(add.getAttribute("data-slot")).toBe("block-handle-add");
@@ -75,7 +76,8 @@ test("Add adds another item beside a list item, below or with ⌥ above, and typ
   expect(blocks()).toEqual(["one", "/", "two", "three", "/"]);
 });
 
-test("Drag renders the app's element with its props over it; a click selects the block and opens the menu, a key's click doesn't", async () => {
+test("Drag renders the app's element and selects on click", async () => {
+  // Drag renders the app's element with its props over it; a click selects the block and opens the menu, a key's click doesn't
   await mount();
   const drag = screen.getByRole("button", { name: "Block options" });
   expect([drag.hasAttribute("data-app-trigger"), drag.className, drag.getAttribute("data-slot"), drag.getAttribute("draggable")]).toEqual([

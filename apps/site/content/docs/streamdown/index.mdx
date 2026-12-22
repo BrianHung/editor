@@ -97,10 +97,10 @@ const components: StreamdownProps["components"] = {
 - **Headings, images, footnotes** (`h1`–`h6`, `img`, `sup`, `sub`, `section`) are bare elements too, so none of Streamdown's own classes or buttons show.
 - **Links** are bare `a` elements, drawn by the editor's link style.
 - **Tables** sit in `[data-node=table]`, the scroll area a table has in the editor, with its borders, header row and column widths.
-- **Code blocks** replace `pre`. Its `node` is the fence's HAST: the language from the `code` element's class, the code from its text. The block renders our header, `[data-slot=code-header]` with the language and Copy, over the code, the markup a `Message`'s code block has. `normalizeCodeLanguage` and `codeLanguageLabel` from `@editor-components/code-block` turn `ts` into TypeScript, and `useCopy` from `@editor-components/react` is the Copy button's state.
+- **Code blocks** replace `pre`. Its `node` is the fence's HAST: the language from the `code` element's class, the code from its text. The block renders our header, `[data-slot=code-header]` with the language and Copy, over the code, the markup a `Message`'s code block has. `codeBlock.normalizeLanguage` and `codeBlock.languageLabel` from `@editor-components/code-block` turn `ts` into TypeScript, and `useCopy` from `@editor-components/react` is the Copy button's state.
 
 ```tsx
-import { codeLanguageLabel, normalizeCodeLanguage } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { useCopy } from "@editor-components/react";
 import type { StreamdownProps } from "streamdown";
 
@@ -110,7 +110,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
     <pre data-language={language || undefined}>
       <div data-slot="code-header">
         <button type="button" data-slot="code-language" aria-disabled>
-          {codeLanguageLabel(language) || "Plain text"}
+          {codeBlock.languageLabel(language) || "Plain text"}
         </button>
         <span data-slot="code-actions">
           <button type="button" data-slot="code-copy" data-copied={copied ? "" : undefined} aria-label="Copy code" onClick={() => copy(code)}>
@@ -129,7 +129,7 @@ const components: StreamdownProps["components"] = {
     if (code?.type !== "element") return null;
     const [, language = ""] = /language-([^\s,]+)/.exec(String(code.properties.className ?? "")) ?? [];
     const text = code.children.map((child) => (child.type === "text" ? child.value : "")).join("");
-    return <CodeBlock language={normalizeCodeLanguage(language)} code={text.replace(/\n$/, "")} />;
+    return <CodeBlock language={codeBlock.normalizeLanguage(language)} code={text.replace(/\n$/, "")} />;
   },
 };
 ```

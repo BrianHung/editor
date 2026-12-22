@@ -5,7 +5,8 @@ import { positioned } from "./position";
 // `?dir=rtl` lays a page out right to left. The editors read their direction from the DOM, so
 // what has a side follows it: the arrows that leave an atom, the block handle and the menus.
 
-test("in right-to-left text, ← goes forward out of an inline equation and → back into it", async ({ page }) => {
+test("RTL: ← leaves an inline equation forward, → enters it", async ({ page }) => {
+  // in right-to-left text, ← goes forward out of an inline equation and → back into it
   await page.goto("/examples/math/?dir=rtl");
   const editor = page.getByLabel("Math demo, edited in place", { exact: true });
   await editor.locator("p").last().click();
@@ -33,7 +34,8 @@ test("in right-to-left text, ← goes forward out of an inline equation and → 
   await expect.poll(typed).toBe("א $xy$גב");
 });
 
-test("in right-to-left text, the block handle sits on the right and the slash menu opens from the right", async ({ page }) => {
+test("RTL: the block handle and slash menu sit on the right", async ({ page }) => {
+  // in right-to-left text, the block handle sits on the right and the slash menu opens from the right
   await page.goto("/?dir=rtl");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const paragraph = text.locator(":scope > p").first();

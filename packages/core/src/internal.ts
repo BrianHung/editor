@@ -4,7 +4,7 @@
 export { effectsIn } from "./transaction";
 export { allowDocChange, bookkeeping, directEdit, isAllowedDocChange, isDirectEdit } from "./transaction";
 export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
-export { historyTransactions, imeCompositionOf, isUndoRedo, setUndoGroup, skipHistory, skipsHistory, undoGroupOf } from "./transaction";
+export { historyTransactions, imeCompositionOf, isUndoRedo, skipHistory, skipsHistory } from "./transaction";
 export { type KeptPosition, keptPositions, positionFinderOf, positionFinder, remoteEffect, remoteTransactions } from "./transaction";
 export { isComposing, isComposingKey, isDOMElement, isDOMNode, watchCompositions } from "./dom";
 export { addAttrs } from "./schema";

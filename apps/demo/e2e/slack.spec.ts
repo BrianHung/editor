@@ -11,7 +11,7 @@ async function slackBox(page: Page) {
   return { slack, box };
 }
 
-test("Slack: menus open over the message box at the trigger, 17px left of it", async ({ page }) => {
+test("message box: menus open 17px left of the trigger", async ({ page }) => {
   const { box } = await slackBox(page);
   await page.keyboard.type("hi @");
   const menu = page.getByRole("listbox", { name: "People" });
@@ -35,7 +35,8 @@ test("Slack: menus open over the message box at the trigger, 17px left of it", a
   expect([near(at.x - glyph, -17), near(at.y + at.height - text.y, 3)]).toEqual([true, true]);
 });
 
-test("Slack: Backspace after a mention turns it back into text and opens the menu on it", async ({ page }) => {
+test("message box: Backspace after a mention unmentions it", async ({ page }) => {
+  // Slack: Backspace after a mention turns it back into text and opens the menu on it
   const { box } = await slackBox(page);
   const menu = page.getByRole("listbox", { name: "People" });
   await page.keyboard.type("@gra");
@@ -52,7 +53,7 @@ test("Slack: Backspace after a mention turns it back into text and opens the men
   await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
 });
 
-test("Slack: # mentions a channel; / at the start offers shortcuts", async ({ page }) => {
+test("message box: # mentions a channel; / shortcuts", async ({ page }) => {
   const { box } = await slackBox(page);
   await page.keyboard.type("see #gen");
   await expect(page.getByRole("listbox", { name: "Channels" }).getByRole("option")).toHaveText([/general/]);
@@ -71,7 +72,8 @@ test("Slack: # mentions a channel; / at the start offers shortcuts", async ({ pa
   await expect(shortcuts).toHaveCount(0);
 });
 
-test("Slack: Shift+Enter continues a list and leaves the whole list from an empty item, nested or not; ## and ¶ make headings", async ({ page }) => {
+test("message box: Shift+Enter lists; ## and ¶ headings", async ({ page }) => {
+  // Slack: Shift+Enter continues a list and leaves the whole list from an empty item, nested or not; ## and ¶ make headings
   const { slack, box } = await slackBox(page);
   await page.keyboard.type("- one");
   await page.keyboard.press("Shift+Enter");
@@ -92,7 +94,8 @@ test("Slack: Shift+Enter continues a list and leaves the whole list from an empt
   await expect(box).toBeFocused();
 });
 
-test("Slack: @ loads the members (with presence) and the notify-everyone mentions; a sent message keeps its mentions", async ({ page }) => {
+test("message box: @ loads members and group mentions", async ({ page }) => {
+  // Slack: @ loads the members (with presence) and the notify-everyone mentions; a sent message keeps its mentions
   const { slack, box } = await slackBox(page);
   await page.keyboard.type("hi @");
   const menu = page.getByRole("listbox", { name: "People" });
@@ -110,9 +113,8 @@ test("Slack: @ loads the members (with presence) and the notify-everyone mention
   await expect(sent.locator('[data-node=mention][data-kind="broadcast"]')).toHaveText("@here");
 });
 
-test("Slack: *bold* is bold and unfolds the formatting; each tooltip names the key that runs it; ⌘⇧U links; the clock schedules and the arrow sends", async ({
-  page,
-}) => {
+test("message box: formatting, tooltips, links and send", async ({ page }) => {
+  // Slack: *bold* is bold and unfolds the formatting; each tooltip names the key that runs it; ⌘⇧U links; the clock schedules and the arrow sends
   const { slack, box } = await slackBox(page);
   await expect(slack.getByRole("button", { name: "Show formatting" })).toHaveAttribute("aria-expanded", "false");
   await expect(slack.getByRole("button", { name: "Bold" })).toHaveCount(0);

@@ -1,5 +1,5 @@
 import { Facet } from "@editor-components/core";
-import { isSafeURL } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 
 /** What a provider makes of a link it knows: the address to frame, and how big the frame starts. */
 export interface EmbedMatch {
@@ -42,7 +42,7 @@ export function parseEmbedURL(input: string): URL | null {
   if (!text || /[\s\u0000-\u001f\u007f]/.test(text)) return null;
   if (/^(?:\/(?!\/)|\.|\?|#)/.test(text)) return null;
   const withScheme = /^[a-z][a-z\d+.-]*:/i.test(text) && !/^[a-z\d.-]+:\d+(\/|$)/i.test(text) ? text : `https://${text}`;
-  if (!isSafeURL(withScheme, HTTPS)) return null;
+  if (!link.isSafeURL(withScheme, HTTPS)) return null;
   let url: URL;
   try {
     url = new URL(withScheme);
@@ -54,7 +54,7 @@ export function parseEmbedURL(input: string): URL | null {
 }
 
 /** Whether an address is one an iframe may load: an `https:` URL. */
-export const isSafeEmbedSrc = (src: string): boolean => isSafeURL(src, HTTPS) && parseEmbedURL(src) !== null;
+export const isSafeEmbedSrc = (src: string): boolean => link.isSafeURL(src, HTTPS) && parseEmbedURL(src) !== null;
 
 /** A link resolved to a frame: the provider that took it and the frame it makes. */
 export interface ResolvedEmbed {
@@ -128,7 +128,6 @@ export function embedFrameAttrs(
 /** What a page's frame may do: run its scripts, keep its own site's storage and open links in new tabs. */
 const PAGE_SANDBOX = ["allow-scripts", "allow-same-origin", "allow-popups"] as const;
 
-/** A provider that frames any `https:` page, with scripts, its own storage and popups only. */
 export const genericProvider: EmbedProvider = {
   name: "iframe",
   title: "Embed",

@@ -24,7 +24,7 @@ const words =
     return { from: word.from, options };
   };
 
-test("picking an option whose apply is a string leaves the list closed", async () => {
+test("picking a string apply closes the list", async () => {
   const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(false)] })));
   type("he");
   await settle();
@@ -36,7 +36,8 @@ test("picking an option whose apply is a string leaves the list closed", async (
   destroy();
 });
 
-test("picking an option whose apply is a function leaves the list closed, as a string apply does", async () => {
+test("picking a function apply closes the list", async () => {
+  // picking an option whose apply is a function leaves the list closed, as a string apply does
   const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(true)] })));
   type("he");
   await settle();

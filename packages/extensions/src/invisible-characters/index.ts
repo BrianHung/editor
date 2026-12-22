@@ -26,8 +26,11 @@ interface InvisibleCharactersState {
 }
 
 const key = new PluginKey<InvisibleCharactersState>("invisible-characters");
-const setVisible = Effect.define<boolean>();
-const setRange = Effect.define<Range | null>({ map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) } });
+const setVisible = Effect.define<boolean>({ name: "setVisible" });
+const setRange = Effect.define<Range | null>({
+  name: "setRange",
+  map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) },
+});
 
 /**
  * How much of a document is drawn before the editor has measured what is on screen, and the most

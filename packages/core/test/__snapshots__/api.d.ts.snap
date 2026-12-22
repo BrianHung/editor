@@ -7,6 +7,8 @@ import { toggleMark as toggleMark$1 } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 interface ExtensionContext {
     schema: Schema;
+}
+interface ComputeContext extends ExtensionContext {
     facet<I, O>(facet: Facet<I, O>): O;
 }
 interface Extension {
@@ -22,12 +24,15 @@ declare const Prec: {
 };
 interface FacetConfig<I, O> {
     combine?(inputs: readonly I[]): O;
-    enables?: Extension | undefined;
+    enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
     name?: string | undefined;
+    static?: boolean | undefined;
 }
 declare class Facet<I, O = readonly I[]> {
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
+    compute(deps: readonly Facet<never, unknown>[], get: (ctx: ComputeContext) => I): Extension;
+    toString(): string;
 }
 type Filled<T> = {
     [K in keyof T]-?: Exclude<T[K], undefined>;
@@ -87,17 +92,19 @@ interface ResolveExtensionOptions {
     state?: EditorState | undefined;
 }
 interface EffectSpec<T> {
+    name: string;
     map?(value: T, mapping: Mappable): T | undefined;
 }
 declare class EffectType<T> {
     of(value: T): Effect<T>;
+    toString(): string;
 }
 declare class Effect<T> {
     readonly type: EffectType<T>;
     readonly value: T;
     map(mapping: Mappable): Effect<T> | undefined;
     is<U>(type: EffectType<U>): this is Effect<U>;
-    static define<T = null>(spec?: EffectSpec<T>): EffectType<T>;
+    static define<T = null>(spec: EffectSpec<T>): EffectType<T>;
     static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
     static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[];
 }
@@ -236,6 +243,7 @@ interface DiagnosticCodes {
     "composer/outside-attachment": "composer";
     "core/config-conflict": "core";
     "core/duplicate-name": "core";
+    "core/facet-cycle": "core";
     "core/no-doc-node": "core";
     "core/no-dom": "core";
     "core/no-empty-doc": "core";
@@ -243,6 +251,8 @@ interface DiagnosticCodes {
     "core/no-transaction-log": "core";
     "core/not-an-extension": "core";
     "core/not-in-schema": "core";
+    "core/static-facet": "core";
+    "core/undeclared-facet": "core";
     "embed/no-block": "embed";
     "extensions/invalid-block-width": "extensions";
     "extensions/not-in-schema": "extensions";
@@ -279,7 +289,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type Direction, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type KeyBindings, type MarkComponent, type ModeOptions, type NodeAttrSpec, type NodeComponent, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, combineConfig, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, getHTML, getText, indent, inputRule, insertNode, isActive, isEditable, keymap, markComponents, markSpecs, mode, modeOf, nodeAttr, nodeComponents, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugins, redo, setBlockType, setContent, setMode, textDirection, textDirectionAt, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComponentTypes, type Components, type ComputeContext, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type Direction, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type KeyBindings, type MarkComponent, type ModeOptions, type NodeAttrSpec, type NodeComponent, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, combineConfig, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, getHTML, getText, indent, inputRule, insertNode, isActive, isEditable, keymap, markComponents, markSpecs, mode, modeOf, nodeAttr, nodeComponents, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugins, redo, setBlockType, setContent, setMode, textDirection, textDirectionAt, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { EditorState, Command, Plugin, Transaction, Selection } from "prosemirror-state";
@@ -345,33 +355,44 @@ export { addTransactionListener, carryOver, copyMeta, dispatchTransaction, filte
 // ./internal
 import { Transaction, EditorState, Command } from "prosemirror-state";
 import { Mappable, Mapping } from "prosemirror-transform";
+import { Schema, DOMOutputSpec, ResolvedPos, Node as Node$1, Slice, NodeType, Fragment } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
-import { DOMOutputSpec, ResolvedPos, Node as Node$1, Slice, Schema, NodeType, Fragment } from "prosemirror-model";
 declare const blockMarks: Facet<readonly string[], readonly string[]>;
+interface ExtensionContext {
+    schema: Schema;
+}
+interface ComputeContext extends ExtensionContext {
+    facet<I, O>(facet: Facet<I, O>): O;
+}
 interface Extension {
     readonly extension?: never;
 }
 interface FacetConfig<I, O> {
     combine?(inputs: readonly I[]): O;
-    enables?: Extension | undefined;
+    enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
     name?: string | undefined;
+    static?: boolean | undefined;
 }
 declare class Facet<I, O = readonly I[]> {
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
+    compute(deps: readonly Facet<never, unknown>[], get: (ctx: ComputeContext) => I): Extension;
+    toString(): string;
 }
 interface EffectSpec<T> {
+    name: string;
     map?(value: T, mapping: Mappable): T | undefined;
 }
 declare class EffectType<T> {
     of(value: T): Effect<T>;
+    toString(): string;
 }
 declare class Effect<T> {
     readonly type: EffectType<T>;
     readonly value: T;
     map(mapping: Mappable): Effect<T> | undefined;
     is<U>(type: EffectType<U>): this is Effect<U>;
-    static define<T = null>(spec?: EffectSpec<T>): EffectType<T>;
+    static define<T = null>(spec: EffectSpec<T>): EffectType<T>;
     static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
     static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[];
 }
@@ -390,8 +411,6 @@ declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
 declare const skipHistory: (tr: Transaction) => Transaction;
 declare const skipsHistory: (tr: Transaction) => boolean;
 declare function imeCompositionOf(tr: Transaction): number | null;
-declare const setUndoGroup: (tr: Transaction, group: number) => Transaction;
-declare function undoGroupOf(tr: Transaction): number | null;
 declare function allowDocChange(tr: Transaction): Transaction;
 declare const isAllowedDocChange: (tr: Transaction) => boolean;
 declare function directEdit(tr: Transaction): Transaction;
@@ -436,6 +455,7 @@ interface DiagnosticCodes {
     "composer/outside-attachment": "composer";
     "core/config-conflict": "core";
     "core/duplicate-name": "core";
+    "core/facet-cycle": "core";
     "core/no-doc-node": "core";
     "core/no-dom": "core";
     "core/no-empty-doc": "core";
@@ -443,6 +463,8 @@ interface DiagnosticCodes {
     "core/no-transaction-log": "core";
     "core/not-an-extension": "core";
     "core/not-in-schema": "core";
+    "core/static-facet": "core";
+    "core/undeclared-facet": "core";
     "embed/no-block": "embed";
     "extensions/invalid-block-width": "extensions";
     "extensions/not-in-schema": "extensions";
@@ -499,4 +521,4 @@ type Direction = "ltr" | "rtl";
 declare function directionOf(element: Element): Direction;
 type ArrowDirection = "left" | "right" | "up" | "down";
 declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
-export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, allowDocChange, ariaKeyShortcuts, arrowIsForward, blockMarks, bookkeeping, changedMapping, changedRanges, directEdit, directionOf, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditorError, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, setUndoGroup, skipHistory, skipsHistory, textSlice, translate, undoGroupOf, watchCompositions };
+export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, allowDocChange, ariaKeyShortcuts, arrowIsForward, blockMarks, bookkeeping, changedMapping, changedRanges, directEdit, directionOf, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditorError, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, skipHistory, skipsHistory, textSlice, translate, watchCompositions };

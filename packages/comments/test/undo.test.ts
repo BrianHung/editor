@@ -1,7 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
-import { closeHistory, redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -51,7 +52,7 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
   for (const [name, from, to] of cases)
     test(name, () => {
       const before = start("0123456789abc", 3, 8);
-      const cut = apply(before, closeHistory(before.tr).delete(from, to));
+      const cut = apply(before, history.isolate(before.tr).delete(from, to));
       const undone = run(cut, undo);
       expect(anchor(undone)).toEqual({ from: 3, to: 8, orphaned: false });
       expect(drawn(undone)).toBe("23456");
@@ -67,7 +68,7 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
     expect(anchor(state)).toEqual({ from: 3, to: 8, orphaned: false });
   });
 
-  test("backspaced a character at a time from inside its end, undone in one step", () => {
+  test("backspacing from inside its end undoes in one step", () => {
     let state = start("0123456789abc", 3, 8);
     for (let i = 0; i < 3; i++) state = apply(state, state.tr.delete(7 - i, 8 - i));
     expect(anchor(state)).toEqual({ from: 3, to: 5, orphaned: false });
@@ -76,18 +77,18 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
     expect(anchor(state)).toEqual({ from: 3, to: 8, orphaned: false });
   });
 
-  test("text typed at its edge and then undone and redone stays outside it", () => {
+  test("text typed at its edge stays outside through undo", () => {
     let state = start("0123456789abc", 3, 8);
-    state = apply(state, closeHistory(state.tr).delete(6, 10));
-    state = apply(state, closeHistory(state.tr).insertText("wxyz", 6));
+    state = apply(state, history.isolate(state.tr).delete(6, 10));
+    state = apply(state, history.isolate(state.tr).insertText("wxyz", 6));
     state = run(run(state, undo), redo);
     expect(anchor(state)).toEqual({ from: 3, to: 6, orphaned: false });
     expect(drawn(state)).toBe("234");
   });
 
-  test("an anchor loaded where it was keeps what undo needs; moved, it doesn't", () => {
+  test("an anchor reloaded in place keeps undo's data", () => {
     let state = start("0123456789abc", 3, 8);
-    state = apply(state, closeHistory(state.tr).delete(5, 10));
+    state = apply(state, history.isolate(state.tr).delete(5, 10));
     const kept = run(state, setComments(commentsOf(state).comments));
     expect(anchor(run(kept, undo))).toEqual({ from: 3, to: 8, orphaned: false });
     const moved = run(state, addComment("c", { from: 1, to: 5 }));
@@ -96,7 +97,8 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
   });
 });
 
-test("random cuts, typing and type-overs, all undone, leave the comment where it began; redone, where they took it", () => {
+test("random cuts and typing undo and redo the comment", () => {
+  // random cuts, typing and type-overs, all undone, leave the comment where it began; redone, where they took it
   let seed = 1234567;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -113,7 +115,7 @@ test("random cuts, typing and type-overs, all undone, leave the comment where it
       const a = 1 + random(size);
       const b = Math.min(size, a + random(6));
       const kind = random(3);
-      let tr = closeHistory(state.tr);
+      let tr = history.isolate(state.tr);
       if (kind === 0 && a < b) tr = tr.delete(a, b);
       else if (kind === 1) tr = tr.insertText("tu", a);
       else tr = tr.insertText("V", a, b);
@@ -137,7 +139,8 @@ test("random cuts, typing and type-overs, all undone, leave the comment where it
   }
 });
 
-test("with two peers, the one that undoes has the comment back whole, for the other to load", () => {
+test("the undoing peer has the comment back whole", () => {
+  // with two peers, the one that undoes has the comment back whole, for the other to load
   const {
     peers: [a, b],
     sync,
@@ -150,7 +153,7 @@ test("with two peers, the one that undoes has the comment back whole, for the ot
   };
   a!.edit(command(addComment("c", { from: 3, to: 8 })));
   b!.edit(command(setComments([{ id: "c", from: 3, to: 8 }])));
-  a!.edit((state) => closeHistory(state.tr).delete(5, 10));
+  a!.edit((state) => history.isolate(state.tr).delete(5, 10));
   sync();
   // Peer b types inside the comment meanwhile.
   b!.edit((state) => state.tr.insertText("+", 4));
@@ -164,17 +167,17 @@ test("with two peers, the one that undoes has the comment back whole, for the ot
   expect(b!.state.doc.textContent).toBe(a!.state.doc.textContent);
 });
 
-describe("undo puts an end back where an edit took it from, by position", () => {
+describe("undo restores an end to its position before the edit", () => {
   test("a delete at the start, then Enter at the cut, undone twice", () => {
     let state = start("de fgh", 1, 6);
-    state = apply(state, closeHistory(state.tr).delete(1, 3));
-    state = apply(state, closeHistory(state.tr).split(1));
+    state = apply(state, history.isolate(state.tr).delete(1, 3));
+    state = apply(state, history.isolate(state.tr).split(1));
     state = run(run(state, undo), undo);
     expect(state.doc.textContent).toBe("de fgh");
     expect(anchor(state)).toEqual({ from: 1, to: 6, orphaned: false });
   });
 
-  test("the first word backspaced and another typed, undone in one step", () => {
+  test("a word backspaced and retyped undoes in one step", () => {
     let state = start("hello brave world", 7, 18);
     for (let pos = 12; pos > 7; pos--) state = apply(state, state.tr.delete(pos - 1, pos));
     state = apply(state, state.tr.insertText("bold", 7));
@@ -184,7 +187,8 @@ describe("undo puts an end back where an edit took it from, by position", () => 
     expect(anchor(state)).toEqual({ from: 7, to: 18, orphaned: false });
   });
 
-  test("a delete across paragraphs, from inside the comment to the end of the document, and one over all of it", () => {
+  test("deletes across paragraphs to and over the comment", () => {
+    // a delete across paragraphs, from inside the comment to the end of the document, and one over all of it
     for (const [from, to] of [
       [5, 18],
       [1, 18],
@@ -193,14 +197,15 @@ describe("undo puts an end back where an edit took it from, by position", () => 
       let state = createState(extension, { content: "<p>abc abc</p><p>def</p>" });
       state = run(state, addComment("c", { from: 5, to: 7 }));
       const before = anchor(state);
-      state = apply(state, closeHistory(state.tr).delete(from, Math.min(to, state.doc.content.size)));
+      state = apply(state, history.isolate(state.tr).delete(from, Math.min(to, state.doc.content.size)));
       state = run(state, undo);
       expect(anchor(state), `${from}-${to}`).toEqual(before);
     }
   });
 });
 
-test("random cuts, typing, Enter, joins and deletes across paragraphs, each undone and redone, put the comments back where they were", () => {
+test("random cross-paragraph edits undo and redo comments", () => {
+  // random cuts, typing, Enter, joins and deletes across paragraphs, each undone and redone, put the comments back where they were
   let seed = 7;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -226,7 +231,7 @@ test("random cuts, typing, Enter, joins and deletes across paragraphs, each undo
       const at = textAt();
       const a = at[random(at.length)] ?? 1;
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(8))] ?? a;
-      let tr = closeHistory(state.tr);
+      let tr = history.isolate(state.tr);
       const kind = random(4);
       if (kind === 0 && a < b) tr = tr.delete(a, b);
       else if (kind === 1) tr = tr.insertText("xy", a);

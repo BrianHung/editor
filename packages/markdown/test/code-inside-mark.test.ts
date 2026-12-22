@@ -16,7 +16,7 @@ test.each([
 });
 
 // The same for a mark that opens and closes around content (superscript excludes subscript).
-test("<sub>a<sup>b</sup>c</sub> keeps its subscript after the superscript", () => {
+test("nested sub and sup keep their order", () => {
   const para = markdown.parse("<sub>a<sup>b</sup>c</sub>").firstChild!;
   expect(para.lastChild!.marks.map((m) => m.type.name)).toEqual(["subscript"]);
 });

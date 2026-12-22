@@ -13,7 +13,8 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and keeps the cursor in the text", async ({ page }) => {
+test("`> ` makes a toggle; its arrow folds", async ({ page }) => {
+  // `> ` makes a toggle: Enter goes inside, a click on the arrow folds it and keeps the cursor in the text
   const text = await atEnd(page);
   await page.keyboard.type("> Details");
   await page.keyboard.press("Enter");
@@ -30,7 +31,8 @@ test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and 
   await expect(text).toBeFocused();
 });
 
-test("Shift+Tab on a toggle's first block takes it out flush with the page, the blocks after it under it, as Notion's", async ({ page }) => {
+test("Shift+Tab lifts a toggle's first block to the page", async ({ page }) => {
+  // Shift+Tab on a toggle's first block takes it out flush with the page, the blocks after it under it, as Notion's
   const text = await atEnd(page);
   await page.keyboard.type("> tog");
   await page.keyboard.press("Enter");
@@ -51,9 +53,8 @@ test("Shift+Tab on a toggle's first block takes it out flush with the page, the 
   expect(await x("after")).toBeCloseTo(await x("tog"), 0);
 });
 
-test("text the browser writes itself, as execCommand, autofill and some input methods do, reaches the page, and Space after it runs its Markdown", async ({
-  page,
-}) => {
+test("browser-written text reaches the page and its Markdown", async ({ page }) => {
+  // text the browser writes itself, as execCommand, autofill and some input methods do, reaches the page, and Space after it runs its Markdown
   const text = await atEnd(page);
   for (const [trigger, made] of [
     ["-", "ul, [data-list-kind=bullet]"],
@@ -69,9 +70,8 @@ test("text the browser writes itself, as execCommand, autofill and some input me
   await expect(page.getByText("This sample stopped working")).toHaveCount(0);
 });
 
-test("a script's text lands in a toggle made a moment before, its Enter in code starts a line, and a burst of scripted edits throws nothing", async ({
-  page,
-}) => {
+test("scripted text, Enter and edit bursts don't throw", async ({ page }) => {
+  // a script's text lands in a toggle made a moment before, its Enter in code starts a line, and a burst of scripted edits throws nothing
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const text = await atEnd(page);
@@ -110,7 +110,7 @@ test("a script's text lands in a toggle made a moment before, its Enter in code 
   expect(errors).toEqual([]);
 });
 
-test("⌘E makes bold, italic text code and keeps it bold and italic, as Notion does", async ({ page }) => {
+test("⌘E codes bold italic text, keeping the marks", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("both");
   await page.keyboard.press(selectToLineStart);
@@ -123,7 +123,8 @@ test("⌘E makes bold, italic text code and keeps it bold and italic, as Notion 
   await expect(code.locator("xpath=ancestor::em")).toHaveCount(1);
 });
 
-test("Enter at the end of a folded toggle starts another toggle after it, folded too, as Notion's", async ({ page }) => {
+test("Enter at a folded toggle's end adds a folded toggle", async ({ page }) => {
+  // Enter at the end of a folded toggle starts another toggle after it, folded too, as Notion's
   const text = await atEnd(page);
   await page.keyboard.type("> Details");
   await page.keyboard.press("Enter");
@@ -142,7 +143,8 @@ test("Enter at the end of a folded toggle starts another toggle after it, folded
   await expect(toggles.nth(1).locator("[data-slot=toggle-placeholder]")).toHaveCount(0);
 });
 
-test("Enter over selected text in a folded toggle's title replaces it and keeps the body folded under the title", async ({ page }) => {
+test("Enter over a folded title's selection keeps the fold", async ({ page }) => {
+  // Enter over selected text in a folded toggle's title replaces it and keeps the body folded under the title
   const text = await atEnd(page);
   await page.keyboard.type("> Details");
   await page.keyboard.press("Enter");
@@ -168,7 +170,8 @@ test("Enter over selected text in a folded toggle's title replaces it and keeps 
   await expect(text.getByText("hidden")).toBeHidden();
 });
 
-test("`## ` then `> ` makes a toggle heading: its arrow is centered on the heading's line, just before the text", async ({ page }) => {
+test("`## ` then `> ` makes a toggle heading", async ({ page }) => {
+  // `## ` then `> ` makes a toggle heading: its arrow is centered on the heading's line, just before the text
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
@@ -191,7 +194,8 @@ test("`## ` then `> ` makes a toggle heading: its arrow is centered on the headi
   await expect(toggle.locator("p")).toBeHidden();
 });
 
-test("`@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes", async ({ page }) => {
+test("`@` lists people; a mention is one unit", async ({ page }) => {
+  // `@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes
   const text = await atEnd(page);
   await toMiddle(text.locator("p").last());
   await page.keyboard.type("ask @ada");
@@ -243,7 +247,7 @@ test("an empty item's line says what it is: List, To-do, Toggle", async ({ page 
   }
 });
 
-test("the `/` menu has Notion's toggle list, toggle headings and callout", async ({ page }) => {
+test("the `/` menu has toggles and callout", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("/call");
   const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -257,7 +261,8 @@ test("the `/` menu has Notion's toggle list, toggle headings and callout", async
   await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/, /Toggle heading 4/]);
 });
 
-test("a `/` search ranks the blocks and actions together, best match first, under Filtered results", async ({ page }) => {
+test("a `/` search ranks blocks and actions together", async ({ page }) => {
+  // a `/` search ranks the blocks and actions together, best match first, under Filtered results
   await atEnd(page);
   await page.keyboard.type("/red");
   const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -266,7 +271,8 @@ test("a `/` search ranks the blocks and actions together, best match first, unde
   await expect(menu.getByRole("group").first()).toHaveAccessibleName("Filtered results");
 });
 
-test("the `/` menu ends with Close menu: ↑ from the first row lands on it, and alone it lasts three characters past a match", async ({ page }) => {
+test("the `/` menu ends with Close menu", async ({ page }) => {
+  // the `/` menu ends with Close menu: ↑ from the first row lands on it, and alone it lasts three characters past a match
   await atEnd(page);
   await page.keyboard.type("/");
   const close = page.getByRole("option", { name: /Close menu/ });
@@ -281,7 +287,8 @@ test("the `/` menu ends with Close menu: ↑ from the first row lands on it, and
   await expect(close).toBeHidden();
 });
 
-test("a quote is one block: Shift+Enter breaks its line, Enter starts a text block after it", async ({ page }) => {
+test("a quote is one block for Shift+Enter and Enter", async ({ page }) => {
+  // a quote is one block: Shift+Enter breaks its line, Enter starts a text block after it
   const text = await atEnd(page);
   await page.keyboard.type('" first');
   await page.keyboard.press("Shift+Enter");
@@ -294,7 +301,8 @@ test("a quote is one block: Shift+Enter breaks its line, Enter starts a text blo
   await expect(text.locator(":scope > p").last()).toHaveText("after");
 });
 
-test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid, Comment under it", async ({ page }) => {
+test("the selection panel opens after the selection's end", async ({ page }) => {
+  // the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid, Comment under it
   const text = await atEnd(page);
   await toMiddle(text.locator("p").last());
   await page.keyboard.type("select the end");
@@ -339,7 +347,7 @@ test.describe("motion", () => {
     return `${s.transitionDuration} ${s.transitionTimingFunction} ${s.transitionDelay}`;
   };
 
-  test("the / and @ menus stop at 40% of the window's height, as Notion's", async ({ page }) => {
+  test("the / and @ menus stop at 40% of the window", async ({ page }) => {
     await page.setViewportSize({ width: 1300, height: 857 });
     await atEnd(page);
     for (const [trigger, name] of [
@@ -356,7 +364,8 @@ test.describe("motion", () => {
     }
   });
 
-  test("menus fade in from 96% over 200ms and go at once; keys ring their row; the selection's panel fades in 30ms late", async ({ page }) => {
+  test("menu fade timings and keyed row rings", async ({ page }) => {
+    // menus fade in from 96% over 200ms and go at once; keys ring their row; the selection's panel fades in 30ms late
     const text = await atEnd(page);
     await page.keyboard.type("/");
     const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -388,9 +397,8 @@ test.describe("motion", () => {
     await expect(text).toBeFocused();
   });
 
-  test("the handle steps aside while text is selected with the keys, under the toolbar, whose Clear format is on, and comes back at a cursor", async ({
-    page,
-  }) => {
+  test("the handle hides while text is keyboard-selected", async ({ page }) => {
+    // the handle steps aside while text is selected with the keys, under the toolbar, whose Clear format is on, and comes back at a cursor
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     const blocks = text.locator(":scope > :not([data-node=title])");
     const handle = page.locator("[data-slot=block-handle]");
@@ -409,7 +417,8 @@ test.describe("motion", () => {
     await expect(handle).toBeVisible();
   });
 
-  test("the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle", async ({ page }) => {
+  test("the handle fades out, then shows on the next block", async ({ page }) => {
+    // the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     // The title has no handle: the blocks are after it.
     const blocks = text.locator(":scope > :not([data-node=title])");
@@ -460,7 +469,8 @@ async function clickBelow(page: Page, block: import("@playwright/test").Locator)
   await page.mouse.click(box.x + 40, box.y + box.height + 24);
 }
 
-test("Enter at the end of a toggle heading's title starts the first block inside it when open, a text block after it when folded", async ({ page }) => {
+test("Enter at a toggle heading's title end, open or folded", async ({ page }) => {
+  // Enter at the end of a toggle heading's title starts the first block inside it when open, a text block after it when folded
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
@@ -478,7 +488,8 @@ test("Enter at the end of a toggle heading's title starts the first block inside
   await expect(toggle.locator("p")).toHaveText("inside");
 });
 
-test("a click below the last block starts a text block after it: after a toggle heading, and after a code block", async ({ page }) => {
+test("a click below the last block adds a text block", async ({ page }) => {
+  // a click below the last block starts a text block after it: after a toggle heading, and after a code block
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
@@ -505,7 +516,8 @@ test("a click below the last block starts a text block after it: after a toggle 
   await expect(text.locator(":scope > p")).toHaveCount(count);
 });
 
-test("past an image that ends the page, ↓ shows a gap cursor in the text's color, and typing there starts a text block", async ({ page }) => {
+test("↓ past a final image shows a gap cursor", async ({ page }) => {
+  // past an image that ends the page, ↓ shows a gap cursor in the text's color, and typing there starts a text block
   const text = await atEnd(page);
   await page.keyboard.type("/image");
   await page.keyboard.press("Enter");
@@ -531,7 +543,8 @@ test("past an image that ends the page, ↓ shows a gap cursor in the text's col
   await expect(text.locator(":scope > p").last().locator("xpath=preceding-sibling::*[1]")).toHaveJSProperty("tagName", "FIGURE");
 });
 
-test("a comment sent keeps its thread: a count in the margin, and a click on its text opens it, with a box to reply", async ({ page }) => {
+test("a sent comment keeps its thread in the margin", async ({ page }) => {
+  // a comment sent keeps its thread: a count in the margin, and a click on its text opens it, with a box to reply
   const scene = page.getByRole("region", { name: "Notion" });
   const text = await atEnd(page);
   await page.keyboard.type("worth a word");
@@ -566,7 +579,7 @@ test("a comment sent keeps its thread: a count in the margin, and a click on its
   await expect(thread).toBeVisible();
 });
 
-test("Comment under the panel's grid, or ⌘⇧M, marks the text selected with the comment", async ({ page }) => {
+test("Comment or ⌘⇧M marks the selection with a comment", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("worth a word");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -586,7 +599,8 @@ test("Comment under the panel's grid, or ⌘⇧M, marks the text selected with t
   await expect(text.locator("[data-comment]")).toHaveText(["worth", "word"]);
 });
 
-test("blocks copied from Notion paste as themselves: a toggle with its body, from Notion's own clipboard data", async ({ page }) => {
+test("copied blocks paste back via their own clipboard data", async ({ page }) => {
+  // blocks copied from Notion paste as themselves: a toggle with its body, from Notion's own clipboard data
   const text = await atEnd(page);
   const block = (id: string, type: string, title: string, content?: string[]) => ({ value: { id, type, properties: { title: [[title]] }, content } });
   const json = JSON.stringify({
@@ -602,7 +616,7 @@ test("blocks copied from Notion paste as themselves: a toggle with its body, fro
   await expect(toggle.locator("p")).toHaveText(["Pasted toggle", "Its body"]);
 });
 
-test("the block menu has Notion's Move to, to the other pages, and Suggest edits", async ({ page }) => {
+test("the block menu has Move to and Suggest edits", async ({ page }) => {
   await atEnd(page);
   await page.keyboard.type("move me");
   await page.keyboard.press("ControlOrMeta+/");

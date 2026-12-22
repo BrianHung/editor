@@ -93,3 +93,6 @@ callout.markdown = markdownRules.of({
   },
   plugins: [container("callout")],
 });
+
+/** A callout's attributes, typed: its `icon` and `color`. */
+callout.attrsOf = calloutAttrsOf;

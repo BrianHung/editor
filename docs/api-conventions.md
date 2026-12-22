@@ -66,7 +66,7 @@ against both notes.
 
 An extension is a value made by a function named `define<Feature>`:
 
-```ts
+```ts fragment
 heading({ levels: 4 });
 codeBlock();
 ```
@@ -104,9 +104,12 @@ codeBlock();
   plugin reads its options from its own closure, or keeps them beside the plugin
   (`WeakMap<Plugin, …>`); state drawn from them (highlighted lines) notes which options it was
   drawn with and is drawn again when the plugin's differ.
-- Every exported `NodeSpec` is named `<node>Spec` (`codeBlockSpec`, `embedSpec`), for a schema of
-  your own; one that makes a spec from options is `<node>Spec(options)` (`mentionSpec`). A spec that
-  only its `define*` reads isn't exported.
+- A feature's parts are members of it, as Wordgard's `heading.keyBindings` (naming.md R4): its node
+  spec is `<feature>.spec` (`codeBlock.spec`, `embed.spec`), or `<feature>.<node>Spec` for a second
+  node (`embed.bookmarkSpec`), for a schema of your own; one made from options is a function
+  (`mentions.spec(options)`). Its attribute reader is `<feature>.attrsOf`, its key handlers and
+  helpers are members too (`codeBlock.leaveOnTripleEnter`, `link.isSafeURL`). A spec that only the
+  feature reads isn't exported.
 - A package with a React interface has a root `define<Feature>` that owns its plugin state and keys
   (`linkPopover`, `blockHandle`, `bubbleMenu`), so they don't depend on a component
   being mounted. Its hooks read that state, and throw when the extension is missing.
@@ -119,7 +122,7 @@ no arguments is the command itself**, a value, as `joinBackward`, `undo` and `se
 that takes arguments is a command creator**, a function of its arguments that returns the `Command`,
 as `setBlockType(type, attrs)` is.
 
-```ts
+```ts fragment
 toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
 keymap.of({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
@@ -219,11 +222,11 @@ A key a higher keymap handles never reaches a lower one.
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
   picks rather than sends: it is above the send.
 - A **key behavior** is a small extension that binds one named command, named
-  `<command>On<Key>()` for what it does: `sendOnModEnter()`, `newLineOnEnter()`,
-  `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is named for its
+  `<command>On<Key>()` for what it does: `composer.sendOnModEnter()`, `composer.newLineOnEnter()`,
+  `composer.editLastOnArrowUp()`, or for the key handler it adds (`composer.continueListOnSend()`). It is named for its
   behaviour, not as a feature, because it adds no feature, only says which key runs one. Compose them with `union`, one per
   command, and override one with a bind above it:
-  `union(sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])))`.
+  `union(composer.sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])))`.
   Which blocks and marks a box takes is its schema's (`message({ blocks })`), not its keys'.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
@@ -247,7 +250,7 @@ and are named for what they return:
 | `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 
-A plugin's state changes through effects: `Effect.define<T>()` makes one, a command adds it with
+A plugin's state changes through effects: `Effect.define<T>({ name })` makes one, a command adds it with
 `Effect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
@@ -255,7 +258,7 @@ A transaction can carry several effects of one kind (`Command.sequence(addCommen
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
 `for (const value of Effect.valuesOf(tr, addEffect)) …`. Only a kind
-declared to set one whole value, `Effect.define<T>()`, may be read last-wins with
+declared to set one whole value, `Effect.define<T>({ name })`, may be read last-wins with
 `Effect.valuesOf(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
@@ -265,7 +268,7 @@ needs (timers, listeners, elements, a parser it frees) is in the plugin's view, 
 plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a
 `ViewPlugin`, found with `plugin.get(view)`, as CodeMirror's `view.plugin(p)`:
 
-```ts
+```ts fragment
 class Press implements PluginView {
   at: { x: number; y: number } | null = null;
   // …listens on view.dom, and stops in destroy()
@@ -286,9 +289,9 @@ Something that happens because of a transaction (a callback runs, focus moves in
 **event**: an effect that no plugin state keeps, heard by a listener. It is never a counter in
 plugin state for a view or a hook to compare with the last one it saw.
 
-```ts
+```ts fragment
 // The package: the command dispatches the effect, and nothing stores it.
-export const toolbarFocusRequested = Effect.define<null>();
+export const toolbarFocusRequested = Effect.define<null>({ name: "toolbarFocusRequested" });
 dispatch(Effect.add(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
@@ -318,7 +321,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
   dispatches before one draw) is one update with `gap: true` and the two states, never silence.
 - **Effects that hold positions move.** Positions in an effect are in the document its transaction
-  makes. An effect kind that holds one has a `map` (`Effect.define({ map })`, CodeMirror's
+  makes. An effect kind that holds one has a `map` (`Effect.define({ name, map })`, CodeMirror's
   `Effect.define({ map })`), so the effect follows its text when the transaction is applied
   after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
@@ -458,9 +461,9 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 - Options are objects, never positional booleans: `continueOrLeaveList`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
-  `keepFirstHeading`, `leaveCodeOnTripleEnter()`.
+  `keepFirstHeading`, `codeBlock.leaveOnTripleEnter()`.
 - A behaviour that adds to a feature is an extension beside it, not a boolean option of it, as the
-  composer's key behaviours are: `union(codeBlock(), leaveCodeOnTripleEnter())`. An options
+  composer's key behaviours are: `union(codeBlock(), codeBlock.leaveOnTripleEnter())`. An options
   interface has at most three boolean fields (`scripts/check-api.mjs`); a set of named behaviours
   is a list (`typography({ rules })`).
 - A string value an option takes is kebab-case, as a `data-*` attribute that reflects it is:
@@ -529,6 +532,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `composer/outside-attachment` | Error | useAttachment: call it inside a Composer.Attachment. |
 | `core/config-conflict` | Error | Config merge conflict for field "<key>". |
 | `core/duplicate-name` | RangeError | Two different values for "<name>" in <facet>: give each name once. |
+| `core/facet-cycle` | Error | <name> is computed from itself. |
 | `core/no-doc-node` | Error | No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of(). |
 | `core/no-dom` | Error | <what> needs a DOM. On the server, pass the document as JSON instead. |
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
@@ -536,6 +540,8 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `core/no-transaction-log` | Error | addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions. |
 | `core/not-an-extension` | TypeError | Not an extension: make one with facet.of() or union(). |
 | `core/not-in-schema` | Error | "<what>" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension. |
+| `core/static-facet` | Error | <name> is static: its inputs can't be computed. |
+| `core/undeclared-facet` | Error | A computed input read <name>, which isn't among its dependencies. |
 | `embed/no-block` | RangeError | No block at <pos> to make into <name> |
 | `extensions/invalid-block-width` | RangeError | A <type> can't be <…> wide |
 | `extensions/not-in-schema` | RangeError | The node "<name>" isn't in this editor's schema: add the extension that defines it to the editor's own extension. |

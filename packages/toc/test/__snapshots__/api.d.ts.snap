@@ -1,6 +1,6 @@
 // .
 import * as prosemirror_model from "prosemirror-model";
-import { NodeType, NodeSpec } from "prosemirror-model";
+import { NodeType } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
@@ -19,22 +19,22 @@ declare const scrollToHeading: (target: Heading | string, { behavior }?: ScrollT
 interface TableOfContentsAttrs {
     color: string | null;
 }
-declare const tableOfContentsAttrsOf: (of: {
-    readonly attrs: prosemirror_model.Attrs;
-}) => _editor_components_core.AttrsOf<{
-    readonly color: {
-        readonly default: null;
-        readonly validate: "string|null";
-    };
-}>;
-declare const tableOfContentsSpec: NodeSpec;
 declare const insertTableOfContents: Command;
 declare const setTableOfContentsColor: (color: string | null, pos?: number) => Command;
 declare function tableOfContents(): _editor_components_core.Extension;
 declare namespace tableOfContents {
     var markdown: _editor_components_core.Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly color: {
+            readonly default: null;
+            readonly validate: "string|null";
+        };
+    }>;
+    var spec: prosemirror_model.NodeSpec;
 }
-export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, headingPosOf, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContents, tableOfContentsAttrsOf, tableOfContentsSpec };
+export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, headingPosOf, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContents };
 
 // ./react
 import { Heading, ScrollToHeadingOptions } from "@editor-components/toc";

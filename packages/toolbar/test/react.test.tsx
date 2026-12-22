@@ -56,7 +56,7 @@ function App({ content = "<p></p>" }: { content?: string }) {
   );
 }
 
-test("toolbar buttons show what's on and run commands; the arrows move between them", async () => {
+test("toolbar buttons show state, run commands, and arrow", async () => {
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
   const bold = screen.getByRole("button", { name: "Bold" });
@@ -91,7 +91,8 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
 
 const bubble = () => document.querySelector("[data-slot=bubble-menu]");
 
-test("the bubble menu shows over a selection once the pointer is up, while the text, the menu or its parts have focus; Alt+F10, which the editable names, goes in and Escape out", async () => {
+test("the bubble menu's showing, focus and keys", async () => {
+  // the bubble menu shows over a selection once the pointer is up, while the text, the menu or its parts have focus; Alt+F10, which the editable names, goes in and Escape out
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
   // A press that becomes a drag of the text ends in pointercancel, never pointerup.
@@ -127,7 +128,8 @@ test("the bubble menu shows over a selection once the pointer is up, while the t
   expect(view.dom.hasAttribute("aria-keyshortcuts")).toBe(false);
 });
 
-test("closeBubbleMenu puts the menu away for the selection as it is, until the selection changes", async () => {
+test("closeBubbleMenu hides it until the selection changes", async () => {
+  // closeBubbleMenu puts the menu away for the selection as it is, until the selection changes
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
   await act(async () => {
@@ -168,7 +170,8 @@ function Flippable({ editable = true }: { editable?: boolean }) {
   );
 }
 
-test("a button whose command doesn't apply, or in an editor that can't be edited, is aria-disabled, still reachable, and does nothing", async () => {
+test("inapplicable buttons are aria-disabled but reachable", async () => {
+  // a button whose command doesn't apply, or in an editor that can't be edited, is aria-disabled, still reachable, and does nothing
   undoable = false;
   const { rerender } = render(<Flippable />);
   await act(async () => {});
@@ -221,7 +224,7 @@ function Named({ name, views }: { name: string; views: EditorView[] }) {
   );
 }
 
-test("two editors from one extension each take focus into their own bubble menu", async () => {
+test("two editors focus their own bubble menu", async () => {
   const views: EditorView[] = [];
   render(
     <>

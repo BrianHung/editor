@@ -3,7 +3,7 @@ import { isInCode } from "@editor-components/core/internal";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
-import { headingAttrsOf } from "../heading";
+import { headingAttrsOf } from "../heading/commands";
 
 /** The toggle heading whose heading holds the cursor, if any. */
 export function toggleHeadingAt(state: EditorState) {

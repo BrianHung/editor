@@ -3,7 +3,7 @@ import { Compartment, type EditorMode, Effect, mode, plugins, setMode, undo, uni
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { setup } from "@editor-components/test-utils";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { type Node, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
@@ -202,12 +202,13 @@ fuzz("uploads settle into every copy, never start where nothing can edit, and le
 
 // What the fuzzer can't reach: undo, another peer's presence, and a paste's files beside its HTML.
 
-test("a second replacement that succeeds undoes back to the block's own file, in one step", async () => {
+test("a second successful replacement undoes in one step", async () => {
+  // a second replacement that succeeds undoes back to the block's own file, in one step
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const finishes: ((src: string) => void)[] = [];
   const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
   const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
-  view.dispatch(closeHistory(view.state.tr));
+  view.dispatch(history.isolate(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
   void replaceMedia(view, pdf("first.pdf"), 0);
   await vi.advanceTimersByTimeAsync(16);
@@ -222,7 +223,8 @@ test("a second replacement that succeeds undoes back to the block's own file, in
   vi.useRealTimers();
 });
 
-test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) is the one heard and told", async () => {
+test("a swapped uploadPresence is the one used", async () => {
+  // uploadPresence swapped in a compartment (a facet value, as `swap` allows) is the one heard and told
   const flush = async () => {
     for (let i = 0; i < 5; i++) await Promise.resolve();
   };
@@ -255,7 +257,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
 
 // Word, Excel, PowerPoint and Numbers on macOS (and Google Sheets in Chrome) put a PNG picture of
 // the copied text beside its HTML, which Chrome lists in `clipboardData.files`.
-test("text copied from an office app, with its picture beside it, pastes as text", () => {
+test("office-app text with a picture pastes as text", () => {
   const ed = setup(union(basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })), "<p></p>");
   const html = '<html><body><p class="MsoNormal"><span lang="EN-US">Quarterly numbers</span></p></body></html>';
   const clipboardData = {

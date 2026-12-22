@@ -23,7 +23,7 @@ export const checkboxName = "Done";
  * markup draws it again. In English there is no node view: `toDOM` already says it.
  */
 export const namedBoxes = (name: string) =>
-  plugins.of((ctx) => {
+  plugins.compute([phrases], (ctx) => {
     const said = translate(ctx.facet(phrases), checkboxName, []);
     if (said === checkboxName) return [];
     return new Plugin({

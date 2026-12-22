@@ -21,6 +21,7 @@ export interface TablePreviewSpec {
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
 /** Sets the preview, or ends it with null. */
 export const setPreview = Effect.define<TableResizePreview | null>({
+  name: "setPreview",
   map: (preview, mapping) => {
     if (!preview) return null;
     const pos = mapPos(preview.pos, mapping);

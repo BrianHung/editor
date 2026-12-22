@@ -11,7 +11,8 @@ import { columns } from "../src";
 // blocks. Deleting that block (the block menu's Delete, `deleteBlock`; a block selection's Backspace
 // goes the same way) leaves the column standing, empty, instead: `tr.delete` refills the isolating
 // column with an empty paragraph, so `repairRows` never sees a row of one column.
-test("deleting a column's only block takes the column, and the row of one column left gives way", () => {
+test("deleting a column's only block removes the column", () => {
+  // deleting a column's only block takes the column, and the row of one column left gives way
   const ed = setup(
     union(basicSetup(), columns()),
     `<div data-node="column_list"><div data-node="column"><p>a</p></div><div data-node="column"><p>b</p></div></div><p>c</p>`,
@@ -26,7 +27,7 @@ test("deleting a column's only block takes the column, and the row of one column
   ed.destroy();
 });
 
-test("Backspace on a block selection of a column's only block takes the column too", () => {
+test("Backspace on a column's only selected block removes it", () => {
   const ed = setup(
     union(basicSetup(), columns(), blockSelection()),
     `<div data-node="column_list"><div data-node="column"><p>a</p></div><div data-node="column"><p>b</p></div></div><p>c</p>`,

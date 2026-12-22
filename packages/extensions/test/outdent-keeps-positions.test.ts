@@ -8,7 +8,7 @@ import { outdentListItem } from "../src/utils/list";
 // `changeLists` does, rather than rebuild it: a comment, a peer's cursor or a remembered range in the
 // items it didn't touch stays where it was.
 
-test("Shift+Tab out of a toggle list keeps positions in the items it didn't touch", () => {
+test("Shift+Tab out of a toggle keeps untouched positions", () => {
   const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>abc</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>`);
   // toggle_list 0 > list_item 1 > paragraph 2, "abc" 3..6; the nested "b" at 10.
   let made: Transaction | undefined;

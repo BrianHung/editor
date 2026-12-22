@@ -13,7 +13,7 @@ The [message composer](/docs/message-composer/)'s keys run named commands from `
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
 
-Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a button's `onClick` runs it as the key does; `MessageComposer.Send` runs `sendMessage` too. A handler (`sendMessage.handler(fn)`) runs from the key and the button alike; a key handler (`sendMessage.keyHandler(fn)`, as `continueListOnSend()` adds) only from the key.
+Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a button's `onClick` runs it as the key does; `MessageComposer.Send` runs `sendMessage` too. A handler (`sendMessage.handler(fn)`) runs from the key and the button alike; a key handler (`sendMessage.keyHandler(fn)`, as `composer.continueListOnSend()` adds) only from the key.
 
 ## Defaults
 
@@ -43,12 +43,12 @@ Which key runs which command is a key behavior: a small extension that binds one
 A box that sends on ⌘Enter, with Enter starting a line:
 
 ```tsx
-import { composer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
+const extension = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -58,12 +58,12 @@ const extension = union(composer(), sendOnModEnter(), newLineOnEnter(), message(
 One where Enter in a list starts the next item, and ↑ in an empty box edits your last message:
 
 ```tsx
-import { continueListOnSend, composer, editLastOnArrowUp } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), continueListOnSend(), editLastOnArrowUp(), message());
+const extension = union(composer(), composer.continueListOnSend(), composer.editLastOnArrowUp(), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer onEditLast={editLast} onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -85,12 +85,12 @@ Which blocks a box takes is its schema's, not its keys': `message({ blocks: ["li
 `command.keys(keys)` binds a named command to other keys in place of its defaults. The highest `keys` wins, so put yours above the behavior it replaces:
 
 ```ts
-import { sendMessage, sendOnModEnter } from "@editor-components/composer";
+import { sendMessage, composer } from "@editor-components/composer";
 import { Prec, union } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
-union(sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])), message());
+union(composer.sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])), message());
 ```
 
 `keys([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
@@ -139,15 +139,15 @@ Every keymap sits at a precedence, and a key a higher keymap handles never reach
 
 That is why an open `/` or `@` menu's Enter picks an item rather than sending: the menu's keys are `highest`, above the box's `high`. Once the menu closes, its keymap no longer handles Enter, and Enter sends again. Escape works the same way: it closes an open menu first, and only then cancels an edit.
 
-The menu's keys are named commands too, `completionKeys` from `@editor-components/autocomplete`, as CodeMirror's `completionKeymap` is: `start` (⌃Space), `next` and `previous` (↓ ↑), `nextPage` and `previousPage`, `pick` (Enter, Tab), `close` (Escape), `left` and `right` (← →: through a grid, or into and out of a submenu with `submenuKeys`, swapped in right-to-left text) and `keepCaret` (Home, End in a menu). Rebind one as any other:
+The menu's keys are named commands too, `autocompletion.keys` from `@editor-components/autocomplete`, as CodeMirror's `completionKeymap` is: `start` (⌃Space), `next` and `previous` (↓ ↑), `nextPage` and `previousPage`, `pick` (Enter, Tab), `close` (Escape), `left` and `right` (← →: through a grid, or into and out of a submenu with `submenuKeys`, swapped in right-to-left text) and `keepCaret` (Home, End in a menu). Rebind one as any other:
 
 ```ts
-import { completionKeys } from "@editor-components/autocomplete";
+import { autocompletion } from "@editor-components/autocomplete";
 import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
-union(composer(), completionKeys.pick.keys(["Tab"]));
+union(composer(), autocompletion.keys.pick.keys(["Tab"]));
 ```
 
 ## Keys for a component you own

@@ -13,14 +13,14 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = Effect.define<BubbleMenuState>();
+const setState = Effect.define<BubbleMenuState>({ name: "setState" });
 
 /**
  * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
  * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
  * listens with `useEffectListener(toolbarFocusRequested, …)`.
  */
-export const toolbarFocusRequested = Effect.define<null>();
+export const toolbarFocusRequested = Effect.define<null>({ name: "toolbarFocusRequested" });
 
 /** The bubble menu's state, or null in an editor without `bubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;

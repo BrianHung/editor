@@ -17,7 +17,8 @@ function Send() {
   return <button type="button">{usePhrase()("Send")}</button>;
 }
 
-test("one translation names the editor's own DOM, from toDOM and node views to widgets, and its React parts", async () => {
+test("one translation names the DOM, the views and the parts", async () => {
+  // one translation names the editor's own DOM, from toDOM and node views to widgets, and its React parts
   render(
     <Editor.Root
       extension={union(basicSetup(), language.of(german))}

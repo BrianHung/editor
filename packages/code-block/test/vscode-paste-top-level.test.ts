@@ -16,14 +16,14 @@ const vscodePaste = (view: ReturnType<typeof setup>["view"], text: string) => {
 
 // Code from VS Code pasted where the selection doesn't start in a textblock (select all, a selected
 // top-level node) has no textblock to stand in for: it replaces the selection.
-test("code from VS Code pasted over select-all replaces the document", () => {
+test("code pasted over select-all replaces the document", () => {
   const { view, doc } = (current = setup(basicSetup(), "<p>one</p><p>two</p>"));
   view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
   expect(() => vscodePaste(view, "const a = 1;")).not.toThrow();
   expect(doc()).toContain('code_block("const a = 1;")');
 });
 
-test("code from VS Code pasted over a selected divider replaces it", () => {
+test("code pasted over a selected divider replaces it", () => {
   const { view, doc } = (current = setup(basicSetup(), "<p>one</p><hr><p>two</p>"));
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 5)));
   expect(() => vscodePaste(view, "const a = 1;")).not.toThrow();

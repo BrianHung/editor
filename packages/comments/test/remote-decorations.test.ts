@@ -19,7 +19,8 @@ const live = (state: EditorState) =>
     .comments.filter((c) => !c.orphaned)
     .map((c) => `${c.from}-${c.to}`);
 
-test("after another peer's whole-document change, the highlight is drawn where the anchor was found", () => {
+test("a remote whole-document change redraws the highlight", () => {
+  // after another peer's whole-document change, the highlight is drawn where the anchor was found
   const ext = union(basicSetup(), comments());
   const {
     peers: [a, b],

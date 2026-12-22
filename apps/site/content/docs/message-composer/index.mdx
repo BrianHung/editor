@@ -176,12 +176,12 @@ function SlashButton() {
 Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviors in the editor's extension:
 
 ```tsx
-import { composer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
+const extension = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 <Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -245,15 +245,15 @@ The tray's files are the box's state, not its text: they never become nodes, and
 
 ### Long pastes
 
-With `pasteAsAttachment({ minLength })`, a paste that long goes to the tray as a file, `Pasted text.txt`, as chat apps do, and the text stays short. Draw it with `PastedAttachment`, whose Edit puts it back as text:
+With `composer.pasteAsAttachment({ minLength })`, a paste that long goes to the tray as a file, `Pasted text.txt`, as chat apps do, and the text stays short. Draw it with `PastedAttachment`, whose Edit puts it back as text:
 
 ```tsx
-import { composer, pasteAsAttachment } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer({ attachments: true }), message(), pasteAsAttachment({ minLength: 10000 }));
+const extension = union(composer({ attachments: true }), message(), composer.pasteAsAttachment({ minLength: 10000 }));
 
 <Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>
@@ -291,10 +291,10 @@ Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on
 
 ### Edit your last message
 
-↑ in an empty box edits your last message, as in a chat app: `editLastOnArrowUp()` in the box's extension calls `onEditLast`, and the app opens that message in an edit box of its own. Save and Cancel close it, and the channel's box takes focus back:
+↑ in an empty box edits your last message, as in a chat app: `composer.editLastOnArrowUp()` in the box's extension calls `onEditLast`, and the app opens that message in an edit box of its own. Save and Cancel close it, and the channel's box takes focus back:
 
 ```tsx
-import { composer, editLastOnArrowUp } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
@@ -302,7 +302,7 @@ import { useRef, useState } from "react";
 import { messageView, Message } from "@/components/message";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const box = union(composer(), editLastOnArrowUp(), message());
+const box = union(composer(), composer.editLastOnArrowUp(), message());
 const edit = union(composer(), message());
 const shown = messageView();
 
@@ -376,7 +376,7 @@ const extension = union(composer(), sendRule.of((state) => (state.doc.textConten
 
 A rule only answers: whatever asks whether the box can send (`canSend`, the Send button drawing itself) asks it, often, and nothing sends; `onRefused` is called once, when a send is refused. It is ProseMirror's rule that a command called without `dispatch` only answers, made into the API, so a toast can't show on a dry run. While a rule refuses, `canSend` is false, `useComposer().refusal` has the reason for a hint by the box, and the box and Send have `data-refused`; Send stays enabled, so pressing it says why.
 
-What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`, which the button never runs: with `continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
+What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`, which the button never runs: with `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
 ### In an editor of yours
 

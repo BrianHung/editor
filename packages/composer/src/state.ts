@@ -27,19 +27,19 @@ export interface PluginState {
 export const key = new PluginKey<PluginState>("composer");
 
 /** The message going out. */
-export const sending = Effect.define<Sent>();
+export const sending = Effect.define<Sent>({ name: "sending" });
 /** Its `onSend` settled; with the message, when it failed and comes back. */
-export const settled = Effect.define<Sent | null>();
+export const settled = Effect.define<Sent | null>({ name: "settled" });
 /** Leave without saving: an event, which `onCancel` hears. */
-export const cancelled = Effect.define<null>();
+export const cancelled = Effect.define<null>({ name: "cancelled" });
 /** Open the last message sent, to edit: an event, which `onEditLast` hears. */
-export const editingLast = Effect.define<null>();
+export const editingLast = Effect.define<null>({ name: "editingLast" });
 /** Stop the reply coming in: an event, which `onStop` hears. */
-export const stopped = Effect.define<null>();
+export const stopped = Effect.define<null>({ name: "stopped" });
 /** A send was refused, for this reason: an event, which `onRefused` hears. */
-export const refused = Effect.define<string>();
+export const refused = Effect.define<string>({ name: "refused" });
 /** The box shows this message of its history again, or, null, is empty again after the newest. */
-export const recalling = Effect.define<number | null>();
+export const recalling = Effect.define<number | null>({ name: "recalling" });
 
 /**
  * Rules that hold a message back, each giving the reason it can't go or null; the first reason, in
@@ -73,18 +73,18 @@ export const configOf = (state: EditorState): Filled<ComposerConfig> => facetVal
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
  * with `useEffectListener(trayFocusRequested, …)`.
  */
-export const trayFocusRequested = Effect.define<null>();
+export const trayFocusRequested = Effect.define<null>({ name: "trayFocusRequested" });
 /** A file going into the tray: with its text when it is text pasted. */
 export interface Attaching {
   file: File;
   text?: string | undefined;
 }
 /** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
-export const attached = Effect.define<readonly (Attaching & { id: string })[]>();
+export const attached = Effect.define<readonly (Attaching & { id: string })[]>({ name: "attached" });
 /** A file out of it. */
-export const detached = Effect.define<string>();
+export const detached = Effect.define<string>({ name: "detached" });
 /** An upload's news: that it is in (with its `src`), that it failed, or that it starts again. */
-export const uploaded = Effect.define<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
+export const uploaded = Effect.define<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>({ name: "uploaded" });
 
 /** A transaction that only changes the box's own state: not an edit, so not an undo step. */
 export const ui = (tr: Transaction) => skipHistory(tr);

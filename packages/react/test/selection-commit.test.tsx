@@ -18,7 +18,8 @@ function Probe() {
 // as read before its selectionchange arrives, so the move never reaches the state. See
 // docs/upstream/react-prosemirror-selection-commit.md. When a release fixes it, this fails: make
 // it a plain test.
-test.fails("a render between a caret the browser moved and its selectionchange doesn't lose the move", async () => {
+test.fails("a render before selectionchange keeps the caret move", async () => {
+  // a render between a caret the browser moved and its selectionchange doesn't lose the move
   render(
     <Editor.Root extension={basicSetup()} defaultContent="<p>hello</p>">
       <Probe />

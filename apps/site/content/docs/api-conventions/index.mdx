@@ -49,7 +49,7 @@ setHeading({ level: 2 })(state, dispatch);
 
 Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do. Several commands compose into one transaction and one undo step with `Command.sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
 
-Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `completionKeys`), are `Command` values that other extensions extend with `command.handler(fn)`.
+Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `autocompletion.keys`), are `Command` values that other extensions extend with `command.handler(fn)`.
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
@@ -57,7 +57,7 @@ A command keeps a ProseMirror package's name only with that package's signature.
 
 ## Keys
 
-Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.keys(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it (the browser has it), a key bound to `() => true` does nothing at all, and precedence (`Prec.high`) decides who gets a key first. A key behavior, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `keys` and read back with `Command.keysOf(state, command)`.
+Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.keys(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it (the browser has it), a key bound to `() => true` does nothing at all, and precedence (`Prec.high`) decides who gets a key first. A key behavior, such as `composer.sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `keys` and read back with `Command.keysOf(state, command)`.
 
 ## Reading state
 
@@ -65,7 +65,7 @@ Functions that read take a state and are named for what they return.
 
 <AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
 
-A plugin's state changes through effects, made with `Effect.define<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`Command.sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: one kind's values with `Effect.valuesOf(tr, add)`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`Effect.define({ map })`, as CodeMirror's `Effect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `Command.sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `Effect.define<T>()`, and only it can be read last-wins, with `Effect.valuesOf(tr, kind).at(-1)`.
+A plugin's state changes through effects, made with `Effect.define<T>({ name })`, never through `tr.setMeta`. A transaction can carry several of one kind (`Command.sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: one kind's values with `Effect.valuesOf(tr, add)`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`Effect.define({ name, map })`, as CodeMirror's `Effect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `Command.sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `Effect.define<T>({ name })`, and only it can be read last-wins, with `Effect.valuesOf(tr, kind).at(-1)`.
 
 ## Per-editor state
 
@@ -157,9 +157,9 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 ## Options and names
 
-What an app changes while the editor runs (a placeholder, a limit) is a facet value in a compartment, never a "configure" command: `compartment.reconfigure(extension)` is a command that changes it in a transaction, as CodeMirror's `compartment.reconfigure` effect does, and `useCompartment` runs it from a component. An exported node spec is named `<node>Spec` (`codeBlockSpec`).
+What an app changes while the editor runs (a placeholder, a limit) is a facet value in a compartment, never a "configure" command: `compartment.reconfigure(extension)` is a command that changes it in a transaction, as CodeMirror's `compartment.reconfigure` effect does, and `useCompartment` runs it from a component. An exported node spec is named `<node>Spec` (`codeBlock.spec`).
 
-Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `composer.sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
 
 ## Diagnostics
 

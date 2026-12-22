@@ -1,15 +1,15 @@
 import { autocompletion, openCompletion } from "@editor-components/autocomplete";
 import { setCodeBlock } from "@editor-components/code-block";
-import { continueListOnSend, composer, editLastOnArrowUp, newLineOnShiftEnter, type SentMessage, sendMessage, sendOnEnter } from "@editor-components/composer";
+import { composer, type SentMessage, sendMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
 import { toggleCode } from "@editor-components/extensions/code";
 import { heading } from "@editor-components/extensions/heading";
-import { undoGrouping } from "@editor-components/extensions/history";
+import { history } from "@editor-components/extensions/history";
 import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { toggleStrike } from "@editor-components/extensions/strike";
 import { editLink } from "@editor-components/link-popover";
-import { defaultMentionKinds, unmentionBackward } from "@editor-components/mentions";
+import { unmentionBackward, mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import type { BlockLooks } from "@/components/ui/block-types";
@@ -54,10 +54,10 @@ import "./slack-composer.css";
 export function slackMessage(directory = new Directory()) {
   return union(
     composer({ attachments: true }),
-    sendOnEnter(),
-    newLineOnShiftEnter(),
-    continueListOnSend(),
-    editLastOnArrowUp(),
+    composer.sendOnEnter(),
+    composer.newLineOnShiftEnter(),
+    composer.continueListOnSend(),
+    composer.editLastOnArrowUp(),
     editLink.keys(["Mod-Shift-u"]),
     toggleStrike.keys(["Mod-Shift-x"]),
     toggleCode.keys(["Mod-Shift-c"]),
@@ -84,9 +84,9 @@ export const slackText = () =>
   union(
     message({
       inlineSyntax: "chat",
-      mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
+      mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
       // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
-      history: { group: undoGrouping.burst, newGroupDelay: 1000 },
+      history: { group: history.grouping.burst, newGroupDelay: 1000 },
     }),
     heading(),
     horizontalRule(),

@@ -51,7 +51,7 @@ describe("setTextAlign", () => {
 });
 
 describe("setBlockColor", () => {
-  test("colors the blocks the selection covers, keeping the other attribute", () =>
+  test("colors the covered blocks, keeping the other attribute", () =>
     apply(
       extension,
       d(p({ background: "yellow" }, "o<a>ne"), p("tw<b>o")),
@@ -63,7 +63,7 @@ describe("setBlockColor", () => {
 
   test("fails when every block already has it", () => apply(extension, d(p({ color: "red" }, "<a>one")), setBlockColor({ color: "red" }), null));
 
-  test("colors the innermost block that takes colors, the one blockColorOf reads", () => {
+  test("colors the innermost block that takes colors", () => {
     const { doc: d, p, blockquote } = tagged<"blockquote">(quotes);
     if (!blockquote) throw new Error("No blockquote in the schema");
     apply(quotes, d(blockquote(p("o<a>ne"))), setBlockColor({ background: "gray" }), d(blockquote(p({ background: "gray" }, "one"))));
@@ -86,7 +86,7 @@ describe("setBlockColor", () => {
 describe("setToggleHeading", () => {
   test("makes a paragraph a toggle heading", () => apply(extension, d(p("Ti<a>tle")), setToggleHeading({ level: 2 }), d(toggle(h2("Title")))));
 
-  test("takes a heading's section in with it, up to the next heading of its level", () =>
+  test("takes a heading's section with it", () =>
     apply(extension, d(h1("A<a>"), p("body"), h1("B")), setToggleHeading({ level: 1 }), d(toggle(h1("A"), p("body")), h1("B"))));
 
   test("sets the level of the toggle heading it is in", () =>
@@ -94,8 +94,7 @@ describe("setToggleHeading", () => {
 
   test("fails on a toggle heading of that level", () => apply(extension, d(toggle(h1("A<a>"), p("body"))), setToggleHeading({ level: 1 }), null));
 
-  test("Backspace at its start leaves a plain heading with what was inside after it", () =>
-    apply(extension, d(toggle(h1("<a>A"), p("body"))), deleteBackward, d(h1("<a>A"), p("body"))));
+  test("Backspace at its start leaves a plain heading", () => apply(extension, d(toggle(h1("<a>A"), p("body"))), deleteBackward, d(h1("<a>A"), p("body"))));
 });
 
 describe("continueOrLeaveList", () => {
@@ -120,7 +119,7 @@ describe("setColor and setBackground", () => {
     apply(extension, d(p("o<a>ne")), setColor("red", { from: 1, to: 4 }), d(p(color({ color: "red" }, "o<a>ne"))));
   });
 
-  test("fail when the text already has it, at a cursor or over a selection", () => {
+  test("fail when the text already has it", () => {
     apply(extension, d(p("o", color({ color: "red" }, "<a>ne<b>"))), setColor("red"), null);
     apply(extension, d(p("o<a>ne<b>")), setBackground(null), null);
   });
@@ -130,7 +129,8 @@ describe("setColor and setBackground", () => {
     apply(extension, d(pre("co<a>de")), setBackground("yellow"), null);
   });
 
-  test("over text and inline code, color only the text; over inline code alone, fail with no step", () => {
+  test("colors text but not inline code; inline code alone fails", () => {
+    // over text and inline code, color only the text; over inline code alone, fail with no step
     const { code } = builders;
     if (!code) throw new Error("No code in the schema");
     const state = stateOf(extension, d(p("<a>one", code("x<b>"))));
@@ -149,7 +149,8 @@ test("a pasted <mark> is color's highlight", () => {
   expect(state.doc.firstChild?.firstChild?.marks[0]?.attrs).toEqual({ color: null, background: "green" });
 });
 
-test("recent colors are each editor's own, and ⌘⇧H's last-color command applies the latest", () => {
+test("recent colors are per editor; ⌘⇧H applies the latest", () => {
+  // recent colors are each editor's own, and ⌘⇧H's last-color command applies the latest
   const [one, two] = [0, 1].map(() => createState(extension, { content: "<p>hi</p>" }));
   if (!one || !two) throw new Error("No states");
   let state = one;

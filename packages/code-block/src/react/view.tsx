@@ -1,11 +1,10 @@
 import {
   closeCodeLanguageMenu,
-  codeBlockAttrsOf,
-  codeLanguageLabel,
   deleteCodeBlockAt,
   openCodeLanguageMenuAt,
   toggleCodeCaptionAt,
   toggleCodeWrapAt,
+  codeBlock,
 } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
@@ -19,7 +18,7 @@ function useCodeBlockState(): UseCodeBlock {
   const view = useEditorView();
   const editable = useEditable();
   const say = usePhrase();
-  const { language, wrap } = codeBlockAttrsOf(node);
+  const { language, wrap } = codeBlock.attrsOf(node);
   const captioned = useEditorState((state) => {
     const pos = getPos();
     return pos !== undefined && state.doc.resolve(pos).parent.type.name === "code_figure";
@@ -56,7 +55,7 @@ function useCodeBlockState(): UseCodeBlock {
   return {
     node,
     language,
-    label: codeLanguageLabel(language) || say("Plain text"),
+    label: codeBlock.languageLabel(language) || say("Plain text"),
     editable,
     menuOpen,
     setMenuOpen,

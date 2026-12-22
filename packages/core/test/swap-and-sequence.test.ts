@@ -11,12 +11,13 @@ const nodes = nodeSpecs.of({
 });
 
 describe("compartment.reconfigure", () => {
-  test("a change to a facet a plugin read as it was made (ctx.facet) makes the plugin again once the state settles", () => {
+  test("a changed facet rebuilds plugins that read it", () => {
+    // a change to a facet a plugin read as it was made (ctx.facet) makes the plugin again once the state settles
     const limit = Facet.define<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
     const slot = Compartment.define();
     let seen = -1;
     // A plugin that reads the facet once, as it is made, the way ctx.facet invites.
-    const reader = plugins.of((ctx) => {
+    const reader = plugins.compute([limit], (ctx) => {
       const value = ctx.facet(limit);
       return new Plugin({ view: () => ((seen = value), {}) });
     });
@@ -28,7 +29,8 @@ describe("compartment.reconfigure", () => {
     expect(seen).toBe(2);
   });
 
-  test("a compartment inside an extension reconfigured into another can itself be reconfigured", () => {
+  test("a nested compartment can itself be reconfigured", () => {
+    // a compartment inside an extension reconfigured into another can itself be reconfigured
     const outer = Compartment.define();
     const inner = Compartment.define();
     const a = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
@@ -44,7 +46,8 @@ describe("compartment.reconfigure", () => {
 });
 
 describe("sequence", () => {
-  test("a normalizer's addToHistory: false on its appended transaction doesn't take the whole command out of undo", () => {
+  test("a normalizer's addToHistory: false stays its own", () => {
+    // a normalizer's addToHistory: false on its appended transaction doesn't take the whole command out of undo
     // A normalizer, as the conventions ask one to be: local only, out of history.
     const normalizer = plugins.of(
       new Plugin({

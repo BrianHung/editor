@@ -235,3 +235,20 @@ link.markdown = markdownRules.of({
   marks: { link: linkWriter },
   tokens: { link: { mark: "link", getAttrs: (token) => ({ href: token.attrGet("href"), title: token.attrGet("title") || null }) } },
 });
+
+/** A link's `href` and `title`. */
+link.attrsOf = linkAttrsOf;
+
+/**
+ * Whether a URL is safe to keep and hand to a browser: one of `schemes`, a `data:` URL of an
+ * allowed type, or a relative one, its scheme read as a browser reads it.
+ */
+link.isSafeURL = isSafeURL;
+
+/**
+ * What someone typed into a link field, as an href to keep, or null when it isn't one. Bare domains
+ * get `https://` (`example.com/a` is `https://example.com/a`), an email address gets `mailto:`,
+ * relative links (`/docs`, `#top`, `./a`) stay as they are, and anything `isSafeURL` refuses
+ * (`javascript:`) is null.
+ */
+link.normalizeHref = normalizeHref;

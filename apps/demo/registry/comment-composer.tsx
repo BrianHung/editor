@@ -1,6 +1,6 @@
 "use client";
 
-import { composer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePhrase, usePortalContainer } from "@editor-components/react";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * (`const comment = commentComposer()`, outside the component) for `<Editor.Root extension={comment}>`. Pass your own (`union(composer(),
  * message())` for Enter to send) to change its keys or what it takes.
  */
-export const commentComposer = (): Extension => union(composer(), sendOnModEnter(), newLineOnEnter(), message());
+export const commentComposer = (): Extension => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 export interface CommentComposerProps extends MessageComposerProps {
   /** Files attached, above the text. */
@@ -134,7 +134,7 @@ export function CommentPopover({
 }: CommentPopoverProps) {
   const view = useEditorView();
   const container = usePortalContainer();
-  const [extension] = useState(() => union(composer(), sendOnEnter(), newLineOnShiftEnter(), message()));
+  const [extension] = useState(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message()));
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open (--editor-commenting-selection-*).
   useEffect(() => {

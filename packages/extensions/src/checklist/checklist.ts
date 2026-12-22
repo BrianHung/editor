@@ -106,3 +106,6 @@ export function checklist() {
 
 /** To-dos as GitHub's task list items, `- [ ] ` and `- [x] `. */
 checklist.markdown = checklistMarkdown;
+
+/** Whether a to-do is `checked`. */
+checklist.attrsOf = checklistAttrsOf;

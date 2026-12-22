@@ -2,7 +2,7 @@ import { createState, plugins, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -42,7 +42,8 @@ function Controls() {
   );
 }
 
-test("a grip opens its line's menu, whose actions and header switches act on that table, found again after an edit above it", async () => {
+test("a grip opens its line's menu, tracking its table", async () => {
+  // a grip opens its line's menu, whose actions and header switches act on that table, found again after an edit above it
   render(
     <Editor.Root extension={extension} defaultContent="<p>x</p><table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>">
       <Probe />
@@ -81,7 +82,8 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
       void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
   );
 
-test("once a table's menu closes, the header switches act on the table under the pointer", async () => {
+test("after the menu closes, header switches use the hovered table", async () => {
+  // once a table's menu closes, the header switches act on the table under the pointer
   // Laid out by hand: two tables of one 20px row, the second 100px down.
   const original = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function (this: Element) {
@@ -111,7 +113,8 @@ test("once a table's menu closes, the header switches act on the table under the
   }
 });
 
-test("dragging the row bar previews rows in this editor alone, then adds them in one transaction and one undo step; the bar still clicks after", async () => {
+test("the row bar previews rows, then adds them in one step", async () => {
+  // dragging the row bar previews rows in this editor alone, then adds them in one transaction and one undo step; the bar still clicks after
   render(
     <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
       <Probe />
@@ -164,7 +167,8 @@ test("dragging the row bar previews rows in this editor alone, then adds them in
   expect(changes()).toBe(kept);
 });
 
-test("dragging a row's grip moves the row where it's dropped, in one undo step; a press that doesn't move still opens the menu", async () => {
+test("a row grip drag moves the row in one undo step", async () => {
+  // dragging a row's grip moves the row where it's dropped, in one undo step; a press that doesn't move still opens the menu
   // Laid out by hand: rows 20px tall, one under another, as wide as the table.
   const box = (el: Element) => {
     const row = el.closest("tr");
@@ -214,7 +218,8 @@ test("dragging a row's grip moves the row where it's dropped, in one undo step; 
   }
 });
 
-test("with a merged cell in the first row, the column under the pointer is the table's column, as TableMap counts them", async () => {
+test("the hovered column counts merged cells as TableMap does", async () => {
+  // with a merged cell in the first row, the column under the pointer is the table's column, as TableMap counts them
   // Three columns 100px wide; the first row's first cell spans two of them.
   const box = (el: Element) => {
     if (el.nodeName === "TD") {
@@ -251,7 +256,8 @@ test("with a merged cell in the first row, the column under the pointer is the t
   }
 });
 
-test("a row dragged over rows merged together lands past them, and its drop line is drawn there", () => {
+test("a row dragged over merged rows lands past them", () => {
+  // a row dragged over rows merged together lands past them, and its drop line is drawn there
   // Four rows 20px high; rows 1 and 2 merged in the first column.
   const html = '<table><tr><td>a</td><td>b</td></tr><tr><td rowspan="2">c</td><td>d</td></tr><tr><td>e</td></tr><tr><td>f</td><td>g</td></tr></table>';
   let state = createState(extension, { content: html });

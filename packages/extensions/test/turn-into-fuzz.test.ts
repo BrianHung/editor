@@ -137,9 +137,10 @@ describe("turnInto, fuzzed over every block type", () => {
   ] as const) {
     // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
     // few seconds alone and far longer on a loaded machine, so the time allowed is generous.
-    test(`${name}: random selections never throw, the dry run agrees, a yes changes the document, nothing is lost, each block keeps its id, an item made another kind of item keeps its level, and one undo gives back the document`, {
+    test(`${name}: random selections turn into it losslessly`, {
       timeout: 120_000,
     }, () => {
+      // ${name}: random selections never throw, the dry run agrees, a yes changes the document, nothing is lost, each block keeps its id, an item made another kind of item keeps its level, and one undo gives back the document
       const base = createState(extension);
       const types = blockTypesOf(base).filter((type) => type.turnInto);
       const random = seeded(12);
@@ -194,7 +195,8 @@ describe("turnInto, a block already the kind with others", () => {
   const extension = union(basicSetup(), callout());
   const turn = (id: string) => blockTypesOf(createState(extension)).find((type) => type.id === id)!.turnInto!;
 
-  test("a peer typing in the paragraph while it joins the bullet before it keeps the typing, in the list", () => {
+  test("peer typing survives a join into the bullet before", () => {
+    // a peer typing in the paragraph while it joins the bullet before it keeps the typing, in the list
     const {
       peers: [a, b],
       sync,

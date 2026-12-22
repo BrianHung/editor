@@ -37,7 +37,7 @@ Only the peer that makes a block gives it an id. Another peer's edit arrives wit
 
 block-ids tells a remote transaction with `isRemoteTransaction` from `@editor-components/core/binding`. `@editor-components/collaboration`'s `yjsSync`, `loroSync` and `automergeSync` register their bindings' transactions. A binding of your own marks each transaction it dispatches with the `remoteEffect` effect, or is recognised by its own plugin key through `remoteTransactions` (both in `@editor-components/core/internal`; see core's Collaboration section):
 
-```ts
+```ts fragment
 view.dispatch(Effect.add(tr, remoteEffect.of(true)));
 ```
 
@@ -47,7 +47,7 @@ Merging can leave a repeated id that no single peer wrote (two people moved the 
 
 ## Options
 
-```ts
+```ts fragment
 blockIds({
   // Names, or a test of each node type. Default: textblocks and blocks that hold blocks.
   types: ["paragraph", "heading", "list_item"],

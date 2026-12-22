@@ -36,7 +36,7 @@ async function adaPastes(page: Page, name: string, type: string) {
   await paste(ada, [[name, type, "bytes"]]);
 }
 
-test("another peer sees the file's name while it uploads, then the file", async ({ page }) => {
+test("a peer sees the file's name, then the file", async ({ page }) => {
   const { ada, grace } = pair(page);
   await adaPastes(page, "report.pdf", "application/pdf");
 
@@ -51,7 +51,8 @@ test("another peer sees the file's name while it uploads, then the file", async 
   await expect(theirs.locator("a[data-slot=file-link]")).toHaveAttribute("href", /^blob:/);
 });
 
-test("when the uploader drops off mid-upload, the other sees it didn't finish; when she's back, the file", async ({ page }) => {
+test("a dropped-off uploader shows as unfinished", async ({ page }) => {
+  // when the uploader drops off mid-upload, the other sees it didn't finish; when she's back, the file
   const { ada, grace, adaOnline } = pair(page);
   await adaPastes(page, "photo.png", "image/png");
   const theirs = grace.locator("figure[data-node=image]");
@@ -74,7 +75,8 @@ test("when the uploader drops off mid-upload, the other sees it didn't finish; w
   await expect(theirs).toHaveAttribute("data-status", "ready");
 });
 
-test("a peer that goes offline mid-upload never calls it unfinished, and has the file when it's back", async ({ page }) => {
+test("an offline peer never calls an upload unfinished", async ({ page }) => {
+  // a peer that goes offline mid-upload never calls it unfinished, and has the file when it's back
   const { ada, grace, graceOnline } = pair(page);
   await adaPastes(page, "photo.png", "image/png");
   const theirs = grace.locator("figure[data-node=image]");

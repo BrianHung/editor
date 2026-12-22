@@ -66,3 +66,6 @@ heading.markdown = markdownRules.of({
   },
   tokens: { heading: { block: "heading", getAttrs: (token) => ({ level: Number(token.tag.slice(1)) }) } },
 });
+
+/** A heading's `level`, 1 to 6. */
+heading.attrsOf = headingAttrsOf;

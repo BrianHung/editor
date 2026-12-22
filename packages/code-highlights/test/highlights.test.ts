@@ -31,7 +31,8 @@ const blockStart = 8; // after "Intro" and the code block's opening
 
 const code = 'const s = "😀👩‍👩‍👧 𝒳";\nlet n = 1; // ✅\n\nn++;';
 
-test("tokens cover the code exactly, astral characters and blank lines included, colored for both schemes", () => {
+test("tokens cover the code exactly and color both schemes", () => {
+  // tokens cover the code exactly, astral characters and blank lines included, colored for both schemes
   const state = stateWith(code, "typescript");
   const spans = tokens(state);
   expect(spans.length).toBeGreaterThan(6);
@@ -43,7 +44,8 @@ test("tokens cover the code exactly, astral characters and blank lines included,
   expect(root?.type.attrs.style).toMatch(/light-dark/);
 });
 
-test("after any edit, the highlighting is what highlighting the new text from scratch gives", () => {
+test("highlighting after any edit matches a fresh highlight", () => {
+  // after any edit, the highlighting is what highlighting the new text from scratch gives
   let state = stateWith("function f(a: string) {\n  return a;\n}\n\nconst b = 2;", "typescript");
   const text = () => state.doc.child(1).textContent;
   const at = (needle: string) => blockStart + text().indexOf(needle);
@@ -62,7 +64,7 @@ test("after any edit, the highlighting is what highlighting the new text from sc
   }
 });
 
-test("a block with no language, or one Pierre has no lexer for, stays plain", () => {
+test("a block with no known lexer stays plain", () => {
   expect(decorationsOf(stateWith("const a = 1;", ""))).toEqual([]);
   expect(decorationsOf(stateWith("const a = 1;", "not-a-language"))).toEqual([]);
   const typed = stateWith("const a = 1;", "typescript");
@@ -70,7 +72,8 @@ test("a block with no language, or one Pierre has no lexer for, stays plain", ()
   expect(decorationsOf(plain)).toEqual([]);
 });
 
-test("with the CSS-variables theme, each token reads its --editor-code-* variable, falling back to a color", () => {
+test("the CSS-variables theme reads --editor-code-* variables", () => {
+  // with the CSS-variables theme, each token reads its --editor-code-* variable, falling back to a color
   const css = union(basicSetup(), codeHighlights({ highlights, theme: cssVariablesTheme }));
   const state = stateWith('const s = "a"; // b', "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
@@ -82,7 +85,8 @@ test("with the CSS-variables theme, each token reads its --editor-code-* variabl
   expect(style("const")).toMatch(/;font-style:var\(--editor-code-keyword-font-style, inherit\)$/);
 });
 
-test("with the CSS-variables theme, a class named or made reads --editor-code-class, then the type's; other names the type's", () => {
+test("the CSS-variables theme reads class, then type variables", () => {
+  // with the CSS-variables theme, a class named or made reads --editor-code-class, then the type's; other names the type's
   const css = union(basicSetup(), codeHighlights({ highlights, theme: cssVariablesTheme }));
   const state = stateWith("class Foo {}\nconst n = Math.max(1, 2);", "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
@@ -97,7 +101,7 @@ test("a light and a dark theme color each token with light-dark()", () => {
   expect(style).toMatch(/^color:light-dark\(#[0-9a-fA-F]+, ?#[0-9a-fA-F]+\)/);
 });
 
-test("replacing code with text that is partly the same keeps every line colored", () => {
+test("partly replaced code keeps every line colored", () => {
   const before = "const a = 1;\nconst b = 2;\nconst c = 3;";
   const after = "const a = 1;\nconst b = 2;\nconst c = 4;";
   const state = stateWith(before, "typescript");
@@ -108,7 +112,8 @@ test("replacing code with text that is partly the same keeps every line colored"
   expect(tokens(same)).toEqual(tokens(state));
 });
 
-test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the highlighting it didn't touch", () => {
+test("whole-document remote replacement keeps highlighting", () => {
+  // a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the highlighting it didn't touch
   const before = stateWith("const a = 1;\nlet b = 2;", "typescript");
   // Another peer typed in the paragraph before the code; the binding writes the whole document it now has.
   const typed = before.apply(before.tr.insertText("!", 3)).doc;
@@ -125,7 +130,8 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
   ).toBe(true);
 });
 
-test("a state used twice, or left behind, highlights as one made from scratch: the tokenizers are a cache, never its state", () => {
+test("tokenizers are a cache: reused states highlight fresh", () => {
+  // a state used twice, or left behind, highlights as one made from scratch: the tokenizers are a cache, never its state
   const start = stateWith("const a = 1;\nlet b = 2;", "typescript");
   const at = (state: EditorState, needle: string) => blockStart + state.doc.child(1).textContent.indexOf(needle);
   const fresh = (state: EditorState) => tokens(stateWith(state.doc.child(1).textContent, "typescript"));
@@ -143,7 +149,7 @@ test("a state used twice, or left behind, highlights as one made from scratch: t
   }
 });
 
-test("an edit re-tokenizes only the blocks it touched, and only the lines it changed", () => {
+test("an edit re-tokenizes only the lines it changed", () => {
   let made = 0;
   let edits = 0;
   let lines = 0;
@@ -176,7 +182,8 @@ test("an edit re-tokenizes only the blocks it touched, and only the lines it cha
   expect([made, edits, lines]).toEqual([0, 1, 1]);
 });
 
-test("a whole-document replace that edits inside the code (y-prosemirror) redraws it as from scratch", () => {
+test("whole-document replace inside code redraws as fresh", () => {
+  // a whole-document replace that edits inside the code (y-prosemirror) redraws it as from scratch
   const before = stateWith("const a = 1;\nlet b = 2;", "typescript");
   const typed = before.apply(before.tr.insertText("/* ", blockStart + "const a = 1;\n".length)).doc;
   const after = before.apply(before.tr.replaceWith(0, before.doc.content.size, typed.content));
@@ -194,7 +201,8 @@ test("a code block turned into a paragraph loses its colours", () => {
   expect(tokens(state)).toEqual(tokens(stateWith("const a = 1;", "typescript")));
 });
 
-test("guessLanguage highlights a block without a language as what its code looks like, leaving its language empty, and follows the code", () => {
+test("guessLanguage highlights by content, language left empty", () => {
+  // guessLanguage highlights a block without a language as what its code looks like, leaving its language empty, and follows the code
   const guessing = union(basicSetup(), codeHighlights({ highlights, guessLanguage: (code) => (/\bconst\b/.test(code) ? "javascript" : null) }));
   let state = stateWith("x = 1", "", guessing);
   expect(tokens(state)).toEqual([]);

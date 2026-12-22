@@ -1,7 +1,7 @@
 import { indent, Prec } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 
-import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
+import { linkAt, removeLink, setLink, link } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
@@ -203,7 +203,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
         else close();
         return true;
       }
-      const href = normalizeHref(value);
+      const href = link.normalizeHref(value);
       if (!href) {
         setInvalid(true);
         return false;

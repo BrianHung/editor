@@ -133,3 +133,13 @@ tableOfContents.markdown = markdownRules.of({
   tokens: { container_toc: { node: "table_of_contents", getAttrs: (token) => ({ color: tokenAttrs(token).color ?? null }) } },
   plugins: [leafContainer("toc", { caption: false })],
 });
+
+/** A table of contents' text `color`, a palette's name or a CSS color, or null for the page's. */
+tableOfContents.attrsOf = tableOfContentsAttrsOf;
+
+/**
+ * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
+ * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
+ * (`tableOfContents()` from `@editor-components/toc/react`) fills it in.
+ */
+tableOfContents.spec = tableOfContentsSpec;

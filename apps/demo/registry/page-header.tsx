@@ -1,8 +1,7 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-
-import { type PageFont, pageFonts } from "@editor-components/page";
+import { type PageFont, pageAttrs } from "@editor-components/page";
 import { PageHeader as Header, isImageIcon, type UsePageHeader, usePageAttrs, usePageHeader } from "@editor-components/page/react";
 import { usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
@@ -412,7 +411,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
       <EditorMenuGroup>
         <EditorMenuLabel>Style</EditorMenuLabel>
         <EditorMenuRadioGroup value={page.font} onValueChange={(font: PageFont) => page.set({ font })} className="grid grid-cols-3 gap-1 px-1 pb-1">
-          {pageFonts.map((font) => (
+          {pageAttrs.fonts.map((font) => (
             <MenuPrimitive.RadioItem
               key={font}
               data-slot="page-header-font-item"

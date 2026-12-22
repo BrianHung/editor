@@ -28,7 +28,8 @@ const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) =>
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
 const status = () => document.querySelector("[data-slot=block-selection-announcer]")?.textContent;
 
-test("from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all", () => {
+test("keyboard block selection: select, grow, move, edit, all", () => {
+  // from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all
   const { view, press } = page(doc(p("one"), p("tw<a>o"), p("three"), p("four")));
   expect(press("Escape")).toBe(true);
   expect(texts(view.state.selection)).toEqual(["two"]);
@@ -54,7 +55,8 @@ test("from the keyboard: Escape selects the block, Shift-arrows grow and shrink 
   expect(texts(view.state.selection)).toEqual(["one", "two", "three", "four"]);
 });
 
-test("a second Escape clears the selected blocks, as in Notion, leaving nothing selected", () => {
+test("a second Escape clears the selected blocks", () => {
+  // a second Escape clears the selected blocks, as in Notion, leaving nothing selected
   const { view, press } = page(doc(p("one"), p("tw<a>o"), p("three")));
   view.focus();
   press("Escape");
@@ -66,7 +68,8 @@ test("a second Escape clears the selected blocks, as in Notion, leaving nothing 
   expect(view.hasFocus()).toBe(false);
 });
 
-test("an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it", () => {
+test("BlockSelection.create round-trips JSON and maps", () => {
+  // an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it
   const { view } = page("<p>one</p><p>two</p><p>three</p>");
   const { doc } = view.state;
   // Up from "three" (at 10) to "two" (at 5): the anchor after "three", the head before "two".
@@ -97,7 +100,8 @@ test("BlockSelection refuses positions that don't bound blocks", () => {
   expect(() => Selection.fromJSON(doc, { type: "block", anchor: "0" })).toThrow(RangeError);
 });
 
-test("BlockSelection.between takes positions anywhere and selects the blocks they are in, keeping the direction", () => {
+test("BlockSelection.between selects the blocks at positions", () => {
+  // BlockSelection.between takes positions anywhere and selects the blocks they are in, keeping the direction
   // one: 0–5, the list: 5–22 (its items 6–13 and 13–21), three: 22–29.
   const { doc } = page("<p>one</p><ul><li><p>two</p></li><li><p>four</p></li></ul><p>three</p>").view.state;
   const between = (anchor: number, head: number) => {
@@ -118,7 +122,7 @@ test("BlockSelection.between takes positions anywhere and selects the blocks the
   expect(between(5, 5)).toBeNull();
 });
 
-test("a list item is selected whole, grows among its siblings, then past the list", () => {
+test("a list item is selected whole, then grows past the list", () => {
   const { view, press } = page(doc(ul(li(p("a<a>")), li(p("b"))), p("c")));
   press("Escape");
   expect(texts(view.state.selection)).toEqual(["a"]);
@@ -128,7 +132,7 @@ test("a list item is selected whole, grows among its siblings, then past the lis
   expect(texts(view.state.selection)).toEqual(["ab", "c"]);
 });
 
-test("selected blocks copy whole, move and duplicate staying selected, and delete", () => {
+test("selected blocks copy, move, duplicate and delete", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view, press } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
@@ -143,7 +147,7 @@ test("selected blocks copy whole, move and duplicate staying selected, and delet
   expect(blocks(view)).toEqual(["three", "one", "two"]);
 });
 
-test("an action on their text applies to each and leaves them selected", () => {
+test("a text action applies to each selected block", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view, run } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
@@ -152,7 +156,8 @@ test("an action on their text applies to each and leaves them selected", () => {
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });
 
-test("prosemirror-commands' range commands run on selected blocks as they are: a mark over their text, a list around them, still selected", () => {
+test("range commands run on selected blocks as they are", () => {
+  // prosemirror-commands' range commands run on selected blocks as they are: a mark over their text, a list around them, still selected
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view, run } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
@@ -165,11 +170,12 @@ test("prosemirror-commands' range commands run on selected blocks as they are: a
   expect(texts(view.state.selection)).toEqual(["onetwo"]);
 });
 
-test("an action on their text goes out as its own transaction, meta and effects kept; asked, it only asks", () => {
+test("a text action is its own transaction, meta kept", () => {
+  // an action on their text goes out as its own transaction, meta and effects kept; asked, it only asks
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
-  const noted = Effect.define<string>();
+  const noted = Effect.define<string>({ name: "noted" });
   const seen: string[] = [];
   const heading = setHeading({ level: 2 });
   const action = keepBlockSelection((state, dispatch) => {
@@ -194,7 +200,8 @@ test("an action on their text goes out as its own transaction, meta and effects 
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });
 
-test("another peer's edits, a block before them and text inside one, keep the same blocks selected", () => {
+test("peer edits keep the same blocks selected", () => {
+  // another peer's edits, a block before them and text inside one, keep the same blocks selected
   const { peers, sync } = collabPeers("<p>one</p><p>two</p><p>three</p>", { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   ada.edit((state) => state.tr.setSelection(BlockSelection.create(state.doc, 5, 10)));
@@ -203,7 +210,7 @@ test("another peer's edits, a block before them and text inside one, keep the sa
   expect(texts(ada.state.selection)).toEqual(["two!", "three"]);
 });
 
-test("a margin drag survives another peer shortening the document under it", () => {
+test("a margin drag survives a peer shortening the document", () => {
   const { view, select } = (current = setup(union(basicSetup(), blockSelection()), "<p>one</p><p>two two two</p>"));
   select(view.state.doc.content.size - 1);
   const doc = view.dom.ownerDocument;
@@ -226,7 +233,8 @@ test("a margin drag starts a box in an editor inside a dialog", () => {
   doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 0, clientY: 10, bubbles: true }));
 });
 
-test("typing over selected blocks does nothing, as in Notion; with typingReplaces it replaces them", () => {
+test("typing over selected blocks does nothing by default", () => {
+  // typing over selected blocks does nothing, as in Notion; with typingReplaces it replaces them
   const start = doc(p("one"), p("tw<a>o"));
   const { view, press, type, destroy } = page(start);
   press("Escape");
@@ -263,7 +271,8 @@ function compose(view: ReturnType<typeof setup>["view"], text: string, { keydown
   vi.advanceTimersByTime(50);
 }
 
-test("an IME composition over selected blocks can't erase their text: it goes after them, or in their place with typingReplaces", async () => {
+test("an IME over selected blocks can't erase their text", async () => {
+  // an IME composition over selected blocks can't erase their text: it goes after them, or in their place with typingReplaces
   // jsdom's ranges have no rects; scrolling the cursor into view asks for them.
   Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
   Range.prototype.getBoundingClientRect = () => new DOMRect();
@@ -285,7 +294,8 @@ test("an IME composition over selected blocks can't erase their text: it goes af
   expect(blocks(current.view)).toEqual(["one", "か"]);
 });
 
-test("Android's typing and deleting through the DOM over selected blocks: a key does nothing, a deletion deletes them", () => {
+test("Android DOM typing over selected blocks: keys inert", () => {
+  // Android's typing and deleting through the DOM over selected blocks: a key does nothing, a deletion deletes them
   const { view, press } = page(doc(p("one"), p("<a>two")));
   press("Escape");
   const input = (inputType: string) => {
@@ -299,7 +309,8 @@ test("Android's typing and deleting through the DOM over selected blocks: a key 
   expect(blocks(view)).toEqual(["one"]);
 });
 
-test("Android's Backspace over selected blocks deletes them: its keydown (229 for every key) leaves the selection to beforeinput", () => {
+test("Android Backspace over selected blocks deletes them", () => {
+  // Android's Backspace over selected blocks deletes them: its keydown (229 for every key) leaves the selection to beforeinput
   const { view, press, select } = page(doc(p("one"), p("<a>two"), p("three")));
   press("Escape");
   press("Shift-ArrowDown");
@@ -321,7 +332,8 @@ test("Android's Backspace over selected blocks deletes them: its keydown (229 fo
   expect(blocks(view)).toEqual(["one"]);
 });
 
-test("a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block", () => {
+test("a margin drag measures only the blocks at its edges", () => {
+  // a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block
   const n = 200;
   const content = Array.from({ length: n }, (_, i) => `<p>b${i}</p>`).join("");
   const { view } = (current = setup(union(basicSetup(), blockSelection()), content));
@@ -351,7 +363,8 @@ test("a margin drag finds the blocks at the box's edges from a point, measuring 
   doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 90, clientY: 175, bubbles: true }));
 });
 
-test("in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none", () => {
+test("a margin drag measures blocks inside the padding", () => {
+  // in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none
   const { view, select } = (current = setup(union(basicSetup(), blockSelection()), "<p>b0</p><p>b1</p><p>b2</p>"));
   const doc = view.dom.ownerDocument;
   select(2);
@@ -387,7 +400,8 @@ test("in a padded editor, a margin drag measures the blocks inside the padding, 
   expect(drag([20, 140], [60, 165])).toBeNull();
 });
 
-test("a bookmark keeps blocks inserted at either edge outside, as the selection's own map does", () => {
+test("a bookmark keeps blocks inserted at its edges outside", () => {
+  // a bookmark keeps blocks inserted at either edge outside, as the selection's own map does
   const start = doc(p("one"), "<a>", p("two"), "<b>", p("three"));
   const { view } = page(start);
   const selection = BlockSelection.create(view.state.doc, start.tag.a ?? 0);
@@ -398,7 +412,8 @@ test("a bookmark keeps blocks inserted at either edge outside, as the selection'
   expect(texts(tr.selection)).toEqual(["two"]);
 });
 
-test("up from an item's child selects the item, title and children, and Delete takes what is selected", () => {
+test("up from an item's child selects the whole item", () => {
+  // up from an item's child selects the item, title and children, and Delete takes what is selected
   const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x"), p("y<a>"))), p("after")));
   press("Escape");
   press("ArrowUp");
@@ -412,7 +427,7 @@ test("up from an item's child selects the item, title and children, and Delete t
   expect(texts(view.state.selection)).toEqual(["titlexy", "after"]);
 });
 
-test("Shift-↑ from an item's child takes in the whole item, and Delete deletes it", () => {
+test("Shift-↑ from an item's child takes in the whole item", () => {
   const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x<a>"), p("y"))), p("after")));
   press("Escape");
   press("Shift-ArrowUp");
@@ -421,7 +436,8 @@ test("Shift-↑ from an item's child takes in the whole item, and Delete deletes
   expect(blocks(view)).toEqual(["before", "after"]);
 });
 
-test("Shift-↑ from the block under an open list steps into it a line at a time, as Notion's does, then takes the whole item; Shift-↓ steps back", () => {
+test("Shift-↑ steps into an open list a line at a time", () => {
+  // Shift-↑ from the block under an open list steps into it a line at a time, as Notion's does, then takes the whole item; Shift-↓ steps back
   const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x"), p("y"))), p("after<a>")));
   press("Escape");
   press("Shift-ArrowUp");
@@ -441,7 +457,8 @@ test("Shift-↑ from the block under an open list steps into it a line at a time
   expect(blocks(view)).toEqual(["before", "titlex"]);
 });
 
-test("Shift-↑ from a toggle selected from inside takes in only the line above it, the last of the list before, as Notion's does; Shift-↓ gives it back", () => {
+test("Shift-↑ from a toggle takes in only the line above it", () => {
+  // Shift-↑ from a toggle selected from inside takes in only the line above it, the last of the list before, as Notion's does; Shift-↓ gives it back
   const { view, press } = page(
     `<ul><li><p>first</p><ul><li><p>nested</p></li></ul></li></ul><ul data-node="toggle_list"><li><p>Toggle</p><p>inside</p><p>second</p></li></ul>`,
   );
@@ -461,7 +478,8 @@ test("Shift-↑ from a toggle selected from inside takes in only the line above 
   expect(texts(view.state.selection)).toEqual(["Toggleinsidesecond"]);
 });
 
-test("Delete over blocks selected as such takes those blocks alone: an item's title, made with create, leaves its children", () => {
+test("Delete over a selected item title leaves its children", () => {
+  // Delete over blocks selected as such takes those blocks alone: an item's title, made with create, leaves its children
   const start = doc(p("before"), ul(li("<a>", p("title"), p("x"))), p("after"));
   const { view, press } = page(start);
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, start.tag.a ?? 0)));
@@ -469,7 +487,8 @@ test("Delete over blocks selected as such takes those blocks alone: an item's ti
   expect(current?.doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
 });
 
-test("Turn into on an item selected as a block turns it as a cursor in it would, keeping its children after it, and the blocks stay selected", () => {
+test("Turn into on a selected item keeps its children", () => {
+  // Turn into on an item selected as a block turns it as a cursor in it would, keeping its children after it, and the blocks stay selected
   const base = createState(extension, { content: doc(ul(li(p("a")), li(p("b"), ul(li(p("c")))))) });
   let item = 0;
   base.doc.descendants((node, pos) => void (node.type.name === "list_item" && node.firstChild?.textContent === "b" && (item = pos)));
@@ -489,7 +508,8 @@ test("Turn into on an item selected as a block turns it as a cursor in it would,
   }
 });
 
-test("a press that leaves text selected across blocks selects the blocks; within one block it stays text", async () => {
+test("a press selecting text across blocks selects the blocks", async () => {
+  // a press that leaves text selected across blocks selects the blocks; within one block it stays text
   const { view } = page(doc(p("one"), ul(li(p("two")), li(p("three"))), p("four")));
   const press = (from: number, to: number) => {
     // The plugin's own handler: ProseMirror's would read a layout jsdom doesn't have.
@@ -509,13 +529,14 @@ test("a press that leaves text selected across blocks selects the blocks; within
   expect(texts(view.state.selection)).toEqual(["two", "three"]);
 });
 
-test("a block of text selected as a node is marked as selected blocks are", () => {
+test("a text block selected as a node is marked selected", () => {
   const { view } = page(doc(p("one"), p("two")));
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 5)));
   expect([...view.dom.querySelectorAll("[data-block-selected]")].map((el) => el.textContent)).toEqual(["two"]);
 });
 
-test("Shift-↓ then Shift-↑, or the reverse, goes back to the blocks it started from, though the ends lifted a level", () => {
+test("Shift-↓ then Shift-↑ returns to the starting blocks", () => {
+  // Shift-↓ then Shift-↑, or the reverse, goes back to the blocks it started from, though the ends lifted a level
   const nested =
     "<p>a</p><ul><li><p>b</p><ul><li><p>c</p></li><li><p>d</p><ul><li><p>e</p></li></ul></li></ul></li><li><p>f</p></li></ul><p>g</p><blockquote><p>i</p><p>j</p></blockquote><p>k</p>";
   const { view, press } = page(nested);

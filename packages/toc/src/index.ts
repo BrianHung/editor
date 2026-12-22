@@ -6,8 +6,6 @@ export {
   type ScrollToHeadingOptions,
   scrollToHeading,
   type TableOfContentsAttrs,
-  tableOfContentsAttrsOf,
-  tableOfContentsSpec,
   insertTableOfContents,
   setTableOfContentsColor,
 } from "./headings";

@@ -1,4 +1,4 @@
-import { toISODate } from "@editor-components/mentions/dates";
+import { dateMentions } from "@editor-components/mentions/dates";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -37,7 +37,7 @@ function subscribe(listener: () => void) {
 }
 
 /** The same string while the day is the same, so React sees no change until it isn't. */
-const today = () => toISODate(new Date());
+const today = () => dateMentions.toISO(new Date());
 
 /**
  * The server, and the page as it hydrates, don't know the reader's day: the server's time zone may

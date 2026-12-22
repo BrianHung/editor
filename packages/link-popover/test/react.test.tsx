@@ -71,7 +71,8 @@ function mount(content: string | Record<string, unknown>, editorExtension = exte
   return act(async () => view.dom.focus());
 }
 
-test("the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter normalizes and refuses script links; Escape gives focus back", async () => {
+test("the link popover's focus, editing and Escape", async () => {
+  // the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter normalizes and refuses script links; Escape gives focus back
   await mount('<p>read the <a href="https://a.com">guide</a> now</p>');
   await cursor(12);
   const open = screen.getByRole("link", { name: "https://a.com" });
@@ -117,7 +118,8 @@ test("a script link from stored JSON shows no link to open", async () => {
   expect(screen.queryByRole("link")).toBe(null);
 });
 
-test("⌘K edits a selection or a link, not a bare cursor; another peer's edit keeps it open, an edit or a click here closes it", () => {
+test("⌘K edits selections or links; local edits close it", () => {
+  // ⌘K edits a selection or a link, not a bare cursor; another peer's edit keeps it open, an edit or a click here closes it
   const { view, press, select } = setup(extension, '<p>read the <a href="https://a.com">guide</a> now</p>');
   select(3);
   expect(press("Mod-k")).toBe(false);
@@ -132,7 +134,8 @@ test("⌘K edits a selection or a link, not a bare cursor; another peer's edit k
   expect(isLinkEditorOpen(view.state)).toBe(false);
 });
 
-test("the popover steps aside while a toolbar holds the link's field, but not for a link the cursor rests in", async () => {
+test("the popover yields to a toolbar holding the field", async () => {
+  // the popover steps aside while a toolbar holds the link's field, but not for a link the cursor rests in
   await mount('<p>read the <a href="https://a.com">guide</a> now</p>', union(extension, linkEditorHost.of("toolbar")));
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
   await act(async () => void openLinkEditor(view.state, view.dispatch));
@@ -143,7 +146,8 @@ test("the popover steps aside while a toolbar holds the link's field, but not fo
   expect(document.querySelector('[data-slot="link-popover"]')).not.toBeNull();
 });
 
-test("a closed popover stays closed through edits that move its link, and opens again in another link", async () => {
+test("a closed popover stays closed until another link", async () => {
+  // a closed popover stays closed through edits that move its link, and opens again in another link
   await mount('<p>read the <a href="https://a.com">guide</a> and <a href="https://b.com">this</a></p>');
   await cursor(12);
   const shown = () => screen.queryByRole("link", { name: /^https:/ });
@@ -175,7 +179,8 @@ function Preview() {
   return null;
 }
 
-test("a preview is read from the document: the link or mention an element draws, or the mention the selection is on, shown after the delay", async () => {
+test("a preview reads the link or mention after a delay", async () => {
+  // a preview is read from the document: the link or mention an element draws, or the mention the selection is on, shown after the delay
   vi.useFakeTimers();
   const content = {
     type: "doc",
@@ -226,7 +231,8 @@ test("a preview is read from the document: the link or mention an element draws,
   expect(preview.open).toBe(false);
 });
 
-test("the pointer's card waits while text over its link is selected, the selection's toolbar being up", async () => {
+test("the pointer's card waits while its text is selected", async () => {
+  // the pointer's card waits while text over its link is selected, the selection's toolbar being up
   vi.useFakeTimers();
   const matchMedia = window.matchMedia;
   window.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof window.matchMedia;

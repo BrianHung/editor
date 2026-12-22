@@ -1,4 +1,4 @@
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import type { Node } from "prosemirror-model";
 
 import type { Command } from "@editor-components/core";
@@ -118,7 +118,7 @@ export const moveTableLine =
       const selection = lineSelection(tr.doc, tablePos, { axis, index: moved });
       if (selection) tr.setSelection(selection);
       // Its own undo step, as the line's other actions are, not part of the typing before it.
-      dispatch(closeHistory(tr));
+      dispatch(history.isolate(tr));
     }
     return true;
   };

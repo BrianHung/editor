@@ -1,5 +1,5 @@
 import { imageAttrsOf } from "#internal";
-import { isSafeMediaSrc } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { forwardRef, useState } from "react";
 import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status } from "./block";
@@ -25,7 +25,7 @@ function Picture() {
     );
   return (
     <>
-      {block.src && isSafeMediaSrc(block.src, "image") && (
+      {block.src && mediaBlock.isSafeSrc(block.src, "image") && (
         <img
           src={block.src}
           alt={block.preview ? say("Uploading…") : (alt ?? undefined)}

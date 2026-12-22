@@ -30,13 +30,14 @@ describe("captioned blocks", () => {
     return next;
   };
 
-  test("the arrows select the block from the line beside it, then go into its caption", () => {
+  test("arrows select the block, then enter its caption", () => {
     const selected = applied(at("<p>ab</p><figure>cap</figure>", 3), keys.ArrowDown);
     expect(captionedBlockAt(selected, isFigure)).toMatchObject({ pos: 4, inCaption: false });
     expect(captionedBlockAt(applied(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
   });
 
-  test("past the page's first or last block the arrows are left to the next handler, such as the gap cursor's", () => {
+  test("arrows past the first or last block pass on", () => {
+    // past the page's first or last block the arrows are left to the next handler, such as the gap cursor's
     const last = applied(at("<p>ab</p><figure></figure>", 3), keys.ArrowDown);
     expect(captionedBlockAt(last, isFigure)).toMatchObject({ pos: 4, inCaption: false });
     expect(keys.ArrowDown(last)).toBe(false);
@@ -45,12 +46,12 @@ describe("captioned blocks", () => {
     expect(keys.ArrowUp(first)).toBe(false);
   });
 
-  test("Enter in a caption starts a line below, taking the words after the cursor", () => {
+  test("Enter in a caption splits to a line below", () => {
     const state = applied(at("<figure>capt</figure>", 4), keys.Enter);
     expect(state.doc.toString()).toBe('doc(figure("cap"), paragraph("t"))');
   });
 
-  test("Backspace on an empty line after a block selects the block and removes the line", () => {
+  test("Backspace on an empty line after a block selects it", () => {
     const state = applied(at("<figure>cap</figure><p></p>", 6), keys.Backspace);
     expect(state.doc.toString()).toBe('doc(figure("cap"))');
     expect(captionedBlockAt(state, isFigure)).toMatchObject({ pos: 0, inCaption: false });

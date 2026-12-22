@@ -66,7 +66,7 @@ const comment = commentComposer();
 </Editor.Root>;
 ```
 
-It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. Like `MessageComposer`, it goes inside an editor of yours, which holds its keys and content. `commentComposer()` is that editor's extension: ⌘Enter sends and Enter starts a line (`sendOnModEnter()` and `newLineOnEnter()`). Menus open under the line.
+It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. Like `MessageComposer`, it goes inside an editor of yours, which holds its keys and content. `commentComposer()` is that editor's extension: ⌘Enter sends and Enter starts a line (`composer.sendOnModEnter()` and `composer.newLineOnEnter()`). Menus open under the line.
 
 ## Composition
 
@@ -97,14 +97,14 @@ A comment that sends with Enter and holds no blocks, only text, marks and mentio
 </ComponentPreview>
 
 ```tsx
-import { composer, sendOnEnter } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const comment = union(composer(), sendOnEnter(), message({ blocks: [] }));
+const comment = union(composer(), composer.sendOnEnter(), message({ blocks: [] }));
 
 <Editor.Root extension={comment}>
   <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ text }) => reply(text)}>

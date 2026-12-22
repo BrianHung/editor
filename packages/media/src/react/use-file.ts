@@ -1,5 +1,5 @@
 import { formatFileSize } from "@editor-components/extensions/files";
-import { type FileAttrs, isSafeMediaSrc, openMediaPickerAt, setMediaAttrs } from "@editor-components/media";
+import { type FileAttrs, openMediaPickerAt, setMediaAttrs, mediaBlock } from "@editor-components/media";
 import { fileAttrsOf } from "#internal";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
@@ -37,7 +37,7 @@ export interface UseFileBlock extends FileAttrs {
  * opens in a new tab, as browsers only name downloads from their own site.
  */
 function downloadFile(src: string, name: string, ownerDocument: Document): void {
-  if (!isSafeMediaSrc(src)) return;
+  if (!mediaBlock.isSafeSrc(src)) return;
   const link = ownerDocument.createElement("a");
   link.href = src;
   link.download = name;
@@ -63,7 +63,7 @@ export function useFileBlock(): UseFileBlock {
     status: block.status,
     sizeLabel: formatFileSize(attrs.size),
     progress: block.progress,
-    href: block.status === "ready" && isSafeMediaSrc(attrs.src) ? attrs.src : undefined,
+    href: block.status === "ready" && mediaBlock.isSafeSrc(attrs.src) ? attrs.src : undefined,
     editable: block.editable,
     pickerOpen: block.pickerOpen,
     canRetry: block.canRetry,

@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { collabPeers } from "@editor-components/test-utils";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
@@ -73,7 +73,8 @@ const lineCommands = {
 };
 
 describe("moveTableLine", () => {
-  test("a row spanned by a merged cell moves with the rows it spans, and past a target's merged rows; nothing throws, in the dry run or the run", () => {
+  test("a merged row moves with its span, past merged targets", () => {
+    // a row spanned by a merged cell moves with the rows it spans, and past a target's merged rows; nothing throws, in the dry run or the run
     // r0c0 spans rows 0 and 1.
     const state = merged(grid(4, 2), 0, 0, 1, 0);
     expect(rows(state.doc)).toEqual([
@@ -103,7 +104,7 @@ describe("moveTableLine", () => {
     expect(moveTableLine(0, { axis: "row", index: 1 }, 0)(state)).toBe(false);
   });
 
-  test("a column spanned by a merged cell moves with the columns it spans", () => {
+  test("a merged column moves with its span", () => {
     // r0c1 spans columns 1 and 2.
     const state = merged(grid(2, 4), 0, 1, 0, 2);
     let after = state;
@@ -133,7 +134,8 @@ describe("moveTableLine", () => {
     expect(state.doc.eq(start.doc)).toBe(true);
   });
 
-  test("random merges, then every move: none throws, the dry run agrees, the table stays whole, no cell is lost, and undo puts it back", () => {
+  test("random merges then moves keep the table whole", () => {
+    // random merges, then every move: none throws, the dry run agrees, the table stays whole, no cell is lost, and undo puts it back
     let seed = 3;
     const random = (n: number) => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -176,7 +178,8 @@ describe("moveTableLine", () => {
     ["row", 0, 1],
     ["column", 1, 0],
   ] as const) {
-    test(`with prosemirror-collab, a peer typing in a line the ${axis} move doesn't take keeps the typing (${from} to ${to})`, () => {
+    test(`peer typing survives a ${axis} move (${from} to ${to})`, () => {
+      // with prosemirror-collab, a peer typing in a line the ${axis} move doesn't take keeps the typing (${from} to ${to})
       const {
         peers: [a, b],
         sync,
@@ -217,7 +220,8 @@ describe("moveTableLine", () => {
 });
 
 describe("the line commands", () => {
-  test("random merges, then every action on every line: the dry run agrees, the table stays whole, a duplicate goes after the line's merged cells rather than stretching one, and undo puts it back", () => {
+  test("random line actions keep merged tables whole", () => {
+    // random merges, then every action on every line: the dry run agrees, the table stays whole, a duplicate goes after the line's merged cells rather than stretching one, and undo puts it back
     let seed = 5;
     const random = (n: number) => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;

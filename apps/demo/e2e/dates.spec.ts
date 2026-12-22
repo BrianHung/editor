@@ -19,7 +19,7 @@ async function open(page: Page) {
 
 const picker = (page: Page) => page.getByRole("dialog", { name: "Date" });
 
-test("@ lists days, and a picked one is a date mention shown relative to today", async ({ page }) => {
+test("@ lists days; a picked one shows relative to today", async ({ page }) => {
   const { editor, errors } = await open(page);
   await page.keyboard.type("Due @");
   const menu = page.getByRole("listbox", { name: "Mentions" });
@@ -38,7 +38,8 @@ test("@ lists days, and a picked one is a date mention shown relative to today",
   expect(errors).toEqual([]);
 });
 
-test("/date puts today in and opens the picker on it; a day picked moves it, and focus comes back to the text", async ({ page }) => {
+test("/date inserts today and opens its picker", async ({ page }) => {
+  // /date puts today in and opens the picker on it; a day picked moves it, and focus comes back to the text
   const { editor, errors } = await open(page);
   await page.keyboard.type("Ship on /date");
   await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option", { name: /^Date/ })).toBeVisible();
@@ -64,7 +65,8 @@ test("/date puts today in and opens the picker on it; a day picked moves it, and
   expect(errors).toEqual([]);
 });
 
-test("a click opens a date's picker, the keys move between days, Enter picks and Escape leaves it as it was", async ({ page }) => {
+test("date picker keys move days; Enter picks, Escape reverts", async ({ page }) => {
+  // a click opens a date's picker, the keys move between days, Enter picks and Escape leaves it as it was
   const { editor } = await open(page);
   await page.keyboard.type("@tomorrow");
   await page.keyboard.press("Enter");
@@ -85,7 +87,8 @@ test("a click opens a date's picker, the keys move between days, Enter picks and
   await expect(editor).toBeFocused();
 });
 
-test("Alt+↓ beside a date opens its picker; the chip says it has one and whether it is open", async ({ page }) => {
+test("Alt+↓ opens a date's picker; the chip says if open", async ({ page }) => {
+  // Alt+↓ beside a date opens its picker; the chip says it has one and whether it is open
   const { editor } = await open(page);
   await page.keyboard.type("@tomorrow");
   await page.keyboard.press("Enter");
@@ -119,9 +122,8 @@ test.describe("ranges, times and time zones", () => {
     return editor;
   }
 
-  test("End date and Include time from the keyboard; a time field moves the range, the calendar picks its end, all shown relative to today", async ({
-    page,
-  }) => {
+  test("End date and Include time work from the keyboard", async ({ page }) => {
+    // End date and Include time from the keyboard; a time field moves the range, the calendar picks its end, all shown relative to today
     const editor = await openAt(page, MORNING);
     await page.keyboard.type("Ship /date");
     await page.keyboard.press("Enter");
@@ -161,7 +163,8 @@ test.describe("ranges, times and time zones", () => {
     await expect(mention).toHaveAttribute("data-id", "2026-12-09T15:00-08:00/2026-12-12T16:00-08:00");
   });
 
-  test("a time zone keeps the clock time there and names it; a format writes the days its way", async ({ page }) => {
+  test("a time zone keeps its clock; a format writes its way", async ({ page }) => {
+    // a time zone keeps the clock time there and names it; a format writes the days its way
     const editor = await openAt(page, MORNING);
     await page.keyboard.type("Call /date");
     await page.keyboard.press("Enter");
@@ -189,7 +192,8 @@ test.describe("ranges, times and time zones", () => {
     await expect(picker(page)).toBeHidden();
   });
 
-  test("relative words change at midnight: tomorrow's times become today's, today becomes yesterday", async ({ page }) => {
+  test("relative words roll over at midnight", async ({ page }) => {
+    // relative words change at midnight: tomorrow's times become today's, today becomes yesterday
     const editor = await openAt(page, new Date("2026-12-09T23:59:00-08:00"), true);
     await page.keyboard.type("Today @today");
     await page.keyboard.press("Enter");
@@ -223,7 +227,7 @@ test.describe("ranges, times and time zones", () => {
 test.describe("phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
-  test("Phone: the date picker fits the screen, with its switches and selects in reach", async ({ page }) => {
+  test("phone: the date picker fits the screen", async ({ page }) => {
     await page.goto("/examples/date-picker/");
     const editor = page.getByLabel("Date picker demo");
     await editor.locator('[data-kind="date"]').nth(1).tap();

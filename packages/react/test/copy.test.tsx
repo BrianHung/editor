@@ -4,7 +4,8 @@ import { useCopy } from "../src";
 
 afterEach(() => vi.useRealTimers());
 
-test("useCopy puts text on the clipboard and says so for a moment after the last copy; a refused copy says nothing", async () => {
+test("useCopy copies and briefly reports success", async () => {
+  // useCopy puts text on the clipboard and says so for a moment after the last copy; a refused copy says nothing
   vi.useFakeTimers();
   const writeText = vi.fn(async (_: string) => {});
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

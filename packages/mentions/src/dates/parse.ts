@@ -12,11 +12,6 @@ const weekdayOf = (iso: string) => new Date(utc(iso)).getUTCDay();
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
-/**
- * The day a locale's week starts on, 0 for Sunday as `Date.getDay` counts: Sunday in the US, Monday
- * in France. From `Intl.Locale`'s week info (`getWeekInfo()`, or the older `weekInfo` getter);
- * where the runtime has neither (Firefox before 130), Monday, as ISO 8601 has it.
- */
 export function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday {
   const tag = new Intl.DateTimeFormat(locale).resolvedOptions().locale;
   const it = new Intl.Locale(tag);
@@ -119,12 +114,6 @@ function suggestionLabel(date: string, today: string, locale: Intl.LocalesArgume
   return day ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "short", day: "numeric", year }).format(day) : date;
 }
 
-/**
- * The days a query in the `@` list may mean: those whose words it starts (`tom` is Tomorrow, `next f`
- * the Friday in next week), or the day it names (`dec 25`). With nothing typed, Today and Tomorrow.
- * Each once, the closest match first; none for a query that names no day. The query's words are
- * English; the labels are the locale's, from `Intl`.
- */
 export function dateSuggestions(query: string, { today = toISODate(new Date()), locale }: DateOptions = {}): DateSuggestion[] {
   const typed = query.trim().toLowerCase().replace(/\s+/g, " ");
   const phrases = typed ? PHRASES.filter((phrase) => phrase.startsWith(typed) && (typed.length >= 2 || phrase === typed)) : ["today", "tomorrow"];

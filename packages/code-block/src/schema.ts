@@ -16,10 +16,6 @@ export function codeBlockAt(doc: Node, pos: number): Node | null {
   return isCodeBlock(node) ? node : null;
 }
 
-/**
- * The code block a command acts on: the one at `pos` (or the one in the figure at `pos`), or without
- * `pos` the one the selection is in or has selected, its caption and its figure (`code_figure`) included.
- */
 export function targetCodeBlock(state: EditorState, pos?: number): { pos: number; node: Node } | null {
   if (pos !== undefined) {
     if (pos >= 0 && pos < state.doc.content.size && state.doc.nodeAt(pos)?.type.name === "code_figure") pos++;
@@ -103,13 +99,8 @@ const codeBlockAttrs = {
   wrap: { default: false, validate: "boolean" },
 } as const satisfies Record<string, AttributeSpec>;
 
-/** A code block's `language` ('' for plain text) and whether its long lines `wrap`. */
 export const codeBlockAttrsOf = attrsReader(codeBlockAttrs);
 
-/**
- * A block of code in a language (`attrs.language`, '' for plain text), with no marks. `wrap` says
- * whether long lines wrap or scroll. A caption puts it in a `code_figure` (see `codeFigureSpec`).
- */
 export const codeBlockSpec: NodeSpec = {
   attrs: codeBlockAttrs,
   content: "text*",

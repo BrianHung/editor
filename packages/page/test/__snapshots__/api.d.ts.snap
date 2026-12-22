@@ -10,7 +10,6 @@ declare namespace pageTitle {
     var markdown: _editor_components_core.Extension;
 }
 type PageFont = "default" | "serif" | "mono";
-declare const pageFonts: readonly PageFont[];
 interface PageAttrs {
     fullWidth: boolean;
     cover: string | null;
@@ -25,8 +24,9 @@ declare const pageTitleOf: (state: EditorState) => string | null;
 declare function pageAttrs(): _editor_components_core.Extension;
 declare namespace pageAttrs {
     var markdown: _editor_components_core.Extension;
+    var fonts: readonly PageFont[];
 }
-export { type PageAttrs, type PageFont, type PageTitleOptions, pageAttrs, pageAttrsOf, pageFonts, pageTitle, pageTitleOf, setPageAttrs };
+export { type PageAttrs, type PageFont, type PageTitleOptions, pageAttrs, pageAttrsOf, pageTitle, pageTitleOf, setPageAttrs };
 
 // ./react
 import * as react from "react";

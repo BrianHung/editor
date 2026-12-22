@@ -37,6 +37,7 @@ const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head:
 
 /** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
 const replaceCollaborators = Effect.define<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
+  name: "replaceCollaborators",
   map: ({ collaborators, moved }, mapping) => ({
     collaborators: collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c)),
     moved,

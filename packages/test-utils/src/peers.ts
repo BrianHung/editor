@@ -22,7 +22,7 @@ export interface Peer {
 }
 
 /** The steps a whole-document replace stands for, as a binding knows them: where they took each position. */
-const wroteAs = Effect.define<Mapping>();
+const wroteAs = Effect.define<Mapping>({ name: "wroteAs" });
 
 /** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`positionFinder`) finds them. */
 const followSteps = positionFinder.of((tr) => {

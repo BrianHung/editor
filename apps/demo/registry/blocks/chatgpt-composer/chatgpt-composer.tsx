@@ -1,12 +1,12 @@
 import { Tooltip } from "@base-ui/react/tooltip";
-import { composer, pasteAsAttachment, newLineOnShiftEnter, recallOnArrows, type SentMessage, sendOnEnter } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
-import { indentCodeLines, leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
+import { indentCodeLines, codeBlock } from "@editor-components/code-block";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { indent, keymap, Prec, union } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
-import { defaultMentionKinds } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView, useMergedRef } from "@editor-components/react";
 import { table } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
@@ -113,19 +113,19 @@ function useChatGPTMessage() {
       // lists, quotes, code (Tab a tab at the line's start, a closing ``` out) and headings, and tables
       // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
       composer({ attachments: true }),
-      pasteAsAttachment({ minLength: 10000 }),
+      composer.pasteAsAttachment({ minLength: 10000 }),
       Prec.high(indent.handler(indentCodeLines("\t"))),
-      sendOnEnter(),
-      newLineOnShiftEnter(),
-      recallOnArrows(),
+      composer.sendOnEnter(),
+      composer.newLineOnShiftEnter(),
+      composer.recallOnArrows(),
       Prec.high(keymap.of({ "Mod-e": () => true })),
       editLink.keys([]),
       table({ resizable: false, stickyHeader: false }),
       message({
-        mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
+        mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
         code: { indentUnit: "\t", pasteFromEditor: "lines" },
-        leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
+        leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
       }),
       // A fence names no language here: the code is highlighted as what it looks like.
       codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),

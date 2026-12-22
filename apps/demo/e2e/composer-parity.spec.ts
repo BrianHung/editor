@@ -22,9 +22,8 @@ const paste = (editor: Locator, data: Record<string, string>) =>
   }, data);
 
 for (const style of ["Claude", "ChatGPT"] as const) {
-  test(`${style}: a long paste is a chip named by its first line, ${style === "Claude" ? '"Pasted · N lines"' : '"Show in text field"'}; Edit puts it back`, async ({
-    page,
-  }) => {
+  test(`${style}: a long paste becomes a chip; Edit restores it`, async ({ page }) => {
+    // ${style}: a long paste is a chip named by its first line, ${style === "Claude" ? '"Pasted · N lines"' : '"Show in text field"'}; Edit puts it back
     const { scene, text } = await box(page, style);
     const log = Array.from({ length: 400 }, (_, i) => `Line ${i} of a long pasted log, with enough words to be long`).join("\n");
     await paste(text, { "text/plain": "short" });
@@ -39,7 +38,7 @@ for (const style of ["Claude", "ChatGPT"] as const) {
     await expect(text.locator(":scope > p")).toHaveCount(400);
   });
 
-  test(`${style}: ↓ at the end of code that ends the message leaves it`, async ({ page }) => {
+  test(`${style}: ↓ at the end of final code leaves it`, async ({ page }) => {
     const { text } = await box(page, style);
     await page.keyboard.type("```");
     // Claude's fence opens on the line key; ChatGPT's as the third backtick goes in.
@@ -51,7 +50,7 @@ for (const style of ["Claude", "ChatGPT"] as const) {
   });
 }
 
-test("Claude: a closing ``` leaves code", async ({ page }) => {
+test("prompt box: a closing ``` leaves code", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("```");
   await page.keyboard.press("Shift+Enter");
@@ -63,7 +62,7 @@ test("Claude: a closing ``` leaves code", async ({ page }) => {
   await expect(text.locator(":scope > *")).toHaveText(["a", "after"]);
 });
 
-test("ChatGPT: blank lines stay in code; a closing ``` leaves it", async ({ page }) => {
+test("chat box: blank lines stay in code; ``` leaves it", async ({ page }) => {
   const { text } = await box(page, "ChatGPT");
   await page.keyboard.type("```a");
   await page.keyboard.press("Shift+Enter");
@@ -78,7 +77,7 @@ test("ChatGPT: blank lines stay in code; a closing ``` leaves it", async ({ page
   await expect(text.locator(":scope > *")).toHaveText(["a\n\n\nb", "after"]);
 });
 
-test("Claude: a pasted table comes in as tab-separated lines; a long one as a chip", async ({ page }) => {
+test("prompt box: pasted tables become lines or a chip", async ({ page }) => {
   const { scene, text } = await box(page, "Claude");
   await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
   await expect(text.locator(":scope > p")).toHaveText(["Name\tAge", "Ada\t36"]);
@@ -87,7 +86,7 @@ test("Claude: a pasted table comes in as tab-separated lines; a long one as a ch
   await expect(text.locator(":scope > p")).toHaveCount(2);
 });
 
-test("ChatGPT: a pasted table stays a table; a long one is a chip", async ({ page }) => {
+test("chat box: a pasted table stays a table or a chip", async ({ page }) => {
   const { scene, text } = await box(page, "ChatGPT");
   await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
   await expect(text.locator("table tr")).toHaveText(["NameAge", "Ada36"]);
@@ -101,7 +100,8 @@ test("ChatGPT: a pasted table stays a table; a long one is a chip", async ({ pag
   await expect(text.locator("table tr")).toHaveCount(2);
 });
 
-test("ChatGPT: a pasted URL is a globe chip with the whole address, in the text's color, 4.7px after the globe, the caret on its line", async ({ page }) => {
+test("chat box: a pasted URL is a globe chip", async ({ page }) => {
+  // ChatGPT: a pasted URL is a globe chip with the whole address, in the text's color, 4.7px after the globe, the caret on its line
   const { scene, text } = await box(page, "ChatGPT");
   await paste(text, { "text/plain": "https://emoji.brianhung.me/docs.md" });
   const chip = text.locator('[data-node=mention][data-kind="link"]');
@@ -117,7 +117,8 @@ test("ChatGPT: a pasted URL is a globe chip with the whole address, in the text'
   expect(address!.x - (globe!.x + globe!.width)).toBeCloseTo(4.7, 0);
 });
 
-test("ChatGPT: a paste under 10,000 characters is text; one past it a chip with the text on its own row under it", async ({ page }) => {
+test("chat box: pastes over 10,000 characters become a chip", async ({ page }) => {
+  // ChatGPT: a paste under 10,000 characters is text; one past it a chip with the text on its own row under it
   const { scene, text } = await box(page, "ChatGPT");
   await paste(text, { "text/plain": "x".repeat(6000) });
   await expect(scene.locator("[data-slot=composer-attachment]")).toHaveCount(0);
@@ -135,7 +136,7 @@ test("ChatGPT: a paste under 10,000 characters is text; one past it a chip with 
   await expect(text).toHaveText("y".repeat(12000));
 });
 
-test("Claude: the pasted chip has no file icon; Edit and Remove sit over its corner", async ({ page }) => {
+test("prompt box: the paste chip shows Edit and Remove", async ({ page }) => {
   const { scene, text } = await box(page, "Claude");
   await paste(text, { "text/plain": "z".repeat(6000) });
   const chip = scene.locator("[data-slot=composer-attachment]");
@@ -149,7 +150,7 @@ test("Claude: the pasted chip has no file icon; Edit and Remove sit over its cor
   expect(edit!.y).toBeLessThan(c!.y);
 });
 
-test("Claude: in a conversation, two lines put the text above the buttons", async ({ page }) => {
+test("prompt box: two lines put the text above the buttons", async ({ page }) => {
   const { scene, text } = await box(page, "Claude", 1);
   await page.keyboard.type("one");
   const send = scene.locator("[data-slot=message-composer-send]");
@@ -162,7 +163,7 @@ test("Claude: in a conversation, two lines put the text above the buttons", asyn
   expect(s!.y).toBeGreaterThanOrEqual(t!.y + t!.height - 1);
 });
 
-test("Claude: Tab in code leaves the box", async ({ page }) => {
+test("prompt box: Tab in code leaves the box", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("```");
   await page.keyboard.press("Shift+Enter");
@@ -173,7 +174,7 @@ test("Claude: Tab in code leaves the box", async ({ page }) => {
 });
 
 for (const style of ["Claude", "ChatGPT"] as const) {
-  test(`${style}: while a reply streams, Stop is in Send's place and stops it`, async ({ page }) => {
+  test(`${style}: while a reply streams, Stop replaces Send`, async ({ page }) => {
     const { scene } = await box(page, style, 1);
     await page.keyboard.type("Tell me more");
     await page.keyboard.press("Enter");
@@ -188,7 +189,8 @@ for (const style of ["Claude", "ChatGPT"] as const) {
   });
 }
 
-test("Claude: a reply's actions show once it has ended, and the mark only under the last reply", async ({ page }) => {
+test("prompt box: reply actions show after the last reply", async ({ page }) => {
+  // Claude: a reply's actions show once it has ended, and the mark only under the last reply
   const { scene } = await box(page, "Claude", 1);
   const actions = scene.locator("[data-slot=reply-actions]");
   const replies = await actions.count();
@@ -202,7 +204,8 @@ test("Claude: a reply's actions show once it has ended, and the mark only under 
   await expect(actions).toHaveCount(replies + 1);
 });
 
-test("Claude: ```js and Shift+Enter starts code in that language; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
+test("prompt box: fenced code, quotes, no ⌘B or ⌘I", async ({ page }) => {
+  // Claude: ```js and Shift+Enter starts code in that language; `> ` quotes; ⌘B and ⌘I do nothing
   const { text } = await box(page, "Claude");
   await page.keyboard.type("```js");
   await expect(text.locator("pre")).toHaveCount(0);
@@ -220,7 +223,8 @@ test("Claude: ```js and Shift+Enter starts code in that language; `> ` quotes; �
   await expect(text.locator("strong, em")).toHaveCount(0);
 });
 
-test("Claude: ``` and a space open code at once, dark in light mode as Claude's, 14/21 on One Dark's panel, in its plain grey", async ({ page }) => {
+test("prompt box: ``` and space open dark code at once", async ({ page }) => {
+  // Claude: ``` and a space open code at once, dark in light mode as Claude's, 14/21 on One Dark's panel, in its plain grey
   const { text } = await box(page, "Claude");
   await page.keyboard.type('``` const a = "x"; // hi');
   const code = text.locator("pre");
@@ -234,7 +238,7 @@ test("Claude: ``` and a space open code at once, dark in light mode as Claude's,
   ]);
 });
 
-test("ChatGPT: code is highlighted as what it looks like, the fence's word kept in it", async ({ page }) => {
+test("chat box: code is highlighted by its look", async ({ page }) => {
   const { text } = await box(page, "ChatGPT");
   await page.keyboard.type("```js");
   await page.keyboard.press("Shift+Enter");
@@ -244,7 +248,8 @@ test("ChatGPT: code is highlighted as what it looks like, the fence's word kept 
   await expect.poll(() => code.locator("[data-code-token]").count()).toBeGreaterThan(0);
 });
 
-test("ChatGPT: code on one line takes the box's own row, full width, its buttons under it, and Expand shows; its colors are ChatGPT's", async ({ page }) => {
+test("chat box: one-line code takes its own row", async ({ page }) => {
+  // ChatGPT: code on one line takes the box's own row, full width, its buttons under it, and Expand shows; its colors are ChatGPT's
   const { scene, text } = await box(page, "ChatGPT");
   // ChatGPT's fence opens as the third backtick goes in.
   await page.keyboard.type("```");
@@ -271,7 +276,7 @@ test("ChatGPT: code on one line takes the box's own row, full width, its buttons
 });
 
 for (const style of ["Claude", "ChatGPT"] as const) {
-  test(`${style}: a message of only a pasted chip shows the file, with no empty bubble`, async ({ page }) => {
+  test(`${style}: a chip-only message shows no empty bubble`, async ({ page }) => {
     const { scene, text } = await box(page, style, 1);
     const log = Array.from({ length: 400 }, (_, i) => `Line ${i} of a long pasted log, with enough words to be long`).join("\n");
     await paste(text, { "text/plain": log });
@@ -285,14 +290,15 @@ for (const style of ["Claude", "ChatGPT"] as const) {
   });
 }
 
-test("Claude: undo takes back a word at a time", async ({ page }) => {
+test("prompt box: undo takes back a word at a time", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("one two three");
   await page.keyboard.press("ControlOrMeta+z");
   await expect(text).toHaveText("one two");
 });
 
-test("ChatGPT: `# ` is a heading and `> ` a quote; pasted ones stay so; ⌘E does nothing; Tab in code indents the line", async ({ page }) => {
+test("chat box: headings, quotes, no ⌘E, Tab indents code", async ({ page }) => {
+  // ChatGPT: `# ` is a heading and `> ` a quote; pasted ones stay so; ⌘E does nothing; Tab in code indents the line
   const { text } = await box(page, "ChatGPT");
   await page.keyboard.type("# Title");
   await expect(text.locator("h1")).toHaveText("Title");
@@ -314,7 +320,8 @@ test("ChatGPT: `# ` is a heading and `> ` a quote; pasted ones stay so; ⌘E doe
   await expect(text.locator("pre")).toHaveText("\tx");
 });
 
-test("ChatGPT: ↑ in an empty box brings back the last message sent; ↓ goes back to an empty box", async ({ page }) => {
+test("chat box: ↑ and ↓ recall sent messages", async ({ page }) => {
+  // ChatGPT: ↑ in an empty box brings back the last message sent; ↓ goes back to an empty box
   const { text } = await box(page, "ChatGPT", 1);
   await page.keyboard.type("first prompt");
   await page.keyboard.press("Enter");
@@ -331,7 +338,7 @@ test("a pasted web address is a link", async ({ page }) => {
   await expect(text.locator("a")).toHaveAttribute("href", "https://example.com/docs");
 });
 
-test("copied out of the box, the text is a line per block, with list markers", async ({ page }) => {
+test("text copied out of the box is a line per block", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("plain");
   await page.keyboard.press("Shift+Enter");
@@ -345,7 +352,7 @@ test("copied out of the box, the text is a line per block, with list markers", a
   expect(plain).toBe("plain\n- item");
 });
 
-test("a scene that throws is kept to its card: the rest of the gallery goes on", async ({ page }) => {
+test("a scene that throws stays in its card", async ({ page }) => {
   const { scene } = await box(page, "Claude");
   await page.keyboard.type("hello there");
   // A clear from outside the editor, which sends no beforeinput: React can lose track of its DOM.
@@ -359,7 +366,8 @@ test("a scene that throws is kept to its card: the rest of the gallery goes on",
   await expect(scene.or(stopped).first()).toBeVisible();
 });
 
-test("ChatGPT: ⤢ shows once the text runs past a line, makes the box taller, and the box goes back when sent", async ({ page }) => {
+test("chat box: ⤢ appears after one line and resets on send", async ({ page }) => {
+  // ChatGPT: ⤢ shows once the text runs past a line, makes the box taller, and the box goes back when sent
   const { scene, text } = await box(page, "ChatGPT");
   const expand = scene.getByRole("button", { name: "Expand" });
   await expect(expand).toBeHidden();
@@ -381,9 +389,8 @@ for (const [style, expected] of [
   ["ChatGPT", ["if a:", "    b", "c"]],
   ["Claude", ["if a:\n    b\nc"]],
 ] as const) {
-  test(`${style}: code copied from VS Code comes in as ${style === "ChatGPT" ? "plain lines, its indent kept" : "a code block in its language"}`, async ({
-    page,
-  }) => {
+  test(`${style}: code from a code editor pastes in its style`, async ({ page }) => {
+    // ${style}: code copied from VS Code comes in as ${style === "ChatGPT" ? "plain lines, its indent kept" : "a code block in its language"}
     const { text } = await box(page, style);
     await paste(text, { "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\nc" });
     await expect(text.locator(":scope > *")).toHaveText([...expected]);
@@ -391,7 +398,8 @@ for (const [style, expected] of [
   });
 }
 
-test('Claude: with a file in the box and the text focused, the placeholder says "Type / for skills"', async ({ page }) => {
+test("prompt box: with a file, the placeholder names skills", async ({ page }) => {
+  // Claude: with a file in the box and the text focused, the placeholder says "Type / for skills"
   const { scene, text } = await box(page, "Claude");
   await expect(text).toHaveAttribute("aria-placeholder", "How can I help you today?");
   await paste(text, { "text/plain": "x".repeat(6000) });

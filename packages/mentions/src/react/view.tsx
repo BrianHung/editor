@@ -1,4 +1,4 @@
-import { mentionAttrsOf } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { linkHost, mentionDOMAttrs, mentionLabel } from "#internal";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { useIsNodeSelected } from "@handlewithcare/react-prosemirror";
@@ -25,7 +25,7 @@ export const MentionView = forwardRef<HTMLSpanElement, MentionViewProps>(functio
 ) {
   const selected = useIsNodeSelected();
   const { node } = nodeProps;
-  const attrs = mentionAttrsOf(node);
+  const attrs = mentions.attrsOf(node);
   const { kind, label, icon, identifier, url } = attrs;
   // A mention of a web page waits for its title: its host meanwhile.
   const loading = kind === "link" && !label && typeof url === "string";

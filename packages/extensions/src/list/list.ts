@@ -183,3 +183,6 @@ list.markdown = markdownRules.of({
     list_item: { block: "list_item" },
   },
 });
+
+/** An ordered list's first number, and whether Markdown writes it `tight`, its items without blank lines between. */
+list.orderedAttrsOf = orderedListAttrsOf;

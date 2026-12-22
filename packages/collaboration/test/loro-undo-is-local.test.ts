@@ -17,7 +17,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 // from the doc on an event `by: "local"` with `origin: "undo"`), and loroSync calls every
 // such transaction another peer's: comments don't report what the undo put back, block ids and
 // the suggest mode skip it, as for a Yjs undo.
-test("Loro's undo of this person's own typing is this person's edit, not another peer's", async () => {
+test("Loro undo of own typing is local, not a peer's", async () => {
+  // Loro's undo of this person's own typing is this person's edit, not another peer's
   const doc: LoroDocType = new LoroDoc();
   const remote: boolean[] = [];
   const history: boolean[] = [];

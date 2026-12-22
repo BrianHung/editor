@@ -64,6 +64,7 @@ Changes come from two sources, and the package has one model for both:
 - **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
 
 ```ts
+import { setHeading } from "@editor-components/extensions/heading";
 import { acceptAllChanges, acceptChange, changesOf, proposeEdit, goToChange, rejectAllChanges, rejectChange, selectChange, undoAcceptChange } from "@editor-components/review";
 
 changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
@@ -128,6 +129,8 @@ An edit diffs again only the top-level blocks it wrote (`changedRanges`), widene
 `suggestions()` records suggestions in the `"suggest"` mode (`mode`, or `Editor.Root`'s `mode`), and makes `proposeEdit` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
 
 ```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { suggestions } from "@editor-components/review";
 

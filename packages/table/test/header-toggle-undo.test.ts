@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { type Builder, setup, tagged } from "@editor-components/test-utils";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import { expect, test } from "vitest";
 import { table, toggleTableHeader } from "../src";
 
@@ -16,7 +16,7 @@ const {
 
 // Every table command (insert, duplicate, clear, delete, move, resize, the header) is its own undo
 // step: right after typing in the header row, ⌘Z takes back the header and leaves the typing.
-test("toggleTableHeader is its own undo step, apart from typing just before it", () => {
+test("toggleTableHeader is its own undo step", () => {
   const ed = setup(extension, doc(tableNode(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
   ed.select(4);
   ed.type("x");

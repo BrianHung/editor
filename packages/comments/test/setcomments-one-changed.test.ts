@@ -1,7 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
-import { closeHistory, undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { addComment, commentsOf, comments, setComments } from "../src";
@@ -54,7 +55,7 @@ function failures(loading: boolean) {
       const a = at[random(at.length)] ?? 1;
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(6))] ?? a;
       const kind = random(2);
-      state = state.apply(closeHistory(state.tr).setSelection(TextSelection.create(state.doc, a, b)));
+      state = state.apply(history.isolate(state.tr).setSelection(TextSelection.create(state.doc, a, b)));
       if (kind === 0) state = run(state, splitBlock);
       else state = state.apply(state.tr.insertText("Q"));
       if (loading) state = reload(state);
@@ -73,7 +74,8 @@ function failures(loading: boolean) {
 
 // setComments that changes one anchor empties the whole undo journal (`journal = emptyJournal`),
 // where addComment and removeComment `forget` only the id they touch: the other comments lose what undo puts back.
-test("loading anchors back with one other anchor changed doesn't change what undo puts back for the rest", () => {
+test("reloading with one anchor changed keeps the others' undo", () => {
+  // loading anchors back with one other anchor changed doesn't change what undo puts back for the rest
   expect(failures(false)).toEqual([]);
   const loaded = failures(true);
   expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);

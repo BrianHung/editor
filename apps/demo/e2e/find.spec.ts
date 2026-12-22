@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("⌘F finds in the page: Enter and ⌘G step through, Replace changes one, Escape gives the text back", async ({ page }) => {
+test("⌘F finds, steps, replaces and returns focus", async ({ page }) => {
+  // ⌘F finds in the page: Enter and ⌘G step through, Replace changes one, Escape gives the text back
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -29,7 +30,8 @@ test("⌘F finds in the page: Enter and ⌘G step through, Replace changes one, 
   await expect(text).toBeFocused();
 });
 
-test("F6 moves focus between the text and the open find bar, as between landmarks; Escape there closes it and the text has focus again", async ({ page }) => {
+test("F6 moves focus between text and the find bar", async ({ page }) => {
+  // F6 moves focus between the text and the open find bar, as between landmarks; Escape there closes it and the text has focus again
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -55,9 +57,8 @@ test("F6 moves focus between the text and the open find bar, as between landmark
   await expect(text).toBeFocused();
 });
 
-test("Notion's find bar sits 16px in from the frame's top right; ⌘G from the text brings each match into view below it, with no toolbar over it", async ({
-  page,
-}) => {
+test("the page find bar sits clear of matches it reveals", async ({ page }) => {
+  // Notion's find bar sits 16px in from the frame's top right; ⌘G from the text brings each match into view below it, with no toolbar over it
   await page.goto("/");
   const scene = page.getByRole("region", { name: "Notion" });
   const text = scene.getByLabel("Page text");

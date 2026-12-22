@@ -36,7 +36,7 @@ export const suppliedStore = Compartment.define("emoji-store");
 export const listOptions = Compartment.define("emoji-list-options");
 
 /** An emoji, by its unified code in the skin tone it went in with, put in by the `:shortcode:` rule. */
-export const typedEmoji = Effect.define<string>();
+export const typedEmoji = Effect.define<string>({ name: "typedEmoji" });
 
 /** The emoji data the editor's `:shortcode:` rule reads: the store `emoji` was given, else one supplied since. */
 export const emojiStoreOf = (state: EditorState): EmojiStore | null => facetValue(state, emojiConfig).store;

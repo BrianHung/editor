@@ -5,6 +5,7 @@ import { dropPastedColor, type PastedColor } from "./paste";
 import { colorMarkdown } from "./markdown";
 import { recentColors } from "./recent";
 import { attrOf, colorAttrs, colorAttrsOf, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
+import { colorSerializer } from "./serializer";
 
 /** Options for `color`. */
 export interface ColorOptions {
@@ -82,3 +83,13 @@ export function color({ resolve = resolveColor, paste = dropPastedColor, blocks 
 
 /** Colors as the HTML the mark writes: `<span data-color="red">`, `<mark data-background="yellow">`. */
 color.markdown = colorMarkdown;
+
+/** The `color` and `background` of a color mark, or of a block that takes them (`color`'s `blocks`). */
+color.attrsOf = colorAttrsOf;
+
+/**
+ * A serializer that writes colors with their values inline, for HTML read outside the editor (an
+ * email, a feed): `getHTML(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+ * Give it a palette and a scheme, or a resolver of your own.
+ */
+color.serializer = colorSerializer;

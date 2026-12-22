@@ -44,7 +44,7 @@ The editor's element gets `data-font` and `data-small-text`, which `@editor-comp
 
 `pageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-node="title">`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Backspace at the start of the block below, or Delete at the title's end, joins that block's text to the title, leaving an empty line when it was the page's only block; a line the title can't hold (a line break, a mention) isn't joined, and the cursor moves across instead. Give HTML its title as the first element; HTML without one puts its first line of text in the title. `pageTitleOf(state)` reads it as text, for a tab or a breadcrumb, or null without a title node.
 
-```ts
+```ts fragment
 const extension = union(basicSetup(), pageAttrs(), pageTitle({ placeholder: "New page" }));
 ```
 
@@ -53,6 +53,7 @@ const extension = union(basicSetup(), pageAttrs(), pageTitle({ placeholder: "New
 `@editor-components/page/react` has the parts a header above the title is made of. `usePageHeader()` holds its state, which `PageHeader.Root` takes as `value`. Put the Root inside `Editor.Root`, just before `Editor.Content`, so it is laid out on the page's grid.
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { PageHeader, usePageHeader } from "@editor-components/page/react";
 
 <Editor.Root extension={extension}>

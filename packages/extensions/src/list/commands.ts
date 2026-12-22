@@ -95,5 +95,4 @@ export const orderedListAttrs = {
   tight: { default: true, validate: "boolean" },
 } as const satisfies Record<string, AttributeSpec>;
 
-/** An ordered list's first number, and whether Markdown writes it `tight`, its items without blank lines between. */
 export const orderedListAttrsOf = attrsReader(orderedListAttrs);

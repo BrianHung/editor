@@ -52,6 +52,7 @@ By default each token gets Pierre Light and Pierre Dark in one `light-dark()` co
 `theme` takes any theme `@pierre/highlights` exports (Zed's format), or a light and a dark one in one `light-dark()` color:
 
 ```ts
+import { codeHighlights } from "@editor-components/code-highlights";
 import { githubDark, githubLight } from "@pierre/highlights";
 
 codeHighlights({ highlights, theme: githubDark });

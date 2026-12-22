@@ -8,7 +8,7 @@ import { isCodeBlock, targetCodeBlock } from "./schema";
 const key = new PluginKey<number | null>("code-language-menu");
 
 /** Open the language menu of the code block at a position, or close it (null). */
-const setMenu = Effect.define<number | null>({ map: mapPosOrNull });
+const setMenu = Effect.define<number | null>({ name: "setMenu", map: mapPosOrNull });
 
 /** The position of the code block whose language menu is open, if any. */
 export const codeLanguageMenuOf = (state: EditorState): number | null => key.getState(state) ?? null;

@@ -26,7 +26,8 @@ const textOf = (editor: Locator) =>
   });
 
 for (const [index, name] of ["Yjs", "Automerge", "Loro"].entries()) {
-  test(`${name}: typing reaches the other editor, and offline edits merge when it is back`, async ({ page }) => {
+  test(`${name}: typing syncs and offline edits merge`, async ({ page }) => {
+    // ${name}: typing reaches the other editor, and offline edits merge when it is back
     await page.goto("/docs/collaboration/");
     const preview = page.locator("[data-slot=preview]").nth(index);
     const ada = preview.getByRole("textbox", { name: "Ada's editor" });

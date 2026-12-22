@@ -14,7 +14,8 @@ test("a monospace table cell isn't wrapped in <code> outside it", () => {
   expect(out).not.toMatch(/<code><td/);
 });
 
-test("a table cell set in a monospace font pastes as inline code, as a monospace span does", () => {
+test("a monospace table cell pastes as inline code", () => {
+  // a table cell set in a monospace font pastes as inline code, as a monospace span does
   const ed = setup(union(basicSetup(), table()), "<p></p>");
   ed.select(1);
   const html = `<table><tr><td style="font-family:Courier New">x</td><td>y</td></tr></table>`;

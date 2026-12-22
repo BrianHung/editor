@@ -12,7 +12,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("another peer's typing doesn't scroll the page back to the current match", () => {
+test("peer typing doesn't scroll back to the current match", () => {
   const { view, run, press } = (current = setup(union(basicSetup(), find()), "<p>intro</p><p>a cat</p>"));
   press("Mod-f");
   run(setFindQuery("cat"));

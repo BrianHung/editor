@@ -11,7 +11,7 @@ test("Label takes render when nothing matched", () => {
   expect(container.querySelector("strong[data-x]")?.textContent).toBe("Ada Lovelace");
 });
 
-test("Label takes render when the query matched part of the label, as every part does", () => {
+test("Label takes render for a partial match", () => {
   const { container } = render(<Autocomplete.Label option={{ ...option, match: [[0, 2]] }} render={<strong data-x="1" />} />);
   // The matched branch returns a bare <span>, dropping `render`.
   expect(container.querySelector("strong[data-x]")?.textContent).toBe("Ada Lovelace");

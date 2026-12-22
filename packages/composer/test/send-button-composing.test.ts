@@ -10,7 +10,7 @@ afterEach(() => current?.destroy());
 // The IME guard belongs to keys (core's composingKeymap). The Send button runs `sendMessage` with
 // the view, as `useComposer().send()` does; on Android a word is composing whenever one is typed,
 // and the button keeps the text's focus (keepFocus), so the composition is still open at the press.
-test("the Send button sends while an IME composes the word typed last", async () => {
+test("Send sends while an IME composes the last word", async () => {
   current = setup(union(composer(), basicSetup()));
   const onSend = vi.fn();
   connectComposer(current.view, { onSend });

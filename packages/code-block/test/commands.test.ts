@@ -29,8 +29,7 @@ describe("newlineKeepingIndent", () => {
 });
 
 describe("codeBlockToParagraph", () => {
-  test("turns the block into a paragraph at its very start, keeping its lines", () =>
-    apply(extension, doc(pre("<a>a\nb")), codeBlockToParagraph, doc(p("<a>a", br(), "b"))));
+  test("turns the block into a paragraph at its very start", () => apply(extension, doc(pre("<a>a\nb")), codeBlockToParagraph, doc(p("<a>a", br(), "b"))));
 
   test("does nothing further in", () => apply(extension, doc(pre("a<a>b")), codeBlockToParagraph, null));
 });
@@ -51,7 +50,7 @@ describe("setCodeWrap", () => {
 });
 
 describe("setCodeCaption", () => {
-  test("fails when the caption is already that, or there is none to take away", () => {
+  test("fails when the caption is unchanged or missing", () => {
     if (!figure || !caption) throw new Error("No captions in the schema");
     apply(extension, doc(figure(pre("x<a>"), caption("Setup"))), setCodeCaption("Setup"), null);
     apply(extension, doc(pre("x<a>")), setCodeCaption(null), null);

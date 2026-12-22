@@ -59,7 +59,8 @@ function layout(container: HTMLElement, { image, column }: { image: number; colu
   for (const handle of container.querySelectorAll<HTMLElement>("[data-slot=media-resize]")) handle.setPointerCapture = () => {};
 }
 
-test("a side handle is a separator the arrow keys and a drag move; a drag stores the width once, within the column", async () => {
+test("a side handle resizes by keys or drag, stored once", async () => {
+  // a side handle is a separator the arrow keys and a drag move; a drag stores the width once, within the column
   const { container } = await mount('<figure><img src="/a.png" alt="A chart"><figcaption></figcaption></figure>');
   layout(container, { image: 400, column: 700 });
   const right = container.querySelector<HTMLElement>("[data-slot=media-resize][data-side=right]")!;
@@ -93,7 +94,8 @@ test("a side handle is a separator the arrow keys and a drag move; a drag stores
   expect(view.state.doc).toBe(stored);
 });
 
-test("the toolbar sets a share of the column, the alignment and alt text, and keeps the image selected", async () => {
+test("the toolbar sets width share, alignment and alt", async () => {
+  // the toolbar sets a share of the column, the alignment and alt text, and keeps the image selected
   const { container } = await mount('<figure><img src="/a.png"><figcaption></figcaption></figure>');
   layout(container, { image: 400, column: 700 });
   fireEvent.mouseDown(container.querySelector("img")!, { button: 0 });
@@ -111,7 +113,8 @@ test("the toolbar sets a share of the column, the alignment and alt text, and ke
 const remoteUpload = (attrs: Record<string, unknown>) =>
   act(() => view.dispatch(Effect.add(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remoteEffect.of(true))));
 
-test("an image another peer is uploading keeps its box and says it is uploading, with no button to pick one", async () => {
+test("a peer's uploading image shows its status", async () => {
+  // an image another peer is uploading keeps its box and says it is uploading, with no button to pick one
   const { container } = await mount("<p></p>");
   await hear([{ id: "u1", status: "uploading" }]);
   remoteUpload({ upload: "u1", uploadName: "photo.png", aspectRatio: 1.5, width: 300 });
@@ -124,7 +127,8 @@ test("an image another peer is uploading keeps its box and says it is uploading,
   expect(figure.querySelector("[data-slot=media-upload-name]")?.textContent).toBe("photo.png");
 });
 
-test("an image whose upload failed on another peer says so, with Remove rather than Retry", async () => {
+test("a peer's failed upload offers Remove, not Retry", async () => {
+  // an image whose upload failed on another peer says so, with Remove rather than Retry
   const { container } = await mount("<p></p>");
   await hear([{ id: "u1", status: "failed" }]);
   remoteUpload({ upload: "u1", uploadName: "photo.png" });
@@ -136,7 +140,7 @@ test("an image whose upload failed on another peer says so, with Remove rather t
   expect(view.state.doc.toString()).toBe("doc(paragraph)");
 });
 
-test("an image whose uploader went away says it didn't finish, with Remove", async () => {
+test("an abandoned upload says it didn't finish", async () => {
   const { container } = await mount("<p></p>");
   await hear([{ id: "u1", status: "uploading" }]);
   remoteUpload({ upload: "u1", uploadName: "photo.png" });
@@ -154,7 +158,8 @@ function DragProbe() {
   return null;
 }
 
-test("a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again", async () => {
+test("a desktop drag raises the frames' shield", async () => {
+  // a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again
   render(
     <Editor.Root extension={extension} defaultContent="<p></p>">
       <DragProbe />
@@ -169,7 +174,8 @@ test("a file dragged in from the desktop, which starts no drag in the page, rais
   expect(dragging).toBe(false);
 });
 
-test("an image whose source doesn't load shows why in its place, naming the host, and shows the picture again once its source changes", async () => {
+test("an image that fails to load says why", async () => {
+  // an image whose source doesn't load shows why in its place, naming the host, and shows the picture again once its source changes
   const { container } = await mount('<figure><img src="https://upload.example.org/a.png" alt="A chart"><figcaption></figcaption></figure>');
   await act(async () => {
     fireEvent.error(container.querySelector("figure img")!);

@@ -66,7 +66,8 @@ function type(text: string) {
   }
 }
 
-test("under Editor.Provider, a part that unmounts before one mounted after it leaves its options behind once both are gone", async () => {
+test("a part unmounted first leaves its options until both go", async () => {
+  // under Editor.Provider, a part that unmounts before one mounted after it leaves its options behind once both are gone
   const { rerender } = render(<Owned a b />);
   await act(async () => {});
   // The first part goes, then the second: nothing configures the list any more, so it offers the default 8.

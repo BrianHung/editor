@@ -1,14 +1,14 @@
 "use client";
 
-import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
-import { attachmentsOf, composer, pasteAsAttachment, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
+import { codeBlock } from "@editor-components/code-block";
+import { attachmentsOf, composer, type SentMessage } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { autocompletion } from "@editor-components/autocomplete";
 import { keymap, Prec, union } from "@editor-components/core";
-import { undoGrouping } from "@editor-components/extensions/history";
+import { history } from "@editor-components/extensions/history";
 import { markdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
-import { defaultMentionKinds, mentions } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { Editor, useEditorState, useFocusChange } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -51,7 +51,7 @@ const pastedOrFile = (attachment: { pasted: boolean }) =>
 const claudeMessage = () =>
   union(
     autocompletion({ sources: [claudeCompletions] }),
-    Prec.high(mentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" })),
+    Prec.high(mentions({ kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } }, backspace: "select" })),
     claudeMentionChips,
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
@@ -60,19 +60,19 @@ const claudeMessage = () =>
     // undo a word at a time; **bold** and *italic* show their asterisks while the caret is in them,
     // and `code` and ~~struck~~ drop their markers.
     composer({ attachments: true }),
-    pasteAsAttachment(),
-    sendOnEnter(),
-    newLineOnShiftEnter(),
+    composer.pasteAsAttachment(),
+    composer.sendOnEnter(),
+    composer.newLineOnShiftEnter(),
     Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true })),
     editLink.keys([]),
     message({
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
       code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
-      leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
+      leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
-      history: { group: undoGrouping.word },
+      history: { group: history.grouping.word },
     }),
     markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
   );

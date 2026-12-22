@@ -1,10 +1,11 @@
 import { leafText } from "@editor-components/core/internal";
 import { DOMSerializer, type Fragment, type Node, type ResolvedPos, type Schema, type Slice } from "prosemirror-model";
-import { type ColorResolver, colorSerializer, type Palette } from "../color";
+import type { ColorResolver, Palette } from "../color";
+import { colorSerializer } from "../color/serializer";
 import { checkboxInput } from "../utils/task";
 import { flatListAttrsOf } from "../flat-list/attrs";
 import { checklistAttrsOf } from "../checklist/attrs";
-import { orderedListAttrsOf } from "../list";
+import { orderedListAttrsOf } from "../list/commands";
 
 /** To-dos in a row as one `<ul>` of checkbox items, which GitHub, Markdown and Notion read. */
 function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {

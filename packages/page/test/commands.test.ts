@@ -35,13 +35,14 @@ describe("Backspace below the title", () => {
   test("joins plain text to the title", () =>
     apply(extension, doc(title("Notes"), p("<a>One"), p("Two")), deleteBackward, doc(title("Notes<a>One"), p("Two"))));
 
-  test("moves the cursor to the title's end where the line holds what a title can't", () =>
+  test("moves the cursor to the title end before unfit content", () =>
     apply(extension, doc(title("Notes"), p("<a>a", br(), "b")), deleteBackward, doc(title("Notes<a>"), p("a", br(), "b"))));
 
-  test("joins the page's only block to the title, leaving an empty line", () =>
+  test("joins the only block to the title, leaving a line", () =>
     apply(extension, doc(title("Notes"), p("<a>One")), deleteBackward, doc(title("Notes<a>One"), p())));
 
-  test("joins marked text without its marks, with more blocks below and without, and one undo takes it back", () => {
+  test("joins marked text plainly in one undo step", () => {
+    // joins marked text without its marks, with more blocks below and without, and one undo takes it back
     for (const rest of [[p("Two")], []]) {
       const before = doc(title("Notes"), p("<a>", strong!("One"), " more"), ...rest);
       let state = apply(extension, before, deleteBackward, doc(title("Notes<a>One more"), ...(rest.length ? rest : [p()])));
@@ -62,7 +63,7 @@ describe("Delete at the title's end", () => {
   test("joins the page's only block, leaving an empty line", () =>
     apply(extension, doc(title("Notes<a>"), p("One")), deleteForward, doc(title("Notes<a>One"), p())));
 
-  test("moves the cursor into a line that holds what a title can't, which stays as it is", () =>
+  test("moves the cursor into a line the title can't take", () =>
     apply(extension, doc(title("Notes<a>"), p("a", br(), "b")), deleteForward, doc(title("Notes"), p("<a>a", br(), "b"))));
 });
 
@@ -70,7 +71,7 @@ describe("an empty line that is the page's only block", () => {
   test.each([
     ["Backspace at its start", doc(title("Notes"), p("<a>")), deleteBackward],
     ["Delete at the title's end", doc(title("Notes<a>"), p()), deleteForward],
-  ])("%s moves the cursor to the title's end and leaves nothing to undo", (_name, before, command) => {
+  ])("%s moves the cursor to the title end, nothing to undo", (_name, before, command) => {
     const state = apply(extension, before, command, doc(title("Notes<a>"), p()));
     expect(undo(state)).toBe(false);
   });

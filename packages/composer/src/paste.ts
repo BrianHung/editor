@@ -14,13 +14,6 @@ export interface PasteAsAttachmentOptions {
   minLength?: number | undefined;
 }
 
-/**
- * Text pasted at `minLength` characters or more goes to the tray as a text file, `Pasted text.txt`,
- * instead of into the box, as chat apps take a long paste; the app's `onFiles` takes it when it keeps
- * files itself, as a plain file, with no `pasted` mark. A table pasted into a box without tables is
- * measured, and attached, as the text it becomes. Needs `composer({ attachments: true })`; how the chip looks is the tray's
- * (`data-pasted`, `AttachmentLines`, `AttachmentEdit`).
- */
 export function pasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension {
   // Before the text's own paste handling (Markdown, code from an editor, at high priority), which would
   // take it inline, whatever order the extensions come in.

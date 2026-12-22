@@ -188,7 +188,7 @@ export interface MovedBlocks {
  * Carried by the transaction that moved blocks out (`moveBlocksOut`), so the host takes them only
  * once they have left: `onEffect(blocksMovedOut, ({ to, content }) => pages.append(to, content))`.
  */
-export const blocksMovedOut = Effect.define<MovedBlocks>();
+export const blocksMovedOut = Effect.define<MovedBlocks>({ name: "blocksMovedOut" });
 
 /**
  * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),

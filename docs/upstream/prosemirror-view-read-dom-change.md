@@ -6,7 +6,7 @@ Reads DOM mutations that the view's own observer didn't see as a change to the d
 
 ## Declaration
 
-```ts
+```ts fragment
 readDOMChange(mutations: readonly MutationRecord[]): void
 ```
 
@@ -22,7 +22,7 @@ Some edits arrive with no `beforeinput` to take them from. `document.execCommand
 
 Today there is no public way to do that. The only route is the private observer:
 
-```ts
+```ts fragment
 view.domObserver.queue.push(...mutations) // internal
 view.domObserver.flush()                  // internal
 ```
@@ -44,7 +44,7 @@ It differs from `flush()` in one way: when it returns, the view hasn't redrawn a
 
 A typical caller:
 
-```ts
+```ts fragment
 const held: Transaction[] = []
 const dispatch = view.dispatch
 view.dispatch = tr => void held.push(tr)

@@ -11,7 +11,8 @@ async function chatgpt(page: Page) {
   return { scene, box };
 }
 
-test("ChatGPT's box is one line until the text needs two, and its send, off while empty, turns on", async ({ page }) => {
+test("chat box: one line until it needs two; send enables", async ({ page }) => {
+  // ChatGPT's box is one line until the text needs two, and its send, off while empty, turns on
   const { scene, box } = await chatgpt(page);
   const composer = scene.locator("[data-slot=message-composer]");
   await expect(scene.getByRole("button", { name: "Start Voice" })).toHaveCount(0);
@@ -32,7 +33,8 @@ test("ChatGPT's box is one line until the text needs two, and its send, off whil
   await expect(box).toBeFocused();
 });
 
-test("ChatGPT's `@` offers tools and apps as wide as the box: a tool becomes a pill, an app a chip", async ({ page }) => {
+test("chat box: `@` offers tools as pills and apps as chips", async ({ page }) => {
+  // ChatGPT's `@` offers tools and apps as wide as the box: a tool becomes a pill, an app a chip
   const { scene, box } = await chatgpt(page);
   await page.keyboard.type("@");
   const menu = page.getByRole("listbox", { name: "Tools and apps" });
@@ -65,7 +67,8 @@ test("ChatGPT's `@` offers tools and apps as wide as the box: a tool becomes a p
   await expect(box).toHaveText("ab ");
 });
 
-test("ChatGPT's `/` lists commands anywhere a word starts; `:` is just text; Shift+Enter continues a list", async ({ page }) => {
+test("chat box: `/` commands, plain `:`, Shift+Enter in lists", async ({ page }) => {
+  // ChatGPT's `/` lists commands anywhere a word starts; `:` is just text; Shift+Enter continues a list
   const { box } = await chatgpt(page);
   await page.keyboard.type("hi /stu");
   const menu = page.getByRole("listbox", { name: "Slash commands" });
@@ -83,7 +86,8 @@ test("ChatGPT's `/` lists commands anywhere a word starts; `:` is just text; Shi
   await expect(box.locator("ul li")).toHaveText(["one", "two"]);
 });
 
-test("ChatGPT's `+` opens the same tools as wide as the box, and the text keeps the caret after a pick", async ({ page }) => {
+test("chat box: `+` opens tools and keeps the caret", async ({ page }) => {
+  // ChatGPT's `+` opens the same tools as wide as the box, and the text keeps the caret after a pick
   const { scene, box } = await chatgpt(page);
   await scene.getByRole("button", { name: "Add files and more" }).click();
   const menu = page.getByRole("menu");
@@ -95,7 +99,8 @@ test("ChatGPT's `+` opens the same tools as wide as the box, and the text keeps 
   await expect(box).toBeFocused();
 });
 
-test("ChatGPT's model button opens an effort slider under the box; the name above it swaps in the models", async ({ page }) => {
+test("chat box: the model button opens an effort slider", async ({ page }) => {
+  // ChatGPT's model button opens an effort slider under the box; the name above it swaps in the models
   const { scene, box } = await chatgpt(page);
   const button = scene.getByRole("button", { name: "Select ChatGPT model" });
   await expect(button).toHaveText("Medium");
@@ -124,7 +129,8 @@ test("ChatGPT's model button opens an effort slider under the box; the name abov
   await expect(box).toBeFocused();
 });
 
-test("ChatGPT's `/` Model opens its efforts in the list's place, as the app does: Tab, Enter or a click, not →; Escape closes the menu", async ({ page }) => {
+test("chat box: `/` Model opens its efforts in place", async ({ page }) => {
+  // ChatGPT's `/` Model opens its efforts in the list's place, as the app does: Tab, Enter or a click, not →; Escape closes the menu
   const { scene, box } = await chatgpt(page);
   await page.keyboard.type("/");
   const commands = page.getByRole("listbox", { name: "Slash commands" });
@@ -157,7 +163,7 @@ test("ChatGPT's `/` Model opens its efforts in the list's place, as the app does
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await expect(box).toHaveText("/mod");
 });
-test("ChatGPT: a list taller than its menu fades 16px at each end with more past it", async ({ page }) => {
+test("chat box: a long menu fades 16px at each end", async ({ page }) => {
   await chatgpt(page);
   await page.keyboard.type("/");
   const list = page.locator("[data-slot=autocomplete-list]");
@@ -177,9 +183,8 @@ test("ChatGPT: a list taller than its menu fades 16px at each end with more past
  * fails a test rather than drifts: the box's text and its corners (352ff413, measured again in
  * 1b6af02e), where it starts to scroll (440dbf73), and its lists and to-dos (styles/chatgpt.css).
  */
-test("ChatGPT, as measured: the box's 16/26px text, 26px corners however tall, 8px in, scrolling past a quarter of the window in whole lines", async ({
-  page,
-}) => {
+test("chat box, as measured: text size, corners and cap", async ({ page }) => {
+  // ChatGPT, as measured: the box's 16/26px text, 26px corners however tall, 8px in, scrolling past a quarter of the window in whole lines
   const { scene, box } = await chatgpt(page);
   const composer = scene.locator("[data-slot=message-composer]");
   expect(await css(box, ["font-family", "font-size", "line-height", "max-height"])).toEqual({
@@ -196,7 +201,8 @@ test("ChatGPT, as measured: the box's 16/26px text, 26px corners however tall, 8
   await expect(composer).toHaveCSS("border-radius", "26px");
 });
 
-test("ChatGPT, as measured: stacked, the text scrolls to 18px from the box's edge and ends 58px from it, clear of ⤢ in its corner", async ({ page }) => {
+test("chat box, as measured: stacked text clears ⤢", async ({ page }) => {
+  // ChatGPT, as measured: stacked, the text scrolls to 18px from the box's edge and ends 58px from it, clear of ⤢ in its corner
   const { scene, box } = await chatgpt(page);
   const composer = scene.locator("[data-slot=message-composer]");
   await page.keyboard.type("```");
@@ -223,15 +229,15 @@ test("ChatGPT, as measured: stacked, the text scrolls to 18px from the box's edg
   await expect.poll(async () => (await composer.boundingBox())!.height).toBe(127);
 });
 
-test("ChatGPT, as measured: the text's cap is a quarter of the window in whole lines, 182px at 807px tall", async ({ page }) => {
+test("chat box, as measured: the text's cap is window/4", async ({ page }) => {
+  // ChatGPT, as measured: the text's cap is a quarter of the window in whole lines, 182px at 807px tall
   await page.setViewportSize({ width: 1280, height: 807 });
   const { box } = await chatgpt(page);
   await expect(box).toHaveCSS("max-height", "182px");
 });
 
-test("ChatGPT, as measured: each list level 32px in, a disc or a number at every level; a to-do's 13px box 0.25em in, 8px before its text, left as it is when done", async ({
-  page,
-}) => {
+test("chat box, as measured: list levels and to-do boxes", async ({ page }) => {
+  // ChatGPT, as measured: each list level 32px in, a disc or a number at every level; a to-do's 13px box 0.25em in, 8px before its text, left as it is when done
   await page.goto("/gallery/#chatgpt");
   const nested = await listLayout(page.getByLabel("ChatGPT nested lists"));
   expect(nested.items.map(({ text, x }) => `${text} ${x}`)).toEqual([

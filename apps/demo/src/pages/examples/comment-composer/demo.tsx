@@ -2,7 +2,7 @@ import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { openCompletionWith } from "@editor-components/autocomplete";
-import { composer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { type BlockType, blockType } from "@editor-components/extensions/block-types";
@@ -42,11 +42,17 @@ const notionCommentCommands: BlockType[] = [
 const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);
 
 /** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
-const linearComment = () => union(composer(), sendOnModEnter(), newLineOnEnter(), message());
+const linearComment = () => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
 const notionComment = () =>
-  union(composer(), sendOnEnter(), newLineOnShiftEnter(), message({ blocks: [] }), ...notionCommentCommands.map((type) => blockType.of(type)));
+  union(
+    composer(),
+    composer.sendOnEnter(),
+    composer.newLineOnShiftEnter(),
+    message({ blocks: [] }),
+    ...notionCommentCommands.map((type) => blockType.of(type)),
+  );
 
 interface Comment {
   id: number;

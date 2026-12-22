@@ -26,7 +26,8 @@ const carets = (dom: HTMLElement) =>
     idle: caret.hasAttribute("data-idle"),
   }));
 
-test("a caret with a name and color for each person, and their selection highlighted; the document is untouched", () => {
+test("each person gets a named caret and selection highlight", () => {
+  // a caret with a name and color for each person, and their selection highlighted; the document is untouched
   const { view, run } = editor("<p>Hello world</p>");
   const before = view.state.doc;
   run(
@@ -64,7 +65,8 @@ test("cursors move with an edit made before them", () => {
   expect(view.posAtDOM(view.dom.querySelector("[data-slot=collaborator-caret]")!, 0)).toBe(16);
 });
 
-test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) moves cursors only where it changed", () => {
+test("whole-document replacement moves cursors only where changed", () => {
+  // a binding that replaces the whole document on a remote keystroke (y-prosemirror) moves cursors only where it changed
   const { view, run } = editor("<p>Hello world</p><p>again</p>");
   run(
     setCollaborators([
@@ -83,7 +85,7 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
   expect([...view.dom.querySelectorAll("[data-slot=collaborator-caret]")].map((caret) => view.posAtDOM(caret, 0))).toEqual([16, 20]);
 });
 
-test("a name hides after its person stops moving, and shows again when they move", () => {
+test("a name hides when its person rests and shows when they move", () => {
   const { view, run } = editor("<p>Hello world</p>", 1000);
   run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
   expect(carets(view.dom)[0]!.idle).toBe(false);
@@ -102,7 +104,8 @@ test("a name hides after its person stops moving, and shows again when they move
   expect(carets(view.dom)[0]!.idle).toBe(true);
 });
 
-test("drawing a caret only reads who is idle: the timers start where the plugin hears of a move, and marking searches nothing", () => {
+test("drawing a caret reads idleness without searching", () => {
+  // drawing a caret only reads who is idle: the timers start where the plugin hears of a move, and marking searches nothing
   const { view, run, type, select } = editor("<p>Hello world</p>", 1000);
   run(setCollaborators([{ ...ada, anchor: 7, head: 7 }]));
   expect(vi.getTimerCount()).toBe(1);
@@ -117,7 +120,8 @@ test("drawing a caret only reads who is idle: the timers start where the plugin 
   expect(carets(view.dom)[0]!.idle).toBe(true);
 });
 
-test("two editors made from one extension each keep their own timers: destroying one leaves the other's names hiding", () => {
+test("two editors keep their own idle timers", () => {
+  // two editors made from one extension each keep their own timers: destroying one leaves the other's names hiding
   const extension = union(basicSetup(), collaborationCursors({ idleAfter: 1000 }));
   const a = setup(extension, "<p>Hello world</p>");
   const b = (current = setup(extension, "<p>Hello world</p>"));
@@ -129,7 +133,7 @@ test("two editors made from one extension each keep their own timers: destroying
   expect(carets(b.view.dom)[0]!.idle).toBe(true);
 });
 
-test("positions past the end are clamped, and a person who leaves takes their caret", () => {
+test("past-end positions clamp; a leaving person takes their caret", () => {
   const { view, run } = editor("<p>Hi</p>");
   run(
     setCollaborators([
@@ -148,7 +152,8 @@ test("setCollaborators needs the extension", () => {
   expect(collaboratorsOf(plain.view.state)).toBeNull();
 });
 
-test("an edit that moves a cursor along doesn't show the name: only a cursor its person moves does", () => {
+test("a cursor moved by an edit doesn't show its name", () => {
+  // an edit that moves a cursor along doesn't show the name: only a cursor its person moves does
   const { view, run, select, type } = editor("<p>Hello world</p>", 1000);
   run(setCollaborators([{ ...ada, anchor: 7, head: 7 }]));
   vi.advanceTimersByTime(1000);
@@ -160,7 +165,8 @@ test("an edit that moves a cursor along doesn't show the name: only a cursor its
   expect(carets(view.dom)[0]!.idle).toBe(false);
 });
 
-test("two editors from one extension each have their own activity: a person moving in one shows their name there alone", () => {
+test("two editors keep their own activity", () => {
+  // two editors from one extension each have their own activity: a person moving in one shows their name there alone
   const extension = union(basicSetup(), collaborationCursors({ idleAfter: 1000 }));
   const a = setup(extension, "<p>Hello world</p>");
   const b = (current = setup(extension, "<p>Hello world</p>"));

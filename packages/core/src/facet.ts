@@ -11,9 +11,13 @@ import type { Compartment, ConfigurationOutput } from "./config";
 /** A precedence, `Prec.lowest` (0) to `Prec.highest` (4). */
 type Level = 0 | 1 | 2 | 3 | 4;
 
-/** What an extension is made with: the editor's schema and its facets' values. */
+/** What a plugin, a keymap or an input rule made for each editor is made with: the editor's schema. */
 export interface ExtensionContext {
   schema: Schema;
+}
+
+/** What a computed input (`facet.compute`) is made with: the schema, and the values of the facets it depends on. */
+export interface ComputeContext extends ExtensionContext {
   facet<I, O>(facet: Facet<I, O>): O;
 }
 
@@ -25,7 +29,16 @@ export interface Extension {
 /** An input to a facet, the unit an extension is made of. */
 export interface Part {
   readonly facet: Facet<unknown, unknown>;
+  /** The input, or for a computed one the function that computes it. */
   readonly value: unknown;
+  /** How a computed input is made (`facet.compute`): from the values of `deps`. */
+  readonly computed?: Computed | undefined;
+}
+
+/** How a computed input is made: `get`, from the values of the facets in `deps`. */
+export interface Computed {
+  readonly deps: readonly Facet<never, unknown>[];
+  readonly get: (ctx: ComputeContext) => unknown;
 }
 
 /** An extension's contents, kept in a WeakMap so its type stays opaque. */
@@ -84,10 +97,15 @@ export const Prec = {
 export interface FacetConfig<I, O> {
   /** The facet's value from its inputs, highest precedence first. Defaults to the array of inputs. */
   combine?(inputs: readonly I[]): O;
-  /** An extension added, once, to any editor that has an input to this facet. */
-  enables?: Extension | undefined;
+  /**
+   * An extension added, once, to any editor that has an input to this facet. A function is given the
+   * facet, for an extension computed from it: `enables: (self) => plugins.compute([self], …)`.
+   */
+  enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
   /** Shown in errors in place of an anonymous facet. */
   name?: string | undefined;
+  /** Whether its inputs are all given as they are, never computed (`compute`): a facet the schema is made from. */
+  static?: boolean | undefined;
 }
 
 let facetCount = 0;
@@ -95,6 +113,7 @@ let facetCount = 0;
 /** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facetValue`. */
 export class Facet<I, O = readonly I[]> {
   private fallback: { value: O } | undefined;
+  private enabled: Extension | undefined;
 
   private constructor(
     /** @internal */
@@ -120,9 +139,29 @@ export class Facet<I, O = readonly I[]> {
 
   /** An extension that adds `value` to the facet. */
   of(value: I): Extension {
-    const input = makeExtension({ parts: [{ facet: this, value }], children: null, level: undefined });
+    return this.input({ facet: this, value });
+  }
+
+  /**
+   * An extension that adds an input computed from the values of the facets in `deps`, as
+   * CodeMirror's `facet.compute`: `get` reads them with `ctx.facet`. It is computed when the
+   * configuration is resolved, and again when a compartment changes the inputs of one of `deps`.
+   */
+  compute(deps: readonly Facet<never, unknown>[], get: (ctx: ComputeContext) => I): Extension {
+    if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't be computed.`);
+    return this.input({ facet: this, value: get, computed: { deps, get } });
+  }
+
+  private input(part: Part): Extension {
+    const input = makeExtension({ parts: [part], children: null, level: undefined });
     const { enables } = this.config;
-    return enables ? makeExtension({ parts: null, children: [input, enables], level: undefined }) : input;
+    if (!enables) return input;
+    this.enabled ??= typeof enables === "function" ? enables(this) : enables;
+    return makeExtension({ parts: null, children: [input, this.enabled], level: undefined });
+  }
+
+  toString(): string {
+    return `Facet:${this.name}`;
   }
 }
 
@@ -273,6 +312,51 @@ export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
 
 /** Keys and their commands. A key bound to `null` is taken from every lower keymap. */
 export type KeyBindings = Readonly<Record<string, Command | null>>;
+
+/**
+ * Each facet's value from `groups`, its inputs, computing those `facet.compute` added; the facets in
+ * `made` keep their inputs as given, since the configuration makes those (plugins, keymaps, rules)
+ * itself, part by part.
+ */
+export function facetValues(
+  schema: Schema,
+  groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>,
+  made: ReadonlySet<Facet<unknown, unknown>>,
+): Map<Facet<unknown, unknown>, unknown> {
+  const values = new Map<Facet<unknown, unknown>, unknown>();
+  const computing = new Set<Facet<unknown, unknown>>();
+  const valueIn = (facet: Facet<unknown, unknown>): unknown => {
+    const list = groups.get(facet);
+    if (!list) return facet.default;
+    if (values.has(facet)) return values.get(facet);
+    if (computing.has(facet)) throw editorError("core/facet-cycle", `${facet.name} is computed from itself.`);
+    computing.add(facet);
+    const inputs = list.map((part) => (part.computed && !made.has(facet) ? computeInput(part.computed, schema, valueIn) : part.value));
+    const value = facet.combine(inputs);
+    computing.delete(facet);
+    values.set(facet, value);
+    return value;
+  };
+  for (const facet of groups.keys()) valueIn(facet);
+  return values;
+}
+
+/** A computed input, made with `valueIn` reading the facets it depends on. */
+export const computeInput = ({ deps, get }: Computed, schema: Schema, valueIn: (facet: Facet<unknown, unknown>) => unknown): unknown =>
+  get(computeContext(deps, schema, valueIn));
+
+/** What a computed input with dependencies `deps` is made with. Reading a facet not among them throws. */
+export function computeContext(deps: readonly Facet<never, unknown>[], schema: Schema, valueIn: (facet: Facet<unknown, unknown>) => unknown): ComputeContext {
+  return {
+    schema,
+    facet: <I, O>(facet: Facet<I, O>): O => {
+      const f: Facet<unknown, unknown> = facet;
+      if (!deps.some((dep) => dep === facet))
+        throw editorError("core/undeclared-facet", `A computed input read ${f.name}, which isn't among its dependencies.`);
+      return outputOf(facet, valueIn(f));
+    },
+  };
+}
 
 /** Keymaps, highest precedence first: `keymap.of({ "Mod-b": toggleMark("bold") })`. */
 export const keymap = Facet.define<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });

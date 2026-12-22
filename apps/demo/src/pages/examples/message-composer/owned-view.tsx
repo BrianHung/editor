@@ -1,4 +1,4 @@
-import { composer, type SentMessage, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState, union } from "@editor-components/core";
 import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
@@ -21,7 +21,7 @@ function Sent({ messages }: { messages: string[] }) {
 }
 
 /** An issue's description: ⌘Enter saves, Enter starts a line; lists, quotes and code. */
-const description = union(composer(), sendOnModEnter(), newLineOnEnter(), message());
+const description = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 /** Hands the view react-prosemirror mounted up to the app that owns it. */
 function ViewOut({ onView }: { onView: (view: EditorView | null) => void }) {

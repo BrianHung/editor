@@ -51,7 +51,8 @@ async function peers(content: string) {
 
 const anchors = (view: EditorView) => commentsOf(view.state).comments.map((c) => `${c.from}-${c.to} ${view.state.doc.textBetween(c.from, c.to)}`);
 
-test("with y-prosemirror, Yjs's undo after a peer's edit puts a comment's cut text back inside it", async () => {
+test("Yjs undo after a peer edit restores cut comment text", async () => {
+  // with y-prosemirror, Yjs's undo after a peer's edit puts a comment's cut text back inside it
   const { ada, bob } = await peers("<p>xx abc abc yy</p>");
   // The comment covers the second "abc"; Ada deletes its start, then Bob types an "abc" before it.
   addComment("c", { from: 8, to: 11 })(ada.state, ada.dispatch);

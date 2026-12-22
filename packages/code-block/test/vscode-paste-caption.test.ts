@@ -5,7 +5,8 @@ import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { setCodeCaption } from "../src";
 
-test("code copied from VS Code and pasted in a code block's caption doesn't split the figure", () => {
+test("code pasted in a caption doesn't split the figure", () => {
+  // code copied from VS Code and pasted in a code block's caption doesn't split the figure
   const { view, destroy } = setup(basicSetup(), "<pre><code>x</code></pre><p>end</p>");
   setCodeCaption("note", 0)(view.state, view.dispatch);
   const captionStart = 1 + view.state.doc.firstChild!.firstChild!.nodeSize + 1;

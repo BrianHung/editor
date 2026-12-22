@@ -7,7 +7,7 @@ import { setCodeCaption } from "../src";
 
 // `pasteOneLine` reads the slice's text with `textBetween` and no leaf text, so a hard break
 // (Shift+Enter in a paragraph) reads as nothing and its words run together.
-test("a paragraph with a hard break pasted in a caption keeps its words apart", () => {
+test("a hard break pasted in a caption keeps words apart", () => {
   const { view, destroy } = setup(basicSetup(), "<pre><code>x</code></pre><p>one<br>two</p>");
   setCodeCaption("", 0)(view.state, view.dispatch);
   const figure = view.state.doc.firstChild!;

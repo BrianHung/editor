@@ -49,7 +49,7 @@ Sources are a facet, so any extension can add one: `completionSource.of(people)`
 
 A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`), `apply` (a string, or a function given the view and the range) and a `submenu`. Extend `Completion` with fields of your own for the view: an icon, an avatar, a shortcut.
 
-The list ranks options with `matchLabel(label, query)`: a prefix first, then the start of a later word, then anywhere, then the query's letters at word starts. A keyword matches by `matchKeyword(keyword, query)`, only from the start of a word, so an alias the reader never sees doesn't match inside a word. A source that filters its own options (`filter: false`) can rank with them too.
+The list ranks options with `autocompletion.matchLabel(label, query)`: a prefix first, then the start of a later word, then anywhere, then the query's letters at word starts. A keyword matches by `autocompletion.matchKeyword(keyword, query)`, only from the start of a word, so an alias the reader never sees doesn't match inside a word. A source that filters its own options (`filter: false`) can rank with them too.
 
 ## Submenus
 
@@ -63,7 +63,7 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 ## Keys
 
-| Key | `completionKeys.` | |
+| Key | `autocompletion.keys.` | |
 |---|---|---|
 | ↑ ↓, Page Up, Page Down | `next`, `previous`, `nextPage`, `previousPage` | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one; in a grid they move a row |
 | ← → | `left`, `right` | In a grid (`columns` over 1), move the highlight an option; with `submenuKeys`, → opens the highlighted option's submenu and ← goes back from one; otherwise they move the caret. In right-to-left text the sides swap: ← is the next option and opens a submenu |
@@ -72,11 +72,11 @@ One query per source is in flight at a time. While it is, the last options stay 
 | Escape | `close` | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
 | ⌃Space | `start` | Ask the sources where the cursor is |
 
-The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.keys(["Mod-Enter"])`, or take it off with `.keys([])`, and its key goes on to the editor; `Command.keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
+The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `autocompletion.keys.pick.keys(["Mod-Enter"])`, or take it off with `.keys([])`, and its key goes on to the editor; `Command.keysOf(state, autocompletion.keys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
 
 A list laid out as a grid, such as emoji twelve to a row, says how many options a row holds (`Autocomplete.List`'s `columns`, or `setCompletionList(id, { columns: 12 })`), and the keys above move through it: ↑ ↓ a row, stopping at the edges, ← → an option. It is then a `grid`, as the APG's grid popup of a combobox: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
 
-A list that moves its own highlight, such as emoji-components' picker grid, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletionAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `completionOptionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
+A list that moves its own highlight, such as emoji-components' picker grid, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletionAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `autocompletion.optionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
 
 ## State
 
@@ -113,7 +113,7 @@ The unstyled parts are `Autocomplete.Root`, `List`, `Group` (named by its `Group
 
 The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `autocompletion({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
 
-```tsx
+```tsx fragment
 const list = useAutocomplete<Block>();
 <Popover.Root open={list.open}>
   <Popover.Positioner anchor={list.anchor} side="bottom" align="start">
@@ -143,5 +143,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `completionOptionId`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `autocompletion.keys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `autocompletion.optionId`, `autocompleteOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
 | `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

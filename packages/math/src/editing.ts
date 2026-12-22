@@ -46,6 +46,7 @@ interface PluginState {
 
 /** Opens an equation in a popover, or with `null` closes it. */
 export const setOpen = Effect.define<Open | null>({
+  name: "setOpen",
   map: (open, mapping) => {
     if (!open) return null;
     const pos = mapPos(open.pos, mapping);
@@ -66,7 +67,7 @@ const modes = new WeakMap<Plugin, MathEditMode>();
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */
-export const mathOpened = Effect.define<number>({ map: mapPos });
+export const mathOpened = Effect.define<number>({ name: "mathOpened", map: mapPos });
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";

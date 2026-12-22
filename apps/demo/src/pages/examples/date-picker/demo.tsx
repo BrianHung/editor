@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
-import { type DateValue, dateMentionAttrs, toISODate } from "@editor-components/mentions/dates";
+import { type DateValue, dateMentions as dateParts } from "@editor-components/mentions/dates";
 import { dateMentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -15,13 +15,13 @@ const line = (text: string, value: string | DateValue) => ({
   type: "paragraph",
   content: [
     { type: "text", text },
-    { type: "mention", attrs: dateMentionAttrs(value) },
+    { type: "mention", attrs: dateParts.attrsFor(value) },
     { type: "text", text: "." },
   ],
 });
 
-const today = toISODate(new Date());
-const inThreeDays = toISODate(new Date(Date.now() + 3 * 86_400_000));
+const today = dateParts.toISO(new Date());
+const inThreeDays = dateParts.toISO(new Date(Date.now() + 3 * 86_400_000));
 const content = {
   type: "doc",
   content: [

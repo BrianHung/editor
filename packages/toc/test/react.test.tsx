@@ -30,7 +30,7 @@ async function mount(content: string, ext = extension) {
 
 const links = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[data-slot=toc-link]")];
 
-test("the block lists the headings as links, indented by depth, and follows edits", async () => {
+test("lists headings as indented links that follow edits", async () => {
   const { container, getByRole } = await mount("<nav data-node='table_of_contents'></nav><h2>Goals</h2><h3>Detail</h3><p>Body</p>");
   expect(getByRole("navigation", { name: "Table of contents" })).toBeTruthy();
   // Each link's words in a span of their own, which styles.css indents and underlines.
@@ -44,7 +44,7 @@ test("the block lists the headings as links, indented by depth, and follows edit
   expect(links(container)[0]!.textContent).toBe("Our Goals");
 });
 
-test("clicking a link scrolls to its heading and marks it, without selecting the block", async () => {
+test("clicking a link scrolls to and marks its heading", async () => {
   const scroll = vi.fn();
   window.scrollBy = scroll as typeof window.scrollBy;
   const { container } = await mount("<nav data-node='table_of_contents'></nav><p>Intro</p><h1>Plan</h1>");
@@ -63,7 +63,8 @@ test("with no headings it says how to make one", async () => {
   expect(container.querySelector("[data-slot=toc-empty]")?.textContent).toBe("Add headings to create a table of contents.");
 });
 
-test("a filter leaves headings out of the list, and keeps it the same array while typing", async () => {
+test("a filter drops headings and keeps the array stable", async () => {
+  // a filter leaves headings out of the list, and keeps it the same array while typing
   const titled = union(basicSetup(), tableOfContents({ filter: (heading) => heading.level > 1 }));
   const { container } = await mount("<h1>Title</h1><nav data-node='table_of_contents'></nav><h2>Goals</h2><p>Body</p>", titled);
   expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--editor-toc-depth")])).toEqual([["Goals", "0"]]);

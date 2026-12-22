@@ -12,11 +12,6 @@ const paletteResolver =
     return entry === undefined ? undefined : typeof entry === "string" ? entry : entry[scheme];
   };
 
-/**
- * A serializer that writes colors with their values inline, for HTML read outside the editor (an
- * email, a feed): `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
- * Give it a palette and a scheme, or a resolver of your own.
- */
 export function colorSerializer(schema: Schema, colors: ColorResolver | { palette: Palette; scheme: "light" | "dark" }): DOMSerializer {
   const resolve = typeof colors === "function" ? colors : paletteResolver(colors.palette, colors.scheme);
   const base = DOMSerializer.fromSchema(schema);

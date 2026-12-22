@@ -47,9 +47,13 @@ y-prosemirror throws where a node selection's node was deleted by another peer, 
 `loroSync({ doc })` is loro-prosemirror's `LoroSyncPlugin`. `loroCursors` is its `LoroEphemeralCursorPlugin`, drawing this package's caret and selection, with the `CursorEphemeralStore` your network syncs:
 
 ```ts
+import { union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { loroCursors, loroSync } from "@editor-components/collaboration/loro";
-import { CursorEphemeralStore } from "loro-prosemirror";
+import { LoroDoc } from "loro-crdt";
+import { CursorEphemeralStore, type LoroDocType } from "loro-prosemirror";
 
+const doc: LoroDocType = new LoroDoc();
 const store = new CursorEphemeralStore(doc.peerIdStr);
 const extension = union(
   basicSetup(),
@@ -65,6 +69,7 @@ A change kept out of the history (`skipHistory`: an upload's address, a link's t
 `automergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, its adapter pointed at the editor's own node and mark types. The plugin marks nothing on what it dispatches, so it is handed the handle through one that notes when it applies another peer's change. It draws several changes that arrive together wrong, or throws on them (docs/upstream/automerge-prosemirror-batches.md), so each peer's change it draws is checked against the document the replica holds, and the blocks that differ replaced with the replica's. `automergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's, with the same handle, path and schema adapter:
 
 ```ts
+import { union } from "@editor-components/core";
 import { Presence } from "@automerge/automerge-repo";
 import { automergeCursors, automergeSync } from "@editor-components/collaboration/automerge";
 
@@ -86,6 +91,8 @@ Loro and Automerge have no counterpart to `yjsPositions`: the positions other pa
 With another binding, or your own presence, give the core people with positions in the current document:
 
 ```ts
+import { union } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
 import { collaborationCursors, setCollaborators } from "@editor-components/collaboration";
 
 const extension = union(basicSetup(), collaborationCursors());
@@ -104,7 +111,7 @@ setCollaborators([
 
 `useCollaborators()`, from `@editor-components/collaboration/react`, gives the same list in a component and re-renders only when someone arrives, leaves or changes their name or color:
 
-```tsx
+```tsx fragment
 function Avatars() {
   return useCollaborators().map((c) => <span key={c.id} title={c.name} style={{ background: c.color }} />);
 }

@@ -21,7 +21,7 @@ const content =
   '<pre><code>const a = "x";\nlet b = 2;</code></pre><p>plain</p><pre data-language="python"><code>def f():\n  return "s"</code></pre><pre><code>nothing here</code></pre>';
 const pieces = ['"', "/*", "*/", "\n", "x", " ", "//", "def", "const", "#", "'", "\n  ", "`"];
 
-test("random multi-step edits with a guessed language match a fresh highlight", () => {
+test("random edits with a guessed language match a fresh highlight", () => {
   let seed = 19;
   const rand = (n: number) => ((seed = (seed * 1103515245 + 12345) % 2147483648), seed % n);
   for (let run = 0; run < 150; run++) {

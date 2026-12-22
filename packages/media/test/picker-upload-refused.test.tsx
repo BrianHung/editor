@@ -18,7 +18,8 @@ function Probe() {
   return null;
 }
 
-test("the picker's upload of a file the block refuses changes nothing: its attributes go in only with the file", async () => {
+test("a refused picker upload changes nothing", async () => {
+  // the picker's upload of a file the block refuses changes nothing: its attributes go in only with the file
   render(
     <Editor.Root
       extension={union(basicSetup(), image())}

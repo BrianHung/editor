@@ -281,7 +281,8 @@ function states({ base }: Page): [string, EditorState][] {
 
 const lists = (["row", "column"] as const).flatMap((axis) => [0, 1].map((index) => ({ axis, index })));
 
-test.each(pages)("the page with $name holds every node type, a comment, a suggestion, a file and a pasted link", (page) => {
+test.each(pages)("the page with $name holds every node type", (page) => {
+  // the page with $name holds every node type, a comment, a suggestion, a file and a pasted link
   const seen = new Set<string>();
   page.base.doc.descendants((node) => void seen.add(node.type.name));
   expect(Object.keys(page.base.schema.nodes).filter((name) => name !== "doc" && !seen.has(name))).toEqual([]);
@@ -476,7 +477,8 @@ function watched(state: EditorState) {
   };
 }
 
-test("every command the repo exports, asked without dispatch, with a view or none, only answers", async () => {
+test("every exported command only answers without dispatch", async () => {
+  // every command the repo exports, asked without dispatch, with a view or none, only answers
   const values: [string, Command][] = [];
   const creators: string[] = [];
   const missing: string[] = [];

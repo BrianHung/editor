@@ -10,7 +10,7 @@ afterEach(() => current?.destroy());
 // ⌘F looks for the selected text. With regular expressions on, the text goes in as a pattern
 // unescaped, so the selection it was asked to find isn't found: `a+b` matches "ab", and `f(x)`
 // doesn't compile.
-test("⌘F with regular expressions on finds the selected text itself", () => {
+test("⌘F with regular expressions finds the selection literally", () => {
   current = setup(union(basicSetup(), find()), "<p>ab a+b f(x)</p>");
   const { view, run, select } = current;
   run(setFindQuery("", { regex: true }));

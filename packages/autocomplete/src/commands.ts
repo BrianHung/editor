@@ -132,10 +132,6 @@ export const closeCompletionSubmenu: Command = (state, dispatch) => {
   return true;
 };
 
-/**
- * The id of the option at `index` in `list`, in the listbox `id`: `${id}-${index}`, with the
- * indexes of the open submenus' options before it (`${id}-3-0`), so each list's options have their own.
- */
 export const completionOptionId = (id: string, list: Pick<AutocompleteState, "path">, index: number) => [id, ...list.path, index].join("-");
 
 /** Options for `setCompletionList`. */

@@ -3,7 +3,6 @@
 /** The typeface a page's text is set in. */
 export type PageFont = "default" | "serif" | "mono";
 
-/** Every `PageFont`, in the order a menu offers them. */
 export const pageFonts: readonly PageFont[] = ["default", "serif", "mono"];
 
 /**

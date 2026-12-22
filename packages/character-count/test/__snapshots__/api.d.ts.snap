@@ -22,6 +22,9 @@ interface CharacterCountState extends CharacterCount {
 }
 declare function characterCountOf(state: EditorState): CharacterCountState;
 declare function characterCount(options?: CharacterCountOptions): Extension;
+declare namespace characterCount {
+    var countText: typeof countText;
+}
 export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCount, characterCountOf, countText, selectionCountOf };
 
 // ./react

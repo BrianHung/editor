@@ -3,7 +3,8 @@ import { scrollerOf } from "@editor-components/extensions/scroller";
 
 afterEach(() => void document.body.replaceChildren());
 
-test("scrollerOf finds the nearest box that scrolls up and down; with scrolling, only one with more to show", () => {
+test("scrollerOf finds the nearest vertical scroller", () => {
+  // scrollerOf finds the nearest box that scrolls up and down; with scrolling, only one with more to show
   document.body.innerHTML = '<div id="outer" style="overflow-y: auto"><div id="inner" style="overflow-y: hidden"><p id="text">x</p></div></div>';
   const text = document.getElementById("text")!;
   const outer = document.getElementById("outer")!;

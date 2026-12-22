@@ -55,23 +55,23 @@ export interface Answer {
 }
 
 /** Ask every source, as ⌃Space does. */
-export const startEffect = Effect.define<null>();
+export const startEffect = Effect.define<null>({ name: "startEffect" });
 /** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
-export const closeEffect = Effect.define<boolean>();
+export const closeEffect = Effect.define<boolean>({ name: "closeEffect" });
 /** Highlight the option at an index. */
-export const highlightEffect = Effect.define<number>();
+export const highlightEffect = Effect.define<number>({ name: "highlightEffect" });
 /** Show the submenu of the option at an index, or go back from one (null). */
-export const submenuEffect = Effect.define<number | null>();
+export const submenuEffect = Effect.define<number | null>({ name: "submenuEffect" });
 /** Name the list on screen. */
-export const listEffect = Effect.define<List>();
+export const listEffect = Effect.define<List>({ name: "listEffect" });
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
-export const listGoneEffect = Effect.define<string | null>();
+export const listGoneEffect = Effect.define<string | null>({ name: "listGoneEffect" });
 /** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
-export const pickedEffect = Effect.define<true>();
+export const pickedEffect = Effect.define<true>({ name: "pickedEffect" });
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
-export const holdEffect = Effect.define<boolean>();
+export const holdEffect = Effect.define<boolean>({ name: "holdEffect" });
 /** Sources' answers to their requests. */
-export const answerEffect = Effect.define<readonly Answer[]>();
+export const answerEffect = Effect.define<readonly Answer[]>({ name: "answerEffect" });
 
 export const key = new PluginKey<PluginState>("autocomplete");
 

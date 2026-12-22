@@ -2,7 +2,7 @@ import { type Command, Effect, Facet, facetValue, isEditable, plugins, Prec } fr
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, isInCode, skipHistory } from "@editor-components/core/internal";
 
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { canMarkAt } from "../utils/marks";
 import { isSafeURL } from "./url";
@@ -26,7 +26,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = Effect.define<PastedLink>();
+const pasted = Effect.define<PastedLink>({ name: "pasted" });
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
@@ -112,5 +112,5 @@ export const pasteLinkAs =
       return true;
     }
     const choice = facetValue(state, pasteLinkChoice).find((c) => c.kind === kind);
-    return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(closeHistory(tr))));
+    return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(history.isolate(tr))));
   };

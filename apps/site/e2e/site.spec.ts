@@ -8,7 +8,7 @@ const meta: string[] = JSON.parse(readFileSync(new URL("../content/meta.json", i
 const pages = meta.filter((item) => !item.startsWith("---") && !item.startsWith("["));
 
 for (const path of pages) {
-  test(`/${path}/ renders its heading and demos, and /${path}.md is its Markdown`, async ({ page, request }) => {
+  test(`/${path}/ renders, and /${path}.md is Markdown`, async ({ page, request }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`/${path}/`);
@@ -24,13 +24,14 @@ for (const path of pages) {
   });
 }
 
-test("a demo's View Code is the example's file from editor-components", async ({ page }) => {
+test("View Code shows the example's file", async ({ page }) => {
   await page.goto("/docs/table/");
   await expect(page.locator("[data-slot=preview] [contenteditable]").first()).toBeVisible();
   await expect(page.getByText("export function TableDemo()").first()).toBeAttached();
 });
 
-test("the home page shows each look from editor-components, the chat apps mid-conversation", async ({ page }) => {
+test("the home page shows each look", async ({ page }) => {
+  // the home page shows each look from editor-components, the chat apps mid-conversation
   await page.goto("/");
   for (const look of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
     await page.getByRole("tab", { name: look, exact: true }).click();
@@ -48,7 +49,8 @@ test("the home page shows each look from editor-components, the chat apps mid-co
   await expect(page.getByRole("tab", { name: "New chat" })).toHaveCount(0);
 });
 
-test("there is no footer, and the sidebar reaches the window's bottom at the end of a long page", async ({ page }) => {
+test("no footer; the sidebar reaches the window's bottom", async ({ page }) => {
+  // there is no footer, and the sidebar reaches the window's bottom at the end of a long page
   await page.setViewportSize({ width: 1440, height: 1211 });
   await page.goto("/docs/table/");
   await expect(page.locator("footer")).toHaveCount(0);

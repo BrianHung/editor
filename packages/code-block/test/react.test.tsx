@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import { toggleCodeCaptionAt } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
@@ -37,7 +37,8 @@ async function mount(content = '<pre data-language="ts"><code>let a = 1</code></
   await act(async () => {});
 }
 
-test("the language button opens the menu at itself; pick sets the language and hears it; close closes", async () => {
+test("the language button opens, picks and closes the menu", async () => {
+  // the language button opens the menu at itself; pick sets the language and hears it; close closes
   await mount();
   expect(menu.open).toBe(false);
   const button = screen.getByRole("button", { name: "Language: TypeScript" });
@@ -61,7 +62,8 @@ test("the language button opens the menu at itself; pick sets the language and h
   expect(menu.languages[0]!.id).toBe("zig");
 });
 
-test("a caption is the figure's figcaption, with a placeholder while empty, and the header's toggle goes to it", async () => {
+test("a caption renders as figcaption with a placeholder", async () => {
+  // a caption is the figure's figcaption, with a placeholder while empty, and the header's toggle goes to it
   await mount('<pre data-language="ts"><code>a</code></pre>');
   expect(document.querySelector("figcaption")).toBeNull();
   await act(async () => void toggleCodeCaptionAt(0)(view.state, view.dispatch));
@@ -80,7 +82,8 @@ test("a caption is the figure's figcaption, with a placeholder while empty, and 
   expect(state.doc.textContent).toBe("a");
 });
 
-test("in a read-only editor the language button is disabled and opens nothing; Copy still works", async () => {
+test("a read-only editor disables the language button", async () => {
+  // in a read-only editor the language button is disabled and opens nothing; Copy still works
   await mount(undefined, false);
   const language = screen.getByRole("button", { name: "Language: TypeScript" });
   expect(language.getAttribute("aria-disabled")).toBe("true");
@@ -89,7 +92,8 @@ test("in a read-only editor the language button is disabled and opens nothing; C
   expect(screen.getByRole("button", { name: "Copy code" }).getAttribute("aria-disabled")).toBe(null);
 });
 
-test("the default header, outside the code, puts the language first and groups Copy and Wrap after it, as icon buttons", async () => {
+test("the default header puts language first, then actions", async () => {
+  // the default header, outside the code, puts the language first and groups Copy and Wrap after it, as icon buttons
   await mount();
   expect(document.querySelector("pre code")!.textContent).toBe("let a = 1");
   const header = document.querySelector("[data-slot=code-header]")!;
@@ -118,7 +122,8 @@ function Header() {
   );
 }
 
-test("a header's parts take a button's props, children and translated names, and run handlers given to them", async () => {
+test("header parts take a button's props, children and phrases", async () => {
+  // a header's parts take a button's props, children and translated names, and run handlers given to them
   clicks.length = 0;
   render(
     <Editor.Root
@@ -142,7 +147,8 @@ test("a header's parts take a button's props, children and translated names, and
   expect(clicks).toEqual(["language", "wrap", "copy"]);
 });
 
-test("with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added", async () => {
+test("lineNumbers draws a gutter that follows the lines", async () => {
+  // with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added
   render(
     <Editor.Root extension={union(basicSetup(), codeBlock.views({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
       <Probe />
@@ -158,7 +164,7 @@ test("with lineNumbers, a gutter numbers each line, outside the code, and keeps 
   expect(view.state.doc.textContent).toBe("a\nb\nc");
 });
 
-test("the views draw a block in an editor whose code blocks have no captions", async () => {
+test("the views draw a block without captions", async () => {
   const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
   const { container } = render(
     <Editor.Root extension={plain} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>

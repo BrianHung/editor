@@ -32,7 +32,8 @@ function Bar() {
   );
 }
 
-test("the find bar: typing finds, Enter and Shift-Enter move, options toggle, Escape gives the text focus", async () => {
+test("the find bar's keys, options and Escape", async () => {
+  // the find bar: typing finds, Enter and Shift-Enter move, options toggle, Escape gives the text focus
   render(
     <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>Tea, tea and more TEA</p>">
       <Probe />
@@ -88,7 +89,7 @@ function Refs() {
   );
 }
 
-test("every part takes a ref to the element it draws, as Base UI's parts do", async () => {
+test("every part forwards a ref to its element", async () => {
   render(
     <Editor.Root extension={union(basicSetup(), find())} defaultContent="<p>Tea</p>">
       <Editor.Content />

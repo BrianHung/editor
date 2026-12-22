@@ -1,7 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
-import { closeHistory, undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { addComment, commentsOf, comments, setComments } from "../src";
@@ -47,7 +48,7 @@ function failures(loading: boolean) {
       const a = at[random(at.length)] ?? 1;
       const b = at[Math.min(at.length - 1, at.indexOf(a) + random(6))] ?? a;
       const kind = random(2);
-      state = state.apply(closeHistory(state.tr).setSelection(TextSelection.create(state.doc, a, b)));
+      state = state.apply(history.isolate(state.tr).setSelection(TextSelection.create(state.doc, a, b)));
       if (kind === 0) state = run(state, splitBlock);
       else state = state.apply(state.tr.insertText("Q"));
       if (loading) state = reload(state);
@@ -66,7 +67,8 @@ function failures(loading: boolean) {
 
 // `same` in comments.ts compares by index: the same anchors in another order count as new, and
 // setComments empties the undo journal, though its doc promises loading after every change costs nothing.
-test("loading the unchanged anchors back in another order doesn't change what undo puts back", () => {
+test("reloading anchors in another order keeps undo's restore", () => {
+  // loading the unchanged anchors back in another order doesn't change what undo puts back
   expect(failures(false)).toEqual([]);
   const loaded = failures(true);
   expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);

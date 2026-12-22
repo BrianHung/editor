@@ -1,4 +1,4 @@
-import { composer, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
@@ -63,7 +63,7 @@ function ActiveThread({
 }: Omit<CommentThreadsProps, "container" | "drafting" | "avatar"> & { avatar: (author: string) => ReactNode }) {
   const { comments, active, setActive } = useComments();
   const container = usePortalContainer();
-  const [reply] = useState(() => union(composer(), sendOnEnter(), newLineOnShiftEnter(), message()));
+  const [reply] = useState(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message()));
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   return (

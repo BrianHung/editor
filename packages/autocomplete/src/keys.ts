@@ -52,11 +52,6 @@ const sideways =
 
 const command = (name: string, keys: readonly string[], fallback: Command): Command.Named => Command.define({ name, keys, prec: Prec.highest, fallback });
 
-/**
- * The open list's keys as named commands, bound above the editor's own as CodeMirror's
- * `completionKeymap` is: `start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`,
- * `left`, `right` (an option in a grid, or into and out of a submenu) and `keepCaret`.
- */
 export const completionKeys = {
   start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),
   next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1, "row"))),

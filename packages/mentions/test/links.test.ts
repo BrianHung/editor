@@ -7,7 +7,7 @@ import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { mentions, type LinkMetadata, mentionAttrsOf, type ResolveLink } from "../src";
+import { mentions, type LinkMetadata, type ResolveLink } from "../src";
 import { linkHost } from "../src/links";
 import { linkMention } from "../src/links";
 
@@ -50,10 +50,11 @@ const URL = "https://prosemirror.net/docs/";
 const page = (resolveLink: ResolveLink) => (current = setup(union(basicSetup(), mentions({ resolveLink })), "<p>See</p>"));
 const mention = (view: EditorView) => {
   const node = view.state.doc.firstChild?.child(1);
-  return node ? mentionAttrsOf(node) : null;
+  return node ? mentions.attrsOf(node) : null;
 };
 
-test("with resolveLink, the paste menu offers Mention: a chip waiting for the page's title, then with its title and icon", async () => {
+test("resolveLink offers Mention: a chip that fills its title", async () => {
+  // with resolveLink, the paste menu offers Mention: a chip waiting for the page's title, then with its title and icon
   const { asked, resolveLink, answer } = resolver();
   const { view, select, run, doc, press } = page(resolveLink);
   select(4);
@@ -80,7 +81,8 @@ test("with resolveLink, the paste menu offers Mention: a chip waiting for the pa
   expect(asked).toEqual([URL]);
 });
 
-test("a failed lookup, or one without a title, shows the address; only https icons are kept", async () => {
+test("failed lookups show the address; only https icons kept", async () => {
+  // a failed lookup, or one without a title, shows the address; only https icons are kept
   const { resolveLink, fail, answer } = resolver();
   const { view, select, run } = page(resolveLink);
   const mentionOf = (url: string) => {
@@ -106,7 +108,7 @@ test("a failed lookup, or one without a title, shows the address; only https ico
   ]);
 });
 
-test("resolveLink may answer at once; without it, nothing offers a mention", async () => {
+test("resolveLink may answer at once; without it no mention", async () => {
   const { view, select, run } = page(() => ({ title: "Docs" }));
   select(4);
   paste(view, URL);
@@ -120,14 +122,14 @@ test("resolveLink may answer at once; without it, nothing offers a mention", asy
   expect(pasteLinkChoicesOf(current.view.state)).toEqual([]);
 });
 
-test("a mention of a page: its attributes, and its host while it waits", () => {
+test("a page mention's attributes and host while waiting", () => {
   expect(linkMention(URL)).toEqual({ id: URL, kind: "link", label: "", url: URL });
   expect(linkMention("javascript:alert(1)")).toBeNull();
   expect(linkHost(URL)).toBe("prosemirror.net");
   expect(linkHost("not a url")).toBe("not a url");
 });
 
-test("a document saved before a title came looks it up when it opens", async () => {
+test("a document saved untitled looks titles up on open", async () => {
   const { view } = (current = setup(
     union(basicSetup(), mentions({ resolveLink: () => ({ title: "Docs" }) })),
     `<p>See<span data-node="mention" data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
@@ -136,7 +138,7 @@ test("a document saved before a title came looks it up when it opens", async () 
   expect(mention(view)?.label).toBe("Docs");
 });
 
-test("a paste of many mentions of pages looks every one up, however many", () => {
+test("pasting many page mentions looks every one up", () => {
   const { asked, resolveLink } = resolver();
   const { view } = page(resolveLink);
   const { mention } = view.state.schema.nodes;
@@ -147,7 +149,8 @@ test("a paste of many mentions of pages looks every one up, however many", () =>
   expect(asked).toEqual(urls);
 });
 
-test("a mention another peer put in is theirs to look up: this peer gets its title with their edit", () => {
+test("a peer's mention is looked up by that peer", () => {
+  // a mention another peer put in is theirs to look up: this peer gets its title with their edit
   const { asked, resolveLink } = resolver();
   const { view } = page(resolveLink);
   const { mention } = view.state.schema.nodes;
@@ -159,7 +162,8 @@ test("a mention another peer put in is theirs to look up: this peer gets its tit
   expect(asked).toEqual([URL]);
 });
 
-test("across a gap in the log, whose changes are unknown, every mention still without a title is looked up", () => {
+test("after a log gap every untitled mention is looked up", () => {
+  // across a gap in the log, whose changes are unknown, every mention still without a title is looked up
   const { asked, resolveLink } = resolver();
   const { view } = page(resolveLink);
   const { mention } = view.state.schema.nodes;
@@ -169,7 +173,8 @@ test("across a gap in the log, whose changes are unknown, every mention still wi
   expect(asked).toEqual([URL]);
 });
 
-test("an untitled link mention's HTML reads back untitled, showing its address; a titled one keeps its title, even one that is its address", () => {
+test("link mention HTML round-trips titled or untitled", () => {
+  // an untitled link mention's HTML reads back untitled, showing its address; a titled one keeps its title, even one that is its address
   const extension = union(basicSetup(), mentions());
   for (const label of ["", "Example", URL]) {
     const node = createState(extension).schema.nodes.mention!.create({ id: URL, kind: "link", label, url: URL });

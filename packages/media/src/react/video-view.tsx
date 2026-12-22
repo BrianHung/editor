@@ -1,4 +1,4 @@
-import { isSafeMediaSrc } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 import { videoAttrsOf } from "#internal";
 import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { forwardRef } from "react";
@@ -16,11 +16,11 @@ function Player() {
   if (block.status === "empty") return <Placeholder>{say("Embed or upload a video")}</Placeholder>;
   return (
     <>
-      {isSafeMediaSrc(block.src, "video") && (
+      {mediaBlock.isSafeSrc(block.src, "video") && (
         // biome-ignore lint/a11y/useMediaCaption: the block's caption is the figure's; captions for speech come with the file.
         <video
           src={block.src}
-          poster={poster && isSafeMediaSrc(poster, "image") ? poster : undefined}
+          poster={poster && mediaBlock.isSafeSrc(poster, "image") ? poster : undefined}
           title={block.preview ? say("Uploading…") : (title ?? undefined)}
           controls
           preload="metadata"

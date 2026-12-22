@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { collabPeers, setup } from "@editor-components/test-utils";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { codeBlockToParagraph, setCodeCaption } from "../src";
@@ -13,12 +13,13 @@ const extension = basicSetup();
 function captioned(caption: string) {
   const t = setup(extension, "<p>x</p><pre><code>a\nb</code></pre>");
   t.run(setCodeCaption(caption, 3));
-  t.view.dispatch(closeHistory(t.view.state.tr));
+  t.view.dispatch(history.isolate(t.view.state.tr));
   t.select(5);
   return t;
 }
 
-test("Backspace at the start of captioned code makes it a paragraph, its caption the next; undo puts the figure back", () => {
+test("Backspace at captioned code's start makes a paragraph", () => {
+  // Backspace at the start of captioned code makes it a paragraph, its caption the next; undo puts the figure back
   const t = captioned("cap");
   const before = t.view.state.doc;
   expect(t.doc()).toBe('doc(paragraph("x"), code_figure(code_block("a\\nb"), code_caption("cap")))');

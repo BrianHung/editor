@@ -76,7 +76,7 @@ One part edits a link at a time. A selection toolbar that turns into the link's 
 
 `useLinkPreview({ delay, closeDelay })` says when to show a card for a link or a mention, and for which. You choose what the card holds.
 
-```tsx
+```tsx fragment
 const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 ```
 

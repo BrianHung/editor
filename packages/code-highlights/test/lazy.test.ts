@@ -36,7 +36,8 @@ function watched(state: EditorState, editable: boolean, hold?: (tr: Transaction)
   return { view, next: () => new Promise<void>((resolve) => waiting.push(resolve)) };
 }
 
-test("Pierre loads the first time a block has a language, once, and again after a failed load", async () => {
+test("Pierre loads once on first language, again after failure", async () => {
+  // Pierre loads the first time a block has a language, once, and again after a failed load
   let fail = true;
   const load = vi.fn(async () => {
     if (fail) throw new Error("offline");
@@ -62,7 +63,8 @@ test("Pierre loads the first time a block has a language, once, and again after 
   view.destroy();
 });
 
-test("with `loadLanguage`, blocks are highlighted from their language alone; an editable editor then loads Pierre, a read-only one never does", async () => {
+test("loadLanguage highlights alone; read-only never loads Pierre", async () => {
+  // with `loadLanguage`, blocks are highlighted from their language alone; an editable editor then loads Pierre, a read-only one never does
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
@@ -108,7 +110,8 @@ function counting() {
 /** Let a microtask run. */
 const tick = () => Promise.resolve();
 
-test("two editors made from one extension each keep their own tokenizers: destroying one leaves the other's", async () => {
+test("two editors keep their own tokenizers", async () => {
+  // two editors made from one extension each keep their own tokenizers: destroying one leaves the other's
   const { count, extension } = counting();
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = () => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
@@ -127,7 +130,8 @@ test("two editors made from one extension each keep their own tokenizers: destro
   expect(count.disposed).toBe(2);
 });
 
-test("the plugin view going frees the tokenizers of the state it drew, never the live state's", async () => {
+test("a destroyed view frees only its own state's tokenizers", async () => {
+  // the plugin view going frees the tokenizers of the state it drew, never the live state's
   const { count, extension } = counting();
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const view = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
@@ -149,7 +153,8 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
   expect(count.disposed).toBe(2);
 });
 
-test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
+test("two languages painted in one transaction both show", async () => {
+  // each of a transaction's effects is read, in order: two languages painted in one transaction both show
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
   const extension = union(basicSetup(), codeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
   const effects: Effect<unknown>[] = [];

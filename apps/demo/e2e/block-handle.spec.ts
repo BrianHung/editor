@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("the handle follows the hovered block and centres on its first line; its menu duplicates the block", async ({ page }) => {
+test("the handle follows the hovered block; its menu duplicates", async ({ page }) => {
+  // the handle follows the hovered block and centres on its first line; its menu duplicates the block
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const options = page.getByRole("button", { name: "Block options" });
@@ -38,7 +39,7 @@ test("the handle follows the hovered block and centres on its first line; its me
   await expect(text).toBeFocused();
 });
 
-test("a block dropped just above the first block or below the last goes first or last", async ({ page }) => {
+test("a block dropped at either end goes first or last", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1600 });
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
@@ -72,7 +73,8 @@ test("a block dropped just above the first block or below the last goes first or
   await expect.poll(async () => (await texts()).at(-1)).toBe(moved);
 });
 
-test("a block dragged by its handle shows a line between blocks where it will land, gone on the drop", async ({ page }) => {
+test("a dragged block shows its drop line until the drop", async ({ page }) => {
+  // a block dragged by its handle shows a line between blocks where it will land, gone on the drop
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const blocks = editor.locator(":scope > :not([data-node=title])");

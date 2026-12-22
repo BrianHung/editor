@@ -3,7 +3,7 @@ import { phrases, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { pageAttrs, pageAttrsOf } from "../src";
@@ -25,7 +25,8 @@ function Header() {
   );
 }
 
-test("a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the phrases given", async () => {
+test("a keyboard cover reposition is one undoable step", async () => {
+  // a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the phrases given
   render(
     <Editor.Root extension={union(basicSetup(), pageAttrs(), phrases.of({ "Cover position": "Position", "$1% from the top": "$1%" }))}>
       <Header />

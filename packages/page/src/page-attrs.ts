@@ -2,7 +2,7 @@ import { nodeAttr, plugins, union, ViewPlugin } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES } from "./attrs";
+import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, pageFonts } from "./attrs";
 import { markdownRules } from "@editor-components/markdown/rules";
 import { pageAttrsOf } from "./commands";
 
@@ -109,3 +109,6 @@ pageAttrs.markdown = markdownRules.of({
     },
   },
 });
+
+/** Every `PageFont`, in the order a menu offers them. */
+pageAttrs.fonts = pageFonts;

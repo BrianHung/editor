@@ -3,7 +3,7 @@ import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
 import { dispatchFilter, settle } from "./config";
-import { type EffectType, effectValues, historyComposition } from "./transaction";
+import { type EffectType, effectValues } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -241,7 +241,7 @@ export function filterDispatch(state: EditorState, tr: Transaction): Transaction
     next = filter(next, state);
     if (!next) return null;
   }
-  return historyComposition(next);
+  return next;
 }
 
 /** A view's `dispatchTransaction`: filter the transaction, apply it, record it for the listeners, show it. */

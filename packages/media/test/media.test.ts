@@ -10,7 +10,6 @@ import {
   type MediaMeasureOptions,
   type MediaSize,
   type MediaUpload,
-  mediaAttrs,
   openMediaPickerAt,
   replaceMedia,
   setMediaLink,
@@ -37,7 +36,7 @@ const audio = nodeSpecs.of({
     content: "inline*",
     isolating: true,
     selectable: true,
-    attrs: { src: { default: "" }, ...mediaAttrs, upload: { default: null } },
+    attrs: { src: { default: "" }, ...mediaBlock.attrs, upload: { default: null } },
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });
@@ -47,7 +46,8 @@ const page = (upload: MediaUpload, measure?: (src: string, options: MediaMeasure
     "<p></p>",
   ));
 
-test("a node of your own becomes a media block: its picker opens when it goes in, and closes as the selection leaves", () => {
+test("a custom media node opens and closes its picker", () => {
+  // a node of your own becomes a media block: its picker opens when it goes in, and closes as the selection leaves
   const { view, doc, run, select } = page(async () => ({ src: "https://cdn.example/a.mp3" }));
   select(1);
   run(insertMedia("audio"));
@@ -57,7 +57,8 @@ test("a node of your own becomes a media block: its picker opens when it goes in
   expect(mediaPickerOf(view.state)).toBeNull();
 });
 
-test("setMediaLink, made once and run twice, gives the link to the block whose picker is open each time", () => {
+test("setMediaLink targets whichever picker is open", () => {
+  // setMediaLink, made once and run twice, gives the link to the block whose picker is open each time
   const { view, run, select } = page(async () => ({ src: "" }));
   select(1);
   run(insertMedia("audio"));
@@ -71,7 +72,7 @@ test("setMediaLink, made once and run twice, gives the link to the block whose p
   expect([view.state.doc.child(0).attrs.src, view.state.doc.child(1).attrs.src]).toEqual(["https://cdn.example/a.mp3", "https://cdn.example/a.mp3"]);
 });
 
-test("a file that fails to replace a block's source leaves the block as it was", async () => {
+test("a failed replacement leaves the block unchanged", async () => {
   const { view, run, select } = page(() => Promise.reject(new Error("offline")));
   select(1);
   run(insertMedia("audio", { src: "https://cdn.example/old.mp3" }));
@@ -82,7 +83,8 @@ test("a file that fails to replace a block's source leaves the block as it was",
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/old.mp3", upload: null });
 });
 
-test("a source given without its shape is measured, and keeps its box: its shape, and its width when it has none", async () => {
+test("a source without a shape is measured once", async () => {
+  // a source given without its shape is measured, and keeps its box: its shape, and its width when it has none
   const measure = vi.fn(async () => ({ width: 640, height: 360 }));
   const { view, run, select } = page(async () => ({ src: "" }), measure);
   select(1);
@@ -101,7 +103,8 @@ test("a source given without its shape is measured, and keeps its box: its shape
   expect(measure).toHaveBeenCalledTimes(2);
 });
 
-test("a source that doesn't load is measured once: typing in its block's caption doesn't measure it again", async () => {
+test("a failing source is measured only once", async () => {
+  // a source that doesn't load is measured once: typing in its block's caption doesn't measure it again
   const measure = vi.fn(async () => null);
   const { view, run, select, type } = page(async () => ({ src: "" }), measure);
   select(1);
@@ -114,7 +117,8 @@ test("a source that doesn't load is measured once: typing in its block's caption
   expect(measure).toHaveBeenCalledTimes(1);
 });
 
-test("naturalWidth: a measured source, linked or uploaded, keeps its shape and no width, so it shows at its own size", async () => {
+test("naturalWidth keeps shape and no width", async () => {
+  // naturalWidth: a measured source, linked or uploaded, keeps its shape and no width, so it shows at its own size
   const measure = vi.fn(async () => ({ width: 640, height: 360 }));
   const { view, run, select } = (current = setup(
     union(
@@ -142,7 +146,8 @@ test("naturalWidth: a measured source, linked or uploaded, keeps its shape and n
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/up.mp3", aspectRatio: 1.7778, width: null });
 });
 
-test("a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it", () => {
+test("a link on an empty line becomes a file block", () => {
+  // a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it
   const card = nodeSpecs.of({ card: { group: "block", atom: true, attrs: { url: { default: "" } }, toDOM: () => ["div"] } });
   const { view, doc, select } = (current = setup(
     union(

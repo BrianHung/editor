@@ -2,7 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { focusSettled, lineEnd, lineStart } from "./keys";
 import { positioned } from "./position";
 
-test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page, browserName }) => {
+test("selected blocks move and delete together", async ({ page, browserName }) => {
+  // blocks selected from the keyboard or a box in the margin move together by the handle, and delete together
   test.skip(browserName === "webkit", "The handle drags with HTML5 drag and drop, which this test drives in Chromium only.");
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
@@ -47,7 +48,8 @@ test("blocks selected from the keyboard or a box in the margin move together by 
   await expect.poll(async () => (await texts())[0]).toBe(launch);
 });
 
-test("a box held near the bottom of the page scrolls it, taking in the blocks it brings into view", async ({ page }) => {
+test("a margin box near the bottom scrolls the page", async ({ page }) => {
+  // a box held near the bottom of the page scrolls it, taking in the blocks it brings into view
   await page.goto("/");
   const scene = page.getByRole("region", { name: "Notion" });
   const text = scene.getByLabel("Page text");
@@ -82,7 +84,7 @@ async function selectTwo(page: Page) {
   return { text, texts, first: first!, second: second! };
 }
 
-test("an IME composition over selected blocks goes after them, and their text stays", async ({ page, browserName }) => {
+test("an IME over selected blocks types after them", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "The IME is driven through Chrome's DevTools protocol.");
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
@@ -100,7 +102,8 @@ test("an IME composition over selected blocks goes after them, and their text st
   await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
 });
 
-test("Safari's order, a composition starting before its keydown: the text goes after the selected blocks, theirs stays", async ({ page }) => {
+test("an IME starting before keydown types after the blocks", async ({ page }) => {
+  // Safari's order, a composition starting before its keydown: the text goes after the selected blocks, theirs stays
   const { text, texts, first, second } = await selectTwo(page);
   // WebKit starts the composition first, then sends the IME's key; the text it composes goes in at the
   // DOM selection as the composition found it.
@@ -114,7 +117,8 @@ test("Safari's order, a composition starting before its keydown: the text goes a
   await expect(text.locator("[data-block-selected]")).toHaveCount(0);
 });
 
-test("Android's Backspace over selected blocks deletes them: keydown 229 for every key, then the deletion as beforeinput", async ({ page }) => {
+test("Android Backspace over selected blocks deletes them", async ({ page }) => {
+  // Android's Backspace over selected blocks deletes them: keydown 229 for every key, then the deletion as beforeinput
   const { text, texts, first, second } = await selectTwo(page);
   const before = await texts();
   // As Gboard sends it: a keydown that names no key, then what the key does.
@@ -128,7 +132,8 @@ test("Android's Backspace over selected blocks deletes them: keydown 229 for eve
   await expect.poll(texts).toEqual(before.filter((t) => t !== first && t !== second));
 });
 
-test("in a padded editor, a box dragged in the padding selects the blocks beside it, and one above them selects none", async ({ page }) => {
+test("a box in the padding selects the blocks beside it", async ({ page }) => {
+  // in a padded editor, a box dragged in the padding selects the blocks beside it, and one above them selects none
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
@@ -165,14 +170,16 @@ test("in a padded editor, a box dragged in the padding selects the blocks beside
   await page.mouse.up();
 });
 
-test("a second Escape clears the selected blocks, as Notion's does: none stays selected", async ({ page }) => {
+test("a second Escape clears the selected blocks", async ({ page }) => {
+  // a second Escape clears the selected blocks, as Notion's does: none stays selected
   const { text } = await selectTwo(page);
   await page.keyboard.press("Escape");
   await expect(text.locator("[data-block-selected]")).toHaveCount(0);
   await expect(text).not.toBeFocused();
 });
 
-test("Shift-↑ from the block under an open toggle steps into it, taking its last line first, then each line above, then the toggle", async ({ page }) => {
+test("Shift-↑ steps into an open toggle line by line", async ({ page }) => {
+  // Shift-↑ from the block under an open toggle steps into it, taking its last line first, then each line above, then the toggle
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -200,7 +207,8 @@ test("Shift-↑ from the block under an open toggle steps into it, taking its la
   await expect(selected).toHaveText(["inside", "item", "Some words"]);
 });
 
-test("Shift-↑ from a toggle selected from inside takes in the nested line above it alone, then its parent, as Notion's", async ({ page }) => {
+test("Shift-↑ from a toggle takes the nested line above", async ({ page }) => {
+  // Shift-↑ from a toggle selected from inside takes in the nested line above it alone, then its parent, as Notion's
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();

@@ -20,7 +20,6 @@ import type { ResolvedPos } from "prosemirror-model";
  */
 export type TypographyRule = "quotes" | "dashes" | "ellipsis" | "arrows" | "math" | "symbols" | "fractions" | "guillemets" | "multiplication" | "superscripts";
 
-/** The groups `typography` makes by default: all but guillemets, multiplication and superscripts. */
 export const defaultTypographyRules: readonly TypographyRule[] = ["quotes", "dashes", "ellipsis", "arrows", "math", "symbols", "fractions"];
 
 /** Options for `typography`. */
@@ -177,3 +176,6 @@ export function typography({ rules = defaultTypographyRules }: TypographyOptions
   if (rules.includes("dashes")) on.unshift(dashes(rules.includes("quotes")));
   return inputRule.of(on);
 }
+
+/** The groups `typography` makes by default: all but guillemets, multiplication and superscripts. */
+typography.defaultRules = defaultTypographyRules;

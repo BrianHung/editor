@@ -18,7 +18,8 @@ function demo(page: Page, binding: string) {
 const caretOf = (editor: Locator, name: string) => editor.locator("[data-slot=collaborator-caret]").filter({ hasText: name });
 
 for (const binding of ["Yjs", "Loro", "Automerge"]) {
-  test(`${binding}: another person's caret and name show where they type, and their selection in their color`, async ({ page }) => {
+  test(`${binding}: peers' carets, names and selections show`, async ({ page }) => {
+    // ${binding}: another person's caret and name show where they type, and their selection in their color
     await page.goto("/examples/collaboration/");
     const { ada, grace, graceOnline } = demo(page, binding);
     await expect(grace).toContainText("Two editors", { timeout: 15_000 });

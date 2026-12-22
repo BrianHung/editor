@@ -1,5 +1,5 @@
 import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
-import { isSafeURL } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
@@ -11,7 +11,7 @@ import { blockquote, toggleBlockquote } from "../src/blockquote";
 import { callout } from "../src/callout";
 import { doc } from "../src/doc";
 import { focusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
-import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
+import { linkAt, removeLink, setLink } from "../src/link";
 import { heading } from "../src/heading";
 import { continueOrLeaveList, list, toggleBulletList, toggleOrderedList } from "../src/list";
 import { paragraph } from "../src/paragraph";
@@ -29,7 +29,7 @@ const { doc: d, p, ul, li } = tagged(basicSetup());
 afterEach(() => current?.destroy());
 
 describe("the basic page", () => {
-  test("has every block and mark, with the paragraph as the default block", () => {
+  test("has every block and mark, paragraph as default", () => {
     const { view, doc } = page();
     expect(Object.keys(view.state.schema.nodes)).toEqual(
       expect.arrayContaining([
@@ -70,20 +70,21 @@ describe("Markdown as you type", () => {
     expect(doc()).toBe(`doc(paragraph("${typed.replace(/"/g, '\\"')}"))`);
   });
 
-  test('with `blockquote: { trigger: ">" }`, `> ` makes a quote and no toggle list, as in Markdown', () => {
+  test('blockquote trigger ">" makes a quote, not a toggle', () => {
+    // with `blockquote: { trigger: ">" }`, `> ` makes a quote and no toggle list, as in Markdown
     current = setup(union(doc(), paragraph(), list(), collapsibleList({ trigger: null }), blockquote({ trigger: ">" })));
     current.type("> ");
     expect(current.doc()).toBe("doc(blockquote(paragraph))");
   });
 
-  test("`---` puts a divider above the line, and the cursor stays on it", () => {
+  test("`---` puts a divider above and keeps the cursor", () => {
     const { type, doc } = page();
     type("---");
     type("next");
     expect(doc()).toBe('doc(horizontal_rule, paragraph("next"))');
   });
 
-  test("**bold**, *italic*, ~~strike~~ and `code`; what you type next is plain", () => {
+  test("Markdown marks apply and stop at the closing delimiter", () => {
     const { type, doc } = page();
     type("a **b** *i* ~~s~~ `c` end");
     expect(doc()).toBe('doc(paragraph("a ", strong("b"), " ", em("i"), " ", strike("s"), " ", code("c"), " end"))');
@@ -96,7 +97,7 @@ describe("Markdown as you type", () => {
     expect(doc()).toBe('doc(paragraph(strong("a"), strong(hard_break), strong("b "), strong(em("c"))))');
   });
 
-  test("no Markdown or typography in code: a code block, or inline code", () => {
+  test("no Markdown or typography in code", () => {
     const { type, doc, select } = (current = setup(union(basicSetup(), typography()), "<p><code>ab</code></p>"));
     select(2);
     type("**x**->");
@@ -113,7 +114,8 @@ describe("Markdown as you type", () => {
     expect(view.state.doc.firstChild!.attrs.level).toBe(2);
   });
 
-  test("#### and ⌘⌥4 make a level-4 heading, as in Notion; #####, past the four offered, stays text", () => {
+  test("#### and ⌘⌥4 make level 4; ##### stays text", () => {
+    // #### and ⌘⌥4 make a level-4 heading, as in Notion; #####, past the four offered, stays text
     const { type, press, view, destroy } = page();
     type("#### Detail");
     expect(view.state.doc.firstChild!.attrs.level).toBe(4);
@@ -127,7 +129,7 @@ describe("Markdown as you type", () => {
     expect(five.view.state.doc.firstChild!.type.name).toBe("paragraph");
   });
 
-  test("headings keep levels 5 and 6 from HTML, past the four offered by #s and keys", () => {
+  test("headings keep levels 5 and 6 from HTML", () => {
     const { view } = page("<h4>a</h4><h6>b</h6>");
     expect([view.state.doc.child(0).attrs.level, view.state.doc.child(1).attrs.level]).toEqual([4, 6]);
     expect(getHTML(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
@@ -153,7 +155,8 @@ describe("keys", () => {
     expect(isActive(view.state, "code")).toBe(true);
   });
 
-  test("⌘E makes bold, italic, underlined and struck text code and keeps those marks, as Notion does; ⌘E again takes only the code off", () => {
+  test("⌘E codes formatted text, keeping marks; again removes", () => {
+    // ⌘E makes bold, italic, underlined and struck text code and keeps those marks, as Notion does; ⌘E again takes only the code off
     const { press, view, doc } = page("<p><strong><em><u><s>both</s></u></em></strong></p>");
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
     press("Mod-e");
@@ -186,7 +189,8 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("one")), list_item(paragraph("two"))))');
   });
 
-  test("Backspace at a nested item's start makes it text under its parent, then moves it out, then joins it above", () => {
+  test("Backspace at a nested item's start steps it out", () => {
+    // Backspace at a nested item's start makes it text under its parent, then moves it out, then joins it above
     const { press, doc, select } = page(d(ul(li(p("a"), ul(li(p("<a>b"))))), p("c")));
     press("Backspace");
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), paragraph("b"))), paragraph("c"))');
@@ -199,7 +203,7 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("abc"))))');
   });
 
-  test("“1. ” at the start of a bulleted item makes its list numbered", () => {
+  test("“1. ” in a bulleted item makes the list numbered", () => {
     const { type, press, doc } = page();
     type("- one");
     press("Enter");
@@ -207,7 +211,8 @@ describe("keys", () => {
     expect(doc()).toBe('doc(ordered_list(list_item(paragraph("one")), list_item(paragraph)))');
   });
 
-  test("to-dos: Enter continues them unticked, ⌘Enter ticks, Enter on an empty one ends them", () => {
+  test("to-do keys continue, tick and end the list", () => {
+    // to-dos: Enter continues them unticked, ⌘Enter ticks, Enter on an empty one ends them
     const { type, press, doc } = page();
     type("[x] done");
     press("Enter");
@@ -221,7 +226,8 @@ describe("keys", () => {
     expect(current!.view.state.doc.child(1).attrs.checked).toBe(true);
   });
 
-  test("Tab never leaves the page: it indents code, and is taken (doing nothing) in a paragraph", () => {
+  test("Tab never leaves the page", () => {
+    // Tab never leaves the page: it indents code, and is taken (doing nothing) in a paragraph
     const { type, press, doc } = page();
     type("plain");
     expect(press("Tab")).toBe(true);
@@ -235,7 +241,7 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("plain"), code_block("x"))');
   });
 
-  test("Backspace at the start of a to-do makes it text before it joins", () => {
+  test("Backspace at a to-do's start makes it text first", () => {
     const { type, press, doc, select } = page();
     type("above");
     press("Enter");
@@ -245,21 +251,22 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("above"), paragraph("task"))');
   });
 
-  test("Backspace at the start of a heading joins it to the block above at once", () => {
+  test("Backspace at a heading's start joins at once", () => {
     const { press, doc, select } = page("<p>above</p><h2>Title</h2>");
     select(8);
     press("Backspace");
     expect(doc()).toBe('doc(paragraph("aboveTitle"))');
   });
 
-  test("with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading", () => {
+  test("keepFirstHeading keeps the first heading on Backspace", () => {
+    // with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading
     const { press, doc, select } = (current = setup(keepFirstHeading, "<h2>Title</h2>"));
     select(1);
     press("Backspace");
     expect(doc()).toBe('doc(heading("Title"))');
   });
 
-  test("Enter on an empty line in a toggle's body leaves the toggle, keeping it", () => {
+  test("Enter on an empty toggle body line leaves the toggle", () => {
     const { type, press, doc } = page();
     type("> Why now");
     press("Enter");
@@ -267,7 +274,8 @@ describe("keys", () => {
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"))), paragraph)');
   });
 
-  test("Enter in a line of a toggle's body starts the next line there, not the next toggle", () => {
+  test("Enter in a toggle body line continues the body", () => {
+    // Enter in a line of a toggle's body starts the next line there, not the next toggle
     const { type, press, doc } = page();
     type("> Why now");
     press("Enter");
@@ -277,7 +285,8 @@ describe("keys", () => {
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"), paragraph("one"), paragraph("two"))))');
   });
 
-  test("Backspace on a toggle's empty only line takes the line away, back to the end of its title", () => {
+  test("Backspace on a toggle's only empty line returns to title", () => {
+    // Backspace on a toggle's empty only line takes the line away, back to the end of its title
     const { type, press, doc } = page();
     type("> Why now");
     press("Enter");
@@ -292,14 +301,14 @@ describe("keys", () => {
     expect(heading.doc()).toBe('doc(toggle_heading(heading("Plan!")))');
   });
 
-  test("Backspace at a nested toggle's start makes it text, its body following it", () => {
+  test("Backspace at a nested toggle's start makes it text", () => {
     const { press, select, doc } = page("<ul data-node='toggle_list'><li><p>a</p><ul data-node='toggle_list'><li><p>b</p><p>c</p></li></ul></li></ul>");
     select(8);
     press("Backspace");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("a"), paragraph("b"), paragraph("c"))))');
   });
 
-  test("Backspace at a callout's start undoes it, leaving all its lines", () => {
+  test("Backspace at a callout's start unwraps it", () => {
     const { press, select, doc } = (current = setup(
       union(basicSetup(), callout()),
       "<aside data-node='callout'><div data-slot='callout-body'><p>a</p><p>b</p></div></aside>",
@@ -309,19 +318,20 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("a"), paragraph("b"))');
   });
 
-  test("Enter on an empty last line under a nested item starts the next item out a level", () => {
+  test("Enter on an empty nested last line outdents the item", () => {
     const { press, doc } = page(d(ul(li(p("a"), ul(li(p("b"), p("<a>")))))));
     press("Enter");
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b")))), list_item(paragraph)))');
   });
 
-  test("continueOrLeaveList takes an empty nested item out of every list at once", () => {
+  test("continueOrLeaveList exits every list from an empty item", () => {
     const { run, doc } = page(d(ul(li(p("a"), ul(li(p("b")), li(p("<a>")))))));
     expect(run(continueOrLeaveList)).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
 
-  test("with tabNests, Tab moves a paragraph under the list above, and does nothing under a paragraph", () => {
+  test("tabNests: Tab moves a paragraph under the list above", () => {
+    // with tabNests, Tab moves a paragraph under the list above, and does nothing under a paragraph
     const { press, doc, select } = (current = setup(tabNests, "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>"));
     select(5);
     press("Tab");
@@ -331,7 +341,8 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"), paragraph("b"))))');
   });
 
-  test("with tabNests, Tab on a list's first item moves it into the toggle above, joining the toggle's own list, and keeps the caret", () => {
+  test("tabNests: Tab moves a first item into the toggle above", () => {
+    // with tabNests, Tab on a list's first item moves it into the toggle above, joining the toggle's own list, and keeps the caret
     const { press, doc, select, view } = (current = setup(
       tabNests,
       "<ul data-node='toggle_list'><li><p>t</p></li></ul><ul><li><p>ab</p></li><li><p>c</p></li></ul>",
@@ -357,7 +368,8 @@ describe("keys", () => {
 });
 
 describe("links", () => {
-  test("setLink links the selection, or points the whole link at the cursor somewhere else, keeping its title; one undo step each", () => {
+  test("setLink links or repoints in one undo step each", () => {
+    // setLink links the selection, or points the whole link at the cursor somewhere else, keeping its title; one undo step each
     const { view, run, select, press, doc } = page('<p>read the <a href="https://a.com" title="A">guide</a> now</p>');
     const link = () => view.dom.querySelector("a")!;
     select(12);
@@ -378,7 +390,8 @@ describe("links", () => {
     expect(run(setLink("https://d.com"))).toBe(false);
   });
 
-  test("removeLink takes off the whole link at the cursor, or every link in the selection", () => {
+  test("removeLink removes the cursor's link or all selected", () => {
+    // removeLink takes off the whole link at the cursor, or every link in the selection
     const { run, select, press, doc } = page('<p><a href="https://a.com">one</a> <a href="https://b.com">two</a></p>');
     select(2);
     expect(run(removeLink)).toBe(true);
@@ -390,7 +403,8 @@ describe("links", () => {
     expect(run(removeLink)).toBe(false);
   });
 
-  test("a web address typed and followed by a space becomes a link, without the punctuation after it; Backspace takes it back", () => {
+  test("a typed web address and space becomes a link", () => {
+    // a web address typed and followed by a space becomes a link, without the punctuation after it; Backspace takes it back
     const { type, press, doc, view } = page();
     type("see www.example.com/a. ");
     expect(doc()).toBe('doc(paragraph("see ", link("www.example.com/a"), ". "))');
@@ -403,7 +417,7 @@ describe("links", () => {
     expect(code.doc()).toBe('doc(paragraph(code("x https://e.com ")))');
   });
 
-  test("a URL pasted over selected text links it; over code, it is pasted as text", () => {
+  test("a URL pasted over text links it, not in code", () => {
     const { view, run, select, doc } = page("<p>abc <code>def</code></p>");
     const paste = () => {
       const event = new Event("paste") as ClipboardEvent;
@@ -418,10 +432,11 @@ describe("links", () => {
     expect(run(setLink("https://example.com"))).toBe(false);
   });
 
-  test("only web, mail, phone and relative hrefs are kept, however a script link is written", () => {
+  test("only safe href schemes are kept", () => {
+    // only web, mail, phone and relative hrefs are kept, however a script link is written
     for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", " \u0001javascript:alert(1)", "data:text/html,x", ""])
-      expect(isSafeURL(bad)).toBe(false);
-    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeURL(good)).toBe(true);
+      expect(link.isSafeURL(bad)).toBe(false);
+    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(link.isSafeURL(good)).toBe(true);
     const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="java&#9;script:alert(1)">y</a> <a href="/docs">z</a></p>');
     expect(doc()).toBe('doc(paragraph("x y ", link("z")))');
     select(1, 2);
@@ -429,23 +444,25 @@ describe("links", () => {
     expect(view.dom.querySelectorAll("a")).toHaveLength(1);
   });
 
-  test("normalizeHref adds https:// to bare domains and mailto: to addresses, and rejects script links", () => {
-    expect(normalizeHref(" example.com/docs ")).toBe("https://example.com/docs");
-    expect(normalizeHref("localhost:3000")).toBe("https://localhost:3000");
-    expect(normalizeHref("ada@example.com")).toBe("mailto:ada@example.com");
-    expect(normalizeHref("/docs#top")).toBe("/docs#top");
-    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "two words", "", "guide"]) expect(normalizeHref(bad)).toBe(null);
+  test("normalizeHref adds schemes and rejects scripts", () => {
+    // normalizeHref adds https:// to bare domains and mailto: to addresses, and rejects script links
+    expect(link.normalizeHref(" example.com/docs ")).toBe("https://example.com/docs");
+    expect(link.normalizeHref("localhost:3000")).toBe("https://localhost:3000");
+    expect(link.normalizeHref("ada@example.com")).toBe("mailto:ada@example.com");
+    expect(link.normalizeHref("/docs#top")).toBe("/docs#top");
+    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "two words", "", "guide"]) expect(link.normalizeHref(bad)).toBe(null);
   });
 });
 
 describe("hardening", () => {
-  test("`---` as a list item's first line stays text: a divider can't stand there", () => {
+  test("`---` as a list item's first line stays text", () => {
     const { type, doc } = page();
     type("- ---");
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("---"))))');
   });
 
-  test("Tab over selected lines of code indents each, and Shift+Tab takes one indent off each", () => {
+  test("Tab and Shift+Tab indent selected code lines", () => {
+    // Tab over selected lines of code indents each, and Shift+Tab takes one indent off each
     const { view, press, select, doc } = page("<pre><code>a\nb\n  c</code></pre>");
     select(1, view.state.doc.firstChild!.nodeSize - 1);
     press("Tab");
@@ -460,7 +477,8 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(code_block("  a\\nb\\nc"))');
   });
 
-  test("toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it", () => {
+  test("toggle arrows announce state; ⌘Enter folds", () => {
+    // toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it
     const { view, type, press } = page();
     type("> summary");
     const li = () => view.dom.querySelector("ul[data-node=toggle_list] > li")!;
@@ -473,7 +491,7 @@ describe("hardening", () => {
     expect(arrow().getAttribute("aria-expanded")).toBe("true");
   });
 
-  test("an empty toggle's arrow says so, open or folded, until a block goes inside", () => {
+  test("an empty toggle's arrow says it is empty", () => {
     const { view, type, press } = page();
     type("> summary");
     const arrow = () => view.dom.querySelector("[data-slot=toggle-button]")!;
@@ -486,7 +504,8 @@ describe("hardening", () => {
     expect(arrow().hasAttribute("data-empty")).toBe(false);
   });
 
-  test("toggle headings: `> ` on a heading, Enter goes inside, and folded, Enter starts the text after it", () => {
+  test("toggle headings: `> ` on a heading, Enter, folding", () => {
+    // toggle headings: `> ` on a heading, Enter goes inside, and folded, Enter starts the text after it
     const { view, type, press, doc } = page();
     type("## ");
     type("> Plan");
@@ -503,7 +522,8 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(toggle_heading(heading("Plan"), paragraph("step")), paragraph("after"))');
   });
 
-  test("a heading turned into a toggle heading takes its section in; Backspace at its start lets it out", () => {
+  test("a toggle heading takes its section; Backspace releases", () => {
+    // a heading turned into a toggle heading takes its section in; Backspace at its start lets it out
     const { run, select, press, doc } = page("<h2>A</h2><p>a</p><h3>B</h3><h2>C</h2>");
     select(1);
     expect(run(setToggleHeading({ level: 2 }))).toBe(true);
@@ -513,7 +533,7 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(heading("A"), paragraph("a"), heading("B"), heading("C"))');
   });
 
-  test("an extension with a keyed plugin given twice keeps the first one's options", () => {
+  test("a keyed plugin given twice keeps the first options", () => {
     const twice = union(basicSetup(), trailingNode(), trailingNode({ node: "heading" }));
     const { view, doc } = (current = setup(twice, "<p>a</p>"));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
@@ -524,7 +544,7 @@ describe("hardening", () => {
 describe("the trailing paragraph", () => {
   const trailing = () => union(basicSetup(), trailingNode());
 
-  test("is part of the edit that needed it: undo takes both back, redo brings both", () => {
+  test("is part of the edit that needed it for undo and redo", () => {
     const { view, press, doc } = (current = setup(trailing(), "<p>a</p>"));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
@@ -534,7 +554,8 @@ describe("the trailing paragraph", () => {
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
   });
 
-  test("two peers: only the one whose edit needs it adds it, and editing the end at once adds one, not two", () => {
+  test("only the peer whose edit needs it adds it, once", () => {
+    // two peers: only the one whose edit needs it adds it, and editing the end at once adds one, not two
     const { peers, sync } = collabPeers("<p>a</p><pre><code>x</code></pre>", { ada: trailing(), bo: trailing() });
     const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
     // The end of the last block's text.
@@ -568,7 +589,7 @@ describe("lists and quotes", () => {
     expect(doc()).toBe('doc(ordered_list(list_item(paragraph("a"))))');
   });
 
-  test("toggling the quote off in a list inside a quote removes the quote, not the list", () => {
+  test("toggling a quote off around a list removes the quote", () => {
     const { run, select, doc } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
     select(4);
     run(toggleBlockquote);
@@ -577,7 +598,8 @@ describe("lists and quotes", () => {
 });
 
 describe("placeholder", () => {
-  test("shows on the empty block with the cursor, can depend on the block, and is the editor's aria-placeholder while it is empty", () => {
+  test("shows on the empty cursor block and as aria-placeholder", () => {
+    // shows on the empty block with the cursor, can depend on the block, and is the editor's aria-placeholder while it is empty
     const { view, type } = (current = setup(
       union(basicSetup(), placeholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
     ));
@@ -590,7 +612,8 @@ describe("placeholder", () => {
     expect(view.dom.hasAttribute("aria-placeholder")).toBe(false);
   });
 
-  test("decoration: false leaves only the aria-placeholder, for an app that draws its own", () => {
+  test("decoration: false keeps only the aria-placeholder", () => {
+    // decoration: false leaves only the aria-placeholder, for an app that draws its own
     const { view } = (current = setup(union(basicSetup(), placeholder({ text: "Write…", decoration: false }))));
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Write…");
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
@@ -615,7 +638,7 @@ describe("parsing", () => {
 });
 
 describe("focus mode", () => {
-  test("marks the block with the cursor while it's on, and nothing while it's off", () => {
+  test("marks the cursor block only while on", () => {
     const s = setup(union(basicSetup(), focusMode()), "<p>one</p><p>two</p>");
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     s.select(7);
@@ -631,7 +654,8 @@ describe("focus mode", () => {
   });
 });
 
-test("two edits far apart in one whole-document replace keep the toggle between them folded", () => {
+test("far-apart edits in one replace keep a toggle folded", () => {
+  // two edits far apart in one whole-document replace keep the toggle between them folded
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul><p>outro</p>",
     { ada: basicSetup(), bo: basicSetup() },
@@ -647,7 +671,8 @@ test("two edits far apart in one whole-document replace keep the toggle between 
   expect(isFolded(bo.state, 9)).toBe(true);
 });
 
-test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here", () => {
+test("whole-document replacement keeps toggles folded", () => {
+  // a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>",
     { ada: basicSetup(), bo: basicSetup() },
@@ -667,7 +692,8 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
   view.destroy();
 });
 
-test("a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step", () => {
+test("a heading becomes a list item's paragraph in one step", () => {
+  // a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step
   const { view, run, doc } = (current = setup(basicSetup(), "<h2>Plan</h2>"));
   expect(toggleBulletList(view.state)).toBe(true);
   expect(run(toggleBulletList)).toBe(true);
@@ -684,7 +710,8 @@ describe("keys at a block's start", () => {
       throw new Error(`No ${name} in the schema`);
     })();
 
-  test("Shift+Enter or ⌘Enter over a selected divider does nothing, as other stray keys don't", () => {
+  test("Shift+Enter or ⌘Enter on a selected divider does nothing", () => {
+    // Shift+Enter or ⌘Enter over a selected divider does nothing, as other stray keys don't
     const { view, press, doc } = page("<p>a</p><hr><p>b</p>");
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
     expect(press("Shift-Enter")).toBe(false);
@@ -692,7 +719,8 @@ describe("keys at a block's start", () => {
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph("b"))');
   });
 
-  test("Enter at the start of a to-do puts an empty one above, and the to-do keeps its tick", () => {
+  test("Enter at a to-do's start adds an empty one above", () => {
+    // Enter at the start of a to-do puts an empty one above, and the to-do keeps its tick
     const { view, press, doc } = page(b.doc(node("checklist_item")({ checked: true }, "<a>task")));
     press("Enter");
     expect(doc()).toBe('doc(checklist_item, checklist_item("task"))');
@@ -701,7 +729,8 @@ describe("keys at a block's start", () => {
     expect(view.state.selection.from).toBe(3);
   });
 
-  test("Enter over a selection in a ticked to-do starts the next one unticked, and one undo takes it back", () => {
+  test("Enter over a ticked to-do selection starts an unticked one", () => {
+    // Enter over a selection in a ticked to-do starts the next one unticked, and one undo takes it back
     const { view, press, doc } = page(b.doc(node("checklist_item")({ checked: true }, "o<a>n<b>e")));
     const before = view.state.doc;
     press("Enter");
@@ -711,7 +740,8 @@ describe("keys at a block's start", () => {
     expect(view.state.doc.eq(before)).toBe(true);
   });
 
-  test("Enter at the start of a folded toggle heading puts a line above it, leaving the heading and its fold", () => {
+  test("Enter at a folded toggle heading's start adds a line above", () => {
+    // Enter at the start of a folded toggle heading puts a line above it, leaving the heading and its fold
     const { view, run, press, doc } = page(b.doc(p("x"), node("toggle_heading")(node("heading")("<a>a"), p("body"))));
     run(toggleFoldAt(3));
     press("Enter");
@@ -720,7 +750,8 @@ describe("keys at a block's start", () => {
     expect(view.state.selection.from).toBe(7);
   });
 
-  test("Enter at the start of a folded toggle's summary puts an empty toggle above, and the fold stays on its own", () => {
+  test("Enter at a folded summary's start adds a toggle above", () => {
+    // Enter at the start of a folded toggle's summary puts an empty toggle above, and the fold stays on its own
     const { view, run, press, doc } = page(b.doc(node("toggle_list")(li(p("<a>a"), p("body")))));
     run(toggleFoldAt(1));
     press("Enter");
@@ -729,13 +760,14 @@ describe("keys at a block's start", () => {
     expect(isFolded(view.state, 5)).toBe(true);
   });
 
-  test("Enter on an empty line in a toggle's body, with lines after it, starts another line, keeping the toggle whole", () => {
+  test("Enter on an empty middle body line adds a line", () => {
+    // Enter on an empty line in a toggle's body, with lines after it, starts another line, keeping the toggle whole
     const { press, doc } = page(b.doc(node("toggle_list")(li(p("title"), p("<a>"), p("c")))));
     press("Enter");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("title"), paragraph, paragraph, paragraph("c"))))');
   });
 
-  test("`---` before text on a line stays text: a divider needs a line of its own", () => {
+  test("`---` before text on a line stays text", () => {
     const { select, type, doc } = page("<p>xyz</p>");
     select(1);
     type("---");

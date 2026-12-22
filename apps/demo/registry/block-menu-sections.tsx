@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
+import { setCodeCaption, setCodeLanguage, setCodeWrap, codeBlock } from "@editor-components/code-block";
 import { Command, Effect, modeOf } from "@editor-components/core";
 import { addTransactionListener } from "@editor-components/core/binding";
 import {
@@ -228,7 +228,7 @@ function LanguageSubmenu({
                 run(setCodeLanguage(id, block.from));
               }}
             >
-              {codeLanguages.map((l) => (
+              {codeBlock.languages.map((l) => (
                 <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
                   {l.label}
                 </EditorMenuRadioItem>

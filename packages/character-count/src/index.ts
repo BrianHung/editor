@@ -63,11 +63,6 @@ function countNode(node: Node): CharacterCount {
   return count;
 }
 
-/**
- * The characters and words of a document, or of the part of it in `range`. Pure: the same document
- * gives the same count. A whole document is counted block by block, and a block that didn't change
- * isn't counted again.
- */
 export function countText(doc: Node, range?: { from: number; to: number }): CharacterCount {
   if (!range || (range.from === 0 && range.to === doc.content.size)) return countNode(doc);
   const { from, to } = range;
@@ -100,7 +95,7 @@ const lowest = (values: (number | undefined)[]) => {
 const limitsFacet: Facet<CharacterCountOptions, Limits> = Facet.define<CharacterCountOptions, Limits>({
   name: "characterCount",
   combine: (options) => ({ maxCharacters: lowest(options.map((o) => o.maxCharacters)), maxWords: lowest(options.map((o) => o.maxWords)) }),
-  enables: plugins.of((ctx) => limitPlugin(ctx.facet(limitsFacet))),
+  enables: (self) => plugins.compute([self], (ctx) => limitPlugin(ctx.facet(self))),
 });
 
 /** Whether `count` is within `limits`. */
@@ -168,3 +163,10 @@ export function characterCountOf(state: EditorState): CharacterCountState {
 export function characterCount(options: CharacterCountOptions = {}): Extension {
   return limitsFacet.of(options);
 }
+
+/**
+ * The characters and words of a document, or of the part of it in `range`. Pure: the same document
+ * gives the same count. A whole document is counted block by block, and a block that didn't change
+ * isn't counted again.
+ */
+characterCount.countText = countText;

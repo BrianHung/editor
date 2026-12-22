@@ -5,6 +5,7 @@ export {
   type CombinedConfig,
   combineConfig,
   type Extension,
+  type ComputeContext,
   type ExtensionContext,
   Facet,
   type FacetConfig,

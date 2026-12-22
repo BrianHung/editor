@@ -15,7 +15,8 @@ const styles = (state: EditorState) =>
     .filter(Boolean);
 const content = { type: "doc", content: [{ type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text: "const a = 1;" }] }] };
 
-test("codeHighlights reconfigured in a compartment with other options (a theme) highlights with them", () => {
+test("a reconfigured codeHighlights uses its new theme", () => {
+  // codeHighlights reconfigured in a compartment with other options (a theme) highlights with them
   const slot = Compartment.define();
   const state = createState(union(basicSetup(), slot.of(codeHighlights({ highlights }))), { content });
   expect(styles(state).some((s) => s.includes("var(--editor-code-"))).toBe(false);

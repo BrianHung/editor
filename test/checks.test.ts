@@ -4,7 +4,8 @@ import { expect, test } from "vitest";
 import { isEditorToken } from "../packages/react/src/styles/tokens";
 import { attrsReads, booleanBundles, camelCaseValues, misreadFallbacks, productNames, undeclaredTokens, usedTokens } from "../scripts/rules";
 
-test("an options interface over the boolean budget fails, however its booleans are written", () => {
+test("an options interface over the boolean budget fails", () => {
+  // an options interface over the boolean budget fails, however its booleans are written
   const snapshot = `
 interface FeedOptions {
     a?: boolean;
@@ -25,7 +26,7 @@ interface NotAnOptionsBag {
   expect(booleanBundles(snapshot, 3)).toEqual([{ name: "FeedOptions", line: 2, booleans: 4 }]);
 });
 
-test("a camelCase string value fails, but not a key Omit, Pick or an index names", () => {
+test("a camelCase string value fails", () => {
   const snapshot = `
 interface MarksOptions {
     show?: "always" | "atCaret" | undefined;
@@ -40,7 +41,8 @@ type NodeProps = Props["nodeProps"];`;
   ]);
 });
 
-test("a product's name in an entry's API fails, as a name or a value, but in an entry named for it", () => {
+test("a product name in an entry's API fails", () => {
+  // a product's name in an entry's API fails, as a name or a value, but in an entry named for it
   const snapshot = `// ./clipboard
 interface PasteSources {
     notion: { block: NotionBlock };
@@ -60,7 +62,7 @@ declare const linearColors: string[];`;
   ]);
 });
 
-test("an attribute read by name fails, as a member, a string key or a destructure", () => {
+test("an attribute read by name fails", () => {
   const source = `
 const a = node.attrs.level;
 const b = node.attrs["level"];
@@ -71,7 +73,7 @@ const copied = { ...node.attrs, level: 2 };`;
   expect(attrsReads("fixture.ts", source).map((found) => found.line)).toEqual([2, 3, 4]);
 });
 
-test("a token the manifest doesn't declare fails, in a look or in a part", () => {
+test("an undeclared token fails", () => {
   const css = ".style-x { --editor-menu-acent: red; color: var(--editor-foreground, var(--editor-block-menu-width)); }";
   expect(undeclaredTokens(css, isEditorToken)).toEqual(["--editor-menu-acent"]);
   expect(undeclaredTokens('const style = { "--editor-toolbar-disabled": "1" }; // --editor-foo-bar', isEditorToken, { comments: true })).toEqual([
@@ -80,7 +82,8 @@ test("a token the manifest doesn't declare fails, in a look or in a part", () =>
   ]);
 });
 
-test("a read falls back only as the manifest declares, through any token whose fallbacks reach it", () => {
+test("a read falls back only as the manifest declares", () => {
+  // a read falls back only as the manifest declares, through any token whose fallbacks reach it
   const declared = new Map([
     ["--editor-block-gap", { value: "1rem" }],
     ["--editor-message-block-gap", { fallback: "--editor-block-gap" }],
@@ -97,7 +100,7 @@ test("a read falls back only as the manifest declares, through any token whose f
   ]);
 });
 
-test("a token is used where a part names it, or builds names in its family", () => {
+test("a token is used where a part names it", () => {
   const source = [
     "const ring = `var(--editor-swatch-ring-$",
     "{tint})`;",

@@ -266,7 +266,7 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Options)
     for (const handler of facetValue(state, keyHandlers)) if (handler(state, dispatch, view)) return true;
     return command(state, dispatch, view);
   };
-  const keymap = union(prec(keymapFacet.of((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed])))), keyed.of(true));
+  const keymap = union(prec(keymapFacet.compute([bound], (ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed])))), keyed.of(true));
   boundKeys.set(command, (state) => {
     if (!facetValue(state, keyed)) return [];
     const kept = locate(state)?.made.commandKeys.get(pressed);

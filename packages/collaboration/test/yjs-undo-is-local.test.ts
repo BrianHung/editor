@@ -23,7 +23,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 // ⌘Z after deleting commented text puts the anchor back here, but `onChange` (which never reports
 // a remote edit) isn't called: the app keeps the orphaned anchor it was told of, and the comment
 // is lost the next time it loads the anchors (`setComments`), here and for every other peer.
-test("Yjs's undo of this person's own delete is this person's edit: onChange reports the comment put back", async () => {
+test("Yjs undo of own delete is local and reported", async () => {
+  // Yjs's undo of this person's own delete is this person's edit: onChange reports the comment put back
   const doc = new Y.Doc();
   const content = "<p>Hello world</p>";
   prosemirrorToYXmlFragment(parseContent(createState(basicSetup()).schema, content), doc.getXmlFragment("pm"));

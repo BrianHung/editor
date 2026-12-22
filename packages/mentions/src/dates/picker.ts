@@ -5,7 +5,7 @@ import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { insertMention, type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
+import { insertMention, type MentionAttrs, mentions } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
@@ -14,27 +14,21 @@ export interface DatePicker extends Filled<DateValue> {
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
-const setOpen = Effect.define<number | null>({ map: mapPosOrNull });
+const setOpen = Effect.define<number | null>({ name: "setOpen", map: mapPosOrNull });
 
 const key = new PluginKey<number | null>("date-picker");
 
 /** Whether a node is a mention of a day. */
 export const isDateMention = (node: Node | null | undefined): node is Node =>
-  node?.type.name === "mention" && mentionAttrsOf(node).kind === "date" && mentionAttrsOf(node).date !== null;
+  node?.type.name === "mention" && mentions.attrsOf(node).kind === "date" && mentions.attrsOf(node).date !== null;
 
 /** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
 export function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null {
   if (!isDateMention(node)) return null;
-  const { date, end, timeZone, format } = mentionAttrsOf(node);
+  const { date, end, timeZone, format } = mentions.attrsOf(node);
   return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
 }
 
-/**
- * The attributes of a mention of a day or a time, or a range of either, given as ISO 8601 (`normalizeDate`):
- * `kind: "date"`, its `date`, `end`, `timeZone` and `format`; as its id the date, or a range as ISO
- * 8601 writes one (`2026-12-10/2026-12-12`); and as its label the date written out in English
- * ("December 25, 2026", `dateLabel`), which is its plain text whoever wrote it. Null when it isn't a date.
- */
 export const dateMentionAttrs = (value: string | DateValue): MentionAttrs | null => {
   const date = normalizeDate(value);
   if (!date) return null;

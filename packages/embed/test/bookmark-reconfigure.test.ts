@@ -4,7 +4,8 @@ import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { type BookmarkMetadata, embed, insertBookmark } from "../src";
 
-test("a bookmark lookup under way survives the editor's plugins changing (a compartment reconfigured), as an upload does", async () => {
+test("a bookmark lookup survives a plugin change", async () => {
+  // a bookmark lookup under way survives the editor's plugins changing (a compartment reconfigured), as an upload does
   const lookups: { signal: AbortSignal; answer: (meta: BookmarkMetadata | null) => void }[] = [];
   const { view, destroy } = setup(
     union(

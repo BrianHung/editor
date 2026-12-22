@@ -217,7 +217,7 @@ docs list parts under their feature.
 *Ours:* `heading.spec`, `heading.attrsOf`, `heading.keys(levels)` and `heading.inputRule(levels)`
 (functions when they depend on options), `codeBlock.spec`, `history.isolate`.
 
-```ts
+```ts fragment
 export function heading({ levels = 4 }: HeadingOptions = {}) {
   return union(nodeSpecs.of({ heading: heading.spec }), heading.keys(levels), heading.inputRule(levels));
 }
@@ -243,7 +243,7 @@ Wordgard's private constructors with `define` everywhere. A `define` call marks 
 facet, effect or command that other code recognizes by `===`.
 *Ours:*
 
-```ts
+```ts fragment
 export const completionSource = Facet.define<CompletionSource>({ name: "completionSource" });
 export const setOpen = Effect.define<boolean>({ set: true });
 export const sendMessage = Command.define({ name: "sendMessage", keys: ["Enter"] });

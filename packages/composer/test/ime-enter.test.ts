@@ -17,7 +17,8 @@ function box() {
 /** Enter as a browser sends it while an IME commits: keyCode 229, isComposing. */
 const imeEnter = () => new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, isComposing: true, bubbles: true, cancelable: true });
 
-test("Enter while an IME composes neither sends nor splits the block under the composition", () => {
+test("Enter during an IME composition neither sends nor splits", () => {
+  // Enter while an IME composes neither sends nor splits the block under the composition
   const { view, type, press, onSend } = box();
   type("にほん");
   view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
@@ -28,7 +29,7 @@ test("Enter while an IME composes neither sends nor splits the block under the c
   expect(view.state.doc.childCount).toBe(1);
 });
 
-test("Safari's IME-commit Enter (keyCode 229, just after compositionend) doesn't send", async () => {
+test("an IME-commit Enter right after compositionend doesn't send", async () => {
   const { view, type, onSend } = box();
   type("にほん");
   view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));

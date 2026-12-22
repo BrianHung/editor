@@ -93,7 +93,7 @@ Three more, which Notion doesn't have, are made only when `rules` has them:
 | `"multiplication"` | `2x3` `4 x 4` | 2×3 4 × 4, as the second number's first digit is typed, with a space on both sides of the `x` or neither. Never in a word (`a2x3`, `v1x2`) or a hex number (`0x1F`); after Han, kana or Hangul, which have no spaces, a number is a word of its own (`尺寸2×3`) |
 | `"superscripts"` | `^2` `^3` | ² ³ |
 
-`typography({ rules: defaultTypographyRules.filter((rule) => rule !== "quotes" && rule !== "symbols") })` keeps straight quotes and `(c)`; `typography({ rules: [...defaultTypographyRules, "guillemets", "multiplication", "superscripts"] })` adds the rest of Tiptap's. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
+`typography({ rules: typography.defaultRules.filter((rule) => rule !== "quotes" && rule !== "symbols") })` keeps straight quotes and `(c)`; `typography({ rules: [...typography.defaultRules, "guillemets", "multiplication", "superscripts"] })` adds the rest of Tiptap's. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
 
 ### Invisible characters
 
@@ -117,7 +117,7 @@ They show from the start unless `visible: false`. `setInvisibleCharacters(visibl
 
 Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
 
-Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeURL(url, options?)`, from `/link`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
+Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`link.isSafeURL(url, options?)`, from `/link`). `link.normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
 
 A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. So does one in pasted text, outside code. `link({ autolink: false })` turns both off.
 
@@ -158,7 +158,7 @@ A toggle list's items and toggle headings fold away the blocks under their first
 
 `color()` gives text a `color` mark with two attributes, `color` and `background`, each set on its own. A value is stored as written: a palette's name (`"red"`) or a CSS color (`"#e03e3e"`, `"rgb(…)"`, `"oklch(…)"`). The package has no list of colors and checks values against none.
 
-```ts
+```ts fragment
 setColor("#e03e3e")(view.state, view.dispatch); // a raw color, drawn as it is
 setBackground("yellow")(view.state, view.dispatch); // a name, drawn from the app's palette
 ```
@@ -169,7 +169,7 @@ With `blocks`, those node types take the same two attributes: `color({ blocks: [
 
 A palette is data the app brings: names in the order a menu lists them, each with a text color and a background, one value or one for each scheme.
 
-```ts
+```ts fragment
 const palette: Palette = {
   red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
 };
@@ -178,7 +178,7 @@ const css = paletteCSS(palette); // --editor-color-red and --editor-background-r
 
 The variables use `light-dark()`, so the `color-scheme` where the text is drawn picks light or dark with no script. Set the variables under your own selectors for more variants. Light and dark are never stored in the document.
 
-For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
+For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
 A pasted `<mark>` gets `color`'s `highlight` background, the one ⌘⇧H toggles: `"yellow"` unless `highlight` names another.
 
@@ -230,7 +230,7 @@ import { union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { notionPaste } from "@editor-components/extensions/clipboard/notion";
 
-const clipboard = union(clipboard(), notionPaste());
+const pasting = union(clipboard(), notionPaste());
 ```
 
 It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`NotionBlock`, `NotionBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `pastedBlockParsers` and `pastedInlineParsers`.

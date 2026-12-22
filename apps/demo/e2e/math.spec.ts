@@ -36,7 +36,8 @@ const dialogs = (page: Page) => page.getByRole("dialog", { name: /equation$/ });
 const field = (page: Page) => page.getByRole("textbox", { name: "Equation (LaTeX)" });
 
 test.describe("typing dollar signs", () => {
-  test("the owner's sentence, typed: $$x^2$$ closed in a line is inline math, and never makes a block", async ({ page }) => {
+  test("$$x^2$$ in a line is inline math, never a block", async ({ page }) => {
+    // the owner's sentence, typed: $$x^2$$ closed in a line is inline math, and never makes a block
     const { editor, errors } = await open(page, "popover");
     // After the line whose code span holds `$$`, then on a line of its own.
     await editor.locator("p").last().click();
@@ -51,7 +52,8 @@ test.describe("typing dollar signs", () => {
     expect(errors).toEqual([]);
   });
 
-  test("$x$ is inline math; prices, escaped dollars and code stay text; Backspace takes a conversion back", async ({ page }) => {
+  test("$x$ is inline math; prices and code stay text", async ({ page }) => {
+    // $x$ is inline math; prices, escaped dollars and code stay text; Backspace takes a conversion back
     const { editor } = await open(page, "popover");
     const line = await newLine(page, editor);
     await page.keyboard.type("It costs $5 and $10, \\$x$ or `$y$` and $z$");
@@ -67,7 +69,8 @@ test.describe("typing dollar signs", () => {
   });
 
   for (const key of ["Space", "Enter"]) {
-    test(`$$ and ${key} on an empty line make a block equation, open; Backspace right after takes it back`, async ({ page }) => {
+    test(`$$ and ${key} on an empty line make a block equation`, async ({ page }) => {
+      // $$ and ${key} on an empty line make a block equation, open; Backspace right after takes it back
       const { editor } = await open(page, "popover");
       await newLine(page, editor);
       await page.keyboard.type("$$ ");
@@ -114,7 +117,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
       }
     }
 
-    test("arrow keys go into an inline equation from either side and out of either side", async ({ page }) => {
+    test("arrows enter and leave an inline equation", async ({ page }) => {
       const { editor } = await open(page, mode);
       const line = await newLine(page, editor);
       await page.keyboard.type("a $xy$b");
@@ -143,7 +146,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
       await expect.poll(() => typed(line)).toBe("a Q$xy$Rb");
     });
 
-    test("editing: Enter and Escape close, undo and redo, invalid TeX shows as invalid", async ({ page }) => {
+    test("equation editing: close, undo, redo, invalid TeX", async ({ page }) => {
       const { editor, errors } = await open(page, mode);
       const equation = editor.locator("[data-node=math_inline]");
       await equation.click();
@@ -185,7 +188,8 @@ for (const mode of Object.keys(modes) as Mode[]) {
       expect(errors).toEqual([]);
     });
 
-    test("a block equation: an arrow key or Enter opens it, Shift-Enter is a new line, Enter leaves it selected", async ({ page }) => {
+    test("a block equation opens, breaks lines and leaves", async ({ page }) => {
+      // a block equation: an arrow key or Enter opens it, Shift-Enter is a new line, Enter leaves it selected
       const { editor } = await open(page, mode);
       const block = editor.locator("[data-node=math_block]");
       // From the start of the line under it.
@@ -209,7 +213,8 @@ for (const mode of Object.keys(modes) as Mode[]) {
       await expect(block).toHaveClass(/ProseMirror-selectednode/);
     });
 
-    test("copy and paste: text holds each equation in double dollar signs, as Notion reads it; the HTML pastes as an equation", async ({ page }) => {
+    test("equations copy as $$ text and paste from HTML", async ({ page }) => {
+      // copy and paste: text holds each equation in double dollar signs, as Notion reads it; the HTML pastes as an equation
       const { editor } = await open(page, mode);
       await newLine(page, editor);
       await page.keyboard.type("a $x^2$ b");
@@ -239,13 +244,13 @@ for (const mode of Object.keys(modes) as Mode[]) {
   });
 }
 
-test("the rendered equation is named for assistive technology by its MathML", async ({ page }) => {
+test("a rendered equation is named by its MathML", async ({ page }) => {
   const { editor } = await open(page, "popover");
   await expect(editor.locator("[data-node=math_inline]").getByRole("math")).toHaveCount(1);
   await expect(editor.locator("[data-node=math_block]").getByRole("math")).toHaveCount(1);
 });
 
-test("clicking the block while the inline equation is open closes the inline one", async ({ page }) => {
+test("clicking the block closes an open inline equation", async ({ page }) => {
   const { editor } = await open(page, "popover");
   await editor.locator("[data-node=math_inline]").click();
   await expect(dialogs(page)).toHaveAccessibleName("Inline equation");
@@ -255,7 +260,8 @@ test("clicking the block while the inline equation is open closes the inline one
   await expect(editor.locator("[data-editing]")).toHaveCount(1);
 });
 
-test("with block equations only, dollars in a line stay text, ⌘⌥E does nothing, and $$ on an empty line makes an equation", async ({ page }) => {
+test("with block equations only, dollars stay text", async ({ page }) => {
+  // with block equations only, dollars in a line stay text, ⌘⌥E does nothing, and $$ on an empty line makes an equation
   await page.goto("/examples/math/");
   const editor = page.getByLabel("Math demo, block equations only", { exact: true });
   await expect(editor.locator("[data-node=math_block] .katex")).toHaveCount(1);

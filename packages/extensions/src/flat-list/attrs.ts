@@ -9,5 +9,4 @@ export const flatListAttrs = {
   collapsed: { default: false, validate: "boolean" },
 } as const satisfies Record<string, AttributeSpec & { splittable?: boolean | undefined }>;
 
-/** A flat list item's `kind` (an `ItemKind`), its `order` when it starts a numbering again, and a to-do's `checked`. */
 export const flatListAttrsOf = attrsReader(flatListAttrs);

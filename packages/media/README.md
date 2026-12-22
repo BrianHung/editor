@@ -106,7 +106,7 @@ uploadPresence.of({
 
 With automerge-repo, they go on a channel of the document's `Presence`, which forgets a peer on its goodbye or when its heartbeats stop:
 
-```ts
+```ts fragment
 const presence = new Presence<{ uploads?: UploadPresenceEntry[] }>({ handle });
 presence.start({ initialState: { uploads: [] } });
 const events = ["update", "snapshot", "goodbye", "pruning"] as const;
@@ -142,12 +142,12 @@ Files pasted and dropped come in through `filePasteHandler` and `fileDropHandler
 
 ```ts
 import { nodeSpecs, union } from "@editor-components/core";
-import { mediaBlock, mediaAttrs, uploadAttrs } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 
 const audioSpec = {
   group: "block",
   content: "inline*",
-  attrs: { src: { default: "" }, ...mediaAttrs, ...uploadAttrs },
+  attrs: { src: { default: "" }, ...mediaBlock.attrs, ...mediaBlock.uploadAttrs },
   // parseDOM, toDOM…
 };
 
@@ -177,7 +177,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |
 | `pasteLink(view, url)` | Puts in what a pasted link becomes (an embed), or returns `false` to pass it on |
 
-`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload` and `uploadName`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`, and `parseMediaWidth`, `parseMediaSize` and `parseMediaAlign` read one attribute's value, for a node of your own that stores them elsewhere (an embed's frame).
+`mediaBlock.attrs` adds `width`, `align` and `aspectRatio`, and `mediaBlock.uploadAttrs` adds `upload` and `uploadName`. `mediaBlock.parseFigure(element)` and `mediaBlock.figureAttrs(attrs)` read and write them on a `<figure>`, and `mediaBlock.parseWidth`, `mediaBlock.parseSize` and `mediaBlock.parseAlign` read one attribute's value, for a node of your own that stores them elsewhere (an embed's frame).
 
 ### Pasted links
 
@@ -187,7 +187,7 @@ A link pasted alone on an empty line goes, in order:
 2. To the first kind whose `pasteLink` takes it: it becomes an embed, or a link a menu offers to turn into one.
 3. To the text, as a link pasted anywhere else does.
 
-`pasteMediaURL(view, url)` runs these steps, and `isSafeMediaSrc(src, kind?)` says whether a block may load an address.
+`pasteMediaURL(view, url)` runs these steps, and `mediaBlock.isSafeSrc(src, kind?)` says whether a block may load an address.
 
 ## Commands
 
@@ -204,7 +204,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `insertMedia`) |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`mediaAttrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
+`mediaBlock.attrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
 
 ## React
 

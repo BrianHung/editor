@@ -50,7 +50,7 @@ interface PluginState {
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = Effect.define<PluginState>();
+const setFind = Effect.define<PluginState>({ name: "setFind" });
 
 const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 

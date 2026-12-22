@@ -33,7 +33,8 @@ async function open(page: Page) {
 
 const options = (menu: Locator) => menu.getByRole("option");
 
-test("in a line of text, Mention makes a chip with the page's host, then its title and icon", async ({ page }) => {
+test("Mention in a line makes a chip that fills its title", async ({ page }) => {
+  // in a line of text, Mention makes a chip with the page's host, then its title and icon
   const { editor, menu, inText } = await open(page);
   await inText();
   await paste(editor, "https://prosemirror.net/");
@@ -66,7 +67,7 @@ test("a page that can't be looked up shows its address", async ({ page }) => {
   await expect(mention.locator("img")).toHaveCount(0);
 });
 
-test("on an empty line the menu offers Bookmark, and Embed for a link a provider takes", async ({ page }) => {
+test("an empty line offers Bookmark and Embed", async ({ page }) => {
   const { editor, menu, onEmptyLine } = await open(page);
   await onEmptyLine();
   await paste(editor, "https://prosemirror.net/");
@@ -118,7 +119,7 @@ test("URL, Escape and typing on each keep the link", async ({ page }) => {
   await expect(editor.locator("[data-node=mention]")).toHaveCount(0);
 });
 
-test("pasted over selected text, a link links the text, with no menu", async ({ page }) => {
+test("a link pasted over text links it with no menu", async ({ page }) => {
   const { editor, menu } = await open(page);
   await editor.locator("p").first().click();
   // After the editor writes its own selection back on focus, which would undo this one.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { undo } from "prosemirror-history";
+import { undo } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
@@ -12,7 +12,8 @@ import { DEFAULT_PAGE_ATTRS } from "#internal";
 
 const extension = union(basicSetup(), pageAttrs());
 
-test("full width is the doc's attribute: set in one undoable step, kept in JSON, and written on the editor's element", () => {
+test("full width is an undoable doc attribute", () => {
+  // full width is the doc's attribute: set in one undoable step, kept in JSON, and written on the editor's element
   let state: EditorState = createState(extension, { content: "<p>One</p>" });
   expect(pageAttrsOf(state)).toEqual(DEFAULT_PAGE_ATTRS);
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
@@ -37,7 +38,8 @@ test("full width is the doc's attribute: set in one undoable step, kept in JSON,
   expect(pageAttrsOf(plain)).toEqual(DEFAULT_PAGE_ATTRS);
 });
 
-test("cover, icon, typeface and small text change together in one step, and the element says how the text is set", () => {
+test("cover, icon, typeface and size change in one step", () => {
+  // cover, icon, typeface and small text change together in one step, and the element says how the text is set
   let state: EditorState = createState(extension, { content: "<p>One</p>" });
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   setPageAttrs({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true })(view.state, view.dispatch);
@@ -52,7 +54,8 @@ test("cover, icon, typeface and small text change together in one step, and the 
   view.destroy();
 });
 
-test("a title is the page's first node: every page has one, and blocks don't move above it", () => {
+test("every page has a title first, and blocks stay below", () => {
+  // a title is the page's first node: every page has one, and blocks don't move above it
   const titled = union(basicSetup(), pageAttrs(), pageTitle());
   const state = createState(titled);
   expect(state.doc.toJSON().content).toEqual([{ type: "title" }, { type: "paragraph" }]);
@@ -64,7 +67,7 @@ test("a title is the page's first node: every page has one, and blocks don't mov
   expect(moveBlockUp(inFirst)).toBe(false);
 });
 
-test("Backspace at the start of the first block never selects or erases the title", () => {
+test("Backspace at the first block never touches the title", () => {
   const titled = union(basicSetup(), pageTitle());
   const view = new EditorView(document.createElement("div"), { state: createState(titled, { content: "<h1 data-node='title'>Title</h1><p>a<br>b</p>" }) });
   const backspace = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Backspace" })));

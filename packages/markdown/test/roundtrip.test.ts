@@ -26,7 +26,8 @@ describe("text blocks", () => {
     roundTrips(doc(p("# not a heading"), p("1. not a list, *not em*, <u>not html</u>, a_b_c and [not](a link)"), p("- not a bullet")));
   });
 
-  test("text that reads as syntax only at a line's start or as a reference is escaped: 1), :::, indents, entities, bare URLs", () => {
+  test("start-of-line syntax and references are escaped", () => {
+    // text that reads as syntax only at a line's start or as a reference is escaped: 1), :::, indents, entities, bare URLs
     for (const s of ["1) x", "    lead", "\ttab", " one space", ":::callout", "&copy; and &amp;", "&nbsp;", "&#32;", "see https://e.com now"])
       roundTrips(doc(p(s)));
     roundTrips(doc(n("heading", { level: 2 }, "  indented")));
@@ -51,7 +52,8 @@ describe("text blocks", () => {
     );
   });
 
-  test("YAML front matter of any shape is front matter: lists, mappings, comments, folded text, dotted keys, closed by --- or ...", () => {
+  test("YAML front matter of any shape is front matter", () => {
+    // YAML front matter of any shape is front matter: lists, mappings, comments, folded text, dotted keys, closed by --- or ...
     const end = doc(p("Body")).toJSON();
     for (const yaml of [
       "title: Hello\ntags:\n  - a\n  - b",
@@ -68,7 +70,8 @@ describe("text blocks", () => {
     expect(markdown.parse("Body\n\n---\ntitle: x\n---\n").toJSON().content[0]).toEqual(p("Body").toJSON());
   });
 
-  test("a line after a hard break that starts with block syntax stays a line of the paragraph", () => {
+  test("block syntax after a hard break stays in the paragraph", () => {
+    // a line after a hard break that starts with block syntax stays a line of the paragraph
     const br = () => n("hard_break");
     roundTrips(doc(p("Groceries:", br(), "- milk", br(), "* eggs", br(), "+ tea")));
     roundTrips(doc(p("a", br(), "# not a heading", br(), "1. not a list", br(), "2) nor this", br(), "> not a quote")));
@@ -82,7 +85,8 @@ describe("text blocks", () => {
     for (const s of ["+\tx", "+ x", "-\tx", "*\tx", "1.\tx", "1)\tx"]) roundTrips(doc(p(s)));
   });
 
-  test("text that a linkifier would read as a link stays text, in any case: schemes, mailto and bare emails", () => {
+  test("linkifiable text stays text", () => {
+    // text that a linkifier would read as a link stays text, in any case: schemes, mailto and bare emails
     for (const s of ["HTTPS://E.COM", "Http://e.com", "FTP://x.org", "mailto:a@b.com", "MAILTO:a@b.com", "write to a@b.com or a.b+c@d.co.uk"])
       roundTrips(doc(p(s)));
     // A link stays a link.
@@ -90,7 +94,8 @@ describe("text blocks", () => {
     roundTrips(doc(p(text("HTTPS://E.COM", m("link", { href: "HTTPS://E.COM" })))));
   });
 
-  test("a code block in the language math stays a code block; an equation stays an equation", () => {
+  test("math code blocks and equations stay apart", () => {
+    // a code block in the language math stays a code block; an equation stays an equation
     roundTrips(doc(n("code_block", { language: "math" }, "x^2")));
     roundTrips(doc(n("math_block", "x^2")));
     roundTrips(doc(n("math_block", "a $$\nb")));
@@ -104,7 +109,7 @@ describe("text blocks", () => {
 });
 
 describe("lists", () => {
-  test("bulleted and numbered lists, nested, each item on the next line", () => {
+  test("nested bulleted and numbered lists", () => {
     const md = roundTrips(
       doc(
         n("bullet_list", n("list_item", p("a"), n("bullet_list", n("list_item", p("a.1")))), n("list_item", p("b"))),
@@ -118,7 +123,8 @@ describe("lists", () => {
     expect(roundTrips(doc(n("ordered_list", { order: 0 }, n("list_item", p("a")), n("list_item", p("b")))))).toBe("0. a\n1. b\n");
   });
 
-  test("a tight list stays tight with an empty item first, or only empty items; a loose one stays loose", () => {
+  test("tight and loose lists keep their spacing", () => {
+    // a tight list stays tight with an empty item first, or only empty items; a loose one stays loose
     roundTrips(doc(n("bullet_list", n("list_item", p()), n("list_item", p("b")))));
     roundTrips(doc(n("ordered_list", n("list_item", p()), n("list_item", p()))));
     roundTrips(doc(n("bullet_list", { tight: false }, n("list_item", p()), n("list_item", p("b")))));
@@ -127,7 +133,8 @@ describe("lists", () => {
     );
   });
 
-  test("an item of several paragraphs keeps them apart in a loose list, and two lists in a row stay two", () => {
+  test("multi-paragraph items and adjacent lists stay apart", () => {
+    // an item of several paragraphs keeps them apart in a loose list, and two lists in a row stay two
     const md = roundTrips(
       doc(
         n("bullet_list", { tight: false }, n("list_item", p("one"), p("more")), n("list_item", p("two"))),
@@ -145,12 +152,12 @@ describe("lists", () => {
     expect(md).toBe("- [x] Write\n- [ ] Ship *it*\n\nafter\n");
   });
 
-  test("an empty to-do, checked or not, is a task list item with nothing after its box", () => {
+  test("an empty to-do is an empty task list item", () => {
     expect(roundTrips(doc(n("checklist_item"), n("checklist_item", { checked: true }), p("after")))).toBe("- [ ] \n- [x] \n\nafter\n");
     expect(markdown.parse("- [ ]\n- [X]").toJSON()).toEqual(doc(n("checklist_item"), n("checklist_item", { checked: true })).toJSON());
   });
 
-  test("a task list mixed with items, and nested tasks, come out of their list as to-dos", () => {
+  test("mixed and nested task lists become to-dos", () => {
     const read = markdown.parse("- a\n- [ ] task\n  - [x] nested\n- b");
     expect(read.toJSON()).toEqual(
       doc(
@@ -162,7 +169,8 @@ describe("lists", () => {
     );
   });
 
-  test("to-dos next to a bulleted list take the other marker, so a tight list stays tight", () => {
+  test("to-dos beside a bulleted list switch marker", () => {
+    // to-dos next to a bulleted list take the other marker, so a tight list stays tight
     const md = roundTrips(
       doc(
         n("bullet_list", { tight: true }, n("list_item", p("a"))),
@@ -174,7 +182,7 @@ describe("lists", () => {
     expect(md).toBe("- a\n\n* [ ] t\n* [ ] u\n\n- b\n");
   });
 
-  test("a to-do in a numbered list leaves the items after it numbered on", () => {
+  test("a to-do in a numbered list keeps later numbering", () => {
     const read = markdown.parse("3. a\n4. [ ] t\n5. b\n6. c");
     expect(read.toJSON()).toEqual(
       doc(
@@ -197,13 +205,14 @@ describe("lists", () => {
 });
 
 describe("blocks with attributes", () => {
-  test("callouts keep their icon and color, and GitHub's alerts read as callouts", () => {
+  test("callouts keep icon and color; alerts read as callouts", () => {
     const md = roundTrips(doc(n("callout", { icon: "🔥", color: "red" }, p("Hot"), n("bullet_list", n("list_item", p("x"))))));
     expect(md).toBe(':::callout{icon="🔥" color="red"}\nHot\n\n- x\n\n:::\n');
     expect(markdown.parse("> [!WARNING]\n> Careful").toJSON()).toEqual(doc(n("callout", { icon: "⚠️", color: "yellow" }, p("Careful"))).toJSON());
   });
 
-  test("code blocks keep their language, wrap and caption (a figure, written in the fence's attributes), and a fence longer than the code's", () => {
+  test("code blocks keep language, wrap and caption", () => {
+    // code blocks keep their language, wrap and caption (a figure, written in the fence's attributes), and a fence longer than the code's
     const md = roundTrips(
       doc(
         n("code_block", { language: "typescript" }, "const a = 1;\n\nconst b = 2;"),
@@ -232,14 +241,15 @@ describe("blocks with attributes", () => {
     expect(md).toBe("Euler: $e^{i\\pi} = -1$ costs \\$5\n\n$$\n\\int_0^1 x\\,dx\n$$\n");
   });
 
-  test("an equation in a quote or a list keeps each line of its source inside it", () => {
+  test("an equation in a quote or list keeps its lines", () => {
     const md = roundTrips(
       doc(n("blockquote", n("math_block", "a\\\\\nb")), n("bullet_list", { tight: false }, n("list_item", p("item"), n("math_block", "x^2")))),
     );
     expect(md).toBe("> $$\n> a\\\\\n> b\n> $$\n\n- item\n\n  $$\n  x^2\n  $$\n");
   });
 
-  test("an equation is dollars wherever it is: against a word or digit, another equation, or with a $, a closing \\ or a line break", () => {
+  test("an equation is dollars in every context", () => {
+    // an equation is dollars wherever it is: against a word or digit, another equation, or with a $, a closing \ or a line break
     expect(roundTrips(doc(p("US", n("math_inline", "x"), "b")))).toBe("US$x$b\n");
     expect(roundTrips(doc(p("a ", n("math_inline", "x_1 *y* [z] <w> & `q`"), "5")))).toBe("a $x_1 *y* [z] <w> & `q`$&#53;\n");
     expect(markdown.serialize(doc(p(n("math_inline", "a\n|---|\n::::b"))))).toBe("$a |---| ::::b$\n");
@@ -249,7 +259,7 @@ describe("blocks with attributes", () => {
     expect(markdown.serialize(doc(p("a ", n("math_inline", "\\$5"), " b")))).toBe("a $\\$5$ b\n");
   });
 
-  test("an equation with a line ending in $$ is a math fence, which reads back as one", () => {
+  test("an equation line ending in $$ is a math fence", () => {
     expect(roundTrips(doc(n("math_block", "a\n$$\nb"), n("blockquote", n("math_block", "x = \\$\\$\ny"))))).toContain("```math\na\n$$\nb\n```");
   });
 
@@ -264,12 +274,14 @@ describe("blocks with attributes", () => {
     );
   });
 
-  test("a container in one of its own kind is written by its own rule, the outer fence longer", () => {
+  test("a container in its own kind gets a longer fence", () => {
+    // a container in one of its own kind is written by its own rule, the outer fence longer
     const md = roundTrips(doc(n("callout", n("callout", p("Inner")))));
     expect(md).toBe('::::callout{icon="💡" color="gray"}\n:::callout{icon="💡" color="gray"}\nInner\n\n:::\n\n::::\n');
   });
 
-  test("nested containers holding code with colons, and an empty container, each fence longer than those inside it", () => {
+  test("nested containers get longer fences outward", () => {
+    // nested containers holding code with colons, and an empty container, each fence longer than those inside it
     const md = roundTrips(doc(n("column_list", n("column", n("callout", n("code_block", ":::\n::::"))), n("column", n("table_of_contents"), p("After")))));
     expect(md).toBe(
       ':::::::columns\n::::::column\n:::::callout{icon="💡" color="gray"}\n```\n:::\n::::\n```\n\n:::::\n\n::::::\n\n' +
@@ -283,7 +295,8 @@ describe("blocks with attributes", () => {
 });
 
 describe("tables", () => {
-  test("GitHub's tables, the header row from table_header cells, marks and line breaks in cells", () => {
+  test("pipe tables with header cells, marks and breaks", () => {
+    // GitHub's tables, the header row from table_header cells, marks and line breaks in cells
     const cell = (type: string, ...children: Parameters<typeof p>) => n(type, null, ...children);
     const md = roundTrips(
       doc(
@@ -297,7 +310,8 @@ describe("tables", () => {
     expect(md).toBe("| Name | Note |\n| --- | --- |\n| **a\\|b** | one<br>two |\n");
   });
 
-  test("a | anywhere in a cell's Markdown is escaped, and reads back as it was: text, code, links, equations, mentions, images", () => {
+  test("a | in any cell content is escaped and read back", () => {
+    // a | anywhere in a cell's Markdown is escaped, and reads back as it was: text, code, links, equations, mentions, images
     const row = (...children: Parameters<typeof p>) =>
       doc(n("table", n("table_row", n("table_header", "h"), n("table_header", "z")), n("table_row", n("table_cell", null, ...children), n("table_cell", "z"))));
     for (const d of [
@@ -322,17 +336,19 @@ describe("tables", () => {
     }
   });
 
-  test("an equation's TeX in a cell is written as it is, the | escaped once for the row", () => {
+  test("an equation in a cell escapes | once", () => {
     const d = doc(n("table", n("table_row", n("table_header", "h")), n("table_row", n("table_cell", null, "a", n("math_inline", "|x|"), "b"))));
     expect(markdown.serialize(d)).toBe("| h |\n| --- |\n| a$\\|x\\|$b |\n");
   });
 
-  test("what GitHub's tables can't hold is lost: a first row of plain cells becomes the header", () => {
+  test("a plain first row becomes the table header", () => {
+    // what GitHub's tables can't hold is lost: a first row of plain cells becomes the header
     const table = doc(n("table", n("table_row", n("table_cell", "a")), n("table_row", n("table_cell", "b"))));
     expect(markdown.parse(markdown.serialize(table)).firstChild!.firstChild!.firstChild!.type.name).toBe("table_header");
   });
 
-  test("a merged cell is written where it starts, the places it covers across and down left empty", () => {
+  test("a merged cell is written where it starts", () => {
+    // a merged cell is written where it starts, the places it covers across and down left empty
     const table = doc(
       n(
         "table",
@@ -346,7 +362,8 @@ describe("tables", () => {
 });
 
 describe("media, embeds and mentions", () => {
-  test("an image alone is ![alt](src), and one with a caption, width or alignment a figure", () => {
+  test("images are ![alt](src) or figures", () => {
+    // an image alone is ![alt](src), and one with a caption, width or alignment a figure
     const md = roundTrips(
       doc(
         n("image", { src: "cat.png", alt: "A cat", title: "Cat" }),
@@ -398,7 +415,8 @@ describe("media, embeds and mentions", () => {
 });
 
 describe("marks", () => {
-  test("a link's title with backslashes and quotes, and an address with parentheses, read back as they were", () => {
+  test("link titles and parenthesised addresses round-trip", () => {
+    // a link's title with backslashes and quotes, and an address with parentheses, read back as they were
     for (const [href, title] of [
       ["https://e.com", "a\\"],
       ["https://e.com", "a\\*b"],
@@ -456,7 +474,8 @@ describe("marks", () => {
 });
 
 describe("what is lost", () => {
-  test("block ids, alignment, block colors, layout and an image's aspect ratio are left out", () => {
+  test("ids, alignment, colors, layout and ratio are dropped", () => {
+    // block ids, alignment, block colors, layout and an image's aspect ratio are left out
     const written = markdown.serialize(doc(n("image", { src: "a.png", aspectRatio: 1.5 }), p("x")));
     expect(written).toBe("![](a.png)\n\nx\n");
   });
@@ -466,7 +485,8 @@ describe("what is lost", () => {
   });
 });
 
-test("closingToken reads from the token it is asked about on, so asking it of each item in turn is linear", () => {
+test("closingToken per item is linear", () => {
+  // closingToken reads from the token it is asked about on, so asking it of each item in turn is linear
   const md = new MarkdownIt();
   const items = 2000;
   const tokens = md.parse(Array.from({ length: items }, (_, i) => `- [ ] task ${i}`).join("\n"), {});

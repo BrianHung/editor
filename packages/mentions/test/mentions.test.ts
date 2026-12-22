@@ -36,7 +36,8 @@ const page = (content?: string, backspace?: "delete" | "text") =>
     content,
   ));
 
-test("mentions of any kind round-trip through HTML with their attributes, and read as their kind's prefix, identifier and label", () => {
+test("mentions round-trip HTML and read as prefix and label", () => {
+  // mentions of any kind round-trip through HTML with their attributes, and read as their kind's prefix, identifier and label
   const html =
     '<p>ask <span data-node="mention" data-kind="person" data-id="u1">@<span data-slot="mention-label">Ada</span></span> about <span data-node="mention" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 <span data-slot="mention-label">Menus open</span></span> in <span data-node="mention" data-kind="channel" data-id="c1">#<span data-slot="mention-label">general</span></span></p>';
   const { view } = page(html);
@@ -59,7 +60,7 @@ test("mentions of any kind round-trip through HTML with their attributes, and re
   expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });
 
-test("an @ completion that inserts a mention puts it in with a space after", async () => {
+test("an @ completion adds the mention and a space", async () => {
   const { view, type, press, doc } = page();
   type("hi @ad");
   // The sources are asked once the dispatch is over.
@@ -83,7 +84,8 @@ test("[[Title]] typed in inline code stays text", () => {
   expect(doc()).toBe('doc(paragraph(code("[[Roadmap]]")))');
 });
 
-test('Backspace after a mention deletes it whole, or with backspace: "text" turns it back into its text less a letter', () => {
+test("Backspace after a mention deletes or unmentions it", () => {
+  // Backspace after a mention deletes it whole, or with backspace: "text" turns it back into its text less a letter
   const content = '<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada Lovelace</span></p>';
   const whole = page(content);
   whole.select(whole.view.state.doc.content.size - 1);

@@ -4,7 +4,7 @@ import { type Command, createState, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { collabPeers } from "@editor-components/test-utils";
 import * as highlights from "@pierre/highlights";
-import { redo, undo } from "prosemirror-history";
+import { redo, undo } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -46,7 +46,8 @@ const codeAt = (state: EditorState) => {
 };
 
 describe("redrawing code after edits around it", () => {
-  test("adding and removing a caption keeps the block's colours, root and all, and so do undo and redo", () => {
+  test("caption add, remove, undo and redo keep the colours", () => {
+    // adding and removing a caption keeps the block's colours, root and all, and so do undo and redo
     let state = createState(extension, { content });
     const root = /--editor-code-theme|light-dark/;
     const hasRoot = (s: EditorState) => decorationsOf(s).some((d) => d.from === codeAt(s) && root.test(d.type.attrs.style ?? ""));
@@ -64,7 +65,8 @@ describe("redrawing code after edits around it", () => {
     expect(drawn(state)).toBe(fresh(state));
   });
 
-  test("a code block turned into an equation drops its colours, as a block with no language is plain", () => {
+  test("code turned into an equation drops its colours", () => {
+    // a code block turned into an equation drops its colours, as a block with no language is plain
     let state = createState(extension, { content });
     const at = codeAt(state);
     state = state.apply(state.tr.setBlockType(at + 1, at + 1, state.schema.nodes.math_block!));
@@ -72,7 +74,8 @@ describe("redrawing code after edits around it", () => {
     expect(drawn(state)).toBe(fresh(state));
   });
 
-  test("random language, caption, type, undo and redo changes draw what a fresh state draws", () => {
+  test("random changes draw what a fresh state draws", () => {
+    // random language, caption, type, undo and redo changes draw what a fresh state draws
     let seed = 3;
     const random = (n: number) => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -108,7 +111,8 @@ describe("redrawing code after edits around it", () => {
     }
   });
 
-  test("with prosemirror-collab, a caption added while a peer types in the code: both peers draw what a fresh state draws", () => {
+  test("a caption during peer typing draws as a fresh state", () => {
+    // with prosemirror-collab, a caption added while a peer types in the code: both peers draw what a fresh state draws
     const {
       peers: [a, b],
       sync,
@@ -125,7 +129,8 @@ describe("redrawing code after edits around it", () => {
   });
 });
 
-test("an edit at the start of code that starts with a blank line is at line 0, column 0", async () => {
+test("an edit after a leading blank line is at line 0, column 0", async () => {
+  // an edit at the start of code that starts with a blank line is at line 0, column 0
   const { editBetween } = await import("../src/lines");
   expect(editBetween("\nabc", "x\nabc")).toEqual({ range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }, newText: "x" });
 });

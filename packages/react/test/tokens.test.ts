@@ -4,7 +4,8 @@ import { expect, test } from "vitest";
 import { CSS, STYLEX, tokensCss, tokensStylex } from "../scripts/gen-tokens";
 import { editorTokens, isEditorToken, tokenGroups } from "../src/styles/tokens";
 
-test("tokens.css and tokens.stylex.ts are written from the manifest: run `npm run gen:tokens -w @editor-components/react`", () => {
+test("tokens.css and tokens.stylex.ts match the manifest", () => {
+  // tokens.css and tokens.stylex.ts are written from the manifest: run `npm run gen:tokens -w @editor-components/react`
   expect(readFileSync(CSS, "utf8")).toBe(tokensCss());
   expect(readFileSync(STYLEX, "utf8")).toBe(tokensStylex());
 });
@@ -24,7 +25,8 @@ test("no default is set from another token", () => {
   expect(copies).toEqual([]);
 });
 
-test("a token falls back only to another token in the manifest, and never round to itself", () => {
+test("a token falls back only to another, never to itself", () => {
+  // a token falls back only to another token in the manifest, and never round to itself
   const declared = new Map(tokenGroups.flatMap((group) => group.tokens).map((token) => [token.name, token]));
   for (const { name, fallback } of declared.values()) {
     const seen = new Set([name]);

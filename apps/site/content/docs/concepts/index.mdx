@@ -135,7 +135,7 @@ A transaction can carry typed **effects** to a plugin's state, in place of an un
 ```ts
 import { Effect, onEffect, transactionListener, union } from "@editor-components/core";
 
-const cancelled = Effect.define<null>();
+const cancelled = Effect.define<null>({ name: "cancelled" });
 const listening = union(
   onEffect(cancelled, () => console.log("cancelled")),
   transactionListener.of(({ startState, state }) => {

@@ -66,7 +66,7 @@ function type(view: EditorView, chars: string) {
 }
 
 describe("createState", () => {
-  test("assembles the schema from the node and mark extensions present", () => {
+  test("assembles the schema from the extensions present", () => {
     const state = createState(basics());
     expect(Object.keys(state.schema.nodes)).toEqual(["doc", "text", "paragraph", "heading"]);
     expect(Object.keys(state.schema.marks)).toEqual(["bold"]);
@@ -75,22 +75,22 @@ describe("createState", () => {
     expect(state.doc.toString()).toBe("doc(paragraph)");
   });
 
-  test("a higher-priority node comes first in its group, so it is the default block", () => {
+  test("a higher-priority node is its group's default block", () => {
     expect(createState(union(doc(), text(), paragraph(), Prec.high(heading()))).doc.toString()).toBe("doc(heading)");
   });
 
-  test("the first definition of a name wins, so an app can replace an extension's node", () => {
+  test("the first definition of a name wins", () => {
     const mine = nodeSpecs.of({ paragraph: { content: "inline*", group: "block", toDOM: () => ["div", { class: "mine" }, 0] } });
     const { schema } = resolveExtension(union(Prec.high(mine), basics()));
     expect(schema.nodes.paragraph!.spec.toDOM!(schema.nodes.paragraph!.create())).toEqual(["div", { class: "mine" }, 0]);
   });
 
-  test("without a doc or text node it says which extension is missing", () => {
+  test("a missing doc or text node names the missing extension", () => {
     expect(() => resolveExtension(union(text(), paragraph()))).toThrow(expect.objectContaining({ code: "core/no-doc-node" }));
     expect(() => resolveExtension(union(doc(), paragraph()))).toThrow(expect.objectContaining({ code: "core/no-text-node" }));
   });
 
-  test("starts from HTML, JSON or a node, with the cursor where asked", () => {
+  test("starts from HTML, JSON or a node with the cursor placed", () => {
     const state = createState(basics(), { content: "<h2>Plan</h2><p>a <strong>bold</strong> step</p>", selection: "end" });
     expect(state.doc.toString()).toBe('doc(heading("Plan"), paragraph("a ", bold("bold"), " step"))');
     expect(state.selection.from).toBe(state.doc.content.size - 1);
@@ -101,7 +101,7 @@ describe("createState", () => {
 });
 
 describe("priority", () => {
-  test("a key handled by a higher extension never reaches a lower one", () => {
+  test("a key handled higher never reaches a lower extension", () => {
     const seen: string[] = [];
     const view = mount(union(basics(), keymap.of({ Enter: () => (seen.push("low"), true) }), Prec.high(keymap.of({ Enter: () => (seen.push("high"), true) }))));
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter" })));
@@ -109,7 +109,7 @@ describe("priority", () => {
     view.destroy();
   });
 
-  test("a node's view and its component are one rank: the higher draws it", () => {
+  test("a node's view and component share one rank", () => {
     const view = nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) });
     const component = nodeComponents.of({ heading: "heading component" });
     const drawn = (ext: Extension) => {
@@ -125,7 +125,7 @@ describe("priority", () => {
 });
 
 describe("commands", () => {
-  test("are ProseMirror commands: run them on a view's state and dispatch", () => {
+  test("are ProseMirror commands", () => {
     const start = b.doc(b.p("<a>hello<b>"));
     const view = mount(basics(), start);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, start.tag.a ?? 0, start.tag.b)));
@@ -143,7 +143,7 @@ describe("commands", () => {
   });
 });
 
-test("changedRanges: what a group of transactions wrote, in the last one's document", () => {
+test("changedRanges reports what transactions wrote", () => {
   const start = b.doc(b.p("<b>hello"), b.p("<a>world"));
   const { a = 0, b: before = 0 } = start.tag;
   const state = createState(basics(), { content: start });
@@ -155,7 +155,8 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
   ]);
 });
 
-test("changedRanges: a mark added to or taken from text writes that text, though it moves nothing", () => {
+test("changedRanges counts mark changes as writes", () => {
+  // changedRanges: a mark added to or taken from text writes that text, though it moves nothing
   const start = b.doc(b.p("hello"), b.p("<a>wor<b>ld"));
   const { a = 0, b: end = 0 } = start.tag;
   const state = createState(basics(), { content: start });
@@ -165,7 +166,8 @@ test("changedRanges: a mark added to or taken from text writes that text, though
   expect(changedRanges([state.apply(added).tr.removeMark(9, 10, bold)])).toEqual([{ from: 9, to: 10 }]);
 });
 
-test("changedRanges: a step with an empty map that changes content, such as undoing a mark put over another of its type, writes where it changed", () => {
+test("changedRanges counts content changes with empty maps", () => {
+  // changedRanges: a step with an empty map that changes content, such as undoing a mark put over another of its type, writes where it changed
   const link = markSpecs.of({
     link: {
       attrs: { href: {} },
@@ -185,7 +187,8 @@ test("changedRanges: a step with an empty map that changes content, such as undo
   expect(changedRanges([undone])).toEqual([{ from: 6, to: 9 }]);
 });
 
-test("changedRanges and changedMapping: a step that replaces the whole document, as y-prosemirror's do, counts only where it differs", () => {
+test("whole-document replacement counts only differences", () => {
+  // changedRanges and changedMapping: a step that replaces the whole document, as y-prosemirror's do, counts only where it differs
   const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p>" });
   const local = state.tr.insertText("!", 4); // "one!", before the rewrite
   const after = state.apply(local);
@@ -211,7 +214,8 @@ test("changedRanges and changedMapping: a step that replaces the whole document,
   expect(range && range.to - range.from).toBe(1);
 });
 
-test("changedMapping: two changes far apart in one whole-document replace are two ranges, and what lies between them stays", () => {
+test("changedMapping keeps two far-apart changes apart", () => {
+  // changedMapping: two changes far apart in one whole-document replace are two ranges, and what lies between them stays
   const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p><p>four</p>" });
   const { doc, schema } = state;
   const edit = (node: (typeof doc)["firstChild"] & {}, text: string) => node.copy(node.content.addToStart(schema.text(text)));
@@ -238,10 +242,11 @@ test("changedMapping: two changes far apart in one whole-document replace are tw
   expect(changedRanges([deep])).toEqual([{ from: 7, to: 8 }]);
 });
 
-test("an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried", () => {
+test("effects map through later steps or are dropped", () => {
+  // an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried
   const state = createState(basics(), { content: "<p>hello world</p>" });
-  const at = Effect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
-  const plain = Effect.define<number>();
+  const at = Effect.define<number>({ name: "at", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const plain = Effect.define<number>({ name: "plain" });
   const tr = state.tr.insertText("Oh, ", 1);
   expect(mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
   expect(mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
@@ -253,13 +258,14 @@ test("an effect with a map moves through the steps after it; one whose place is 
   expect(sent && Effect.valuesOf(sent, at)).toEqual([11]);
 });
 
-test("rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused", () => {
+test("rebaseTransaction moves steps and effects, keeps meta", () => {
+  // rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused
   const extension = union(
     basics(),
     plugins.of(() => history()),
   );
   const state = createState(extension, { content: "<p>hello world</p>" });
-  const at = Effect.define<number>({ map: (pos, mapping) => mapping.map(pos) });
+  const at = Effect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
   const { state: now, transactions } = state.applyTransaction(typed);
   const stale = Effect.add(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
@@ -275,7 +281,8 @@ test("rebaseTransaction: steps and effects over what was applied since; its meta
   expect(undone && rebaseTransaction(undone, later.transactions, later.state)).toBeNull();
 });
 
-test("isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history", () => {
+test("isRemoteTransaction reads effects and binding marks", () => {
+  // isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history
   const sync = new PluginKey("sync");
   const state = createState(
     union(
@@ -294,7 +301,7 @@ test("isRemoteTransaction: the remote effect, a binding's own mark through remot
 });
 
 describe("input rules", () => {
-  test("every extension's rules share one plugin, so undoInputRule takes any back", () => {
+  test("all input rules share one plugin for undoInputRule", () => {
     const view = mount(
       union(
         basics(),
@@ -314,7 +321,8 @@ describe("input rules", () => {
     view.destroy();
   });
 
-  test("Backspace takes back the rule that just fired, bound once however many extensions add rules", () => {
+  test("Backspace takes back the last rule, bound once", () => {
+    // Backspace takes back the rule that just fired, bound once however many extensions add rules
     const view = mount(union(basics(), inputRule.of(new InputRule(/->$/, "→")), inputRule.of(new InputRule(/<-$/, "←"))));
     expect(facetValue(view.state, deleteBackward.handlers).filter((handler) => handler === undoInputRule)).toHaveLength(1);
     type(view, "a<-");
@@ -329,7 +337,7 @@ describe("input rules", () => {
 });
 
 describe("node attributes", () => {
-  test("another extension adds an attribute, read from and written to the DOM", () => {
+  test("another extension's attribute round-trips the DOM", () => {
     const align = nodeAttr.of({
       type: "paragraph",
       attr: "align",
@@ -350,7 +358,8 @@ describe("node attributes", () => {
 describe("resolving again", () => {
   const rule = () => inputRule.of(new InputRule(/->$/, "→"));
 
-  test("hands back a state's plugins, the input rules' and node views' included, and makes another editor its own", () => {
+  test("returns a state's plugins and adopts other editors", () => {
+    // hands back a state's plugins, the input rules' and node views' included, and makes another editor its own
     const each: Plugin[] = [];
     const made = plugins.of(() => each[each.push(new Plugin({})) - 1] ?? []);
     const ext = union(basics(), made, rule(), nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) }));
@@ -363,7 +372,8 @@ describe("resolving again", () => {
     expect(other.plugins).toContain(each[1]);
   });
 
-  test("of plugins with one key, the first is kept, so a later extension can override an earlier one's options", () => {
+  test("of plugins sharing a key, the first is kept", () => {
+    // of plugins with one key, the first is kept, so a later extension can override an earlier one's options
     const key = new PluginKey("one");
     const a = new Plugin({ key });
     const b = new Plugin({ key });
@@ -376,7 +386,8 @@ describe("resolving again", () => {
     expect(() => EditorState.create({ schema: resolveExtension(basics()).schema, plugins: resolved.plugins })).not.toThrow();
   });
 
-  test("against a running editor's schema, a node or mark it lacks is refused, not left out", () => {
+  test("a running schema refuses nodes or marks it lacks", () => {
+    // against a running editor's schema, a node or mark it lacks is refused, not left out
     const { schema } = resolveExtension(basics());
     expect(() => resolveExtension(union(basics(), markSpecs.of({ italic: {} })), { schema: schema })).toThrow(/"italic" isn't in this editor's schema/);
     expect(() => resolveExtension(union(basics(), keymap.of({ F2: () => true })), { schema: schema })).not.toThrow();
@@ -390,7 +401,8 @@ test("content from another schema is carried over through its JSON", () => {
   expect(mine.doc.toJSON()).toEqual(theirs.toJSON());
 });
 
-test("getText reads a leaf as its leafText, a line break as a newline, and any other leaf as nothing", () => {
+test("getText reads leafText, line breaks as newlines", () => {
+  // getText reads a leaf as its leafText, a line break as a newline, and any other leaf as nothing
   const { schema } = resolveExtension(
     nodeSpecs.of({
       doc: { content: "paragraph+" },
@@ -409,7 +421,8 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
   expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
 });
 
-test("textSlice makes a paragraph a line, blank lines kept, open to join the text around it", () => {
+test("textSlice makes a paragraph per line, open at ends", () => {
+  // textSlice makes a paragraph a line, blank lines kept, open to join the text around it
   const { schema } = resolveExtension(
     nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "inline*", group: "block" }, text: { group: "inline" } }),
   );
@@ -418,9 +431,9 @@ test("textSlice makes a paragraph a line, blank lines kept, open to join the tex
   expect([slice.openStart, slice.openEnd]).toEqual([1, 1]);
 });
 
-test("effects: typed values a transaction carries, read back by their kind, in order", () => {
-  const open = Effect.define<number>();
-  const close = Effect.define<null>();
+test("effects are typed values read back in order", () => {
+  const open = Effect.define<number>({ name: "open" });
+  const close = Effect.define<null>({ name: "close" });
   const state = createState(basics());
   const tr = Effect.add(state.tr, open.of(1), close.of(null));
   Effect.add(tr, open.of(2));
@@ -432,7 +445,8 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   expect(Effect.valuesOf(state.tr, open)).toEqual([]);
 });
 
-test("a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one", () => {
+test("a dispatch filter replaces or drops a transaction", () => {
+  // a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one
   const later: string[] = [];
   const state = createState(
     union(
@@ -450,7 +464,7 @@ test("a dispatch filter replaces a transaction, or drops it by returning null, a
   expect(later).toEqual(["kept"]);
 });
 
-test("randomId: 12 hex characters, from getRandomValues, a new one each time", () => {
+test("randomId gives 12 fresh hex characters", () => {
   const ids = new Set(Array.from({ length: 100 }, randomId));
   expect(ids.size).toBe(100);
   for (const id of ids) expect(id).toMatch(/^[0-9a-f]{12}$/);

@@ -1,5 +1,5 @@
 import { Command } from "@editor-components/core";
-import { closeHistory } from "prosemirror-history";
+import { history } from "@editor-components/extensions/history";
 import { type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs } from "./commands";
 import { reviewOf, withCurrent } from "./review";
@@ -72,7 +72,7 @@ function both(suggestions: Command, diffs: Command): Command {
   return (state, dispatch, view) => {
     if (!suggestions(state, undefined, view) && !diffs(state, undefined, view)) return false;
     // The history closed again, as each command closes it: `sequence` keeps no history meta.
-    return run(state, dispatch && ((tr) => dispatch(closeHistory(tr))), view);
+    return run(state, dispatch && ((tr) => dispatch(history.isolate(tr))), view);
   };
 }
 

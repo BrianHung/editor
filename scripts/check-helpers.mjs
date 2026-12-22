@@ -17,7 +17,14 @@ const rules = [
   { form: /["']addToHistory["']/, use: "skipHistory(tr) or skipsHistory(tr) from @editor-components/core" },
   {
     form: /(get|set)Meta\(\s*["']composition["']/,
-    use: "imeCompositionOf(tr) for an IME's text, or setUndoGroup and undoGroupOf for an undo group, from @editor-components/core: the view owns the meta",
+    use: "imeCompositionOf(tr) for an IME's text, from @editor-components/core/internal, or history.isolate for an undo step: the view owns the meta",
+    // The undo grouping's join, which prosemirror-history has no public way to ask for (see there).
+    unless: (file) => file === "packages/extensions/src/history/index.ts",
+    registry: true,
+  },
+  {
+    form: /setMeta\(\s*["']appendedTransaction["']/,
+    use: "an appendTransaction, whose transactions prosemirror-history keeps in their root's undo step: ProseMirror owns the meta",
     registry: true,
   },
   { form: /\.deletedAfter\b/, use: "mapPos(pos, mapping) or mapPosOrNull from @editor-components/core" },

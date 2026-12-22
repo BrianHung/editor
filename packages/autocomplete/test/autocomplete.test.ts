@@ -13,12 +13,10 @@ import {
   type Completion,
   type CompletionContext,
   CompletionContext as Context,
-  completionKeys,
   type CompletionResult,
   type CompletionSource,
   completionSource,
   autocompletion,
-  matchLabel,
   openCompletion,
   openCompletionWith,
   setCompletionList,
@@ -55,7 +53,8 @@ const slash: CompletionSource = (ctx) => {
   return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, placeholder: "Type to search" };
 };
 
-test("a trigger opens grouped options; typing filters by label and keyword; Enter applies; Escape stays closed for the word", async () => {
+test("a trigger opens options that filter, apply and close", async () => {
+  // a trigger opens grouped options; typing filters by label and keyword; Enter applies; Escape stays closed for the word
   const { view, type, press } = editor(slash);
   type("/");
   // Asked once the dispatch is over, not while the view updates.
@@ -89,7 +88,8 @@ test("a trigger opens grouped options; typing filters by label and keyword; Ente
   expect(status(view.state)).toBeNull();
 });
 
-test("a keyword matches from the start of one of its words, so /red finds no list by its alias 'unordered'; a label still matches inside a word", async () => {
+test("keywords match at word starts, labels inside words", async () => {
+  // a keyword matches from the start of one of its words, so /red finds no list by its alias 'unordered'; a label still matches inside a word
   const { view, type } = editor((ctx) => {
     const t = ctx.trigger("/");
     const options: Completion[] = [
@@ -111,7 +111,8 @@ test("a keyword matches from the start of one of its words, so /red finds no lis
   expect(labels(view.state)).toEqual(["Quote"]);
 });
 
-test("edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite", async () => {
+test("edits that keep the cursor in the query keep the list open", async () => {
+  // edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite
   const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
   select(view.state.doc.content.size - 1);
   type("/h");
@@ -124,7 +125,8 @@ test("edits that leave the cursor in the query keep the list open: an attribute 
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
 });
 
-test("acceptCompletion answers without dispatch, and a completion that applies itself needs the view", async () => {
+test("acceptCompletion answers without dispatch", async () => {
+  // acceptCompletion answers without dispatch, and a completion that applies itself needs the view
   const applied: string[] = [];
   const { view, type } = editor((ctx) => {
     const t = ctx.trigger("/");
@@ -140,7 +142,8 @@ test("acceptCompletion answers without dispatch, and a completion that applies i
   expect(status(view.state)).toBeNull();
 });
 
-test("a source added with completionSources.of alone turns autocomplete on, and every source is asked", async () => {
+test("a source added alone turns autocomplete on", async () => {
+  // a source added with completionSources.of alone turns autocomplete on, and every source is asked
   const mention: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
@@ -170,7 +173,8 @@ function deferred() {
   return { source, asked, aborted, answer: (i: number, options: string[]) => answers[i]!(options) };
 }
 
-test("an async source: one query in flight, the last options stay up while it answers, and its answer is mapped to the text since", async () => {
+test("an async source answers once, mapped to later text", async () => {
+  // an async source: one query in flight, the last options stay up while it answers, and its answer is mapped to the text since
   const people = deferred();
   const { view, type, select } = editor(people.source);
   type("@");
@@ -201,7 +205,8 @@ test("an async source: one query in flight, the last options stay up while it an
   expect(people.aborted).toContain("adx");
 });
 
-test("a close option ends the list: ↑ from the first lands on it, Enter on it closes, and alone it lasts three characters past a match", async () => {
+test("a close option ends the list and lasts three characters", async () => {
+  // a close option ends the list: ↑ from the first lands on it, Enter on it closes, and alone it lasts three characters past a match
   const { view, type, press } = editor((ctx) => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, keepEmpty: 3, closeOption: true };
@@ -230,7 +235,8 @@ test("a close option ends the list: ↑ from the first lands on it, Enter on it 
   expect(text(view)).toBe("/hzzz /h");
 });
 
-test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DOM, untouched by the plugin and the editor; Escape still closes", async () => {
+test("a list with its own keys gets them from the DOM", async () => {
+  // a list that takes its own keys gets ↑ ↓ and Enter from the editor's DOM, untouched by the plugin and the editor; Escape still closes
   const { view, type, run } = editor(slash);
   // A grid listening on the editor, as emoji-components' `keyboardTarget` does, after the editor's own handler.
   const heard: string[] = [];
@@ -273,7 +279,8 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   expect(text(view)).toBe("Heading 2 /bul Heading 2");
 });
 
-test("in a grid ↑ ↓ move a row, stopping at its edges, and ← → an option; in a list ← → stay the caret's", async () => {
+test("grid arrows move rows and options; list arrows move caret", async () => {
+  // in a grid ↑ ↓ move a row, stopping at its edges, and ← → an option; in a list ← → stay the caret's
   const { view, type, press, run } = editor(slash);
   run(setCompletionList("grid", { columns: 2 }));
   type("/");
@@ -296,7 +303,8 @@ test("in a grid ↑ ↓ move a row, stopping at its edges, and ← → an option
   expect(press("ArrowLeft")).toBe(false);
 });
 
-test("while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on", async () => {
+test("an open list is announced and pointed at by the text", async () => {
+  // while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on
   const { view, type, press, run } = editor(slash);
   const region = document.querySelector("[data-slot=autocomplete-announcer]");
   // On the page before any list opens, so a screen reader is listening when one does.
@@ -353,7 +361,8 @@ test("announcements are said in the editor's phrases", async () => {
   }
 });
 
-test("Enter pressed before any list shows is the text's: no key is held, so none is pressed again", async () => {
+test("Enter before any list shows is the text's", async () => {
+  // Enter pressed before any list shows is the text's: no key is held, so none is pressed again
   const people = deferred();
   const { view, type, press } = editor(people.source);
   type("@");
@@ -368,7 +377,8 @@ test("Enter pressed before any list shows is the text's: no key is held, so none
   expect(status(view.state)).toBeNull();
 });
 
-test("Enter held on a waiting list that answers with nothing closes it and goes on to the text, as it would have with no source", async () => {
+test("Enter on a list that answers nothing goes to the text", async () => {
+  // Enter held on a waiting list that answers with nothing closes it and goes on to the text, as it would have with no source
   const people = deferred();
   const { view, type, press } = editor(people.source);
   type("@");
@@ -391,7 +401,8 @@ test("Enter held on a waiting list that answers with nothing closes it and goes 
   expect(view.state.doc.childCount).toBe(2);
 });
 
-test("Enter held on a waiting list whose source answers null goes on to the text too; a list kept open empty is dismissed", async () => {
+test("Enter on a list whose source answers null goes to the text", async () => {
+  // Enter held on a waiting list whose source answers null goes on to the text too; a list kept open empty is dismissed
   let answer: ((result: CompletionResult | null) => void) | undefined;
   const later: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
@@ -430,7 +441,8 @@ test("Enter held on a waiting list whose source answers null goes on to the text
   expect(second.view.state.doc.childCount).toBe(1);
 });
 
-test("a query in flight survives the editor being reconfigured, and destroying the editor aborts it", async () => {
+test("a query in flight survives reconfiguring, aborts on destroy", async () => {
+  // a query in flight survives the editor being reconfigured, and destroying the editor aborts it
   const people = deferred();
   const { view, type } = editor(people.source);
   type("@");
@@ -448,7 +460,8 @@ test("a query in flight survives the editor being reconfigured, and destroying t
   expect(people.aborted).toEqual(["x"]);
 });
 
-test("applying a transaction without a view asks no source; the view asks once the state is its own", async () => {
+test("no source is asked until a view owns the state", async () => {
+  // applying a transaction without a view asks no source; the view asks once the state is its own
   let asked = 0;
   const counting: CompletionSource = (ctx) => {
     asked++;
@@ -467,7 +480,8 @@ test("applying a transaction without a view asks no source; the view asks once t
   expect(labels(view.state)).toContain("Heading 1");
 });
 
-test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", async (editorMode) => {
+test.each(["view", "comment"] as const)("in the %s mode the slash menu does nothing", async (editorMode) => {
+  // in the %s mode the slash menu neither opens nor inserts, and the text is unchanged
   const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), "<p></p>"));
   type("/h1");
   expect(autocompleteOf(view.state)).toBeNull();
@@ -484,7 +498,8 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu neither o
   expect(text(view)).toBe("/h1");
 });
 
-test("with submenuKeys, → opens an option's submenu in the list's place and ← or Escape goes back to it; picking from it applies over the query", async () => {
+test("submenuKeys open and close an option's submenu", async () => {
+  // with submenuKeys, → opens an option's submenu in the list's place and ← or Escape goes back to it; picking from it applies over the query
   const model: Completion = { label: "Model", submenu: [{ label: "Instant" }, { label: "High", apply: "high" }] };
   const source: CompletionSource = (ctx) => {
     const t = ctx.trigger("/");
@@ -512,7 +527,8 @@ test("with submenuKeys, → opens an option's submenu in the list's place and �
   expect(status(view.state)).toBeNull();
 });
 
-test("a submenu open when the sources change goes with the list, so Escape isn't taken by a submenu no list shows", async () => {
+test("a submenu closes with its list when sources change", async () => {
+  // a submenu open when the sources change goes with the list, so Escape isn't taken by a submenu no list shows
   const model: Completion = { label: "Model", submenu: [{ label: "Instant" }] };
   const source: CompletionSource = (ctx) => {
     const t = ctx.trigger("/");
@@ -529,7 +545,8 @@ test("a submenu open when the sources change goes with the list, so Escape isn't
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
-test("sources are matched by identity: one swapped for another closes the list and its submenu; one kept keeps its answer", async () => {
+test("sources are matched by identity", async () => {
+  // sources are matched by identity: one swapped for another closes the list and its submenu; one kept keeps its answer
   const model: Completion = { label: "Model", submenu: [{ label: "Instant" }] };
   const source: CompletionSource = (ctx) => {
     const t = ctx.trigger("/");
@@ -550,7 +567,7 @@ test("sources are matched by identity: one swapped for another closes the list a
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
-test("a source moved while its query is in flight takes its answer where it now is", async () => {
+test("a moved source's answer lands where it now is", async () => {
   const people = deferred();
   const slot = Compartment.define();
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
@@ -569,7 +586,8 @@ test("a source moved while its query is in flight takes its answer where it now 
   expect(status(view.state)).toBe("active");
 });
 
-test("a source is asked from the state's own list, even when the configuration changed before the state took it in", async () => {
+test("a source is asked from the state's own list", async () => {
+  // a source is asked from the state's own list, even when the configuration changed before the state took it in
   const people = deferred();
   let other = 0;
   const slot = Compartment.define();
@@ -590,7 +608,8 @@ test("a source is asked from the state's own list, even when the configuration c
   expect(people.asked).toEqual([""]);
 });
 
-test("openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer", async () => {
+test("openCompletionWith types the trigger and opens the list", async () => {
+  // openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer
   const people: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
@@ -616,8 +635,9 @@ test("openCompletionWith(trigger) types the trigger, after a space past a word, 
   ro.destroy();
 });
 
-test("the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list", async () => {
-  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), completionKeys.pick.keys(["Mod-Enter"]), completionKeys.next.keys([])));
+test("the list's keys are named commands, rebindable", async () => {
+  // the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list
+  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), autocompletion.keys.pick.keys(["Mod-Enter"]), autocompletion.keys.next.keys([])));
   const { view, type, press } = current;
   type("/h");
   await settle();
@@ -626,15 +646,16 @@ test("the list's keys are named commands: one can be rebound or taken off, and i
   expect(press("ArrowDown")).toBe(false);
   expect(highlighted(view.state)).toBe("Heading 1");
   // Enter and Tab no longer pick; Mod-Enter does, the key the list names for a hint.
-  expect(Command.keysOf(view.state, completionKeys.pick)).toEqual(["Mod-Enter"]);
-  expect(Command.keysOf(view.state, completionKeys.next)).toEqual([]);
+  expect(Command.keysOf(view.state, autocompletion.keys.pick)).toEqual(["Mod-Enter"]);
+  expect(Command.keysOf(view.state, autocompletion.keys.next)).toEqual([]);
   press("Tab");
   expect(text(view)).toBe("/h");
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
-  expect(completionKeys.pick(view.state)).toBe(true);
+  expect(autocompletion.keys.pick(view.state)).toBe(true);
 });
 
-test("Enter on an open list that is waiting with nothing to pick waits for the answer, then picks", async () => {
+test("Enter on a waiting empty list waits, then picks", async () => {
+  // Enter on an open list that is waiting with nothing to pick waits for the answer, then picks
   const people = deferred();
   const { view, type, press } = editor(people.source);
   type("@");
@@ -656,7 +677,8 @@ test("Enter on an open list that is waiting with nothing to pick waits for the a
   expect(text(view)).toBe("Grace");
 });
 
-test("Enter on a waiting list with an option to pick picks it now, also when the option applies itself with the view", async () => {
+test("Enter on a waiting list with an option picks it now", async () => {
+  // Enter on a waiting list with an option to pick picks it now, also when the option applies itself with the view
   const people = deferred();
   const applied: string[] = [];
   const now: CompletionSource = (ctx) => {
@@ -678,7 +700,8 @@ test("Enter on a waiting list with an option to pick picks it now, also when the
   expect(text(view)).toBe("Grace");
 });
 
-test("a transaction's effects apply in its order: closing then opening opens, two submenus nest", async () => {
+test("a transaction's effects apply in order", async () => {
+  // a transaction's effects apply in its order: closing then opening opens, two submenus nest
   const inner: Completion = { label: "Inner", submenu: [{ label: "Deepest" }] };
   const source: CompletionSource = (ctx) => {
     const t = ctx.trigger("/");
@@ -697,7 +720,7 @@ test("a transaction's effects apply in its order: closing then opening opens, tw
   expect(status(view.state)).toBeNull();
 });
 
-test("validFor is anchored at each end it leaves open, as CodeMirror's ensureAnchor", () => {
+test("validFor is anchored at each open end", () => {
   const { view } = editor();
   const state = view.state.apply(view.state.tr.insertText("ab c", 1));
   const result = { from: 1, options: [] };
@@ -707,7 +730,8 @@ test("validFor is anchored at each end it leaves open, as CodeMirror's ensureAnc
   expect(valid({ ...result, validFor: /[\w ]*/ }, state, 5)).toBe(true);
 });
 
-test("typing whose transaction also marks the text (the suggest mode's insertion) keeps a list going", async () => {
+test("typing that also marks the text keeps the list going", async () => {
+  // typing whose transaction also marks the text (the suggest mode's insertion) keeps a list going
   const { view } = editor(slash);
   const typeMarked = (text: string) => {
     const { from } = view.state.selection;
@@ -720,7 +744,7 @@ test("typing whose transaction also marks the text (the suggest mode's insertion
   expect(labels(view.state)).toEqual(["Heading 1"]);
 });
 
-test("a trigger at the start of a line after a hard break opens the list", async () => {
+test("a trigger after a hard break opens the list", async () => {
   const ext = union(basicSetup(), autocompletion({ sources: [slash] }));
   const { doc, p, br } = tagged(ext);
   const { view, type } = (current = setup(ext, doc(p("hi", br(), "<a>"))));
@@ -730,7 +754,8 @@ test("a trigger at the start of a line after a hard break opens the list", async
   expect(autocompleteOf(view.state)?.from).toBe(4);
 });
 
-test("an inline node's content is no text: a trigger in an equation's source opens nothing", async () => {
+test("a trigger in an inline node's content opens nothing", async () => {
+  // an inline node's content is no text: a trigger in an equation's source opens nothing
   const equation = nodeSpecs.of({ equation: { group: "inline", inline: true, content: "text*", atom: true, toDOM: () => ["span", 0] } });
   const { view, type } = (current = setup(union(basicSetup(), equation, autocompletion({ sources: [slash] }))));
   const { schema } = view.state;
@@ -741,7 +766,8 @@ test("an inline node's content is no text: a trigger in an equation's source ope
   expect(autocompleteOf(view.state)).toBeNull();
 });
 
-test("trigger is null in inline code, and matchBefore reads an escaped $ ending a pattern as the character", () => {
+test("trigger is null in inline code; an escaped $ is literal", () => {
+  // trigger is null in inline code, and matchBefore reads an escaped $ ending a pattern as the character
   const { doc, p, schema } = tagged(basicSetup());
   const { view } = (current = setup(basicSetup(), doc(p("x ", schema.text("a :sm", [schema.mark("code")])))));
   expect(new Context(view.state, 8, false).trigger(":")).toBeNull();
@@ -751,14 +777,15 @@ test("trigger is null in inline code, and matchBefore reads an escaped $ ending 
   other.destroy();
 });
 
-test("matchLabel ranges index the label, whose letters may lower-case to more than one", () => {
-  const found = matchLabel("İstanbul", "stan");
+test("matchLabel ranges index the label across case folding", () => {
+  const found = autocompletion.matchLabel("İstanbul", "stan");
   const [from, to] = found?.ranges[0] ?? [0, 0];
   expect("İstanbul".slice(from, to)).toBe("stan");
-  expect(matchLabel("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
+  expect(autocompletion.matchLabel("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
 });
 
-test("a list that goes brings back the one it was mounted over, so a grid kept mounted keeps its keys", async () => {
+test("a closing list restores the one it was mounted over", async () => {
+  // a list that goes brings back the one it was mounted over, so a grid kept mounted keeps its keys
   const { view, type, run } = editor(slash);
   const key = (name: string) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: name })));
   run(setCompletionList("grid", { ownKeys: true }));
@@ -777,7 +804,8 @@ test("a list that goes brings back the one it was mounted over, so a grid kept m
   expect(view.dom.hasAttribute("aria-controls")).toBe(false);
 });
 
-test("textBefore reads at most 250 characters back, as CodeMirror's matchBefore; a trigger and a match near the cursor are found as before", () => {
+test("textBefore reads at most 250 characters back", () => {
+  // textBefore reads at most 250 characters back, as CodeMirror's matchBefore; a trigger and a match near the cursor are found as before
   const { doc, p } = tagged(basicSetup());
   const long = "x".repeat(1000);
   const { view } = (current = setup(basicSetup(), doc(p(`${long} @ad<a>`))));

@@ -1,4 +1,4 @@
-import { convertEmbed, genericProvider } from "@editor-components/embed";
+import { convertEmbed, embed } from "@editor-components/embed";
 import { resolveIn } from "#internal";
 import { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import { shallowEqual, useCommand, useEditorState } from "@editor-components/react";
@@ -38,7 +38,7 @@ export function useEmbedToolbar(): UseEmbedToolbar {
     const resolved = resolveIn(state, src);
     return {
       provider: kind === "embed" ? (resolved?.provider.title ?? null) : null,
-      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== genericProvider.name,
+      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== embed.genericProvider.name,
     };
   }, shallowEqual);
   const run = useCommand();

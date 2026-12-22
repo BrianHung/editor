@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { linkAt, normalizeHref } from "@editor-components/extensions/link";
+import { linkAt, link } from "@editor-components/extensions/link";
 import { editLink } from "@editor-components/link-popover";
 import { useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, useId, useMemo, useRef, useState } from "react";
@@ -66,7 +66,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
       [],
     ),
   );
-  const href = draft ? normalizeHref(draft.href) : null;
+  const href = draft ? link.normalizeHref(draft.href) : null;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const type = view?.state.schema.marks.link;
