@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import { createState, Effect, plugin, union } from "@editor-components/core";
-import { effectsIn } from "@editor-components/core/internal";
+import { createState, Effect, plugin, union, effectsIn } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";

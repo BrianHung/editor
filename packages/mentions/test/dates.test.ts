@@ -1,6 +1,5 @@
 import { type Command, Effect, union } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
@@ -21,6 +20,7 @@ function formatDate(...args: Parameters<typeof dateMentions.formatRange>): strin
 import { hasDatePicker } from "#internal";
 import { openDatePickerAt } from "../src/dates/picker";
 import { mentions } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const docs = tagged(union(basicSetup(), mentions(), dateMentions()));
 

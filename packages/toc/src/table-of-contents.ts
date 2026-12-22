@@ -1,5 +1,15 @@
-import { Effect, nodeSpecs, plugin, requestMeasure, union, attrsReader, type Command } from "@editor-components/core";
-import { changedMapping, changedRanges, isDOMElement } from "@editor-components/core/internal";
+import {
+  Effect,
+  nodeSpecs,
+  plugin,
+  requestMeasure,
+  union,
+  attrsReader,
+  type Command,
+  changedMapping,
+  changedRanges,
+  isDOMElement,
+} from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";

@@ -1,5 +1,4 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -10,6 +9,7 @@ import { afterEach, expect, test } from "vitest";
 import { type MathEditMode, math as mathCommands } from "../src";
 import { math, MathEditor, useMathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
+import { remoteEffect } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 

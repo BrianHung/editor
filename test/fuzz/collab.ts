@@ -26,9 +26,9 @@ import {
   toggleMark,
   undo,
   union,
+  skipHistory,
 } from "@editor-components/core";
 import { dispatchTransaction, withNodeMarks } from "@editor-components/core/binding";
-import { skipHistory } from "@editor-components/core/internal";
 
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";

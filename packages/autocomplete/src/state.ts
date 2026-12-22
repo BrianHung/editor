@@ -1,5 +1,4 @@
-import { Effect, type Filled, Facet } from "@editor-components/core";
-import { changedMapping, effectsIn } from "@editor-components/core/internal";
+import { Effect, type Filled, Facet, changedMapping, effectsIn } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";

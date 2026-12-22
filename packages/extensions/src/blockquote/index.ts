@@ -1,6 +1,18 @@
 import type { NodeSpec } from "prosemirror-model";
-import { Command, Prec, toggleWrap, enter, inputRule, isActive, nodeSpecs, union, type Extension } from "@editor-components/core";
-import { insertParagraph, isInCode, sameFor } from "@editor-components/core/internal";
+import {
+  Command,
+  Prec,
+  toggleWrap,
+  enter,
+  inputRule,
+  isActive,
+  nodeSpecs,
+  union,
+  type Extension,
+  insertParagraph,
+  isInCode,
+  sameFor,
+} from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";

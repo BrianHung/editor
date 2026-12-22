@@ -1,6 +1,5 @@
-import { createState, plugin, union } from "@editor-components/core";
+import { createState, plugin, union, skipHistory } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
-import { skipHistory } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";

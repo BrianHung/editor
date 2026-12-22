@@ -88,7 +88,7 @@ const extension = union(
 
 It reads each peer's `user` and `cursor` channels, and writes this editor's `cursor` while it has focus (`null` after). `presence` may be any object with `Presence`'s `broadcast`, `getLocalState`, `getPeerStates`, `on` and `off`.
 
-Loro and Automerge have no `yjsPositions`. Tracked positions are mapped through each peer's change (`changedMapping` in `@editor-components/core/internal`). This can guess wrong next to a repeated character, and an undo that restores text doesn't restore positions inside it.
+Loro and Automerge have no `yjsPositions`. Tracked positions are mapped through each peer's change (by a diff of the document before and after). This can guess wrong next to a repeated character, and an undo that restores text doesn't restore positions inside it.
 
 ## Positions of your own
 

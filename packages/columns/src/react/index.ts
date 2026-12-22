@@ -1,9 +1,9 @@
 import { columns as columnLayout } from "@editor-components/columns";
 import { columnWidthsOf, MIN_COLUMN_WIDTH } from "#internal";
-import { isDOMElement } from "@editor-components/core/internal";
 import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isDOMElement } from "@editor-components/core";
 
 /** The gap between two columns of a row: after column `index` of the row at `pos`. */
 export interface ColumnGap {

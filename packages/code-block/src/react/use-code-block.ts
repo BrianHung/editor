@@ -1,9 +1,9 @@
 import type { Node } from "prosemirror-model";
 import { createContext, useContext, useCallback, useMemo } from "react";
-import { editorError, isDOMElement } from "@editor-components/core/internal";
 import { type CodeLanguage, codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { editorError, isDOMElement } from "@editor-components/core";
 
 /** A code block, as its header and preview read it. */
 export interface UseCodeBlock {

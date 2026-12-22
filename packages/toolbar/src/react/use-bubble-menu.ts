@@ -1,4 +1,3 @@
-import { editorError, isDOMNode, isDOMElement } from "@editor-components/core/internal";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -14,6 +13,7 @@ import {
   useIsomorphicLayoutEffect,
 } from "@editor-components/react";
 import { scrollerOf } from "@editor-components/extensions/scroller";
+import { editorError, isDOMNode, isDOMElement } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {

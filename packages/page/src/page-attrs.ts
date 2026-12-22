@@ -1,5 +1,4 @@
-import { nodeAttr, plugin, union, ViewPlugin, type Command } from "@editor-components/core";
-import { editorError, isDOMNode } from "@editor-components/core/internal";
+import { nodeAttr, plugin, union, ViewPlugin, type Command, editorError, isDOMNode } from "@editor-components/core";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markdownRules } from "@editor-components/markdown/rules";

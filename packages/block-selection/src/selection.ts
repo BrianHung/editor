@@ -1,8 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark, PluginKey, type EditorState } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
-import { editorError } from "@editor-components/core/internal";
-import { Effect, phrase } from "@editor-components/core";
+import { Effect, phrase, editorError } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */

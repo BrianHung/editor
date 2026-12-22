@@ -1,6 +1,5 @@
 import { useRender } from "@base-ui/react/use-render";
-import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { createState, type Extension, facetValue, parseContent, editorError } from "@editor-components/core";
 
 import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "@editor-components/markdown";
 import { markdownRules } from "@editor-components/markdown/rules";

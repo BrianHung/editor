@@ -1,11 +1,10 @@
-import { deleteBackward, keymap, nodeSpecs, plugin, Prec, union, type Command } from "@editor-components/core";
+import { deleteBackward, keymap, nodeSpecs, plugin, Prec, union, type Command, arrowIsForward } from "@editor-components/core";
 import { blockType, hasTitle } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertColumns, wrapInColumns, placeBeside, setColumnWidths, column, columnList, removeBlocks, columnWidthOf } from "./commands";
 import { columnsCorrection, columnsPlugin, columnWidthsPreviewOf, previewColumnWidths } from "./plugin";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
-import { arrowIsForward } from "@editor-components/core/internal";
 import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 type Dir = "up" | "down" | "left" | "right";

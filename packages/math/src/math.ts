@@ -1,4 +1,4 @@
-import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugin, Prec, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugin, Prec, union, isDOMElement } from "@editor-components/core";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import {
@@ -25,7 +25,6 @@ import {
   blockMathRule,
   inlineMathRules,
 } from "./editing";
-import { isDOMElement } from "@editor-components/core/internal";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown/rules";
 import { tex } from "@mdit/plugin-tex";

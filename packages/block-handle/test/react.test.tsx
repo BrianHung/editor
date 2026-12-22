@@ -1,5 +1,4 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
@@ -10,6 +9,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { BlockSelection, blockSelection } from "@editor-components/block-selection";
 import { blockHandle } from "../src";
 import { type UseBlockHandle, useBlockHandle } from "../src/react";
+import { remoteEffect } from "@editor-components/core/binding";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
 afterEach(() => {

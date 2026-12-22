@@ -13,7 +13,6 @@ import {
   undo,
   union,
 } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { suggestions, type ReplacedBlocks, review } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
@@ -22,6 +21,7 @@ import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirr
 import { EditorState, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Step } from "prosemirror-transform";
 import { type Action, fuzz, numbers, pick, random } from "./kit";
+import { remoteEffect } from "@editor-components/core/binding";
 
 // The suggest mode records each edit as marks to accept or reject, while a peer shares the document
 // over prosemirror-collab: it types while this author composes (in other blocks: two edits of one

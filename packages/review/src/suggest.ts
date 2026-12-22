@@ -1,6 +1,19 @@
-import { type Command, dispatchFilter, type Extension, markSpecs, mode, modeOf, onEffect, plugin, union } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
-import { blockMark, isDirectEdit, isUndoRedo, imeCompositionOf, skipHistory } from "@editor-components/core/internal";
+import {
+  type Command,
+  dispatchFilter,
+  type Extension,
+  markSpecs,
+  mode,
+  modeOf,
+  onEffect,
+  plugin,
+  union,
+  blockMark,
+  isDirectEdit,
+  imeCompositionOf,
+  skipHistory,
+} from "@editor-components/core";
+import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { EditorState, type Transaction, Plugin, PluginKey, Selection } from "prosemirror-state";
 import { storedId, suggestionsIn, suggestionsPlugin, first, KINDS, modificationSpec } from "./suggest/marks";

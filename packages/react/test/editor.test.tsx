@@ -14,7 +14,6 @@ import {
   undo,
   union,
 } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { bold } from "@editor-components/extensions/bold";
 import { history } from "@editor-components/extensions/history";
@@ -42,7 +41,7 @@ import {
   useKeymap,
   useMode,
 } from "../src";
-import { nodeComponents } from "@editor-components/core/binding";
+import { nodeComponents, remoteEffect } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 

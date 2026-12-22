@@ -1,5 +1,4 @@
-import { indent, Prec } from "@editor-components/core";
-import { editorError, isDOMNode, isDOMElement } from "@editor-components/core/internal";
+import { indent, Prec, editorError, isDOMNode, isDOMElement } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { linkPopover, linkPopoverOf, type LinkPreviewTarget } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";

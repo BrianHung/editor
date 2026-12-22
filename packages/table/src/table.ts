@@ -1,5 +1,17 @@
-import { type Command, indent, keymap, nodeSpecs, nodeViews, outdent, plugin, Prec, union } from "@editor-components/core";
-import { arrowIsForward, isDOMElement, insertParagraph } from "@editor-components/core/internal";
+import {
+  type Command,
+  indent,
+  keymap,
+  nodeSpecs,
+  nodeViews,
+  outdent,
+  plugin,
+  Prec,
+  union,
+  arrowIsForward,
+  isDOMElement,
+  insertParagraph,
+} from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection, type Transaction, type EditorState } from "prosemirror-state";

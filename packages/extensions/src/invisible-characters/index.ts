@@ -1,5 +1,4 @@
-import { type Command, Effect, plugin, requestMeasure } from "@editor-components/core";
-import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
+import { type Command, Effect, plugin, requestMeasure, changedMapping, changedRanges, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";

@@ -1,6 +1,20 @@
-import { type Command, type Content, Effect, type Extension, parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, effectsIn, isUndoRedo, skipsHistory, changedRanges } from "@editor-components/core/internal";
+import {
+  type Command,
+  type Content,
+  Effect,
+  type Extension,
+  parseContent,
+  plugin,
+  Prec,
+  redo,
+  undo,
+  union,
+  changedMapping,
+  effectsIn,
+  skipsHistory,
+  changedRanges,
+} from "@editor-components/core";
+import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
 import { history } from "@editor-components/extensions/history";
 import { type Node, DOMSerializer } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";

@@ -1,6 +1,5 @@
-import { type Extension, plugin, union } from "@editor-components/core";
+import { type Extension, plugin, union, skipsHistory } from "@editor-components/core";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
-import { skipsHistory } from "@editor-components/core/internal";
 
 import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
 import {

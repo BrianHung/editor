@@ -1,10 +1,10 @@
 import { Effect, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { type Collaborator, collaboratorsOf, collaborationCursors, setCollaborators } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string, idleAfter?: number) => (current = setup(union(basicSetup(), collaborationCursors({ idleAfter })), content));

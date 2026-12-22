@@ -1,4 +1,4 @@
-import { Command, type Extension, Prec, markSpecs, nodeAttr, plugin, union } from "@editor-components/core";
+import { Command, type Extension, Prec, markSpecs, nodeAttr, plugin, union, sameFor, skipHistory } from "@editor-components/core";
 import type { Mark, MarkSpec, MarkType, Node, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/schema";
@@ -20,7 +20,6 @@ import {
   paletteCSS,
   paletteLabel,
 } from "./values";
-import { sameFor, skipHistory } from "@editor-components/core/internal";
 import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
 
 type TextRange = { from: number; to: number };

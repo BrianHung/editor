@@ -1,5 +1,4 @@
 import { type EditorMode, Effect, type Extension, mode, setMode, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
@@ -22,6 +21,7 @@ import {
   type UploadPresence,
   type UploadPresenceEntry,
 } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 let current: { destroy(): void } | undefined;
 // Time is the test's: a frame, a grace period or ten minutes pass when it says.

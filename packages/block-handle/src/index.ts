@@ -1,6 +1,21 @@
-import { Command, Effect, plugin, Prec, requestMeasure, transactionListener, type TransactionUpdate, union, ViewPlugin } from "@editor-components/core";
+import {
+  Command,
+  Effect,
+  plugin,
+  Prec,
+  requestMeasure,
+  transactionListener,
+  type TransactionUpdate,
+  union,
+  ViewPlugin,
+  changedMapping,
+  effectsIn,
+  isDOMElement,
+  isDOMNode,
+  mapPos,
+  skipHistory,
+} from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, effectsIn, isDOMElement, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";

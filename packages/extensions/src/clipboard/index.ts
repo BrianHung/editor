@@ -1,5 +1,4 @@
-import { type Extension, facetValue, plugin, Prec, union } from "@editor-components/core";
-import { isInCode, sameFor, leafText } from "@editor-components/core/internal";
+import { type Extension, facetValue, plugin, Prec, union, isInCode, sameFor, leafText } from "@editor-components/core";
 import { Fragment, type Schema, Slice, DOMSerializer, type Node, type ResolvedPos } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";

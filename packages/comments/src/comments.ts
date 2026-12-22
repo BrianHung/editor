@@ -1,15 +1,16 @@
-import { type Command, Effect, transactionListener, type TransactionUpdate } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
 import {
+  type Command,
+  Effect,
+  transactionListener,
+  type TransactionUpdate,
   changedMapping,
   effectsIn,
-  isUndoRedo,
-  keptPosition,
   skipHistory,
   editorError,
   skipsHistory,
   positionFinderOf,
-} from "@editor-components/core/internal";
+} from "@editor-components/core";
+import { isRemoteTransaction, isUndoRedo, keptPosition } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";

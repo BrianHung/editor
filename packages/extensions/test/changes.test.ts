@@ -1,8 +1,8 @@
-import { changedRanges } from "@editor-components/core/internal";
 import { basicSetup } from "@editor-components/basic";
 import { stateOf, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { changedNodes } from "../src/changes";
+import { changedRanges } from "@editor-components/core";
 
 const extension = basicSetup();
 const { doc, p, hr } = tagged(extension);

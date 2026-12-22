@@ -3,8 +3,7 @@ import type { Node } from "prosemirror-model";
 import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
 import { hasTableHeader } from "./lines";
 import type { TablePreviewSpec } from "./preview";
-import { attrsReader } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { attrsReader, editorError } from "@editor-components/core";
 
 /** Whether an element is a `<col>`, by its name, as `instanceof` can't tell one made in another window (an editor in an iframe). */
 const isCol = (el: Element): el is HTMLTableColElement => el.nodeName === "COL";

@@ -1,6 +1,5 @@
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
-import { Command } from "@editor-components/core";
-import { editorError, isDOMElement, isDOMNode } from "@editor-components/core/internal";
+import { Command, editorError, isDOMElement, isDOMNode } from "@editor-components/core";
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";

@@ -1,6 +1,5 @@
-import { type Command, Effect, type Filled } from "@editor-components/core";
+import { type Command, Effect, type Filled, changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core/internal";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";

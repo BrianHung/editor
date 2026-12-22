@@ -1,5 +1,4 @@
-import { Command, Effect, mode, modeOf, Prec, union, type Extension } from "@editor-components/core";
-import { insertParagraph, skipHistory } from "@editor-components/core/internal";
+import { Command, Effect, mode, modeOf, Prec, union, type Extension, insertParagraph, skipHistory } from "@editor-components/core";
 
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";

@@ -1,6 +1,5 @@
-import { deleteBackward, deleteForward, Effect, enter, keymap, plugin, Prec, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, Effect, enter, keymap, plugin, Prec, union, changedMapping } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping } from "@editor-components/core/internal";
 
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";

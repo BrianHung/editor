@@ -1,5 +1,4 @@
-import { plugin, Prec, type Extension } from "@editor-components/core";
-import { skipHistory } from "@editor-components/core/internal";
+import { plugin, Prec, type Extension, skipHistory } from "@editor-components/core";
 
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

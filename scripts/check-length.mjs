@@ -3,7 +3,11 @@
 // prosemirror-view's input.ts holds all of input handling; split along a seam, never to fit a count.
 // scripts/length-allowed.json names those over the bound, each with its length and why; an entry
 // can't grow, and one that fits has to go. With --list, prints every function and file over it.
-import { readFileSync } from "node:fs";
+// With --stats, prints the packages' source files' count, median, p90 and max lines, the measure
+// docs/rubric.md's C7 reads: a file that exists only as one extension's entry (`/bold`, `/gap-cursor`:
+// an export whose folder holds nothing else) isn't counted, as one path per extension is a choice.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
@@ -49,6 +53,30 @@ for (const file of files) {
     ts.forEachChild(node, (child) => visit(child, inner));
   };
   visit(source, null);
+}
+
+if (process.argv.includes("--stats")) {
+  const entries = new Set();
+  for (const dir of readdirSync("packages")) {
+    const manifest = join("packages", dir, "package.json");
+    if (!existsSync(manifest)) continue;
+    for (const target of Object.values(JSON.parse(readFileSync(manifest, "utf8")).exports ?? {})) {
+      const source = typeof target === "object" && target !== null ? target["@editor-components/source"] : undefined;
+      if (typeof source === "string") entries.add(join("packages", dir, source));
+    }
+  }
+  // An entry alone in a folder of its own below the package's `src`, other than a `/react` one.
+  const alone = (file) => entries.has(file) && !/\/src\/index\.ts$|\/react\/index\.tsx?$/.test(file) && files.filter((f) => dirname(f) === dirname(file)).length === 1;
+  const sources = files.filter((f) => f.startsWith("packages/"));
+  const lengths = sources
+    .filter((f) => !alone(f))
+    .map((f) => readFileSync(f, "utf8").trimEnd().split("\n").length)
+    .sort((a, b) => a - b);
+  const at = (q) => lengths[Math.min(lengths.length - 1, Math.floor(q * lengths.length))];
+  console.log(
+    `${lengths.length} files, ${sources.length - lengths.length} one-extension entries left out: median ${at(0.5)}, p90 ${at(0.9)}, max ${lengths.at(-1)} lines`,
+  );
+  process.exit(0);
 }
 
 const allowedList = JSON.parse(readFileSync(new URL("./length-allowed.json", import.meta.url), "utf8"));

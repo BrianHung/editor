@@ -1,5 +1,4 @@
 import { Command, Compartment, Effect, mode, nodeSpecs, phrases, setMode, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -17,6 +16,7 @@ import {
 } from "../src";
 import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/view";
 import { valid } from "../src/state";
+import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (...sources: CompletionSource[]) => (current = setup(union(basicSetup(), autocompletion({ sources }))));

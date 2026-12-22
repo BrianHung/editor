@@ -1,5 +1,17 @@
-import { Effect, phrase, type Filled, ViewPlugin, Command, facetValue, Prec, mode } from "@editor-components/core";
-import { editorError, skipHistory, arrowIsForward, isComposing } from "@editor-components/core/internal";
+import {
+  Effect,
+  phrase,
+  type Filled,
+  ViewPlugin,
+  Command,
+  facetValue,
+  Prec,
+  mode,
+  editorError,
+  skipHistory,
+  arrowIsForward,
+  isComposing,
+} from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
 import { CompletionContext, type CompletionOption } from "./completion";

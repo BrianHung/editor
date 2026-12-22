@@ -1,5 +1,4 @@
-import { Effect } from "@editor-components/core";
-import { changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core/internal";
+import { Effect, changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";

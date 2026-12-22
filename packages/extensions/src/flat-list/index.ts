@@ -1,5 +1,5 @@
 import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
-import { deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugin, union, type Command } from "@editor-components/core";
+import { deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugin, union, type Command, changedRanges } from "@editor-components/core";
 import { type BlockType, blockType, turnInto } from "../block-types";
 import {
   createListEventPlugin,
@@ -34,7 +34,6 @@ import {
   writeContainer,
 } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
-import { changedRanges } from "@editor-components/core/internal";
 import { splitBlock } from "prosemirror-commands";
 import { liftTarget } from "prosemirror-transform";
 

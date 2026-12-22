@@ -12,7 +12,7 @@ import * as composer from "@editor-components/composer";
 import * as core from "@editor-components/core";
 import type { Command } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core/binding";
-import * as coreInternal from "@editor-components/core/internal";
+import { insertParagraph } from "@editor-components/core";
 import * as embed from "@editor-components/embed";
 import * as emoji from "@editor-components/emoji";
 import * as blockActions from "@editor-components/extensions/block-actions";
@@ -340,7 +340,7 @@ const creatorsOn = ({
   "mediaBlock.insert": () => [media.mediaBlock.insert("image", { src: "https://example.com/a.png" })],
   "mentions.insert": () => [mentions.mentions.insert({ id: "ada", label: "Ada" })],
   insertNode: () => [core.insertNode("horizontal_rule")],
-  insertParagraph: () => [coreInternal.insertParagraph(headingPos)],
+  insertParagraph: () => [insertParagraph(headingPos)],
   "table.insert": () => [table.table.insert({ rows: 2, columns: 2 })],
   keepBlockSelection: () => [blockSelection.keepBlockSelection(heading.heading.set({ level: 2 }))],
   "table.moveLine": () => (["row", "column"] as const).map((axis) => table.table.moveLine(tablePos, { axis, index: 1 }, 0)),

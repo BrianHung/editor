@@ -1,5 +1,4 @@
-import { Command, Effect, plugin, Prec, union } from "@editor-components/core";
-import { ariaKeyShortcuts, changedMapping, skipHistory } from "@editor-components/core/internal";
+import { Command, Effect, plugin, Prec, union, ariaKeyShortcuts, changedMapping, skipHistory } from "@editor-components/core";
 
 import { type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 

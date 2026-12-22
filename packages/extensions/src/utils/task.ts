@@ -1,5 +1,4 @@
-import { attrsReader, Command, phrases, plugin, Prec } from "@editor-components/core";
-import { ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core/internal";
+import { attrsReader, Command, phrases, plugin, Prec, ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import { type AttributeSpec, DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "./schema";

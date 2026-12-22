@@ -1,6 +1,5 @@
-import { createState, Effect, type Extension, plugin, union } from "@editor-components/core";
-import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
-import { changedMapping, positionFinder, remoteEffect, skipHistory } from "@editor-components/core/internal";
+import { createState, Effect, type Extension, plugin, union, changedMapping, skipHistory } from "@editor-components/core";
+import { filterDispatch, recordTransactions, positionFinder, remoteEffect } from "@editor-components/core/binding";
 
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";

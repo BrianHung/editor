@@ -1,6 +1,5 @@
-import { Compartment, Effect, Facet, facetValue, type Filled, mode } from "@editor-components/core";
+import { Compartment, Effect, Facet, facetValue, type Filled, mode, skipHistory } from "@editor-components/core";
 import { textOf } from "@editor-components/core/serialize";
-import { skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { MediaUpload } from "@editor-components/media";

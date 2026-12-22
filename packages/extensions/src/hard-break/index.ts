@@ -1,5 +1,4 @@
-import { correction, type Extension, keymap, nodeSpecs, union, type Command } from "@editor-components/core";
-import { changedRanges } from "@editor-components/core/internal";
+import { correction, type Extension, keymap, nodeSpecs, union, type Command, changedRanges } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import { markdownRules, htmlElement } from "@editor-components/markdown/rules";
 import type { Node, NodeSpec } from "prosemirror-model";

@@ -1,6 +1,5 @@
-import { Effect, Facet, facetValue, mode } from "@editor-components/core";
-import { carryOver, copyMeta } from "@editor-components/core/binding";
-import { changedRanges, keepsBlockMarks, logWarning, randomId } from "@editor-components/core/internal";
+import { Effect, Facet, facetValue, mode, changedRanges, logWarning, randomId } from "@editor-components/core";
+import { carryOver, copyMeta, keepsBlockMarks } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import { type Node, type ResolvedPos, Fragment, type Mark } from "prosemirror-model";
 import { EditorState, Selection, TextSelection, type Transaction, NodeSelection } from "prosemirror-state";

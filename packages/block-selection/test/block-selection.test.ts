@@ -1,5 +1,4 @@
 import { createState, Effect, requestMeasure, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { color } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -10,6 +9,7 @@ import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test
 import { EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "../src";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const extension = union(basicSetup(), blockSelection({ marquee: false }));
 const replacing = union(basicSetup(), blockSelection({ marquee: false, typingReplaces: true }));

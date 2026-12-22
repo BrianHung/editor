@@ -1,5 +1,4 @@
-import { type Compartment, Effect, type Extension } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { type Compartment, Effect, type Extension, editorError } from "@editor-components/core";
 
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

@@ -1,6 +1,18 @@
-import { Command, Effect, Facet, facetValue, plugin, Prec, union, attrsReader } from "@editor-components/core";
+import {
+  Command,
+  Effect,
+  Facet,
+  facetValue,
+  plugin,
+  Prec,
+  union,
+  attrsReader,
+  changedMapping,
+  effectsIn,
+  skipHistory,
+  skipsHistory,
+} from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, PluginKey, type Transaction, NodeSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";

@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core/internal";
+import { isDOMElement } from "@editor-components/core";
 export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
   const box = svg.viewBox?.baseVal;
   if (box?.width && box.height) return { width: box.width, height: box.height };

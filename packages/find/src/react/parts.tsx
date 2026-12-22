@@ -1,7 +1,6 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
-import { type Command, keymap, Prec } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { type Command, keymap, Prec, editorError } from "@editor-components/core";
 
 import { type FindOptions, find as search } from "@editor-components/find";
 import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, useMergedRef, usePhrase } from "@editor-components/react";

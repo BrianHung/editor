@@ -1,5 +1,4 @@
-import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
-import { isInCode } from "@editor-components/core/internal";
+import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension, isInCode } from "@editor-components/core";
 import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";

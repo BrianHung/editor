@@ -1,4 +1,4 @@
-import { type Command, facetValue } from "@editor-components/core";
+import { type Command, facetValue, arrowIsForward } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import type { Node, NodeType, ResolvedPos } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -8,7 +8,6 @@ import type { FileAttrs } from "./file-schema";
 import type { ImageAttrs } from "./image-schema";
 import type { VideoAttrs } from "./video-schema";
 import { mediaPickerOf, setMediaPicker } from "./upload";
-import { arrowIsForward } from "@editor-components/core/internal";
 import type { EditorView } from "prosemirror-view";
 
 /*

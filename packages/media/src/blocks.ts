@@ -1,5 +1,4 @@
-import { type Command, deleteBackward, enter, type Extension, keymap, plugin, Prec, union } from "@editor-components/core";
-import { pasteOneLine, insertParagraph } from "@editor-components/core/internal";
+import { type Command, deleteBackward, enter, type Extension, keymap, plugin, Prec, union, pasteOneLine, insertParagraph } from "@editor-components/core";
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, NodeSelection } from "prosemirror-state";

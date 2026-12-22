@@ -1,5 +1,4 @@
-import { plugin } from "@editor-components/core";
-import { changedMapping, changedRanges } from "@editor-components/core/internal";
+import { plugin, changedMapping, changedRanges } from "@editor-components/core";
 
 import type { Mark, Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";

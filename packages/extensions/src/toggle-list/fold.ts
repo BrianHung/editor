@@ -1,5 +1,21 @@
-import { Command, Effect, Prec, deleteBackward, deleteForward, enter, phrase, plugin, union } from "@editor-components/core";
-import { isInCode, mapPos, skipHistory, ariaKeyShortcuts, changedMapping, changedRanges, insertParagraph } from "@editor-components/core/internal";
+import {
+  Command,
+  Effect,
+  Prec,
+  deleteBackward,
+  deleteForward,
+  enter,
+  phrase,
+  plugin,
+  union,
+  isInCode,
+  mapPos,
+  skipHistory,
+  ariaKeyShortcuts,
+  changedMapping,
+  changedRanges,
+  insertParagraph,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, Selection, NodeSelection, TextSelection, type Transaction, Plugin } from "prosemirror-state";
 import { DecorationSet, Decoration, type EditorView } from "prosemirror-view";

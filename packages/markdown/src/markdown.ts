@@ -1,7 +1,6 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { facetValue, plugin } from "@editor-components/core";
-import { editorError, isInCode } from "@editor-components/core/internal";
+import { facetValue, plugin, editorError, isInCode } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
 import { Fragment, type Node, type Schema, Slice, type Mark } from "prosemirror-model";

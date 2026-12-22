@@ -1,6 +1,5 @@
 import { createState, Effect, union } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { link } from "@editor-components/extensions/link";
@@ -10,6 +9,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { mentions, type LinkMetadata, type ResolveLink } from "../src";
 import { linkHost, linkMention } from "../src/schema";
+import { remoteEffect } from "@editor-components/core/binding";
 
 const b = tagged(union(basicSetup(), mentions()));
 

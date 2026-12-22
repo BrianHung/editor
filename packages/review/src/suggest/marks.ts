@@ -1,7 +1,6 @@
-import { attrsReader } from "@editor-components/core";
+import { attrsReader, changedMapping, changedRanges } from "@editor-components/core";
 import { modification } from "@handlewithcare/prosemirror-suggest-changes";
 import type { Mark, MarkSpec, Node, ResolvedPos } from "prosemirror-model";
-import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 // The marks prosemirror-suggest-changes records suggestions with, and what reads them.

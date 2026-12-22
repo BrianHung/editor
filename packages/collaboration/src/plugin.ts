@@ -1,9 +1,22 @@
-import { type Command, Effect, type Extension, onEffect, plugin, union, ViewPlugin, dispatchFilter, Prec } from "@editor-components/core";
-import { changedMapping, skipHistory, historyTransaction, remoteTransaction, skipsHistory } from "@editor-components/core/internal";
+import {
+  type Command,
+  Effect,
+  type Extension,
+  onEffect,
+  plugin,
+  union,
+  ViewPlugin,
+  dispatchFilter,
+  Prec,
+  changedMapping,
+  skipHistory,
+  skipsHistory,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView, type DecorationAttrs } from "prosemirror-view";
 import { samePeople } from "./internal";
+import { historyTransaction, remoteTransaction } from "@editor-components/core/binding";
 
 /** Who a collaborator is, as their caret shows it. */
 export interface CollaboratorIdentity {

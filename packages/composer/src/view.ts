@@ -11,8 +11,14 @@ import {
   Prec,
   union,
   plugin,
+  effectsIn,
+  isInCode,
+  randomId,
+  skipHistory,
+  textSlice,
+  arrowIsForward,
+  leafText,
 } from "@editor-components/core";
-import { effectsIn, isInCode, randomId, skipHistory, textSlice, arrowIsForward, leafText } from "@editor-components/core/internal";
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

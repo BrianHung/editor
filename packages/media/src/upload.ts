@@ -1,5 +1,19 @@
-import { Effect, type Extension, Facet, facetValue, mode, transactionListener, ViewPlugin } from "@editor-components/core";
-import { editorError, mapPosOrNull, randomId, skipHistory, changedMapping, changedRanges, effectsIn } from "@editor-components/core/internal";
+import {
+  Effect,
+  type Extension,
+  Facet,
+  facetValue,
+  mode,
+  transactionListener,
+  ViewPlugin,
+  editorError,
+  mapPosOrNull,
+  randomId,
+  skipHistory,
+  changedMapping,
+  changedRanges,
+  effectsIn,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction, NodeSelection, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

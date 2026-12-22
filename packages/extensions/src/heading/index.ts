@@ -1,6 +1,5 @@
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
-import { attrsReader, type Command, type Extension, toggleBlockType, inputRule, isActive, keymap, nodeSpecs, union } from "@editor-components/core";
-import { sameFor } from "@editor-components/core/internal";
+import { attrsReader, type Command, type Extension, toggleBlockType, inputRule, isActive, keymap, nodeSpecs, union, sameFor } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { textblockRule, nodeType } from "../utils/schema";
 import { markdownRules } from "@editor-components/markdown/rules";

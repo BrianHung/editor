@@ -13,7 +13,7 @@ npm install @editor-components/core
 ## Usage
 
 ```ts
-import { createState, isActive, markSpecs, nodeSpecs, plugins, union } from "@editor-components/core";
+import { createState, isActive, markSpecs, nodeSpecs, plugin, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
@@ -60,6 +60,7 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 | `isActive` | Whether a mark or node type, or its name, is active in a state or a view. |
 | `htmlOf`, `textOf`, `HTMLOptions` (from `@editor-components/core/serialize`) | A document written out as HTML or text, with or without a DOM. `htmlOf(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `isRemoteTransaction` (from `@editor-components/core/binding`) | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
+| `remoteEffect`, `remoteTransaction`, `historyTransaction`, `isUndoRedo`, `positionFinder`, `keptPosition`, `KeptPosition`, `keepsBlockMarks` (from `@editor-components/core/binding`) | What a collaboration binding tells the editor: which transactions are a peer's and which its own undo manager's, how it finds positions again after a peer's change, and whether its replica keeps marks on blocks. See [Collaboration](#collaboration). |
 | `attrsReader`, `AttrsOf` | Typed reads of a node's attributes from its spec, with no cast. |
 | `phrases`, `phrase`, `Phrases` | Translations of every word the packages show or announce, and a phrase in a state's words. See [Phrases](#phrases). |
 | `textDirection`, `textDirection.at`, `Direction` (from `@editor-components/core/binding`) | Which way the editor's text, or a line of it, runs, read from the DOM. See [Direction](#direction). |
@@ -152,7 +153,7 @@ function dispatch(this: EditorView, tr: Transaction) {
 A facet is a named slot that any package can define and extensions add inputs to. `facetValue(state, facet)` reads the combined inputs, highest precedence first:
 
 ```ts fragment
-import { Facet, plugins, facetValue, union } from "@editor-components/core";
+import { Facet, plugin, facetValue, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
 export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", enables: plugin.of(toolbarPlugin) });
@@ -239,16 +240,16 @@ const listKeys = Prec.high(enter.handler.of(list.continue));
 
 ## Collaboration
 
-A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches other peers' edits as transactions. `isRemoteTransaction(tr, state)`, from `@editor-components/core/binding`, identifies them. A binding that dispatches them itself adds the `remoteEffect` effect, from `@editor-components/core/internal` (shared by the packages, not public API):
+A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches other peers' edits as transactions. `isRemoteTransaction(tr, state)`, from `@editor-components/core/binding`, identifies them. A binding that dispatches them itself adds the `remoteEffect` effect, also from `@editor-components/core/binding`, the entry for binding authors:
 
 ```ts fragment
 view.dispatch(Effect.add(tr, remoteEffect.of(true)));
 ```
 
-A binding that marks them its own way registers a test with the `remoteTransaction` facet, also in `core/internal`. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`yjsSync`, `loroSync`, `automergeSync`):
+A binding that marks them its own way registers a test with the `remoteTransaction` facet. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`yjsSync`, `loroSync`, `automergeSync`):
 
 ```ts
-import { remoteTransaction } from "@editor-components/core/internal";
+import { remoteTransaction } from "@editor-components/core/binding";
 import { ySyncPluginKey } from "y-prosemirror";
 
 remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true && !tr.getMeta(ySyncPluginKey)?.isUndoRedoOperation);
@@ -256,29 +257,30 @@ remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true
 
 Don't use `addToHistory: false` to detect them: local edits kept out of undo carry it too.
 
-A binding's own undo (`yUndoPlugin`, `LoroUndoPlugin`) is a local undo, not a remote edit. `isUndoRedo(tr, state)` (`core/internal`) detects undo for every history registered with the `historyTransaction` facet; `history` and each `define…Sync` register theirs. An app using prosemirror-history's plugin without `history` registers it:
+A binding's own undo (`yUndoPlugin`, `LoroUndoPlugin`) is a local undo, not a remote edit. `isUndoRedo(tr, state)` detects undo for every history registered with the `historyTransaction` facet; `history` and each `define…Sync` register theirs. An app using prosemirror-history's plugin without `history` registers it:
 
 ```ts
-import { historyTransaction } from "@editor-components/core/internal";
+import { historyTransaction } from "@editor-components/core/binding";
 import { isHistoryTransaction } from "prosemirror-history";
 
 historyTransaction.of(isHistoryTransaction);
 ```
 
+A peer's change often reaches the editor as one step over the whole document, which maps positions only by a diff: beside a repeated character it can't tell which one was typed. A binding that knows better, as y-prosemirror's relative positions do, gives `positionFinder`: for a peer's transaction, a function from an old position and side to its new place, or null. Plugins list the positions they need found exactly with `keptPosition` (a comment's ends); a binding with a finder keeps them before the change comes. A replica that can't hold marks on blocks says `keepsBlockMarks.of(false)`, and what would put one there (a block suggested for deletion) is refused; `nodeMarksAsAttrs()` writes them to an attribute for a replica that keeps attributes.
+
 A plugin that writes in `appendTransaction`, such as an id or a normalized attribute, skips remote transactions. Only the peer that made an edit writes what follows from it:
 
 ```ts
-import { plugins } from "@editor-components/core";
+import { plugin } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedRanges } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
 
 const ids = plugin.of(
   new Plugin({
     appendTransaction(transactions, _old, state) {
-      // Only what this peer's own transactions wrote; a remote one's ranges still move them.
-      const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-      return ranges.length ? giveIds(state, ranges) : null;
+      // Only what this peer's own transactions wrote.
+      const own = transactions.filter((tr) => tr.docChanged && !isRemoteTransaction(tr, state));
+      return own.length ? giveIds(state, own) : null;
     },
   }),
 );
@@ -310,7 +312,6 @@ Every error and warning the packages produce has a code, `<package>/<what>`, to 
 
 ```ts
 import type { EditorError } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
 
 function report(error: unknown) {
   if ((error as Partial<EditorError>).code === "core/duplicate-name") console.warn("Two extensions name one node differently.");
@@ -322,7 +323,7 @@ declare module "@editor-components/core" {
     "my-package/no-block": "my-package";
   }
 }
-throw editorError("my-package/no-block", `No block at ${pos}`, { kind: RangeError });
+throw Object.assign(new RangeError(`No block at ${pos}`), { code: "my-package/no-block" });
 ```
 
 ## License

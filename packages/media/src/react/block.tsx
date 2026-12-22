@@ -1,11 +1,11 @@
 import { useRender } from "@base-ui/react/use-render";
-import { isDOMElement } from "@editor-components/core/internal";
 import { mediaWidthCSS } from "#internal";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
 import { forwardRef, type MouseEvent } from "react";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
+import { isDOMElement } from "@editor-components/core";
 
 /** Props for `MediaBlock.Root`. */
 export type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &

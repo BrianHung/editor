@@ -3,7 +3,7 @@ import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext
 import { link } from "@editor-components/extensions/link";
 import { defaultAction, fieldKeyDown, useCopy, usePhrase } from "@editor-components/react";
 import type { UseLinkPopover } from "./use-link-popover";
-import { editorError } from "@editor-components/core/internal";
+import { editorError } from "@editor-components/core";
 
 const PopoverContext = createContext<UseLinkPopover | null>(null);
 

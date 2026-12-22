@@ -10,7 +10,7 @@ An [extension](/docs/concepts/#extensions) is a value that holds nodes, marks, p
 <PackageManagers install="@editor-components/core" />
 
 ```ts title="editor.ts"
-import { createState, isActive, markSpecs, nodeSpecs, plugins, union } from "@editor-components/core";
+import { createState, isActive, markSpecs, nodeSpecs, plugin, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";

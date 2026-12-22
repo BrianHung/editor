@@ -14,8 +14,15 @@ import {
   keymap,
   Effect,
   attrsReader,
+  isInCode,
+  pasteOneLine,
+  sameFor,
+  insertParagraph,
+  changedMapping,
+  mapPosOrNull,
+  skipHistory,
+  textSlice,
 } from "@editor-components/core";
-import { isInCode, pasteOneLine, sameFor, insertParagraph, changedMapping, mapPosOrNull, skipHistory, textSlice } from "@editor-components/core/internal";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";

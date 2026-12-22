@@ -1,8 +1,7 @@
 import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos, type AttributeSpec, type DOMOutputSpec, type NodeSpec } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
-import { type Command, attrsReader } from "@editor-components/core";
-import { editorError, isDOMElement } from "@editor-components/core/internal";
+import { type Command, attrsReader, editorError, isDOMElement } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 
 const columnAttrs = { width: { default: null, validate: "number|null" } } as const satisfies Record<string, AttributeSpec>;

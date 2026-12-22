@@ -1,5 +1,4 @@
-import { type Command, Effect, plugin } from "@editor-components/core";
-import { skipHistory } from "@editor-components/core/internal";
+import { type Command, Effect, plugin, skipHistory } from "@editor-components/core";
 
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";

@@ -1,4 +1,4 @@
-import { deleteBackward, type Extension, inputRule, nodeSpecs, plugin, Prec, union } from "@editor-components/core";
+import { deleteBackward, type Extension, inputRule, nodeSpecs, plugin, Prec, union, sameFor } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import {
   deleteMentionBefore,
@@ -19,7 +19,6 @@ import {
   OPTIONAL,
   mentionText,
 } from "./schema";
-import { sameFor } from "@editor-components/core/internal";
 import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });

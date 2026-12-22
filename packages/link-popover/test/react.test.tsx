@@ -1,5 +1,4 @@
 import { Effect, nodeSpecs, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -11,6 +10,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { linkPopover } from "../src";
 import { previewTargetOf } from "../src/popover";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
+import { remoteEffect } from "@editor-components/core/binding";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;

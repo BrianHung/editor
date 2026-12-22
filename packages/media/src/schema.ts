@@ -1,5 +1,4 @@
-import { attrsReader, Facet, facetValue } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { attrsReader, Facet, facetValue, editorError } from "@editor-components/core";
 import type { AttributeSpec, Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

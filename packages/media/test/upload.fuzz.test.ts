@@ -1,6 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
 import { Compartment, type EditorMode, Effect, mode, plugin, setMode, undo, union } from "@editor-components/core";
-import { remoteEffect } from "@editor-components/core/internal";
 
 import { setup } from "@editor-components/test-utils";
 import { history } from "@editor-components/extensions/history";
@@ -10,6 +9,7 @@ import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
 import { file, image, uploadPresence, type MediaUpload, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
 import { mediaUploadAt, uploadsOf } from "../src/upload";
+import { remoteEffect } from "@editor-components/core/binding";
 
 // Uploads into media blocks, whatever happens meanwhile. New uploads, replacements, copies pasted
 // (through the clipboard's HTML or as a slice), retries, links given in place of a file, lines

@@ -1,6 +1,5 @@
 import { createState, plugin, transactionListener, union } from "@editor-components/core";
-import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
-import { isUndoRedo } from "@editor-components/core/internal";
+import { dispatchTransaction, isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";

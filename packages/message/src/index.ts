@@ -1,7 +1,6 @@
-import { isDOMElement, leafText } from "@editor-components/core/internal";
-
 import type { Markdown } from "@editor-components/markdown";
 import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, Slice } from "prosemirror-model";
+import { isDOMElement, leafText } from "@editor-components/core";
 
 /** What copying puts on the clipboard: `copyOf`. */
 export interface Copied {

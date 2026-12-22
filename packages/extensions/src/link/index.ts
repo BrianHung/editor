@@ -12,11 +12,15 @@ import {
   facetValue,
   mode,
   Prec,
+  isDOMElement,
+  isInCode,
+  sameFor,
+  changedMapping,
+  skipHistory,
 } from "@editor-components/core";
 import { type AttributeSpec, type MarkType, type Node, Fragment, type Mark, Slice, type MarkSpec } from "prosemirror-model";
 import { type EditorState, Plugin, type PluginView, PluginKey, TextSelection } from "prosemirror-state";
 import { canMark, withTyped, markType, canMarkAt } from "../utils/schema";
-import { isDOMElement, isInCode, sameFor, changedMapping, skipHistory } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorView } from "prosemirror-view";
 import { type MarkSerializerSpec, markdownRules } from "@editor-components/markdown/rules";

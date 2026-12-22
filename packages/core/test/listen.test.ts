@@ -15,7 +15,7 @@ import {
   union,
 } from "../src";
 import { addTransactionListener, dispatchTransaction, settle } from "../src/binding";
-import { remoteEffect } from "../src/internal";
+import { remoteEffect } from "../src/binding";
 
 import { recordTransactions } from "../src/view";
 

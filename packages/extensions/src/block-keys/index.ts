@@ -1,5 +1,4 @@
-import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, type Extension } from "@editor-components/core";
-import { skipHistory, sameFor } from "@editor-components/core/internal";
+import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, type Extension, skipHistory, sameFor } from "@editor-components/core";
 
 import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";

@@ -29,7 +29,8 @@ import {
 } from "../src";
 import { textOf } from "../src/serialize";
 import { filterDispatch, isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
-import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransaction, textSlice } from "../src/internal";
+import { changedMapping, changedRanges, randomId, textSlice } from "../src";
+import { remoteEffect, remoteTransaction } from "../src/binding";
 
 import { mapEffects } from "../src/transaction";
 

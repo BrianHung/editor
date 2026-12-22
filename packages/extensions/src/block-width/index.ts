@@ -1,8 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { type Command, type Extension, Facet, facetValue, nodeAttr, plugin, union } from "@editor-components/core";
-import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
+import { type Command, type Extension, Facet, facetValue, nodeAttr, plugin, union, changedMapping, changedRanges, editorError } from "@editor-components/core";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or

@@ -1,7 +1,6 @@
 import { nodeViewsOf } from "../components";
-import { createState, Effect, type Extension, parseContent } from "@editor-components/core";
-import { resolveExtension } from "@editor-components/core/binding";
-import { remoteEffect, skipHistory } from "@editor-components/core/internal";
+import { createState, Effect, type Extension, parseContent, skipHistory } from "@editor-components/core";
+import { resolveExtension, remoteEffect } from "@editor-components/core/binding";
 
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";

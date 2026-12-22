@@ -1,6 +1,5 @@
 import { createState, parseContent, plugin, union } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core/binding";
-import { remoteTransaction } from "@editor-components/core/internal";
+import { filterDispatch, remoteTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection } from "@editor-components/block-selection";

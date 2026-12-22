@@ -1,7 +1,7 @@
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { Command, createState, keymap, nodeSpecs, Prec, union } from "../src";
-import { ariaKeyShortcuts } from "../src/internal";
+import { ariaKeyShortcuts } from "../src";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 

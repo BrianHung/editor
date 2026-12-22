@@ -1,8 +1,8 @@
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { LabelMatchRanges } from "./list";
-import { isInCode } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
+import { isInCode } from "@editor-components/core";
 
 /** A group of completions under a heading: "Basic blocks", "People". */
 export interface CompletionSection {

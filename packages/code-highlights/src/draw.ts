@@ -10,7 +10,7 @@ import {
   type LiveTokenizer,
 } from "./options";
 import type { Tokens } from "./themes";
-import { editorError } from "@editor-components/core/internal";
+import { editorError } from "@editor-components/core";
 
 /* Text, lines and tokens: the pure helpers the plugin draws with. */
 

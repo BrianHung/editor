@@ -1,6 +1,5 @@
-import { Effect, type Extension, nodeAttr, plugin, union } from "@editor-components/core";
+import { Effect, type Extension, nodeAttr, plugin, union, changedMapping, changedRanges, randomId } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, changedRanges, randomId } from "@editor-components/core/internal";
 
 import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
