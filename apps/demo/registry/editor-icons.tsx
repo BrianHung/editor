@@ -240,9 +240,17 @@ function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconP
 }
 /**
  * A heading's level as Notion draws it, H with the level beside it, lowered: SF Symbols has only
- * the level in a box, so it is drawn here, its strokes as heavy as a symbol's at the icon size.
+ * the level in a box, so it is drawn here in strokes (no text, so a row's name stays its label).
  * `toggle` puts the toggle's triangle before it.
  */
+/** The levels' digits as strokes, set low beside the H, in the box an H's right half leaves. */
+const DIGITS = {
+  1: "M5 2.6 L6.9 1.2 V8",
+  2: "M4.6 2.7 C5 1.4 8.7 1.1 8.7 3.3 C8.7 5 5 6.1 4.6 8 H8.9",
+  3: "M4.8 1.6 H8.5 L6.4 4.2 C8.3 4.1 9 5.1 9 6.2 C9 8.3 5.7 8.7 4.6 7.3",
+  4: "M7.8 8 V1.4 L4.4 6.1 H9.2",
+} as const;
+
 function Heading({ level, toggle = false, className, "aria-hidden": hidden = true }: EditorIconProps & { level: 1 | 2 | 3 | 4; toggle?: boolean }) {
   const shift = toggle ? 3 : 0;
   return (
@@ -250,9 +258,7 @@ function Heading({ level, toggle = false, className, "aria-hidden": hidden = tru
     <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
       {toggle && <path d="M-11.5 -3.5 L-7 0 L-11.5 3.5 Z" fill="currentColor" stroke="none" />}
       <path d={`M${-8 + shift} -7 V7 M${1 + shift} -7 V7 M${-8 + shift} 0 H${1 + shift}`} strokeWidth={1.9} strokeLinecap="round" />
-      <text x={6.5 + shift} y={8} fill="currentColor" stroke="none" fontSize={10} fontWeight={600} textAnchor="middle" fontFamily="inherit">
-        {level}
-      </text>
+      <path d={DIGITS[level]} transform={`translate(${shift} 0)`} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

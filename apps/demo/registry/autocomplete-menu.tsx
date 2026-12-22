@@ -25,6 +25,9 @@ const ItemIndex = createContext<number | null>(null);
 /** How many options a row of the list holds: more than one in a grid. */
 const Columns = createContext(1);
 
+/** Opened by typing, so at once; `cn-editor-menu-enter` is the hook a style times its fade on. */
+const typedOpen = "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-0 data-starting-style:opacity-0";
+
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
   extends MenuPlacementProps,
@@ -70,7 +73,7 @@ function Content({
         finalFocus={false}
         role="presentation"
         // Clear, for the card inside.
-        className={cn("relative block font-editor", menuGap, className)}
+        className={cn("relative block font-editor", menuGap, typedOpen, className)}
         style={typeof style === "function" ? style : { ...gap, ...style }}
         {...props}
       />

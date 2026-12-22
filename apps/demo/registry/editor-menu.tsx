@@ -28,7 +28,7 @@ export const menuSurface =
  * (`data-instant`, Base UI's) or with reduced motion it is there at once.
  */
 export const menuEnter =
-  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-opacity duration-75 ease-out data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
+  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-75 ease-out data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
 
 /** How a menu opens and closes: `menuEnter`, and gone at once. */
 export const menuMotion = `${menuEnter} data-ending-style:opacity-0 data-ending-style:duration-0 cn-editor-menu-motion`;
