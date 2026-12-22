@@ -5,9 +5,7 @@ import { RegistryInstall, RegistryNeeds } from "@/components/registry-install";
 import { CssVariables } from "@/components/css-variables";
 import { markdownTable } from "@/components/markdown-table";
 import { PartsData } from "@/components/parts-data";
-import { PreRelease } from "@/components/pre-release";
 import { PropsTable } from "@/components/props-table";
-import { StepDiff } from "@/components/step-diff";
 import { TokenTables } from "@/components/token-tables";
 import { REPO, site } from "@/lib/site";
 import { docPage } from "@/lib/source";
@@ -34,9 +32,7 @@ export function docRoute(id: string, mdx: Mdx) {
           TokenTables,
           CssVariables,
           PartsData,
-          PreRelease,
           PropsTable,
-          StepDiff,
         }}
       >
         <JsonLd data={articleLd(site, meta, REPO)} />

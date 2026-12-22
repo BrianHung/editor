@@ -69,8 +69,8 @@ const extension = union(
 
 const MENTIONS = [{ name: "People", items: people }];
 
-/** Step 8: the page's blocks, its `/` and `@` menus, its handle, toolbar and comments in German. */
-export function NotionPageStep8() {
+/** A page you write docs in: blocks and Markdown, `/`, a block handle, a toolbar, `@` and `:`, toggles, comments, in German. */
+export function DocEditorDemo() {
   const [commenting, setCommenting] = useState(false);
   const [threads, setThreads] = useState<Threads>(() => new Map());
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);

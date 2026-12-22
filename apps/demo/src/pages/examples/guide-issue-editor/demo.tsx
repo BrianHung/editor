@@ -1,16 +1,23 @@
 "use client";
 
 import { codeBlock, setCodeBlock } from "@editor-components/code-block";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
+import type { EmojiKeywords } from "@editor-components/emoji";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import { setChecklist } from "@editor-components/extensions/checklist";
 import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { toggleOrderedList } from "@editor-components/extensions/list";
+import { Editor } from "@editor-components/react";
+import { useState } from "react";
+import { CommentComposer } from "@/components/comment-composer";
+import { message } from "@/components/message-composer";
 import { page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import type { BlockLooks } from "@/components/ui/block-types";
 import { EditorMenuSeparator } from "@/components/ui/editor-menu";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { BlockItem, BlockMenu, BubbleToolbar, HighlightButton, LinkButton, MarkButtons, MarkItem, ToolbarMenu } from "@/components/ui/formatting-toolbar";
 import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
@@ -79,8 +86,16 @@ const MENTIONS = [
   { name: "People", items: people },
 ];
 
-/** Step 5: `@` mentions issues and people. */
-export function LinearIssueStep5() {
+// `:smi` shows twelve faces, in this order first; `:smile` finds wink too.
+const EMOJI_RANK = ["smiley", "smile", "slightly_smiling_face", "grinning", "sweat_smile", "wink", "blush", "smirk"];
+const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
+
+// The comment box's keys: ⌘Enter sends, Enter starts a line.
+const commentBox = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+
+/** An issue's description, with `/`, a toolbar, tracker keys, `@` issues and people and `:` emoji, and a comment box under it where ⌘Enter sends. */
+export function IssueEditorDemo() {
+  const [comments, setComments] = useState<readonly SentMessage[]>([]);
   return (
     <StylePortal style="linear">
       <div data-style="linear" className="style-linear w-full max-w-[596px] font-editor text-(--editor-foreground) text-[15px] leading-6">
@@ -92,7 +107,19 @@ export function LinearIssueStep5() {
           <Toolbar />
           <PageEditor.Controls mediaBreakout={false} />
           <MentionMenu sections={MENTIONS} />
+          <EmojiMenu limit={12} matchBy="search" rank={EMOJI_RANK} keywords={EMOJI_KEYWORDS} />
         </PageEditor.Root>
+        {comments.map((comment, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
+          <article key={i} aria-label="Comment" className="mt-4 whitespace-pre-wrap rounded-[8px] border-(--editor-composer-border) border-[0.5px] px-4 py-3">
+            {comment.text}
+          </article>
+        ))}
+        <div className="mt-4">
+          <Editor.Root extension={commentBox}>
+            <CommentComposer placeholder="Leave a comment…" onSend={(comment) => setComments((all) => [...all, comment])} />
+          </Editor.Root>
+        </div>
       </div>
     </StylePortal>
   );

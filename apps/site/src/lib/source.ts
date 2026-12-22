@@ -10,19 +10,25 @@ export type Page = NonNullable<ReturnType<typeof source.getPage>>;
 const href = (url: string) => (url.endsWith("/") ? url : `${url}/`);
 const idOf = (url: string, name: string) => (url === "/" ? name.toLowerCase() : (url.split("/").filter(Boolean).at(-1) ?? name));
 
-/** The sidebar: the page tree's separators are its groups. */
-export const SIDEBAR: DocGroup[] = source.getPageTree().children.reduce<DocGroup[]>((groups, node) => {
+/** The page tree's separators are its groups, each with its pages under it. */
+const GROUPS: DocGroup[] = source.getPageTree().children.reduce<DocGroup[]>((groups, node) => {
   if (node.type === "separator") groups.push({ label: String(node.name), links: [] });
   else if (node.type === "page") groups.at(-1)?.links.push({ id: idOf(node.url, String(node.name)), title: String(node.name), href: href(node.url) });
   return groups;
 }, []);
 
-const group = (label: string) => SIDEBAR.find((g) => g.label === label)?.links ?? [];
+/** The sidebar: the groups, where a page named as its group is its Overview, so the heading isn't repeated under it. */
+export const SIDEBAR: DocGroup[] = GROUPS.map((g) => ({
+  ...g,
+  links: g.links.map((link) => (link.title === g.label ? { ...link, title: "Overview" } : link)),
+}));
+
+const group = (label: string) => GROUPS.find((g) => g.label === label)?.links ?? [];
 
 export const COMPONENTS: DocLink[] = group("Components");
 
 /** Previous and Next step through every page, in the sidebar's order. */
-export const READING_ORDER: DocLink[] = SIDEBAR.flatMap((g) => g.links);
+export const READING_ORDER: DocLink[] = GROUPS.flatMap((g) => g.links);
 
 /** A page that `content/` has, or a build error naming the one it lacks. */
 function pageAt(slugs: string[]): Page {

@@ -10,11 +10,8 @@ import * as api from "../src/docs/api.ts";
 import { DOC_FOR_ITEM } from "../src/docs/items.ts";
 import { partsData } from "../src/docs/parts-data.ts";
 import { registryInstall, registryNeeds, registryShadcn } from "../src/docs/registry.ts";
-import { preRelease } from "../src/docs/release.ts";
 
 const SITE = "https://editor-components.brianhung.me";
-// The pre-release note with its links absolute, for Markdown read away from the site
-const preReleaseMd = preRelease.replaceAll("](/", `](${SITE}/`);
 const NAME = "Editor Components";
 const REPO = "https://github.com/BrianHung/editor";
 
@@ -47,7 +44,6 @@ const rules: MarkdownRules = {
   blocks: {
     ComponentLinks: () => docIndex(group("Components")),
     ComponentGrid: () => docIndex(group("Components")),
-    PreRelease: () => preReleaseMd,
     RegistryInstall: ({ items = "" }) => `\`\`\`bash\nnpm install ${registryInstall(items)}\n\`\`\``,
     TokenTables: () =>
       Object.entries(api.tokenTables)
@@ -146,7 +142,7 @@ const files: Record<string, string> = {
 
 ## Quick start
 
-${preReleaseMd ? `${preReleaseMd}\n\n` : ""}With shadcn/ui, name the registry in \`components.json\`, \`"registries": { "@editor": "${SITE}/r/{name}.json" }\`, then \`npx shadcn@latest add @editor/page-editor\`. It adds \`@editor/init\`, which imports the editor's stylesheets into your CSS:
+With shadcn/ui, name the registry in \`components.json\`, \`"registries": { "@editor": "${SITE}/r/{name}.json" }\`, then \`npx shadcn@latest add @editor/page-editor\`. It adds \`@editor/init\`, which imports the editor's stylesheets into your CSS:
 
 \`\`\`css
 ${installation.after("## Components", "app/globals.css")}\`\`\`

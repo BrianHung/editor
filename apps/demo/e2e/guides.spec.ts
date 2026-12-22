@@ -13,7 +13,7 @@ async function lastStep(page: Page, guide: string, label: string): Promise<Locat
 }
 
 test("page guide: Markdown, /, toolbar, @, comments, words", async ({ page }) => {
-  const text = await lastStep(page, "notion-page", "Page text");
+  const text = await lastStep(page, "doc-editor", "Page text");
   await text.locator("p").last().click();
 
   // Markdown: `## ` makes a heading.
@@ -50,7 +50,7 @@ test("page guide: Markdown, /, toolbar, @, comments, words", async ({ page }) =>
 });
 
 test("channel box guide: send, format, mentions, link, edit", async ({ page }) => {
-  const box = await lastStep(page, "slack-composer", "Message #general");
+  const box = await lastStep(page, "chat-composer", "Message #general");
   await box.click();
   const sent = page.locator("[data-slot=message]");
 
@@ -85,6 +85,9 @@ test("channel box guide: send, format, mentions, link, edit", async ({ page }) =
   await dialog.getByRole("textbox", { name: "Link" }).fill("example.com");
   await page.keyboard.press("Enter");
   await expect(box.locator('a[href="https://example.com"]')).toHaveText("docs");
+  // Enter sends once the dialog has closed and the box has its focus back.
+  await expect(dialog).toBeHidden();
+  await expect(box).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sent).toHaveCount(2);
 
@@ -98,7 +101,7 @@ test("channel box guide: send, format, mentions, link, edit", async ({ page }) =
 });
 
 test("issue guide: quotes, code, toolbar, keys, @, comment", async ({ page }) => {
-  const text = await lastStep(page, "linear-issue", "Issue description");
+  const text = await lastStep(page, "issue-editor", "Issue description");
   await text.locator(":scope > p").last().click();
 
   // `> ` makes a quote that goes on line by line; ``` and a space make a code block.
@@ -140,45 +143,11 @@ test("issue guide: quotes, code, toolbar, keys, @, comment", async ({ page }) =>
   await expect(page.getByRole("article", { name: "Comment" })).toHaveText("Looks good\nShip it");
 });
 
-test("prompt box guide: send, stop, /, long paste, code", async ({ page }) => {
-  const box = await lastStep(page, "chatgpt-composer", "Ask anything");
+test("prompt box guide: marks, / skills, paste, stop, ↑", async ({ page }) => {
+  const box = await lastStep(page, "prompt-box", "How can I help you today?");
   await box.click();
 
-  // `/` lists the tools; a pick turns one on as a pill.
-  await page.keyboard.type("/dee");
-  await expect(page.getByRole("listbox", { name: "Tools" })).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Remove Deep research" })).toBeVisible();
-  await expect(box).toHaveText("");
-
-  // ``` and Shift+Enter: a code block; Enter sends, and the reply streams in with Stop in Send's place.
-  await page.keyboard.type("```");
-  await page.keyboard.press("Shift+Enter");
-  await page.keyboard.type("git branch");
-  await expect(box.locator("pre")).toHaveText("git branch");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("[data-slot=message][data-variant=bubble] pre code").last()).toHaveText("git branch");
-  const stop = page.getByRole("button", { name: "Stop" });
-  await expect(stop).toBeVisible();
-  await stop.click();
-  await expect(stop).toBeHidden();
-
-  // A paste of 10,000 characters is a file in the tray, not text.
-  await box.click();
-  await box.evaluate((el) => {
-    const data = new DataTransfer();
-    data.setData("text/plain", "line\n".repeat(2500));
-    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-  });
-  await expect(page.getByRole("listitem", { name: "line" }).last()).toContainText("2,500 lines");
-  await expect(box).toHaveText("");
-});
-
-test("assistant box guide: marks, code, skills, paste, dock", async ({ page }) => {
-  const box = await lastStep(page, "claude-composer", "How can I help you today?");
-  await box.click();
-
-  // `**bold**` is bold, its asterisks shown while the caret is in it; ⌘B does nothing.
+  // `**bold**` is bold, its asterisks shown while the caret is in it; ⌘B is left to the app.
   await page.keyboard.type("plan **this week**");
   await expect(box.locator("strong")).toContainText("this week");
   await expect(box).toContainText("**");
@@ -188,13 +157,16 @@ test("assistant box guide: marks, code, skills, paste, dock", async ({ page }) =
   await page.keyboard.type("us");
   await expect(box.locator("strong")).toHaveCount(1);
 
-  // `/` lists commands and skills; a skill goes in as one unit.
+  // `/` lists commands and skills: a skill goes in as one unit, a command turns on as a pill.
   await page.keyboard.type(" with /xl");
   await expect(page.getByRole("listbox", { name: "Commands" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(box.locator("[data-node=mention]")).toHaveText("/xlsx");
+  await page.keyboard.type(" /resea");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Remove research" })).toBeVisible();
 
-  // A long paste is a card in the tray.
+  // A long paste is a card in the tray, not text.
   await box.evaluate((el) => {
     const data = new DataTransfer();
     data.setData("text/plain", "row\n".repeat(1250));
@@ -202,17 +174,17 @@ test("assistant box guide: marks, code, skills, paste, dock", async ({ page }) =
   });
   await expect(page.getByRole("listitem", { name: "row" }).last()).toContainText("1,250 lines");
 
-  // ``` and a space start a code block, with a line after it.
-  await page.keyboard.press("Shift+Enter");
-  await page.keyboard.type("``` ");
-  await expect(box.locator("pre")).toHaveCount(1);
-  await expect(box.locator("pre + p")).toHaveCount(1);
-
-  // Enter sends; the reply streams with Stop, and the box docks under the conversation.
+  // Enter sends; the reply streams with Stop in Send's place, and the box docks under the conversation.
   await page.keyboard.press("Enter");
   await expect(page.locator("[data-slot=message][data-variant=bubble]").last()).toContainText("this week");
-  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+  const stop = page.getByRole("button", { name: "Stop" });
+  await expect(stop).toBeVisible();
   await expect(page.locator("[data-slot=message-composer]").last()).toHaveAttribute("data-docked", "");
-  await expect(page.getByRole("button", { name: "Stop" })).toBeHidden();
-  await expect(page.locator("[data-slot=message]:not([data-variant=bubble])").last()).toContainText("ship it");
+  await stop.click();
+  await expect(stop).toBeHidden();
+
+  // ↑ in the empty box brings back the last message.
+  await box.click();
+  await page.keyboard.press("ArrowUp");
+  await expect(box).toContainText("this week");
 });

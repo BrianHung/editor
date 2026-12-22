@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 // The site's own tests: every page builds, renders its heading and its demos, and has its Markdown.
 // How the components behave is editor-components' to test, on its own example pages.
@@ -7,16 +7,46 @@ import { expect, test } from "@playwright/test";
 const meta: string[] = JSON.parse(readFileSync(new URL("../content/meta.json", import.meta.url), "utf8")).pages;
 const pages = meta.filter((item) => !item.startsWith("---") && !item.startsWith("["));
 
+// Pages whose demo throws for a cause outside the site; each one names it. Remove a page once its cause lands.
+const COLOR = 'basicSetup() with color() throws, two values for the "color" mark: the RangeError fixed in core on v3-marijn-2';
+const KNOWN_FAILURES: Record<string, string> = {
+  "docs/color-palette": COLOR,
+  "docs/color-menu": COLOR,
+  "docs/formatting-toolbar": COLOR,
+};
+
+/** What went wrong while `page` loaded: uncaught errors, console errors, and the error boundary's page. */
+function watchErrors(page: Page): () => Promise<string[]> {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+  });
+  return async () => {
+    if (await page.getByText("This page couldn't load").count()) errors.push("the error boundary's page");
+    return errors;
+  };
+}
+
+// Every page in the content tree, the home page and the Gallery load with no error, of any kind.
+for (const path of ["", ...pages, "gallery"]) {
+  test(`/${path}${path ? "/" : ""} loads with no error`, async ({ page }) => {
+    test.fail(path in KNOWN_FAILURES, KNOWN_FAILURES[path]);
+    const errors = watchErrors(page);
+    await page.goto(path ? `/${path}/` : "/");
+    await page.waitForLoadState("networkidle");
+    expect(await errors()).toEqual([]);
+  });
+}
+
 for (const path of pages) {
   test(`/${path}/ renders, and /${path}.md is Markdown`, async ({ page, request }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    test.fail(path in KNOWN_FAILURES, KNOWN_FAILURES[path]);
     await page.goto(`/${path}/`);
     const title = (await page.locator("h1").first().textContent())!.trim();
     expect(title.length).toBeGreaterThan(0);
     // Each demo is an editor-components example from apps/demo; it mounts once hydrated.
     for (const preview of await page.locator("[data-slot=preview]").all()) await expect(preview.locator("[contenteditable]").first()).toBeVisible();
-    expect(errors).toEqual([]);
 
     const md = await request.get(`/${path}.md`);
     expect(md.ok()).toBe(true);

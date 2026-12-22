@@ -64,7 +64,7 @@ Each package that draws something ships its own `styles.css`; import the ones yo
 
 ### Guides
 
-To learn the API by building something familiar, follow a [guide](https://editor-components.brianhung.me/docs/guides/). Each one starts from an empty shadcn/ui app and rebuilds most of an app's editor in one to two hours, one interaction per step: a [Notion-style page](https://editor-components.brianhung.me/docs/build-a-notion-page/), a [Linear issue editor](https://editor-components.brianhung.me/docs/build-a-linear-issue-editor/), and [Slack](https://editor-components.brianhung.me/docs/build-a-slack-message-box/), [ChatGPT](https://editor-components.brianhung.me/docs/build-a-chatgpt-prompt-box/) and [Claude](https://editor-components.brianhung.me/docs/build-a-claude-prompt-box/) message boxes.
+To learn the API by building something familiar, follow a [guide](https://editor-components.brianhung.me/docs/guides/). Each one starts from an empty shadcn/ui app and rebuilds most of an app's editor in one to two hours, one interaction per step: a [doc editor](https://editor-components.brianhung.me/docs/build-a-doc-editor/), an [issue editor](https://editor-components.brianhung.me/docs/build-an-issue-editor/), a [chat composer](https://editor-components.brianhung.me/docs/build-a-chat-composer/) and a [prompt box](https://editor-components.brianhung.me/docs/build-a-prompt-box/).
 
 ## Packages
 
