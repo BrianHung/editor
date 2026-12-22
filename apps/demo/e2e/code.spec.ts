@@ -14,7 +14,7 @@ async function codeBlock(page: import("@playwright/test").Page) {
   return { text, pre };
 }
 
-test("the language combobox filters, picks and returns focus", async ({ page }) => {
+test("the language combobox filters, picks and returns focus", { tag: "@landing" }, async ({ page }) => {
   // the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code
   const { pre } = await codeBlock(page);
   const button = pre.getByRole("button", { name: /^Language:/ });

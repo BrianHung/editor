@@ -18,7 +18,8 @@ function demo(page: Page, binding: string) {
 const caretOf = (editor: Locator, name: string) => editor.locator("[data-slot=collaborator-caret]").filter({ hasText: name });
 
 for (const binding of ["Yjs", "Loro", "Automerge"]) {
-  test(`${binding}: peers' carets, names and selections show`, async ({ page }) => {
+  // Yjs is the landing gate's collaboration journey; Loro and Automerge run in the release tier.
+  test(`${binding}: peers' carets, names and selections show`, { tag: binding === "Yjs" ? "@landing" : [] }, async ({ page }) => {
     // ${binding}: another person's caret and name show where they type, and their selection in their color
     await page.goto("/examples/collaboration/");
     const { ada, grace, graceOnline } = demo(page, binding);

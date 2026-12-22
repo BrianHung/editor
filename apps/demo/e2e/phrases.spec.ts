@@ -26,7 +26,7 @@ async function untranslated(part: Locator) {
     .filter((run) => run.length > 1 && !german.has(run));
 }
 
-test("a German phrases record translates a page editor", async ({ page }) => {
+test("a German phrases record translates a page editor", { tag: "@landing" }, async ({ page }) => {
   // One phrases record in German: the handle, the block menu (its search, rows, keys and counts), its
   // Turn into list, the toolbar over a selection, the @ menu's headings and the comment box read no English.
   await page.goto("/examples/phrases/");

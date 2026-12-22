@@ -32,7 +32,7 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
   await expect(blocks.nth(before.indexOf("IMG"))).toHaveText(text);
 });
 
-test("an empty image takes a link, then alt text", async ({ page }) => {
+test("an empty image takes a link, then alt text", { tag: "@landing" }, async ({ page }) => {
   await page.goto("/examples/image/");
   const editor = page.getByLabel("Image demo");
   const empty = editor.locator("[data-node=image][data-empty]");
@@ -55,6 +55,18 @@ test("an empty image takes a link, then alt text", async ({ page }) => {
   await page.getByRole("textbox", { name: "Alt text" }).fill("A leaf");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(image).toHaveAttribute("alt", "A leaf");
+
+  // The photo's right side drags it narrower (the leaf is drawn at its own small size).
+  const photo = editor.getByRole("figure", { name: "Hills at dusk" });
+  const picture = photo.getByRole("img");
+  const box = (await picture.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const right = (await photo.locator("[data-slot=media-resize][data-side=right]").boundingBox())!;
+  await page.mouse.move(right.x + right.width / 2, right.y + right.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(right.x + right.width / 2 - 80, right.y + right.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await picture.boundingBox())!.width).toBeLessThan(box.width - 60);
 });
 
 test("/video plays a file link; a video site embeds", async ({ page }) => {

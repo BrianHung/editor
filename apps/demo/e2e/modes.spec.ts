@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("modes: view, comment and suggest behave", async ({ page }) => {
+test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ page }) => {
   // modes: viewing and commenting leave the page as it is, commenting adds comments, suggesting keeps edits as suggestions
   await page.goto("/examples/modes/");
   const text = page.getByLabel("Page in modes");

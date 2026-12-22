@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("⌘F finds, steps, replaces and returns focus", async ({ page }) => {
+test("⌘F finds, steps, replaces and returns focus", { tag: "@landing" }, async ({ page }) => {
   // ⌘F finds in the page: Enter and ⌘G step through, Replace changes one, Escape gives the text back
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
