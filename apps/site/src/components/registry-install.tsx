@@ -1,7 +1,6 @@
 import { PackageManagers } from "@brianhung/docs-ui";
 import Link from "next/link";
-import { registryInstall, registryNeeds, registryShadcn } from "@/docs/registry";
-import { DOC_FOR_ITEM } from "@/docs/items";
+import { registryDoc, registryInstall, registryNeeds, registryShadcn } from "@/docs/registry";
 
 /** A Manual tab's install step: every package `items` and the registry items they need import. */
 export function RegistryInstall({ items }: { items: string }) {
@@ -17,14 +16,21 @@ export function RegistryNeeds({ items }: { items: string }) {
       {!!needs.length && (
         <p>
           Add the items it needs the same way:{" "}
-          {needs.map((name, i) => (
-            <span key={name}>
-              {i ? ", " : ""}
-              <Link href={`/docs/${DOC_FOR_ITEM[name] ?? name}/`}>
-                <code>{name}</code>
-              </Link>
-            </span>
-          ))}
+          {needs.map((name, i) => {
+            const doc = registryDoc(name);
+            return (
+              <span key={name}>
+                {i ? ", " : ""}
+                {doc ? (
+                  <Link href={doc}>
+                    <code>{name}</code>
+                  </Link>
+                ) : (
+                  <code>{name}</code>
+                )}
+              </span>
+            );
+          })}
           .
         </p>
       )}

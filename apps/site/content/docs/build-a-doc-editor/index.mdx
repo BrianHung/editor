@@ -52,10 +52,9 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). Notion's
 | Toggles that fold any block, and Tab to nest in one | [`pageSetup({ lists: "flat" })`](/docs/toggle-heading/) |
 | `⌘⌥4` makes a to-do, `⌘⌥7` a toggle | [`Prec.high(keymap.of(…))`](/docs/keymap/) |
 | Comments on text, with threads in the margin | [`comments()`](/docs/comments/), [`CommentPopover`](/docs/comment-composer/), [`CommentThreads`](/docs/comments/) |
-| The page in another language | [`phrases.of(…)`](/docs/translating/) |
 
 ## Notes
 
 - **`Prec.high` on the keymap.** The page already binds `⌘⌥4` to Heading 4; where two extensions want the same key, the higher precedence runs first. See [Keymap](/docs/keymap/).
 - **The threads are yours.** `comments()` only marks the commented text, and the mark follows it through edits; `post` keeps the threads by comment id in your app's state. See [Comments](/docs/comments/).
-- **Translating starts small.** `phrases.of` maps the English words to yours, and a phrase you leave out stays English. See [Translating the editor](/docs/translating/).
+- **In another language.** `phrases.of` maps the English words to yours, and a phrase you leave out stays English; [Translating the editor](/docs/translating/) has an example in German.

@@ -79,10 +79,16 @@ interface Command extends MenuCompletion {
   skill?: boolean | undefined;
 }
 
+const ICON = "size-(--editor-icon-size)";
 const COMMANDS: Command[] = [
-  { label: "research", detail: "Search the web and cite sources" },
-  { label: "image", detail: "Make an image" },
-  ...["docx", "pdf", "pptx", "xlsx"].map((name) => ({ label: name, detail: `Use the ${name} skill`, skill: true })),
+  { label: "research", detail: "Search the web and cite sources", icon: <EditorIcons.search className={ICON} /> },
+  { label: "image", detail: "Make an image", icon: <EditorIcons.image className={ICON} /> },
+  ...["docx", "pdf", "pptx", "xlsx"].map((name) => ({
+    label: name,
+    detail: `Use the ${name} skill`,
+    icon: <EditorIcons.file className={ICON} />,
+    skill: true,
+  })),
 ];
 const TOOLS = COMMANDS.filter((command) => !command.skill);
 

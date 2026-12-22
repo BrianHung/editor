@@ -9,12 +9,16 @@
 //   with the id `[#<name>]` on a page that says `shadcn add @editor/<name>`); plumbing that only other
 //   items install, like shadcn's `lib/utils`, is listed in PLUMBING;
 // - a page's frontmatter reads differently from what its line says: an unquoted value with ` #` in it
-//   is cut there, as YAML takes the rest for a comment.
+//   is cut there, as YAML takes the rest for a comment;
+// - a link to a docs page, written in a page or the site's source or made for a registry item
+//   (`registryDoc`), goes to a page or a section that doesn't exist.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { installs, registryItems } from "./installs.mjs";
+import { PLUMBING } from "../../site/src/docs/items.ts";
+import { registryDoc } from "../../site/src/docs/registry.ts";
 
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
@@ -39,7 +43,6 @@ for (const { file, text } of pages) {
 
 // Registry items, each with a page or a section of its own. Plumbing is installed by the items that
 // need it and has no page, as shadcn's `lib/utils` has none.
-const PLUMBING = new Set(["init", "menu-placement", "autocomplete-menu-state", "block-menu-state", "style-portal", "sample-data", "guess-language"]);
 const pageIds = new Set(pages.map(({ file }) => relative(join(content, "docs"), file).split("/")[0]));
 for (const item of registryItems) {
   if (item.type === "registry:lib" || PLUMBING.has(item.name) || pageIds.has(item.name)) continue;
@@ -47,6 +50,48 @@ for (const item of registryItems) {
   const section = pages.some(({ text }) => text.includes(`[#${item.name}]`) && adds.test(text));
   if (!section)
     problems.push(`registry item ${item.name} has no page (docs/${item.name}/) and no section: a heading ending [#${item.name}] on a page that installs it`);
+}
+
+// Links to docs pages: each goes to a page, or a redirect the site serves, and its #section to a
+// heading there, by its `[#id]` or its slug.
+const slug = (heading) =>
+  heading
+    .toLowerCase()
+    .replace(/[`*_]/g, "")
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .trim()
+    .replace(/\s/g, "-");
+const anchors = new Map(
+  pages.map(({ file, text }) => {
+    const prose = text.replace(/^```[\s\S]*?^```/gm, "");
+    const ids = [...prose.matchAll(/^#{1,6} (.*)$/gm)].map(([, heading]) => /\[#([\w-]+)\]\s*$/.exec(heading)?.[1] ?? slug(heading));
+    return [relative(join(content, "docs"), file).split("/")[0], new Set(ids)];
+  }),
+);
+const redirects = new Set([...readFileSync(join(root, "apps/site/scripts/assets.ts"), "utf8").matchAll(/\["(\/docs\/[^"]*)", "/g)].map(([, from]) => from));
+const linkProblem = (href) => {
+  const [path, section] = href.split("#");
+  if (redirects.has(path)) return;
+  const page = /^\/docs\/([\w-]+)\/$/.exec(path)?.[1];
+  if (!page || !anchors.has(page)) return `${href} is no page`;
+  if (section && !anchors.get(page).has(section)) return `${href}: the page has no section #${section}`;
+};
+const siteSource = (dir) =>
+  readdirSync(dir).flatMap((name) =>
+    statSync(join(dir, name)).isDirectory() ? siteSource(join(dir, name)) : /\.(tsx?|mdx)$/.test(name) ? [join(dir, name)] : [],
+  );
+for (const file of [...pages.map(({ file }) => file), ...siteSource(join(root, "apps/site/src"))]) {
+  const text = readFileSync(file, "utf8");
+  for (const [, href] of text.matchAll(/(?:\]\(|href=["{`]+)(\/docs\/[^)"'`\s}]*)/g)) {
+    if (href.includes("${")) continue;
+    const problem = linkProblem(href);
+    if (problem) problems.push(`${relative(root, file)}: links to ${problem}`);
+  }
+}
+for (const item of registryItems) {
+  const doc = registryDoc(item.name);
+  const problem = doc && linkProblem(doc);
+  if (problem) problems.push(`registry item ${item.name} links to ${problem}: set its page in apps/site/src/docs/items.ts`);
 }
 
 // Exports the prose names: "`name` from `@editor-components/x`", "`name.member(…)` from …".
@@ -109,5 +154,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every installable item has a page or a section, and each page's frontmatter reads as written`,
+  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every installable item has a page or a section, every docs link goes to a page and section that exist, and each page's frontmatter reads as written`,
 );

@@ -1,8 +1,9 @@
 // What a registry item needs, read from the registry the site serves (apps/demo/public/r), so the
 // Manual tabs list what `shadcn add` would install.
 import registry from "../../../demo/public/r/registry.json" with { type: "json" };
+import { DOC_FOR_ITEM, PLUMBING } from "./items.ts";
 
-type Item = { name: string; dependencies?: string[]; registryDependencies?: string[] };
+type Item = { name: string; type?: string; dependencies?: string[]; registryDependencies?: string[] };
 
 const items = new Map<string, Item>((registry.items as Item[]).map((item) => [item.name, item]));
 // Ours are `@editor/<name>`; a bare name (`button`, `utils`) is shadcn/ui's own.
@@ -45,3 +46,14 @@ export const registryNeeds = (list: string) => {
   const own = list.split(",").map((s) => s.trim());
   return registryItems(own).filter((name) => !own.includes(name));
 };
+
+/**
+ * Where an item is documented: its own page, or the page (and section) DOC_FOR_ITEM names. Plumbing,
+ * a `registry:lib` or an item in PLUMBING that has no such entry, has none, as shadcn's `lib/utils` has none.
+ */
+export function registryDoc(name: string): string | undefined {
+  const doc = DOC_FOR_ITEM[name];
+  if (!doc && (items.get(name)?.type === "registry:lib" || PLUMBING.has(name))) return undefined;
+  const [page, section] = (doc ?? name).split("#");
+  return `/docs/${page}/${section ? `#${section}` : ""}`;
+}

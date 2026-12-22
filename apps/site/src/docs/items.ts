@@ -1,5 +1,6 @@
-// The docs page of each registry item documented on a page of another name; any other item's page is
-// `/docs/<item>/`.
+// The docs page of each registry item documented on a page of another name, and its section there if
+// it has one (`page#section`); any other item's page is `/docs/<item>/`. check-usage holds each to a
+// page and section that exist.
 export const DOC_FOR_ITEM: Record<string, string> = {
   "autocomplete-menu-state": "autocomplete-menu",
   "autocomplete-row": "autocomplete-menu",
@@ -21,6 +22,7 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "user-avatar": "recipes",
   "code-language-menu": "code-block",
   "column-controls": "columns",
+  "editor-popover": "editor-menu#editor-popover",
   "embed-controls": "embed",
   "embed-provider-codepen": "embed",
   "embed-provider-figma": "embed",
@@ -49,3 +51,6 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "toolbar-menus": "formatting-toolbar",
   "video-controls": "video",
 };
+
+// Items other items install, with no page of their own, as shadcn's `lib/utils` has none.
+export const PLUMBING = new Set(["init", "menu-placement", "autocomplete-menu-state", "block-menu-state", "style-portal", "sample-data", "guess-language"]);
