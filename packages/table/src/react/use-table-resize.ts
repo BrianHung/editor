@@ -1,4 +1,4 @@
-import { previewTableResize, resizeTable, type TableAxis } from "@editor-components/table";
+import { table, type TableAxis } from "@editor-components/table";
 import type { EditorView } from "prosemirror-view";
 import { type RefObject, useCallback, useState } from "react";
 import { COLUMN_STEP, type Drag, dragged, dragLineCount, type Lines, ROW_STEP, type TableDragProps } from "./drag";
@@ -20,7 +20,7 @@ export interface TableResize {
  */
 function preview(view: EditorView, d: Drag, target: Lines | null) {
   const pos = tablePos(view, d.table);
-  if (pos >= 0) previewTableResize(pos, target)(view.state, view.dispatch);
+  if (pos >= 0) table.previewResize(pos, target)(view.state, view.dispatch);
 }
 
 /**
@@ -37,7 +37,7 @@ export function useTableResize(view: EditorView | null, hovered: HoveredTable | 
   const end = useCallback((d: Drag, commit: boolean, view: EditorView) => {
     const at = dragged(view, d);
     // Making the change ends the preview in the same transaction; with nothing to make, it just ends.
-    if (!(commit && at && resizeTable(at.pos, at.added)(view.state, view.dispatch))) preview(view, d, null);
+    if (!(commit && at && table.resize(at.pos, at.added)(view.state, view.dispatch))) preview(view, d, null);
   }, []);
   const { active, propsFor, finish } = usePointerDrag(view, drag, { follow, end });
 

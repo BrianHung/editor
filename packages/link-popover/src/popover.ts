@@ -2,8 +2,9 @@ import { Command, Effect, Facet, facetValue, plugins, Prec, union } from "@edito
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 
-import { linkAt, setLink } from "@editor-components/extensions/link";
+import { linkAt, link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { previewTargetAt } from "./preview";
 
 /** What `linkPopoverOf` reads. */
 export interface LinkPopoverState {
@@ -50,7 +51,7 @@ export function linkPopoverTarget(state: EditorState): Range | null {
 }
 
 /** Whether the link editor is open: a popover shows a field for the href while it is. */
-export const isLinkEditorOpen = (state: EditorState): boolean => key.getState(state)?.editing ?? false;
+const isLinkEditorOpen = (state: EditorState): boolean => key.getState(state)?.editing ?? false;
 
 /** A part that edits a link: the popover under the text, or a toolbar that holds the field. */
 export type LinkEditorHost = "popover" | "toolbar";
@@ -78,20 +79,20 @@ export function linkEditorOf(state: EditorState): LinkEditorHost | null {
  */
 export const openLinkEditor: Command = (state, dispatch) => {
   // Whether a link can be set here, by a dry run of setting one.
-  if (!key.getState(state) || !setLink("#")(state)) return false;
+  if (!key.getState(state) || !link.set("#")(state)) return false;
   dispatch?.(ui(state, setEditing.of(true), setDismissed.of(null)));
   return true;
 };
 
 /** Close the link editor without changing anything; the link at the cursor shows again in view mode. */
-export const closeLinkEditor: Command = (state, dispatch) => {
+const closeLinkEditor: Command = (state, dispatch) => {
   if (!isLinkEditorOpen(state)) return false;
   dispatch?.(ui(state, setEditing.of(false)));
   return true;
 };
 
 /** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. Fails when it isn't open. */
-export const closeLinkPopover: Command = (state, dispatch) => {
+const closeLinkPopover: Command = (state, dispatch) => {
   const value = key.getState(state);
   const link = linkAt(state);
   if (!value || !(value.editing || linkPopoverTarget(state))) return false;
@@ -135,7 +136,7 @@ const linkPopoverPlugin = (atCursor: boolean) =>
 export const editLink = Command.define({ name: "editLink", keys: ["Mod-k"], prec: Prec.default, fallback: openLinkEditor });
 
 /**
- * The link popover's state: whether the link editor is open (`isLinkEditorOpen`), and whether the
+ * The link popover's state: whether the link editor is open (`linkPopover.isEditorOpen`), and whether the
  * popover was closed for the link at the cursor. ⌘K (`editLink`) opens the editor for a link or the
  * selected text. Needs `link`. `useLinkPopover` and `useLinkPreview` in `/react` read it:
  * the card the pointer opens never shows over the popover's own link.
@@ -143,3 +144,18 @@ export const editLink = Command.define({ name: "editLink", keys: ["Mod-k"], prec
 export function linkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
   return union(plugins.of(linkPopoverPlugin(atCursor)), editLink.keymap);
 }
+
+/** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. Fails when it isn't open. */
+linkPopover.close = closeLinkPopover;
+
+/** Close the link editor without changing anything; the link at the cursor shows again in view mode. */
+linkPopover.closeEditor = closeLinkEditor;
+
+/** Whether the link editor is open: a popover shows a field for the href while it is. */
+linkPopover.isEditorOpen = isLinkEditorOpen;
+
+/**
+ * The link or mention an element of the editor draws, or is inside, read from the document through
+ * the view; null for anything else.
+ */
+linkPopover.previewTargetAt = previewTargetAt;

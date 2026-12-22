@@ -7,8 +7,8 @@ import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestion
 
 /**
  * A change to review, from either source: a suggestion recorded as it was made
- * (`suggestions`, `proposeEdit`), or a block changed since the document a review compares
- * against (`review`, `showReview`). Both are accepted, rejected and stepped through the same way.
+ * (`suggestions`, `suggestions.propose`), or a block changed since the document a review compares
+ * against (`review`, `review.show`). Both are accepted, rejected and stepped through the same way.
  */
 export interface Change {
   id: string;
@@ -107,7 +107,7 @@ export const rejectChange =
 
 /**
  * Accept every change, suggestions and reviewed blocks alike, as one transaction: the suggestions'
- * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`undoAcceptChange`), then
+ * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`review.undoAccept`), then
  * the suggestions.
  */
 export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);

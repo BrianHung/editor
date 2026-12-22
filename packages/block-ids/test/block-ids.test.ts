@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createState, getHTML, setBlockType, union } from "@editor-components/core";
+import { createState, htmlOf, setBlockType, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
@@ -21,7 +21,7 @@ test("loaded ids are kept and survive a block type change", () => {
   // ids in a loaded document are kept, written back, and survive a change of block type
   let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
   expect(ids(state)).toEqual(["a", "b"]);
-  expect(getHTML(state.doc)).toContain('data-block-id="a"');
+  expect(htmlOf(state.doc)).toContain('data-block-id="a"');
   expect(findBlock(state, "b")?.pos).toBe(5);
   expect(blockIdAt(state, 7)).toBe("b");
 

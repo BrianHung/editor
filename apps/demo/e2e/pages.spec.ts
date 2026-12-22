@@ -8,14 +8,7 @@ const examples = readdirSync(new URL("../src/pages/examples", import.meta.url), 
   .map((entry) => `/examples/${entry.name}/`);
 
 // Pages that fail for a cause outside the demo; each one names it. Remove a page once its cause lands.
-const COLOR = 'basicSetup() with color() throws, two values for the "color" mark: the RangeError fixed in core on v3-marijn-2';
-const KNOWN_FAILURES: Record<string, string> = {
-  "/examples/color-palette/": COLOR,
-  "/examples/color-menu/": COLOR,
-  "/examples/formatting-toolbar/": COLOR,
-  // React (development only) warns "flushSync was called from inside a lifecycle method" twice as the page mounts.
-  "/examples/message-composer/": "React's flushSync warning in development, from a dependency",
-};
+const KNOWN_FAILURES: Record<string, string> = {};
 
 const paths = ["/", "/gallery/", "/examples/", ...examples];
 

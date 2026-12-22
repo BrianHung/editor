@@ -1,11 +1,9 @@
 import { Effect, transactionListener, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
-
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { FileStore } from "./files";
-import { ProgressStore } from "./progress";
 import {
   attached,
   attachmentsOf,
@@ -18,7 +16,7 @@ import {
   type Sent,
   sending,
   settled,
-  textOf,
+  messageText,
   ui,
   uploaded,
 } from "./state";
@@ -32,7 +30,7 @@ import type { Attachment, AttachmentFiles, ComposerHandlers, SentAttachment, Upl
  * (`heard`), and takes each file from the attachment that holds it.
  */
 class ComposerView {
-  /** What the app connected (`connectComposer`). */
+  /** What the app connected (`composer.connect`). */
   handlers: ComposerHandlers | null = null;
   /** The tray's files, beside the view, never in its state, which holds only plain data. */
   readonly files = new FileStore();
@@ -152,7 +150,7 @@ class ComposerView {
       const file = this.files.get(a.id);
       return file ? [{ ...a, ...file }] : [];
     });
-    const message = { text: textOf(doc), doc, attachments };
+    const message = { text: messageText(doc), doc, attachments };
     const outcome = Promise.resolve()
       .then(() => this.handlers?.onSend?.(message))
       .then(
@@ -168,7 +166,7 @@ class ComposerView {
     const { view } = this;
     const value = key.getState(view.state);
     if (view.isDestroyed || value?.pending !== sent) return;
-    const back = failed && !configOf(view.state).editing && !textOf(view.state.doc) && !value.attachments?.length;
+    const back = failed && !configOf(view.state).editing && !messageText(view.state.doc) && !value.attachments?.length;
     const tr = ui(Effect.add(view.state.tr, settled.of(back ? sent : null)));
     if (back) tr.replaceWith(0, view.state.doc.content.size, sent.doc.content);
     view.dispatch(tr);
@@ -259,4 +257,43 @@ export function composerPlugin(attachments: boolean) {
     },
     view: composers.view,
   });
+}
+
+/** The store behind `UploadProgress`, which the plugin view writes as uploads report. */
+export class ProgressStore implements UploadProgress {
+  private values = new Map<string, number>();
+  private listeners = new Set<() => void>();
+  get = (id: string): number | null => this.values.get(id) ?? null;
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+  set(id: string, value: number | null) {
+    if (this.get(id) === value) return;
+    if (value === null) this.values.delete(id);
+    else this.values.set(id, value);
+    for (const listener of this.listeners) listener();
+  }
+}
+
+/*
+ * What the box calls lives with its view, not in its state: the app connects it as it shows the box
+ * (`Composer.Root`), and a handler read when it is needed is never a stale one.
+ */
+const noHandlers: ComposerHandlers = {};
+export const handlersOf = (view: EditorView | undefined): ComposerHandlers => (view && composerViewOf(view)?.handlers) || noHandlers;
+
+/**
+ * Give the box in `view` what it calls: `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`.
+ * `Composer.Root` does this from its props; call it yourself for a box without React. Each handler is
+ * read when it is needed, so a getter keeps one live. Returns the disconnect.
+ */
+export function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void {
+  const composer = composerViewOf(view);
+  if (!composer) return () => {};
+  composer.handlers = handlers;
+  composer.resume();
+  return () => {
+    if (composer.handlers === handlers) composer.handlers = null;
+  };
 }

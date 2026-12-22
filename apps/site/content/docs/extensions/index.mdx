@@ -63,13 +63,13 @@ const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 toggleBold(view.state, view.dispatch);
 ```
 
-Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `toggleBold` is one, and a command that takes arguments is a creator that returns one, `setHeading({ level: 2 })`.
+Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `toggleBold` is one, and a command that takes arguments is a creator that returns one, `heading.set({ level: 2 })`.
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
 
-Some are left out of `basicSetup()` for you to add. `typography()` turns `->` and the like into arrows and signs. `focusMode()` fades every block but the one being written in, while it is on: `setFocusMode(on)` and `toggleFocusMode` turn it on and off. Markdown in and out, and pasting Markdown, are in [`@editor-components/markdown`](/docs/markdown).
+Some are left out of `basicSetup()` for you to add. `typography()` turns `->` and the like into arrows and signs. `focusMode()` fades every block but the one being written in, while it is on: `focusMode.set(on)` and `focusMode.toggle` turn it on and off. Markdown in and out, and pasting Markdown, are in [`@editor-components/markdown`](/docs/markdown).
 
 ### Colors
 
@@ -106,7 +106,7 @@ const css = paletteCSS(palette); // :where(:root) { --editor-color-red: …; --e
 
 Pass `resolve` to `color` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `setBlockColor({ background: "gray" })` on the innermost block that takes them, the one `blockColorOf` reads. `setColor`, `setBackground` and `setBlockColor` fail when nothing would change. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
 
-`getHTML(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />` is styled by `base.css` and the packages' `styles.css` (or `content.css`). Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `getHTML(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+`htmlOf(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: htmlOf(doc) }} />` is styled by `base.css` and the packages' `styles.css` (or `content.css`). Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
 ## React
 

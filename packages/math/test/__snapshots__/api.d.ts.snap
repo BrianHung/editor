@@ -1,9 +1,8 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
+import * as prosemirror_state from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
-declare const insertMathBlock: Command;
 declare const insertMathInline: Command.Named;
 type MathEditMode = "popover" | "in-place";
 type MathSelect = "start" | "end" | "all";
@@ -15,15 +14,11 @@ interface MathEditing {
     edit: MathEditMode;
     select: MathSelect;
 }
-declare const mathOpened: _editor_components_core.EffectType<number>;
-declare const mathEditingOf: (state: EditorState) => MathEditing | null;
 interface OpenMathOptions {
     select?: MathSelect | undefined;
 }
-declare const openMathAt: (pos: number, { select }?: OpenMathOptions) => Command;
 declare const closeMath: Command;
 declare const closeMathTo: (exit: MathExit) => Command;
-declare const setMathSource: (latex: string) => Command;
 interface MathOptions {
     edit?: MathEditMode | undefined;
     inline?: boolean | undefined;
@@ -33,15 +28,20 @@ declare namespace math {
     var markdown: _editor_components_core.Extension;
     var blockSpec: prosemirror_model.NodeSpec;
     var inlineSpec: prosemirror_model.NodeSpec;
+    var openAt: (pos: number, { select }?: OpenMathOptions) => _editor_components_core.Command;
+    var setSource: (latex: string) => _editor_components_core.Command;
+    var editingOf: (state: prosemirror_state.EditorState) => MathEditing | null;
+    var opened: _editor_components_core.Effect.Type<number>;
+    var insertBlock: prosemirror_state.Command;
 }
-export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathBlock, insertMathInline, math, mathEditingOf, mathOpened, openMathAt, setMathSource };
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathInline, math };
 
 // ./react
 import * as react from "react";
 import * as _base_ui_react_types from "@base-ui/react/types";
 import { useRender } from "@base-ui/react/use-render";
 import { MathExit, MathOptions } from "@editor-components/math";
-import { CloseOptions, VirtualAnchor, NodeViewComponentProps } from "@editor-components/react";
+import { CloseOptions, VirtualAnchor } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
 declare const Input: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"textarea", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
 declare const Done: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
@@ -65,10 +65,8 @@ interface UseMathEditor {
     anchor: VirtualAnchor | null;
 }
 declare function useMathEditor(): UseMathEditor;
-declare const MathInlineView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare const MathBlockView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare function math(options?: MathOptions): _editor_components_core.Extension;
 declare namespace math {
     var views: _editor_components_core.Extension;
 }
-export { MathBlockView, type MathCloseOptions, editor as MathEditor, MathInlineView, type UseMathEditor, math, useMathEditor };
+export { type MathCloseOptions, editor as MathEditor, type UseMathEditor, math, useMathEditor };

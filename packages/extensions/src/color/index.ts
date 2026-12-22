@@ -4,17 +4,30 @@
  * value into what CSS draws, and a palette, if the app has one, gives each name its light and dark.
  */
 export {
+  type ColorAttrs,
+  type ColorKind,
+  type ColorResolver,
+  matchPalette,
+  type Palette,
+  type PaletteEntry,
+  type PaletteValue,
+  paletteCSS,
+  paletteLabel,
+  type PastedColor,
+  resolveColor,
+} from "./values";
+export {
+  applyLastColor,
   backgroundOf,
   blockColorOf,
+  color,
+  type ColorOptions,
   colorOf,
+  type PickedColor,
+  recentColorsOf,
+  rememberColor,
   setBackground,
   setBlockColor,
   setColor,
-  toggleBackground,
   toggleHighlight,
-} from "./commands";
-export { type Palette, type PaletteEntry, type PaletteValue, paletteCSS, paletteLabel } from "./palette";
-export { matchPalette, type PastedColor } from "./paste";
-export { applyLastColor, type PickedColor, recentColorsOf, rememberColor } from "./recent";
-export { type ColorAttrs, type ColorKind, type ColorResolver, resolveColor } from "./resolve";
-export { type ColorOptions, color } from "./color";
+} from "./color";

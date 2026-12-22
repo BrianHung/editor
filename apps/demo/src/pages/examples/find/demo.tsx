@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { find, openFind } from "@editor-components/find";
+import { find } from "@editor-components/find";
 import { Editor, useEditorView } from "@editor-components/react";
 import { Button } from "@/components/ui/button";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
@@ -11,7 +11,7 @@ const extension = union(basicSetup(), find());
 function FindButton() {
   const view = useEditorView();
   return (
-    <Button variant="outline" size="sm" onClick={() => view && openFind(view.state, view.dispatch)}>
+    <Button variant="outline" size="sm" onClick={() => view && find.open(view.state, view.dispatch)}>
       Find ⌘F
     </Button>
   );

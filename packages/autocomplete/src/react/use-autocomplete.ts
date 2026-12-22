@@ -2,13 +2,11 @@ import { keepFocus, rectOf, shallowEqual, useEditorState, useEditorView, type Vi
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, useCallback, useMemo } from "react";
 import {
-  acceptCompletionAt,
+  autocompletion,
   type AutocompleteState,
   autocompleteOf,
   type Completion,
   type CompletionSection,
-  closeCompletion,
-  highlightCompletion,
   type CompletionOption,
 } from "@editor-components/autocomplete";
 
@@ -92,16 +90,16 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
   }, [options]);
   const from = list?.from ?? null;
   const anchor = useMemo(() => (view && from !== null ? queryAnchor(view, from) : null), [view, from]);
-  const highlight = useCallback((index: number) => void (view && highlightCompletion(index)(view.state, view.dispatch, view)), [view]);
+  const highlight = useCallback((index: number) => void (view && autocompletion.highlight(index)(view.state, view.dispatch, view)), [view]);
   const accept = useCallback(
     (index: number) => {
       if (!view) return;
-      acceptCompletionAt(index)(view.state, view.dispatch, view);
+      autocompletion.acceptAt(index)(view.state, view.dispatch, view);
       view.focus();
     },
     [view],
   );
-  const close = useCallback(() => void (view && closeCompletion(view.state, view.dispatch, view)), [view]);
+  const close = useCallback(() => void (view && autocompletion.close(view.state, view.dispatch, view)), [view]);
   const highlighted = list?.highlighted ?? -1;
   return {
     open: !!list,

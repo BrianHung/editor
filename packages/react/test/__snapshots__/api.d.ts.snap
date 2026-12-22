@@ -1,13 +1,14 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect, RefCallback } from "react";
+import { ComponentProps, ReactNode, RefCallback, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
-import { Extension, Content as Content$1, EditorMode, Command, Compartment, EffectType, TransactionUpdate, KeyBindings, Direction } from "@editor-components/core";
+import { Extension, Content as Content$1, EditorMode, Command, Compartment, Effect, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
 export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
+import { Direction } from "@editor-components/core/binding";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
     unstyled?: boolean | undefined;
@@ -62,9 +63,13 @@ interface UseKeymapOptions {
 }
 declare function useKeymap(keys: KeyBindings, { prec }?: UseKeymapOptions): void;
 declare function useCompartment(compartment: Compartment, extension: Extension): void;
-declare function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void;
+declare function useEffectListener<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void;
 declare function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void;
-declare module "@editor-components/core" {
+type SetRef<T> = RefCallback<T> | {
+    current: T | null;
+} | null | undefined;
+declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
+declare module "@editor-components/core/binding" {
     interface ComponentTypes {
         node: ComponentType<NodeViewComponentProps>;
         mark: ComponentType<MarkViewComponentProps>;
@@ -106,10 +111,6 @@ declare const useIsomorphicLayoutEffect: typeof useEffect;
 declare function useLatest<T>(value: T): {
     readonly current: T;
 };
-type SetRef<T> = RefCallback<T> | {
-    current: T | null;
-} | null | undefined;
-declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
 interface PortalContainerProviderProps {
     container: HTMLElement | null;
     children?: ReactNode | undefined;

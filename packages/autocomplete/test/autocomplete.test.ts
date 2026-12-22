@@ -6,10 +6,7 @@ import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  acceptCompletion,
-  acceptCompletionAt,
   autocompleteOf,
-  closeCompletion,
   type Completion,
   type CompletionContext,
   CompletionContext as Context,
@@ -19,7 +16,6 @@ import {
   autocompletion,
   openCompletion,
   openCompletionWith,
-  setCompletionList,
 } from "../src";
 import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/commands";
 import { valid } from "../src/state";
@@ -134,10 +130,10 @@ test("acceptCompletion answers without dispatch", async () => {
   });
   type("/d");
   await settle();
-  expect(acceptCompletion(view.state, undefined, view)).toBe(true);
-  expect(acceptCompletion(view.state, view.dispatch)).toBe(false);
+  expect(autocompletion.accept(view.state, undefined, view)).toBe(true);
+  expect(autocompletion.accept(view.state, view.dispatch)).toBe(false);
   expect(applied).toEqual([]);
-  expect(acceptCompletion(view.state, view.dispatch, view)).toBe(true);
+  expect(autocompletion.accept(view.state, view.dispatch, view)).toBe(true);
   expect(applied).toEqual(["Date"]);
   expect(status(view.state)).toBeNull();
 });
@@ -246,7 +242,7 @@ test("a list with its own keys gets them from the DOM", async () => {
     view.dom.dispatchEvent(event);
     return event.defaultPrevented;
   };
-  run(setCompletionList("grid", { ownKeys: true }));
+  run(autocompletion.setList("grid", { ownKeys: true }));
   type("/h");
   await settle();
   expect(highlighted(view.state)).toBe("Heading 1");
@@ -260,7 +256,7 @@ test("a list with its own keys gets them from the DOM", async () => {
   expect(view.dom.hasAttribute("aria-controls")).toBe(false);
   expect(view.dom.hasAttribute("aria-activedescendant")).toBe(false);
   // It picks by index, and Escape is still the plugin's.
-  run(acceptCompletionAt(1));
+  run(autocompletion.acceptAt(1));
   expect(text(view)).toBe("Heading 2");
   type(" /bul");
   await settle();
@@ -268,8 +264,8 @@ test("a list with its own keys gets them from the DOM", async () => {
   expect(status(view.state)).toBeNull();
 
   // Once it goes, the list's keys are the plugin's again, and the text names a list once more.
-  run(setCompletionList(null, { ifCurrent: "grid" }));
-  run(setCompletionList("list"));
+  run(autocompletion.setList(null, { ifCurrent: "grid" }));
+  run(autocompletion.setList("list"));
   type(" /h");
   await settle();
   key("ArrowDown");
@@ -282,7 +278,7 @@ test("a list with its own keys gets them from the DOM", async () => {
 test("grid arrows move rows and options; list arrows move caret", async () => {
   // in a grid ↑ ↓ move a row, stopping at its edges, and ← → an option; in a list ← → stay the caret's
   const { view, type, press, run } = editor(slash);
-  run(setCompletionList("grid", { columns: 2 }));
+  run(autocompletion.setList("grid", { columns: 2 }));
   type("/");
   await settle();
   // Notetaker, Heading 1 / Heading 2, Bulleted list: two to a row.
@@ -299,7 +295,7 @@ test("grid arrows move rows and options; list arrows move caret", async () => {
   press("ArrowRight");
   expect(highlighted(view.state)).toBe("Heading 1");
 
-  run(setCompletionList("list"));
+  run(autocompletion.setList("list"));
   expect(press("ArrowLeft")).toBe(false);
 });
 
@@ -315,7 +311,7 @@ test("an open list is announced and pointed at by the text", async () => {
   expect(view.dom.hasAttribute("aria-autocomplete")).toBe(false);
   vi.useFakeTimers();
   try {
-    run(setCompletionList("menu", { label: "Blocks" }));
+    run(autocompletion.setList("menu", { label: "Blocks" }));
     expect(view.dom.getAttribute("aria-autocomplete")).toBe("list");
     expect(view.dom.getAttribute("aria-controls")).toBe("menu");
     expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-0");
@@ -350,7 +346,7 @@ test("announcements are said in the editor's phrases", async () => {
   await settle();
   vi.useFakeTimers();
   try {
-    run(setCompletionList("menu", { label: "Blocks" }));
+    run(autocompletion.setList("menu", { label: "Blocks" }));
     vi.advanceTimersByTime(150);
     expect(said()).toBe("2 in Blocks");
     press("ArrowDown");
@@ -493,7 +489,7 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu does noth
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
   setMode(editorMode)(view.state, view.dispatch);
-  acceptCompletion(view.state, view.dispatch, view);
+  autocompletion.accept(view.state, view.dispatch, view);
   press("Enter");
   expect(text(view)).toBe("/h1");
 });
@@ -710,13 +706,13 @@ test("a transaction's effects apply in order", async () => {
   const { view, type, run } = (current = setup(union(basicSetup(), autocompletion({ sources: [source] }))));
   type("/");
   await settle();
-  expect(run(Command.sequence(closeCompletion, openCompletion))).toBe(true);
+  expect(run(Command.sequence(autocompletion.close, openCompletion))).toBe(true);
   expect(status(view.state)).toBe("pending");
   await settle();
   expect(run(Command.sequence(openCompletionSubmenu(0), openCompletionSubmenu(0)))).toBe(true);
   expect(labels(view.state)).toEqual(["Deepest"]);
   expect(autocompleteOf(view.state)?.path).toEqual([0, 0]);
-  expect(run(Command.sequence(openCompletion, closeCompletion))).toBe(true);
+  expect(run(Command.sequence(openCompletion, autocompletion.close))).toBe(true);
   expect(status(view.state)).toBeNull();
 });
 
@@ -788,19 +784,19 @@ test("a closing list restores the one it was mounted over", async () => {
   // a list that goes brings back the one it was mounted over, so a grid kept mounted keeps its keys
   const { view, type, run } = editor(slash);
   const key = (name: string) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: name })));
-  run(setCompletionList("grid", { ownKeys: true }));
-  run(setCompletionList("menu"));
-  run(setCompletionList(null, { ifCurrent: "menu" }));
+  run(autocompletion.setList("grid", { ownKeys: true }));
+  run(autocompletion.setList("menu"));
+  run(autocompletion.setList(null, { ifCurrent: "menu" }));
   type("/");
   await settle();
   // The grid's again: the plugin leaves it the arrows.
   key("ArrowDown");
   expect(autocompleteOf(view.state)?.highlighted).toBe(0);
   // A list under another goes without showing.
-  run(setCompletionList("menu"));
-  expect(run(setCompletionList(null, { ifCurrent: "grid" }))).toBe(true);
-  expect(run(setCompletionList(null, { ifCurrent: "grid" }))).toBe(false);
-  run(setCompletionList(null, { ifCurrent: "menu" }));
+  run(autocompletion.setList("menu"));
+  expect(run(autocompletion.setList(null, { ifCurrent: "grid" }))).toBe(true);
+  expect(run(autocompletion.setList(null, { ifCurrent: "grid" }))).toBe(false);
+  run(autocompletion.setList(null, { ifCurrent: "menu" }));
   expect(view.dom.hasAttribute("aria-controls")).toBe(false);
 });
 

@@ -143,8 +143,6 @@ export const genericProvider: EmbedProvider = {
 export function bookmarkPicture(src: string | null | undefined, page: string): string | null {
   if (!src?.trim()) return null;
   let resolved = src.trim();
-  try {
-    if (page) resolved = new URL(resolved, page).href;
-  } catch {}
+  if (page && URL.canParse(resolved, page)) resolved = new URL(resolved, page).href;
   return parseEmbedURL(resolved)?.href ?? null;
 }

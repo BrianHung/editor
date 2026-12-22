@@ -1,4 +1,4 @@
-import { getHTML, parseContent, setMode } from "@editor-components/core";
+import { htmlOf, parseContent, setMode } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -51,7 +51,7 @@ test("a reviewer's suggestions survive Markdown and HTML", () => {
   const written = markdown.serialize(view.state.doc);
   expect(markdown.parse(written).toString()).not.toContain("heading");
   expect(markdown.serialize(markdown.parse(written))).toBe(written);
-  const html = getHTML(view.state.doc);
+  const html = htmlOf(view.state.doc);
   expect(parseContent(view.state.schema, html).toJSON()).toEqual(view.state.doc.toJSON());
 });
 

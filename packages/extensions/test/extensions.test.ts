@@ -1,4 +1,4 @@
-import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
+import { createState, htmlOf, isActive, parseContent, union } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
@@ -10,13 +10,13 @@ import { blockKeys } from "../src/block-keys";
 import { blockquote, toggleBlockquote } from "../src/blockquote";
 import { callout } from "../src/callout";
 import { doc } from "../src/doc";
-import { focusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
-import { linkAt, removeLink, setLink } from "../src/link";
+import { focusMode } from "../src/focus-mode";
+import { linkAt } from "../src/link";
 import { heading } from "../src/heading";
-import { continueOrLeaveList, list, toggleBulletList, toggleOrderedList } from "../src/list";
+import { list, toggleBulletList, toggleOrderedList } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { placeholder } from "../src/placeholder";
-import { setToggleHeading } from "../src/toggle-heading";
+import { collapsibleHeading } from "../src/toggle-heading";
 import { collapsibleList, isFolded, toggleFoldAt } from "../src/toggle-list";
 import { EditorView } from "prosemirror-view";
 import { trailingNode } from "../src/trailing-node";
@@ -132,7 +132,7 @@ describe("Markdown as you type", () => {
   test("headings keep levels 5 and 6 from HTML", () => {
     const { view } = page("<h4>a</h4><h6>b</h6>");
     expect([view.state.doc.child(0).attrs.level, view.state.doc.child(1).attrs.level]).toEqual([4, 6]);
-    expect(getHTML(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
+    expect(htmlOf(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
   });
 });
 
@@ -326,7 +326,7 @@ describe("keys", () => {
 
   test("continueOrLeaveList exits every list from an empty item", () => {
     const { run, doc } = page(d(ul(li(p("a"), ul(li(p("b")), li(p("<a>")))))));
-    expect(run(continueOrLeaveList)).toBe(true);
+    expect(run(list.continueOrLeave)).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
 
@@ -371,36 +371,36 @@ describe("links", () => {
   test("setLink links or repoints in one undo step each", () => {
     // setLink links the selection, or points the whole link at the cursor somewhere else, keeping its title; one undo step each
     const { view, run, select, press, doc } = page('<p>read the <a href="https://a.com" title="A">guide</a> now</p>');
-    const link = () => view.dom.querySelector("a")!;
+    const anchor = () => view.dom.querySelector("a")!;
     select(12);
     expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
     select(8, 13);
     expect(linkAt(view.state)).toBe(null);
     select(12);
-    expect(run(setLink("https://b.com"))).toBe(true);
-    expect([link().getAttribute("href"), link().title]).toEqual(["https://b.com", "A"]);
+    expect(run(link.set("https://b.com"))).toBe(true);
+    expect([anchor().getAttribute("href"), anchor().title]).toEqual(["https://b.com", "A"]);
     expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://b.com" });
     press("Mod-z");
-    expect(link().getAttribute("href")).toBe("https://a.com");
+    expect(anchor().getAttribute("href")).toBe("https://a.com");
     select(16, 19);
-    expect(run(setLink("https://c.com", { title: "C" }))).toBe(true);
+    expect(run(link.set("https://c.com", { title: "C" }))).toBe(true);
     expect(doc()).toBe('doc(paragraph("read the ", link("guide"), " ", link("now")))');
     // A bare cursor outside a link has nothing to link.
     select(3);
-    expect(run(setLink("https://d.com"))).toBe(false);
+    expect(run(link.set("https://d.com"))).toBe(false);
   });
 
   test("removeLink removes the cursor's link or all selected", () => {
     // removeLink takes off the whole link at the cursor, or every link in the selection
     const { run, select, press, doc } = page('<p><a href="https://a.com">one</a> <a href="https://b.com">two</a></p>');
     select(2);
-    expect(run(removeLink)).toBe(true);
+    expect(run(link.remove)).toBe(true);
     expect(doc()).toBe('doc(paragraph("one ", link("two")))');
     press("Mod-z");
     select(1, 8);
-    expect(run(removeLink)).toBe(true);
+    expect(run(link.remove)).toBe(true);
     expect(doc()).toBe('doc(paragraph("one two"))');
-    expect(run(removeLink)).toBe(false);
+    expect(run(link.remove)).toBe(false);
   });
 
   test("a typed web address and space becomes a link", () => {
@@ -429,7 +429,7 @@ describe("links", () => {
     expect(doc()).toBe('doc(paragraph(link("abc"), " ", code("def")))');
     select(6, 9);
     expect(paste()).toBe(false);
-    expect(run(setLink("https://example.com"))).toBe(false);
+    expect(run(link.set("https://example.com"))).toBe(false);
   });
 
   test("only safe href schemes are kept", () => {
@@ -440,7 +440,7 @@ describe("links", () => {
     const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="java&#9;script:alert(1)">y</a> <a href="/docs">z</a></p>');
     expect(doc()).toBe('doc(paragraph("x y ", link("z")))');
     select(1, 2);
-    expect(run(setLink("javascript:alert(1)"))).toBe(false);
+    expect(run(link.set("javascript:alert(1)"))).toBe(false);
     expect(view.dom.querySelectorAll("a")).toHaveLength(1);
   });
 
@@ -526,7 +526,7 @@ describe("hardening", () => {
     // a heading turned into a toggle heading takes its section in; Backspace at its start lets it out
     const { run, select, press, doc } = page("<h2>A</h2><p>a</p><h3>B</h3><h2>C</h2>");
     select(1);
-    expect(run(setToggleHeading({ level: 2 }))).toBe(true);
+    expect(run(collapsibleHeading.set({ level: 2 }))).toBe(true);
     expect(doc()).toBe('doc(toggle_heading(heading("A"), paragraph("a"), heading("B")), heading("C"))');
     select(2);
     expect(press("Backspace")).toBe(true);
@@ -578,7 +578,7 @@ describe("lists and quotes", () => {
   test("a toggle list survives HTML", () => {
     const { type, view } = page();
     type("> a");
-    const back = parseContent(view.state.schema, getHTML(view.state.doc));
+    const back = parseContent(view.state.schema, htmlOf(view.state.doc));
     expect(back.toString()).toBe(view.state.doc.toString());
   });
 
@@ -643,12 +643,12 @@ describe("focus mode", () => {
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     s.select(7);
     expect(focused()).toEqual([]);
-    s.run(toggleFocusMode);
+    s.run(focusMode.toggle);
     expect(s.view.dom.hasAttribute("data-focus-mode")).toBe(true);
     expect(focused()).toEqual(["two"]);
     s.select(2);
     expect(focused()).toEqual(["one"]);
-    s.run(setFocusMode(false));
+    s.run(focusMode.set(false));
     expect(focused()).toEqual([]);
     s.destroy();
   });

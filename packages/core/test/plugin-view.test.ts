@@ -1,7 +1,7 @@
 import { type EditorState, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { createState, nodeSpecs, plugins, union, ViewPlugin } from "../src";
+import { createState, nodeSpecs, plugins, requestMeasure, union, ViewPlugin } from "../src";
 
 const nodes = nodeSpecs.of({
   doc: { content: "paragraph+" },
@@ -23,7 +23,6 @@ class Counter {
 
 const counter = ViewPlugin.define(() => new Counter());
 const plugin = new Plugin({ view: counter.view });
-const tick = () => new Promise<void>((resolve) => queueMicrotask(resolve));
 
 function view() {
   return new EditorView(document.createElement("div"), { state: createState(union(nodes, plugins.of(plugin))) });
@@ -39,12 +38,11 @@ test("each editor has its own instance, reached from its view", () => {
   b.destroy();
 });
 
-test("the instance survives reconfigure and catches up", async () => {
+test("the instance survives reconfigure and catches up", () => {
   const v = view();
   const before = counter.get(v);
   const start = v.state;
   v.updateState(v.state.reconfigure({ plugins: [...v.state.plugins, new Plugin({})] }));
-  await tick();
   expect(counter.get(v)).toBe(before);
   expect(before?.destroyed).toBe(false);
   expect(before?.updates).toEqual([start]);
@@ -53,18 +51,16 @@ test("the instance survives reconfigure and catches up", async () => {
   v.destroy();
 });
 
-test("destroyed with the editor or when its plugin goes", async () => {
+test("destroyed with the editor or when its plugin goes", () => {
   const v = view();
   const first = counter.get(v);
   v.updateState(v.state.reconfigure({ plugins: [] }));
   expect(counter.get(v)).toBeNull();
-  await tick();
   expect(first?.destroyed).toBe(true);
 
   const w = view();
   const second = counter.get(w);
   w.destroy();
-  await tick();
   expect(second?.destroyed).toBe(true);
 });
 
@@ -85,22 +81,20 @@ test("asked before its view exists, the instance is there", () => {
   v.destroy();
 });
 
-test("after destroy, asking gives null", async () => {
+test("after destroy, asking gives null", () => {
   const v = view();
   const first = counter.get(v);
   v.destroy();
-  await tick();
   expect(first?.destroyed).toBe(true);
   expect(counter.get(v)).toBeNull();
   expect(counter.get(v)).toBeNull();
 });
 
-test("a remounted view gets a new instance", async () => {
+test("a remounted view gets a new instance", () => {
   // a view that makes the plugin's view again after being destroyed, as react-prosemirror's remount does, gets a new instance
   const v = view();
   const first = counter.get(v);
   v.destroy();
-  await tick();
   expect(counter.get(v)).toBeNull();
   // What a view does when it makes its plugin views (react-prosemirror's, reused after a StrictMode unmount).
   const held = counter.view(v);
@@ -108,11 +102,10 @@ test("a remounted view gets a new instance", async () => {
   expect(second).toBeInstanceOf(Counter);
   expect(second).not.toBe(first);
   held.destroy?.();
-  await tick();
   expect(second?.destroyed).toBe(true);
 });
 
-test("a plugin passed to the view directly is found", async () => {
+test("a plugin passed to the view directly is found", () => {
   const v = new EditorView(document.createElement("div"), { state: createState(nodes), plugins: [plugin] });
   const own = counter.get(v);
   expect(own).toBeInstanceOf(Counter);
@@ -120,7 +113,27 @@ test("a plugin passed to the view directly is found", async () => {
   expect(own?.updates).toHaveLength(1);
   v.setProps({ plugins: [] });
   expect(counter.get(v)).toBeNull();
-  await tick();
   expect(own?.destroyed).toBe(true);
   v.destroy();
+});
+
+test("a measure reads every request before it writes, once per key", () => {
+  const v = view();
+  const log: string[] = [];
+  const ask = (name: string, key?: string) => requestMeasure(v, { key, read: () => log.push(`read ${name}`), write: () => log.push(`write ${name}`) });
+  ask("a", "same");
+  ask("b");
+  ask("c", "same");
+  requestMeasure.flush(v);
+  expect(log).toEqual(["read c", "read b", "write c", "write b"]);
+  v.destroy();
+});
+
+test("a destroyed view measures nothing", () => {
+  const v = view();
+  let read = false;
+  requestMeasure(v, { read: () => (read = true) });
+  v.destroy();
+  requestMeasure.flush(v);
+  expect(read).toBe(false);
 });

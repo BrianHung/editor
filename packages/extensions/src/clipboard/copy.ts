@@ -1,11 +1,11 @@
 import { leafText } from "@editor-components/core/internal";
 import { DOMSerializer, type Fragment, type Node, type ResolvedPos, type Schema, type Slice } from "prosemirror-model";
 import type { ColorResolver, Palette } from "../color";
-import { colorSerializer } from "../color/serializer";
+import { colorSerializer } from "../color/values";
 import { checkboxInput } from "../utils/task";
 import { flatListAttrsOf } from "../flat-list/attrs";
-import { checklistAttrsOf } from "../checklist/attrs";
-import { orderedListAttrsOf } from "../list/commands";
+import { checklistAttrsOf } from "../utils/task";
+import { list as lists } from "../list";
 
 /** To-dos in a row as one `<ul>` of checkbox items, which GitHub, Markdown and Notion read. */
 function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
@@ -150,7 +150,7 @@ function lines(content: Fragment, skipped: Skipped, first = 1): string[] {
       const marker = ordered ? `${next++}. ` : flat.kind === "task" ? box(flat.checked) : "- ";
       out.push(...marked(marker, node.content, skipped));
     } else if (node.firstChild?.type.name === "list_item") {
-      const start = (node.type.name === "ordered_list" ? orderedListAttrsOf(node).order : 1) + (skipped.get(node) ?? 0);
+      const start = (node.type.name === "ordered_list" ? lists.orderedAttrsOf(node).order : 1) + (skipped.get(node) ?? 0);
       node.forEach((item, _, i) => {
         out.push(...marked(node.type.name === "ordered_list" ? `${start + i}. ` : "- ", item.content, skipped));
       });

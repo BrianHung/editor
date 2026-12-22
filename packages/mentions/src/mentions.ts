@@ -3,8 +3,12 @@ import { pasteLinkChoice } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
 import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
 import { pageLinkRule, type ResolvePage } from "./rules";
+import { sameFor } from "@editor-components/core/internal";
 import { defaultMentionKinds, type MentionKind, mentionSpec, mentionAttrsOf } from "./schema";
 import { mentionsMarkdown } from "./markdown";
+
+/** The mention node's spec, one for each set of options, so adding the feature twice adds one spec. */
+const mentionSpecs = sameFor((kinds: Record<string, MentionKind>, selectable: boolean) => ({ mention: mentionSpec({ kinds, selectable }) }));
 
 /** Options for `mentions`. */
 export interface MentionsOptions {
@@ -41,7 +45,7 @@ export interface MentionsOptions {
 export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink, backspace = "delete", selectable = true }: MentionsOptions = {}): Extension {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: unmentionBackward }[backspace];
   return union(
-    nodeSpecs.of({ mention: mentionSpec({ kinds, selectable }) }),
+    nodeSpecs.of(mentionSpecs(kinds, selectable)),
     resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
     Prec.high(deleteBackward.handler(press)),
     plugins.of(openLinkMentions()),

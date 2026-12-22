@@ -1,9 +1,9 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Facet, Command } from "@editor-components/core";
 import { MediaAttrs, MediaWidth } from "@editor-components/media";
 import * as prosemirror_model from "prosemirror-model";
 import { DOMSerializer } from "prosemirror-model";
+import * as _editor_components_core from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 interface EmbedMatch {
     src: string;
     aspectRatio?: number | undefined;
@@ -37,10 +37,6 @@ declare module "@editor-components/media" {
     }
 }
 declare function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer;
-declare const insertEmbed: (url: string) => Command;
-declare const insertBookmark: (url: string) => Command;
-declare const setEmbedAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
-declare const convertEmbed: (to: "embed" | "bookmark", pos?: number) => Command;
 type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
 type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 type EmbedPaste = "menu" | "embed" | "link";
@@ -57,8 +53,12 @@ declare namespace embed {
     var bookmarkSpec: prosemirror_model.NodeSpec;
     var serializer: typeof embedSerializer;
     var genericProvider: EmbedProvider;
+    var convert: (to: "embed" | "bookmark", pos?: number) => _editor_components_core.Command;
+    var insertBookmark: (url: string) => _editor_components_core.Command;
+    var insert: (url: string) => _editor_components_core.Command;
+    var setAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => _editor_components_core.Command;
 }
-export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, convertEmbed, embed, embedProvider, insertBookmark, insertEmbed, setEmbedAttrs };
+export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, embed, embedProvider };
 
 // ./react
 import { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";

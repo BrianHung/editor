@@ -1,28 +1,19 @@
 import { onEffect, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { basicSetup } from "@editor-components/basic";
-import { notionPaste } from "@editor-components/extensions/clipboard/notion";
+import { clipboard } from "@editor-components/extensions/clipboard";
+import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  closeMath,
-  closeMathTo,
-  math,
-  insertMathBlock,
-  insertMathInline,
-  mathEditingOf,
-  type MathEditMode,
-  mathOpened,
-  openMathAt,
-  setMathSource,
-} from "../src";
+import { closeMath, closeMathTo, math, insertMathInline, type MathEditMode } from "../src";
 import { mathClipboardText } from "../src/clipboard";
-import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
+import { codeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(basicSetup(), notionPaste(), math({ edit })), content));
+const page = (content?: string, edit: MathEditMode = "popover") =>
+  (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ edit })), content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {
@@ -65,7 +56,7 @@ describe("typing dollar signs", () => {
     type("$$");
     press("Enter");
     expect(doc()).toBe("doc(math_block)");
-    expect(mathEditingOf(view.state)).toMatchObject({ pos: 0, block: true, select: "start" });
+    expect(math.editingOf(view.state)).toMatchObject({ pos: 0, block: true, select: "start" });
 
     const rule = page("<p></p>");
     rule.type("$$ ");
@@ -87,17 +78,17 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     const { press, select, view } = page(content, edit);
     select(2);
     press("ArrowRight");
-    expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, edit, select: "start" });
+    expect(math.editingOf(view.state)).toMatchObject({ pos: 2, edit, select: "start" });
     if (edit === "in-place") {
       expect(view.state.selection.from).toBe(3);
       // The browser moves the cursor through the source; at its end, the key leaves.
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
       press("ArrowRight");
-      expect(mathEditingOf(view.state)).toBeNull();
+      expect(math.editingOf(view.state)).toBeNull();
       expect(view.state.selection.from).toBe(5);
       press("ArrowLeft");
       expect(view.state.selection.from).toBe(4);
-      expect(mathEditingOf(view.state)?.select).toBe("end");
+      expect(math.editingOf(view.state)?.select).toBe("end");
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
       press("ArrowLeft");
       expect(view.state.selection.from).toBe(2);
@@ -107,7 +98,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
       closeMathTo("after")(view.state, view.dispatch);
       expect(view.state.selection.from).toBe(5);
       press("ArrowLeft");
-      expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, select: "end" });
+      expect(math.editingOf(view.state)).toMatchObject({ pos: 2, select: "end" });
     }
   });
 
@@ -116,11 +107,11 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     const { press, view, doc, run } = page(content, edit);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 2)));
     expect(press("Enter")).toBe(true);
-    expect(mathEditingOf(view.state)?.pos).toBe(2);
-    run(setMathSource("x^2"));
+    expect(math.editingOf(view.state)?.pos).toBe(2);
+    run(math.setSource("x^2"));
     expect(doc()).toBe('doc(paragraph("a", math_inline("x^2"), "b"))');
     expect(press(edit === "in-place" ? "Enter" : "Escape")).toBe(true);
-    expect(mathEditingOf(view.state)).toBeNull();
+    expect(math.editingOf(view.state)).toBeNull();
     expect(view.state.selection.from).toBe(7);
     press("Mod-z");
     expect(doc()).toBe('doc(paragraph("a", math_inline("x"), "b"))');
@@ -133,7 +124,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     const { run, press, doc, view, select } = page("<p>a</p>", edit);
     select(2);
     run(insertMathInline);
-    expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, latex: "" });
+    expect(math.editingOf(view.state)).toMatchObject({ pos: 2, latex: "" });
     press("Escape");
     expect(doc()).toBe('doc(paragraph("a"))');
 
@@ -141,7 +132,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     next.select(5);
     next.press("Backspace");
     expect(next.view.state.selection).toBeInstanceOf(NodeSelection);
-    expect(mathEditingOf(next.view.state)).toBeNull();
+    expect(math.editingOf(next.view.state)).toBeNull();
     next.press("Backspace");
     expect(next.doc()).toBe('doc(paragraph("ab"))');
   });
@@ -156,12 +147,12 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     ] as const) {
       peer.edit((state) => {
         let tr = state.tr;
-        openMathAt(2)(state, (t) => void (tr = t));
+        math.openAt(2)(state, (t) => void (tr = t));
         return tr;
       });
       peer.edit((state) => {
         let tr = state.tr;
-        setMathSource(latex)(state, (t) => void (tr = t));
+        math.setSource(latex)(state, (t) => void (tr = t));
         return tr;
       });
     }
@@ -202,7 +193,7 @@ test("bare MathML comes in as its TeX, in a line or displayed", () => {
 test("insertMathBlock replaces a line holding only an equation", () => {
   const { view, run, doc } = page("<p><span data-node='math_inline'>x^2</span></p><p>after</p>");
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
-  run(insertMathBlock);
+  run(math.insertBlock);
   expect(doc()).toBe('doc(math_block("x^2"), paragraph("after"))');
 });
 
@@ -222,7 +213,7 @@ test("exported equations paste as inline and block", () => {
 });
 
 describe("block equations only", () => {
-  const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), notionPaste(), math({ inline: false })), content));
+  const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ inline: false })), content));
 
   test("pasted inline math is TeX; displayed math a block", () => {
     // pasted inline math is its TeX in the line; displayed math is still a block equation
@@ -256,10 +247,10 @@ describe("block equations only", () => {
     const { view, type, press, run, doc } = blocksOnly("<p></p>");
     type("$$");
     press("Enter");
-    expect(mathEditingOf(view.state)).toMatchObject({ pos: 0, block: true });
-    run(setMathSource("x^2"));
+    expect(math.editingOf(view.state)).toMatchObject({ pos: 0, block: true });
+    run(math.setSource("x^2"));
     press("Escape");
-    expect(mathEditingOf(view.state)).toBeNull();
+    expect(math.editingOf(view.state)).toBeNull();
     expect(doc()).toBe('doc(math_block("x^2"))');
   });
 
@@ -276,17 +267,17 @@ test("each popover opening is an event, never kept", () => {
     union(
       basicSetup(),
       math(),
-      onEffect(mathOpened, (pos) => opened.push(pos)),
+      onEffect(math.opened, (pos) => opened.push(pos)),
     ),
     '<p>a <span data-node="math_inline">x</span> b</p>',
   );
-  run(openMathAt(3));
+  run(math.openAt(3));
   run(closeMath);
-  run(openMathAt(3));
+  run(math.openAt(3));
   expect(opened).toEqual([3, 3]);
-  expect(mathEditingOf(view.state)).not.toHaveProperty("opened");
+  expect(math.editingOf(view.state)).not.toHaveProperty("opened");
   // Asked without dispatch, it opens nothing, so nothing hears of it.
-  openMathAt(3)(view.state);
+  math.openAt(3)(view.state);
   expect(opened).toEqual([3, 3]);
   destroy();
 });
@@ -302,6 +293,6 @@ describe("code-block's commands leave an equation alone", () => {
     press("Backspace");
     expect(doc()).toBe('doc(math_block("x^2"))');
     expect(setCodeLanguage("ts")(view.state)).toBe(false);
-    expect(deleteCodeBlock(view.state)).toBe(false);
+    expect(codeBlock.delete(view.state)).toBe(false);
   });
 });

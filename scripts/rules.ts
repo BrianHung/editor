@@ -68,12 +68,12 @@ export function camelCaseValues(text: string): { line: number; value: string }[]
   return found;
 }
 
-/** Products whose names a package's API never has, but in an entry named for one (`./clipboard/notion`), which reads its format. */
+/** Products whose names a package's API never has: an entry is named for the format it reads (`./clipboard/block-json`), never the app that writes it. */
 export const PRODUCTS = ["notion", "linear", "slack", "chatgpt", "claude", "openai", "anthropic"] as const;
 
 /**
  * Each name and string in an API snapshot (its entries' declarations, each after a `// ./subpath`
- * line) that holds a product's name, but in an entry whose subpath has that name as a part.
+ * line) that holds a product's name.
  */
 export function productNames(snapshot: string): { entry: string; line: number; name: string }[] {
   const found: { entry: string; line: number; name: string }[] = [];
@@ -84,7 +84,7 @@ export function productNames(snapshot: string): { entry: string; line: number; n
     walk(source, (node) => {
       if (!ts.isIdentifier(node) && !ts.isStringLiteralLike(node)) return;
       const product = PRODUCTS.find((name) => node.text.toLowerCase().includes(name));
-      if (product && !entry.split("/").includes(product)) found.push({ entry, line: lines + lineOf(source, node), name: node.text });
+      if (product) found.push({ entry, line: lines + lineOf(source, node), name: node.text });
     });
     lines += section.split("\n").length - 1;
   }

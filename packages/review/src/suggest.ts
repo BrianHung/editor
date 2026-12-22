@@ -7,7 +7,7 @@ import type { EditorState, Transaction } from "prosemirror-state";
 import { compositionPlugin, composedAsTyped, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
-import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionIds } from "./suggest/record";
+import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionIds, blocksReplacedReasons } from "./suggest/record";
 import { settle } from "./suggest/settle";
 
 export { type Suggestion, suggestionsIn } from "./suggest/find";
@@ -23,7 +23,7 @@ export interface SuggestionsOptions {
    * Told when an edit recorded as the blocks it changed replaced, rather than as
    * prosemirror-suggest-changes' exact record, is applied: why, and the error the library threw, if
    * it did. For a log: rejecting gives back the document before the edit either way. The same as
-   * `onEffect(blocksReplaced, …)`.
+   * `onEffect(suggestions.blocksReplaced, …)`.
    */
   onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
 }
@@ -43,14 +43,17 @@ const suggest = (tr: Transaction, state: EditorState) => {
   return isUndoRedo(tr, state) ? mode.allowDocChange(tr) : asProposal(tr, state);
 };
 
+// One object for every call, so adding the feature twice adds one spec.
+const suggestionSpecs = { insertion: first(insertion), deletion: first(deletion), modification: modificationSpec };
+
 /**
  * Suggested edits on prosemirror-suggest-changes: in the `"suggest"` mode, or through
- * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
+ * `suggestions.propose`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
  * or reject.
  */
 export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension {
   return union(
-    markSpecs.of({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
+    markSpecs.of(suggestionSpecs),
     blockMarks.of(KINDS),
     plugins.of(suggestChanges()),
     plugins.of(suggestionsPlugin()),
@@ -67,7 +70,7 @@ export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions
  * accepted. An edit the command marks `directEdit` goes through as it is, as the suggest mode
  * lets it. Without `suggestions`, it returns false.
  */
-export const proposeEdit =
+const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
     if (!state.schema.marks.insertion) return false;
@@ -106,3 +109,20 @@ export const acceptSuggestions: Command = settling(true, null);
 
 /** Reject every suggestion. */
 export const rejectSuggestions: Command = settling(false, null);
+
+/**
+ * Run `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits
+ * what the reader types, not what the app proposes, and a suggestion changes nothing until it is
+ * accepted. An edit the command marks `directEdit` goes through as it is, as the suggest mode
+ * lets it. Without `suggestions`, it returns false.
+ */
+suggestions.propose = proposeEdit;
+
+/**
+ * On the transaction that records an edit as its blocks replaced, heard once it is applied:
+ * `onEffect(suggestions.blocksReplaced, (why) => log(why.reason))`.
+ */
+suggestions.blocksReplaced = blocksReplaced;
+
+/** What the library's exact record of an edit would have broken, each with its words for a log. */
+suggestions.blocksReplacedReasons = blocksReplacedReasons;

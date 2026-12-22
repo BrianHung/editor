@@ -5,7 +5,7 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, SelectionRange } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { expect, test } from "vitest";
-import { columns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
+import { columns } from "../src";
 
 const extension = union(basicSetup(), columns());
 const builders = tagged(extension);
@@ -24,18 +24,18 @@ test("a block leaves its column for a new column beside it", () => {
   const colB = 6;
   expect(start.nodeAt(colB)?.type.name).toBe("column");
   expect(start.nodeAt(7)?.textContent).toBe("B1");
-  apply(extension, start, placeBeside({ from: 7, to: 11, target: colB, side: "right" }), doc(row(column(p("A")), column(p("B2")), column(p("B1")))));
+  apply(extension, start, columns.placeBeside({ from: 7, to: 11, target: colB, side: "right" }), doc(row(column(p("A")), column(p("B2")), column(p("B1")))));
 });
 
 test("setColumnWidths refuses shares a column can't have", () => {
-  apply(extension, doc(row(column(p("A")), column(p("B")))), setColumnWidths([-1, 2], 0), null);
+  apply(extension, doc(row(column(p("A")), column(p("B")))), columns.setWidths([-1, 2], 0), null);
 });
 
 test("insertColumns after a block selected whole", () => {
   const start = doc(p("A"), p("B"));
   const state = stateOf(extension, start);
   const s = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 3)));
-  expect(insertColumns(2)(s)).toBe(true);
+  expect(columns.insert(2)(s)).toBe(true);
 });
 
 /** A selection of whole blocks, as block-selection's is: neither text nor node. */
@@ -57,7 +57,7 @@ class Blocks extends Selection {
 test("wrapInColumns keeps a whole-block selection on those blocks", () => {
   const start = stateOf(extension, doc(p("A"), p("B")));
   let state = start.apply(start.tr.setSelection(new Blocks(start.doc, 0, start.doc.content.size)));
-  wrapInColumns(2)(state, (tr) => (state = state.apply(tr)));
+  columns.wrap(2)(state, (tr) => (state = state.apply(tr)));
   expect(state.selection).toBeInstanceOf(Blocks);
   expect([state.selection.from, state.selection.to]).toEqual([2, 8]);
 });

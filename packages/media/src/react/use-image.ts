@@ -1,5 +1,5 @@
 import { imageAttrsOf } from "#internal";
-import { setMediaAttrs } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
 import { useCallback } from "react";
@@ -34,7 +34,7 @@ export function useImageToolbar(): UseImageToolbar {
       (alt: string) => {
         if (pos === null || !view) return;
         // The same alt is no edit, so no undo step.
-        setMediaAttrs({ alt }, { pos, name: "image" })(view.state, view.dispatch);
+        mediaBlock.setAttrs({ alt }, { pos, name: "image" })(view.state, view.dispatch);
         selectBlock(view, pos);
         view.focus();
       },

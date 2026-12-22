@@ -1,13 +1,6 @@
 import { union } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
-import {
-  clipboard,
-  type PastedBlock,
-  type PastedBlockContext,
-  parsersOf,
-  pastedBlockParsers,
-  pasteSourceReaders,
-} from "@editor-components/extensions/clipboard";
+import { clipboard, type PastedBlock, type PastedBlockContext } from "@editor-components/extensions/clipboard";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { doc } from "../src/doc";
@@ -29,7 +22,7 @@ const WIKI = "text/x-wiki-blocks";
 
 function wikiToHTML(data: string, doc: Document, state: EditorState): string | null {
   const blocks: WikiBlock[] = data.split("\n").map((markup, i) => ({ id: String(i), type: "line", markup }));
-  const parser = parsersOf(state, "wiki").blocks.find((each) => each.type === "line");
+  const parser = clipboard.parsersOf(state, "wiki").blocks.find((each) => each.type === "line");
   if (!parser) return null;
   const ctx: PastedBlockContext<WikiBlock> = {
     el(tag, attrs = {}, ...children) {
@@ -51,8 +44,8 @@ test("a custom paste source uses its own parsers", () => {
       doc(),
       paragraph(),
       clipboard(),
-      pasteSourceReaders.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
-      pastedBlockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
+      clipboard.sourceReaders.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
+      clipboard.blockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
     ),
     "<p></p>",
   );

@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
-import { table, insertTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { Button } from "@/components/ui/button";
 import { TableControls } from "@/components/ui/table-controls";
 
@@ -19,7 +19,7 @@ const content = `
 function InsertTable() {
   const run = useCommand();
   return (
-    <Button variant="outline" size="sm" onClick={() => run(insertTable({ rows: 3, columns: 3, headerRow: true }))}>
+    <Button variant="outline" size="sm" onClick={() => run(table.insert({ rows: 3, columns: 3, headerRow: true }))}>
       Insert table
     </Button>
   );

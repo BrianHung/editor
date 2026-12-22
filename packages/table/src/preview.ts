@@ -30,10 +30,10 @@ export const setPreview = Effect.define<TableResizePreview | null>({
 });
 
 /**
- * Show what `resizeTable(tablePos, resize)` would do without doing it: rows and columns it adds are
+ * Show what `table.resize(tablePos, resize)` would do without doing it: rows and columns it adds are
  * drawn as decorations, and empty ones it removes are hidden, while the document stays as it is. What
  * the "+" bars show while they are dragged. It is this editor's own state, so other peers see nothing
- * until `resizeTable` makes the change, which also ends the preview. `null` ends it without a change.
+ * until `table.resize` makes the change, which also ends the preview. `null` ends it without a change.
  */
 export const previewTableResize =
   (tablePos: number, resize: TableResize | null): Command =>

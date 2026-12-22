@@ -8,7 +8,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { linkPopover, isLinkEditorOpen, linkEditorHost, openLinkEditor, previewTargetAt } from "../src";
+import { linkPopover, linkEditorHost, openLinkEditor } from "../src";
 import { previewTargetOf } from "../src/preview";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
@@ -96,7 +96,7 @@ test("the link popover's focus, editing and Escape", async () => {
   fireEvent.keyDown(input, { key: "Enter" });
   expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://example.org");
   expect(document.activeElement).toBe(view.dom);
-  expect(isLinkEditorOpen(view.state)).toBe(false);
+  expect(linkPopover.isEditorOpen(view.state)).toBe(false);
 
   // Escape closes the editor and gives the text its focus back, changing nothing.
   await keyDown("k", true);
@@ -126,12 +126,12 @@ test("⌘K edits selections or links; local edits close it", () => {
   select(1, 5);
   expect(press("Mod-k")).toBe(true);
   view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
-  expect(isLinkEditorOpen(view.state)).toBe(true);
+  expect(linkPopover.isEditorOpen(view.state)).toBe(true);
   view.dispatch(view.state.tr.insertText("y", 1));
-  expect(isLinkEditorOpen(view.state)).toBe(false);
+  expect(linkPopover.isEditorOpen(view.state)).toBe(false);
   press("Mod-k");
   select(14);
-  expect(isLinkEditorOpen(view.state)).toBe(false);
+  expect(linkPopover.isEditorOpen(view.state)).toBe(false);
 });
 
 test("the popover yields to a toolbar holding the field", async () => {
@@ -139,7 +139,7 @@ test("the popover yields to a toolbar holding the field", async () => {
   await mount('<p>read the <a href="https://a.com">guide</a> now</p>', union(extension, linkEditorHost.of("toolbar")));
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
   await act(async () => void openLinkEditor(view.state, view.dispatch));
-  expect(isLinkEditorOpen(view.state)).toBe(true);
+  expect(linkPopover.isEditorOpen(view.state)).toBe(true);
   expect(document.querySelector('[data-slot="link-popover"]')).toBeNull();
   await cursor(12);
   await keyDown("k", true);
@@ -205,11 +205,25 @@ test("a preview reads the link or mention after a delay", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  expect(previewTargetAt(view, view.dom.querySelector("a strong, strong a")!)).toEqual({ kind: "link", href: "https://a.com", text: "here", from: 5, to: 9 });
-  expect(previewTargetAt(view, view.dom.querySelector("[data-slot=mention-label]")!)).toMatchObject({ kind: "mention", id: "ada", label: "Ada", pos: 10 });
+  expect(linkPopover.previewTargetAt(view, view.dom.querySelector("a strong, strong a")!)).toEqual({
+    kind: "link",
+    href: "https://a.com",
+    text: "here",
+    from: 5,
+    to: 9,
+  });
+  expect(linkPopover.previewTargetAt(view, view.dom.querySelector("[data-slot=mention-label]")!)).toMatchObject({
+    kind: "mention",
+    id: "ada",
+    label: "Ada",
+    pos: 10,
+  });
   // An untitled link mention is named by its address.
-  expect(previewTargetAt(view, view.dom.querySelectorAll("[data-slot=mention-label]")[1]!)).toMatchObject({ id: "doc", label: "https://a.com/doc" });
-  expect(previewTargetAt(view, view.dom.querySelector("p")!)).toBe(null);
+  expect(linkPopover.previewTargetAt(view, view.dom.querySelectorAll("[data-slot=mention-label]")[1]!)).toMatchObject({
+    id: "doc",
+    label: "https://a.com/doc",
+  });
+  expect(linkPopover.previewTargetAt(view, view.dom.querySelector("p")!)).toBe(null);
   // Without a link popover, the cursor in a link is a target; with one, the popover shows it.
   await cursor(6);
   expect(previewTargetOf(view.state)).toMatchObject({ kind: "link", href: "https://a.com" });

@@ -1,11 +1,4 @@
-import {
-  closeCodeLanguageMenu,
-  deleteCodeBlockAt,
-  openCodeLanguageMenuAt,
-  toggleCodeCaptionAt,
-  toggleCodeWrapAt,
-  codeBlock,
-} from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
 import { type ComponentType, forwardRef, useCallback } from "react";
@@ -32,7 +25,7 @@ function useCodeBlockState(): UseCodeBlock {
     (open: boolean) => {
       // A read-only editor shows the language but doesn't change it.
       if (!editable || !view || open === (codeLanguageMenuOf(view.state) === getPos())) return;
-      (open ? openCodeLanguageMenuAt(getPos()) : closeCodeLanguageMenu)(view.state, view.dispatch);
+      (open ? codeBlock.openLanguageMenuAt(getPos()) : codeBlock.closeLanguageMenu)(view.state, view.dispatch);
     },
     [view, editable, getPos],
   );
@@ -40,16 +33,16 @@ function useCodeBlockState(): UseCodeBlock {
   const text = node.textContent;
   const copy = useCallback(() => copyText(text), [copyText, text]);
   const toggleWrap = useCallback(() => {
-    if (editable && view) toggleCodeWrapAt(getPos())(view.state, view.dispatch);
+    if (editable && view) codeBlock.toggleWrapAt(getPos())(view.state, view.dispatch);
   }, [view, editable, getPos]);
   const toggleCaption = useCallback(() => {
     if (!editable || !view) return;
-    toggleCodeCaptionAt(getPos())(view.state, view.dispatch);
+    codeBlock.toggleCaptionAt(getPos())(view.state, view.dispatch);
     view.focus();
   }, [view, editable, getPos]);
   const remove = useCallback(() => {
     if (!editable || !view) return;
-    deleteCodeBlockAt(getPos())(view.state, view.dispatch);
+    codeBlock.deleteAt(getPos())(view.state, view.dispatch);
     view.focus();
   }, [view, editable, getPos]);
   return {

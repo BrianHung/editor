@@ -1,13 +1,13 @@
 import { type PastedBlockParser, type PastedInlineParser, type PasteSourceParsers, type PasteSourceReader, parsersOf } from "../pasted-blocks";
-import type { NotionBlock, NotionBlockContext } from "./index";
-import { notionBlocks, notionInlines, safeURL } from "./kinds";
+import type { JSONBlock, JSONBlockContext } from "./index";
+import { blockKinds, inlineKinds, safeURL } from "./kinds";
 
 type RichText = [string, ([string] | [string, unknown])[]?][];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** `value` as a block, from Notion's JSON as it is on the clipboard, or null when it isn't one. */
-function notionBlock(id: string, value: unknown): NotionBlock | null {
+function jsonBlock(id: string, value: unknown): JSONBlock | null {
   if (!isObject(value) || typeof value.type !== "string") return null;
   const { type, properties, format, content } = value;
   return {
@@ -27,7 +27,7 @@ function colorAttrs(color: unknown): Record<string, string> {
 }
 
 /** A block's rich-text property, `title` or `caption`: its runs of text, leaving out what isn't one. */
-function richText(block: NotionBlock, key: string): RichText {
+function richText(block: JSONBlock, key: string): RichText {
   const value = block.properties?.[key];
   if (!Array.isArray(value)) return [];
   return value.flatMap((run): RichText => {
@@ -61,21 +61,21 @@ function byKind<R>(readers: readonly R[], kind: (reader: R) => string): Map<stri
 }
 
 /** Notion's blocks from one clipboard, written as HTML through the readers. */
-class NotionReader implements NotionBlockContext {
-  private readonly readers: Map<string, PastedBlockParser<"notion">>;
-  private readonly inlines: Map<string, PastedInlineParser<"notion">>;
+class BlockJSONReader implements JSONBlockContext {
+  private readonly readers: Map<string, PastedBlockParser<"blockJSON">>;
+  private readonly inlines: Map<string, PastedInlineParser<"blockJSON">>;
   // The blocks written out, each once: the JSON is untrusted, and a block listed under itself, or
   // many times over at each level, would never end.
-  private readonly written = new Set<NotionBlock>();
+  private readonly written = new Set<JSONBlock>();
 
   constructor(
     private readonly doc: Document,
-    private readonly all: ReadonlyMap<string, NotionBlock>,
-    blocks: readonly PastedBlockParser<"notion">[],
-    inlines: readonly PastedInlineParser<"notion">[],
+    private readonly all: ReadonlyMap<string, JSONBlock>,
+    blocks: readonly PastedBlockParser<"blockJSON">[],
+    inlines: readonly PastedInlineParser<"blockJSON">[],
   ) {
-    this.readers = byKind([...blocks, tableReader(all), ...notionBlocks], (reader) => reader.type);
-    this.inlines = byKind([...inlines, ...notionInlines], (reader) => reader.annotation);
+    this.readers = byKind([...blocks, tableReader(all), ...blockKinds], (reader) => reader.type);
+    this.inlines = byKind([...inlines, ...inlineKinds], (reader) => reader.annotation);
   }
 
   el(tag: string, attrs: Record<string, string> = {}, ...children: (Node | string)[]): HTMLElement {
@@ -85,23 +85,23 @@ class NotionReader implements NotionBlockContext {
     return node;
   }
 
-  text(block: NotionBlock, key: string): string {
+  text(block: JSONBlock, key: string): string {
     return richText(block, key)
       .map(([text]) => text)
       .join("");
   }
 
-  rich(block: NotionBlock, key: string): Node[] {
+  rich(block: JSONBlock, key: string): Node[] {
     return richText(block, key).map(([text, annotations = []]) => this.run(text, annotations));
   }
 
-  words(block: NotionBlock): Node[] {
+  words(block: JSONBlock): Node[] {
     const attrs = colorAttrs(block.format?.block_color);
     const title = this.rich(block, "title");
     return Object.keys(attrs).length ? [this.el("span", attrs, ...title)] : title;
   }
 
-  children(block: NotionBlock): Node[] {
+  children(block: JSONBlock): Node[] {
     return this.blocks(block.content ?? []);
   }
 
@@ -151,15 +151,15 @@ class NotionReader implements NotionBlockContext {
   }
 
   /** Text, and any kind no reader takes: its words as a paragraph, then what is under it. */
-  private paragraph(b: NotionBlock): Node[] {
+  private paragraph(b: JSONBlock): Node[] {
     const text = this.words(b);
     return [...(text.length ? [this.el("p", {}, ...text)] : b.type === "text" ? [this.el("p")] : []), ...this.children(b)];
   }
 }
 
 /** A table: its rows are blocks of their own, their cells properties by column. */
-const tableReader = (all: ReadonlyMap<string, NotionBlock>): PastedBlockParser<"notion"> => ({
-  source: "notion",
+const tableReader = (all: ReadonlyMap<string, JSONBlock>): PastedBlockParser<"blockJSON"> => ({
+  source: "blockJSON",
   type: "table",
   toHTML(b, ctx) {
     const order = b.format?.table_block_column_order;
@@ -170,14 +170,14 @@ const tableReader = (all: ReadonlyMap<string, NotionBlock>): PastedBlockParser<"
       const row = all.get(id);
       return row?.type === "table_row" ? [row] : [];
     });
-    const cell = (row: NotionBlock, r: number, column: unknown, c: number) =>
+    const cell = (row: JSONBlock, r: number, column: unknown, c: number) =>
       ctx.el((headerRow && r === 0) || (headerColumn && c === 0) ? "th" : "td", {}, ...(typeof column === "string" ? ctx.rich(row, column) : []));
     return [ctx.el("table", {}, ctx.el("tbody", {}, ...rows.map((row, r) => ctx.el("tr", {}, ...columns.map((column, c) => cell(row, r, column, c))))))];
   },
 });
 
 /** Every block on the clipboard by id, and the ids of the top ones, or null when there are none. */
-function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: string[] } | null {
+function parseBlockJSON(json: string): { all: Map<string, JSONBlock>; top: string[] } | null {
   let data: unknown;
   try {
     data = JSON.parse(json);
@@ -186,11 +186,11 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
   }
   const entries = isObject(data) && Array.isArray(data.blocks) ? data.blocks.filter(isObject) : [];
   if (!entries.length) return null;
-  const all = new Map<string, NotionBlock>();
+  const all = new Map<string, JSONBlock>();
   for (const { blockSubtree } of entries) {
     if (!isObject(blockSubtree) || !isObject(blockSubtree.block)) continue;
     for (const [id, entry] of Object.entries(blockSubtree.block)) {
-      const block = isObject(entry) && notionBlock(id, entry.value);
+      const block = isObject(entry) && jsonBlock(id, entry.value);
       if (block) all.set(id, block);
     }
   }
@@ -198,23 +198,28 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
 }
 
 /**
- * Notion's blocks as HTML in this editor's own markup, each kind through its parser (`pastedBlockParsers`,
- * `pastedInlineParsers`), so each becomes ours as far as the schema has it.
+ * Blocks of the block-JSON format as HTML in this editor's own markup, each kind through its parser (`clipboard.blockParsers`,
+ * `clipboard.inlineParsers`), so each becomes ours as far as the schema has it.
  */
-export function notionBlocksToHTML(
+export function blockJSONToHTML(
   json: string,
   doc: Document,
-  { blocks, inlines }: PasteSourceParsers<"notion"> = { blocks: [], inlines: [] },
+  { blocks, inlines }: PasteSourceParsers<"blockJSON"> = { blocks: [], inlines: [] },
 ): string | null {
-  const parsed = parseNotionBlocks(json);
+  const parsed = parseBlockJSON(json);
   if (!parsed) return null;
-  const reader = new NotionReader(doc, parsed.all, blocks, inlines);
+  const reader = new BlockJSONReader(doc, parsed.all, blocks, inlines);
   return reader.el("div", {}, ...reader.blocks(parsed.top)).innerHTML;
 }
 
-/** Notion's clipboard JSON, which it puts beside its HTML. */
-export const notionPasteSource: PasteSourceReader<"notion"> = {
-  source: "notion",
+/**
+ * The block-JSON clipboard format: blocks keyed by id, each with its `properties`, `format` and
+ * `content`, beside the HTML. A paste reads it before the HTML when it is registered:
+ * `clipboard.sourceReaders.of(blockJSON)`. A kind is read another way with
+ * `clipboard.blockParsers.of({ source: "blockJSON", … })`.
+ */
+export const blockJSON: PasteSourceReader<"blockJSON"> = {
+  source: "blockJSON",
   type: "text/_notion-blocks-v3-production",
-  toHTML: (json, doc, state) => notionBlocksToHTML(json, doc, parsersOf(state, "notion")),
+  toHTML: (json, doc, state) => blockJSONToHTML(json, doc, parsersOf(state, "blockJSON")),
 };

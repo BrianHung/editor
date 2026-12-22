@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { requestMeasure, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { pageTitle } from "@editor-components/page";
 import { setup } from "@editor-components/test-utils";
@@ -12,14 +12,14 @@ const names = (view: ReturnType<typeof setup>["view"]) => {
   return isBlockSelection(sel) ? sel.blocks.map((b) => b.node.type.name) : [];
 };
 
-test("a drag from the title never selects the title", async () => {
+test("a drag from the title never selects the title", () => {
   // a drag from the page title into the first block never selects the title, so Backspace keeps it
   const { view, press } = setup(titled, "<h1 data-node=title>Plan</h1><p>one</p><p>two</p>");
   // The plugin's own mousedown handler, then the selection the drag leaves, then mouseup.
   view.someProp("handleDOMEvents", (handlers) => handlers.mousedown?.(view, new MouseEvent("mousedown", { button: 0 })));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 9)));
   document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
-  await new Promise((resolve) => setTimeout(resolve));
+  requestMeasure.flush(view);
   expect(names(view)).not.toContain("title");
   press("Backspace");
   expect(view.state.doc.firstChild?.textContent).toBe("Plan");

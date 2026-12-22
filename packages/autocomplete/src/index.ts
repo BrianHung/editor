@@ -4,20 +4,11 @@ import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
 import type { CompletionSource } from "./types";
 import { matchLabel, matchKeyword } from "./match";
-import { completionOptionId } from "./commands";
+import { completionOptionId, acceptCompletion, acceptCompletionAt, closeCompletion, highlightCompletion, setCompletionList } from "./commands";
 
 export { CompletionContext } from "./context";
 export type { LabelMatch, LabelMatchRanges } from "./match";
-export {
-  acceptCompletion,
-  acceptCompletionAt,
-  closeCompletion,
-  type CompletionListOptions,
-  highlightCompletion,
-  openCompletion,
-  openCompletionWith,
-  setCompletionList,
-} from "./commands";
+export { type CompletionListOptions, openCompletion, openCompletionWith } from "./commands";
 export type { AutocompleteOptions } from "./config";
 export type { AutocompleteState } from "./active";
 export { autocompleteOf } from "./state";
@@ -76,3 +67,25 @@ autocompletion.matchKeyword = matchKeyword;
  * indexes of the open submenus' options before it (`${id}-3-0`), so each list's options have their own.
  */
 autocompletion.optionId = completionOptionId;
+
+/**
+ * Pick the highlighted option: Enter and Tab. The close option closes the list, as Escape does. A
+ * completion whose `apply` is a function needs the view, and fails without one.
+ */
+autocompletion.accept = acceptCompletion;
+
+/** Pick the option at `index`, as a click does. */
+autocompletion.acceptAt = acceptCompletionAt;
+
+/** Close the list, and keep it closed while you go on typing the same word: Escape. */
+autocompletion.close = closeCompletion;
+
+/** Highlight the option at `index`, as the pointer does. */
+autocompletion.highlight = highlightCompletion;
+
+/**
+ * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`
+ * (`${id}-${index}` names each option), or null when it goes, bringing back the one it was
+ * mounted over. `Autocomplete.List` does this; a list of your own calls it.
+ */
+autocompletion.setList = setCompletionList;

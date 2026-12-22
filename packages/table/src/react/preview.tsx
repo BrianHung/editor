@@ -46,5 +46,5 @@ const Part = forwardRef<HTMLTableRowElement & HTMLTableCellElement, WidgetViewCo
   );
 });
 
-/** A table's resize preview (`previewTableResize`) drawn by React, for an editor on `@editor-components/react`. */
+/** A table's resize preview (`table.previewResize`) drawn by React, for an editor on `@editor-components/react`. */
 export const previewViews = tablePreviewWidget.of((pos, part, spec) => widget(pos, Part, { ...spec, part, ignoreSelection: true }));

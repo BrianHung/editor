@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { requestMeasure, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -52,6 +52,7 @@ test("clicking a link scrolls to and marks its heading", async () => {
     fireEvent.mouseDown(links(container)[0]!);
     fireEvent.click(links(container)[0]!);
   });
+  requestMeasure.flush(view);
   expect(scroll).toHaveBeenCalledTimes(1);
   expect(view.state.selection.$from.parent.textContent).toBe("Plan");
   expect(container.querySelector("[data-toc-target]")?.textContent).toBe("Plan");

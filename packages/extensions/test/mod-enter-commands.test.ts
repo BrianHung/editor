@@ -19,7 +19,10 @@ test.each([
   ["checklist", checklist, `<div data-node="checklist_item"><div data-slot="checklist-text">a</div></div>`],
 ] as const)("%s's ⌘Enter is a named command a host can rebind", (_, module, content) => {
   const ed = setup(basicSetup(), content);
-  const named = Object.values(module).filter(isNamed);
+  // A feature's commands are its members too (`checklist.toggleChecked`).
+  const named = Object.values(module)
+    .flatMap((value) => [value, ...(typeof value === "function" ? Object.values(value) : [])])
+    .filter(isNamed);
   expect(named.some((command) => Command.keysOf(ed.view.state, command).includes("Mod-Enter"))).toBe(true);
   ed.destroy();
 });

@@ -36,7 +36,7 @@ export interface UseEmojiMenuOptions {
   /**
    * The menu moves its own highlight and picks with its own keys, as emoji-components'
    * `EmojiPicker` grid does with `keyboardTarget` set to the editor's DOM: the autocomplete leaves
-   * it the arrows, Enter and Tab, and keeps Escape (`setCompletionList`'s `ownKeys`). Pick with
+   * it the arrows, Enter and Tab, and keeps Escape (`autocompletion.setList`'s `ownKeys`). Pick with
    * `insert`.
    */
   ownKeys?: boolean | undefined;

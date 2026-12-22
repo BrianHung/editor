@@ -68,8 +68,8 @@ A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comm
 
 ```ts
 import { union } from "@editor-components/core";
-import { setHeading } from "@editor-components/extensions/heading";
-import { acceptChange, changesOf, suggestions, proposeEdit, rejectAllChanges } from "@editor-components/review";
+import { heading } from "@editor-components/extensions/heading";
+import { acceptChange, changesOf, suggestions, rejectAllChanges } from "@editor-components/review";
 import { page } from "@/components/page-editor";
 
 const extension = union(page(), suggestions());
@@ -77,10 +77,10 @@ changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" 
 acceptChange(id)(view.state, view.dispatch);
 rejectAllChanges(view.state, view.dispatch);
 // An agent's edit, as a suggestion, whatever the mode.
-proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
+suggestions.propose(heading.set({ level: 2 }))(view.state, view.dispatch);
 ```
 
-A review of the changes since an earlier version (`review`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
+A review of the changes since an earlier version (`review`, `review.show(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
 
 The edit is rewritten before it is applied, in a dispatch filter (`dispatchFilter`): `Editor.Root` runs them on every dispatch, and so does `dispatchTransaction` from `@editor-components/core/binding`, which a plain view takes as its own. Without `suggestions`, the suggest mode changes nothing.
 

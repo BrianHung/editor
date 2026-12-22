@@ -146,3 +146,36 @@ const mergeAttrs = (attrs: Readonly<Record<string, string>>, written: Readonly<R
   for (const [k, v] of Object.entries(written)) out[k] = joinAttr(k, out[k], v);
   return out;
 };
+
+/** A level of `sameFor`'s cache: what comes after an argument, held weakly when it is an object. */
+interface Level<T> {
+  objects: WeakMap<object, Level<T>>;
+  values: Map<unknown, Level<T>>;
+  made?: { value: T };
+}
+
+const level = <T>(): Level<T> => ({ objects: new WeakMap(), values: new Map() });
+
+/**
+ * `make`, made once for each set of arguments (by identity), so a feature added twice with the
+ * same options gives the configuration the same spec, which it takes once, where a spec made anew
+ * would be a second value for its name.
+ */
+export function sameFor<A extends readonly unknown[], T>(make: (...args: A) => T): (...args: A) => T {
+  const root = level<T>();
+  return (...args) => {
+    let at = root;
+    for (const arg of args) {
+      const isObject = (typeof arg === "object" && arg !== null) || typeof arg === "function";
+      let next = isObject ? at.objects.get(arg) : at.values.get(arg);
+      if (!next) {
+        next = level<T>();
+        if (isObject) at.objects.set(arg, next);
+        else at.values.set(arg, next);
+      }
+      at = next;
+    }
+    at.made ??= { value: make(...args) };
+    return at.made.value;
+  };
+}

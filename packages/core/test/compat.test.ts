@@ -12,8 +12,8 @@ import {
   Command,
   createState,
   Effect,
-  getHTML,
-  getText,
+  htmlOf,
+  textOf,
   isActive,
   keymap,
   markSpecs,
@@ -26,7 +26,7 @@ import {
   union,
 } from "../src";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
-import { isAllowedDocChange } from "../src/internal";
+import { isAllowedDocChange } from "../src/transaction";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("stock schemas, tables and plugins work", () => {
@@ -102,9 +102,9 @@ describe("helpers: sequence, isActive, content in and out", () => {
     expect(isActive(view.state, "strong") && isActive(view.state, "em")).toBe(true);
     expect(isActive(view.state, view.state.schema.marks.strong!)).toBe(true);
     undo(view.state, view.dispatch);
-    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    expect(htmlOf(view.state.doc)).toBe("<p>hello world</p>");
     expect(Command.sequence(toggleMark("strong"), () => false, toggleMark("em"))(view.state, view.dispatch)).toBe(false);
-    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    expect(htmlOf(view.state.doc)).toBe("<p>hello world</p>");
     view.destroy();
   });
 
@@ -151,7 +151,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
     ).toBe(true);
     expect(seen).toEqual(["hello world", "xhello world"]);
     expect(dispatched).toBe(1);
-    expect(getHTML(view.state.doc)).toBe("<p>xhello worldy</p>");
+    expect(htmlOf(view.state.doc)).toBe("<p>xhello worldy</p>");
     view.destroy();
   });
 
@@ -205,9 +205,9 @@ describe("helpers: sequence, isActive, content in and out", () => {
   test("setContent is undoable; HTML and text come out", () => {
     const view = make();
     setContent({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "paragraph" }] })(view.state, view.dispatch);
-    expect(getText(view.state.doc)).toBe("a\n\n");
+    expect(textOf(view.state.doc)).toBe("a\n\n");
     undo(view.state, view.dispatch);
-    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    expect(htmlOf(view.state.doc)).toBe("<p>hello world</p>");
     view.destroy();
   });
 

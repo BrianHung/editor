@@ -1,8 +1,9 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { codeBlock as baseCodeBlock, type CodeBlockOptions } from "@editor-components/code-block";
 import type { ComponentType } from "react";
 import { CodeCaptionView } from "./caption";
 import { codeBlockView } from "./view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** Options for `codeBlock.views`. */
 export interface CodeBlockViewOptions {

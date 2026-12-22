@@ -42,7 +42,7 @@ type NodeProps = Props["nodeProps"];`;
 });
 
 test("a product name in an entry's API fails", () => {
-  // a product's name in an entry's API fails, as a name or a value, but in an entry named for it
+  // a product's name in any entry's API fails, as a name or a value: entries are named for formats
   const snapshot = `// ./clipboard
 interface PasteSources {
     notion: { block: NotionBlock };
@@ -52,13 +52,12 @@ declare function clipboard(): void;
 
 // ./clipboard/notion
 interface NotionBlock { id: string }
-declare function notionPaste(): void;
-declare const linearColors: string[];`;
+declare const blockJSON: Reader<"blockJSON">;`;
   expect(productNames(snapshot).map(({ entry, line, name }) => [entry, line, name])).toEqual([
     ["./clipboard", 3, "notion"],
     ["./clipboard", 3, "NotionBlock"],
     ["./clipboard", 5, "slack"],
-    ["./clipboard/notion", 11, "linearColors"],
+    ["./clipboard/notion", 9, "NotionBlock"],
   ]);
 });
 

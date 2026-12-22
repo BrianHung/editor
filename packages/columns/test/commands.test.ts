@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { nodeSpecs, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { columns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
+import { columns } from "../src";
 
 const extension = union(basicSetup(), columns());
 const builders = tagged(extension);
@@ -17,22 +17,22 @@ const column = need("column");
 
 describe("insertColumns", () => {
   test("takes an empty line's place, the cursor in the first column", () =>
-    apply(extension, doc(p("Intro"), p("<a>")), insertColumns(2), doc(p("Intro"), row(column(p("<a>")), column(p())))));
+    apply(extension, doc(p("Intro"), p("<a>")), columns.insert(2), doc(p("Intro"), row(column(p("<a>")), column(p())))));
 
   test("goes after the block the cursor is in", () =>
-    apply(extension, doc(p("In<a>tro")), insertColumns(3), doc(p("Intro"), row(column(p("<a>")), column(p()), column(p())))));
+    apply(extension, doc(p("In<a>tro")), columns.insert(3), doc(p("Intro"), row(column(p("<a>")), column(p()), column(p())))));
 
-  test("fails for fewer than two", () => apply(extension, doc(p("<a>")), insertColumns(1), null));
+  test("fails for fewer than two", () => apply(extension, doc(p("<a>")), columns.insert(1), null));
 });
 
 describe("wrapInColumns", () => {
   test("puts the selected blocks in the first column", () =>
-    apply(extension, doc(p("o<a>ne"), p("tw<b>o"), p("three")), wrapInColumns(2), doc(row(column(p("o<a>ne"), p("tw<b>o")), column(p())), p("three"))));
+    apply(extension, doc(p("o<a>ne"), p("tw<b>o"), p("three")), columns.wrap(2), doc(row(column(p("o<a>ne"), p("tw<b>o")), column(p())), p("three"))));
 
-  test("fails inside columns", () => apply(extension, doc(row(column(p("o<a>ne")), column(p()))), wrapInColumns(2), null));
+  test("fails inside columns", () => apply(extension, doc(row(column(p("o<a>ne")), column(p()))), columns.wrap(2), null));
 
   test("fails over blocks holding a row, as columns never nest", () =>
-    apply(extension, doc(p("<a>a"), row(column(p("x")), column(p("y"))), p("b<b>")), wrapInColumns(2), null));
+    apply(extension, doc(p("<a>a"), row(column(p("x")), column(p("y"))), p("b<b>")), columns.wrap(2), null));
 });
 
 describe("setColumnWidths", () => {
@@ -40,7 +40,7 @@ describe("setColumnWidths", () => {
     apply(
       extension,
       doc(row(column(p("A")), column(p("B")))),
-      setColumnWidths([1, 3], 0),
+      columns.setWidths([1, 3], 0),
       doc(row(column({ width: 0.25 }, p("A")), column({ width: 0.75 }, p("B")))),
     ));
 
@@ -48,22 +48,22 @@ describe("setColumnWidths", () => {
     apply(
       extension,
       doc(p("x"), row(column(p("A<a>")), column(p("B")))),
-      setColumnWidths([1, 3]),
+      columns.setWidths([1, 3]),
       doc(p("x"), row(column({ width: 0.25 }, p("A<a>")), column({ width: 0.75 }, p("B")))),
     ));
 
   test("fails when the columns have those shares already", () =>
-    apply(extension, doc(row(column({ width: 0.25 }, p("A")), column({ width: 0.75 }, p("B")))), setColumnWidths([1, 3], 0), null));
+    apply(extension, doc(row(column({ width: 0.25 }, p("A")), column({ width: 0.75 }, p("B")))), columns.setWidths([1, 3], 0), null));
 
   test("fails for another number of columns, or no row", () => {
-    apply(extension, doc(row(column(p("A")), column(p("B")))), setColumnWidths([1, 1, 1], 0), null);
-    apply(extension, doc(p("A")), setColumnWidths([1, 1], 0), null);
-    apply(extension, doc(p("<a>A")), setColumnWidths([1, 1]), null);
+    apply(extension, doc(row(column(p("A")), column(p("B")))), columns.setWidths([1, 1, 1], 0), null);
+    apply(extension, doc(p("A")), columns.setWidths([1, 1], 0), null);
+    apply(extension, doc(p("<a>A")), columns.setWidths([1, 1]), null);
   });
 });
 
 describe("placeBeside", () => {
-  const move = (from: number, to: number, target: number, side: "left" | "right") => placeBeside({ from, to, target, side });
+  const move = (from: number, to: number, target: number, side: "left" | "right") => columns.placeBeside({ from, to, target, side });
 
   test("a block beside another makes a row", () =>
     apply(extension, doc(p("A"), p("B"), p("C")), move(3, 6, 0, "right"), doc(row(column(p("A")), column(p("B"))), p("C"))));

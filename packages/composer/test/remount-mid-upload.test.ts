@@ -3,7 +3,7 @@ import { createState, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { addAttachments, attachmentsOf, connectComposer, composer } from "../src";
+import { attachmentsOf, composer } from "../src";
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:x";
@@ -27,8 +27,8 @@ const mount = (state: EditorView["state"]) => {
 // again, so the attachment stays "uploading" and the message can never be sent.
 test("a box remounted mid-upload finishes (or restarts) the upload", async () => {
   const first = mount(createState(union(composer({ attachments: true }), basicSetup())));
-  connectComposer(first, { upload: () => new Promise(() => {}) }); // never settles in the first view
-  addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
+  composer.connect(first, { upload: () => new Promise(() => {}) }); // never settles in the first view
+  composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
   await flush();
   expect(attachmentsOf(first.state)[0]?.status).toBe("uploading");
   const state = first.state;
@@ -36,7 +36,7 @@ test("a box remounted mid-upload finishes (or restarts) the upload", async () =>
 
   const second = mount(state);
   let uploads = 0;
-  connectComposer(second, {
+  composer.connect(second, {
     upload: async () => {
       uploads++;
       return { src: "https://x/a.txt" };

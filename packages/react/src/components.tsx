@@ -5,7 +5,7 @@ import { type ComponentType, createContext, forwardRef, useContext } from "react
 
 export type { MarkViewComponentProps, NodeViewComponentProps };
 
-declare module "@editor-components/core" {
+declare module "@editor-components/core/binding" {
   /** Nodes and marks are drawn by React components, through react-prosemirror. */
   interface ComponentTypes {
     node: ComponentType<NodeViewComponentProps>;

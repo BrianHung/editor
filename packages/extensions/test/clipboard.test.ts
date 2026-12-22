@@ -40,8 +40,8 @@ import { collapsibleList } from "../src/toggle-list";
 import { underline } from "../src/underline";
 import { flatList } from "../src/flat-list";
 import { clipboardText } from "../src/clipboard/copy";
-import { notionPaste } from "../src/clipboard/notion";
-import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
+import { blockJSON } from "../src/clipboard/block-json";
+import { blockJSONToHTML } from "../src/clipboard/block-json/reader";
 import { normalizePastedHTML } from "../src/clipboard/paste";
 import { color, matchPalette, type Palette } from "../src/color";
 
@@ -108,7 +108,7 @@ const extension = union(
   dropIndicator(),
   clickBelow(),
   baseKeymap(),
-  notionPaste(),
+  clipboard.sourceReaders.of(blockJSON),
   callout(),
   table(),
   image,
@@ -333,12 +333,12 @@ describe("block-based notes app", () => {
       return copy;
     };
     for (const json of ['{"blocks":[null]}', "null", "[]", '{"blocks":[{"blockId":"a","blockSubtree":{"block":{"a":null}}}]}'])
-      expect(() => notionBlocksToHTML(json, document)).not.toThrow();
+      expect(() => blockJSONToHTML(json, document)).not.toThrow();
     for (let round = 0; round < 500; round++) {
       let value: unknown = page;
       for (let i = 0; i < 1 + random(3); i++) value = damage(value);
       const json = JSON.stringify(value);
-      expect(() => notionBlocksToHTML(json, document), json.slice(0, 300)).not.toThrow();
+      expect(() => blockJSONToHTML(json, document), json.slice(0, 300)).not.toThrow();
     }
   });
 

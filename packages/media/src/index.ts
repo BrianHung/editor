@@ -6,38 +6,19 @@
  */
 export { mediaBlock } from "./blocks";
 export {
-  closeMediaPicker,
-  editMediaCaption,
-  editMediaCaptionAt,
-  insertMedia,
   type MediaBlockAttrs,
   type MediaBlockAttrsOf,
-  openMediaPicker,
-  openMediaPickerAt,
-  placeMedia,
-  removeMedia,
-  removeMediaAt,
-  setMediaAlign,
-  setMediaAttrs,
   type SetMediaAttrsOptions,
   type SetMediaLinkOptions,
-  setMediaLink,
-  toggleMediaCaption,
   insertImageInline,
 } from "./commands";
 export { file } from "./file";
 export type { FileAttrs } from "./file-schema";
 export { image } from "./image";
 export type { ImageAttrs } from "./image-schema";
-export { pasteMediaURL } from "./paste";
 export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./spec";
-export type {
-  MediaAlign,
-  MediaAttrs,
-  MediaWidth,
-} from "./schema";
+export type { MediaAlign, MediaAttrs, MediaWidth } from "./schema";
 export { uploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./upload";
-export { replaceMedia, retryMediaUpload, uploadMedia } from "./upload";
 export { mediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./upload";
 export { video } from "./video";
 export type { VideoAttrs } from "./video-schema";

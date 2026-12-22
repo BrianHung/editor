@@ -1,8 +1,9 @@
 // .
-import { EditorState } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
 import * as _editor_components_core from "@editor-components/core";
 import { Command, Extension, Facet } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
 declare class CompletionContext {
     readonly state: EditorState;
     readonly pos: number;
@@ -82,25 +83,21 @@ interface AutocompleteState {
     parent: CompletionOption | null;
     path: readonly number[];
 }
-interface AutocompleteOptions {
-    sources?: readonly CompletionSource[] | undefined;
-    activateOnTyping?: boolean | undefined;
-    closeOnBlur?: boolean | undefined;
-    submenuKeys?: boolean | undefined;
-}
 declare const openCompletion: Command;
 declare const openCompletionWith: (trigger: string) => Command;
-declare const closeCompletion: Command;
 declare function highlightCompletion(index: number): Command;
-declare const acceptCompletion: Command;
-declare const acceptCompletionAt: (index: number) => Command;
 interface CompletionListOptions {
     ifCurrent?: string | undefined;
     ownKeys?: boolean | undefined;
     label?: string | undefined;
     columns?: number | undefined;
 }
-declare const setCompletionList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => Command;
+interface AutocompleteOptions {
+    sources?: readonly CompletionSource[] | undefined;
+    activateOnTyping?: boolean | undefined;
+    closeOnBlur?: boolean | undefined;
+    submenuKeys?: boolean | undefined;
+}
 declare function autocompleteOf(state: EditorState): AutocompleteState | null;
 declare const completionSource: Facet<CompletionSource, readonly CompletionSource[]>;
 declare function autocompletion({ sources, ...options }?: AutocompleteOptions): Extension;
@@ -120,8 +117,13 @@ declare namespace autocompletion {
     var matchLabel: typeof matchLabel;
     var matchKeyword: typeof matchKeyword;
     var optionId: (id: string, list: Pick<AutocompleteState, "path">, index: number) => string;
+    var accept: prosemirror_state.Command;
+    var acceptAt: (index: number) => _editor_components_core.Command;
+    var close: prosemirror_state.Command;
+    var highlight: typeof highlightCompletion;
+    var setList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => _editor_components_core.Command;
 }
-export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, autocompletion, closeCompletion, completionSource, highlightCompletion, openCompletion, openCompletionWith, setCompletionList };
+export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, autocompleteOf, autocompletion, completionSource, openCompletion, openCompletionWith };
 
 // ./react
 import * as react from "react";

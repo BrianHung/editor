@@ -1,3 +1,4 @@
+import type { NodeSpec } from "prosemirror-model";
 import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugins, Prec, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -10,6 +11,20 @@ export interface PageTitleOptions {
   placeholder?: string | undefined;
 }
 
+// One object for every call, so adding the feature twice adds one spec.
+const titledDocSpecs = { doc: { content: "title block+" } };
+const titleSpecs = {
+  title: {
+    content: "text*",
+    marks: "",
+    defining: true,
+    // Never node-selected: Backspace below it would select it and the next one erase it.
+    selectable: false,
+    parseDOM: [{ tag: "h1[data-node=title]", priority: 60 }],
+    toDOM: () => ["h1", { "data-node": "title" }, 0],
+  },
+} satisfies Record<string, NodeSpec>;
+
 /**
  * A title as the page's first node: the `doc` holds `title block+`, so every page has one, and it
  * is text without marks, written `<h1 data-node="title">`. Enter in it starts the text below; it has no
@@ -19,18 +34,8 @@ export interface PageTitleOptions {
 export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
   return union(
     // Above doc(): the first definition of a name wins.
-    Prec.high(nodeSpecs.of({ doc: { content: "title block+" } })),
-    nodeSpecs.of({
-      title: {
-        content: "text*",
-        marks: "",
-        defining: true,
-        // Never node-selected: Backspace below it would select it and the next one erase it.
-        selectable: false,
-        parseDOM: [{ tag: "h1[data-node=title]", priority: 60 }],
-        toDOM: () => ["h1", { "data-node": "title" }, 0],
-      },
-    }),
+    Prec.high(nodeSpecs.of(titledDocSpecs)),
+    nodeSpecs.of(titleSpecs),
     Prec.high(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1)))),
     plugins.of(
       new Plugin({

@@ -1,15 +1,7 @@
 import type { Filled } from "@editor-components/core";
 import { editorError, isDOMElement } from "@editor-components/core/internal";
 
-import {
-  closeDatePicker,
-  type DateChange,
-  type DatePicker,
-  type DateValue,
-  datePickerOf,
-  mentionLocaleOf,
-  setMentionDate,
-} from "@editor-components/mentions/dates";
+import { dateMentions, type DateChange, type DatePicker, type DateValue, datePickerOf, mentionLocaleOf } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef } from "react";
@@ -22,9 +14,9 @@ export interface UseDatePicker {
   value: Filled<DateValue> | null;
   /** The locale to write days in, from `dateMentions({ locale })`; undefined for the runtime's. */
   locale: Intl.LocalesArgument;
-  /** Point it at another date (`setMentionDate`) and close the picker, focus back in the text. */
+  /** Point it at another date (`dateMentions.setDate`) and close the picker, focus back in the text. */
   setDate: (date: string | DateValue) => void;
-  /** Change it and keep the picker open (`setMentionDate` with a `DateChange`): days, a time, an end, times, a format, a time zone. */
+  /** Change it and keep the picker open (`dateMentions.setDate` with a `DateChange`): days, a time, an end, times, a format, a time zone. */
   change: (change: DateChange) => void;
   /** Close it. The text gets focus back unless `focus` is false (a click went elsewhere). */
   close: (options?: CloseOptions) => void;
@@ -63,7 +55,7 @@ export function useDatePicker(): UseDatePicker {
 
   const close = useCallback(
     ({ focus = true }: CloseOptions = {}) => {
-      if (!view || !closeDatePicker(view.state, view.dispatch)) return;
+      if (!view || !dateMentions.closePicker(view.state, view.dispatch)) return;
       if (focus) view.focus();
     },
     [view],
@@ -71,14 +63,14 @@ export function useDatePicker(): UseDatePicker {
   const setDate = useCallback(
     (date: string | DateValue) => {
       if (!view || pos === null) return;
-      setMentionDate(date, pos)(view.state, view.dispatch);
+      dateMentions.setDate(date, pos)(view.state, view.dispatch);
       close();
     },
     [view, pos, close],
   );
   const change = useCallback(
     (change: DateChange) => {
-      if (view && pos !== null) setMentionDate(change, pos)(view.state, view.dispatch);
+      if (view && pos !== null) dateMentions.setDate(change, pos)(view.state, view.dispatch);
     },
     [view, pos],
   );

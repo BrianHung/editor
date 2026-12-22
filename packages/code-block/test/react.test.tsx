@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { undo } from "@editor-components/core";
-import { toggleCodeCaptionAt } from "@editor-components/code-block";
+import { codeBlock as codeBlockCommands } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { afterEach, expect, test } from "vitest";
@@ -66,7 +66,7 @@ test("a caption renders as figcaption with a placeholder", async () => {
   // a caption is the figure's figcaption, with a placeholder while empty, and the header's toggle goes to it
   await mount('<pre data-language="ts"><code>a</code></pre>');
   expect(document.querySelector("figcaption")).toBeNull();
-  await act(async () => void toggleCodeCaptionAt(0)(view.state, view.dispatch));
+  await act(async () => void codeBlockCommands.toggleCaptionAt(0)(view.state, view.dispatch));
   const caption = document.querySelector("figure[data-node=code_figure] > figcaption");
   expect(caption?.getAttribute("data-placeholder")).toBe("Write a caption…");
   // Its text is editable in place: the figcaption is the node's content, not a leaf.
@@ -174,5 +174,5 @@ test("the views draw a block without captions", async () => {
   );
   await act(async () => {});
   expect(container.querySelector("[data-slot=code-header]")).toBeTruthy();
-  expect(toggleCodeCaptionAt(0)(view.state, view.dispatch)).toBe(false);
+  expect(codeBlockCommands.toggleCaptionAt(0)(view.state, view.dispatch)).toBe(false);
 });

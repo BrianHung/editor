@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { closeMath, math, insertMathBlock, insertMathInline, openMathAt, setMathSource } from "../src";
+import { closeMath, math, insertMathInline } from "../src";
 
 const extension = union(basicSetup(), math());
 const builders = tagged(extension);
@@ -29,25 +29,25 @@ describe("insertMathInline", () => {
 });
 
 describe("insertMathBlock", () => {
-  test("takes an empty line's place, selected", () => apply(extension, doc(p("Intro"), p("<a>")), insertMathBlock, doc(p("Intro"), "<a>", block())));
+  test("takes an empty line's place, selected", () => apply(extension, doc(p("Intro"), p("<a>")), math.insertBlock, doc(p("Intro"), "<a>", block())));
 
   test("goes after the line the selection ends in", () =>
-    apply(extension, doc(p("on<a>e"), p("two")), insertMathBlock, doc(p("one"), "<a>", block(), p("two"))));
+    apply(extension, doc(p("on<a>e"), p("two")), math.insertBlock, doc(p("one"), "<a>", block(), p("two"))));
 });
 
 describe("open equations", () => {
-  test("openMathAt fails where there is no equation", () => apply(extension, doc(p("x<a>")), openMathAt(1), null));
+  test("openMathAt fails where there is no equation", () => apply(extension, doc(p("x<a>")), math.openAt(1), null));
 
   test("closeMath and setMathSource fail with no equation open", () => {
     apply(extension, doc(p("a", mathInline("x"), "<a>")), closeMath, null);
-    apply(extension, doc(p("a", mathInline("x"), "<a>")), setMathSource("y"), null);
+    apply(extension, doc(p("a", mathInline("x"), "<a>")), math.setSource("y"), null);
   });
 
   test("setMathSource fails on the source the equation has", () => {
     let state = stateOf(extension, doc(p("a", mathInline("x"), "<a>")));
-    openMathAt(2)(state, (tr) => (state = state.apply(tr)));
-    expect(setMathSource("x")(state, () => expect.unreachable())).toBe(false);
-    expect(setMathSource("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    math.openAt(2)(state, (tr) => (state = state.apply(tr)));
+    expect(math.setSource("x")(state, () => expect.unreachable())).toBe(false);
+    expect(math.setSource("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.child(0).child(1).textContent).toBe("y");
   });
 });

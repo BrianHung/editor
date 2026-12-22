@@ -1,6 +1,6 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { useRender } from "@base-ui/react/use-render";
-import { type Command, isActive, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
+import { type Command, isActive, mode, toggleBlockType, toggleMark } from "@editor-components/core";
 import { isDOMElement } from "@editor-components/core/internal";
 import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
@@ -89,7 +89,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const inToolbar = useContext(InToolbar);
   // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
   const runs = useEditorState(
-    useCallback((state: EditorState) => !command || ((keepsDocument || isEditable(state)) && (enabled ?? command)(state)), [command, enabled, keepsDocument]),
+    useCallback(
+      (state: EditorState) => !command || ((keepsDocument || mode.isEditable(state)) && (enabled ?? command)(state)),
+      [command, enabled, keepsDocument],
+    ),
   );
   const disabled = !!off || !runs;
   const own = {

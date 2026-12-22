@@ -19,10 +19,10 @@ export function textDirection(view: EditorView): Direction {
 }
 
 /**
- * The direction of the line at `pos`, as CodeMirror's `view.textDirectionAt`: a block with a `dir`
+ * The direction of the line at `pos`, `textDirection.at(view, pos)`, as CodeMirror's `view.textDirectionAt`: a block with a `dir`
  * of its own, in an editor that runs the other way, gives its own.
  */
-export function textDirectionAt(view: EditorView, pos: number): Direction {
+function textDirectionAt(view: EditorView, pos: number): Direction {
   const { node } = view.domAtPos(pos);
   const element = isDOMElement(node) ? node : node.parentElement;
   return element ? directionOf(element) : textDirection(view);
@@ -40,3 +40,5 @@ export function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection
   if (dir === "up" || dir === "down") return dir === "down";
   return (dir === "right") !== (!!view && textDirectionAt(view, pos) === "rtl");
 }
+
+textDirection.at = textDirectionAt;

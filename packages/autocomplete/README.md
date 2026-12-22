@@ -74,9 +74,9 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `autocompletion.keys.pick.keys(["Mod-Enter"])`, or take it off with `.keys([])`, and its key goes on to the editor; `Command.keysOf(state, autocompletion.keys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
 
-A list laid out as a grid, such as emoji twelve to a row, says how many options a row holds (`Autocomplete.List`'s `columns`, or `setCompletionList(id, { columns: 12 })`), and the keys above move through it: ↑ ↓ a row, stopping at the edges, ← → an option. It is then a `grid`, as the APG's grid popup of a combobox: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
+A list laid out as a grid, such as emoji twelve to a row, says how many options a row holds (`Autocomplete.List`'s `columns`, or `autocompletion.setList(id, { columns: 12 })`), and the keys above move through it: ↑ ↓ a row, stopping at the edges, ← → an option. It is then a `grid`, as the APG's grid popup of a combobox: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
 
-A list that moves its own highlight, such as emoji-components' picker grid, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletionAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `autocompletion.optionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
+A list that moves its own highlight, such as emoji-components' picker grid, names itself with `autocompletion.setList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `autocompletion.acceptAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `autocompletion.optionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
 
 ## State
 
@@ -86,11 +86,11 @@ A list that moves its own highlight, such as emoji-components' picker grid, name
 |---|---|
 | `openCompletion` | Asks every source where the cursor is (⌃Space). |
 | `openCompletionWith(trigger)` | Types `trigger` first, after a space past a word, as one undo step: `openCompletionWith("/")` opens the `/` menu from a button, as typing `/` would. |
-| `closeCompletion` | Closes the list for the rest of the word (Escape). |
-| `acceptCompletion` | Picks the highlighted option. A completion whose `apply` is a function needs the view. |
-| `acceptCompletionAt(index)` | Picks the option at `index`, as a click does. |
-| `highlightCompletion(index)` | Highlights an option, as the pointer does. |
-| `setCompletionList(id, { ifCurrent?, ownKeys?, label? })` | Names the listbox on screen, or none (`null`), bringing back the one it was mounted over; with `ifCurrent`, the list of that name goes, wherever it is. `ownKeys` leaves the list its keys (above). `label` is its `aria-label`, which announcements say. `Autocomplete.List` does this for you, and `useCompletionList({ id, label?, ownKeys? })` from `/react` for a list of your own. |
+| `autocompletion.close` | Closes the list for the rest of the word (Escape). |
+| `autocompletion.accept` | Picks the highlighted option. A completion whose `apply` is a function needs the view. |
+| `autocompletion.acceptAt(index)` | Picks the option at `index`, as a click does. |
+| `autocompletion.highlight(index)` | Highlights an option, as the pointer does. |
+| `autocompletion.setList(id, { ifCurrent?, ownKeys?, label? })` | Names the listbox on screen, or none (`null`), bringing back the one it was mounted over; with `ifCurrent`, the list of that name goes, wherever it is. `ownKeys` leaves the list its keys (above). `label` is its `aria-label`, which announcements say. `Autocomplete.List` does this for you, and `useCompletionList({ id, label?, ownKeys? })` from `/react` for a list of your own. |
 
 While a named listbox is open, the text has `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. It stays a `textbox`: it never takes `aria-expanded` or `aria-haspopup`, which a textbox doesn't allow, and its role never changes under the caret.
 
@@ -143,5 +143,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `autocompletion.keys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `autocompletion.optionId`, `autocompleteOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `autocompletion.keys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompleteOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
 | `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

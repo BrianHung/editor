@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
-import { createState, type Extension, union } from "@editor-components/core";
+import { createState, type Extension, requestMeasure, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { image, useImageToolbar } from "@editor-components/media/react";
 import { copyOf } from "@editor-components/message";
@@ -81,6 +81,7 @@ test("toc: going to a heading in the frame scrolls it to the top", () => {
   win.scrollBy = scroll;
   view.focus();
   expect(scrollToHeading(headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
+  requestMeasure.flush(view);
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
 });
 

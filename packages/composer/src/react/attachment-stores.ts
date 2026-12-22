@@ -1,4 +1,4 @@
-import { type Attachment, type AttachmentFile, attachmentFilesOf, uploadProgressOf } from "@editor-components/composer";
+import { type Attachment, type AttachmentFile, composer } from "@editor-components/composer";
 import { useEditorView } from "@editor-components/react";
 import { useSyncExternalStore } from "react";
 
@@ -7,7 +7,7 @@ const noSubscribe = () => () => {};
 /** The file the view holds for `attachment`: its preview and text, which come after it does. */
 export function useAttachmentFile(attachment: Attachment): AttachmentFile | null {
   const view = useEditorView();
-  const files = view && attachmentFilesOf(view);
+  const files = view && composer.attachmentFilesOf(view);
   return useSyncExternalStore(
     files?.subscribe ?? noSubscribe,
     () => files?.get(attachment.id) ?? null,
@@ -23,11 +23,11 @@ export function nameOf(attachment: Attachment, text: string | null | undefined):
 
 /**
  * How far `attachment`'s upload has got, 0 to 1, or null until it says. It reads the composer's
- * progress store beside the view (`uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
+ * progress store beside the view (`composer.uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
  */
 export function useAttachmentProgress(attachment: Attachment): number | null {
   const view = useEditorView();
-  const store = view ? uploadProgressOf(view) : null;
+  const store = view ? composer.uploadProgressOf(view) : null;
   return useSyncExternalStore(
     store?.subscribe ?? noSubscribe,
     () => store?.get(attachment.id) ?? null,

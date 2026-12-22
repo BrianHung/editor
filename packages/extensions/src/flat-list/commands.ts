@@ -62,28 +62,28 @@ function strictTo(state: EditorState): { strict: true; to?: number } {
 export const indentList: Command = withFlatList(keepingPlainItems((state, dispatch, view) => createIndentListCommand(strictTo(state))(state, dispatch, view)));
 const dedent: Command = (state, dispatch, view) => createDedentListCommand(strictTo(state))(state, dispatch, view);
 /**
- * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
- * its list by Backspace, or by Enter when empty. A plain item left with only its line is that line.
+ * Move the selected items one level out (Shift+Tab). An item at the top declines, leaving the key to
+ * what is bound after it (`blockKeys` keeps focus in the editor): it leaves its list by Backspace,
+ * or by Enter when empty. A plain item left with only its line is that line.
  */
 export const outdentList: Command = withFlatList((state, dispatch, view) => {
-  const { $from } = state.selection;
+  const { $from, $to } = state.selection;
   let depth = $from.depth;
   while (depth > 0 && !isListNode($from.node(depth))) depth--;
   // At the top of its lists, in the page or in a quote, callout or cell.
-  if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
+  if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return false;
   const split = splitOut(state);
   if (split) {
     dispatch?.(unwrapBare(split).scrollIntoView());
     return true;
   }
-  // prosemirror-flat-list's dedent throws on some items holding a code figure ("Content does not
-  // fit in gap"), though asked it says yes: it is run to answer, and an edit it can't make is none.
+  // prosemirror-flat-list's dedent moves the blocks after the selection's into a list of their own,
+  // which a node of fixed parts (a code figure's caption) can't hold: there, nothing moves out.
+  const range = $from.blockRange($to);
+  const list = state.schema.nodes.list;
+  if (!range || !list || (!isListNode(range.parent) && !range.parent.canReplaceWith(range.startIndex, range.endIndex, list))) return false;
   let tr: Transaction | undefined;
-  try {
-    if (!dedent(state, (made) => (tr = made), view)) return false;
-  } catch {
-    return false;
-  }
+  if (!dedent(state, (made) => (tr = made), view)) return false;
   if (tr) dispatch?.(unwrapBare(tr));
   return true;
 });

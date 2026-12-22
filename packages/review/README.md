@@ -14,7 +14,7 @@ npm install @editor-components/review
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
-import { review, showReview } from "@editor-components/review";
+import { review } from "@editor-components/review";
 import { useReview } from "@editor-components/review/react";
 
 const extension = union(basicSetup(), review());
@@ -23,7 +23,7 @@ function ReviewBar({ earlier }: { earlier: string }) {
   const run = useCommand();
   const { active, changes, current, next, previous, accept, reject, acceptAll, rejectAll } = useReview();
   // Compare the document with an earlier version: a node, its JSON, or HTML.
-  if (!active) return <button type="button" onClick={() => run(showReview(earlier))}>Review changes</button>;
+  if (!active) return <button type="button" onClick={() => run(review.show(earlier))}>Review changes</button>;
   return (
     <div role="toolbar" aria-label="Review">
       <span>{changes.length} changes</span>
@@ -49,7 +49,7 @@ export function Page({ earlier }: { earlier: string }) {
 
 ## Comparing two documents
 
-`showReview(before)` compares the two documents' top-level blocks and shows each block that was inserted, deleted or changed, in document order.
+`review.show(before)` compares the two documents' top-level blocks and shows each block that was inserted, deleted or changed, in document order.
 
 - Blocks are aligned with Myers' diff, after skipping the blocks that are the same at the start and the end, so an edit in one block of a long document costs little.
 - Blocks with an `id` attribute (from `@editor-components/block-ids`, say) are matched by id. Blocks without one are matched by content, and a removed and an added block in the same place count as one changed block when they are of one type and share a word, or one of them is empty.
@@ -60,29 +60,29 @@ export function Page({ earlier }: { earlier: string }) {
 
 Changes come from two sources, and the package has one model for both:
 
-- **Suggestions**, recorded as they are made: in the `"suggest"` mode, and from code with `proposeEdit(command)`. `source: "suggestion"`.
-- **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
+- **Suggestions**, recorded as they are made: in the `"suggest"` mode, and from code with `suggestions.propose(command)`. `source: "suggestion"`.
+- **A review**, the current document compared block by block with an earlier one (`review.show(before)`). `source: "diff"`.
 
 ```ts
-import { setHeading } from "@editor-components/extensions/heading";
-import { acceptAllChanges, acceptChange, changesOf, proposeEdit, goToChange, rejectAllChanges, rejectChange, selectChange, undoAcceptChange } from "@editor-components/review";
+import { heading } from "@editor-components/extensions/heading";
+import { acceptAllChanges, acceptChange, changesOf, suggestions, goToChange, rejectAllChanges, rejectChange, selectChange, review } from "@editor-components/review";
 
 changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 acceptChange(id);
 rejectAllChanges;           // a command: rejectAllChanges(state, dispatch)
 goToChange(1);              // the next change; -1 the previous
-proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in any mode
+suggestions.propose(heading.set({ level: 2 })); // an agent's edit, as a suggestion, in any mode
 ```
 
 | API | Does |
 |---|---|
 | `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (text typed or pasted over, a reviewed block whose content changed) or `"format"` (a suggested mark, attribute or Turn into, which keeps the text). `from` and `to` are in the current document; a deleted block is a point where it was. |
 | `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
-| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `undoAcceptChange` takes it back, and so does ⌘Z (see below). |
+| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `review.undoAccept` takes it back, and so does ⌘Z (see below). |
 | `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
 | `selectChange(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
 | `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
-| `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits what the reader types, not what the app proposes, and a suggestion changes nothing until someone accepts it. For an agent's or an inline prompt's edit. Needs `suggestions`. |
+| `suggestions.propose(command)` | Runs `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits what the reader types, not what the app proposes, and a suggestion changes nothing until someone accepts it. For an agent's or an inline prompt's edit. Needs `suggestions`. |
 
 Accepting and rejecting suggestions, and rejecting a reviewed block, are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode.
 
@@ -90,13 +90,13 @@ Accepting a reviewed block moves the base, which is the review's own state, not 
 
 | API | Does |
 |---|---|
-| `undoAcceptChange` | Takes back the last accept of the review shown: its change shows again. |
-| `redoAcceptChange` | Accepts again what `undoAcceptChange` took back. An edit ends it, as an edit ends the document's redo. |
+| `review.undoAccept` | Takes back the last accept of the review shown: its change shows again. |
+| `review.redoAccept` | Accepts again what `review.undoAccept` took back. An edit ends it, as an edit ends the document's redo. |
 
-⌘Z (core's `undo`) goes to `undoAcceptChange` when an accept is next: right after accepting, after taking back an accept made right after the one before it, or once the document's own undo has brought it back to where it was when the accept was made (the same document, its history as deep). Otherwise it undoes the document's last edit, and goes on to the accepts once the document's history has nothing left. ⌘⇧Z goes to `redoAcceptChange` the same way. So edit, accept, edit undoes as the second edit, the accept, then the first edit, and redoes in the order it was made; an accept is never taken back ahead of an edit made after it, nor made again ahead of an edit undone before it, and undoing everything gives back the base the review began with. What this doesn't cover:
+⌘Z (core's `undo`) goes to `review.undoAccept` when an accept is next: right after accepting, after taking back an accept made right after the one before it, or once the document's own undo has brought it back to where it was when the accept was made (the same document, its history as deep). Otherwise it undoes the document's last edit, and goes on to the accepts once the document's history has nothing left. ⌘⇧Z goes to `review.redoAccept` the same way. So edit, accept, edit undoes as the second edit, the accept, then the first edit, and redoes in the order it was made; an accept is never taken back ahead of an edit made after it, nor made again ahead of an edit undone before it, and undoing everything gives back the base the review began with. What this doesn't cover:
 
 - Showing a new review, or hiding it, starts the history of accepts again: what was accepted in an earlier review isn't undone.
-- Taking an accept back (`undoAcceptChange`), then accepting again, means the accept taken back can no longer be made again (`redoAcceptChange`, ⌘⇧Z), as an edit ends the document's redo.
+- Taking an accept back (`review.undoAccept`), then accepting again, means the accept taken back can no longer be made again (`review.redoAccept`, ⌘⇧Z), as an edit ends the document's redo.
 - The place an accept was made is the document and the history's depth. Past the history's limit (`history`'s `depth`, 200 events by default) the oldest events are dropped and the depth falls, so edits that come back to the same document at the same depth can, rarely, put ⌘Z on an accept ahead of them.
 - An accept doesn't end the document's redo, as prosemirror-history has no way to: ⌘⇧Z after an accept can still redo an edit undone before it.
 - The review reads the document's history only through `undoDepth` and `redoDepth`, in its commands, so the order of the plugins doesn't matter. Another peer's edit moves the document away from where an accept was made, so ⌘Z then reaches that accept only once the document's history is done. With another history (y-prosemirror's), which these read as empty, ⌘Z takes back accepts before edits.
@@ -107,7 +107,7 @@ Accepting a removed block that is the base's only block leaves the base an empty
 
 ## The review
 
-`review()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview` stops it.
+`review()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `review.show(before)` starts it, with the base as a node, its JSON or HTML; `review.hide` stops it.
 
 | Shown | As |
 |---|---|
@@ -126,7 +126,7 @@ An edit diffs again only the top-level blocks it wrote (`changedRanges`), widene
 
 ## Suggestions
 
-`suggestions()` records suggestions in the `"suggest"` mode (`mode`, or `Editor.Root`'s `mode`), and makes `proposeEdit` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
+`suggestions()` records suggestions in the `"suggest"` mode (`mode`, or `Editor.Root`'s `mode`), and makes `suggestions.propose` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";

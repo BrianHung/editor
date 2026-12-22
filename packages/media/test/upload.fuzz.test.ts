@@ -8,18 +8,7 @@ import { type Node, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
-import {
-  file,
-  image,
-  uploadPresence,
-  type MediaUpload,
-  replaceMedia,
-  retryMediaUpload,
-  setMediaLink,
-  uploadMedia,
-  type UploadPresence,
-  type UploadPresenceEntry,
-} from "../src";
+import { file, image, uploadPresence, type MediaUpload, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
 import { mediaUploadAt } from "../src/upload";
 import { uploadsOf } from "../src/plugin";
 
@@ -109,7 +98,7 @@ async function execute(actions: Action[]) {
         refused = b > 0.8;
         view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pick(lines(view.state.doc), c)!)));
         locked = refused;
-        const done = uploadMedia(view, [file]);
+        const done = mediaBlock.upload(view, [file]);
         locked = false;
         if (refused)
           void done.then((taken) => {
@@ -120,7 +109,7 @@ async function execute(actions: Action[]) {
           });
       } else if (kind === "replace" && block) {
         const startedAt = linked;
-        void replaceMedia(view, file, block.pos).then((uploaded) => {
+        void mediaBlock.replace(view, file, block.pos).then((uploaded) => {
           if (uploaded && linked === startedAt && !blocksOf(view.state.doc).some(({ node }) => node.attrs.src === CDN + name))
             fail(`replacing with ${name} said it uploaded, but no block holds it`);
         });
@@ -151,11 +140,11 @@ async function execute(actions: Action[]) {
       } else if (kind === "mode") {
         editorMode = pick(MODES, a)!;
         setMode(editorMode)(view.state, view.dispatch);
-      } else if (kind === "retry" && block) void retryMediaUpload(view, block.pos);
+      } else if (kind === "retry" && block) void mediaBlock.retryUpload(view, block.pos);
       else if (kind === "link" && block?.node.type.name === "image") {
         linked++;
         // A mode that can't edit refuses the link's transaction, though the command applies.
-        if (setMediaLink(`${CDN}link${linked}.png`, { pos: block.pos })(view.state, view.dispatch) && editable()) {
+        if (mediaBlock.setLink(`${CDN}link${linked}.png`, { pos: block.pos })(view.state, view.dispatch) && editable()) {
           const node = view.state.doc.nodeAt(block.pos);
           if (node?.attrs.upload != null || node?.attrs.uploadName != null) fail("a link given for an uploading block left its upload's marker");
         }
@@ -210,9 +199,9 @@ test("a second successful replacement undoes in one step", async () => {
   const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
   view.dispatch(history.isolate(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
-  void replaceMedia(view, pdf("first.pdf"), 0);
+  void mediaBlock.replace(view, pdf("first.pdf"), 0);
   await vi.advanceTimersByTimeAsync(16);
-  const second = replaceMedia(view, pdf("second.pdf"), 0);
+  const second = mediaBlock.replace(view, pdf("second.pdf"), 0);
   await vi.advanceTimersByTimeAsync(16);
   finishes[1]!(`${CDN}second.pdf`);
   expect(await second).toBe(true);

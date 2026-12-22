@@ -2,10 +2,9 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { setFindQuery, openFind } from "@editor-components/find";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { find, replaceAllMatches } from "../src";
+import { find } from "../src";
 import { Find, useFind } from "../src/react";
 
 afterEach(cleanup);
@@ -29,9 +28,9 @@ test("a read-only mode disables Replace and Replace all", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void openFind(view.state, view.dispatch));
-  await act(async () => void setFindQuery("tea")(view.state, view.dispatch));
-  expect(replaceAllMatches(view.state)).toBe(false);
+  await act(async () => void find.open(view.state, view.dispatch));
+  await act(async () => void find.setQuery("tea")(view.state, view.dispatch));
+  expect(find.replaceAll(view.state)).toBe(false);
   expect(screen.getByRole("button", { name: "Replace all" }).hasAttribute("data-disabled")).toBe(true);
   expect(screen.getByRole("button", { name: "Replace" }).hasAttribute("data-disabled")).toBe(true);
 });

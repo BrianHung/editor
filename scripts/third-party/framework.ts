@@ -2,7 +2,7 @@
 // `nodeComponents` takes its components and `resolveExtension` hands them back as that.
 import type { Mark, Node } from "prosemirror-model";
 
-declare module "@editor-components/core" {
+declare module "@editor-components/core/binding" {
   interface ComponentTypes {
     node: (node: Node, ownerDocument: Document) => HTMLElement;
     mark: (mark: Mark, ownerDocument: Document) => HTMLElement;

@@ -34,7 +34,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | Pasting or dropping files | Each goes in at once, in the order given, as the block that takes it, and uploads |
 | Pasting an image's or a video's address on an empty line | That block, with the address as its source |
 | Pasting HTML | `<figure>` and an `<img>` alone in its paragraph as image blocks; an `<img>` among words inline; `<video>` as a video |
-| `insertMedia("image")`, `insertMedia("video")`, `insertMedia("file")` | An empty block, selected, with its picker open |
+| `mediaBlock.insert("image")`, `mediaBlock.insert("video")`, `mediaBlock.insert("file")` | An empty block, selected, with its picker open |
 | A video site's link in a video's picker | An embed, when a provider given to `embed({ providers })` from `@editor-components/embed` takes it |
 | An arrow key from the line beside a block | Selects the block |
 | Enter on a selected block, or in its caption | A new line below it |
@@ -42,7 +42,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | ⌘⌥M | From the block to its caption, and from the caption back to the block |
 | Escape | Closes the picker |
 
-The keys are a keymap at `Prec.high`, so one above it rebinds them: `Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }))`.
+The keys are a keymap at `Prec.high`, so one above it rebinds them: `Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption }))`.
 
 ## Nodes
 
@@ -128,10 +128,10 @@ Without an `uploadPresence`, the editor takes itself as the only one writing: a 
 | The block is deleted or undone, or the editor closes | The upload's `signal` aborts, and it stops at once even if the app's upload ignores the signal |
 | Redo (here, or the binding's own, as y-prosemirror's) brings back a block still uploading | It uploads the same file again |
 | Redo brings back a block whose upload finished | It comes back with its address |
-| The upload fails | A block it put in stays marked, and presence says it failed: Retry (`retryMediaUpload(view, pos?)`) on the peer with the file, Remove on the others. A block whose source it was replacing gets back what it had |
+| The upload fails | A block it put in stays marked, and presence says it failed: Retry (`mediaBlock.retryUpload(view, pos?)`) on the peer with the file, Remove on the others. A block whose source it was replacing gets back what it had |
 | The uploader goes away mid-upload | Other peers show "Upload didn't finish", with Remove |
 | The page closes or reloads mid-upload | Its block shows "Upload didn't finish", with Remove, there and everywhere else |
-| A file replaces a block's source (`replaceMedia(view, file, pos?)`) | The new source and the file's attributes are one undo step |
+| A file replaces a block's source (`mediaBlock.replace(view, file, pos?)`) | The new source and the file's attributes are one undo step |
 | The editor is in the comment or view mode | Nothing uploads |
 
 `useMediaBlock()` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
@@ -187,7 +187,7 @@ A link pasted alone on an empty line goes, in order:
 2. To the first kind whose `pasteLink` takes it: it becomes an embed, or a link a menu offers to turn into one.
 3. To the text, as a link pasted anywhere else does.
 
-`pasteMediaURL(view, url)` runs these steps, and `mediaBlock.isSafeSrc(src, kind?)` says whether a block may load an address.
+`mediaBlock.pasteURL(view, url)` runs these steps, and `mediaBlock.isSafeSrc(src, kind?)` says whether a block may load an address.
 
 ## Commands
 
@@ -195,13 +195,13 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 | Command | Does |
 |---|---|
-| `insertMedia(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
-| `setMediaAttrs(attrs, { pos, name }?)`, `setMediaAlign(align, pos?)` | Changes its attributes (`SetMediaAttrsOptions`: `pos`, the selected block's by default, and `name`, which limits it to one kind of block). `setBlockWidth` from `@editor-components/extensions/block-width` sets `layout` |
-| `setMediaLink(url, { attrs, pos }?)` | Gives the block whose picker is open a link as its source, with other attributes (`SetMediaLinkOptions`: `attrs`, and `pos`, the open picker's block by default), or turns it into the kind that claims the link |
-| `editMediaCaption`, `editMediaCaptionAt(pos)`, `toggleMediaCaption` | Moves into the caption, or between it and the block |
-| `openMediaPicker`, `openMediaPickerAt(pos)`, `closeMediaPicker` | Opens and closes the picker |
-| `removeMedia`, `removeMediaAt(pos)` | Deletes the block |
-| `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `insertMedia`) |
+| `mediaBlock.insert(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
+| `mediaBlock.setAttrs(attrs, { pos, name }?)`, `mediaBlock.setAlign(align, pos?)` | Changes its attributes (`SetMediaAttrsOptions`: `pos`, the selected block's by default, and `name`, which limits it to one kind of block). `setBlockWidth` from `@editor-components/extensions/block-width` sets `layout` |
+| `mediaBlock.setLink(url, { attrs, pos }?)` | Gives the block whose picker is open a link as its source, with other attributes (`SetMediaLinkOptions`: `attrs`, and `pos`, the open picker's block by default), or turns it into the kind that claims the link |
+| `mediaBlock.editCaption`, `mediaBlock.editCaptionAt(pos)`, `mediaBlock.toggleCaption` | Moves into the caption, or between it and the block |
+| `mediaBlock.openPicker`, `mediaBlock.openPickerAt(pos)`, `mediaBlock.closePicker` | Opens and closes the picker |
+| `mediaBlock.remove`, `mediaBlock.removeAt(pos)` | Deletes the block |
+| `mediaBlock.upload(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `mediaBlock.insert`) |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
 `mediaBlock.attrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).

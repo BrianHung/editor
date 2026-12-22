@@ -1,4 +1,4 @@
-import { getText } from "@editor-components/core";
+import { textOf } from "@editor-components/core";
 import { useEditorState, useIsomorphicLayoutEffect } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -12,7 +12,7 @@ import { useState } from "react";
  */
 function spansLines(view: EditorView): boolean {
   const { doc } = view.state;
-  if (getText(doc, "\n").includes("\n") || doc.firstChild?.type !== doc.type.contentMatch.defaultType) return true;
+  if (textOf(doc, "\n").includes("\n") || doc.firstChild?.type !== doc.type.contentMatch.defaultType) return true;
   const style = view.dom.ownerDocument.defaultView?.getComputedStyle(view.dom);
   if (!style) return false;
   const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;

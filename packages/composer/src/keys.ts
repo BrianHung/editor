@@ -1,6 +1,6 @@
 import { Command, enter, type Extension, keymap, Prec, union } from "@editor-components/core";
 import { arrowIsForward } from "@editor-components/core/internal";
-import { continueOrLeaveList } from "@editor-components/extensions/list";
+import { list } from "@editor-components/extensions/list";
 import { cancel, editLast, intoTray, recallNext, recallPrevious, refuse, send, stop } from "./commands";
 import { key } from "./state";
 
@@ -9,7 +9,7 @@ import { key } from "./state";
  * arrows, below an open menu's.
  */
 
-/** Send the message, or tell `onRefused` why one of the `sendRule` holds it back; the Send button runs it too. */
+/** Send the message, or tell `onRefused` why one of the `composer.sendRule` holds it back; the Send button runs it too. */
 export const sendMessage = Command.define({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
@@ -78,4 +78,4 @@ export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(
 
 export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
-export const continueListOnSend = (): Extension => union(sendMessage.keyHandler(continueOrLeaveList), newLine.handler(continueOrLeaveList));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler(list.continueOrLeave), newLine.handler(list.continueOrLeave));

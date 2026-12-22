@@ -1,4 +1,4 @@
-import { Effect, type Extension, Facet, facetValue, isEditable, mode } from "@editor-components/core";
+import { Effect, type Extension, Facet, facetValue, mode } from "@editor-components/core";
 import { editorError, mapPosOrNull, randomId, skipHistory } from "@editor-components/core/internal";
 
 import type { Node } from "prosemirror-model";
@@ -305,7 +305,8 @@ export class Uploads {
   private waiting = new Map<string, ((uploaded: boolean) => void)[]>();
   private said = nothingSaid();
   private urgent = false;
-  private frame = false;
+  /** The frame progress waits for, or 0 for the task after this one where there are no frames; null while none waits. */
+  private frame: number | null = null;
   /** This peer's uploads as presence last had them, those over here still listed a while, and what went out. */
   private current = new Map<string, UploadPresenceStatus>();
   private leaving = new Map<string, { status: UploadPresenceStatus; timer: ReturnType<typeof setTimeout> }>();
@@ -360,16 +361,19 @@ export class Uploads {
     if (urgent && !this.urgent) {
       this.urgent = true;
       queueMicrotask(() => this.flush());
-    } else if (!urgent && !this.frame) {
-      this.frame = true;
+    } else if (!urgent && this.frame === null) {
       const win = this.view.dom.ownerDocument.defaultView;
-      if (win) win.requestAnimationFrame(() => this.flush());
-      else queueMicrotask(() => this.flush());
+      if (win) this.frame = win.requestAnimationFrame(() => this.flush());
+      else {
+        this.frame = 0;
+        queueMicrotask(() => this.flush());
+      }
     }
   }
 
   private flush() {
-    this.urgent = this.frame = false;
+    this.urgent = false;
+    this.frame = null;
     const said = this.said;
     this.said = nothingSaid();
     const { view } = this;
@@ -476,6 +480,8 @@ export class Uploads {
     for (const id of [...this.waiting.keys()]) this.answer(id, false);
     for (const { timer } of this.leaving.values()) clearTimeout(timer);
     this.leaving.clear();
+    if (this.frame) this.view.dom.ownerDocument.defaultView?.cancelAnimationFrame(this.frame);
+    this.frame = null;
     this.current.clear();
     if (this.sent !== "[]") presence?.publish([]);
     this.sent = "[]";
@@ -608,7 +614,7 @@ export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState
  * Upload files and put each in as the media block that takes it (an image file as an image, a
  * video as a video, any other file as a file block), one after another in the order given, where
  * they were dropped or pasted (`pos`), or at the selection, in place of the empty line the cursor is
- * on as `insertMedia` puts a block. Each block goes in at once and shows its file while it uploads; other
+ * on as `mediaBlock.insert` puts a block. Each block goes in at once and shows its file while it uploads; other
  * peers see it uploading. A file no block takes is left out. Resolves when every upload has
  * finished, with whether any file was taken.
  */
@@ -620,7 +626,7 @@ export async function uploadMedia(
   const { state } = view;
   // Asked first, so no preview's object URL is made for uploads that can't run.
   const uploads = uploadsOf(view);
-  if (!mediaKey.getState(state) || !uploads || !isEditable(state)) return false;
+  if (!mediaKey.getState(state) || !uploads || !mode.isEditable(state)) return false;
   const tr = state.tr;
   const started: Upload[] = [];
   const taken = new Map<string, File>();
@@ -677,10 +683,10 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   return replaceMediaWith(view, file, pos);
 }
 
-/** `replaceMedia`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
+/** `mediaBlock.replace`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
 export function replaceMediaWith(view: EditorView, file: File, pos?: number, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const block = blockAt(view.state, pos);
-  if (!block || !mediaKey.getState(view.state) || !isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
+  if (!block || !mediaKey.getState(view.state) || !mode.isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
   const { node, spec } = block;
   const given = Object.fromEntries(Object.entries(attrs).filter(([name, value]) => name in node.attrs && value !== undefined));
   const fileAttrs = { ...spec.fileAttrs?.(file), ...given };
@@ -710,7 +716,7 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const block = blockAt(view.state, pos);
   const failed = block && uploadOf(view.state, block.pos);
   const uploads = uploadsOf(view);
-  if (!block || !failed?.failed || !uploads || !isEditable(view.state)) return Promise.resolve(false);
+  if (!block || !failed?.failed || !uploads || !mode.isEditable(view.state)) return Promise.resolve(false);
   const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before

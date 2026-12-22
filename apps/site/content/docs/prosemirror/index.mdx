@@ -14,14 +14,14 @@ import { union } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension } from "@editor-components/core/binding";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { basicSetup } from "@editor-components/basic";
-import { table, insertTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 
 const { schema, plugins } = resolveExtension(union(basicSetup(), table()));
 const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }), dispatchTransaction });
 
-insertTable({ rows: 2, columns: 2 })(view.state, view.dispatch);
+table.insert({ rows: 2, columns: 2 })(view.state, view.dispatch);
 toggleBold(view.state, view.dispatch);
 ```
 

@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { type MathEditMode, mathEditingOf, openMathAt } from "../src";
+import { type MathEditMode, math as mathCommands } from "../src";
 import { math, MathEditor, useMathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
 
@@ -83,14 +83,14 @@ test("with block equations only, inline HTML is text", async () => {
   expect(document.querySelector("[data-node=math_inline]")).toBeNull();
   const block = document.querySelector("[data-node=math_block]")!;
   expect(part(block, "render").querySelector(".katex-mathml annotation")?.textContent).toBe("x^2");
-  await run(openMathAt(view.state.doc.firstChild!.nodeSize));
+  await run(mathCommands.openAt(view.state.doc.firstChild!.nodeSize));
   expect(screen.getByRole("dialog", { name: "Block equation" })).toBeTruthy();
 });
 
 test("the popover edits, previews and closes on Enter", async () => {
   // in a popover, typing edits the source and previews it; invalid TeX says so; Enter closes with the cursor after
   await mount("<p>a <span data-node='math_inline'>x</span>b</p>");
-  await run(openMathAt(3));
+  await run(mathCommands.openAt(3));
   expect(inline().getAttribute("data-editing")).toBe("popover");
   expect(input().value).toBe("x");
   await act(async () => void fireEvent.change(input(), { target: { value: "\\frac{" } }));
@@ -108,7 +108,7 @@ test("the popover edits, previews and closes on Enter", async () => {
 
 test("a peer edit shows without moving the field's cursor", async () => {
   await mount("<p><span data-node='math_inline'>ab</span></p>");
-  await run(openMathAt(1, { select: "end" }));
+  await run(mathCommands.openAt(1, { select: "end" }));
   input().setSelectionRange(1, 1);
   // Another peer types before it, in the same equation.
   await act(async () => void view.dispatch(Effect.add(view.state.tr.insertText("x", 2), remoteEffect.of(true))));
@@ -119,13 +119,13 @@ test("a peer edit shows without moving the field's cursor", async () => {
 test("in place, the source shows with a block's preview", async () => {
   // in place, the open equation shows its source where it was, and a block its preview under it
   await mount("<p>a <span data-node='math_inline'>x</span></p><div data-node='math_block'>y^2</div>", "in-place");
-  await run(openMathAt(3, { select: "end" }));
+  await run(mathCommands.openAt(3, { select: "end" }));
   expect(inline().getAttribute("data-editing")).toBe("in-place");
   expect(part(inline(), "source").hidden).toBe(false);
   expect(part(inline(), "render").hidden).toBe(true);
   expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 9))));
-  expect(mathEditingOf(view.state)).toMatchObject({ block: true, latex: "y^2" });
+  expect(mathCommands.editingOf(view.state)).toMatchObject({ block: true, latex: "y^2" });
   const block = document.querySelector("[data-node=math_block]")!;
   expect(part(block, "source").hidden).toBe(false);
   expect(part(block, "render").hidden).toBe(false);
