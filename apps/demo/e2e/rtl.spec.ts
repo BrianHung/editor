@@ -34,7 +34,7 @@ test("RTL: ← leaves an inline equation forward, → enters it", async ({ page 
   await expect.poll(typed).toBe("א $xy$גב");
 });
 
-test("RTL: the block handle and slash menu sit on the right", async ({ page }) => {
+test("RTL: the block handle and slash menu sit on the right", { tag: "@landing" }, async ({ page }) => {
   // in right-to-left text, the block handle sits on the right and the slash menu opens from the right
   await page.goto("/?dir=rtl");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

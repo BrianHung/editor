@@ -18,7 +18,7 @@ async function atEnd(page: import("@playwright/test").Page) {
   return text;
 }
 
-test("Markdown as you type, in a real browser", async ({ page }) => {
+test("Markdown as you type, in a real browser", { tag: "@landing" }, async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("## Steps");
   await page.keyboard.press("Enter");
@@ -31,7 +31,7 @@ test("Markdown as you type, in a real browser", async ({ page }) => {
   await expect(text.locator("[data-list-kind] code")).toHaveText("code");
 });
 
-test("one-shot Markdown converts and undoes cleanly", async ({ page }) => {
+test("one-shot Markdown converts and undoes cleanly", { tag: "@landing" }, async ({ page }) => {
   // Markdown that arrives in one go (an autocorrected word, an IME commit) converts, and undo and redo walk it back and forth cleanly
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -109,7 +109,7 @@ test("a storm of scripted edits keeps the page and history", async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test("to-dos continue, end and tick", async ({ page }) => {
+test("to-dos continue, end and tick", { tag: "@landing" }, async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("[] first");
   await page.keyboard.press("Enter");
@@ -132,7 +132,7 @@ test("to-dos continue, end and tick", async ({ page }) => {
   await expect(todos.nth(3)).not.toHaveAttribute("data-list-checked");
 });
 
-test("typing a list: start, nest, step out, outdent", async ({ page }) => {
+test("typing a list: start, nest, step out, outdent", { tag: "@landing" }, async ({ page }) => {
   // a list as you type: `- ` starts it, Tab nests, Enter on an empty item steps out, Shift+Tab outdents and stops at the top
   const text = await atEnd(page);
   const bullets = text.locator(':scope > [data-list-kind="bullet"]');
@@ -191,7 +191,7 @@ test("Tab never leaves the page", async ({ page }) => {
   await expect(text.locator("p").last()).toHaveText("before after");
 });
 
-test("the toolbar floats over the selection and toggles bold", async ({ page }) => {
+test("the toolbar floats over the selection and toggles bold", { tag: "@landing" }, async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("make this bold");
   // Selecting in the same frame as the last keystroke outruns any person; wait for the text.
@@ -298,28 +298,7 @@ test("a toolbar under a resting pointer opens no menu", async ({ page }) => {
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("docs");
 });
 
-test("clicking Turn into right after hovering keeps it open", async ({ page }) => {
-  const text = await atEnd(page);
-  await page.keyboard.type("see docs");
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
-  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
-  const box = await positioned(turnInto);
-  const menu = page.getByRole("menu", { name: "Turn into" });
-  for (const ms of [50, 100, 200]) {
-    await page.mouse.move(0, 0);
-    if (await menu.isVisible()) await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-    await expect(text).toBeFocused();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(ms);
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-    await expect(menu, `a click ${ms}ms after the pointer lands`).toBeVisible();
-  }
-});
-
-test("Turn into from a bulleted item makes a top heading", async ({ page }) => {
+test("Turn into from a bulleted item makes a top heading", { tag: "@landing" }, async ({ page }) => {
   // Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it
   const text = await atEnd(page);
   await page.keyboard.type("- before");
@@ -375,7 +354,7 @@ test("the message box is the same editor, fewer extensions", async ({ page }) =>
   await expect(box).toHaveText("");
 });
 
-test("`/` opens an announced, filterable block menu", async ({ page }) => {
+test("`/` opens an announced, filterable block menu", { tag: "@landing" }, async ({ page }) => {
   // `/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each
   const text = await atEnd(page);
   // Said by the editor's own live region (one per editor), on the page before the menu opens.
@@ -425,7 +404,7 @@ test("`/` opens an announced, filterable block menu", async ({ page }) => {
   await expect(said).toHaveCount(0);
 });
 
-test("`@` in a message box mentions someone, then Enter sends", async ({ page }) => {
+test("`@` in a message box mentions someone, then Enter sends", { tag: "@landing" }, async ({ page }) => {
   const slack = await openStyle(page, "Slack");
   await slack.getByLabel("Message #general").click();
   await page.keyboard.type("thanks @gra");

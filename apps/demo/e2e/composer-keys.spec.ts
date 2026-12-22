@@ -78,7 +78,8 @@ const hosts: Host[] = [
 
 for (const host of hosts)
   test.describe(host.name, () => {
-    test("the send key sends; the new-line key starts a line", async ({ page }) => {
+    // Linear's ⌘Enter is a landing journey; Slack's Enter is in editing's `@` journey.
+    test("the send key sends; the new-line key starts a line", { tag: host.name === "Linear comment" ? "@landing" : [] }, async ({ page }) => {
       const { box, shown } = await host.open(page);
       await page.keyboard.type("first line");
       await page.keyboard.press(host.newLine);
@@ -89,6 +90,10 @@ for (const host of hosts)
       await page.keyboard.press(host.send);
       await expect(shown("second line")).toBeVisible();
     });
+
+    // Lists and an IME's Enter run on one host: every host composes the same key behaviours, whose
+    // own tests (packages/composer/test/composer.test.ts, ime-enter.test.ts) cover each.
+    if (host.name !== "Slack") return;
 
     test(host.lists ? "Enter in a list" : "- is text: no lists", async ({ page }) => {
       const { box, shown } = await host.open(page);

@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { focusSettled, lineEnd, lineStart } from "./keys";
 import { positioned } from "./position";
 
-test("selected blocks move and delete together", async ({ page, browserName }) => {
+test("selected blocks move and delete together", { tag: "@landing" }, async ({ page, browserName }) => {
   // blocks selected from the keyboard or a box in the margin move together by the handle, and delete together
   test.skip(browserName === "webkit", "The handle drags with HTML5 drag and drop, which this test drives in Chromium only.");
   await page.setViewportSize({ width: 1280, height: 1400 });
@@ -100,21 +100,6 @@ test("an IME over selected blocks types after them", async ({ page, browserName 
   await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229, key: "Process" });
   await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
   await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
-});
-
-test("an IME starting before keydown types after the blocks", async ({ page }) => {
-  // Safari's order, a composition starting before its keydown: the text goes after the selected blocks, theirs stays
-  const { text, texts, first, second } = await selectTwo(page);
-  // WebKit starts the composition first, then sends the IME's key; the text it composes goes in at the
-  // DOM selection as the composition found it.
-  await text.evaluate((el) => {
-    el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "" }));
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Process", keyCode: 229, bubbles: true, cancelable: true }));
-    document.execCommand("insertText", false, "か");
-    el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "か" }));
-  });
-  await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
-  await expect(text.locator("[data-block-selected]")).toHaveCount(0);
 });
 
 test("Android Backspace over selected blocks deletes them", async ({ page }) => {

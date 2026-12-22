@@ -9,7 +9,7 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("⌘K links, edits and removes links with a card", async ({ page }) => {
+test("⌘K links, edits and removes links with a card", { tag: "@landing" }, async ({ page }) => {
   // ⌘K links the selection; a cursor in the link shows no card, the pointer resting on it shows one; ⌘K there edits it, and an emptied field removes it
   const text = await atEnd(page);
   await page.keyboard.type("see docs");

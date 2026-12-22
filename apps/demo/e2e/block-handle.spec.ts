@@ -39,7 +39,7 @@ test("the handle follows the hovered block; its menu duplicates", async ({ page 
   await expect(text).toBeFocused();
 });
 
-test("a block dropped at either end goes first or last", async ({ page }) => {
+test("a block dropped at either end goes first or last", { tag: "@landing" }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1600 });
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

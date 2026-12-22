@@ -20,17 +20,28 @@ npm run dev         # the demo app: the styles, the gallery and an example per c
 ## Checks
 
 ```bash
-npm run check       # Biome: lint and format
-npm run typecheck   # TypeScript, every workspace
-npm test            # unit tests (Vitest)
-npm run build       # every package's dist, then the demo
-npm run test:e2e    # end-to-end tests in Chromium (Playwright)
-npm run check:pack  # after a build: what each package's tarball holds, its size, and publint
-npm run verify      # all of the above, plus the registry check: what CI runs
+npm run check           # Biome and the repo's own checks
+npm run typecheck       # TypeScript, every workspace alone
+npm test                # unit tests (Vitest), workspace by workspace
+npm run build           # every package's dist, then the demo
+npm run test:e2e        # the landing journeys in Chromium (Playwright, tests tagged @landing)
+npm run check:pack      # after a build: what each package's tarball holds, its size, and publint
+npm run verify          # the landing gate, about five minutes
+npm run verify:release  # everything: before a release, and nightly
 ```
 
-`npm run verify` has to pass before a pull request is merged. CI runs the same steps on every pull
-request.
+`npm run verify` has to pass before a pull request is merged. It runs, two lanes at a time and
+cheapest first: lint and the repo's checks, the types (incremental), the unit tests with each fuzz
+property at 50 seeds, the package build, `check:exports`, `check:pack`, one quickstart app
+installed with npm and type-checked, and the end-to-end journeys in Chromium. `npm run verify:release`
+adds every workspace's types alone, the fuzz at 1000 seeds, every end-to-end test in Chromium,
+WebKit and Firefox (the measured parity tests among them), the docs site's build and the whole
+install matrix (npm, pnpm and Bun). Run it before a release (docs/releasing.md), and nightly
+once a workflow does (none does yet). [docs/testing.md](docs/testing.md) says which test goes in which tier, and why.
+
+Package caches go to `EDITOR_CACHE_DIR`, or a `caches` folder beside the checkout when there is
+one, so a small system disk doesn't fill; Playwright's browsers go to `EDITOR_BROWSERS_DIR` when
+it is set (`scripts/caches.mjs` says why that isn't the default).
 
 `npm run check` also holds the packages to the API conventions
 ([docs/api-conventions.md](docs/api-conventions.md)):
@@ -55,7 +66,7 @@ and three editors through Yjs, Loro and Automerge, with edits, undo and redo, an
 back and delivered out of order; each undo takes back only its peer's text, and in the end every
 editor shows what its replica holds, the same as the others.
 
-`npm test` runs a few dozen fixed seeds of each. For a long run, and to replay a failure:
+`npm test` runs a few dozen fixed seeds of each, `npm run verify` 50 and `npm run verify:release` 1000. For a long run, and to replay a failure:
 
 ```bash
 npm run fuzz                      # 2000 seeds of each property

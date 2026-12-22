@@ -28,6 +28,8 @@
 // `--keep` leaves the apps in place and prints where; `--only <check>` runs one of them, and `--pm` and
 // `--template` (`npm,pnpm`, `vite`) narrow the registry's apps. The apps go
 // under the system's temporary folder (`TMPDIR`), and each goes once it has built.
+// `--quick`, the landing gate's, checks the Components app alone: npm, the page editor's items,
+// type-checked, in an app kept between runs. Package managers cache where scripts/caches.mjs says.
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,11 +37,15 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { unresolvable } from "./check-registry-versions.mjs";
 import { startRegistry } from "./local-registry.mjs";
+import { cacheEnv } from "./caches.mjs";
 import { publicPackages, publishedManifest, root } from "./manifest.mjs";
+
+Object.assign(process.env, cacheEnv());
 
 const keep = process.argv.includes("--keep");
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
-const only = option("--only");
+const quick = process.argv.includes("--quick");
+const only = quick ? "components" : option("--only");
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const shadcnBin = join(root, "node_modules/.bin/shadcn");
@@ -134,24 +140,56 @@ function layered(dir) {
     throw new Error(`${dir}: the CSS's layers are ${order.join(", ")}; the editor's must be after base and before utilities`);
 }
 
-const work = mkdtempSync(join(tmpdir(), "editor-install-"));
-const tidy = (dir) => keep || rmSync(dir, { recursive: true, force: true });
+// The quick check keeps its app between runs, in node_modules/.cache: only our packages, and the
+// lockfile that pins them, are installed afresh, as removing and reinstalling three hundred others
+// took most of its time. The full check starts from nothing.
+const quickWork = join(root, "node_modules/.cache/check-install-quick");
+if (quick)
+  for (const stale of ["packs", "components/package-lock.json", "components/node_modules/@editor-components"])
+    rmSync(join(quickWork, stale), { recursive: true, force: true });
+/** Ours the page editor's registry items (and the items they need) install, with each one's dependencies and peers. */
+function pageEditorPackages() {
+  const manifests = new Map(publicPackages().map(({ manifest }) => [manifest.name, publishedManifest(manifest)]));
+  const found = new Set();
+  const add = (name) => {
+    const manifest = manifests.get(name);
+    if (!manifest || found.has(name)) return;
+    found.add(name);
+    for (const dep of [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {})]) add(dep);
+  };
+  const seen = new Set();
+  const visit = (item) => {
+    if (seen.has(item)) return;
+    seen.add(item);
+    const { dependencies = [], registryDependencies = [] } = json(join(registry, `${item}.json`));
+    for (const dep of dependencies) add(dep.lastIndexOf("@") > 0 ? dep.slice(0, dep.lastIndexOf("@")) : dep);
+    for (const dep of registryDependencies) if (dep.startsWith("@editor/")) visit(dep.slice("@editor/".length));
+  };
+  visit("page-editor");
+  return found;
+}
+const work = quick ? (mkdirSync(quickWork, { recursive: true }), quickWork) : mkdtempSync(join(tmpdir(), "editor-install-"));
+const tidy = (dir) => keep || quick || rmSync(dir, { recursive: true, force: true });
 let server;
 try {
   // The tarballs, each packed with the manifest it is published with.
   const packs = join(work, "packs");
-  const packages = publicPackages().map(({ dir, manifest }) => {
-    const out = join(packs, manifest.name.split("/")[1]);
-    mkdirSync(out, { recursive: true });
-    const [packed] = JSON.parse(execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", out], { cwd: dir, encoding: "utf8" }));
-    execFileSync("tar", ["-xzf", join(out, packed.filename), "-C", out]);
-    const published = publishedManifest(manifest);
-    writeFileSync(join(out, "package/package.json"), `${JSON.stringify(published, null, 2)}\n`);
-    const [repacked] = JSON.parse(
-      execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", packs], { cwd: join(out, "package"), encoding: "utf8" }),
-    );
-    return { manifest: published, tarball: join(packs, repacked.filename) };
-  });
+  // The quick check packs only what its one app installs.
+  const packing = quick ? pageEditorPackages() : null;
+  const packages = publicPackages()
+    .filter(({ manifest }) => !packing || packing.has(manifest.name))
+    .map(({ dir, manifest }) => {
+      const out = join(packs, manifest.name.split("/")[1]);
+      mkdirSync(out, { recursive: true });
+      const [packed] = JSON.parse(execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", out], { cwd: dir, encoding: "utf8" }));
+      execFileSync("tar", ["-xzf", join(out, packed.filename), "-C", out]);
+      const published = publishedManifest(manifest);
+      writeFileSync(join(out, "package/package.json"), `${JSON.stringify(published, null, 2)}\n`);
+      const [repacked] = JSON.parse(
+        execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", packs], { cwd: join(out, "package"), encoding: "utf8" }),
+      );
+      return { manifest: published, tarball: join(packs, repacked.filename) };
+    });
   const version = packages[0].manifest.version;
   // The registry's JSON as the site serves it, at `/r/`.
   const served = (rest) => {
@@ -161,7 +199,7 @@ try {
   server = await startRegistry(packages, { files: { "/r/": served } });
   const npmRegistry = `${server.url}/`;
 
-  const missing = await unresolvable(server.url);
+  const missing = quick ? [] : await unresolvable(server.url);
   if (missing.length) throw new Error(`The registry's items depend on versions this release doesn't have:\n  ${missing.join("\n  ")}`);
 
   /** The environment every install runs in: the local registry, and the package manager that runs the CLI, as `pnpm dlx` would say. */
@@ -188,7 +226,8 @@ try {
     if (/ERESOLVE|Could not resolve dependency|Failed to install|ERR_PNPM|error: .*failed to resolve/i.test(stdout + stderr))
       throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
   }
-  const install = (dir, pm = "npm") => run(pm, ["install"], dir, pm);
+  // The quick check trusts the cache's metadata for what isn't ours; the full one asks, as a new app would.
+  const install = (dir, pm = "npm") => run(pm, ["install", ...(quick && pm === "npm" ? ["--prefer-offline"] : [])], dir, pm);
   const runScript = (dir, pm, script) => run(pm, ["run", script], dir, pm);
 
   const VITE_TAILWIND =
@@ -244,9 +283,10 @@ try {
     for (const [file, text] of Object.entries(files)) write(join(dir, file), text);
     return dir;
   }
+  // The quick check type-checks; the full one builds too.
   const build = async (dir) => {
     await run("npx", ["tsc", "-p", "."], dir);
-    await run("npx", ["vite", "build", "--logLevel", "error"], dir);
+    if (!quick) await run("npx", ["vite", "build", "--logLevel", "error"], dir);
   };
 
   /** components.json's `registries`, as the Installation page names them, at the local registry's `/r/`. */
@@ -300,7 +340,11 @@ try {
     writeFileSync(join(dir, "components.json"), `${JSON.stringify({ ...config, registries: registries() }, null, 2)}\n`);
     // pnpm runs only the build scripts it is allowed to; Next.js's and Tailwind's need theirs.
     if (pm === "pnpm")
-      writeFileSync(join(dir, "pnpm-workspace.yaml"), "allowBuilds:\n  esbuild: true\n  sharp: true\n  '@tailwindcss/oxide': true\n  unrs-resolver: true\n");
+      writeFileSync(
+        join(dir, "pnpm-workspace.yaml"),
+        (process.env.PNPM_STORE_DIR ? `storeDir: ${JSON.stringify(process.env.PNPM_STORE_DIR)}\n` : "") +
+          "allowBuilds:\n  esbuild: true\n  sharp: true\n  '@tailwindcss/oxide': true\n  unrs-resolver: true\n",
+      );
     return dir;
   }
 
@@ -384,7 +428,7 @@ try {
       });
       await install(dir);
       await build(dir);
-      layered(dir);
+      if (!quick) layered(dir);
       tidy(dir);
     },
 
@@ -463,9 +507,10 @@ try {
   };
   if (only && !(only in checks)) throw new Error(`--only: no check ${only}; one of ${Object.keys(checks).join(", ")}`);
   for (const [name, check] of Object.entries(checks)) if (!only || only === name) await check();
-  console.log(`\nThe documented quickstarts install from a registry of ${version}, type-check and build, with ${PACKAGE_MANAGERS.join(", ")}.`);
+  if (quick) console.log(`\nThe Components app installs ${version} with npm and type-checks.`);
+  else console.log(`\nThe documented quickstarts install from a registry of ${version}, type-check and build, with ${PACKAGE_MANAGERS.join(", ")}.`);
 } finally {
   await server?.close();
-  if (keep) console.log(`Left in ${work}`);
+  if (keep || quick) console.log(`Left in ${work}`);
   else rmSync(work, { recursive: true, force: true });
 }

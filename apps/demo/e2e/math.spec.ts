@@ -52,7 +52,7 @@ test.describe("typing dollar signs", () => {
     expect(errors).toEqual([]);
   });
 
-  test("$x$ is inline math; prices and code stay text", async ({ page }) => {
+  test("$x$ is inline math; prices and code stay text", { tag: "@landing" }, async ({ page }) => {
     // $x$ is inline math; prices, escaped dollars and code stay text; Backspace takes a conversion back
     const { editor } = await open(page, "popover");
     const line = await newLine(page, editor);
@@ -68,7 +68,8 @@ test.describe("typing dollar signs", () => {
     await expect(line).toHaveText("It costs $5 and $10, \\$x$ or $y$ and $z$!");
   });
 
-  for (const key of ["Space", "Enter"]) {
+  // Enter only: `$$ ` with a space is the first half of the same test.
+  for (const key of ["Enter"]) {
     test(`$$ and ${key} on an empty line make a block equation`, async ({ page }) => {
       // $$ and ${key} on an empty line make a block equation, open; Backspace right after takes it back
       const { editor } = await open(page, "popover");

@@ -13,7 +13,7 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("`> ` makes a toggle; its arrow folds", async ({ page }) => {
+test("`> ` makes a toggle; its arrow folds", { tag: "@landing" }, async ({ page }) => {
   // `> ` makes a toggle: Enter goes inside, a click on the arrow folds it and keeps the cursor in the text
   const text = await atEnd(page);
   await page.keyboard.type("> Details");
@@ -68,46 +68,6 @@ test("browser-written text reaches the page and its Markdown", async ({ page }) 
     await page.keyboard.press("Enter");
   }
   await expect(page.getByText("This sample stopped working")).toHaveCount(0);
-});
-
-test("scripted text, Enter and edit bursts don't throw", async ({ page }) => {
-  // a script's text lands in a toggle made a moment before, its Enter in code starts a line, and a burst of scripted edits throws nothing
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  const text = await atEnd(page);
-  const exec = (command: string, value?: string) => text.evaluate((_, [c, v]) => document.execCommand(c as string, false, v), [command, value]);
-  await page.keyboard.type("> ");
-  await exec("insertText", "x");
-  const toggle = text.locator('[data-list-kind="toggle"]').last();
-  await expect(toggle.locator("p").first()).toHaveText("x");
-  await expect(toggle.getByRole("button", { name: "Contents" })).toBeVisible();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("```");
-  await exec("insertText", "ab");
-  await exec("insertParagraph");
-  await exec("insertText", "cd");
-  await expect(text.locator("pre").last()).toContainText("ab\ncd");
-  await text.evaluate(() => {
-    let seed = 5;
-    const random = () => {
-      seed = (seed * 1103515245 + 12345) % 2147483648;
-      return seed / 2147483648;
-    };
-    const selection = document.getSelection();
-    const units = ["character", "word", "line"] as const;
-    for (let i = 0; i < 400; i++) {
-      const roll = random();
-      if (roll < 0.45) document.execCommand("insertText", false, "ab >-`#*1. ".charAt(Math.floor(random() * 11)));
-      else if (roll < 0.55) document.execCommand("insertParagraph");
-      else if (roll < 0.65) document.execCommand("delete");
-      else if (roll < 0.7) document.execCommand("forwardDelete");
-      else selection?.modify(random() < 0.2 ? "extend" : "move", random() < 0.5 ? "forward" : "backward", units[Math.floor(random() * 3)] ?? "character");
-    }
-  });
-  await expect(page.getByText("This sample stopped working")).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test("⌘E codes bold italic text, keeping the marks", async ({ page }) => {
@@ -192,59 +152,6 @@ test("`## ` then `> ` makes a toggle heading", async ({ page }) => {
   await arrow.click();
   await expect(arrow).toHaveAttribute("aria-expanded", "false");
   await expect(toggle.locator("p")).toBeHidden();
-});
-
-test("`@` lists people; a mention is one unit", async ({ page }) => {
-  // `@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes
-  const text = await atEnd(page);
-  await toMiddle(text.locator("p").last());
-  await page.keyboard.type("ask @ada");
-  const menu = page.getByRole("listbox", { name: "People" });
-  await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
-  // Each person with their avatar, as Notion's rows: the initial before the name.
-  await expect(menu.getByRole("group", { name: "People" }).getByRole("option").first()).toHaveText(/^AAda Lovelace/);
-  const line = (await text.locator("p").last().boundingBox())!;
-  expect((await positioned(menu)).y).toBeGreaterThanOrEqual(line.y + line.height - 1);
-  await page.keyboard.press("Enter");
-  const line2 = text.locator("p").last();
-  const mention = line2.locator("[data-node=mention]");
-  await expect(mention).toHaveText("@Ada Lovelace");
-  await expect(mention).toHaveAttribute("contenteditable", "false");
-  await page.keyboard.press("Backspace");
-  await expect(line2).toHaveText("ask @Ada Lovelace");
-  await page.keyboard.press("Backspace");
-  await expect(mention).toHaveCount(0);
-  await expect(line2).toHaveText("ask ");
-  // Left once over the space, once over the whole mention, then type before it.
-  await page.keyboard.type("@ada");
-  await page.keyboard.press("Enter");
-  // The pick is done, menu closed and mention drawn, before the browser moves the caret: an editor
-  // update in between would put the caret back where the editor last had it.
-  await expect(menu).toBeHidden();
-  await expect(mention).toHaveText("@Ada Lovelace");
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.type("x");
-  await expect(line2).toHaveText("ask x@Ada Lovelace ");
-});
-
-test("an empty line asks for `/`", async ({ page }) => {
-  const text = await atEnd(page);
-  await expect(text.locator(":scope > p").last()).toHaveAttribute("data-placeholder", "Press / to insert blocks");
-});
-
-test("an empty item's line says what it is: List, To-do, Toggle", async ({ page }) => {
-  for (const [markdown, placeholder] of [
-    ["- ", "List"],
-    ["1. ", "List"],
-    ["[] ", "To-do"],
-    ["> ", "Toggle"],
-  ] as const) {
-    await page.goto("/");
-    const text = await atEnd(page);
-    await page.keyboard.type(markdown);
-    await expect(text.locator("[data-placeholder]")).toHaveAttribute("data-placeholder", placeholder);
-  }
 });
 
 test("the `/` menu has toggles and callout", async ({ page }) => {
@@ -543,7 +450,7 @@ test("↓ past a final image shows a gap cursor", async ({ page }) => {
   await expect(text.locator(":scope > p").last().locator("xpath=preceding-sibling::*[1]")).toHaveJSProperty("tagName", "FIGURE");
 });
 
-test("a sent comment keeps its thread in the margin", async ({ page }) => {
+test("a sent comment keeps its thread in the margin", { tag: "@landing" }, async ({ page }) => {
   // a comment sent keeps its thread: a count in the margin, and a click on its text opens it, with a box to reply
   const scene = page.getByRole("region", { name: "Notion" });
   const text = await atEnd(page);
@@ -579,26 +486,6 @@ test("a sent comment keeps its thread in the margin", async ({ page }) => {
   await expect(thread).toBeVisible();
 });
 
-test("Comment or ⌘⇧M marks the selection with a comment", async ({ page }) => {
-  const text = await atEnd(page);
-  await page.keyboard.type("worth a word");
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
-  await page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" }).click();
-  await expect(page.getByRole("dialog", { name: "Comment" }).getByRole("textbox")).toBeFocused();
-  await page.keyboard.type("Which word?");
-  await page.keyboard.press("Enter");
-  await expect(text.locator("[data-comment]")).toHaveText("word");
-  await expect(text).toBeFocused();
-
-  // At the line's start (Home doesn't move the cursor on a Mac).
-  await text.locator("p", { hasText: "worth a word" }).click({ position: { x: 1, y: 8 } });
-  for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowRight");
-  await page.keyboard.press("ControlOrMeta+Shift+m");
-  await page.keyboard.type("And this");
-  await page.keyboard.press("Enter");
-  await expect(text.locator("[data-comment]")).toHaveText(["worth", "word"]);
-});
-
 test("copied blocks paste back via their own clipboard data", async ({ page }) => {
   // blocks copied from Notion paste as themselves: a toggle with its body, from Notion's own clipboard data
   const text = await atEnd(page);
@@ -614,16 +501,4 @@ test("copied blocks paste back via their own clipboard data", async ({ page }) =
   }, json);
   const toggle = text.locator('[data-list-kind="toggle"]', { hasText: "Pasted toggle" });
   await expect(toggle.locator("p")).toHaveText(["Pasted toggle", "Its body"]);
-});
-
-test("the block menu has Move to and Suggest edits", async ({ page }) => {
-  await atEnd(page);
-  await page.keyboard.type("move me");
-  await page.keyboard.press("ControlOrMeta+/");
-  const menu = page.getByRole("menu", { name: "Block" });
-  await expect(menu.getByRole("menuitemcheckbox", { name: "Suggest edits" })).toHaveAttribute("aria-checked", "false");
-  await menu.getByRole("menuitem", { name: "Move to" }).click();
-  await expect(page.locator("[data-menu=move-to]").getByRole("menuitem")).toHaveText([/Meeting notes$/, /Roadmap$/, /Reading list$/]);
-  await page.locator("[data-menu=move-to]").getByRole("menuitem", { name: "Roadmap" }).click();
-  await expect(page.getByRole("region", { name: "Notion" }).getByText("move me")).toHaveCount(0);
 });

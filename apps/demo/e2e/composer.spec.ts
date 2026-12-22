@@ -24,8 +24,9 @@ async function scene(page: Page, style: string) {
   return { region, composer };
 }
 
+// Light only: dark changes colors, not where the box and its buttons sit.
 for (const { name, viewport } of sizes)
-  for (const colorScheme of ["light", "dark"] as const)
+  for (const colorScheme of ["light"] as const)
     test.describe(`${name}, ${colorScheme}`, () => {
       test.use({ viewport, colorScheme });
       const phone = name === "phone";
