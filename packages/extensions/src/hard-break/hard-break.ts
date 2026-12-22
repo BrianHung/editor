@@ -1,8 +1,8 @@
-import { correction, keymap, nodeSpecs, union } from "@editor-components/core";
+import { correction, type Extension, keymap, nodeSpecs, union } from "@editor-components/core";
 import { changedRanges } from "@editor-components/core/internal";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import { markdownRules } from "@editor-components/markdown/rules";
-import type { Node } from "prosemirror-model";
+import type { Node, NodeSpec } from "prosemirror-model";
 import { insertHardBreak, br } from "./commands";
 
 /**
@@ -40,18 +40,25 @@ const newlinesAsBreaks = correction.of((tr) => {
     });
 });
 
+// One object for every call, so adding the feature twice adds one spec.
+const hardBreakSpecs = {
+  hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
+} satisfies Record<string, NodeSpec>;
+
+const breakKey = chainCommands(exitCode, insertHardBreak);
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /** A line break inside a block: Shift+Enter or ⌘Enter; in a code block, either leaves the block instead. */
-export function hardBreak() {
-  const key = chainCommands(exitCode, insertHardBreak);
-  return union(
+export function hardBreak(): Extension {
+  return (made ??= union(
     // It stands for a code block's line breaks when code becomes text, so the lines stay lines.
-    nodeSpecs.of({
-      hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
-    }),
-    keymap.of({ "Shift-Enter": key, "Mod-Enter": key }),
+    nodeSpecs.of(hardBreakSpecs),
+    keymap.of({ "Shift-Enter": breakKey, "Mod-Enter": breakKey }),
     newlinesAsBreaks,
     hardBreak.markdown,
-  );
+  ));
 }
 
 /** Whether `textblock` is written on one line: a table's cell, or a heading (`# …`). */

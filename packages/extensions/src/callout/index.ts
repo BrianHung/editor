@@ -1,5 +1,6 @@
 import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeSpecs, union } from "@editor-components/core";
-import type { AttributeSpec } from "prosemirror-model";
+import type { AttributeSpec, NodeSpec } from "prosemirror-model";
+import { sameFor } from "@editor-components/core/internal";
 import { blockType, turnInto } from "../block-types";
 import { liftAtLineStart } from "../utils/lift";
 import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
@@ -28,6 +29,34 @@ const unwrapAtStart = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && $c
 /** Options for `callout`: the icon and colour a new callout has. */
 export type CalloutOptions = Partial<CalloutAttrs>;
 
+/** The callout's spec, one for each icon and color, so adding the feature twice adds one spec. */
+const calloutSpecs = sameFor(
+  (icon: string, color: string): Record<string, NodeSpec> => ({
+    callout: {
+      attrs: { icon: { ...calloutAttrs.icon, default: icon }, color: { ...calloutAttrs.color, default: color } },
+      content: "block+",
+      group: "block",
+      defining: true,
+      parseDOM: [
+        {
+          tag: "aside[data-node=callout]",
+          contentElement: (dom) => dom.querySelector("[data-slot=callout-body]") ?? dom,
+          getAttrs: (dom) => ({ icon: dom.dataset.icon || icon, color: dom.dataset.color || color }),
+        },
+      ],
+      toDOM: (node) => {
+        const { icon, color } = calloutAttrsOf(node);
+        return [
+          "aside",
+          { "data-node": "callout", "data-icon": icon, "data-color": color },
+          ["span", { "data-slot": "callout-icon", contenteditable: "false", "aria-hidden": "true" }, icon],
+          ["div", { "data-slot": "callout-body" }, 0],
+        ];
+      },
+    },
+  }),
+);
+
 /**
  * Callouts: blocks in a tinted box with an emoji, and `callout.toggle`. The colour is a name your
  * theme styles (`[data-color=yellow]`). The icon (`[data-slot=callout-icon]`) is decoration, hidden from
@@ -36,30 +65,7 @@ export type CalloutOptions = Partial<CalloutAttrs>;
  */
 export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
   return union(
-    nodeSpecs.of({
-      callout: {
-        attrs: { icon: { ...calloutAttrs.icon, default: icon }, color: { ...calloutAttrs.color, default: color } },
-        content: "block+",
-        group: "block",
-        defining: true,
-        parseDOM: [
-          {
-            tag: "aside[data-node=callout]",
-            contentElement: (dom) => dom.querySelector("[data-slot=callout-body]") ?? dom,
-            getAttrs: (dom) => ({ icon: dom.dataset.icon || icon, color: dom.dataset.color || color }),
-          },
-        ],
-        toDOM: (node) => {
-          const { icon, color } = calloutAttrsOf(node);
-          return [
-            "aside",
-            { "data-node": "callout", "data-icon": icon, "data-color": color },
-            ["span", { "data-slot": "callout-icon", contenteditable: "false", "aria-hidden": "true" }, icon],
-            ["div", { "data-slot": "callout-body" }, 0],
-          ];
-        },
-      },
-    }),
+    nodeSpecs.of(calloutSpecs(icon, color)),
     deleteBackward.handler(unwrapAtStart),
     blockType.of({
       id: "callout",

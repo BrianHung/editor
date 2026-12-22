@@ -12,7 +12,7 @@ import {
   Prec,
   union,
 } from "@editor-components/core";
-import { isInCode, pasteOneLine } from "@editor-components/core/internal";
+import { isInCode, pasteOneLine, sameFor } from "@editor-components/core/internal";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
@@ -121,6 +121,11 @@ export interface CodeBlockOptions {
   captions?: boolean | undefined;
 }
 
+// Made once (for each option they take), so the feature added twice adds the same parts.
+const languageMenu = plugins.of(languageMenuPlugin());
+const vscodePaste = sameFor((pasteFromEditor: NonNullable<CodeBlockOptions["pasteFromEditor"]>) => plugins.of(vscodePastePlugin(pasteFromEditor)));
+let madeCaptions: Extension | undefined;
+
 /**
  * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
  * by ```` ``` ````, with indenting keys and code pasted from VS Code and highlighters keeping its
@@ -136,7 +141,7 @@ export function codeBlock({
 }: CodeBlockOptions = {}) {
   const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   // Named, so a union of this one's names and none keeps them.
-  const captionNodes: Extension = captions ? defineCaptions() : union();
+  const captionNodes: Extension = captions ? captionParts() : union();
   return union(
     nodeSpecs.of({ code_block: codeBlockSpec }),
     blockWidth({ type: "code_block" }),
@@ -146,7 +151,7 @@ export function codeBlock({
     deleteBackward.handler(codeBlockToParagraph),
     setCodeBlock.handler(makeCodeBlock),
     exitCodeBlock.handler(exitCode),
-    plugins.of(languageMenuPlugin()),
+    languageMenu,
     fenceOn === "backticks"
       ? inputRule.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
       : enter.handler(fenceOnEnter(language, lineAfterFence)),
@@ -159,7 +164,7 @@ export function codeBlock({
         )
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    Prec.high(plugins.of(vscodePastePlugin(pasteFromEditor))),
+    Prec.high(vscodePaste(pasteFromEditor)),
     blockType.of({
       id: "code",
       title: "Code",
@@ -178,8 +183,8 @@ export function codeBlock({
 }
 
 /** A code block's caption: its nodes, and the keys in and around one. */
-function defineCaptions() {
-  return union(
+function captionParts(): Extension {
+  return (madeCaptions ??= union(
     nodeSpecs.of({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
     plugins.of(
       new Plugin({
@@ -193,7 +198,7 @@ function defineCaptions() {
     Prec.high(exitCodeBlock.handler(exitCodeFigure)),
     toggleCodeCaption.handler(toggleSelectedCodeCaption),
     exitCodeCaption.handler(leaveCaptionToCode),
-  );
+  ));
 }
 
 /**

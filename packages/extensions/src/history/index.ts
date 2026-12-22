@@ -1,6 +1,6 @@
-import { dispatchFilter, mode, plugins, redo, undo, union } from "@editor-components/core";
+import { dispatchFilter, mode, plugins, redo, undo, union, type Extension } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { historyTransactions, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core/internal";
+import { historyTransactions, imeCompositionOf, skipHistory, skipsHistory, sameFor } from "@editor-components/core/internal";
 
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -124,20 +124,30 @@ const placeEdits = (group: UndoGrouping, delay: number, joins: boolean) =>
     }),
   );
 
+// Made once for each set of options, so the feature added twice adds the same parts.
+const historyParts = sameFor(
+  (
+    depth: Exclude<HistoryOptions["depth"], undefined>,
+    newGroupDelay: Exclude<HistoryOptions["newGroupDelay"], undefined>,
+    group: Exclude<HistoryOptions["group"], undefined>,
+  ): Extension =>
+    union(
+      plugins.of(pmHistory({ depth, newGroupDelay })),
+      historyTransactions.of(isHistoryTransaction),
+      undo.handler((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
+      redo.handler((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
+      group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay, !neverJoins.has(group)),
+    ),
+);
+
 /**
  * Undo and redo: prosemirror-history's, run by core's `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) in a mode
  * that edits, and known as such (`isUndoRedo`), grouped as `group` says. Backspace right after a
  * Markdown shortcut taking the shortcut back is core's, with the input rules (`inputRule.of`), so
  * it works without a history too.
  */
-export function history({ depth = 200, newGroupDelay = 500, group = history.grouping.nearby }: HistoryOptions = {}) {
-  return union(
-    plugins.of(pmHistory({ depth, newGroupDelay })),
-    historyTransactions.of(isHistoryTransaction),
-    undo.handler((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
-    redo.handler((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
-    group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay, !neverJoins.has(group)),
-  );
+export function history({ depth = 200, newGroupDelay = 500, group = history.grouping.nearby }: HistoryOptions = {}): Extension {
+  return historyParts(depth, newGroupDelay, group);
 }
 
 /**

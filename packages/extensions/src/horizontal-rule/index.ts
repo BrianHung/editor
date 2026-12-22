@@ -1,4 +1,5 @@
-import { type Command, insertNode, inputRule, nodeSpecs, union } from "@editor-components/core";
+import type { NodeSpec } from "prosemirror-model";
+import { type Command, insertNode, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
 import { isInCode } from "@editor-components/core/internal";
 import { blockType } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
@@ -8,10 +9,16 @@ import { markdownRules } from "@editor-components/markdown/rules";
 /** Insert a horizontal rule at the selection. */
 export const insertHorizontalRule: Command = insertNode("horizontal_rule");
 
+// One object for every call, so adding the feature twice adds one spec.
+const horizontalRuleSpecs = { horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } } satisfies Record<string, NodeSpec>;
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line. */
-export function horizontalRule() {
-  return union(
-    nodeSpecs.of({ horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } }),
+export function horizontalRule(): Extension {
+  return (made ??= union(
+    nodeSpecs.of(horizontalRuleSpecs),
     inputRule.of(
       ({ schema }) =>
         new InputRule(/^---$/, (state, _match, start, end) => {
@@ -34,7 +41,7 @@ export function horizontalRule() {
       insert: insertHorizontalRule,
     }),
     horizontalRule.markdown,
-  );
+  ));
 }
 
 /**

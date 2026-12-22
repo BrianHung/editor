@@ -1,3 +1,4 @@
+import type { NodeSpec } from "prosemirror-model";
 import { deleteBackward, enter, indent, inputRule, keymap, nodeSpecs, outdent, plugins, union } from "@editor-components/core";
 import { type BlockType, blockType, turnInto } from "../block-types";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
@@ -104,17 +105,21 @@ export interface FlatListOptions {
  * Lists with one `list` node per item, from prosemirror-flat-list: each item a bullet, ordered,
  * task or toggle, holding any blocks, its first one its line.
  */
+const spec = createListSpec();
+
+// One object for every call, so adding the feature twice adds one spec.
+const flatListSpecs = {
+  list: {
+    ...spec,
+    attrs: flatListAttrs,
+    parseDOM: [...parseRules, ...(spec.parseDOM ?? [])],
+    toDOM: (node) => listToDOM({ node, getMarkers: markers, getAttributes: attributesOf }),
+  },
+} satisfies Record<string, NodeSpec>;
+
 export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
-  const spec = createListSpec();
   return union(
-    nodeSpecs.of({
-      list: {
-        ...spec,
-        attrs: flatListAttrs,
-        parseDOM: [...parseRules, ...(spec.parseDOM ?? [])],
-        toDOM: (node) => listToDOM({ node, getMarkers: markers, getAttributes: attributesOf }),
-      },
-    }),
+    nodeSpecs.of(flatListSpecs),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
     plugins.of(createListEventPlugin()),

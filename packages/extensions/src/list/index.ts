@@ -1,6 +1,6 @@
-import { attrsReader, Command, Prec, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, union } from "@editor-components/core";
+import { attrsReader, Command, Prec, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, union, type Extension } from "@editor-components/core";
 import { chainCommands, splitBlock } from "prosemirror-commands";
-import { type AttributeSpec, type Node, NodeRange, type Attrs, type NodeType } from "prosemirror-model";
+import { type AttributeSpec, type Node, NodeRange, type Attrs, type NodeType, type NodeSpec } from "prosemirror-model";
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
 import type { EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
@@ -133,48 +133,61 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
     return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
   });
 
+// One object for every call, so adding the feature twice adds one spec.
+const listItemSpecs = { list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } } satisfies Record<
+  string,
+  NodeSpec
+>;
+
+const orderedListSpecs = {
+  ordered_list: {
+    attrs: orderedListAttrs,
+    content: "list_item+",
+    group: "block",
+    parseDOM: [
+      {
+        tag: "ol",
+        getAttrs: (dom) => {
+          if (isTaskList(dom)) return false;
+          const start = Number.parseInt(dom.getAttribute("start") ?? "", 10);
+          return { order: Number.isNaN(start) ? 1 : start };
+        },
+      },
+    ],
+    toDOM: (node) => {
+      const { order } = orderedListAttrsOf(node);
+      return order === 1 ? ["ol", 0] : ["ol", { start: order }, 0];
+    },
+  },
+} satisfies Record<string, NodeSpec>;
+
+const bulletListSpecs = {
+  bullet_list: {
+    attrs: { tight: { default: true, validate: "boolean" } },
+    content: "list_item+",
+    group: "block",
+    parseDOM: [{ tag: "ul", getAttrs: (dom) => !isTaskList(dom) && null }],
+    toDOM: () => ["ul", 0],
+  },
+} satisfies Record<string, NodeSpec>;
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
  * its list into that kind); Enter starts the next item (on an empty item, leaves the list); Backspace
  * at an item's start takes it out of the list, with the lines under it, and at a later line's start
  * moves that line out of the item; Tab and Shift+Tab nest and un-nest (core's `indent` and `outdent`); ⌘⇧8 and ⌘⇧7.
  */
-export function list() {
-  return union(
+export function list(): Extension {
+  return (made ??= union(
     // A list that starts with a to-do is a wrapper, not a list: each to-do is one of its own. `tight`
     // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
     // schema has it.
-    nodeSpecs.of({
-      bullet_list: {
-        attrs: { tight: { default: true, validate: "boolean" } },
-        content: "list_item+",
-        group: "block",
-        parseDOM: [{ tag: "ul", getAttrs: (dom) => !isTaskList(dom) && null }],
-        toDOM: () => ["ul", 0],
-      },
-    }),
-    nodeSpecs.of({
-      ordered_list: {
-        attrs: orderedListAttrs,
-        content: "list_item+",
-        group: "block",
-        parseDOM: [
-          {
-            tag: "ol",
-            getAttrs: (dom) => {
-              if (isTaskList(dom)) return false;
-              const start = Number.parseInt(dom.getAttribute("start") ?? "", 10);
-              return { order: Number.isNaN(start) ? 1 : start };
-            },
-          },
-        ],
-        toDOM: (node) => {
-          const { order } = orderedListAttrsOf(node);
-          return order === 1 ? ["ol", 0] : ["ol", { start: order }, 0];
-        },
-      },
-    }),
-    nodeSpecs.of({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
+    nodeSpecs.of(bulletListSpecs),
+    nodeSpecs.of(orderedListSpecs),
+    nodeSpecs.of(listItemSpecs),
     enter.handler(continueList),
     deleteBackward.handler(liftWholeItem),
     deleteBackward.handler(liftItemBody),
@@ -209,7 +222,7 @@ export function list() {
       isActive: (state) => isItemOf(state, "ordered_list"),
     }),
     list.markdown,
-  );
+  ));
 }
 
 /**

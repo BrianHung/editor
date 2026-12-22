@@ -7,7 +7,7 @@ export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
 export { historyTransactions, imeCompositionOf, isUndoRedo, skipHistory, skipsHistory } from "./transaction";
 export { type KeptPosition, keptPositions, positionFinderOf, positionFinder, remoteEffect, remoteTransactions } from "./transaction";
 export { isComposing, isComposingKey, isDOMElement, isDOMNode, watchCompositions } from "./dom";
-export { addAttrs } from "./schema";
+export { addAttrs, sameFor } from "./schema";
 export { isInCode, leafText, pasteOneLine, randomId, textSlice } from "./content";
 export { type EditorErrorOptions, editorError, logWarning } from "./diagnostic";
 export { ariaKeyShortcuts, insertParagraph, type InsertParagraphOptions } from "./commands";

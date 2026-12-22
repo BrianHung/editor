@@ -1,5 +1,6 @@
-import { Command, Prec, toggleWrap, enter, inputRule, isActive, nodeSpecs, union } from "@editor-components/core";
-import { insertParagraph, isInCode } from "@editor-components/core/internal";
+import type { NodeSpec } from "prosemirror-model";
+import { Command, Prec, toggleWrap, enter, inputRule, isActive, nodeSpecs, union, type Extension } from "@editor-components/core";
+import { insertParagraph, isInCode, sameFor } from "@editor-components/core/internal";
 import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
@@ -39,36 +40,45 @@ export interface BlockquoteOptions {
   enter?: "continue" | "leave" | undefined;
 }
 
-/** A quote: `> ` as you type (or `" `), ⌘⇧9, `toggleBlockquote`, and Enter as `enter` says. */
-export function blockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}) {
-  return union(
-    onEnter === "leave" ? enter.handler(leaveQuote) : union(),
-    nodeSpecs.of({
-      blockquote: {
-        content: "block+",
+// One object for every call, so adding the feature twice adds one spec.
+const blockquoteSpecs = {
+  blockquote: {
+    content: "block+",
+    group: "block",
+    defining: true,
+    parseDOM: [{ tag: "blockquote" }],
+    toDOM: () => ["blockquote", 0],
+  },
+} satisfies Record<string, NodeSpec>;
+
+// Made once for each set of options, so the feature added twice adds the same parts.
+const blockquoteParts = sameFor(
+  (trigger: Exclude<BlockquoteOptions["trigger"], undefined>, onEnter: Exclude<BlockquoteOptions["enter"], undefined>): Extension =>
+    union(
+      onEnter === "leave" ? enter.handler(leaveQuote) : union(),
+      nodeSpecs.of(blockquoteSpecs),
+      toggleBlockquote.keymap,
+      inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
+      blockType.of({
+        id: "quote",
+        title: "Quote",
+        description: "Capture a quote.",
         group: "block",
-        defining: true,
-        parseDOM: [{ tag: "blockquote" }],
-        toDOM: () => ["blockquote", 0],
-      },
-    }),
-    toggleBlockquote.keymap,
-    inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
-    blockType.of({
-      id: "quote",
-      title: "Quote",
-      description: "Capture a quote.",
-      group: "block",
-      keywords: ["blockquote"],
-      icon: "quote",
-      markdown: trigger,
-      keys: "Mod-Shift-9",
-      node: "blockquote",
-      turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
-      isActive: (state) => isActive(state, "blockquote"),
-    }),
-    blockquote.markdown,
-  );
+        keywords: ["blockquote"],
+        icon: "quote",
+        markdown: trigger,
+        keys: "Mod-Shift-9",
+        node: "blockquote",
+        turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
+        isActive: (state) => isActive(state, "blockquote"),
+      }),
+      blockquote.markdown,
+    ),
+);
+
+/** A quote: `> ` as you type (or `" `), ⌘⇧9, `toggleBlockquote`, and Enter as `enter` says. */
+export function blockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}): Extension {
+  return blockquoteParts(trigger, onEnter);
 }
 
 /** Quotes as `> `. */

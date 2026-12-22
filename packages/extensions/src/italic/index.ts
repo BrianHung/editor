@@ -1,4 +1,6 @@
-import { Command, Prec, toggleMark, inputRule, markSpecs, union } from "@editor-components/core";
+import type { MarkSpec } from "prosemirror-model";
+import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
+import { sameFor } from "@editor-components/core/internal";
 import { delimiterRules } from "../utils/rules";
 import { markType } from "../utils/schema";
 import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
@@ -13,19 +15,31 @@ export interface ItalicOptions {
   delimiters?: readonly string[] | undefined;
 }
 
+// One object for every call, so adding the feature twice adds one spec.
+const italicSpecs = {
+  em: {
+    parseDOM: [{ tag: "i" }, { tag: "em" }, { style: "font-style=italic" }, { style: "font-style=normal", clearMark: (m) => m.type.name === "em" }],
+    toDOM: () => ["em", 0],
+  },
+} satisfies Record<string, MarkSpec>;
+
+/** The default delimiters, one array, so the feature added twice is given the same options. */
+const ITALIC_DELIMITERS: readonly string[] = ["*", "_"];
+
+// Made once for each set of options, so the feature added twice adds the same parts.
+const italicParts = sameFor(
+  (delimiters: Exclude<ItalicOptions["delimiters"], undefined>): Extension =>
+    union(
+      markSpecs.of(italicSpecs),
+      toggleItalic.keymap,
+      inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
+      italic.markdown,
+    ),
+);
+
 /** Italic (`em`): ⌘I (`toggleItalic`), and `*text*` or `_text_` as you type. */
-export function italic({ delimiters = ["*", "_"] }: ItalicOptions = {}) {
-  return union(
-    markSpecs.of({
-      em: {
-        parseDOM: [{ tag: "i" }, { tag: "em" }, { style: "font-style=italic" }, { style: "font-style=normal", clearMark: (m) => m.type.name === "em" }],
-        toDOM: () => ["em", 0],
-      },
-    }),
-    toggleItalic.keymap,
-    inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
-    italic.markdown,
-  );
+export function italic({ delimiters = ITALIC_DELIMITERS }: ItalicOptions = {}): Extension {
+  return italicParts(delimiters);
 }
 
 const element = htmlElement("html_em", (tag) => tag === "em" || tag === "i");

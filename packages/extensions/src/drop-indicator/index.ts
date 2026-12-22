@@ -1,4 +1,4 @@
-import { plugins, ViewPlugin } from "@editor-components/core";
+import { plugins, ViewPlugin, type Extension } from "@editor-components/core";
 import type { Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
@@ -72,12 +72,15 @@ class DropIndicator implements PluginView {
 
 const indicators = ViewPlugin.define((view) => new DropIndicator(view));
 
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
  * and ProseMirror's drop cursor for text and files.
  */
-export function dropIndicator() {
-  return plugins.of([
+export function dropIndicator(): Extension {
+  return (made ??= plugins.of([
     new Plugin({
       view: indicators.view,
       props: {
@@ -89,5 +92,5 @@ export function dropIndicator() {
     }),
     // A class, the one hook prosemirror-dropcursor gives its element: no data-slot can be put on it.
     dropCursor({ color: false, width: 2, class: "editor-drop-cursor" }),
-  ]);
+  ]));
 }

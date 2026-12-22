@@ -1,4 +1,4 @@
-import { Command, Effect, mode, modeOf, Prec, union } from "@editor-components/core";
+import { Command, Effect, mode, modeOf, Prec, union, type Extension } from "@editor-components/core";
 import { insertParagraph, skipHistory } from "@editor-components/core/internal";
 
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
@@ -285,13 +285,16 @@ export const moveBlockDown = Command.define({
 /** Copy the selected blocks below themselves and select the copy (⌘D). A named command, as `moveBlockUp` is. */
 export const duplicateBlock = Command.define({ name: "duplicateBlock", keys: ["Mod-d"], prec: Prec.default, fallback: duplicate });
 
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
  * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
  * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.keys(["Mod-Shift-d"])`.
  */
-export function blockActions() {
-  return union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap);
+export function blockActions(): Extension {
+  return (made ??= union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap));
 }
 
 /** Add an empty block beside the block at `pos`, below it or with `above` above it, as a handle's add button does. */

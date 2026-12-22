@@ -1,9 +1,9 @@
-import { attrsReader, type Command, inputRule, markSpecs, plugins, union, ViewPlugin } from "@editor-components/core";
-import { type AttributeSpec, type MarkType, type Node, Fragment, type Mark, Slice } from "prosemirror-model";
+import { attrsReader, type Command, inputRule, markSpecs, plugins, union, ViewPlugin, type Extension } from "@editor-components/core";
+import { type AttributeSpec, type MarkType, type Node, Fragment, type Mark, Slice, type MarkSpec } from "prosemirror-model";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import { canMark } from "../utils/schema";
 import { isSafeURL } from "./url";
-import { isDOMElement, isInCode } from "@editor-components/core/internal";
+import { isDOMElement, isInCode, sameFor } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorView } from "prosemirror-view";
 import { withTyped } from "../utils/rules";
@@ -111,16 +111,15 @@ const removeLink: Command = (state, dispatch) => {
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
 /** A URL pasted over selected text links it, as one undo step, instead of replacing it. */
-const pasteOverSelection = () =>
-  new Plugin({
-    props: {
-      handlePaste(view, event) {
-        const text = event.clipboardData?.getData("text/plain")?.trim();
-        if (!text || !URL_PATTERN.test(text) || view.state.selection.empty) return false;
-        return setLink(text)(view.state, view.dispatch);
-      },
+const pasteOverSelection = new Plugin({
+  props: {
+    handlePaste(view, event) {
+      const text = event.clipboardData?.getData("text/plain")?.trim();
+      if (!text || !URL_PATTERN.test(text) || view.state.selection.empty) return false;
+      return setLink(text)(view.state, view.dispatch);
     },
-  });
+  },
+});
 
 /** Where an editor's last press went down, to tell a click from a drag that selects. */
 class Press implements PluginView {
@@ -146,25 +145,24 @@ const presses = ViewPlugin.define((view) => new Press(view));
  * a new tab, as on a page; a press dragged into a selection doesn't. Where it can, a click places
  * the cursor in the link, and the link popover offers to open it.
  */
-const openOnClick = () =>
-  new Plugin({
-    view: presses.view,
-    props: {
-      handleDOMEvents: {
-        click(view, event) {
-          if (view.editable || event.button !== 0 || !isDOMElement(event.target)) return false;
-          const link = event.target.closest("a[href]");
-          const href = link?.getAttribute("href");
-          if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
-          const from = presses.get(view)?.at;
-          if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
-          event.preventDefault();
-          view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");
-          return true;
-        },
+const openOnClick = new Plugin({
+  view: presses.view,
+  props: {
+    handleDOMEvents: {
+      click(view, event) {
+        if (view.editable || event.button !== 0 || !isDOMElement(event.target)) return false;
+        const link = event.target.closest("a[href]");
+        const href = link?.getAttribute("href");
+        if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
+        const from = presses.get(view)?.at;
+        if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
+        event.preventDefault();
+        view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");
+        return true;
       },
     },
-  });
+  },
+});
 
 /**
  * `url` less the punctuation that ends the sentence after it (`see example.com.`). A `)` closing one
@@ -238,16 +236,15 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
 }
 
 /** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
-const linkPastedText = () =>
-  plugins.of(
-    ({ schema }) =>
-      new Plugin({
-        props: {
-          transformPasted: (slice, view) =>
-            isInCode(view.state.selection.$from) ? slice : new Slice(linkify(slice.content, markType(schema, "link")), slice.openStart, slice.openEnd),
-        },
-      }),
-  );
+const linkPastedText = plugins.of(
+  ({ schema }) =>
+    new Plugin({
+      props: {
+        transformPasted: (slice, view) =>
+          isInCode(view.state.selection.$from) ? slice : new Slice(linkify(slice.content, markType(schema, "link")), slice.openStart, slice.openEnd),
+      },
+    }),
+);
 
 /** Options for `link`. */
 export interface LinkOptions {
@@ -255,41 +252,50 @@ export interface LinkOptions {
   autolink?: boolean | undefined;
 }
 
+// One object for every call, so adding the feature twice adds one spec.
+const linkSpecs = {
+  link: {
+    attrs: linkAttrs,
+    inclusive: false,
+    parseDOM: [
+      {
+        tag: "a[href]",
+        getAttrs: (dom) => {
+          const href = dom.getAttribute("href") ?? "";
+          return isSafeURL(href) && { href, title: dom.getAttribute("title") };
+        },
+      },
+    ],
+    toDOM: (mark) => {
+      const { href, title } = linkAttrsOf(mark);
+      return ["a", { href: isSafeURL(href) ? href : null, title }, 0];
+    },
+  },
+} satisfies Record<string, MarkSpec>;
+
+// Made once for each set of options, so the feature added twice adds the same parts.
+const linkParts = sameFor(
+  (autolink: Exclude<LinkOptions["autolink"], undefined>): Extension =>
+    union(
+      markSpecs.of(linkSpecs),
+      plugins.of(pasteOverSelection),
+      plugins.of(openOnClick),
+      autolink
+        ? union(
+            inputRule.of(({ schema }) => autolinkRule(markType(schema, "link"))),
+            linkPastedText,
+          )
+        : union(),
+      link.markdown,
+    ),
+);
+
 /**
  * Links, with `link.set(href)`, `link.remove` and `linkAt(state)`: a URL pasted over selected text
  * links it, and with `autolink` a web address typed, or in pasted text, becomes one.
  */
-export function link({ autolink = true }: LinkOptions = {}) {
-  return union(
-    markSpecs.of({
-      link: {
-        attrs: linkAttrs,
-        inclusive: false,
-        parseDOM: [
-          {
-            tag: "a[href]",
-            getAttrs: (dom) => {
-              const href = dom.getAttribute("href") ?? "";
-              return isSafeURL(href) && { href, title: dom.getAttribute("title") };
-            },
-          },
-        ],
-        toDOM: (mark) => {
-          const { href, title } = linkAttrsOf(mark);
-          return ["a", { href: isSafeURL(href) ? href : null, title }, 0];
-        },
-      },
-    }),
-    plugins.of(pasteOverSelection()),
-    plugins.of(openOnClick()),
-    autolink
-      ? union(
-          inputRule.of(({ schema }) => autolinkRule(markType(schema, "link"))),
-          linkPastedText(),
-        )
-      : union(),
-    link.markdown,
-  );
+export function link({ autolink = true }: LinkOptions = {}): Extension {
+  return linkParts(autolink);
 }
 
 /** Whether `href` needs CommonMark's `<…>` form: a space or line break ends a bare destination. */

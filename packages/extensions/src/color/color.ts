@@ -1,5 +1,5 @@
-import { Command, Prec, markSpecs, nodeAttr, plugins, union } from "@editor-components/core";
-import type { Mark, MarkType, Node, NodeType } from "prosemirror-model";
+import { Command, type Extension, Prec, markSpecs, nodeAttr, plugins, union } from "@editor-components/core";
+import type { Mark, MarkSpec, MarkType, Node, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/schema";
 import {
@@ -17,7 +17,7 @@ import {
   resolveColor,
   colorSerializer,
 } from "./values";
-import { skipHistory } from "@editor-components/core/internal";
+import { sameFor, skipHistory } from "@editor-components/core/internal";
 import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
 
 type TextRange = { from: number; to: number };
@@ -246,62 +246,72 @@ export interface ColorOptions {
   highlight?: string | undefined;
 }
 
+/** The color mark's spec. */
+const colorSpec = (resolve: ColorResolver, paste: PastedColor, highlight: string): MarkSpec => ({
+  attrs: colorAttrs,
+  parseDOM: [
+    {
+      tag: "span[data-color], span[data-background]",
+      getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") }),
+    },
+    // A `<mark>` from elsewhere is a highlight.
+    { tag: "mark", getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") ?? highlight }) },
+    // Inline styles from other apps, as `paste` maps them; before the rules for the element itself.
+    {
+      tag: "[style]",
+      priority: 60,
+      consuming: false,
+      getAttrs: (dom) => {
+        if (dom.hasAttribute("data-color") || dom.hasAttribute("data-background")) return false;
+        const read = (kind: ColorKind) => {
+          const css = dom.style.getPropertyValue(CSS_PROPERTY[kind]);
+          return css ? paste(css, kind) : null;
+        };
+        const attrs = { color: read("color"), background: read("background") };
+        return attrs.color || attrs.background ? attrs : false;
+      },
+    },
+  ],
+  toDOM: (mark) => {
+    const colors = colorAttrsOf(mark);
+    return [colors.background ? "mark" : "span", colorDOMAttrs(colors, resolve), 0];
+  },
+});
+
 /**
  * Text and background colors: a `color` mark with `color` and `background` attributes, each a
  * palette's name or a CSS color, and the same attributes on `blocks`; and the colors picked lately
  * (`rememberColor`, `recentColorsOf`).
  */
-export function color({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
-  const nodeTypes = new Set(blocks);
-  // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
-  const blockAttr = (kind: ColorKind) =>
-    nodeAttr.of({
-      type: (type: NodeType) => nodeTypes.has(type.name),
-      attr: kind,
-      default: null,
-      validate: "string|null",
-      toDOM: (value) => (typeof value === "string" ? colorDOMAttrs({ [kind]: value }, resolve) : null),
-      parseDOM: (dom) => attrOf(dom, `data-${kind}`),
-    });
-  return union(
-    markSpecs.of({
-      color: {
-        attrs: colorAttrs,
-        parseDOM: [
-          {
-            tag: "span[data-color], span[data-background]",
-            getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") }),
-          },
-          // A `<mark>` from elsewhere is a highlight.
-          { tag: "mark", getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") ?? highlight }) },
-          // Inline styles from other apps, as `paste` maps them; before the rules for the element itself.
-          {
-            tag: "[style]",
-            priority: 60,
-            consuming: false,
-            getAttrs: (dom) => {
-              if (dom.hasAttribute("data-color") || dom.hasAttribute("data-background")) return false;
-              const read = (kind: ColorKind) => {
-                const css = dom.style.getPropertyValue(CSS_PROPERTY[kind]);
-                return css ? paste(css, kind) : null;
-              };
-              const attrs = { color: read("color"), background: read("background") };
-              return attrs.color || attrs.background ? attrs : false;
-            },
-          },
-        ],
-        toDOM: (mark) => {
-          const colors = colorAttrsOf(mark);
-          return [colors.background ? "mark" : "span", colorDOMAttrs(colors, resolve), 0];
-        },
-      },
-    }),
-    nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
-    toggleHighlight.handler(toggleBackground(highlight)),
-    plugins.of(recentColors),
-    color.markdown({ highlight }),
-  );
+export function color({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}): Extension {
+  return union(colorParts(resolve, paste, highlight), blocks.length ? blockColors(new Set(blocks), resolve) : union());
 }
+
+/** The color mark and what goes with it, made once for each set of options, so the feature added twice adds the same parts. */
+const colorParts = sameFor(
+  (resolve: ColorResolver, paste: PastedColor, highlight: string): Extension =>
+    union(
+      markSpecs.of({ color: colorSpec(resolve, paste, highlight) }),
+      toggleHighlight.handler(toggleBackground(highlight)),
+      plugins.of(recentColors),
+      color.markdown({ highlight }),
+    ),
+);
+
+/** The color and background attributes on `nodeTypes`. A node attribute's toDOM sees only its value, so each attribute writes its own half of the style. */
+const blockColors = (nodeTypes: ReadonlySet<string>, resolve: ColorResolver) =>
+  union(
+    ...KINDS.map((kind) =>
+      nodeAttr.of({
+        type: (type: NodeType) => nodeTypes.has(type.name),
+        attr: kind,
+        default: null,
+        validate: "string|null",
+        toDOM: (value) => (typeof value === "string" ? colorDOMAttrs({ [kind]: value }, resolve) : null),
+        parseDOM: (dom) => attrOf(dom, `data-${kind}`),
+      }),
+    ),
+  );
 
 /** Colors as the HTML the mark writes: `<span data-color="red">`, `<mark data-background="yellow">`. */
 color.markdown = colorMarkdown;

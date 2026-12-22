@@ -1,5 +1,5 @@
-import { facetValue, plugins, Prec, union } from "@editor-components/core";
-import { isInCode } from "@editor-components/core/internal";
+import { type Extension, facetValue, plugins, Prec, union } from "@editor-components/core";
+import { isInCode, sameFor } from "@editor-components/core/internal";
 import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
@@ -80,6 +80,52 @@ export interface ClipboardOptions {
   tableText?: TableText | undefined;
 }
 
+// Each part is made once for each set of options, so the feature added twice adds the same parts.
+
+/** Copied plain text, at the lowest priority, so any other extension's (Markdown's `markdownCopy`, math's) is used instead. */
+const textOut = sameFor(
+  (plainText: PlainText): Extension =>
+    Prec.lowest(
+      plugins.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
+    ),
+);
+/** Pasted HTML read as blocks, and copied blocks written as HTML. */
+const htmlIn = sameFor(
+  (colors: ClipboardOptions["colors"], tableText: TableText): Extension =>
+    plugins.of(
+      ({ schema }) =>
+        new Plugin({
+          props: {
+            transformPasted: (slice, view) => keepPastedBlocks(slice, view.state.schema),
+            transformPastedHTML: (html, view) =>
+              normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table, tableText }),
+            clipboardSerializer: clipboardSerializer(schema, colors),
+            handlePaste(view, event, slice) {
+              const data = event.clipboardData;
+              if (!data || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
+              const html = sourceHTML(view.state, data, view.dom.ownerDocument);
+              if (!html) return false;
+              pasting.add(event);
+              return view.pasteHTML(html, event);
+            },
+          },
+        }),
+    ),
+);
+/** Plain pastes marked, last of the paste's transforms, so the slice marked is the one `handlePaste` is given. */
+const plain = Prec.lowest(
+  plugins.of(
+    new Plugin({
+      props: {
+        transformPasted(slice, _view, plain) {
+          if (plain) plainPastes.add(slice);
+          return slice;
+        },
+      },
+    }),
+  ),
+);
+
 /**
  * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
  * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
@@ -87,43 +133,7 @@ export interface ClipboardOptions {
  * read first by a `clipboard.sourceReaders` entry, the block-JSON format by `blockJSON` from `./clipboard/block-json`.
  */
 export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
-  // Plain text at the lowest priority, so any other extension's (Markdown's `markdownCopy`, math's) is used instead.
-  const text = Prec.lowest(
-    plugins.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
-  );
-  const html = plugins.of(
-    ({ schema }) =>
-      new Plugin({
-        props: {
-          transformPasted: (slice, view) => keepPastedBlocks(slice, view.state.schema),
-          transformPastedHTML: (html, view) =>
-            normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table, tableText }),
-          clipboardSerializer: clipboardSerializer(schema, colors),
-          handlePaste(view, event, slice) {
-            const data = event.clipboardData;
-            if (!data || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
-            const html = sourceHTML(view.state, data, view.dom.ownerDocument);
-            if (!html) return false;
-            pasting.add(event);
-            return view.pasteHTML(html, event);
-          },
-        },
-      }),
-  );
-  // Last of the paste's transforms, so the slice marked is the one `handlePaste` is given.
-  const plain = Prec.lowest(
-    plugins.of(
-      new Plugin({
-        props: {
-          transformPasted(slice, _view, plain) {
-            if (plain) plainPastes.add(slice);
-            return slice;
-          },
-        },
-      }),
-    ),
-  );
-  return union(html, text, plain);
+  return union(htmlIn(colors, tableText), textOut(plainText), plain);
 }
 
 /** The clipboard's blocks as HTML, read by the first source whose data is on it and reads. */

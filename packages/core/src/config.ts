@@ -184,8 +184,9 @@ export class Compartment {
 }
 
 /**
- * Every part in an extension tree, highest precedence first, each once, where it is highest. A
- * compartment holds what `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher
+ * Every part in an extension tree, highest precedence first, each once, where it is highest: a
+ * part, or the same object or function given to one facet again (a feature added twice, as `history()` is in
+ * CodeMirror, gives its specs and plugins once). A compartment holds what `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher
  * precedence is left out of its records at lower ones, so `Prec.high(nodeSpecs.of({ doc }))`
  * replaces the `doc` another extension gives; at one precedence, two values for a name throw.
  */
@@ -201,11 +202,22 @@ export function flatten(extension: Extension, contents: ReadonlyMap<Compartment,
   // Prec.default's level.
   walk(extension, 2);
   const seen = new Set<Part>();
+  const objects = new Map<Facet<unknown, unknown>, Set<unknown>>();
+  /** Whether `part` is new: a part not seen, and not an object its facet has been given before. */
+  const isNew = (part: Part) => {
+    if (seen.has(part)) return false;
+    seen.add(part);
+    const { value } = part;
+    if (part.computed || part.field || !((typeof value === "object" && value !== null) || typeof value === "function")) return true;
+    const values = objects.get(part.facet) ?? new Set();
+    objects.set(part.facet, values);
+    return !values.has(value) && !!values.add(value);
+  };
   // Each name of a record facet, with the level it is first given at.
   const names = new Map<Facet<unknown, unknown>, Map<string, number>>();
   return out
     .sort((a, b) => b.level - a.level || a.order - b.order)
-    .filter(({ part }) => !seen.has(part) && !!seen.add(part))
+    .filter(({ part }) => isNew(part))
     .map(({ part, level }) => {
       if (!byNameFacets.has(part.facet)) return part;
       const given = names.get(part.facet) ?? new Map<string, number>();

@@ -43,6 +43,9 @@ const suggest = (tr: Transaction, state: EditorState) => {
   return isUndoRedo(tr, state) ? mode.allowDocChange(tr) : asProposal(tr, state);
 };
 
+// One object for every call, so adding the feature twice adds one spec.
+const suggestionSpecs = { insertion: first(insertion), deletion: first(deletion), modification: modificationSpec };
+
 /**
  * Suggested edits on prosemirror-suggest-changes: in the `"suggest"` mode, or through
  * `suggestions.propose`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
@@ -50,7 +53,7 @@ const suggest = (tr: Transaction, state: EditorState) => {
  */
 export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension {
   return union(
-    markSpecs.of({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
+    markSpecs.of(suggestionSpecs),
     blockMarks.of(KINDS),
     plugins.of(suggestChanges()),
     plugins.of(suggestionsPlugin()),

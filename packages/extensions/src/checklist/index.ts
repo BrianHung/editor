@@ -1,5 +1,5 @@
-import { type Command, enter, inputRule, isActive, nodeSpecs, plugins, setBlockType, union } from "@editor-components/core";
-import { Schema } from "prosemirror-model";
+import { type Command, enter, inputRule, isActive, nodeSpecs, plugins, setBlockType, union, type Extension } from "@editor-components/core";
+import { Schema, type NodeSpec } from "prosemirror-model";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { closingToken, markdownRules, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown/rules";
 import { bulletAt } from "../utils/markdown";
@@ -152,37 +152,43 @@ const pressToTick = () =>
     },
   });
 
+// One object for every call, so adding the feature twice adds one spec.
+const checklistSpecs = {
+  checklist_item: {
+    attrs: checklistAttrs,
+    content: "inline*",
+    group: "block",
+    defining: true,
+    parseDOM: [
+      {
+        tag: "div[data-node=checklist_item]",
+        contentElement: (dom) => dom.querySelector("[data-slot=checklist-text]") ?? dom,
+        getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }),
+      },
+      // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list
+      // is only a wrapper (see `list`), so the to-do stands on its own.
+      { tag: "li", priority: 60, getAttrs: (dom) => isTaskItem(dom) && { checked: isTaskChecked(dom) }, contentElement: taskText },
+      checkboxImageRule,
+    ],
+    toDOM: (node) => [
+      "div",
+      { "data-node": "checklist_item", "data-checked": String(checklistAttrsOf(node).checked) },
+      ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkboxName), contenteditable: "false" }],
+      ["div", { "data-slot": "checklist-text" }, 0],
+    ],
+  },
+} satisfies Record<string, NodeSpec>;
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
-export function checklist() {
-  return union(
-    nodeSpecs.of({
-      checklist_item: {
-        attrs: checklistAttrs,
-        content: "inline*",
-        group: "block",
-        defining: true,
-        parseDOM: [
-          {
-            tag: "div[data-node=checklist_item]",
-            contentElement: (dom) => dom.querySelector("[data-slot=checklist-text]") ?? dom,
-            getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }),
-          },
-          // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list
-          // is only a wrapper (see `list`), so the to-do stands on its own.
-          { tag: "li", priority: 60, getAttrs: (dom) => isTaskItem(dom) && { checked: isTaskChecked(dom) }, contentElement: taskText },
-          checkboxImageRule,
-        ],
-        toDOM: (node) => [
-          "div",
-          { "data-node": "checklist_item", "data-checked": String(checklistAttrsOf(node).checked) },
-          ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkboxName), contenteditable: "false" }],
-          ["div", { "data-slot": "checklist-text" }, 0],
-        ],
-      },
-    }),
+export function checklist(): Extension {
+  return (made ??= union(
+    nodeSpecs.of(checklistSpecs),
     enter.handler(continueTodo),
     toggleChecked.keymap,
     todoShortcuts,
@@ -197,7 +203,7 @@ export function checklist() {
       isActive: (state) => isActive(state, "checklist_item"),
     }),
     checklist.markdown,
-  );
+  ));
 }
 
 /** To-dos as GitHub's task list items, `- [ ] ` and `- [x] `. */

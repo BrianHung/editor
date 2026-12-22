@@ -1,4 +1,5 @@
-import { type Command, keymap, nodeSpecs, Prec, union } from "@editor-components/core";
+import type { NodeSpec } from "prosemirror-model";
+import { type Command, keymap, nodeSpecs, Prec, union, type Extension } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType } from "../block-types";
 import { textBlockType } from "../utils/text-block";
 import { markdownRules } from "@editor-components/markdown/rules";
@@ -7,14 +8,23 @@ import { inAutolink } from "../utils/markdown";
 /** Make the selected textblocks paragraphs. */
 const setParagraph: Command = setBlockTypeKeepingAttrs("paragraph");
 
+// One object for every call, so adding the feature twice adds one spec.
+const paragraphSpecs = { paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } } satisfies Record<
+  string,
+  NodeSpec
+>;
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /** A paragraph: the default block, so it comes first in the schema. ⌘⌥0 turns a block back into one; its block type is `"text"`. */
-export function paragraph() {
-  return union(
-    Prec.highest(nodeSpecs.of({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } })),
+export function paragraph(): Extension {
+  return (made ??= union(
+    Prec.highest(nodeSpecs.of(paragraphSpecs)),
     keymap.of({ "Mod-Alt-0": setParagraph }),
     blockType.of({ ...textBlockType, keys: "Mod-Alt-0" }),
     paragraph.markdown,
-  );
+  ));
 }
 
 /** Paragraphs as Markdown. An empty paragraph has no Markdown, so it is left out. */

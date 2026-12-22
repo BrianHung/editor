@@ -1,4 +1,6 @@
-import { Command, Prec, toggleMark, inputRule, markSpecs, union } from "@editor-components/core";
+import type { MarkSpec } from "prosemirror-model";
+import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
+import { sameFor } from "@editor-components/core/internal";
 import { delimiterRules } from "../utils/rules";
 import { markType } from "../utils/schema";
 import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
@@ -16,25 +18,37 @@ export interface BoldOptions {
   delimiters?: readonly string[] | undefined;
 }
 
+// One object for every call, so adding the feature twice adds one spec.
+const boldSpecs = {
+  strong: {
+    parseDOM: [
+      { tag: "strong" },
+      // Google Docs wraps everything in a normal-weight <b>.
+      { tag: "b", getAttrs: (node) => node.style.fontWeight !== "normal" && null },
+      { style: "font-weight=400", clearMark: (m) => m.type.name === "strong" },
+      { style: "font-weight", getAttrs: (value) => /^(bold(er)?|[5-9]\d{2,})$/.test(value) && null },
+    ],
+    toDOM: () => ["strong", 0],
+  },
+} satisfies Record<string, MarkSpec>;
+
+/** The default delimiters, one array, so the feature added twice is given the same options. */
+const BOLD_DELIMITERS: readonly string[] = ["**"];
+
+// Made once for each set of options, so the feature added twice adds the same parts.
+const boldParts = sameFor(
+  (delimiters: Exclude<BoldOptions["delimiters"], undefined>): Extension =>
+    union(
+      markSpecs.of(boldSpecs),
+      toggleBold.keymap,
+      inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
+      bold.markdown,
+    ),
+);
+
 /** Bold (`strong`): ⌘B (`toggleBold`), and `**text**` as you type. */
-export function bold({ delimiters = ["**"] }: BoldOptions = {}) {
-  return union(
-    markSpecs.of({
-      strong: {
-        parseDOM: [
-          { tag: "strong" },
-          // Google Docs wraps everything in a normal-weight <b>.
-          { tag: "b", getAttrs: (node) => node.style.fontWeight !== "normal" && null },
-          { style: "font-weight=400", clearMark: (m) => m.type.name === "strong" },
-          { style: "font-weight", getAttrs: (value) => /^(bold(er)?|[5-9]\d{2,})$/.test(value) && null },
-        ],
-        toDOM: () => ["strong", 0],
-      },
-    }),
-    toggleBold.keymap,
-    inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
-    bold.markdown,
-  );
+export function bold({ delimiters = BOLD_DELIMITERS }: BoldOptions = {}): Extension {
+  return boldParts(delimiters);
 }
 
 const element = htmlElement("html_strong", (tag) => tag === "strong" || tag === "b");

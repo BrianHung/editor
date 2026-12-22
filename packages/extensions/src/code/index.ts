@@ -1,23 +1,32 @@
-import { Command, Prec, toggleMark, inputRule, markSpecs, union } from "@editor-components/core";
+import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 import { markType } from "../utils/schema";
 import { markdownRules } from "@editor-components/markdown/rules";
-import type { Node } from "prosemirror-model";
+import type { Node, MarkSpec } from "prosemirror-model";
 
 /** Toggle inline code on the selection: ⌘E. Move it with `toggleCode.keys(keys)`. */
 export const toggleCode = Command.define({ name: "toggleCode", keys: ["Mod-e"], prec: Prec.default, fallback: toggleMark("code") });
+
+// One object for every call, so adding the feature twice adds one spec.
+const codeSpecs = { code: { excludes: "code link color", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] } } satisfies Record<
+  string,
+  MarkSpec
+>;
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
 
 /**
  * Inline code: ⌘E, `` `text` `` as you type, and `toggleCode`. It keeps the text's other marks (bold
  * code stays bold), as Notion's does, but no link; Markdown and typography typed inside it stay text.
  */
-export function code() {
-  return union(
-    markSpecs.of({ code: { excludes: "code link color", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] } }),
+export function code(): Extension {
+  return (made ??= union(
+    markSpecs.of(codeSpecs),
     toggleCode.keymap,
     inputRule.of(({ schema }) => markRule(/`([^`]+)`$/, markType(schema, "code"))),
     code.markdown,
-  );
+  ));
 }
 
 /**

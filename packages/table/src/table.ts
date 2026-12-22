@@ -116,6 +116,15 @@ function intoCellOnDrop(view: EditorView, event: DragEvent, slice: Slice, moved:
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
+// One object for every call, so adding the feature twice adds one spec. A cell is a textblock, so a
+// gap cursor would take the line between two cells for a place to start one: rows allow none.
+const tableSpecs = {
+  table: nodes.table,
+  table_row: { ...nodes.table_row, allowGapCursor: false },
+  table_cell: nodes.table_cell,
+  table_header: nodes.table_header,
+};
+
 for (const name of ["table_cell", "table_header"] as const) {
   const rules = nodes[name].parseDOM;
   if (rules) nodes[name].parseDOM = rules.map((rule) => ({ ...rule, contentElement: cellContent }));
@@ -189,11 +198,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
     }
   }
   return union(
-    nodeSpecs.of({ table: nodes.table }),
-    // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
-    // start one: rows allow none.
-    nodeSpecs.of({ table_row: { ...nodes.table_row, allowGapCursor: false } }),
-    nodeSpecs.of({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
+    nodeSpecs.of(tableSpecs),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
     resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),

@@ -254,3 +254,12 @@ test("an input from a plugin's state follows that state", () => {
     ),
   ).toThrow(/follows a plugin's state/);
 });
+
+test("one object given twice is one input; a number stays two", () => {
+  const objects = Facet.define<object>({ name: "objects" });
+  const numbers = Facet.define<number>({ name: "numbers" });
+  const one = {};
+  const state = createState(union(base, objects.of(one), objects.of(one), objects.of({}), numbers.of(1), numbers.of(1)));
+  expect(facetValue(state, objects)).toHaveLength(2);
+  expect(facetValue(state, numbers)).toEqual([1, 1]);
+});

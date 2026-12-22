@@ -1,5 +1,6 @@
-import type { AttributeSpec } from "prosemirror-model";
-import { attrsReader, type Command, toggleBlockType, inputRule, isActive, keymap, nodeSpecs, union } from "@editor-components/core";
+import type { AttributeSpec, NodeSpec } from "prosemirror-model";
+import { attrsReader, type Command, type Extension, toggleBlockType, inputRule, isActive, keymap, nodeSpecs, union } from "@editor-components/core";
+import { sameFor } from "@editor-components/core/internal";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
@@ -28,21 +29,28 @@ const DESCRIPTIONS = ["Big section heading.", "Medium section heading.", "Small 
 
 const KEYWORDS: Record<number, string[]> = { 1: ["title"], 2: ["subtitle"] };
 
+// One object for every call, so adding the feature twice adds one spec.
+const headingSpecs = {
+  heading: {
+    attrs: headingAttrs,
+    content: "inline*",
+    group: "block",
+    defining: true,
+    parseDOM: [1, 2, 3, 4, 5, 6].map((level) => ({ tag: `h${level}`, attrs: { level } })),
+    toDOM: (node) => [`h${headingAttrsOf(node).level}`, 0],
+  },
+} satisfies Record<string, NodeSpec>;
+
 /** Headings, levels 1 to 6: `# ` to `#### ` as you type, ⌘⌥1 to ⌘⌥4, `heading.toggle({ level })`, and a block type for each level offered (`"heading-1"`). */
-export function heading(options: HeadingOptions = {}) {
-  const levels = Math.max(1, Math.min(6, options.levels ?? 4));
+export function heading(options: HeadingOptions = {}): Extension {
+  return headingParts(Math.max(1, Math.min(6, options.levels ?? 4)));
+}
+
+// Made once for each number of levels, so the feature added twice adds the same parts.
+const headingParts = sameFor((levels: number): Extension => {
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return union(
-    nodeSpecs.of({
-      heading: {
-        attrs: headingAttrs,
-        content: "inline*",
-        group: "block",
-        defining: true,
-        parseDOM: [1, 2, 3, 4, 5, 6].map((level) => ({ tag: `h${level}`, attrs: { level } })),
-        toDOM: (node) => [`h${headingAttrsOf(node).level}`, 0],
-      },
-    }),
+    nodeSpecs.of(headingSpecs),
     keymap.of(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
     inputRule.of(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
     ...range.map((level) =>
@@ -63,7 +71,7 @@ export function heading(options: HeadingOptions = {}) {
     ),
     heading.markdown,
   );
-}
+});
 
 /** Headings as `#` to `######`. Setext headings (underlined with `===`) read as headings too. */
 heading.markdown = markdownRules.of({

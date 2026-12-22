@@ -1,6 +1,6 @@
-import { type Command, deleteBackward, inputRule, nodeSpecs, union } from "@editor-components/core";
+import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
 import { isInCode } from "@editor-components/core/internal";
-import { Fragment, type Node, NodeRange } from "prosemirror-model";
+import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
 import { heading } from "../heading";
@@ -121,23 +121,29 @@ const backspaceToHeading: Command = (state, dispatch) => {
   return unsetToggleHeading(state, dispatch);
 };
 
+// One object for every call, so adding the feature twice adds one spec.
+const toggleHeadingSpecs = {
+  toggle_heading: {
+    content: "heading block*",
+    group: "block",
+    defining: true,
+    parseDOM: [{ tag: "div[data-node=toggle_heading]" }],
+    toDOM: () => ["div", { "data-node": "toggle_heading" }, 0],
+  },
+} satisfies Record<string, NodeSpec>;
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * Toggle headings: a heading whose blocks fold away under it, as a toggle list's do. `> ` at the
  * start of a heading makes it one, as does `collapsibleHeading.set({ level })`; Enter at the end of an
  * open one starts the first block inside, ⌘Enter folds it, and Backspace at its start makes it a
  * plain heading again. Needs heading; works with or without collapsibleList.
  */
-export function collapsibleHeading() {
-  return union(
-    nodeSpecs.of({
-      toggle_heading: {
-        content: "heading block*",
-        group: "block",
-        defining: true,
-        parseDOM: [{ tag: "div[data-node=toggle_heading]" }],
-        toDOM: () => ["div", { "data-node": "toggle_heading" }, 0],
-      },
-    }),
+export function collapsibleHeading(): Extension {
+  return (made ??= union(
+    nodeSpecs.of(toggleHeadingSpecs),
     folding,
     deleteBackward.handler(backspaceToHeading),
     inputRule.of(
@@ -164,7 +170,7 @@ export function collapsibleHeading() {
       }),
     ),
     collapsibleHeading.markdown,
-  );
+  ));
 }
 
 /** Toggle headings as a container holding the heading and its blocks: `:::toggle`, `## Heading`, the blocks, `:::`. */
