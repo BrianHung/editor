@@ -12,10 +12,7 @@ import {
   loroUndoPluginKey,
 } from "loro-prosemirror";
 import { Plugin, type Transaction } from "prosemirror-state";
-import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
-import { bindingTransactions } from "./history";
-import { type Collaborator, cursorsWith } from "./plugin";
-import { presencePlugin } from "./presence";
+import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs, bindingTransactions, type Collaborator, cursorsWith, presencePlugin } from "./plugin";
 
 /** The origin this editor's writes kept out of the undo history (`skipHistory`) are committed to Loro under. */
 const SKIPPED_ORIGIN = "editor-components:skip-history";
