@@ -4,11 +4,25 @@ import { changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { DecorationSet, type EditorView } from "prosemirror-view";
-import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf, unhighlight, unpaint } from "./draw";
-import { codeBlocks, codeBlocksTouched } from "./lines";
+import {
+  blockOf,
+  highlight,
+  isRoot,
+  languageOf,
+  paint,
+  type Redraw,
+  settle,
+  type Theme,
+  themeOf,
+  unhighlight,
+  unpaint,
+  codeBlocks,
+  codeBlocksTouched,
+  type Block,
+  Tokenizers,
+} from "./draw";
 import type { CodeHighlighter, CodeHighlightsOptions, HighlightsOptions } from "./options";
 import { optionsFor, painter, type Tokens } from "./themes";
-import { type Block, Tokenizers } from "./tokenizers";
 
 interface HighlightState {
   /** The token decorations, and a node decoration per highlighted block carrying its `Block`. */

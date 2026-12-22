@@ -1,10 +1,9 @@
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock } from "@editor-components/code-block";
-import { type Command, createState, union } from "@editor-components/core";
+import { type Command, createState, union, redo, undo } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { collabPeers } from "@editor-components/test-utils";
 import * as highlights from "@pierre/highlights";
-import { redo, undo } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -131,6 +130,6 @@ describe("redrawing code after edits around it", () => {
 
 test("an edit after a leading blank line is at line 0, column 0", async () => {
   // an edit at the start of code that starts with a blank line is at line 0, column 0
-  const { editBetween } = await import("../src/lines");
+  const { editBetween } = await import("../src/draw");
   expect(editBetween("\nabc", "x\nabc")).toEqual({ range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }, newText: "x" });
 });
