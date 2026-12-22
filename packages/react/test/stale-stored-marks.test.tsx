@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 import { act, cleanup, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -31,7 +31,7 @@ test("⌘B on a caret survives a meta-only stale transaction", async () => {
   });
   await act(async () => {
     const older = view.state;
-    toggleBold(older, view.dispatch);
+    bold.toggle(older, view.dispatch);
     // Before React draws it: a plugin's own state, from the state the view shows.
     view.dispatch(older.tr.setMeta("upload progress", 0.5));
   });

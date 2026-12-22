@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { codeBlock, setCodeCaption, setCodeLanguage } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { type Command, createState, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { collabPeers } from "@editor-components/test-utils";
@@ -52,11 +52,11 @@ describe("redrawing code after edits around it", () => {
     const root = /--editor-code-theme|light-dark/;
     const hasRoot = (s: EditorState) => decorationsOf(s).some((d) => d.from === codeAt(s) && root.test(d.type.attrs.style ?? ""));
     expect(hasRoot(state)).toBe(true);
-    state = run(state, setCodeCaption("A caption", codeAt(state)));
+    state = run(state, codeBlock.setCaption("A caption", codeAt(state)));
     expect(state.doc.child(1).type.name).toBe("code_figure");
     expect(hasRoot(state)).toBe(true);
     expect(drawn(state)).toBe(fresh(state));
-    state = run(state, setCodeCaption(null, codeAt(state)));
+    state = run(state, codeBlock.setCaption(null, codeAt(state)));
     expect(hasRoot(state)).toBe(true);
     expect(drawn(state)).toBe(fresh(state));
     state = run(state, undo);
@@ -90,8 +90,8 @@ describe("redrawing code after edits around it", () => {
         const choice = random(9);
         done.push(String(choice));
         if (!node) state = run(state, undo);
-        else if (choice === 0) state = run(state, setCodeLanguage(["typescript", "python", "", "nonsense", "json"][random(5)]!, at));
-        else if (choice === 1) state = run(state, setCodeCaption(random(2) ? "c" : null, at));
+        else if (choice === 0) state = run(state, codeBlock.setLanguage(["typescript", "python", "", "nonsense", "json"][random(5)]!, at));
+        else if (choice === 1) state = run(state, codeBlock.setCaption(random(2) ? "c" : null, at));
         else if (choice === 2) state = run(state.apply(state.tr.setSelection(TextSelection.create(state.doc, at + 1))), codeBlock.toParagraph);
         else if (choice === 3) state = run(state, undo);
         else if (choice === 4) state = run(state, redo);
@@ -119,7 +119,7 @@ describe("redrawing code after edits around it", () => {
     } = collabPeers(content, { a: extension, b: extension });
     a!.edit((state) => {
       let made = state.tr;
-      setCodeCaption("Caption", codeAt(state))(state, (tr) => (made = tr));
+      codeBlock.setCaption("Caption", codeAt(state))(state, (tr) => (made = tr));
       return made;
     });
     b!.edit((state) => state.tr.insertText("let b = 2;\n", codeAt(state) + 1));

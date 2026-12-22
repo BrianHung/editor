@@ -1,7 +1,7 @@
-import { addComment, commentsOf, comments } from "@editor-components/comments";
+import { commentsOf, comments } from "@editor-components/comments";
 import { type EditorMode, modeOf, union } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
-import { acceptAllChanges, changesOf, suggestions, rejectAllChanges } from "@editor-components/review";
+import { suggestions, review } from "@editor-components/review";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { useEffect, useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
@@ -27,7 +27,13 @@ let next = 0;
 /** The toolbar's Comment: anchors a comment to the selected text. The only button in the comment mode. */
 function CommentButton() {
   return (
-    <Toolbar.Button render={<Button variant="ghost" />} aria-label="Comment" className={toolbarButton} command={addComment(`comment-${++next}`)} keepsDocument>
+    <Toolbar.Button
+      render={<Button variant="ghost" />}
+      aria-label="Comment"
+      className={toolbarButton}
+      command={comments.add(`comment-${++next}`)}
+      keepsDocument
+    >
       Comment
     </Toolbar.Button>
   );
@@ -37,7 +43,7 @@ function CommentButton() {
 function Status({ mode }: { mode: EditorMode }) {
   const run = useCommand();
   const comments = useEditorState((state) => commentsOf(state).comments.filter((c) => !c.orphaned).length);
-  const suggestions = useEditorState((state) => changesOf(state).length);
+  const suggestions = useEditorState((state) => review.changesOf(state).length);
   return (
     <div className="flex min-h-8 items-center gap-3 text-sm text-muted-foreground" data-slot="modes-status">
       <span>
@@ -45,10 +51,10 @@ function Status({ mode }: { mode: EditorMode }) {
       </span>
       {mode === "edit" && suggestions > 0 && (
         <>
-          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(acceptAllChanges)}>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(review.acceptAll)}>
             Accept all
           </button>
-          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(rejectAllChanges)}>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(review.rejectAll)}>
             Reject all
           </button>
         </>

@@ -1,7 +1,7 @@
 import { createState, facetValue, htmlOf, mode, parseContent, setMode, union } from "@editor-components/core";
 import { resolveExtension } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
-import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -52,7 +52,7 @@ test("with no providers, links become bookmarks or links", () => {
   expect(resolveEmbed(VIDEO, [])).toBeNull();
   expect(run(embed.insert(VIDEO))).toBe(false);
   pasteText(view, VIDEO);
-  expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
+  expect(link.pasteChoicesOf(view.state)).toEqual(["bookmark", "link"]);
   expect(doc()).toBe(`doc(paragraph(link("${VIDEO}")))`);
   // An embed in the content stays, as its link: no frame in the HTML.
   const saved = setup(union(basicSetup(), embed()), `<figure data-node="embed" data-url="${VIDEO}"></figure>`);
@@ -125,7 +125,7 @@ test("the generic provider is opt-in and never offered", () => {
   expect(savedHTML(view.state)).toContain('data-provider="iframe"');
   const choices = page("<p></p>", { generic: true });
   pasteText(choices.view, "https://example.com/page");
-  expect(pasteLinkChoicesOf(choices.view.state)).toEqual(["bookmark", "link"]);
+  expect(link.pasteChoicesOf(choices.view.state)).toEqual(["bookmark", "link"]);
   // The app's provider still takes its links first.
   run(embed.insert(VIDEO));
   expect(savedHTML(view.state)).toContain('data-provider="player"');
@@ -166,9 +166,9 @@ test("a link on an empty line offers bookmark and embed", () => {
   const { view, doc, press } = page("<p></p>");
   pasteText(view, "https://video.example/v/abc");
   expect(doc()).toBe('doc(paragraph(link("https://video.example/v/abc")))');
-  expect(pastedLinkOf(view.state)?.url).toBe("https://video.example/v/abc");
-  expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "embed", "link"]);
-  pasteLinkAs("embed")(view.state, view.dispatch);
+  expect(link.pastedOf(view.state)?.url).toBe("https://video.example/v/abc");
+  expect(link.pasteChoicesOf(view.state)).toEqual(["bookmark", "embed", "link"]);
+  link.pasteAs("embed")(view.state, view.dispatch);
   expect(doc()).toMatch(/^doc\(embed/);
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
   press("Mod-z");
@@ -179,15 +179,15 @@ test("unembeddable links offer a bookmark, or nothing inline", () => {
   // a link no provider takes is offered as a bookmark, and one pasted in a line of text as neither
   const { view, doc } = page("<p></p>");
   pasteText(view, "https://example.com/page");
-  expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
-  pasteLinkAs("bookmark")(view.state, view.dispatch);
+  expect(link.pasteChoicesOf(view.state)).toEqual(["bookmark", "link"]);
+  link.pasteAs("bookmark")(view.state, view.dispatch);
   expect(doc()).toMatch(/^doc\(bookmark/);
   const text = page("<p>See</p>");
   text.select(4);
   pasteText(text.view, "https://video.example/v/abc");
   expect(text.doc()).toBe('doc(paragraph("See", link("https://video.example/v/abc")))');
   // Only a link could be made of it here, so there is nothing to offer.
-  expect(pasteLinkChoicesOf(text.view.state)).toEqual([]);
+  expect(link.pasteChoicesOf(text.view.state)).toEqual([]);
 });
 
 test("paste: embed embeds supported links at once", () => {

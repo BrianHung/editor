@@ -14,7 +14,7 @@ For every feature at once, with code blocks, use [`@editor-components/basic`](..
 
 ```ts
 import { union } from "@editor-components/core";
-import { bold, toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
 import { link } from "@editor-components/extensions/link";
@@ -23,12 +23,12 @@ import { paragraph } from "@editor-components/extensions/paragraph";
 
 const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 
-toggleBold(view.state, view.dispatch);
+bold.toggle(view.state, view.dispatch);
 ```
 
-Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`toggleBold`); one that does is a creator that returns one (`heading.set({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
+Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`bold.toggle`); one that does is a creator that returns one (`heading.set({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
 
-The marks' and lists' toggles are named commands with their keys: `toggleStrike.keys(["Mod-Shift-x"])` moves one, and `Command.keysOf(state, toggleBold)` names its keys for a tooltip, so the tooltip names the key the editor has. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
+The marks' and lists' toggles are named commands with their keys: `strike.toggle.keys(["Mod-Shift-x"])` moves one, and `Command.keysOf(state, bold.toggle)` names its keys for a tooltip, so the tooltip names the key the editor has. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `paragraph()` and `list()`. A to-do is a `checklist_item` block of its own. `flatList()` is the other model: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)). For it in place of `basicSetup()`'s lists, copy `basicSetup()`'s features and put `flatList()` where `list()`, `collapsibleList()` and `checklist()` are.
 
@@ -47,11 +47,11 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `hardBreak` | Shift+Enter |
 | `bold`, `italic`, `underline`, `strike`, `code` | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
 | `subscript`, `superscript` | ⌘, and ⌘.; each takes the other off |
-| `color` | Text and background colors; ⌘⇧H (`toggleHighlight`) toggles a background |
+| `color` | Text and background colors; ⌘⇧H (`color.toggleHighlight`) toggles a background |
 | `link` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
 | `history` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `history` they run prosemirror-history's. `group` says what one undo takes back: `"nearby"` (the default) quick edits at one place, `"burst"` every quick edit wherever it is, `"typing"` quick typing alone with every other edit a step of its own, `"word"` a word typed at a time. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `blockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
-| `blockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them. The keys are the named commands `moveBlockUp`, `moveBlockDown` and `duplicateBlock`: move one with `duplicateBlock.keys(["Mod-Shift-d"])` |
+| `blockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them. The keys are the named commands `blockActions.moveUp`, `blockActions.moveDown` and `blockActions.duplicate`: move one with `blockActions.duplicate.keys(["Mod-Shift-d"])` |
 | `baseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins. Backspace's and Delete's other keys (⌘Backspace, Shift-Backspace, ⌘Delete, and on macOS Ctrl-h, Alt-Backspace and Ctrl-d) run `deleteBackward` and `deleteForward`, so they reach the same handlers |
 | `selectionSync` | Input right after a click (`beforeinput`, as Android types) acts where you clicked; keys already do |
 | `compositionSpan` | Keeps an empty span after the cursor while an input method composes, so Safari doesn't delete an empty block with `position: relative` (a toggle's first line, a table cell) when the composition ends ([prosemirror-safari-ime-span](https://github.com/ocavue/prosemirror-safari-ime-span)) |
@@ -123,13 +123,13 @@ A web address typed and followed by a space, `https://…`, `http://…` or `www
 
 #### Pasting a link
 
-Pasted over selected text, a web address links the text. Pasted over no selection it goes in as a link, and, as in Notion, a menu under it offers what else it can be: a mention of its page, the link as it is, a bookmark or an embed. Each of those is a choice another extension adds to the `pasteLinkChoice` facet, so the menu offers only what the editor has: `mentions({ resolveLink })` adds Mention, and `embed()` adds Bookmark, and Embed where a provider takes the link, both only for a link alone on its line. With no choice added, a pasted link is plain text.
+Pasted over selected text, a web address links the text. Pasted over no selection it goes in as a link, and, as in Notion, a menu under it offers what else it can be: a mention of its page, the link as it is, a bookmark or an embed. Each of those is a choice another extension adds to the `link.pasteChoice` facet, so the menu offers only what the editor has: `mentions({ resolveLink })` adds Mention, and `embed()` adds Bookmark, and Embed where a provider takes the link, both only for a link alone on its line. With no choice added, a pasted link is plain text.
 
 ```ts
-import { pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 
 // A choice of your own: `command` says whether it applies (without dispatch) and makes it.
-const quote = pasteLinkChoice.of({
+const quote = link.pasteChoice.of({
   kind: "quote",
   command: (link) => (state, dispatch) => {
     dispatch?.(state.tr.insertText(`“${link.url}”`, link.from, link.to));
@@ -137,16 +137,16 @@ const quote = pasteLinkChoice.of({
   },
 });
 
-pastedLinkOf(state); // { from, to, url } until anything else changes the text or the selection
-pasteLinkChoicesOf(state); // ["mention", "bookmark", "quote", "link"]: what applies, then "link"
-pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link back
+link.pastedOf(state); // { from, to, url } until anything else changes the text or the selection
+link.pasteChoicesOf(state); // ["mention", "bookmark", "quote", "link"]: what applies, then "link"
+link.pasteAs("mention")(state, dispatch); // one undo step: undo gives the link back
 ```
 
 `"link"` keeps the link as it is, as Escape and typing on do. The registry's `paste-menu` is the menu, in Notion's order (Mention, URL, Bookmark, Embed), on Autocomplete Menu: the arrows move, Enter picks, and the text keeps focus. Another peer's edit before the link moves it; one through it ends the choice.
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `blockActions.isFixed(node, parent)` says a node is fixed in place rather than a block: a page's title, or a table's row or cell (a table itself is a block). `moveBlockUp`, `moveBlockDown`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `blockActions.selectAt(pos)` selects one as a node, and `blockActions.add(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockActions.rangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockActions.rangeAt(state, pos)` the block starting at `pos`. `blockActions.isFixed(node, parent)` says a node is fixed in place rather than a block: a page's title, or a table's row or cell (a table itself is a block). `blockActions.moveUp`, `blockActions.moveDown`, `blockActions.duplicate` and `blockActions.remove` act on them and keep the selection with them, `blockActions.selectAt(pos)` selects one as a node, and `blockActions.add(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
 Each block extension adds its kinds of block to the `blockType` facet (below), with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `paragraph` adds `"text"`, `heading` `"heading-1"` and the other levels it offers, `list` and `flatList` `"bulleted-list"` and `"numbered-list"`, `checklist` `"to-do-list"`, `collapsibleList` `"toggle-list"`, `collapsibleHeading` `"toggle-heading-1"` to `"toggle-heading-4"`, `blockquote` `"quote"`, `callout` `"callout"` and `horizontalRule` `"divider"`. Each one's `turnInto` is made with `turnInto`, so it works from any block.
 
@@ -160,12 +160,12 @@ A toggle list's items and toggle headings fold away the blocks under their first
 
 ```ts fragment
 setColor("#e03e3e")(view.state, view.dispatch); // a raw color, drawn as it is
-setBackground("yellow")(view.state, view.dispatch); // a name, drawn from the app's palette
+color.setBackground("yellow")(view.state, view.dispatch); // a name, drawn from the app's palette
 ```
 
 A resolver turns a value into CSS. The default passes CSS colors through and makes a name `var(--editor-color-<name>)` or `var(--editor-background-<name>)`. CSS keywords such as `red` count as names; write a raw color as a hex or a function. The text is written as a `<span>`, or a `<mark>` when it has a background, with `data-color`, `data-background` and the resolved `style`. Pass `resolve` to draw values your own way. `colorOf(state)` and `backgroundOf(state)` return the selection's, or null when there is none or a mix.
 
-With `blocks`, those node types take the same two attributes: `color({ blocks: ["paragraph", "heading"] })`, then `setBlockColor({ background: "gray" })` and `blockColorOf(state)`.
+With `blocks`, those node types take the same two attributes: `color({ blocks: ["paragraph", "heading"] })`, then `color.setBlock({ background: "gray" })` and `color.blockOf(state)`.
 
 A palette is data the app brings: names in the order a menu lists them, each with a text color and a background, one value or one for each scheme.
 
@@ -173,7 +173,7 @@ A palette is data the app brings: names in the order a menu lists them, each wit
 const palette: Palette = {
   red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
 };
-const css = paletteCSS(palette); // --editor-color-red and --editor-background-red, with light-dark()
+const css = color.paletteCSS(palette); // --editor-color-red and --editor-background-red, with light-dark()
 ```
 
 The variables use `light-dark()`, so the `color-scheme` where the text is drawn picks light or dark with no script. Set the variables under your own selectors for more variants. Light and dark are never stored in the document.
@@ -215,11 +215,11 @@ blockType.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node:
 
 `blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
 
-`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(heading.set({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setBlockTypeKeepingAttrs(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
+`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(heading.set({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(list.toggleOrdered, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setBlockTypeKeepingAttrs(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
 
 ### Block widths
 
-On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `blockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos?)` sets it, on the selection's block by default, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
+On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `blockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `blockWidth.set(width, pos?)` sets it, on the selection's block by default, and `blockWidth.widthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
 
 ### Pasting from another editor
 

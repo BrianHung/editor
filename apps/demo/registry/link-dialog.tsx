@@ -1,6 +1,6 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { linkAt, link } from "@editor-components/extensions/link";
-import { editLink } from "@editor-components/link-popover";
+import { link } from "@editor-components/extensions/link";
+import { linkPopover } from "@editor-components/link-popover";
 import { useEditorView, useExtension, usePhrase, usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ function LinkField({ label, ...props }: ComponentProps<typeof Input> & { label: 
 }
 
 /**
- * "Add link" as a dialog rather than a popover by the text: `editLink` (⌘K, or wherever it is bound,
+ * "Add link" as a dialog rather than a popover by the text: `linkPopover.edit` (⌘K, or wherever it is bound,
  * and a toolbar's link button) opens it over the editor with the link's text and its address, the
  * selected text (or the link at the caret) filled in. Save puts the text in, linked, as one edit;
  * Cancel, the header's × or Escape leaves the text as it was. Render it inside the editor, in place of the link popover.
@@ -55,12 +55,12 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
   useExtension(
     useMemo(
       () =>
-        editLink.handler((state, dispatch) => {
+        linkPopover.edit.handler((state, dispatch) => {
           if (!state.schema.marks.link) return false;
           if (dispatch) {
-            const link = linkAt(state);
-            const { from, to } = link ?? state.selection;
-            setDraft({ from, to, text: state.doc.textBetween(from, to, " "), href: link?.href ?? "" });
+            const found = link.at(state);
+            const { from, to } = found ?? state.selection;
+            setDraft({ from, to, text: state.doc.textBetween(from, to, " "), href: found?.href ?? "" });
           }
           return true;
         }),

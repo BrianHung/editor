@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
-import { toggleBold } from "@editor-components/extensions/bold";
-import { toggleItalic } from "@editor-components/extensions/italic";
+import { bold } from "@editor-components/extensions/bold";
+import { italic } from "@editor-components/extensions/italic";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
 
 import type { Command } from "@editor-components/core";
@@ -16,12 +16,12 @@ function Buttons() {
   return (
     <div className="flex gap-1">
       <EditorTooltip label="Bold" keys={["⌘", "B"]}>
-        <button type="button" aria-label="Bold" className={button} onMouseDown={keepFocus()} onClick={() => run(toggleBold)}>
+        <button type="button" aria-label="Bold" className={button} onMouseDown={keepFocus()} onClick={() => run(bold.toggle)}>
           <EditorIcons.bold className="size-(--editor-icon-size)" />
         </button>
       </EditorTooltip>
       <EditorTooltip label="Italic" keys={["⌘", "I"]}>
-        <button type="button" aria-label="Italic" className={button} onMouseDown={keepFocus()} onClick={() => run(toggleItalic)}>
+        <button type="button" aria-label="Italic" className={button} onMouseDown={keepFocus()} onClick={() => run(italic.toggle)}>
           <EditorIcons.italic className="size-(--editor-icon-size)" />
         </button>
       </EditorTooltip>

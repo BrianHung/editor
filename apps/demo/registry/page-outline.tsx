@@ -1,7 +1,7 @@
 "use client";
 
 import { useEditorView, usePhrase } from "@editor-components/react";
-import { type Heading, scrollToHeading } from "@editor-components/toc";
+import { type Heading, tableOfContents } from "@editor-components/toc";
 import { useActiveHeading, useHeadings } from "@editor-components/toc/react";
 import type { ComponentProps, MouseEvent } from "react";
 import { createPortal } from "react-dom";
@@ -39,7 +39,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
     event.preventDefault();
     if (!view) return;
     view.focus();
-    scrollToHeading(heading)(view.state, view.dispatch);
+    tableOfContents.scrollTo(heading)(view.state, view.dispatch);
   };
   const outline = (
     <div data-slot="page-outline" className={cn("group/outline absolute top-0 right-0 z-10", className)} {...props}>

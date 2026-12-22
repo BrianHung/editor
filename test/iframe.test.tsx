@@ -7,7 +7,7 @@ import { copyOf } from "@editor-components/message";
 import { pageAttrs } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
 import { blockIds } from "@editor-components/block-ids";
-import { tableOfContents, headingsOf, scrollToHeading } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/toc";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { DOMParser, type Node as PMNode } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
@@ -80,7 +80,7 @@ test("toc: going to a heading in the frame scrolls it to the top", () => {
   const scroll = vi.fn();
   win.scrollBy = scroll;
   view.focus();
-  expect(scrollToHeading(headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
+  expect(tableOfContents.scrollTo(tableOfContents.headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
   requestMeasure.flush(view);
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
 });

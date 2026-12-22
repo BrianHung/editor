@@ -1,6 +1,6 @@
 import { type Command, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
-import { blocksMovedOut, moveBlocksOut, blockActions } from "@editor-components/extensions/block-actions";
-import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
+import { blockActions } from "@editor-components/extensions/block-actions";
+import { suggestions, review } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Fragment, Node } from "prosemirror-model";
 
@@ -23,7 +23,7 @@ function page() {
   const editor = setup(
     union(
       pageExtension,
-      onEffect(blocksMovedOut, ({ content }) => moved.push(content.content)),
+      onEffect(blockActions.movedOut, ({ content }) => moved.push(content.content)),
       dispatchFilter.of((tr) => (refusing.now ? null : tr)),
     ),
     START,
@@ -49,11 +49,11 @@ const blocks = (() => {
 
 /** Ways to move a selected block out, and what may come after. */
 const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
-  ["edit, then undo", (run) => run(moveBlocksOut("elsewhere")) && run(undo)],
-  ["suggest, then accept", (run) => (run(setMode("suggest")), run(moveBlocksOut("elsewhere")), run(setMode("edit")), run(acceptAllChanges))],
-  ["suggest, then reject", (run) => (run(setMode("suggest")), run(moveBlocksOut("elsewhere")), run(setMode("edit")), run(rejectAllChanges))],
-  ["proposed, then accept", (run) => (run(suggestions.propose(moveBlocksOut("elsewhere"))), run(acceptAllChanges))],
-  ["proposed, then reject", (run) => (run(suggestions.propose(moveBlocksOut("elsewhere"))), run(rejectAllChanges))],
+  ["edit, then undo", (run) => run(blockActions.moveOut("elsewhere")) && run(undo)],
+  ["suggest, then accept", (run) => (run(setMode("suggest")), run(blockActions.moveOut("elsewhere")), run(setMode("edit")), run(review.acceptAll))],
+  ["suggest, then reject", (run) => (run(setMode("suggest")), run(blockActions.moveOut("elsewhere")), run(setMode("edit")), run(review.rejectAll))],
+  ["proposed, then accept", (run) => (run(suggestions.propose(blockActions.moveOut("elsewhere"))), run(review.acceptAll))],
+  ["proposed, then reject", (run) => (run(suggestions.propose(blockActions.moveOut("elsewhere"))), run(review.rejectAll))],
 ];
 
 // Move to handed the block over before its dispatch was known: a refused dispatch, or a suggested
@@ -74,7 +74,7 @@ test("a dispatch the editor refuses moves nothing", () => {
     editor.run(blockActions.selectAt(at));
     const before = editor.view.state.doc;
     refusing.now = true;
-    editor.run(moveBlocksOut("elsewhere"));
+    editor.run(blockActions.moveOut("elsewhere"));
     expect(moved).toEqual([]);
     expect(editor.view.state.doc.eq(before)).toBe(true);
   }
@@ -85,7 +85,7 @@ test("a move hands the host the blocks it deleted, once", () => {
     const { editor, moved } = page();
     editor.run(blockActions.selectAt(at));
     const before = page().everywhere();
-    expect(editor.run(moveBlocksOut("elsewhere"))).toBe(true);
+    expect(editor.run(blockActions.moveOut("elsewhere"))).toBe(true);
     expect(moved).toHaveLength(1);
     expect([...texts(editor.view.state.doc), ...texts(moved[0] as Fragment)].sort()).toEqual(before);
   }

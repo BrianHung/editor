@@ -124,7 +124,7 @@ export interface PageEditorProps
   /**
    * Comment, in the toolbar and in each block's menu (the block's text selected first), opens a box
    * under the text (`CommentPopover`), and sending calls this with the text still selected in `view`.
-   * Anchor a thread to it (`addComment` from `@editor-components/comments`).
+   * Anchor a thread to it (`comments.add` from `@editor-components/comments`).
    */
   onCommentSend?: CommentHandler | undefined;
   /**

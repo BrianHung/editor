@@ -3,7 +3,7 @@
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
-import { closeBubbleMenu } from "@editor-components/toolbar";
+import { bubbleMenu } from "@editor-components/toolbar";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
@@ -149,7 +149,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
     if (!view || from === undefined) return;
     queueMicrotask(() => {
       const { selection } = view.state;
-      if (!view.isDestroyed && selection.from === from && selection.to === to) closeBubbleMenu(view.state, view.dispatch);
+      if (!view.isDestroyed && selection.from === from && selection.to === to) bubbleMenu.close(view.state, view.dispatch);
     });
   }, [from, to, view]);
 }

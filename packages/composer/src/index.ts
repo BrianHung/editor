@@ -19,6 +19,9 @@ import {
   recallOnArrows,
   editLastOnArrowUp,
   continueListOnSend,
+  editLastMessage,
+  recallNextMessage,
+  recallPreviousMessage,
 } from "./keys";
 import {
   cancelled,
@@ -33,23 +36,14 @@ import {
   sendRefusalOf,
   sendRule,
   trayFocusRequested,
+  attachmentsOf,
 } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin, attachmentFilesOf, uploadProgressOf } from "./view";
 import { pasteAsAttachment } from "./paste";
 
 export type { PasteAsAttachmentOptions } from "./paste";
-export {
-  cancelEdit,
-  editLastMessage,
-  focusAttachments,
-  newLine,
-  recallNextMessage,
-  recallPreviousMessage,
-  sendMessage,
-  stopReply,
-} from "./keys";
-export { attachmentsOf, composerConfig, composerOf } from "./state";
+export { composerConfig, composerOf } from "./state";
 export type {
   Attachment,
   AttachmentFile,
@@ -91,7 +85,7 @@ export function composer({
     composerConfig.of({ editing, placeholder: placeholderText, streaming }),
     plugins.of(composerPlugin(attachments)),
     composerListener,
-    // `cancelEdit`, `editLastMessage`, a refused send and `stopReply` are events: the handler connected to the view now hears each, once.
+    // `composer.cancelEdit`, `composer.editLast`, a refused send and `composer.stopReply` are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
     onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
     onEffect(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
@@ -134,7 +128,7 @@ composer.editLastOnArrowUp = editLastOnArrowUp;
 /**
  * In a list, the keys that send and start a line both start the next item, and on an empty item
  * leave the whole list; out of a list, they send and start a line as ever. The Send button still
- * sends: it is the send key's only (`sendMessage.keyHandler`).
+ * sends: it is the send key's only (`composer.send.keyHandler`).
  */
 composer.continueListOnSend = continueListOnSend;
 /**
@@ -169,7 +163,7 @@ composer.retryAttachment = retryAttachment;
 /**
  * Whether the message can go now: there is something to send, every file has uploaded, nothing is
  * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
- * `disabled` reads; `sendMessage` sends.
+ * `disabled` reads; `composer.send` sends.
  */
 composer.canSend = canSend;
 
@@ -205,8 +199,44 @@ composer.refusalOf = sendRefusalOf;
 composer.sendRule = sendRule;
 
 /**
- * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
+ * The tray was asked to take focus (`composer.focusAttachments`, ← or ↑ from the start of the text): an event,
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
  * with `useEffectListener(composer.trayFocusRequested, …)`.
  */
 composer.trayFocusRequested = trayFocusRequested;
+
+/** The files in the tray: none without `composer`'s `attachments`. */
+composer.attachmentsOf = attachmentsOf;
+
+/** Leave the edit without saving (`onCancel`). Applies only while editing. */
+composer.cancelEdit = cancelEdit;
+
+/**
+ * Open your last message to edit (`onEditLast`), from an empty box whose app has an `onEditLast`.
+ * Bound only by `editLastOnArrowUp()`.
+ */
+composer.editLast = editLastMessage;
+
+/**
+ * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
+ * takes it). Bound to ↑, and to the arrow that points back (`trayArrows`), in a box with `attachments`.
+ */
+composer.focusAttachments = focusAttachments;
+
+/** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
+composer.newLine = newLine;
+
+/**
+ * Bring back the message sent before the one the box shows: from an empty box, the last one sent.
+ * Bound only by `recallOnArrows()`.
+ */
+composer.recallPrevious = recallPreviousMessage;
+
+/** Bring back the message sent after the one the box shows, or an empty box after the newest. Bound only by `recallOnArrows()`. */
+composer.recallNext = recallNextMessage;
+
+/** Send the message, or tell `onRefused` why one of the `composer.sendRule` holds it back; the Send button runs it too. */
+composer.send = sendMessage;
+
+/** Stop the reply coming in (`onStop`), as the Stop button does. Applies only while one streams. */
+composer.stopReply = stopReply;

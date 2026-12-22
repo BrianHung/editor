@@ -36,6 +36,9 @@ import {
   setCodeBlock,
   toggleCodeWrap,
   toggleCodeWrapAt,
+  indentCodeLines,
+  setCodeLanguage,
+  setCodeWrap,
 } from "./commands";
 import { normalizeCodeLanguage, codeLanguages, codeLanguageLabel } from "./languages";
 import { closeCodeLanguageMenu, languageMenuPlugin, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
@@ -50,6 +53,7 @@ import {
   toggleCodeCaption,
   toggleCodeCaptionAt,
   toggleSelectedCodeCaption,
+  setCodeCaption,
 } from "./caption";
 import { vscodePastePlugin } from "./paste";
 import { codeBlockSpec, codeBlockAttrsOf, targetCodeBlock } from "./schema";
@@ -312,3 +316,31 @@ codeBlock.openLanguageMenuAt = openCodeLanguageMenuAt;
 
 /** Close the language menu. */
 codeBlock.closeLanguageMenu = closeCodeLanguageMenu;
+
+/**
+ * Tab in code indents each line the selection touches by `unit` at its start, the caret's line
+ * alone when nothing is selected, as a chat box with no editor's Tab does. Bind it on `indent`;
+ * `outdentCodeWith(unit)` is its Shift+Tab, as it is `indentCodeWith`'s.
+ */
+codeBlock.indentLines = indentCodeLines;
+
+/**
+ * Make the selected blocks code, in no language: ⌘⌥C. Set one with `codeBlock.setLanguage(language)`.
+ * Move its key with `codeBlock.set.keys(keys)`, or take it off with `codeBlock.set.keys([])`.
+ */
+codeBlock.set = setCodeBlock;
+
+/**
+ * Give the code block at `pos` (or the selection's) a caption, or take it away with null. A new
+ * caption, which wraps the block in a figure, takes the cursor; the figure takes over the block's
+ * width, and gives it back when the caption goes. The code is wrapped and lifted in place, as
+ * prosemirror-transform's `wrap` and `lift` do, so positions in it (a comment, another peer's
+ * cursor) stay. Fails when the caption is already that, or there is none to take away.
+ */
+codeBlock.setCaption = setCodeCaption;
+
+/** Set the language of the code block at `pos`, or the selection's. Fails when it has that language. */
+codeBlock.setLanguage = setCodeLanguage;
+
+/** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. Fails when they already do. */
+codeBlock.setWrap = setCodeWrap;

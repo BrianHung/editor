@@ -2,7 +2,6 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-export { findNext, findPrev } from "prosemirror-search";
 interface FindOptions {
     caseSensitive: boolean;
     wholeWord: boolean;
@@ -25,6 +24,8 @@ declare function findOf(state: EditorState): FindState;
 declare function find(): _editor_components_core.Extension;
 declare namespace find {
     var open: prosemirror_state.Command;
+    var next: prosemirror_state.Command;
+    var prev: prosemirror_state.Command;
     var openWith: (query: string) => _editor_components_core.Command;
     var close: prosemirror_state.Command;
     var replace: prosemirror_state.Command;

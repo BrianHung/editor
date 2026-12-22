@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { math, insertMathInline } from "../src";
+import { math } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -33,13 +33,13 @@ const hasMath = (v: EditorView) => {
   return found;
 };
 
-test("insertMathInline moves with bind, and bind([]) takes ⌘⌥E off", () => {
-  const moved = mount(union(basicSetup(), math(), insertMathInline.keys(["Mod-Shift-m"])), "<p>x^2</p>", 1, 4);
+test("math.insertInline moves with bind; bind([]) takes ⌘⌥E off", () => {
+  const moved = mount(union(basicSetup(), math(), math.insertInline.keys(["Mod-Shift-m"])), "<p>x^2</p>", 1, 4);
   expect(press(moved, "Mod-Alt-e")).toBe(false);
   expect(press(moved, "Mod-Shift-m")).toBe(true);
   expect(hasMath(moved)).toBe(true);
   moved.destroy();
-  const off = mount(union(basicSetup(), math(), insertMathInline.keys([])), "<p>x^2</p>", 1, 4);
+  const off = mount(union(basicSetup(), math(), math.insertInline.keys([])), "<p>x^2</p>", 1, 4);
   expect(press(off, "Mod-Alt-e")).toBe(false);
   expect(hasMath(off)).toBe(false);
 });

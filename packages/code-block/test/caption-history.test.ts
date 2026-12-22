@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { setCodeCaption } from "../src";
+import { codeBlock } from "../src";
 
 const extension = basicSetup();
 let current: ReturnType<typeof setup> | undefined;
@@ -12,13 +12,13 @@ afterEach(() => current?.destroy());
 
 test("adding and removing a caption undo and redo", () => {
   const { doc, run } = page("<pre><code>abc</code></pre>");
-  expect(run(setCodeCaption("cap", 0))).toBe(true);
+  expect(run(codeBlock.setCaption("cap", 0))).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("abc"), code_caption("cap")))');
   expect(run(undo)).toBe(true);
   expect(doc()).toBe('doc(code_block("abc"))');
   expect(run(redo)).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("abc"), code_caption("cap")))');
-  expect(run(setCodeCaption(null, 1))).toBe(true);
+  expect(run(codeBlock.setCaption(null, 1))).toBe(true);
   expect(doc()).toBe('doc(code_block("abc"))');
   expect(run(undo)).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("abc"), code_caption("cap")))');
@@ -31,7 +31,7 @@ test("an empty caption and its width undo with the caption", () => {
   const { doc, run, view } = page('<pre data-layout="wide"><code>x</code></pre>');
   const layout = () => view.state.doc.firstChild!.attrs.layout;
   const before = layout();
-  run(setCodeCaption("", 0));
+  run(codeBlock.setCaption("", 0));
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption))');
   run(undo);
   expect(doc()).toBe('doc(code_block("x"))');
@@ -63,7 +63,7 @@ test("peer typing meets caption add, undo, redo and removal", () => {
       return s.tr.insertText(ch, at);
     });
 
-  on(a!, setCodeCaption("cap", 0));
+  on(a!, codeBlock.setCaption("cap", 0));
   typeInCode("1");
   sync();
   same();
@@ -81,7 +81,7 @@ test("peer typing meets caption add, undo, redo and removal", () => {
   same();
   expect(a!.state.doc.toString()).toBe('doc(code_figure(code_block("a321bc"), code_caption("cap")))');
 
-  on(a!, setCodeCaption(null, 1));
+  on(a!, codeBlock.setCaption(null, 1));
   typeInCode("4");
   sync();
   same();
@@ -114,10 +114,10 @@ test("random caption edits all undone restore the document", () => {
     for (let i = 0; i < 12; i++) {
       const code = codeAt();
       const choice = random(4);
-      if (choice === 0) run(setCodeCaption(`c${i}`, code));
-      else if (choice === 1) run(setCodeCaption(null, code));
+      if (choice === 0) run(codeBlock.setCaption(`c${i}`, code));
+      else if (choice === 1) run(codeBlock.setCaption(null, code));
       else if (choice === 2) view.dispatch(view.state.tr.insertText(String(i), code + 1 + random(3)));
-      else run(setCodeCaption("", code));
+      else run(codeBlock.setCaption("", code));
     }
     while (run(undo));
     expect(view.state.doc.toJSON()).toEqual(start.toJSON());

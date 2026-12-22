@@ -1,20 +1,20 @@
-import { openBlockMenu } from "@editor-components/block-handle";
+import { blockHandle } from "@editor-components/block-handle";
 import { union } from "@editor-components/core";
-import { toggleHighlight } from "@editor-components/extensions/color";
-import { editLink } from "@editor-components/link-popover";
-import { insertMathInline } from "@editor-components/math";
-import { focusToolbar } from "@editor-components/toolbar";
+import { color } from "@editor-components/extensions/color";
+import { linkPopover } from "@editor-components/link-popover";
+import { math } from "@editor-components/math";
+import { bubbleMenu } from "@editor-components/toolbar";
 import { page, PageEditor } from "@/components/page-editor";
 
 // Every feature's own shortcut is a named command, so a host moves any of them the same way: a
 // `bind` in the extension, in place of its default keys.
 const extension = union(
   page(),
-  editLink.keys(["Mod-Shift-k"]),
-  openBlockMenu.keys(["Mod-j"]),
-  insertMathInline.keys(["Mod-Shift-m"]),
-  toggleHighlight.keys(["Mod-Alt-h"]),
-  focusToolbar.keys(["Mod-Shift-y"]),
+  linkPopover.edit.keys(["Mod-Shift-k"]),
+  blockHandle.openMenu.keys(["Mod-j"]),
+  math.insertInline.keys(["Mod-Shift-m"]),
+  color.toggleHighlight.keys(["Mod-Alt-h"]),
+  bubbleMenu.focus.keys(["Mod-Shift-y"]),
 );
 
 export function ReboundKeysDemo() {

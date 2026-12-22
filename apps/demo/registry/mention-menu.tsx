@@ -8,8 +8,8 @@ import {
   type CompletionOption,
 } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { type MentionAttrs, insertMention } from "@editor-components/mentions";
-import { mentionLocaleOf, dateMentions } from "@editor-components/mentions/dates";
+import { type MentionAttrs, mentions } from "@editor-components/mentions";
+import { dateMentions } from "@editor-components/mentions/dates";
 import { useExtension, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useMemo, useRef } from "react";
@@ -75,7 +75,7 @@ export const applyMention =
   (view: EditorView, _: unknown, from: number, to: number): void => {
     const { state } = view;
     if (state.schema.nodes.mention) {
-      insertMention(attrs, { from, to })(state, view.dispatch);
+      mentions.insert(attrs, { from, to })(state, view.dispatch);
       return;
     }
     const link = state.schema.marks.link;
@@ -164,7 +164,7 @@ export function dateCompletions({
   return (ctx) => {
     const at = mentionTrigger(ctx);
     if (!at) return null;
-    const locale = mentionLocaleOf(ctx.state);
+    const locale = dateMentions.localeOf(ctx.state);
     return {
       from: at.from,
       queryFrom: at.queryFrom,

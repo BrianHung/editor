@@ -5,7 +5,7 @@ import { undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { addComment, commentsOf, comments, setComments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const extension = union(basicSetup(), comments());
 const run = (state: EditorState, command: Command) => {
@@ -17,7 +17,7 @@ const all = (state: EditorState) =>
   commentsOf(state)
     .comments.filter((c) => c.id !== "z")
     .map(({ id, from, to }) => `${id} ${from}-${to}`);
-/** What an app does with `onChange`: store the anchors, then load them back with `setComments`. */
+/** What an app does with `onChange`: store the anchors, then load them back with `comments.set`. */
 /** An app that stores the anchors, with one of its own (a note it moved: `z`) changed, and loads them back. */
 let flip = false;
 const reload = (state: EditorState) => {
@@ -25,7 +25,7 @@ const reload = (state: EditorState) => {
   const anchors = commentsOf(state)
     .comments.filter((c) => c.id !== "z")
     .map(({ id, from, to }) => ({ id, from, to }));
-  return run(state, setComments([...anchors, { id: "z", from: 1, to: flip ? 2 : 1 }]));
+  return run(state, comments.set([...anchors, { id: "z", from: 1, to: flip ? 2 : 1 }]));
 };
 
 function failures(loading: boolean) {
@@ -47,7 +47,7 @@ function failures(loading: boolean) {
     for (let i = 0; i < 2; i++) {
       const at = textAt();
       const [a = 1, b = 2] = [at[random(at.length)], at[random(at.length)]].sort((x = 0, y = 0) => x - y);
-      if (a < b) state = run(state, addComment(`c${i}`, { from: a, to: b }));
+      if (a < b) state = run(state, comments.add(`c${i}`, { from: a, to: b }));
     }
     const seen = [all(state)];
     for (let step = 0; step < 4; step++) {
@@ -72,8 +72,8 @@ function failures(loading: boolean) {
   return out;
 }
 
-// setComments that changes one anchor empties the whole undo journal (`journal = emptyJournal`),
-// where addComment and removeComment `forget` only the id they touch: the other comments lose what undo puts back.
+// comments.set that changes one anchor empties the whole undo journal (`journal = emptyJournal`),
+// where comments.add and comments.remove `forget` only the id they touch: the other comments lose what undo puts back.
 test("reloading with one anchor changed keeps the others' undo", () => {
   // loading anchors back with one other anchor changed doesn't change what undo puts back for the rest
   expect(failures(false)).toEqual([]);

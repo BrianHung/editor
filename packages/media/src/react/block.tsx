@@ -1,7 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { isDOMElement } from "@editor-components/core/internal";
 import { mediaWidthCSS } from "#internal";
-import { blockWidthOf } from "@editor-components/extensions/block-width";
+import { blockWidth } from "@editor-components/extensions/block-width";
 import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
 import { forwardRef, type MouseEvent } from "react";
 
@@ -24,7 +24,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
 ) {
   const block = useMediaBlockState({ source, fill, minWidth, minHeight });
   const style: Record<`--editor-media-${string}`, string> = {};
-  const layout = blockWidthOf(block.node);
+  const layout = blockWidth.widthOf(block.node);
   const width = mediaWidthCSS(block.width);
   if (width && !layout) style["--editor-media-width"] = width;
   if (block.height) style["--editor-media-height"] = `${block.height}px`;

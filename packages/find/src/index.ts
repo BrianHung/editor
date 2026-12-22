@@ -13,8 +13,6 @@ import {
 } from "./plugin";
 
 export { type FindMatch, type FindOptions, type FindState, findOf } from "./plugin";
-/** Select the next match, wrapping from the last to the first (⌘G), and the previous (⇧⌘G): prosemirror-search's own. */
-export { findNext, findPrev } from "prosemirror-search";
 
 /**
  * Find and replace, on prosemirror-search: whether find is open, the matches marked in the text
@@ -34,6 +32,12 @@ export function find() {
  * from the selection on. A find bar's field takes focus when find opens.
  */
 find.open = openFind;
+
+/** Select the next match, wrapping from the last to the first (⌘G): prosemirror-search's `findNext`. */
+find.next = findNext;
+
+/** Select the previous match, wrapping from the first to the last (⇧⌘G): prosemirror-search's `findPrev`. */
+find.prev = findPrev;
 
 /** Open find looking for `query`, as `find.open` does the selected text. */
 find.openWith = openFindWith;

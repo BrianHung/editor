@@ -3,7 +3,7 @@ import { createState, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { composer, sendMessage } from "../src";
+import { composer } from "../src";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -27,7 +27,7 @@ test("a box remounted while pending can send once settled", async () => {
   const first = mount(createState(union(composer(), basicSetup())));
   composer.connect(first, { onSend: () => new Promise<void>((r) => (resolve = r)) });
   first.dispatch(first.state.tr.insertText("hello"));
-  sendMessage(first.state, first.dispatch, first);
+  composer.send(first.state, first.dispatch, first);
   await flush();
   expect(composer.isSending(first.state)).toBe(true);
   const state = first.state;

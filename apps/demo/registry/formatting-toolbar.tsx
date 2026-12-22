@@ -135,10 +135,10 @@ export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.R
   offset?: number | undefined;
   /** The marks to offer, in order; those the schema lacks are left out. */
   marks?: string[] | undefined;
-  /** Opens your link popover for the selection (`openLinkEditor` from `@editor-components/link-popover`). The button shows when this is set and the schema has links. */
+  /** Opens your link popover for the selection (`linkPopover.openEditor` from `@editor-components/link-popover`). The button shows when this is set and the schema has links. */
   onLink?: ((view: EditorView) => void) | undefined;
   /**
-   * Comments on the selection: anchor a thread to it (`addComment` from `@editor-components/comments`)
+   * Comments on the selection: anchor a thread to it (`comments.add` from `@editor-components/comments`)
    * and open your composer. The Comment button shows when this is set, in the comment mode too.
    */
   onComment?: ((view: EditorView) => void) | undefined;

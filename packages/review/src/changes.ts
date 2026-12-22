@@ -28,7 +28,6 @@ const DIFFED = { inserted: "insert", deleted: "delete", changed: "replace" } as 
 /** Each state's changes, worked out once however many readers ask. */
 const known = new WeakMap<EditorState, readonly Change[]>();
 
-/** The changes in the document, from both sources, in document order. */
 export function changesOf(state: EditorState): readonly Change[] {
   const cached = known.get(state);
   if (cached) return cached;
@@ -41,10 +40,6 @@ export function changesOf(state: EditorState): readonly Change[] {
   return changes;
 }
 
-/**
- * The change last moved to with `selectChange`, while the cursor stays there, or the one the cursor
- * is in: a suggestion around it, then a reviewed block.
- */
 export function currentChangeOf(state: EditorState): Change | null {
   const changes = changesOf(state);
   const review = reviewOf(state);
@@ -78,12 +73,6 @@ function both(suggestions: Command, diffs: Command): Command {
 
 const changeById = (state: EditorState, id: string) => changesOf(state).find((c) => c.id === id);
 
-/**
- * Accept a change: a suggestion is made (its insertion stays, its deletion goes), and a reviewed
- * block's change is taken into the base, so it no longer shows. Undo takes it back. Accepting a
- * suggestion edits the document, so it applies only in the `"edit"` mode; a reviewed block is
- * accepted in any.
- */
 export const acceptChange =
   (id: string): Command =>
   (state, dispatch, view) => {
@@ -92,11 +81,6 @@ export const acceptChange =
     return (change.source === "suggestion" ? acceptSuggestion(id) : acceptDiff(id))(state, dispatch, view);
   };
 
-/**
- * Reject a change: a suggestion is dropped (its insertion goes, its deletion stays, its format is
- * undone), and a reviewed block goes back to how it was in the base. One undoable step. Either is
- * an edit, so it applies only in the `"edit"` mode.
- */
 export const rejectChange =
   (id: string): Command =>
   (state, dispatch, view) => {
@@ -105,20 +89,10 @@ export const rejectChange =
     return (change.source === "suggestion" ? rejectSuggestion(id) : rejectDiff(id))(state, dispatch, view);
   };
 
-/**
- * Accept every change, suggestions and reviewed blocks alike, as one transaction: the suggestions'
- * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`review.undoAccept`), then
- * the suggestions.
- */
 export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);
 
-/** Reject every change, suggestions and reviewed blocks alike, as one undoable step. */
 export const rejectAllChanges: Command = both(rejectSuggestions, rejectDiffs);
 
-/**
- * Make the change with `id` the current one and move to it, scrolled into view. A suggestion's
- * content is selected; for a reviewed block, the cursor goes to its start.
- */
 export const selectChange =
   (id: string): Command =>
   (state, dispatch) => {
@@ -128,10 +102,6 @@ export const selectChange =
     return true;
   };
 
-/**
- * Select the next change (`1`) or the previous one (`-1`) from the current one, or from the
- * cursor, wrapping around, as `selectChange` does.
- */
 export const goToChange =
   (direction: 1 | -1): Command =>
   (state, dispatch) => {

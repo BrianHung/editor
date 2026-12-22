@@ -1,11 +1,11 @@
 import { Tooltip } from "@base-ui/react/tooltip";
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
-import { indentCodeLines, codeBlock } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { indent, keymap, Prec, union } from "@editor-components/core";
-import { editLink } from "@editor-components/link-popover";
+import { linkPopover } from "@editor-components/link-popover";
 import { mentions } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView, useMergedRef } from "@editor-components/react";
 import { table } from "@editor-components/table";
@@ -114,12 +114,12 @@ function useChatGPTMessage() {
       // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
       composer({ attachments: true }),
       composer.pasteAsAttachment({ minLength: 10000 }),
-      Prec.high(indent.handler(indentCodeLines("\t"))),
+      Prec.high(indent.handler(codeBlock.indentLines("\t"))),
       composer.sendOnEnter(),
       composer.newLineOnShiftEnter(),
       composer.recallOnArrows(),
       Prec.high(keymap.of({ "Mod-e": () => true })),
-      editLink.keys([]),
+      linkPopover.edit.keys([]),
       table({ resizable: false, stickyHeader: false }),
       message({
         mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } },

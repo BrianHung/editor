@@ -43,7 +43,7 @@ import { clipboardText } from "../src/clipboard/copy";
 import { blockJSON } from "../src/clipboard/block-json";
 import { blockJSONToHTML } from "../src/clipboard/block-json/reader";
 import { normalizePastedHTML } from "../src/clipboard/paste";
-import { color, matchPalette, type Palette } from "../src/color";
+import { color, type Palette } from "../src/color";
 
 /** Notion's palette, as the demo has it: the colors pasted ones are matched to. */
 const palette: Palette = {
@@ -95,7 +95,7 @@ const extension = union(
   code(),
   subscript(),
   superscript(),
-  color({ paste: matchPalette(palette) }),
+  color({ paste: color.matchPalette(palette) }),
   link(),
   clipboard({ colors: { palette, scheme: "light" } }),
   history(),
@@ -415,7 +415,7 @@ describe("code hosts and web pages", () => {
 describe("pasted colors", () => {
   test("colors map to the nearest palette name or drop", () => {
     // map to the nearest palette name, and black or white text, a dark page's background and far-off hues are dropped
-    const match = matchPalette(palette);
+    const match = color.matchPalette(palette);
     expect(
       ["#ff0000", "#e03e3e", "rgb(0, 0, 255)", "#7b61ff", "#000000", "#333", "#515870", "#ffffff", "transparent"].map((css) => match(css, "color")),
     ).toEqual(["red", "red", "blue", "purple", null, null, null, null, null]);

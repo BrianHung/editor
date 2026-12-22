@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
-import { setCodeCaption } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { createState, union } from "@editor-components/core";
 import * as highlights from "@pierre/highlights";
 import type { EditorState, Transaction } from "prosemirror-state";
@@ -43,7 +43,7 @@ test("random edits with a guessed language match a fresh highlight", () => {
           else if (kind < 10 && $pos.parent.type.name === "code_block") {
             const st = state.apply(tr);
             let out: Transaction | undefined;
-            setCodeCaption(rand(2) ? "cap" : null, $pos.before())(st, (t) => (out = t));
+            codeBlock.setCaption(rand(2) ? "cap" : null, $pos.before())(st, (t) => (out = t));
             if (out) for (const s of out.steps) tr.step(s);
           } else if (kind < 11 && $pos.parent.isTextblock) tr.split(pos);
           else if ($pos.depth === 1 && $pos.parent.isTextblock && $pos.before() > 0) tr.join($pos.before());

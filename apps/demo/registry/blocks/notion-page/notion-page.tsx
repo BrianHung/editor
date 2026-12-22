@@ -1,7 +1,7 @@
 "use client";
 
-import { openCompletionWith } from "@editor-components/autocomplete";
-import { addComment, comments } from "@editor-components/comments";
+import { autocompletion } from "@editor-components/autocomplete";
+import { comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
 import { createState, union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
@@ -183,7 +183,7 @@ function Page({
           actions={<CommentActions />}
           onSend={(view, message) => {
             const id = `comment-${crypto.randomUUID()}`;
-            if (addComment(id)(view.state, view.dispatch)) post(id, message);
+            if (comments.add(id)(view.state, view.dispatch)) post(id, message);
           }}
         >
           <MentionMenu sections={notionMentions(people)} />
@@ -217,7 +217,7 @@ function CommentActions() {
         aria-label="Mention"
         className="size-6 rounded-[6px] border-0 bg-clip-border text-(--editor-muted) transition-none hover:text-(--editor-muted) aria-expanded:text-(--editor-muted) hover:bg-[var(--editor-button-hover,var(--editor-hover))] dark:hover:bg-[var(--editor-button-hover,var(--editor-hover))] aria-expanded:bg-[var(--editor-button-hover,var(--editor-hover))] active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-[var(--editor-button-icon-size,var(--editor-icon-size))]"
         onMouseDown={keepFocus()}
-        onClick={() => run(openCompletionWith("@"))}
+        onClick={() => run(autocompletion.openWith("@"))}
       >
         <EditorIcons.at className="size-4" />
       </Button>

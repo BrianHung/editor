@@ -10,7 +10,17 @@ import { selectionEdges } from "./selection";
 import { TableView } from "./view";
 import { tableMarkdown } from "./markdown";
 import { insertTable, tableEnd, exitTable } from "./commands";
-import { resizeTable, toggleTableHeader } from "./lines";
+import {
+  resizeTable,
+  toggleTableHeader,
+  appendTableLine,
+  clearTableLine,
+  deleteTableLine,
+  duplicateTableLine,
+  insertTableLine,
+  selectTableLine,
+} from "./lines";
+import { moveTableLine } from "./move";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
 const BLOCKS = "address, article, aside, blockquote, dd, div, dl, dt, figure, footer, h1, h2, h3, h4, h5, h6, header, li, ol, p, pre, section, ul";
@@ -272,3 +282,37 @@ table.insert = insertTable;
  * paragraph after it.
  */
 table.exit = exitTable;
+
+/** Add a row under the table at `tablePos`, or a column at its right. */
+table.appendLine = appendTableLine;
+
+/** Empty the cells of a row (or column) of the table at `tablePos`, as one undo step. */
+table.clearLine = clearTableLine;
+
+/** Delete a row (or column) of the table at `tablePos`, as one undo step. The only row or column can't be deleted. */
+table.deleteLine = deleteTableLine;
+
+/** Copy a row (or column) of the table at `tablePos` in after itself, as one undo step. */
+table.duplicateLine = duplicateTableLine;
+
+/**
+ * Insert an empty row (or column) before or after a line of the table at `tablePos`, as one undo
+ * step, with the new line selected. A header row (or column) stays first: nothing goes in before it.
+ */
+table.insertLine = insertTableLine;
+
+/**
+ * Move a row or column of the table at `tablePos` so it is at `to`: after the line there when it
+ * moves down (or right), before it when it moves up (or left). Merged cells move whole: a line a
+ * merged cell spans moves with the lines it spans, and goes past the lines `to` is merged with. A
+ * header row (or column) stays first: it doesn't move, and nothing moves before it.
+ *
+ * The lines are deleted and inserted again, steps that map, as prosemirror-tables' own `addRow` and
+ * `removeRow` are, so another peer typing in the table keeps the typing anywhere but in the moved
+ * lines. (prosemirror-tables' `moveTableRow` replaces the whole table, and throws with merged cells.)
+ * The moved line is selected, and the move is its own undo step.
+ */
+table.moveLine = moveTableLine;
+
+/** Select a whole row or column of the table at `tablePos`. */
+table.selectLine = selectTableLine;

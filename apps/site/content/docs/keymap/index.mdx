@@ -13,7 +13,7 @@ The [message composer](/docs/message-composer/)'s keys run named commands from `
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
 
-Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a button's `onClick` runs it as the key does; `MessageComposer.Send` runs `sendMessage` too. A handler (`sendMessage.handler(fn)`) runs from the key and the button alike; a key handler (`sendMessage.keyHandler(fn)`, as `composer.continueListOnSend()` adds) only from the key.
+Each is a plain ProseMirror `Command`, so `useCommand()(composer.send)` or a button's `onClick` runs it as the key does; `MessageComposer.Send` runs `composer.send` too. A handler (`composer.send.handler(fn)`) runs from the key and the button alike; a key handler (`composer.send.keyHandler(fn)`, as `composer.continueListOnSend()` adds) only from the key.
 
 ## Defaults
 
@@ -85,22 +85,22 @@ Which blocks a box takes is its schema's, not its keys': `message({ blocks: ["li
 `command.keys(keys)` binds a named command to other keys in place of its defaults. The highest `keys` wins, so put yours above the behavior it replaces:
 
 ```ts
-import { sendMessage, composer } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { Prec, union } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
-union(composer.sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])), message());
+union(composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message());
 ```
 
 `keys([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
 
 ```ts
-import { newLine } from "@editor-components/composer";
+import { composer } from "@editor-components/composer";
 import { Prec, union } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
-union(Prec.high(newLine.keys([])), message());
+union(Prec.high(composer.newLine.keys([])), message());
 ```
 
 ### Every package's own shortcut
@@ -111,11 +111,11 @@ The same `keys` moves any feature's shortcut, page or box: each is a named comma
 
 ```ts
 import { union } from "@editor-components/core";
-import { linkPopover, editLink } from "@editor-components/link-popover";
-import { bubbleMenu, focusToolbar } from "@editor-components/toolbar";
+import { linkPopover } from "@editor-components/link-popover";
+import { bubbleMenu } from "@editor-components/toolbar";
 
 // ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
-union(linkPopover(), editLink.keys(["Mod-Shift-k"]), bubbleMenu(), focusToolbar.keys([]));
+union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]), bubbleMenu(), bubbleMenu.focus.keys([]));
 ```
 
 `Command.keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
@@ -170,7 +170,7 @@ It binds at `Prec.default`, below the box's commands. To take Enter from the box
 
 ## IME
 
-Enter never sends while an input method is composing. In Japanese, Chinese or Korean, Enter confirms the text being composed, so `sendMessage` leaves the key to the IME, whichever key sends. The next Enter, once the text is confirmed, sends.
+Enter never sends while an input method is composing. In Japanese, Chinese or Korean, Enter confirms the text being composed, so `composer.send` leaves the key to the IME, whichever key sends. The next Enter, once the text is confirmed, sends.
 
 ## Underneath
 

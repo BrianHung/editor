@@ -5,20 +5,20 @@ import { sendableSteps } from "prosemirror-collab";
 import { history } from "@editor-components/extensions/history";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllChanges, acceptChange, changesOf, review, suggestions, rejectAllChanges, rejectChange } from "../src";
+import { review, suggestions } from "../src";
 import { reviewBaseOf, reviewOf } from "../src/review";
 
 const extension = union(basicSetup(), review(), mode({ mode: "edit" }));
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-const ids = () => changesOf(current!.view.state).map((c) => c.id);
+const ids = () => review.changesOf(current!.view.state).map((c) => c.id);
 
 test("accepts and edits undo and redo in the order they were made", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
   const { run, view, doc } = current;
   run(review.show("<p>Hello world</p><p>Other</p>"));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   expect(ids()).toEqual([]);
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
   expect(ids()).toEqual(["changed:1:1"]);
@@ -43,7 +43,7 @@ test("⌘Z and ⌘⇧Z step through edits and accepts in order", () => {
   run(review.show("<p>Hello world</p><p>Other</p>"));
   const end = () => view.state.doc.content.size - 1;
   view.dispatch(view.state.tr.insertText(" a", end()));
-  run(acceptAllChanges);
+  run(review.acceptAll);
   view.dispatch(view.state.tr.insertText(" b", end()));
   run(undo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a"))');
@@ -64,14 +64,14 @@ test("⌘Z and ⌘⇧Z step through edits and accepts in order", () => {
   expect(ids()).toEqual(["changed:1:1"]);
 });
 
-test("undo after acceptAllChanges steps back in order", () => {
-  // acceptAllChanges making suggestions right after an accept: ⌘Z takes back its accept, the suggestions, then the accept before
+test("undo after review.acceptAll steps back in order", () => {
+  // review.acceptAll making suggestions right after an accept: ⌘Z takes back its accept, the suggestions, then the accept before
   current = setup(union(extension, suggestions()), "<p>Hello brave world</p><p>Other</p><p>Third x</p>");
   const { run, view, doc } = current;
   run(review.show("<p>Hello world</p><p>Other</p><p>Third</p>"));
   run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", 13)), true)));
-  run(acceptChange("changed:2:2"));
-  run(acceptAllChanges);
+  run(review.accept("changed:2:2"));
+  run(review.acceptAll);
   const accepted = view.state.doc;
   run(undo);
   expect(view.state.doc.eq(accepted)).toBe(true);
@@ -89,7 +89,7 @@ test("redo replays an earlier edit before an undone accept", () => {
   const { run, view, doc } = current;
   view.dispatch(view.state.tr.insertText(" a", view.state.doc.content.size - 1));
   run(review.show("<p>Hello world</p><p>Other</p>"));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   run(undo);
   run(undo);
   expect(ids()).toEqual(["changed:0:0"]);
@@ -105,7 +105,7 @@ test("undoAcceptChange and redoAcceptChange use the last accept", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
   const { run, view, doc } = current;
   run(review.show("<p>Hello world</p><p>Other</p>"));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
   expect(run(review.undoAccept)).toBe(true);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
@@ -122,7 +122,7 @@ test("accepting changes no document", () => {
   const { run, view } = current;
   run(review.show("<p>Hello world</p>"));
   const made: Transaction[] = [];
-  acceptChange("changed:0:0")(view.state, (tr) => void made.push(tr));
+  review.accept("changed:0:0")(view.state, (tr) => void made.push(tr));
   expect(made).toHaveLength(1);
   expect(made[0]!.steps).toHaveLength(0);
   expect(made[0]!.docChanged).toBe(false);
@@ -135,11 +135,11 @@ test("accept and undo work in comment and view modes", () => {
     const { run, view, doc } = current;
     run(review.show("<p>Hello world</p>"));
     setMode(mode)(view.state, view.dispatch);
-    expect(run(rejectChange("changed:0:0"))).toBe(false);
-    expect(rejectChange("changed:0:0")(view.state)).toBe(false);
-    expect(run(rejectAllChanges)).toBe(false);
-    expect(rejectAllChanges(view.state)).toBe(false);
-    expect(run(acceptChange("changed:0:0"))).toBe(true);
+    expect(run(review.reject("changed:0:0"))).toBe(false);
+    expect(review.reject("changed:0:0")(view.state)).toBe(false);
+    expect(run(review.rejectAll)).toBe(false);
+    expect(review.rejectAll(view.state)).toBe(false);
+    expect(run(review.accept("changed:0:0"))).toBe(true);
     expect(ids()).toEqual([]);
     expect(run(undo)).toBe(true);
     expect(ids()).toEqual(["changed:0:0"]);
@@ -155,7 +155,7 @@ test("an edit after undoing an accept ends its redo", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
   const { run, view } = current;
   run(review.show("<p>Hello world</p><p>Other</p>"));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   run(undo);
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
   expect(run(redo)).toBe(false);
@@ -168,7 +168,7 @@ test("a new or hidden review restarts the accept history", () => {
   const { run, view, doc } = current;
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
   run(review.show("<p>Hello world</p>"));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   run(review.show("<p>Hello</p>"));
   run(undo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"))');
@@ -195,15 +195,15 @@ test("random accept histories undo to document and base", () => {
     const base = reviewBaseOf(view.state)!;
     for (let i = 0; i < 15; i++) {
       const choice = random(5);
-      const changes = changesOf(view.state);
-      if (choice === 0 && changes.length) run(acceptChange(changes[random(changes.length)]!.id));
+      const changes = review.changesOf(view.state);
+      if (choice === 0 && changes.length) run(review.accept(changes[random(changes.length)]!.id));
       else if (choice === 1) {
         const at = 1 + random(view.state.doc.content.size - 1);
         const $at = view.state.doc.resolve(at);
         if ($at.parent.inlineContent) view.dispatch(view.state.tr.insertText(String(i), at));
       } else if (choice === 2) run(undo);
       else if (choice === 3) run(redo);
-      else if (changes.length) run(acceptAllChanges);
+      else if (changes.length) run(review.acceptAll);
     }
     while (run(undo));
     expect(view.state.doc.toString(), `round ${round}`).toBe(before.toString());
@@ -229,16 +229,16 @@ test("with collab, accepting sends nothing", () => {
     sync,
   } = collabPeers("<p>Hello brave world</p><p>Other</p>", { a: extension, b: basicSetup() });
   on(a!, review.show("<p>Hello world</p><p>Other</p>"));
-  on(a!, acceptChange("changed:0:0"));
+  on(a!, review.accept("changed:0:0"));
   expect(sendableSteps(a!.state)).toBeNull();
   b!.edit((s) => s.tr.insertText("!", s.doc.content.size - 1));
   // A peer without the review package would throw on a step it doesn't know.
   expect(() => sync()).not.toThrow();
   expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
-  expect(changesOf(a!.state).map((c) => c.id)).toEqual(["changed:1:1"]);
+  expect(review.changesOf(a!.state).map((c) => c.id)).toEqual(["changed:1:1"]);
   // The other peer's edit isn't in this one's history: undo takes the accept back.
   on(a!, undo);
-  expect(changesOf(a!.state).map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1"]);
+  expect(review.changesOf(a!.state).map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1"]);
   on(a!, redo);
   on(a!, (s, d) => (d?.(s.tr.insertText("?", 1)), true));
   b!.edit((s) => s.tr.insertText("#", 1));
@@ -253,7 +253,7 @@ test("the review doesn't read the history's state", () => {
   const { run, view } = current;
   run(review.show("<p>Hello world</p><p>Other</p>"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   run(undo);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
   expect(view.state.doc.lastChild!.textContent).toBe("Other!");
@@ -265,7 +265,7 @@ test("past the history depth an accept still undoes", () => {
   const end = () => view.state.doc.content.size - 1;
   run(review.show("<p>Hello world</p><p>Other</p>"));
   for (let i = 0; i < 230; i++) view.dispatch(history.isolate(view.state.tr.insertText("a", end())));
-  run(acceptChange("changed:0:0"));
+  run(review.accept("changed:0:0"));
   for (let i = 0; i < 21; i++) view.dispatch(history.isolate(view.state.tr.insertText("b", end())));
   for (let left = 20; left >= 0; left--) {
     run(undo);
@@ -294,7 +294,7 @@ test("a dropped local edit can't let an accept jump ahead", () => {
     return pos - 1;
   };
   a!.edit((s) => history.isolate(s.tr.insertText("X", endOf(2)(s))));
-  on(a!, acceptChange("changed:0:0"));
+  on(a!, review.accept("changed:0:0"));
   a!.edit((s) => history.isolate(s.tr.insertText("Y", endOf(1)(s))));
   // b takes out the paragraph X went into: X's step no longer applies, and a's history drops it.
   b!.edit((s) => s.tr.delete(endOf(2)(s) - 6, endOf(2)(s) + 1));
@@ -303,9 +303,9 @@ test("a dropped local edit can't let an accept jump ahead", () => {
   // The last edit first: Y goes, and the accept stays.
   on(a!, undo);
   expect(a!.state.doc.child(1).textContent).toBe("Other");
-  expect(changesOf(a!.state).map((c) => c.id)).not.toContain("changed:0:0");
+  expect(review.changesOf(a!.state).map((c) => c.id)).not.toContain("changed:0:0");
   on(a!, undo);
-  expect(changesOf(a!.state).map((c) => c.id)).toContain("changed:0:0");
+  expect(review.changesOf(a!.state).map((c) => c.id)).toContain("changed:0:0");
 });
 
 test("random histories keep accepts and edits in order", () => {
@@ -329,10 +329,10 @@ test("random histories keep accepts and edits in order", () => {
       const where = `round ${round}, step ${i}`;
       const shown = reviewOf(view.state)!;
       const [depth, redone] = [history.undoDepth(view.state), history.redoDepth(view.state)];
-      const changes = changesOf(view.state);
+      const changes = review.changesOf(view.state);
       const choice = random(6);
-      if (choice === 0 && changes.length) run(acceptChange(changes[random(changes.length)]!.id));
-      else if (choice === 1 && changes.length) run(acceptAllChanges);
+      if (choice === 0 && changes.length) run(review.accept(changes[random(changes.length)]!.id));
+      else if (choice === 1 && changes.length) run(review.acceptAll);
       else if (choice === 2) {
         const at = 1 + random(view.state.doc.content.size - 1);
         if (view.state.doc.resolve(at).parent.inlineContent) view.dispatch(view.state.tr.insertText(String(i % 10), at));
@@ -362,16 +362,16 @@ test("random histories keep accepts and edits in order", () => {
   }
 });
 
-test("acceptAllChanges undoes blocks, then suggestions", () => {
-  // acceptAllChanges with suggestions and reviewed blocks: undo takes the blocks back first, then the suggestions, each step a state that was
+test("review.acceptAll undoes blocks, then suggestions", () => {
+  // review.acceptAll with suggestions and reviewed blocks: undo takes the blocks back first, then the suggestions, each step a state that was
   current = setup(union(basicSetup(), review(), suggestions(), mode({ mode: "edit" })), "<p>Hello brave world</p><p>Other</p>");
   const { run, view } = current;
   run(review.show("<p>Hello world</p><p>Other</p>"));
   run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", state.doc.content.size - 1)), true)));
-  const kinds = () => changesOf(view.state).map((c) => c.source);
+  const kinds = () => review.changesOf(view.state).map((c) => c.source);
   const start = kinds();
   expect(start).toContain("suggestion");
-  run(acceptAllChanges);
+  run(review.acceptAll);
   expect(kinds()).toEqual([]);
   // The blocks' accept was last: undone, the reviewed blocks show against the accepted suggestion's text.
   run(undo);
@@ -404,13 +404,13 @@ test("undoing everything passes only through real states", () => {
         return view.state.doc.resolve(at).parent.inlineContent ? at : null;
       };
       for (let i = 0; i < 12; i++) {
-        const changes = changesOf(view.state);
+        const changes = review.changesOf(view.state);
         const choice = random(suggesting ? 6 : 5);
-        if (choice === 0 && changes.length) run(acceptChange(changes[random(changes.length)]!.id));
+        if (choice === 0 && changes.length) run(review.accept(changes[random(changes.length)]!.id));
         else if (choice === 1 && changes.length) {
           // Accepting every change at once takes back the blocks, then the suggestions: the state between is new.
           const base = reviewBaseOf(view.state);
-          run(acceptAllChanges);
+          run(review.acceptAll);
           seen.add(`${view.state.doc} against ${base}`);
         } else if (choice === 2) {
           const at = inline();

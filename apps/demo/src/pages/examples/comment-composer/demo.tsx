@@ -1,12 +1,12 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
-import { openCompletionWith } from "@editor-components/autocomplete";
+import { autocompletion } from "@editor-components/autocomplete";
 import { composer } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { type BlockType, blockType } from "@editor-components/extensions/block-types";
-import { toggleCode } from "@editor-components/extensions/code";
+import { code } from "@editor-components/extensions/code";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
@@ -32,10 +32,10 @@ const notionCommentCommands: BlockType[] = [
     group: "Insert",
     icon: "at",
     keywords: ["@", "people", "user", "page"],
-    insert: openCompletionWith("@"),
+    insert: autocompletion.openWith("@"),
   },
-  { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: openCompletionWith(":") },
-  { id: "inline-code", title: "Inline code", group: "Style", icon: "code", keys: "Mod-e", keywords: ["code"], insert: toggleCode },
+  { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: autocompletion.openWith(":") },
+  { id: "inline-code", title: "Inline code", group: "Style", icon: "code", keys: "Mod-e", keywords: ["code"], insert: code.toggle },
 ];
 /** The `/` menu offers only these: a comment's text is a paragraph, so "Text" would turn nothing into anything. */
 const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);

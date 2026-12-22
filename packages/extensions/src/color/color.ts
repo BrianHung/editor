@@ -16,6 +16,9 @@ import {
   colorDOMAttrs,
   resolveColor,
   colorSerializer,
+  matchPalette,
+  paletteCSS,
+  paletteLabel,
 } from "./values";
 import { sameFor, skipHistory } from "@editor-components/core/internal";
 import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
@@ -91,13 +94,9 @@ function markColorOf(state: EditorState, kind: ColorKind, type: MarkType | undef
   return found ?? null;
 }
 
-/** Color the selected text, or the text in `range`: a palette's name or a CSS color; null takes it off. */
 export const setColor = (value: string | null, range?: TextRange) => setMarkColor("color", value, range);
-/** Give the selected text, or the text in `range`, a background: a palette's name or a CSS color; null takes it off. */
 export const setBackground = (value: string | null, range?: TextRange) => setMarkColor("background", value, range);
-/** The selected text's color as stored, or null when it has none or a mix. */
 export const colorOf = (state: EditorState) => markColorOf(state, "color", state.schema.marks.color);
-/** The selected text's background as stored, or null when it has none or a mix. */
 export const backgroundOf = (state: EditorState) => markColorOf(state, "background", state.schema.marks.color);
 
 /** Give the selection the background `value`, or take it off when all of it has one. */
@@ -109,11 +108,6 @@ const toggleBackground =
 /** Whether a block takes colors: `color({ blocks })` gave its type the attributes. */
 const takesColor = (node: Node) => "color" in node.attrs && "background" in node.attrs;
 
-/**
- * Color the selected blocks that take colors (`color({ blocks })`): `{ color }`, `{ background }`
- * or both; null takes one off. Each is the innermost such block, the one `blockColorOf` reads: a
- * paragraph in a list item, where both take colors. Fails when none would change.
- */
 export const setBlockColor =
   (attrs: Partial<ColorAttrs>): Command =>
   (state, dispatch) => {
@@ -139,10 +133,6 @@ export const setBlockColor =
     return true;
   };
 
-/**
- * The colors of the innermost block at the selection's start that takes them, or nulls: the selected
- * block itself under a node selection, as `setBlockColor` colors it.
- */
 export function blockColorOf(state: EditorState): ColorAttrs {
   const { selection } = state;
   const colors = (node: Node): ColorAttrs => colorAttrsOf(node);
@@ -155,10 +145,6 @@ export function blockColorOf(state: EditorState): ColorAttrs {
   return { color: null, background: null };
 }
 
-/**
- * Toggle a background on the selection, `color`'s `highlight` (`color.toggleBackground(highlight)`):
- * ⌘⇧H. Move it with `toggleHighlight.keys(keys)`, or take it off with `toggleHighlight.keys([])`.
- */
 export const toggleHighlight = Command.define({ name: "toggleHighlight", keys: ["Mod-Shift-h"], prec: Prec.default });
 
 /** A color picked for text or for a background; null is the default. */
@@ -182,10 +168,8 @@ const recentColors = new Plugin<readonly PickedColor[]>({
   },
 });
 
-/** The colors `rememberColor` noted, latest first. */
 export const recentColorsOf = (state: EditorState): readonly PickedColor[] => recentKey.getState(state) ?? [];
 
-/** Note a color picked from a menu, for its "Last used" and for `applyLastColor`. */
 export const rememberColor =
   (picked: PickedColor): Command =>
   (state, dispatch) => {
@@ -193,7 +177,6 @@ export const rememberColor =
     return true;
   };
 
-/** Color the selection with the color picked last; fails before any pick, so ⌘⇧H's own background applies. */
 export const applyLastColor: Command = (state, dispatch) => {
   const last = recentColorsOf(state)[0];
   return !!last && (last.kind === "color" ? setColor : setBackground)(last.color)(state, dispatch);
@@ -235,14 +218,14 @@ export interface ColorOptions {
   resolve?: ColorResolver | undefined;
   /**
    * What a color pasted as an inline style becomes. Default: dropped, since another app writes its
-   * theme's colors on everything (Google Docs gives all text `color: #000000`). `matchPalette(palette)`
+   * theme's colors on everything (Google Docs gives all text `color: #000000`). `color.matchPalette(palette)`
    * keeps the ones near a palette's colors, as their names. Colors copied from this editor keep their
    * stored values either way.
    */
   paste?: PastedColor | undefined;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
   blocks?: readonly string[] | undefined;
-  /** The background `toggleHighlight` (⌘⇧H) gives, and a pasted `<mark>` has. Default `"yellow"`. */
+  /** The background `color.toggleHighlight` (⌘⇧H) gives, and a pasted `<mark>` has. Default `"yellow"`. */
   highlight?: string | undefined;
 }
 
@@ -281,7 +264,7 @@ const colorSpec = (resolve: ColorResolver, paste: PastedColor, highlight: string
 /**
  * Text and background colors: a `color` mark with `color` and `background` attributes, each a
  * palette's name or a CSS color, and the same attributes on `blocks`; and the colors picked lately
- * (`rememberColor`, `recentColorsOf`).
+ * (`color.remember`, `color.recentOf`).
  */
 export function color({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}): Extension {
   return union(colorParts(resolve, paste, highlight), blocks.length ? blockColors(new Set(blocks), resolve) : union());
@@ -328,3 +311,59 @@ color.serializer = colorSerializer;
 
 /** Highlight the selection in `value`, or take a highlight of that color off: `color.toggleBackground(value)`. */
 color.toggleBackground = toggleBackground;
+
+/** Color the selected text, or the text in `range`: a palette's name or a CSS color; null takes it off. */
+color.set = setColor;
+
+/** Give the selected text, or the text in `range`, a background: a palette's name or a CSS color; null takes it off. */
+color.setBackground = setBackground;
+
+/**
+ * Color the selected blocks that take colors (`color({ blocks })`): `{ color }`, `{ background }`
+ * or both; null takes one off. Each is the innermost such block, the one `color.blockOf` reads: a
+ * paragraph in a list item, where both take colors. Fails when none would change.
+ */
+color.setBlock = setBlockColor;
+
+/**
+ * Toggle a background on the selection, `color`'s `highlight` (`color.toggleBackground(highlight)`):
+ * ⌘⇧H. Move it with `color.toggleHighlight.keys(keys)`, or take it off with `color.toggleHighlight.keys([])`.
+ */
+color.toggleHighlight = toggleHighlight;
+
+/** Color the selection with the color picked last; fails before any pick, so ⌘⇧H's own background applies. */
+color.applyLast = applyLastColor;
+
+/** Note a color picked from a menu, for its "Last used" and for `color.applyLast`. */
+color.remember = rememberColor;
+
+/** The selected text's color as stored, or null when it has none or a mix. */
+color.textColorOf = colorOf;
+
+/** The selected text's background as stored, or null when it has none or a mix. */
+color.backgroundOf = backgroundOf;
+
+/**
+ * The colors of the innermost block at the selection's start that takes them, or nulls: the selected
+ * block itself under a node selection, as `color.setBlock` colors it.
+ */
+color.blockOf = blockColorOf;
+
+/** The colors `color.remember` noted, latest first. */
+color.recentOf = recentColorsOf;
+
+/**
+ * Pasted colors as the nearest of `palette`'s names by hue, dropping what reads as no color and any
+ * hue further than `maxHueDistance` degrees (40) from every entry's.
+ */
+color.matchPalette = matchPalette;
+
+/**
+ * A palette as CSS: `--editor-color-<name>` and `--editor-background-<name>` on `selector` (default
+ * `:where(:root)`), each `light-dark()` where it has two, so the `color-scheme` of where it is drawn
+ * picks one. Put it in a `<style>`, or a stylesheet at build time.
+ */
+color.paletteCSS = paletteCSS;
+
+/** A palette entry's label: its own, or its name capitalized. */
+color.paletteLabel = paletteLabel;

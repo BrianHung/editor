@@ -1,6 +1,6 @@
 import { deleteBackward, type Extension, inputRule, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
-import { pasteLinkChoice } from "@editor-components/extensions/link";
-import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
+import { link } from "@editor-components/extensions/link";
+import { deleteMentionBefore, unmentionBackward, selectMentionBefore, insertMention } from "./commands";
 import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { sameFor } from "@editor-components/core/internal";
@@ -18,7 +18,7 @@ export interface MentionsOptions {
   resolvePage?: ResolvePage | undefined;
   /**
    * Looks up a web page's title and icon, for mentions of it. With it, a web address pasted over no
-   * selection offers "Mention" in the paste menu (`pasteLinkChoice`): a chip with the site's icon and
+   * selection offers "Mention" in the paste menu (`link.pasteChoice`): a chip with the site's icon and
    * the page's title, showing the address's host until this answers and the address if it fails.
    * It may answer at once or with a promise.
    */
@@ -38,7 +38,7 @@ export interface MentionsOptions {
 /**
  * Mentions of people, pages, issues, channels, dates, web pages or any kind of your own: the `mention` node, and Backspace after one deleting it whole
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
- * `insertMention` from an `@` completion. With `resolveLink`, a pasted web address can become a
+ * `mentions.insert` from an `@` completion. With `resolveLink`, a pasted web address can become a
  * mention of its page, from the paste menu. Dates, their picker and their words are
  * `dateMentions()` from `@editor-components/mentions/dates`, so an app without them doesn't load them.
  */
@@ -49,7 +49,7 @@ export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink
     resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
     Prec.high(deleteBackward.handler(press)),
     plugins.of(openLinkMentions()),
-    resolveLink ? union(pasteLinkChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
+    resolveLink ? union(link.pasteChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
     mentions.markdown({ kinds }),
   );
 }
@@ -75,3 +75,16 @@ mentions.spec = mentionSpec;
 
 /** People, groups and dates read as `@Ada`, channels as `#general`, and everything else as its label. */
 mentions.defaultKinds = defaultMentionKinds;
+
+/**
+ * Put a mention in, followed by a space, in place of `range` (a completion's `@ad`) if given, else
+ * the selection.
+ */
+mentions.insert = insertMention;
+
+/**
+ * Backspace just after a mention turns it back into its text, less the last character
+ * (`@Ada Lovelac`). Follow it with autocomplete's `autocompletion.open` to open the list on that text,
+ * so the next pick replaces it.
+ */
+mentions.unmentionBackward = unmentionBackward;

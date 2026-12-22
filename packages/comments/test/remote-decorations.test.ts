@@ -4,7 +4,7 @@ import { collabPeers } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { addComment, commentsOf, comments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const drawn = (state: EditorState) => {
   const set = state.plugins
@@ -30,7 +30,7 @@ test("a remote whole-document change redraws the highlight", () => {
   a!.edit((s) => addEffectsOf(s));
   function addEffectsOf(s: EditorState) {
     let out = s.tr;
-    addComment("c", { from: 1, to: 3 })(s, (tr) => (out = tr));
+    comments.add("c", { from: 1, to: 3 })(s, (tr) => (out = tr));
     return out;
   }
   expect(live(a!.state)).toEqual(["1-3"]);

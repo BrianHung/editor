@@ -1,6 +1,6 @@
 "use client";
 
-import { addComment, comments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
 import { keymap, phrases, Prec, union } from "@editor-components/core";
 import { toggleList } from "@editor-components/extensions/flat-list";
@@ -97,7 +97,7 @@ export function DocEditorDemo() {
             onOpenChange={setCommenting}
             onSend={(view, message) => {
               const id = `comment-${crypto.randomUUID()}`;
-              if (addComment(id)(view.state, view.dispatch)) post(id, message);
+              if (comments.add(id)(view.state, view.dispatch)) post(id, message);
             }}
           />
           <CommentThreads threads={threads} onReply={post} container={scroller} drafting={commenting} />

@@ -3,7 +3,7 @@ import { filterDispatch } from "@editor-components/core/binding";
 import { remoteTransactions } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
-import { addComment, commentsOf, comments } from "@editor-components/comments";
+import { commentsOf, comments } from "@editor-components/comments";
 import { prosemirrorToYXmlFragment, undo, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -55,7 +55,7 @@ test("Yjs undo after a peer edit restores cut comment text", async () => {
   // with y-prosemirror, Yjs's undo after a peer's edit puts a comment's cut text back inside it
   const { ada, bob } = await peers("<p>xx abc abc yy</p>");
   // The comment covers the second "abc"; Ada deletes its start, then Bob types an "abc" before it.
-  addComment("c", { from: 8, to: 11 })(ada.state, ada.dispatch);
+  comments.add("c", { from: 8, to: 11 })(ada.state, ada.dispatch);
   ada.dispatch(ada.state.tr.setSelection(TextSelection.create(ada.state.doc, 7, 9)).deleteSelection());
   await settle();
   bob.dispatch(bob.state.tr.insertText("abc ", 1));

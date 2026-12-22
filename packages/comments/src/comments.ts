@@ -41,7 +41,6 @@ export function commentsOf(state: EditorState): CommentsState {
   return value ? { comments: value.comments, active: value.active } : empty;
 }
 
-/** The comments whose text covers `pos`, its ends included; orphaned ones have no text, so never. */
 export const commentsAt = (state: EditorState, pos: number): readonly CommentRange[] =>
   commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
 
@@ -97,13 +96,13 @@ export const keptEnds = keptPositions.from(key, (comments) =>
 export interface CommentsOptions {
   /**
    * Called with every anchor after this peer changes them: its own edit moving or orphaning one,
-   * `addComment` or `removeComment`. Never for another peer's edit, which moves the anchors here
-   * too but is that peer's to report, and never for `setComments`, which loads what the app has.
+   * `comments.add` or `comments.remove`. Never for another peer's edit, which moves the anchors here
+   * too but is that peer's to report, and never for `comments.set`, which loads what the app has.
    */
   onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
 }
 
-/** What `tr`'s effects make of the comments, in order: `sequence(addComment(a), addComment(b))` adds both. `told` says whether any did. */
+/** What `tr`'s effects make of the comments, in order: `sequence(comments.add(a), comments.add(b))` adds both. `told` says whether any did. */
 function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "journal" | "active">) {
   let { comments, journal, active } = held;
   let told = false;
@@ -202,8 +201,8 @@ export function commentsPlugin(): Plugin<PluginState> {
 }
 
 /**
- * Whether a dispatch changed the anchors here, for this peer to report: `addComment`,
- * `removeComment`, or its own edit moving or orphaning one. Not `setComments`, which loads what the
+ * Whether a dispatch changed the anchors here, for this peer to report: `comments.add`,
+ * `comments.remove`, or its own edit moving or orphaning one. Not `comments.set`, which loads what the
  * app has, and not another peer's edit, which moves the anchors here as it does there but is theirs
  * to report. A gap, which can't say whose it was, is reported when the anchors changed.
  */
@@ -226,10 +225,6 @@ const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | unde
   return true;
 };
 
-/**
- * Anchor a comment to `range`, the selection by default. An id already used moves to the new range.
- * Fails on an empty range; throws a `RangeError` for one outside the document or backwards.
- */
 export const addComment =
   (id: string, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {
@@ -239,17 +234,11 @@ export const addComment =
     return run(state, dispatch, addEffect.of({ id, from, to }));
   };
 
-/** Remove a comment's anchor. */
 export const removeComment =
   (id: string): Command =>
   (state, dispatch) =>
     commentsOf(state).comments.some((c) => c.id === id) && run(state, dispatch, removeEffect.of(id));
 
-/**
- * Replace every anchor with the app's, as its storage has them now. `onChange` isn't called for
- * these. Anchors equal to the ones held keep them, so loading after every change costs nothing.
- * Throws a `RangeError` for an anchor outside the document.
- */
 export const setComments =
   (anchors: readonly CommentAnchor[]): Command =>
   (state, dispatch) => {
@@ -257,7 +246,6 @@ export const setComments =
     return run(state, dispatch, setEffect.of(anchors));
   };
 
-/** Make a comment active (its text gets `data-active`), or none with null. */
 export const setActiveComment =
   (id: string | null): Command =>
   (state, dispatch) =>

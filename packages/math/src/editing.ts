@@ -132,17 +132,12 @@ export const openMathAt =
     return true;
   };
 
-/**
- * Close the open equation, the cursor going after an inline equation and onto a block one, selected:
- * Escape. The source is already in the document; an inline equation left empty goes.
- */
 export const closeMath: Command = (state, dispatch) => {
   const open = openOf(state);
   const node = open && state.doc.nodeAt(open.pos);
   return !!node && closeMathTo(node.isBlock ? "select" : "after")(state, dispatch);
 };
 
-/** Close the open equation with the cursor `exit`: before it, after it, or onto it, selected. */
 export const closeMathTo =
   (exit: MathExit): Command =>
   (state, dispatch) => {

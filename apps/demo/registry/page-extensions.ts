@@ -16,7 +16,7 @@ import { checklist } from "@editor-components/extensions/checklist";
 import { clickBelow } from "@editor-components/extensions/click-below";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { code } from "@editor-components/extensions/code";
-import { color, matchPalette } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { compositionSpan } from "@editor-components/extensions/composition-span";
 import { doc } from "@editor-components/extensions/doc";
 import { dropIndicator } from "@editor-components/extensions/drop-indicator";
@@ -55,7 +55,7 @@ import type { MathOptions } from "@editor-components/math";
 import { pageAttrs, pageTitle } from "@editor-components/page";
 import { math } from "@editor-components/math/react";
 import { table } from "@editor-components/table";
-import { tableOfContents, isHeading } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/toc";
 import type { EditorState } from "prosemirror-state";
 import { lastCodeLanguage } from "@/components/ui/code-language-menu";
 import { lastColorKey } from "@/components/ui/color-menu";
@@ -142,7 +142,7 @@ export function page({
     union(horizontalRule(), hardBreak()),
     union(bold(), italic(), underline(), strike(), code(), subscript(), superscript()),
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
-    color({ paste: matchPalette(palette), blocks: ["paragraph", "heading"] }),
+    color({ paste: color.matchPalette(palette), blocks: ["paragraph", "heading"] }),
     link(),
     clipboard({ colors: { palette, scheme: "light" } }),
     history(historyOptions),
@@ -181,7 +181,7 @@ export function page({
     // Dates: the @ list's days, /date, and the picker a date mention opens.
     dateMentions(),
     // Each block's id, for links to it; at least each heading's, for the table of contents' links.
-    blockIds(idsOnEveryBlock ? {} : { types: isHeading }),
+    blockIds(idsOnEveryBlock ? {} : { types: tableOfContents.isHeading }),
     tableOfContents(),
     tableOfContentsBlock(),
     pagePlaceholder(placeholderText),

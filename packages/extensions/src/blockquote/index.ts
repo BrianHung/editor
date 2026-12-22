@@ -6,8 +6,7 @@ import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 import { markdownRules } from "@editor-components/markdown/rules";
 
-/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.keys(keys)`. */
-export const toggleBlockquote = Command.define({
+const toggleBlockquote = Command.define({
   name: "toggleBlockquote",
   keys: ["Mod-Shift-9"],
   prec: Prec.default,
@@ -76,7 +75,7 @@ const blockquoteParts = sameFor(
     ),
 );
 
-/** A quote: `> ` as you type (or `" `), ⌘⇧9, `toggleBlockquote`, and Enter as `enter` says. */
+/** A quote: `> ` as you type (or `" `), ⌘⇧9, `blockquote.toggle`, and Enter as `enter` says. */
 export function blockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}): Extension {
   return blockquoteParts(trigger, onEnter);
 }
@@ -89,3 +88,6 @@ blockquote.markdown = markdownRules.of({
 
 /** Enter on an empty line of a quote: the line leaves the quote. */
 blockquote.leave = leaveQuote;
+
+/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `blockquote.toggle.keys(keys)`. */
+blockquote.toggle = toggleBlockquote;

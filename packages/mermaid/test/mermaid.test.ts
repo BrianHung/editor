@@ -2,7 +2,7 @@ import { htmlOf, nodeSpecs, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { codePreviewOf, mermaid, renderMermaid, setCodePreview, zoomDiagram } from "../src";
+import { mermaid, renderMermaid } from "../src";
 import { diagramImage } from "../src/image";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -16,17 +16,17 @@ describe("a Mermaid code block", () => {
       '<pre data-language="mermaid"><code>graph TD; A--&gt;B</code></pre><pre data-language="ts"><code>x</code></pre>',
     );
     const { view, run } = current;
-    expect(codePreviewOf(view.state.doc.child(0))).toBe("split");
-    expect(codePreviewOf(view.state.doc.child(1))).toBeNull();
-    expect(run(setCodePreview("preview", 0))).toBe(true);
-    expect(codePreviewOf(view.state.doc.child(0))).toBe("preview");
+    expect(mermaid.codePreviewOf(view.state.doc.child(0))).toBe("split");
+    expect(mermaid.codePreviewOf(view.state.doc.child(1))).toBeNull();
+    expect(run(mermaid.setCodePreview("preview", 0))).toBe(true);
+    expect(mermaid.codePreviewOf(view.state.doc.child(0))).toBe("preview");
     expect(htmlOf(view.state.doc)).toContain('data-preview="preview"');
-    expect(run(setCodePreview("preview", view.state.doc.child(0).nodeSize))).toBe(false);
+    expect(run(mermaid.setCodePreview("preview", view.state.doc.child(0).nodeSize))).toBe(false);
     expect(view.state.doc.child(1).attrs.preview).toBeNull();
     // Without a position, the block the cursor is in.
     current.select(3);
-    expect(run(setCodePreview("code"))).toBe(true);
-    expect(codePreviewOf(view.state.doc.child(0))).toBe("code");
+    expect(run(mermaid.setCodePreview("code"))).toBe(true);
+    expect(mermaid.codePreviewOf(view.state.doc.child(0))).toBe("code");
   });
 
   test("a captioned diagram's mode comes from its caption", () => {
@@ -36,15 +36,15 @@ describe("a Mermaid code block", () => {
       '<figure data-node="code_figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
     );
     const { view, run } = current;
-    const diagram = () => codePreviewOf(view.state.doc.child(0).child(0));
-    expect(run(setCodePreview("preview", 0))).toBe(true);
+    const diagram = () => mermaid.codePreviewOf(view.state.doc.child(0).child(0));
+    expect(run(mermaid.setCodePreview("preview", 0))).toBe(true);
     expect(diagram()).toBe("preview");
     // In the caption, after "Fl".
     current.select(view.state.doc.child(0).child(0).nodeSize + 4);
-    expect(run(setCodePreview("code"))).toBe(true);
+    expect(run(mermaid.setCodePreview("code"))).toBe(true);
     expect(diagram()).toBe("code");
     const before = view.state;
-    expect(run(setCodePreview("code"))).toBe(false);
+    expect(run(mermaid.setCodePreview("code"))).toBe(false);
     expect(view.state).toBe(before);
   });
 
@@ -114,19 +114,19 @@ describe("a Mermaid code block", () => {
       },
     });
     current = setup(union(basicSetup(), mermaid(), snippet), "<samp>graph TD</samp>");
-    expect(codePreviewOf(current.view.state.doc.child(0))).toBeNull();
-    expect(current.run(setCodePreview("code", 0))).toBe(false);
+    expect(mermaid.codePreviewOf(current.view.state.doc.child(0))).toBeNull();
+    expect(current.run(mermaid.setCodePreview("code", 0))).toBe(false);
   });
 
   test("without mermaid, setting a preview fails", () => {
     // without mermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing
     current = setup(basicSetup(), '<pre data-language="mermaid"><code>graph TD</code></pre>');
-    expect(setCodePreview("code", 0)(current.view.state, () => expect.unreachable())).toBe(false);
+    expect(mermaid.setCodePreview("code", 0)(current.view.state, () => expect.unreachable())).toBe(false);
   });
 
   test("an expanded diagram zooms 50–400% and saves SVG", async () => {
     // an expanded diagram zooms by halves from 50% to 400%, and saves as its SVG at its own size
-    expect([zoomDiagram(1, 1), zoomDiagram(1, -1), zoomDiagram(0.5, -1), zoomDiagram(4, 1)]).toEqual([1.5, 0.5, 0.5, 4]);
+    expect([mermaid.zoom(1, 1), mermaid.zoom(1, -1), mermaid.zoom(0.5, -1), mermaid.zoom(4, 1)]).toEqual([1.5, 0.5, 0.5, 4]);
     const host = document.createElement("div");
     host.innerHTML = '<svg viewBox="0 0 120 40" style="max-width: 120px"><text>A</text></svg>';
     const file = await diagramImage(host.querySelector("svg")!);

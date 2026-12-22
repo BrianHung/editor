@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { clearTableLine, table, deleteTableLine, duplicateTableLine, insertTableLine, selectTableLine } from "../src";
+import { table } from "../src";
 
 const extension = union(basicSetup(), table());
 const builders = tagged(extension);
@@ -25,22 +25,22 @@ const grid = (...rows: string[][]) => doc(tableNode(...rows.map((row) => tr(...r
 
 describe("insert, duplicate, clear and delete table lines", () => {
   test("inserts a row after", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), insertTableLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.insertLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
 
   test("inserts a column before", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), insertTableLine(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.insertLine(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
 
   test("duplicates a row", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), duplicateTableLine(0, { axis: "row", index: 0 }), grid(["a", "b"], ["a", "b"], ["c", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.duplicateLine(0, { axis: "row", index: 0 }), grid(["a", "b"], ["a", "b"], ["c", "d"])));
 
-  test("clears a column", () => apply(extension, grid(["a", "b"], ["c", "d"]), clearTableLine(0, { axis: "column", index: 0 }), grid(["", "b"], ["", "d"])));
+  test("clears a column", () => apply(extension, grid(["a", "b"], ["c", "d"]), table.clearLine(0, { axis: "column", index: 0 }), grid(["", "b"], ["", "d"])));
 
-  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), deleteTableLine(0, { axis: "row", index: 1 }), grid(["a", "b"])));
+  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), table.deleteLine(0, { axis: "row", index: 1 }), grid(["a", "b"])));
 
-  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), deleteTableLine(0, { axis: "column", index: 0 }), null));
+  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), table.deleteLine(0, { axis: "column", index: 0 }), null));
 
   test("inserts nothing above a header row", () =>
-    apply(extension, doc(tableNode(tr(h("a")), tr(c("b"))), p()), insertTableLine(0, { axis: "row", index: 0 }, "before"), null));
+    apply(extension, doc(tableNode(tr(h("a")), tr(c("b"))), p()), table.insertLine(0, { axis: "row", index: 0 }, "before"), null));
 });
 
 describe("resizeTable", () => {
@@ -69,7 +69,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-      clearTableLine(0, { axis: "column", index: 0 }),
+      table.clearLine(0, { axis: "column", index: 0 }),
       doc(tableNode(tr(td({ rowspan: 2 }), td("b")), tr(td("c"))), p()),
     ));
 
@@ -77,7 +77,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-      deleteTableLine(0, { axis: "column", index: 0 }),
+      table.deleteLine(0, { axis: "column", index: 0 }),
       doc(tableNode(tr(td("b")), tr(td("c"))), p()),
     ));
 
@@ -86,7 +86,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
-      clearTableLine(0, { axis: "row", index: 1 }),
+      table.clearLine(0, { axis: "row", index: 1 }),
       doc(tableNode(tr(td("a"), td({ rowspan: 2 })), tr(td())), p("z")),
     ));
 
@@ -94,7 +94,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
-      selectTableLine(0, { axis: "row", index: 1 }),
+      table.selectLine(0, { axis: "row", index: 1 }),
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
     ));
 });

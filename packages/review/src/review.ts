@@ -9,6 +9,7 @@ import type { DecorationSet } from "prosemirror-view";
 import { diffRegion, type IndexedChange, type ReviewChange } from "./diff";
 import { decorate, decorateAll } from "./draw";
 import { rediff } from "./rediff";
+import { acceptAllChanges, acceptChange, rejectChange, rejectAllChanges, changesOf, currentChangeOf, goToChange, selectChange } from "./changes";
 
 /** A review in progress: the document it compares against, and what changed since. */
 export interface Review {
@@ -16,7 +17,7 @@ export interface Review {
   base: Node;
   /** The changes from `base` to the current document, in document order. */
   changes: readonly IndexedChange[];
-  /** The change last moved to with `selectChange`, or the one the cursor is in. */
+  /** The change last moved to with `review.select`, or the one the cursor is in. */
   current: string | null;
   /** Whether `current` was moved to, and the cursor hasn't moved since: then it wins over a suggestion at the cursor. */
   chosen: boolean;
@@ -182,7 +183,7 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
 function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
   const moving = Effect.valuesOf(tr, moveBase).length > 0;
   const kept = prev && Effect.valuesOf(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
-  // An accept with an edit (`acceptAllChanges` making suggestions) doesn't follow the accept before.
+  // An accept with an edit (`review.acceptAll` making suggestions) doesn't follow the accept before.
   const start = prev && moving && tr.docChanged ? keptAfter(prev, tr, state) : prev;
   const { review, chosen } = afterEffects(kept?.review ?? start, tr);
   if (!review) return { review: null, stale: null };
@@ -267,7 +268,7 @@ const redoKey: Command = (state, dispatch, view) => {
 
 /**
  * Review: the document shown against an earlier one, block by block, each block's change a `Change`
- * that `acceptChange` keeps and `rejectChange` puts back.
+ * that `review.accept` keeps and `review.reject` puts back.
  *
  * Accepting moves the base, which is the review's own state, not the document: it is no step, and
  * prosemirror-history doesn't see it. So accepts have a history of their own, `review.undoAccept` and
@@ -328,3 +329,49 @@ review.undoAccept = undoAcceptChange;
 
 /** Accept again what `review.undoAccept` took back, until an edit is made. */
 review.redoAccept = redoAcceptChange;
+
+/**
+ * Accept every change, suggestions and reviewed blocks alike, as one transaction: the suggestions'
+ * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`review.undoAccept`), then
+ * the suggestions.
+ */
+review.acceptAll = acceptAllChanges;
+
+/**
+ * Accept a change: a suggestion is made (its insertion stays, its deletion goes), and a reviewed
+ * block's change is taken into the base, so it no longer shows. Undo takes it back. Accepting a
+ * suggestion edits the document, so it applies only in the `"edit"` mode; a reviewed block is
+ * accepted in any.
+ */
+review.accept = acceptChange;
+
+/**
+ * Reject a change: a suggestion is dropped (its insertion goes, its deletion stays, its format is
+ * undone), and a reviewed block goes back to how it was in the base. One undoable step. Either is
+ * an edit, so it applies only in the `"edit"` mode.
+ */
+review.reject = rejectChange;
+
+/** Reject every change, suggestions and reviewed blocks alike, as one undoable step. */
+review.rejectAll = rejectAllChanges;
+
+/** The changes in the document, from both sources, in document order. */
+review.changesOf = changesOf;
+
+/**
+ * The change last moved to with `review.select`, while the cursor stays there, or the one the cursor
+ * is in: a suggestion around it, then a reviewed block.
+ */
+review.currentChangeOf = currentChangeOf;
+
+/**
+ * Select the next change (`1`) or the previous one (`-1`) from the current one, or from the
+ * cursor, wrapping around, as `review.select` does.
+ */
+review.goTo = goToChange;
+
+/**
+ * Make the change with `id` the current one and move to it, scrolled into view. A suggestion's
+ * content is selected; for a reviewed block, the cursor goes to its start.
+ */
+review.select = selectChange;

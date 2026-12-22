@@ -1,13 +1,13 @@
 "use client";
 
-import { codeBlock, setCodeBlock } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
-import { toggleBlockquote } from "@editor-components/extensions/blockquote";
-import { setChecklist } from "@editor-components/extensions/checklist";
-import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { toggleOrderedList } from "@editor-components/extensions/list";
+import { blockquote } from "@editor-components/extensions/blockquote";
+import { checklist } from "@editor-components/extensions/checklist";
+import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { list } from "@editor-components/extensions/list";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { CommentComposer } from "@/components/comment-composer";
@@ -41,11 +41,11 @@ const description = union(
   // Where these keys differ from the page's (⌘⇧9 is a quote there), Prec.high puts them first.
   Prec.high(
     keymap.of({
-      "Mod-Shift-9": toggleOrderedList,
-      "Mod-Shift-7": setChecklist,
-      "Alt-Shift-.": toggleBlockquote,
-      "Mod-Shift-\\": setCodeBlock,
-      "Mod-Shift--": insertHorizontalRule,
+      "Mod-Shift-9": list.toggleOrdered,
+      "Mod-Shift-7": checklist.set,
+      "Alt-Shift-.": blockquote.toggle,
+      "Mod-Shift-\\": codeBlock.set,
+      "Mod-Shift--": horizontalRule.insert,
     }),
   ),
 );

@@ -4,7 +4,7 @@ import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { mentions, insertMention, type MentionAttrs } from "../src";
+import { mentions, type MentionAttrs } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -22,7 +22,7 @@ const mentionSource: CompletionSource = (ctx) => {
     queryFrom: at.queryFrom,
     options: people.map((person) => ({
       label: person.label,
-      apply: (view, _, from, to) => void insertMention(person, { from, to })(view.state, view.dispatch),
+      apply: (view, _, from, to) => void mentions.insert(person, { from, to })(view.state, view.dispatch),
     })),
   };
 };

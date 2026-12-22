@@ -3,7 +3,7 @@ import { createState, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { attachmentsOf, composer } from "../src";
+import { composer } from "../src";
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:x";
@@ -30,7 +30,7 @@ test("a box remounted mid-upload finishes (or restarts) the upload", async () =>
   composer.connect(first, { upload: () => new Promise(() => {}) }); // never settles in the first view
   composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
   await flush();
-  expect(attachmentsOf(first.state)[0]?.status).toBe("uploading");
+  expect(composer.attachmentsOf(first.state)[0]?.status).toBe("uploading");
   const state = first.state;
   first.destroy();
 
@@ -44,5 +44,5 @@ test("a box remounted mid-upload finishes (or restarts) the upload", async () =>
   });
   await flush();
   expect(uploads).toBe(1);
-  expect(attachmentsOf(second.state)[0]?.status).toBe("done");
+  expect(composer.attachmentsOf(second.state)[0]?.status).toBe("done");
 });

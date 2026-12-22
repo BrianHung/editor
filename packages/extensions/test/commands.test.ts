@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { blockquote } from "../src/blockquote";
 import { code } from "../src/code";
-import { applyLastColor, blockColorOf, colorOf, recentColorsOf, rememberColor, setBackground, setBlockColor, color, setColor } from "../src/color";
+import { color } from "../src/color";
 import { doc } from "../src/doc";
 import { heading } from "../src/heading";
 import { list } from "../src/list";
@@ -55,28 +55,28 @@ describe("setBlockColor", () => {
     apply(
       extension,
       d(p({ background: "yellow" }, "o<a>ne"), p("tw<b>o")),
-      setBlockColor({ color: "red" }),
+      color.setBlock({ color: "red" }),
       d(p({ color: "red", background: "yellow" }, "one"), p({ color: "red" }, "two")),
     ));
 
-  test("takes a color off with null", () => apply(extension, d(p({ color: "red" }, "<a>one")), setBlockColor({ color: null }), d(p("one"))));
+  test("takes a color off with null", () => apply(extension, d(p({ color: "red" }, "<a>one")), color.setBlock({ color: null }), d(p("one"))));
 
-  test("fails when every block already has it", () => apply(extension, d(p({ color: "red" }, "<a>one")), setBlockColor({ color: "red" }), null));
+  test("fails when every block already has it", () => apply(extension, d(p({ color: "red" }, "<a>one")), color.setBlock({ color: "red" }), null));
 
   test("colors the innermost block that takes colors", () => {
     const { doc: d, p, blockquote } = tagged<"blockquote">(quotes);
     if (!blockquote) throw new Error("No blockquote in the schema");
-    apply(quotes, d(blockquote(p("o<a>ne"))), setBlockColor({ background: "gray" }), d(blockquote(p({ background: "gray" }, "one"))));
-    expect(blockColorOf(stateOf(quotes, d(blockquote(p({ background: "gray" }, "o<a>ne"))))).background).toBe("gray");
-    // A node selection of the paragraph: setBlockColor colors it, and blockColorOf reads it, not the quote.
+    apply(quotes, d(blockquote(p("o<a>ne"))), color.setBlock({ background: "gray" }), d(blockquote(p({ background: "gray" }, "one"))));
+    expect(color.blockOf(stateOf(quotes, d(blockquote(p({ background: "gray" }, "o<a>ne"))))).background).toBe("gray");
+    // A node selection of the paragraph: color.setBlock colors it, and color.blockOf reads it, not the quote.
     const selected = (node: ReturnType<typeof d>) => {
       const state = stateOf(quotes, node);
       return state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 1)));
     };
     const quoted = d(blockquote({ background: "blue" }, p({ background: "gray" }, "one")));
-    expect(blockColorOf(selected(quoted)).background).toBe("gray");
+    expect(color.blockOf(selected(quoted)).background).toBe("gray");
     let state = selected(d(blockquote({ background: "blue" }, p("one"))));
-    setBlockColor({ background: "gray" })(state, (tr) => {
+    color.setBlock({ background: "gray" })(state, (tr) => {
       state = state.apply(tr);
     });
     expect(state.doc.eq(quoted)).toBe(true);
@@ -107,27 +107,27 @@ describe("continueOrLeaveList", () => {
   test("Enter in an item with text splits it", () => apply(extension, d(ul(li(p("one<a>two")))), list.continueOrLeave, d(ul(li(p("one")), li(p("<a>two"))))));
 });
 
-describe("setColor and setBackground", () => {
-  const color =
+describe("color.set and color.setBackground", () => {
+  const colored =
     builders.color ??
     (() => {
       throw new Error("No color in the schema");
     })();
-  test("color the selected text", () => apply(extension, d(p("o<a>ne<b>")), setColor("red"), d(p("o", color({ color: "red" }, "ne")))));
+  test("color the selected text", () => apply(extension, d(p("o<a>ne<b>")), color.set("red"), d(p("o", colored({ color: "red" }, "ne")))));
 
   test("color a range's text, the cursor left where it is", () => {
-    apply(extension, d(p("o<a>ne"), p("two")), setBackground("red", { from: 1, to: 4 }), d(p(color({ background: "red" }, "o<a>ne")), p("two")));
-    apply(extension, d(p("o<a>ne")), setColor("red", { from: 1, to: 4 }), d(p(color({ color: "red" }, "o<a>ne"))));
+    apply(extension, d(p("o<a>ne"), p("two")), color.setBackground("red", { from: 1, to: 4 }), d(p(colored({ background: "red" }, "o<a>ne")), p("two")));
+    apply(extension, d(p("o<a>ne")), color.set("red", { from: 1, to: 4 }), d(p(colored({ color: "red" }, "o<a>ne"))));
   });
 
   test("fail when the text already has it", () => {
-    apply(extension, d(p("o", color({ color: "red" }, "<a>ne<b>"))), setColor("red"), null);
-    apply(extension, d(p("o<a>ne<b>")), setBackground(null), null);
+    apply(extension, d(p("o", colored({ color: "red" }, "<a>ne<b>"))), color.set("red"), null);
+    apply(extension, d(p("o<a>ne<b>")), color.setBackground(null), null);
   });
 
   test("fail where the mark can't go: in code, as toggleMark does", () => {
-    apply(extension, d(pre("co<a>de<b>")), setColor("red"), null);
-    apply(extension, d(pre("co<a>de")), setBackground("yellow"), null);
+    apply(extension, d(pre("co<a>de<b>")), color.set("red"), null);
+    apply(extension, d(pre("co<a>de")), color.setBackground("yellow"), null);
   });
 
   test("colors text but not inline code; inline code alone fails", () => {
@@ -135,13 +135,13 @@ describe("setColor and setBackground", () => {
     const { code } = builders;
     if (!code) throw new Error("No code in the schema");
     const state = stateOf(extension, d(p("<a>one", code("x<b>"))));
-    setColor("red")(state, (tr) => {
+    color.set("red")(state, (tr) => {
       // One step, over the text: none for the code, where the mark doesn't go.
       expect(tr.steps.map((step) => step.toJSON())).toEqual([
         { stepType: "addMark", from: 1, to: 4, mark: { type: "color", attrs: { color: "red", background: null } } },
       ]);
     });
-    apply(extension, d(p(code("<a>x<b>"))), setColor("red"), null);
+    apply(extension, d(p(code("<a>x<b>"))), color.set("red"), null);
   });
 });
 
@@ -156,15 +156,15 @@ test("recent colors are per editor; ⌘⇧H applies the latest", () => {
   if (!one || !two) throw new Error("No states");
   let state = one;
   const run = (command: Command) => command(state, (tr) => (state = state.apply(tr)));
-  run(rememberColor({ kind: "background", color: "red" }));
-  run(rememberColor({ kind: "color", color: "blue" }));
-  expect(recentColorsOf(state)).toEqual([
+  run(color.remember({ kind: "background", color: "red" }));
+  run(color.remember({ kind: "color", color: "blue" }));
+  expect(color.recentOf(state)).toEqual([
     { kind: "color", color: "blue" },
     { kind: "background", color: "red" },
   ]);
-  expect(recentColorsOf(two)).toEqual([]);
-  expect(applyLastColor(two)).toBe(false);
+  expect(color.recentOf(two)).toEqual([]);
+  expect(color.applyLast(two)).toBe(false);
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 1, 3)));
-  run(applyLastColor);
-  expect(colorOf(state)).toBe("blue");
+  run(color.applyLast);
+  expect(color.textColorOf(state)).toBe("blue");
 });

@@ -3,7 +3,7 @@ import { createState, htmlOf, setBlockType, union } from "@editor-components/cor
 import { basicSetup } from "@editor-components/basic";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { blockIdAt, blockIds, findBlock } from "../src";
+import { blockIds } from "../src";
 
 let n = 0;
 const extension = union(basicSetup(), blockIds({ generateId: () => `new${++n}` }));
@@ -22,8 +22,8 @@ test("loaded ids are kept and survive a block type change", () => {
   let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
   expect(ids(state)).toEqual(["a", "b"]);
   expect(htmlOf(state.doc)).toContain('data-block-id="a"');
-  expect(findBlock(state, "b")?.pos).toBe(5);
-  expect(blockIdAt(state, 7)).toBe("b");
+  expect(blockIds.find(state, "b")?.pos).toBe(5);
+  expect(blockIds.at(state, 7)).toBe("b");
 
   state = apply(state, state.tr.insertText("!", 4));
   setBlockType("heading", { level: 2 })(state, (tr) => (state = apply(state, tr)));
@@ -43,7 +43,7 @@ test("Return at a block's start keeps its id on its text", () => {
   // Return at the start of a block keeps its id on its text, and the empty line above gets a new one
   let state = load('<p data-block-id="a">Hello</p>');
   state = apply(state, state.tr.split(1));
-  expect(findBlock(state, "a")?.node.textContent).toBe("Hello");
+  expect(blockIds.find(state, "a")?.node.textContent).toBe("Hello");
   expect(ids(state)[0]).toMatch(/^new/);
 });
 
@@ -57,7 +57,7 @@ test("a pasted copy of a block gets a new id", () => {
   expect(rest.slice(0, 2)).toEqual(["a", "b"]);
   expect(first).toMatch(/^new/);
   expect(new Set(ids(state)).size).toBe(4);
-  expect(findBlock(state, "a")?.node.textContent).toBe("One");
+  expect(blockIds.find(state, "a")?.node.textContent).toBe("One");
 });
 
 test("a copy pasted mid-line gets new ids", () => {
@@ -66,8 +66,8 @@ test("a copy pasted mid-line gets new ids", () => {
   // "Quote", copied from the quote with its line left open: the text after the cursor joins the copy.
   const copied = state.doc.slice(7, 13);
   state = apply(state, state.tr.replace(1, 1, copied));
-  expect(findBlock(state, "q")?.pos).toBeGreaterThan(state.doc.child(0).nodeSize);
-  expect(findBlock(state, "b")?.node.textContent).toBe("Quoted");
+  expect(blockIds.find(state, "q")?.pos).toBeGreaterThan(state.doc.child(0).nodeSize);
+  expect(blockIds.find(state, "b")?.node.textContent).toBe("Quoted");
   expect(new Set(ids(state)).size).toBe(ids(state).length);
 });
 

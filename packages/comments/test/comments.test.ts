@@ -6,7 +6,7 @@ import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { addComment, type CommentRange, commentsAt, commentsOf, comments, removeComment, setActiveComment, setComments } from "../src";
+import { type CommentRange, commentsOf, comments } from "../src";
 
 let view: EditorView;
 afterEach(() => view?.destroy());
@@ -15,7 +15,7 @@ afterEach(() => view?.destroy());
 function setup(onChange?: (comments: readonly CommentRange[]) => void) {
   const extension = union(basicSetup(), comments({ onChange }));
   view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello world</p>" }), dispatchTransaction });
-  return (command: ReturnType<typeof addComment>) => command(view.state, view.dispatch);
+  return (command: ReturnType<typeof comments.add>) => command(view.state, view.dispatch);
 }
 
 const ranges = (state = view.state) => commentsOf(state).comments.map(({ id, from, to, orphaned }) => ({ id, from, to, orphaned }));
@@ -24,7 +24,7 @@ test("anchors map through edits; deleted text orphans them", () => {
   // anchors map through edits with typing at either edge outside, and deleted text orphans them
   const onChange = vi.fn();
   const run = setup(onChange);
-  run(setComments([{ id: "a", from: 7, to: 12 }]));
+  run(comments.set([{ id: "a", from: 7, to: 12 }]));
   expect(onChange).not.toHaveBeenCalled();
 
   view.dispatch(view.state.tr.insertText(">> ", 1)); // before: "world" is now 10–15
@@ -36,28 +36,28 @@ test("anchors map through edits; deleted text orphans them", () => {
 
   view.dispatch(view.state.tr.delete(10, 17));
   expect(ranges()).toEqual([{ id: "a", from: 10, to: 10, orphaned: true }]);
-  expect(commentsAt(view.state, 10)).toEqual([]);
+  expect(comments.at(view.state, 10)).toEqual([]);
   expect(view.dom.querySelector("[data-comment]")).toBeNull();
-  run(removeComment("a"));
+  run(comments.remove("a"));
   expect(onChange).toHaveBeenLastCalledWith([]);
-  expect(run(addComment("empty", { from: 3, to: 3 }))).toBe(false);
-  expect(() => run(addComment("past", { from: 3, to: view.state.doc.content.size + 1 }))).toThrow(RangeError);
+  expect(run(comments.add("empty", { from: 3, to: 3 }))).toBe(false);
+  expect(() => run(comments.add("past", { from: 3, to: view.state.doc.content.size + 1 }))).toThrow(RangeError);
 });
 
-test("setComments throws RangeError for an anchor outside", () => {
-  // setComments throws a RangeError for an anchor outside the document, as addComment does, rather than clamping it
+test("comments.set throws RangeError for an anchor outside", () => {
+  // comments.set throws a RangeError for an anchor outside the document, as comments.add does, rather than clamping it
   const run = setup();
   const size = view.state.doc.content.size;
-  expect(() => run(setComments([{ id: "past", from: 3, to: size + 1 }]))).toThrow(RangeError);
-  expect(() => setComments([{ id: "backwards", from: 5, to: 3 }])(view.state)).toThrow(RangeError);
-  expect(run(setComments([{ id: "whole", from: 0, to: size }]))).toBe(true);
+  expect(() => run(comments.set([{ id: "past", from: 3, to: size + 1 }]))).toThrow(RangeError);
+  expect(() => comments.set([{ id: "backwards", from: 5, to: 3 }])(view.state)).toThrow(RangeError);
+  expect(run(comments.set([{ id: "whole", from: 0, to: size }]))).toBe(true);
   expect(ranges()).toEqual([{ id: "whole", from: 0, to: size, orphaned: false }]);
 });
 
 test("undoing a delete restores an orphaned comment", () => {
   // undoing the delete puts an orphaned comment back on its text; redoing orphans it again
   const run = setup();
-  run(addComment("a", { from: 8, to: 10 })); // "or" in "world"
+  run(comments.add("a", { from: 8, to: 10 })); // "or" in "world"
   view.dispatch(view.state.tr.delete(6, 12));
   undo(view.state, view.dispatch);
   expect(ranges()).toEqual([{ id: "a", from: 8, to: 10, orphaned: false }]);
@@ -70,14 +70,14 @@ test("overlapping comments split; a click picks the shortest", () => {
   // overlapping comments split into pieces; a click makes the shortest under it active, and a click elsewhere clears it
   const run = setup();
   run(
-    setComments([
+    comments.set([
       { id: "a", from: 1, to: 9 },
       { id: "b", from: 7, to: 11 },
     ]),
   );
   const pieces = () =>
     [...view.dom.querySelectorAll("[data-comment]")].map((el) => [el.textContent, el.getAttribute("data-comment-ids"), el.hasAttribute("data-active")]);
-  run(setActiveComment("b"));
+  run(comments.setActive("b"));
   expect(pieces()).toEqual([
     ["hello ", "a", false],
     ["wo", "a b", true],
@@ -107,7 +107,7 @@ test("with two peers, only the editing peer reports anchors", () => {
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
 
   // Both load the app's anchors; neither writes them back.
-  for (const peer of peers) setComments([{ id: "a", from: 7, to: 12 }])(peer.state, (tr) => peer.edit(() => tr));
+  for (const peer of peers) comments.set([{ id: "a", from: 7, to: 12 }])(peer.state, (tr) => peer.edit(() => tr));
   show();
   ada.edit((state) => state.tr.insertText("oh ", 1));
   show();
@@ -130,7 +130,7 @@ test("whole-document replacement keeps every anchor", () => {
   );
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   for (const peer of peers)
-    setComments([
+    comments.set([
       { id: "a", from: 7, to: 12 },
       { id: "b", from: 14, to: 20 },
     ])(peer.state, (tr) => peer.edit(() => tr));
@@ -167,7 +167,7 @@ test("far-apart edits in one replace keep every anchor", () => {
   );
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   for (const peer of peers)
-    setComments([
+    comments.set([
       { id: "a", from: 14, to: 19 },
       { id: "b", from: 21, to: 27 },
     ])(peer.state, (tr) => peer.edit(() => tr));
@@ -196,9 +196,9 @@ test("each local change is reported once, peer changes never", () => {
   };
   const [ada] = peers as [(typeof peers)[0]];
   // Three changes before Ada's view is drawn again, as React draws only the newest state.
-  addComment("a", { from: 7, to: 12 })(ada.state, (tr) => ada.edit(() => tr));
+  comments.add("a", { from: 7, to: 12 })(ada.state, (tr) => ada.edit(() => tr));
   ada.edit((state) => state.tr.insertText("oh ", 1));
-  removeComment("a")(ada.state, (tr) => ada.edit(() => tr));
+  comments.remove("a")(ada.state, (tr) => ada.edit(() => tr));
   show();
   sync();
   show();
@@ -219,7 +219,7 @@ test("comment mode adds, replies and resolves without editing", () => {
   const run = (command: Command) => command(bo.state, (tr) => bo.edit(() => tr));
   // Bo selects "world" and comments on it; a reply is the app's thread, kept under the same id.
   bo.edit((s) => s.tr.setSelection(TextSelection.create(s.doc, 7, 12)));
-  expect(run(addComment("c1"))).toBe(true);
+  expect(run(comments.add("c1"))).toBe(true);
   bo.edit((s) => s.tr.insertText("typed", 7));
   expect(bo.state.doc.textContent).toBe("hello world");
   expect(commentsOf(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
@@ -229,21 +229,21 @@ test("comment mode adds, replies and resolves without editing", () => {
   expect(bo.state.doc.textContent).toBe("oh hello world");
   expect(commentsOf(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
   // Resolving takes its anchor away.
-  expect(run(removeComment("c1"))).toBe(true);
+  expect(run(comments.remove("c1"))).toBe(true);
   expect(commentsOf(bo.state).comments).toEqual([]);
 });
 
 test("two comments added in one sequence are both kept", () => {
   // every effect in a transaction is read, in order: two comments added in one sequence are both kept
   const run = setup();
-  run(Command.sequence(addComment("a", { from: 1, to: 6 }), addComment("b", { from: 7, to: 12 }), setActiveComment("b")));
+  run(Command.sequence(comments.add("a", { from: 1, to: 6 }), comments.add("b", { from: 7, to: 12 }), comments.setActive("b")));
   expect(ranges()).toEqual([
     { id: "a", from: 1, to: 6, orphaned: false },
     { id: "b", from: 7, to: 12, orphaned: false },
   ]);
   expect(commentsOf(view.state).active).toBe("b");
   // Added and removed in one: the order decides.
-  run(Command.sequence(addComment("c", { from: 2, to: 4 }), removeComment("a")));
+  run(Command.sequence(comments.add("c", { from: 2, to: 4 }), comments.remove("a")));
   expect(ranges().map((c) => c.id)).toEqual(["b", "c"]);
 });
 
@@ -251,11 +251,11 @@ test("text typed at a nested comment's start is the outer's", () => {
   // text typed where one overlapping comment starts inside another is drawn as the outer one's
   const run = setup();
   // "hello world": a over "hello wo", b over "o world".
-  run(addComment("a", { from: 1, to: 9 }));
-  run(addComment("b", { from: 5, to: 12 }));
+  run(comments.add("a", { from: 1, to: 9 }));
+  run(comments.add("b", { from: 5, to: 12 }));
   view.dispatch(view.state.tr.insertText("X", 5));
   view.dispatch(view.state.tr.insertText("Y", 10));
-  expect(commentsAt(view.state, 5).map((c) => c.id)).toEqual(["a"]);
+  expect(comments.at(view.state, 5).map((c) => c.id)).toEqual(["a"]);
   const drawn = [...view.dom.querySelectorAll("[data-comment]")].map((el) => [el.textContent, el.getAttribute("data-comment-ids")]);
   expect(drawn).toEqual([
     ["hellX", "a"],

@@ -6,7 +6,7 @@ import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-compon
 import { useEmojiLabels } from "emoji-components";
 import type { EditorState } from "prosemirror-state";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
-import { type EmojiCompletion, insertEmoji } from "@editor-components/emoji";
+import { type EmojiCompletion, emoji } from "@editor-components/emoji";
 import { emojiStoreOf } from "#internal";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
@@ -128,7 +128,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
       if (!view || view.isDestroyed) return;
       const at = colonAt(view.state);
       emojiStoreOf(view.state)?.select(selection.unified);
-      insertEmoji(selection.emoji, at ? { from: at.from, to: view.state.selection.to } : undefined)(view.state, view.dispatch);
+      emoji.insert(selection.emoji, at ? { from: at.from, to: view.state.selection.to } : undefined)(view.state, view.dispatch);
       view.focus();
     },
     [view],

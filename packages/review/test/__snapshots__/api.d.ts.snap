@@ -1,8 +1,8 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command, Extension, Content } from "@editor-components/core";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Content, Command } from "@editor-components/core";
 interface Change {
     id: string;
     kind: "insert" | "delete" | "replace" | "format";
@@ -12,18 +12,20 @@ interface Change {
 }
 declare function changesOf(state: EditorState): readonly Change[];
 declare function currentChangeOf(state: EditorState): Change | null;
-declare const acceptChange: (id: string) => Command;
-declare const rejectChange: (id: string) => Command;
-declare const acceptAllChanges: Command;
-declare const rejectAllChanges: Command;
-declare const selectChange: (id: string) => Command;
-declare const goToChange: (direction: 1 | -1) => Command;
 declare function review(): Extension;
 declare namespace review {
     var show: typeof showReview;
     var hide: prosemirror_state.Command;
     var undoAccept: prosemirror_state.Command;
     var redoAccept: prosemirror_state.Command;
+    var acceptAll: prosemirror_state.Command;
+    var accept: (id: string) => Command;
+    var reject: (id: string) => Command;
+    var rejectAll: prosemirror_state.Command;
+    var changesOf: typeof changesOf;
+    var currentChangeOf: typeof currentChangeOf;
+    var goTo: (direction: 1 | -1) => Command;
+    var select: (id: string) => Command;
 }
 declare function showReview(before: Content): Command;
 declare const blocksReplacedReasons: {
@@ -57,7 +59,7 @@ declare namespace suggestions {
         readonly threw: "the library threw";
     };
 }
-export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type SuggestionsOptions, acceptAllChanges, acceptChange, changesOf, currentChangeOf, goToChange, rejectAllChanges, rejectChange, review, selectChange, suggestions };
+export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type SuggestionsOptions, review, suggestions };
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";

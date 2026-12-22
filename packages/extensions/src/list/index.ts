@@ -73,16 +73,14 @@ const splitItem: Command = (state, dispatch, view) => {
   return !parent.content.size && !parent.type.spec.code && splitBlock(state, dispatch, view);
 };
 
-/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `toggleBulletList.keys(keys)`. */
-export const toggleBulletList = Command.define({
+const toggleBulletList = Command.define({
   name: "toggleBulletList",
   keys: ["Mod-Shift-8"],
   prec: Prec.default,
   fallback: toggleList("bullet_list"),
 });
 
-/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one: ⌘⇧7. Move it with `toggleOrderedList.keys(keys)`. */
-export const toggleOrderedList = Command.define({
+const toggleOrderedList = Command.define({
   name: "toggleOrderedList",
   keys: ["Mod-Shift-7"],
   prec: Prec.default,
@@ -299,3 +297,9 @@ list.continue = continueList;
 
 /** Enter in a list item, leaving the list from an empty item first. */
 list.continueOrLeave = continueOrLeaveList;
+
+/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `list.toggleBullet.keys(keys)`. */
+list.toggleBullet = toggleBulletList;
+
+/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one: ⌘⇧7. Move it with `list.toggleOrdered.keys(keys)`. */
+list.toggleOrdered = toggleOrderedList;

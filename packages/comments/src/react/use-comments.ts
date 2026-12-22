@@ -1,4 +1,4 @@
-import { type CommentRange, commentsOf, removeComment, setActiveComment } from "@editor-components/comments";
+import { type CommentRange, commentsOf, comments } from "@editor-components/comments";
 import { rangeAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
@@ -27,8 +27,8 @@ export interface UseComments {
 export function useComments(): UseComments {
   const view = useEditorView();
   const { comments: list, active } = useEditorState(commentsOf, shallowEqual);
-  const comments = useMemo(() => list.map((c) => ({ ...c, anchor: view ? rangeAnchor(view, c) : null })), [list, view]);
-  const setActive = useCallback((id: string | null) => void (view && setActiveComment(id)(view.state, view.dispatch)), [view]);
-  const remove = useCallback((id: string) => void (view && removeComment(id)(view.state, view.dispatch)), [view]);
-  return { comments, active, setActive, remove };
+  const anchored = useMemo(() => list.map((c) => ({ ...c, anchor: view ? rangeAnchor(view, c) : null })), [list, view]);
+  const setActive = useCallback((id: string | null) => void (view && comments.setActive(id)(view.state, view.dispatch)), [view]);
+  const remove = useCallback((id: string) => void (view && comments.remove(id)(view.state, view.dispatch)), [view]);
+  return { comments: anchored, active, setActive, remove };
 }

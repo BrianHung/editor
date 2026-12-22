@@ -2,10 +2,6 @@ import { type EditorState, NodeSelection, TextSelection } from "prosemirror-stat
 import type { Command } from "@editor-components/core";
 import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
 
-/**
- * Put a mention in, followed by a space, in place of `range` (a completion's `@ad`) if given, else
- * the selection.
- */
 export const insertMention =
   (attrs: MentionAttrs, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {
@@ -47,11 +43,6 @@ export const deleteMentionBefore: Command = (state, dispatch) => {
   return true;
 };
 
-/**
- * Backspace just after a mention turns it back into its text, less the last character
- * (`@Ada Lovelac`). Follow it with autocomplete's `openCompletion` to open the list on that text,
- * so the next pick replaces it.
- */
 export const unmentionBackward: Command = (state, dispatch) => {
   const before = mentionBefore(state);
   if (!before) return false;

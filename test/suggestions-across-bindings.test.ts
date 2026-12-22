@@ -3,7 +3,7 @@ import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } fro
 import { automergeSync } from "@editor-components/collaboration/automerge";
 import { createState, markSpecs, mode, nodeSpecs, setMode, toggleBlockType, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
-import { changesOf, suggestions } from "@editor-components/review";
+import { suggestions, review } from "@editor-components/review";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -37,9 +37,9 @@ test.each([yjsPage, loroPage] as Binding[])("a block suggested under $name reach
   await settle();
   exchange();
   await settle();
-  expect(changesOf(ada.state)).toHaveLength(1);
+  expect(review.changesOf(ada.state)).toHaveLength(1);
   expect(bob.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
-  expect(changesOf(bob.state)).toHaveLength(1);
+  expect(review.changesOf(bob.state)).toHaveLength(1);
 });
 
 test("Automerge refuses a block mark suggestion", async () => {
@@ -76,6 +76,6 @@ test("Automerge refuses a block mark suggestion", async () => {
   expect(warn).toHaveBeenCalledWith(expect.stringContaining("[review/block-marks-not-kept]"));
   warn.mockRestore();
   view.dispatch(view.state.tr.insertText("!", 8));
-  expect(changesOf(view.state)).toHaveLength(1);
+  expect(review.changesOf(view.state)).toHaveLength(1);
   expect(pmDocFromSpans(basicSchemaAdapter, A.spans(doc, ["text"])).textContent).toBe("One two!");
 });

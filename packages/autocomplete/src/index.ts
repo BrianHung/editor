@@ -4,11 +4,20 @@ import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
 import type { CompletionSource } from "./types";
 import { matchLabel, matchKeyword } from "./match";
-import { completionOptionId, acceptCompletion, acceptCompletionAt, closeCompletion, highlightCompletion, setCompletionList } from "./commands";
+import {
+  completionOptionId,
+  acceptCompletion,
+  acceptCompletionAt,
+  closeCompletion,
+  highlightCompletion,
+  setCompletionList,
+  openCompletion,
+  openCompletionWith,
+} from "./commands";
 
 export { CompletionContext } from "./context";
 export type { LabelMatch, LabelMatchRanges } from "./match";
-export { type CompletionListOptions, openCompletion, openCompletionWith } from "./commands";
+export type { CompletionListOptions } from "./commands";
 export type { AutocompleteOptions } from "./config";
 export type { AutocompleteState } from "./active";
 export { autocompleteOf } from "./state";
@@ -89,3 +98,15 @@ autocompletion.highlight = highlightCompletion;
  * mounted over. `Autocomplete.List` does this; a list of your own calls it.
  */
 autocompletion.setList = setCompletionList;
+
+/** Open the list where the cursor is, asking every source: ⌃Space. Applies with `autocompletion`. */
+autocompletion.open = openCompletion;
+
+/**
+ * Type `trigger` at the cursor and open the list, as a button that opens a menu does:
+ * `autocompletion.openWith("/")` opens the `/` menu, as typing `/` would. The trigger goes in after a
+ * space where the cursor follows a word or an inline node, as one undo step, and the sources answer it as they answer
+ * typing it, so which menu opens is theirs to say. Applies with `autocompletion`, where the
+ * editor can edit.
+ */
+autocompletion.openWith = openCompletionWith;

@@ -11,7 +11,7 @@ npm install @editor-components/comments
 ## Usage
 
 ```tsx
-import { addComment, comments, setComments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
@@ -36,7 +36,7 @@ function ActiveThread() {
 
 function CommentButton() {
   const run = useCommand();
-  return <button onClick={() => run(addComment(crypto.randomUUID()))}>Comment</button>;
+  return <button onClick={() => run(comments.add(crypto.randomUUID()))}>Comment</button>;
 }
 
 export function Page() {
@@ -50,34 +50,34 @@ export function Page() {
 }
 ```
 
-Load the anchors your app has with `setComments(anchors)` once the editor is ready, and again whenever they change in storage.
+Load the anchors your app has with `comments.set(anchors)` once the editor is ready, and again whenever they change in storage.
 
 ## Anchors
 
-An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, including another peer's. Text typed at either edge stays outside it. When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`; so does one on a table row or column that is moved (`moveTableLine`), or a block moved, as each is deleted and inserted again. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text, and so does undoing one that cut only an end of it, such as a selection from inside the comment to past it, or backspacing from inside its end: the plugin keeps the anchors at each document this peer's edits went through (the last 100, as prosemirror-history keeps 100 events), rebased over other peers' edits as the history rebases its own, and an undo or redo that brings back one of those documents brings back its anchors exactly. Another peer's undo reaches this peer as an ordinary edit, so the anchor here stays cut; the undoing peer reports it whole (`onChange`), for your app to load.
+An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, including another peer's. Text typed at either edge stays outside it. When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`; so does one on a table row or column that is moved (`table.moveLine`), or a block moved, as each is deleted and inserted again. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text, and so does undoing one that cut only an end of it, such as a selection from inside the comment to past it, or backspacing from inside its end: the plugin keeps the anchors at each document this peer's edits went through (the last 100, as prosemirror-history keeps 100 events), rebased over other peers' edits as the history rebases its own, and an undo or redo that brings back one of those documents brings back its anchors exactly. Another peer's undo reaches this peer as an ordinary edit, so the anchor here stays cut; the undoing peer reports it whole (`onChange`), for your app to load.
 
 Adding, moving and removing anchors isn't part of the undo history.
 
 | Command | Does |
 |---|---|
-| `addComment(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
-| `removeComment(id)` | Removes an anchor. |
-| `setComments(anchors)` | Replaces every anchor with your app's. Anchors equal to the ones held change nothing. |
-| `setActiveComment(id \| null)` | Makes a comment active, or none. |
+| `comments.add(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
+| `comments.remove(id)` | Removes an anchor. |
+| `comments.set(anchors)` | Replaces every anchor with your app's. Anchors equal to the ones held change nothing. |
+| `comments.setActive(id \| null)` | Makes a comment active, or none. |
 
 | Helper | Returns |
 |---|---|
 | `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
-| `commentsAt(state, pos)` | The comments whose text covers `pos`. |
+| `comments.at(state, pos)` | The comments whose text covers `pos`. |
 
 ## Storing comments
 
-`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `addComment` and `removeComment`. Another peer's edit moves the anchors here too, but it isn't reported, and `setComments` never is. So, with several peers, each change is written once, by the peer that made it.
+`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `comments.add` and `comments.remove`. Another peer's edit moves the anchors here too, but it isn't reported, and `comments.set` never is. So, with several peers, each change is written once, by the peer that made it.
 
 How to store anchors depends on your storage:
 
-- **Positions in a document you save whole**, such as JSON on a server with one writer at a time: store what `onChange` reports, and load it with `setComments`.
-- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors (a Yjs relative position, an Automerge cursor), which follow concurrent edits by themselves. Create the thread and its cursors when someone comments, then resolve the cursors to positions and call `setComments` after every change to the document or the threads. Leave `onChange` out: nothing needs writing back. This also suits a binding that replaces the whole document on a remote change, which no position can be mapped through.
+- **Positions in a document you save whole**, such as JSON on a server with one writer at a time: store what `onChange` reports, and load it with `comments.set`.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors (a Yjs relative position, an Automerge cursor), which follow concurrent edits by themselves. Create the thread and its cursors when someone comments, then resolve the cursors to positions and call `comments.set` after every change to the document or the threads. Leave `onChange` out: nothing needs writing back. This also suits a binding that replaces the whole document on a remote change, which no position can be mapped through.
 
 Positions stored in a CRDT from several writers can't merge: two peers editing at once would each write their own. Use cursors there.
 

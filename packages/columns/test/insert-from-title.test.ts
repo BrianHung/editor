@@ -12,7 +12,7 @@ const titled = union(
   nodeSpecs.of({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
 );
 
-// insertTable and insertTableOfContents both go in after the title the cursor is in.
+// insertTable and tableOfContents.insert both go in after the title the cursor is in.
 test("insertColumns in a page title puts the row after it", () => {
   let state = createState(titled, { content: { type: "doc", content: [{ type: "title", content: [{ type: "text", text: "Plan" }] }, { type: "paragraph" }] } });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3)));

@@ -1,4 +1,4 @@
-import { moveTableLine, type TableAxis } from "@editor-components/table";
+import { type TableAxis, table } from "@editor-components/table";
 import type { EditorView } from "prosemirror-view";
 import { type RefObject, useCallback, useState } from "react";
 import { tableLineLanding } from "#internal";
@@ -27,11 +27,11 @@ export function useTableMove(view: EditorView | null, hovered: HoveredTable | nu
     const from = pos >= 0 ? lineIndex(view, pos, m.axis, m.cell) : null;
     if (from === null) return;
     m.from = from;
-    const table = view.state.doc.nodeAt(pos);
-    const landing = (to: number) => (table ? (tableLineLanding(table, m.axis, m.from, to)?.at ?? null) : null);
+    const node = view.state.doc.nodeAt(pos);
+    const landing = (to: number) => (node ? (tableLineLanding(node, m.axis, m.from, to)?.at ?? null) : null);
     const wanted = moveTarget(m.table, m.axis, m.from, e.clientX, e.clientY, landing);
     // Where it can't go (before a header row), it stays where it is.
-    const fits = wanted && pos >= 0 && (wanted.to === m.from || moveTableLine(pos, { axis: m.axis, index: m.from }, wanted.to)(view.state));
+    const fits = wanted && pos >= 0 && (wanted.to === m.from || table.moveLine(pos, { axis: m.axis, index: m.from }, wanted.to)(view.state));
     const next = fits ? wanted : moveTarget(m.table, m.axis, m.from, m.x, m.y, landing);
     const over = next && lineCell(view, pos, m.axis, next.to);
     if (!next || !over) return;
@@ -44,7 +44,7 @@ export function useTableMove(view: EditorView | null, hovered: HoveredTable | nu
     // Both lines found again: another peer may have added or taken lines since the pointer last moved.
     const from = pos >= 0 ? lineIndex(view, pos, m.axis, m.cell) : null;
     const to = pos >= 0 ? lineIndex(view, pos, m.axis, m.over) : null;
-    if (commit && from !== null && to !== null) moveTableLine(pos, { axis: m.axis, index: from }, to)(view.state, view.dispatch);
+    if (commit && from !== null && to !== null) table.moveLine(pos, { axis: m.axis, index: from }, to)(view.state, view.dispatch);
     view.focus();
   }, []);
   const { active, propsFor, finish } = usePointerDrag(view, move, { follow, end });

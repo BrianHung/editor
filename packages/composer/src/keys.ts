@@ -9,7 +9,6 @@ import { key } from "./state";
  * arrows, below an open menu's.
  */
 
-/** Send the message, or tell `onRefused` why one of the `composer.sendRule` holds it back; the Send button runs it too. */
 export const sendMessage = Command.define({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
@@ -19,36 +18,21 @@ export const sendMessage = Command.define({
   fallback: (state, dispatch) => send(state, dispatch) || refuse(state, dispatch) || !!key.getState(state),
 });
 
-/** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
 export const newLine = Command.define({ name: "newLine", keys: ["Shift-Enter"], prec: Prec.high, fallback: enter });
 
-/** Leave the edit without saving (`onCancel`). Applies only while editing. */
 export const cancelEdit = Command.define({ name: "cancelEdit", keys: ["Escape"], prec: Prec.high, fallback: cancel });
 
-/** Stop the reply coming in (`onStop`), as the Stop button does. Applies only while one streams. */
 export const stopReply = Command.define({ name: "stopReply", keys: ["Escape"], prec: Prec.high, fallback: stop });
 
-/**
- * Open your last message to edit (`onEditLast`), from an empty box whose app has an `onEditLast`.
- * Bound only by `editLastOnArrowUp()`.
- */
 export const editLastMessage = Command.define({ name: "editLastMessage", keys: ["ArrowUp"], prec: Prec.high, fallback: editLast });
 
-/**
- * Bring back the message sent before the one the box shows (`recallPrevious`), and the one after
- * (`recallNext`): from an empty box, the last one sent. Bound only by `recallOnArrows()`.
- */
 export const recallPreviousMessage = Command.define({ name: "recallPreviousMessage", keys: ["ArrowUp"], prec: Prec.high, fallback: recallPrevious });
 export const recallNextMessage = Command.define({ name: "recallNextMessage", keys: ["ArrowDown"], prec: Prec.high, fallback: recallNext });
 
-/**
- * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
- * takes it). Bound to ↑, and to the arrow that points back (`trayArrows`), in a box with `attachments`.
- */
 export const focusAttachments = Command.define({ name: "focusAttachments", keys: ["ArrowUp"], prec: Prec.high, fallback: intoTray });
 
 /**
- * The arrow pointing back along the line, ← or in right-to-left text →, runs `focusAttachments`
+ * The arrow pointing back along the line, ← or in right-to-left text →, runs `composer.focusAttachments`
  * while ↑ does: rebinding the command takes the arrow with it.
  */
 const backInto =

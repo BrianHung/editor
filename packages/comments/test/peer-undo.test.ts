@@ -5,7 +5,7 @@ import { splitBlock } from "prosemirror-commands";
 import { undo } from "@editor-components/core";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { addComment, commentsOf, comments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const extension = union(basicSetup(), comments());
 const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, to }) => `${id} ${from}-${to}`);
@@ -29,7 +29,7 @@ describe("undo after a peer edit restores a comment, mapped", () => {
     test(concurrent ? "the peer's edit concurrent with this one's" : "the peer's edit after this one's", () => {
       const { peers, sync } = collabPeers("<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p><p>zzz</p>", { ada: extension, bob: extension });
       const [ada, bob] = peers as [Peer, Peer];
-      press(ada, addComment("c1", { from: 14, to: 20 }));
+      press(ada, comments.add("c1", { from: 14, to: 20 }));
       // Two Enters over overlapping selections, one history event: the cut ends' text comes back twice.
       enterOver(ada, 10, 16);
       enterOver(ada, 12, 17);
@@ -70,7 +70,7 @@ test("random local and peer edits undo to marked positions", () => {
       const a = at[random(at.length)] ?? 1;
       const $a = ada.state.doc.resolve(a);
       const b = Math.min($a.end(), a + 1 + random(6));
-      press(ada, addComment(id, { from: a, to: b }));
+      press(ada, comments.add(id, { from: a, to: b }));
       ada.edit((s) => s.tr.addMark(a, b, s.schema.marks.ref!.create({ id })).setMeta("addToHistory", false));
     }
     sync();

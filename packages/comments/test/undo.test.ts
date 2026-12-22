@@ -6,14 +6,14 @@ import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import { addComment, commentsOf, comments, setComments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const extension = union(basicSetup(), comments());
 
 /** A paragraph of `text` with a comment from `from` to `to`. */
 function start(text: string, from: number, to: number): EditorState {
   let state = createState(extension, { content: `<p>${text}</p>` });
-  addComment("c", { from, to })(state, (tr) => (state = state.apply(tr)));
+  comments.add("c", { from, to })(state, (tr) => (state = state.apply(tr)));
   return state;
 }
 
@@ -89,9 +89,9 @@ describe("an undone edit that cut a comment short puts it back whole", () => {
   test("an anchor reloaded in place keeps undo's data", () => {
     let state = start("0123456789abc", 3, 8);
     state = apply(state, history.isolate(state.tr).delete(5, 10));
-    const kept = run(state, setComments(commentsOf(state).comments));
+    const kept = run(state, comments.set(commentsOf(state).comments));
     expect(anchor(run(kept, undo))).toEqual({ from: 3, to: 8, orphaned: false });
-    const moved = run(state, addComment("c", { from: 1, to: 5 }));
+    const moved = run(state, comments.add("c", { from: 1, to: 5 }));
     // Text put back at its edge stays outside it, as typed text would.
     expect(anchor(run(moved, undo))).toEqual({ from: 1, to: 5, orphaned: false });
   });
@@ -151,8 +151,8 @@ test("the undoing peer has the comment back whole", () => {
     if (!made) throw new Error("The command didn't run");
     return made;
   };
-  a!.edit(command(addComment("c", { from: 3, to: 8 })));
-  b!.edit(command(setComments([{ id: "c", from: 3, to: 8 }])));
+  a!.edit(command(comments.add("c", { from: 3, to: 8 })));
+  b!.edit(command(comments.set([{ id: "c", from: 3, to: 8 }])));
   a!.edit((state) => history.isolate(state.tr).delete(5, 10));
   sync();
   // Peer b types inside the comment meanwhile.
@@ -162,7 +162,7 @@ test("the undoing peer has the comment back whole", () => {
   sync();
   expect(a!.state.doc.textContent).toBe("012+3456789abc");
   expect(anchor(a!.state)).toEqual({ from: 3, to: 9, orphaned: false });
-  b!.edit(command(setComments(commentsOf(a!.state).comments)));
+  b!.edit(command(comments.set(commentsOf(a!.state).comments)));
   expect(anchor(b!.state)).toEqual(anchor(a!.state));
   expect(b!.state.doc.textContent).toBe(a!.state.doc.textContent);
 });
@@ -195,7 +195,7 @@ describe("undo restores an end to its position before the edit", () => {
       [6, 12],
     ] as const) {
       let state = createState(extension, { content: "<p>abc abc</p><p>def</p>" });
-      state = run(state, addComment("c", { from: 5, to: 7 }));
+      state = run(state, comments.add("c", { from: 5, to: 7 }));
       const before = anchor(state);
       state = apply(state, history.isolate(state.tr).delete(from, Math.min(to, state.doc.content.size)));
       state = run(state, undo);
@@ -223,7 +223,7 @@ test("random cross-paragraph edits undo and redo comments", () => {
     };
     for (let i = 0; i < 2; i++) {
       const [a = 1, b = 2] = [textAt()[random(textAt().length)], textAt()[random(textAt().length)]].sort((x = 0, y = 0) => x - y);
-      if (a < b) state = run(state, addComment(`c${i}`, { from: a, to: b }));
+      if (a < b) state = run(state, comments.add(`c${i}`, { from: a, to: b }));
     }
     // What each edit left, so each undo can be checked against the one before it.
     const seen = [all(state)];

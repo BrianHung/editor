@@ -267,7 +267,6 @@ export const acceptsMediaLink = (state: EditorState, url: string, pos?: number):
   return at !== null && !!mediaLinkTarget(state, at, url);
 };
 
-/** An image in the line, in place of the selection. */
 export const insertImageInline =
   (attrs: { src: string; alt?: string | null | undefined; title?: string | null | undefined }): Command =>
   (state, dispatch) => {

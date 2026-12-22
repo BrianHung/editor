@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import type { EditorState } from "prosemirror-state";
-import { tableOfContents, headingPosOf, headingsOf, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
+import { tableOfContents } from "../src";
 
 const extension = union(basicSetup(), blockIds(), tableOfContents());
 const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><h2></h2><p>End</p>";
@@ -14,7 +14,7 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 /** Each heading with its level, words and position. */
-const outline = (state: EditorState) => headingsOf(state).map((h) => [h.level, h.text, headingPosOf(state, h)]);
+const outline = (state: EditorState) => tableOfContents.headingsOf(state).map((h) => [h.level, h.text, tableOfContents.headingPosOf(state, h)]);
 
 /** The outline of a state made afresh from `state`'s document: what keeping it as edits come must equal. */
 const fromScratch = (state: EditorState) => outline(createState(extension, { content: state.doc.toJSON() }));
@@ -33,36 +33,36 @@ test("edits away from headings keep the same list", () => {
   // Ids come with the first edit.
   let state = createState(extension, { content: page });
   state = state.apply(state.tr.insertText("!", 8));
-  const before = headingsOf(state);
+  const before = tableOfContents.headingsOf(state);
   expect(before.every((h) => typeof h.id === "string")).toBe(true);
 
   // Typing at the end of the last paragraph moves no heading, and selection changes don't either.
   const end = state.doc.content.size - 1;
   let next = state.apply(state.tr.setSelection(TextSelection.create(state.doc, end)));
   next = next.apply(next.tr.insertText("."));
-  expect(headingsOf(next)).toBe(before);
+  expect(tableOfContents.headingsOf(next)).toBe(before);
 
   const renamed = next.apply(next.tr.insertText("s", 20));
-  expect(headingsOf(renamed)).not.toBe(before);
-  expect(headingsOf(renamed)[1]).toMatchObject({ text: "Goalss", id: before[1]!.id });
+  expect(tableOfContents.headingsOf(renamed)).not.toBe(before);
+  expect(tableOfContents.headingsOf(renamed)[1]).toMatchObject({ text: "Goalss", id: before[1]!.id });
   // The headings the edit didn't reach are the same objects.
-  expect(headingsOf(renamed)[0]).toBe(before[0]);
-  expect(headingsOf(renamed)[2]).toBe(before[2]);
+  expect(tableOfContents.headingsOf(renamed)[0]).toBe(before[0]);
+  expect(tableOfContents.headingsOf(renamed)[2]).toBe(before[2]);
 });
 
 test("typing above a heading keeps the list, position follows", () => {
   let state = createState(extension, { content: page });
   // Ids come with the first edit.
   state = state.apply(state.tr.insertText("!", 8));
-  const before = headingsOf(state);
+  const before = tableOfContents.headingsOf(state);
   const goals = before[1]!;
-  expect(headingPosOf(state, goals)).toBe(14);
+  expect(tableOfContents.headingPosOf(state, goals)).toBe(14);
   state = state.apply(state.tr.insertText("more ", 8));
-  expect(headingsOf(state)).toBe(before);
-  expect(headingPosOf(state, goals)).toBe(19);
+  expect(tableOfContents.headingsOf(state)).toBe(before);
+  expect(tableOfContents.headingPosOf(state, goals)).toBe(19);
   expect(outline(state)).toEqual(fromScratch(state));
   // A heading no longer listed has no position.
-  expect(headingPosOf(state, { id: null, level: 2, text: "Goals" })).toBeNull();
+  expect(tableOfContents.headingPosOf(state, { id: null, level: 2, text: "Goals" })).toBeNull();
 });
 
 test("the kept outline matches one read from scratch", () => {
@@ -73,9 +73,9 @@ test("the kept outline matches one read from scratch", () => {
     (s) => s.apply(s.tr.setBlockType(8, 8, s.schema.nodes.heading!, { level: 2 })),
     (s) => s.apply(s.tr.setBlockType(2, 2, s.schema.nodes.paragraph!)),
     // A level changed in place.
-    (s) => s.apply(s.tr.setNodeAttribute(headingPosOf(s, headingsOf(s)[1]!)!, "level", 4)),
+    (s) => s.apply(s.tr.setNodeAttribute(tableOfContents.headingPosOf(s, tableOfContents.headingsOf(s)[1]!)!, "level", 4)),
     // A heading deleted with the paragraph before it.
-    (s) => s.apply(s.tr.delete(0, headingPosOf(s, headingsOf(s)[1]!)! + 3)),
+    (s) => s.apply(s.tr.delete(0, tableOfContents.headingPosOf(s, tableOfContents.headingsOf(s)[1]!)! + 3)),
     // Text typed into the empty heading, which then lists.
     (s) => {
       let empty = -1;
@@ -85,8 +85,8 @@ test("the kept outline matches one read from scratch", () => {
       return s.apply(s.tr.insertText("Late", empty + 1));
     },
     // A heading split in two, and joined back.
-    (s) => s.apply(s.tr.split(headingPosOf(s, headingsOf(s)[0]!)! + 2)),
-    (s) => s.apply(s.tr.join(headingPosOf(s, headingsOf(s)[1]!)!)),
+    (s) => s.apply(s.tr.split(tableOfContents.headingPosOf(s, tableOfContents.headingsOf(s)[0]!)! + 2)),
+    (s) => s.apply(s.tr.join(tableOfContents.headingPosOf(s, tableOfContents.headingsOf(s)[1]!)!)),
     // A remote edit as y-prosemirror sends it: one replace of the whole document, two headings apart.
     (s) => {
       const html = "<h1>Top</h1><p>Intro</p><h2>Goals, again</h2><p>Grow</p><h3>Detail</h3><h2>Last</h2><p>End</p>";
@@ -106,7 +106,7 @@ test("typing in a long document reads only the blocks it touched", () => {
   let state = createState(extension, { content: blocks.join("") });
   // The first paragraph, after the first heading ("Section 0", 11 long) and above every other.
   state = state.apply(state.tr.insertText("x", 13));
-  const before = headingsOf(state);
+  const before = tableOfContents.headingsOf(state);
   expect(before).toHaveLength(500);
   const keys = 200;
   // Nodes walked in each new document, counted on that document alone; reading it all is 4,000 a key.
@@ -118,7 +118,7 @@ test("typing in a long document reads only the blocks it touched", () => {
     state = state.apply(tr);
   }
   // Typing above all but one heading: the same list, every position after it moved.
-  expect(headingsOf(state)).toBe(before);
+  expect(tableOfContents.headingsOf(state)).toBe(before);
   expect(outline(state)).toEqual(fromScratch(state));
   // The paragraph typed in and its text, for each reader of the change: a handful, not the page.
   expect(read).toBeGreaterThan(0);
@@ -139,21 +139,21 @@ test("heading-group nodes with a level are headings", () => {
   const state = createState(union(basicSetup(), toggle, tableOfContents()), {
     content: '<section data-level="2"><p>Folded</p><h3>Inside</h3></section>',
   });
-  expect(headingsOf(state).map((h) => [h.level, h.text])).toEqual([
+  expect(tableOfContents.headingsOf(state).map((h) => [h.level, h.text])).toEqual([
     [2, "Folded"],
     [3, "Inside"],
   ]);
 });
 
-test("scrollToHeading moves the cursor and marks the heading", () => {
-  // scrollToHeading puts the cursor in the heading, and the view scrolls it to the top and marks it until the next selection
+test("tableOfContents.scrollTo moves the cursor, marks the heading", () => {
+  // tableOfContents.scrollTo puts the cursor in the heading, and the view scrolls it to the top and marks it until the next selection
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, { state: createState(extension, { content: page }) });
   const scroll = vi.fn();
   window.scrollBy = scroll as typeof window.scrollBy;
 
   view.focus();
-  expect(scrollToHeading(headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
+  expect(tableOfContents.scrollTo(tableOfContents.headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.from).toBe(14);
   requestMeasure.flush(view);
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
@@ -161,15 +161,15 @@ test("scrollToHeading moves the cursor and marks the heading", () => {
 
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
   expect(view.dom.querySelector("[data-toc-target]")).toBeNull();
-  expect(scrollToHeading("missing")(view.state)).toBe(false);
+  expect(tableOfContents.scrollTo("missing")(view.state)).toBe(false);
 });
 
 test("inserting replaces an empty line and keeps its color", () => {
   // inserting takes the empty line's place or goes after a selected block, leaves the cursor on the next line, and keeps its color through HTML
   let state = createState(extension, { content: "<h1>Plan</h1><p></p>" });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 7)));
-  insertTableOfContents(state, (tr) => (state = state.apply(tr)));
-  setTableOfContentsColor("blue", 6)(state, (tr) => (state = state.apply(tr)));
+  tableOfContents.insert(state, (tr) => (state = state.apply(tr)));
+  tableOfContents.setColor("blue", 6)(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, paragraph)');
   expect(state.selection.$from.parent.type.name).toBe("paragraph");
 
@@ -179,13 +179,13 @@ test("inserting replaces an empty line and keeps its color", () => {
 
   // Selected, it takes a color without a position; a block selected whole puts the next one after it.
   state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 6)));
-  setTableOfContentsColor("red")(state, (tr) => (state = state.apply(tr)));
+  tableOfContents.setColor("red")(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.child(1).attrs.color).toBe("red");
   // The color it has already: nothing to do.
-  expect(setTableOfContentsColor("red")(state, () => expect.unreachable())).toBe(false);
+  expect(tableOfContents.setColor("red")(state, () => expect.unreachable())).toBe(false);
   // A position past the document's end: none there to color.
-  expect(setTableOfContentsColor("red", 99)(state)).toBe(false);
-  insertTableOfContents(state, (tr) => (state = state.apply(tr)));
+  expect(tableOfContents.setColor("red", 99)(state)).toBe(false);
+  tableOfContents.insert(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, table_of_contents, paragraph)');
 });
 
@@ -201,7 +201,7 @@ test("in an empty list item, it goes after the item's line", () => {
   ] as const) {
     let state = createState(extension, { content });
     state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, at)));
-    expect(insertTableOfContents(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(tableOfContents.insert(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.toString()).toBe(after);
   }
 });
@@ -215,8 +215,8 @@ test("inserting after a selected block stays in its container", () => {
   ] as const) {
     const start = createState(extension, { content });
     let state = start.apply(start.tr.setSelection(NodeSelection.create(start.doc, at)));
-    expect(insertTableOfContents(state)).toBe(true);
-    expect(insertTableOfContents(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(tableOfContents.insert(state)).toBe(true);
+    expect(tableOfContents.insert(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.toString()).toBe(after);
     undo(state, (tr) => (state = state.apply(tr)));
     // The same blocks; block ids came with the first edit.

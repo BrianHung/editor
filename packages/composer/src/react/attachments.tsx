@@ -2,7 +2,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type { Command } from "@editor-components/core";
 import { directionOf, editorError, isDOMElement } from "@editor-components/core/internal";
 
-import { type Attachment as AttachmentValue, composer, attachmentsOf } from "@editor-components/composer";
+import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
 import { defaultAction, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
 import { Selection } from "prosemirror-state";
@@ -26,16 +26,16 @@ export interface AttachmentsProps extends Omit<useRender.ComponentProps<"div">, 
 
 /**
  * The tray: the files that go with the message, as a list, drawn only while there are any. From the
- * start of the text, ↑ or the arrow pointing back (← or, in right-to-left text, →) goes into it, to the last file (`focusAttachments`); in it the arrows, Home and End move
+ * start of the text, ↑ or the arrow pointing back (← or, in right-to-left text, →) goes into it, to the last file (`composer.focusAttachments`); in it the arrows, Home and End move
  * between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to
  * the text. Each item is a `Composer.Attachment`.
  */
 export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function Attachments({ children, onKeyDown, render, ...props }, ref) {
   const view = useEditorView();
   const say = usePhrase();
-  const attachments = useEditorState(attachmentsOf);
+  const attachments = useEditorState(composer.attachmentsOf);
   const tray = useRef<HTMLDivElement | null>(null);
-  // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file. Not inside the
+  // ← or ↑ from the start of the text (`composer.focusAttachments`) asks for the last file. Not inside the
   // view's update: focus leaving the text makes the editor dispatch, which can't flush inside one.
   useEffectListener(composer.trayFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
 

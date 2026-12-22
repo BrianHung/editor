@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core/internal";
-import { type Heading, headingsOf, scrollToHeading, type ScrollToHeadingOptions, tableOfContents } from "@editor-components/toc";
+import { type Heading, type ScrollToHeadingOptions, tableOfContents } from "@editor-components/toc";
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { type CSSProperties, type MouseEvent, useCallback, useMemo } from "react";
@@ -9,7 +9,7 @@ const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": numb
 
 /** The document's headings, redrawn only when one of them changes. */
 export function useHeadings(): readonly Heading[] {
-  return useEditorState(headingsOf);
+  return useEditorState(tableOfContents.headingsOf);
 }
 
 /** Options for `useTableOfContents`: which headings it lists, and how a link scrolls to its heading. */
@@ -42,7 +42,7 @@ export interface UseTableOfContents {
 /**
  * The state of the table of contents block whose view this is in, for a view of your own: the
  * headings (those `filter` keeps), and props for each one's link. Clicking a link runs
- * `scrollToHeading` and focuses the text. The links take
+ * `tableOfContents.scrollTo` and focuses the text. The links take
  * their own pointer events, so a click on one doesn't select the block.
  */
 export function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents {
@@ -63,7 +63,7 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
         event.preventDefault();
         if (!view) return;
         view.focus();
-        scrollToHeading(heading, options)(view.state, view.dispatch);
+        tableOfContents.scrollTo(heading, options)(view.state, view.dispatch);
       },
     }),
     [view, minLevel, options],

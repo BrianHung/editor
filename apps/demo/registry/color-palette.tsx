@@ -1,4 +1,4 @@
-import { type Palette, paletteCSS } from "@editor-components/extensions/color";
+import { type Palette, color } from "@editor-components/extensions/color";
 import type { ComponentProps } from "react";
 
 /**
@@ -33,7 +33,7 @@ export function PaletteStyle({
 }) {
   return (
     <style data-slot="color-palette" {...props}>
-      {paletteCSS(colors, selector)}
+      {color.paletteCSS(colors, selector)}
     </style>
   );
 }

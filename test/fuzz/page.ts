@@ -1,4 +1,4 @@
-import { addComment, commentsOf, comments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
+import { commentsOf, comments } from "@editor-components/comments";
 import { Compartment, htmlOf, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
@@ -8,7 +8,7 @@ import { invisibleCharacters } from "@editor-components/extensions/invisible-cha
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { markdownOf } from "@editor-components/markdown";
 import { suggestions } from "@editor-components/review";
-import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine, type TableAxis, table as tables } from "@editor-components/table";
+import { type TableAxis, table as tables } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, type Node } from "prosemirror-model";
 import { history } from "@editor-components/extensions/history";
@@ -542,15 +542,15 @@ function act(editor: Editor, { kind, at }: Action) {
 function comment(editor: Editor, a: number, b: number, c: number, d: number) {
   const { view } = editor;
   const { state } = view;
-  const { comments } = commentsOf(state);
-  const id = pick(comments, d)?.id;
+  const { comments: all } = commentsOf(state);
+  const id = pick(all, d)?.id;
   if (a < 0.4 || !id) {
     const { from, to } = TextSelection.between(state.doc.resolve(posAt(state.doc, b)), state.doc.resolve(posAt(state.doc, c)));
-    return addComment(`c${Math.floor(d * 1e6)}`, { from, to })(state, view.dispatch);
+    return comments.add(`c${Math.floor(d * 1e6)}`, { from, to })(state, view.dispatch);
   }
-  if (a < 0.55) return setActiveComment(id)(state, view.dispatch);
-  if (a < 0.75) return setComments(comments.filter((other) => other.id !== id))(state, view.dispatch);
-  return removeComment(id)(state, view.dispatch);
+  if (a < 0.55) return comments.setActive(id)(state, view.dispatch);
+  if (a < 0.75) return comments.set(all.filter((other) => other.id !== id))(state, view.dispatch);
+  return comments.remove(id)(state, view.dispatch);
 }
 
 /** An edit at a comment's end, or just inside or outside it: text typed, or a character deleted either way. */
@@ -599,18 +599,18 @@ function tableEdit(editor: Editor, a: number, b: number, c: number, d: number) {
   const axis: TableAxis = c < 0.5 ? "row" : "column";
   const size = axis === "row" ? map.height : map.width;
   const line = { axis, index: Math.floor(d * size) };
-  const run = (command: ReturnType<typeof insertTableLine>) => command(view.state, view.dispatch, view);
+  const run = (command: ReturnType<typeof tables.insertLine>) => command(view.state, view.dispatch, view);
   switch (Math.floor(b * 8)) {
     case 0:
-      return run(insertTableLine(tablePos, line, d < 0.5 ? "before" : "after"));
+      return run(tables.insertLine(tablePos, line, d < 0.5 ? "before" : "after"));
     case 1:
-      return run(deleteTableLine(tablePos, line));
+      return run(tables.deleteLine(tablePos, line));
     case 2:
-      return run(moveTableLine(tablePos, line, Math.floor(c * size)));
+      return run(tables.moveLine(tablePos, line, Math.floor(c * size)));
     case 3:
-      return run(duplicateTableLine(tablePos, line));
+      return run(tables.duplicateLine(tablePos, line));
     case 4:
-      return run(clearTableLine(tablePos, line));
+      return run(tables.clearLine(tablePos, line));
     case 5:
       return run(tables.toggleHeader(tablePos, axis));
     case 6: {

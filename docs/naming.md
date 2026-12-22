@@ -246,7 +246,7 @@ facet, effect or command that other code recognizes by `===`.
 ```ts fragment
 export const completionSource = Facet.define<CompletionSource>({ name: "completionSource" });
 export const setOpen = Effect.define<boolean>({ set: true });
-export const sendMessage = Command.define({ name: "sendMessage", keys: ["Enter"] });
+export const composer.send = Command.define({ name: "composer.send", keys: ["Enter"] });
 ```
 
 **R7. Compartments are `Compartment.define(name?)`, not `new Compartment()`.**
@@ -279,7 +279,7 @@ packages.
 *Because:* a named command is a function, so a `bind` property hides JavaScript's own
 `Function.prototype.bind`. Wordgard's `Command.bind(cmd, param)` also means something else (binding
 a parameter). Reading keys is already `keysOf(state, command)`.
-*Ours:* `sendMessage.keys(["Mod-Enter"])` and `editLink.keys([])`. `.handler(fn)` and
+*Ours:* `composer.send.keys(["Mod-Enter"])` and `linkPopover.edit.keys([])`. `.handler(fn)` and
 `.keyHandler(fn)` stay, because they are nouns for the extension they return, like `facet.of`.
 
 **R11. Every `define` takes a `name` for debugging, used in `toString` and error messages.**
@@ -304,12 +304,12 @@ of attributes) and ProseMirror's `nodeViews` prop (a record keyed by node name) 
 | `nodeViews` | a record of node views by name | `nodeViews.of({ table: (node) => new TableView(node) })` |
 | `nodeComponents`, `markComponents` | a record of components by name | `nodeComponents.of({ image: ImageView })` |
 | `markdownRules` | a record of rules by node, mark and token name | `markdownRules.of({ nodes, tokens })` |
-| `keymap` | one keymap (a record of keys) | `keymap.of({ "Mod-b": toggleBold })` |
+| `keymap` | one keymap (a record of keys) | `keymap.of({ "Mod-b": bold.toggle })` |
 | `inputRule` | one rule (or the rules one call makes) | `inputRule.of(rule)` |
 | `nodeAttr` | one attribute on some node types | `nodeAttr.of({ type: "*", attr: "id", ... })` |
 | `plugins` | one ProseMirror plugin source, which can make several | `plugins.of((ctx) => [a, b])` |
 | `transactionListener` | one listener | `transactionListener.of(fn)` |
-| `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `dispatchFilter`, `positionFinder`, `sendRule`, `pasteLinkChoice` | one of each | `completionSource.of(people)` |
+| `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `dispatchFilter`, `positionFinder`, `sendRule`, `link.pasteChoice` | one of each | `completionSource.of(people)` |
 
 The record facets (`nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents`) are keyed by name
 across inputs, and precedence settles a name given twice: a name given at a higher precedence
@@ -422,7 +422,7 @@ creator.**
 *Because:* `undo`, `selectAll` and `toggleComment` are values in CodeMirror. Wordgard's commands are
 values that take a `param` instead of being creators, but ProseMirror's `Command` has no parameter,
 so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
-*Ours:* `toggleBold` and `heading.set({ level: 2 })`. See api-conventions.md, Commands.
+*Ours:* `bold.toggle` and `heading.set({ level: 2 })`. See api-conventions.md, Commands.
 
 **R22. The verbs are `toggleX`, `setX`, `insertX`, `deleteX`, `openX`/`closeX`, `showX`/`hideX`,
 `acceptX`/`rejectX`, `moveX`, `selectX`, and one meaning per verb.**
@@ -432,8 +432,8 @@ so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 `addRow` with `deleteRow`.
 *Ours:*
 
-- `toggleX` flips between on and off: `toggleBold`, `heading.toggle({ level })`.
-- `setX(value)` sets a value: `setMode("view")`, `setCodeWrap(wrap, pos?)`.
+- `toggleX` flips between on and off: `bold.toggle`, `heading.toggle({ level })`.
+- `setX(value)` sets a value: `setMode("view")`, `codeBlock.setWrap(wrap, pos?)`.
 - `insertX` adds new content: `table.insert({ rows, columns })`.
 - `deleteX` removes something.
 - `openX` and `closeX` are for UI the editor shows: `find.open`, `find.close`.
@@ -442,7 +442,7 @@ so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 
 **R23. A command family varies by its last words: subject, then unit, then direction.**
 *Because:* CodeMirror's `cursorCharLeft`, `selectGroupForward` and `deleteLineBoundaryBackward`.
-*Ours:* `moveBlockUp` and `moveBlockDown`, `blockActions.selectAt(pos)`, `deleteTableLine`.
+*Ours:* `blockActions.moveUp` and `blockActions.moveDown`, `blockActions.selectAt(pos)`, `table.deleteLine`.
 
 **R24. "Can it run?" is the command called without `dispatch`. There is no `canX` function and no
 `can()` chain.**
@@ -450,7 +450,7 @@ so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 `Command.Pure` with `{ state }` and discarding the spec it returns. Its menu items take separate
 `active` and `enable` predicates rather than a second set of `can*` functions. CodeMirror commands
 have no dry run at all, which is a reason to keep ours honest (`test/dry-runs.test.ts`).
-*Ours:* `toggleBold(state)` returns whether it applies. Whether it is already active is
+*Ours:* `bold.toggle(state)` returns whether it applies. Whether it is already active is
 `isActive(state, "strong")`.
 
 ### Options
@@ -499,7 +499,7 @@ position is `<thing>At(state, pos)`. There are no `get` prefixes.**
 Wordgard mixes `collab.getClientID` with `undoDepth`. One form is easier to guess. We can't add
 getters to ProseMirror's `EditorState` the way `state.readOnly` is added in Wordgard, so a free
 function stands in for the getter.
-*Ours:* `modeOf(state)`, `mode.isEditable(state)`, `blockIdAt(state, pos)`.
+*Ours:* `modeOf(state)`, `mode.isEditable(state)`, `blockIds.at(state, pos)`.
 
 **R31. An exported plugin key is `<feature>Key`.**
 *Because:* CodeMirror's `historyField` and Wordgard's `history.field` name the slot after its
@@ -737,7 +737,7 @@ Facets renamed by R12, beside the table above: `facets.nodes` becomes `nodeSpecs
 `dispatchFilter`. `transactionListeners` becomes `transactionListener`, `completionSources`
 becomes `completionSource`, `blockTypes` becomes `blockType`, `embedProviders` becomes
 `embedProvider`, `positionFinders` becomes `positionFinder`, `sendRules` becomes `sendRule`,
-`pasteLinkChoices` becomes `pasteLinkChoice`, and `filePasteHandlers` and `fileDropHandlers`
+`pasteLinkChoices` becomes `link.pasteChoice`, and `filePasteHandlers` and `fileDropHandlers`
 become `filePasteHandler` and `fileDropHandler`. `facets.plugins`, `nodeViews`, `nodeComponents`,
 `markComponents`, `markdownRules` and `keptPositions` stay plural, because one input holds several
 things.

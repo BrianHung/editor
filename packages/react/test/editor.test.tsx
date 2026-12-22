@@ -16,7 +16,7 @@ import {
 } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
-import { toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 import { history } from "@editor-components/extensions/history";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
@@ -53,7 +53,7 @@ function BoldButton() {
   const on = useEditorState((state) => isActive(state, "strong"));
   const run = useCommand();
   return (
-    <button type="button" aria-pressed={on} onClick={() => run(toggleBold)}>
+    <button type="button" aria-pressed={on} onClick={() => run(bold.toggle)}>
       Bold
     </button>
   );
@@ -268,7 +268,7 @@ test("a part re-renders only when its reading changes", async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3)));
   });
   await act(async () => {
-    toggleBold(view.state, view.dispatch);
+    bold.toggle(view.state, view.dispatch);
   });
   expect(renders).toBe(before + 1);
 });

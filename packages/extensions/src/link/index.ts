@@ -10,9 +10,10 @@ import { withTyped } from "../utils/rules";
 import { markType } from "../utils/schema";
 import { type MarkSerializerSpec, markdownRules } from "@editor-components/markdown/rules";
 import { inAutolink } from "../utils/markdown";
+import { pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
 
 export type { SafeURLOptions } from "./url";
-export { type PasteLinkChoice, type PastedLink, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
+export type { PasteLinkChoice, PastedLink } from "./paste";
 
 function normalizeHref(input: string): string | null {
   const text = input.trim();
@@ -32,12 +33,7 @@ export interface LinkRange {
   href: string;
 }
 
-/**
- * The link around the cursor, or around the whole selection, from its first character to its
- * last; null when there is none, or the selection reaches outside it. Given a `range`, the link
- * around that instead: `linkAt(state, { from: pos, to: pos + 1 })` for the link a character is in.
- */
-export function linkAt(state: EditorState, range: { from: number; to: number } = state.selection): LinkRange | null {
+function linkAt(state: EditorState, range: { from: number; to: number } = state.selection): LinkRange | null {
   const type = state.schema.marks.link;
   const { from, to } = range;
   if (from < 0 || to > state.doc.content.size) return null;
@@ -291,7 +287,7 @@ const linkParts = sameFor(
 );
 
 /**
- * Links, with `link.set(href)`, `link.remove` and `linkAt(state)`: a URL pasted over selected text
+ * Links, with `link.set(href)`, `link.remove` and `link.at(state)`: a URL pasted over selected text
  * links it, and with `autolink` a web address typed, or in pasted text, becomes one.
  */
 export function link({ autolink = true }: LinkOptions = {}): Extension {
@@ -360,3 +356,35 @@ link.set = setLink;
 
 /** Take the link off the selection, or off the whole link at the cursor. */
 link.remove = removeLink;
+
+/**
+ * The link around the cursor, or around the whole selection, from its first character to its
+ * last; null when there is none, or the selection reaches outside it. Given a `range`, the link
+ * around that instead: `link.at(state, { from: pos, to: pos + 1 })` for the link a character is in.
+ */
+link.at = linkAt;
+
+/**
+ * Turn the link just pasted (`link.pastedOf`, or `link`) into what a choice makes of it, as an undo
+ * step of its own, so undo gives the link back; `"link"` keeps it, and puts the cursor after it.
+ */
+link.pasteAs = pasteLinkAs;
+
+/**
+ * What a pasted link can become: each choice an extension offers (`pasteLinkChoices.of(choice)`;
+ * `mentions({ resolveLink })` offers `"mention"`, `embed()` `"bookmark"` and `"embed"`).
+ * An editor with any choice has the paste menu's plugin: a web address pasted over no selection goes
+ * in as a link, and `link.pastedOf` keeps it until anything else changes. Over selected text, the
+ * link mark links the text instead.
+ */
+link.pasteChoice = pasteLinkChoice;
+
+/**
+ * What the pasted link can become now, in the order its extensions were given, then `"link"`, which
+ * keeps it as it is: `["mention", "bookmark", "embed", "link"]`. Empty when nothing was just pasted, or
+ * nothing but a link can be made of it.
+ */
+link.pasteChoicesOf = pasteLinkChoicesOf;
+
+/** The link just pasted over no selection, until anything else changes; null when there is none. */
+link.pastedOf = pastedLinkOf;

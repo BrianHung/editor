@@ -11,5 +11,4 @@ export const mentionLocale: Facet<Intl.LocalesArgument, Intl.LocalesArgument> = 
   combine: (inputs) => inputs[inputs.length - 1],
 });
 
-/** The locale date mentions are shown in, or undefined for the runtime's. */
 export const mentionLocaleOf = (state: EditorState): Intl.LocalesArgument => facetValue(state, mentionLocale);

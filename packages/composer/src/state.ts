@@ -70,7 +70,7 @@ export const rootSettings = Compartment.define("composer-root");
 export const configOf = (state: EditorState): Filled<ComposerConfig> => facetValue(state, composerConfig);
 
 /**
- * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
+ * The tray was asked to take focus (`composer.focusAttachments`, ← or ↑ from the start of the text): an event,
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
  * with `useEffectListener(composer.trayFocusRequested, …)`.
  */
@@ -103,7 +103,6 @@ export function composerOf(state: EditorState): ComposerState | null {
 /** Whether the box takes files: `composer`'s `attachments`. */
 export const takesFiles = (state: EditorState): boolean => !!key.getState(state)?.attachments;
 
-/** The files in the tray: none without `composer`'s `attachments`. */
 export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
 
 /** The text that would be sent: mentions as their text, trimmed. */

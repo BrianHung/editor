@@ -4,7 +4,7 @@ import { table } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { blockRangeOf, blockActions, duplicateBlock, moveBlockDown } from "../src/block-actions";
+import { blockActions } from "../src/block-actions";
 
 let ed: ReturnType<typeof setup> | undefined;
 afterEach(() => ed?.destroy());
@@ -15,10 +15,10 @@ test("a selected table is a block that moves and duplicates", () => {
   ed = setup(union(basicSetup(), table(), blockActions()), "<table><tr><td>a</td></tr></table><p>B</p>");
   const { view, run } = ed;
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 0)));
-  expect(blockRangeOf(view.state)).not.toBeNull();
-  expect(run(moveBlockDown)).toBe(true);
+  expect(blockActions.rangeOf(view.state)).not.toBeNull();
+  expect(run(blockActions.moveDown)).toBe(true);
   expect(view.state.doc.child(0).textContent).toBe("B");
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, view.state.doc.child(0).nodeSize)));
-  expect(run(duplicateBlock)).toBe(true);
+  expect(run(blockActions.duplicate)).toBe(true);
   expect(view.state.doc.childCount).toBe(3);
 });

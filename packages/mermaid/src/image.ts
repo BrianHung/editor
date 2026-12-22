@@ -1,5 +1,4 @@
 import { isDOMElement } from "@editor-components/core/internal";
-/** A diagram's size in its own units, from its `viewBox`, or as drawn when it has none. */
 export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
   const box = svg.viewBox?.baseVal;
   if (box?.width && box.height) return { width: box.width, height: box.height };
@@ -10,7 +9,7 @@ export function diagramSize(svg: SVGSVGElement): { width: number; height: number
 /** Whether `node` is an `<svg>`, from any window. */
 const isSVG = (node: Node): node is SVGSVGElement => isDOMElement(node) && node.nodeName.toLowerCase() === "svg";
 
-/** Options for `diagramImage` and `downloadDiagram`. */
+/** Options for `diagramImage` and `mermaid.download`. */
 export interface DiagramImageOptions {
   /** `"image/svg+xml"` (the default), `"image/png"` or `"image/jpeg"`. */
   type?: string | undefined;
@@ -62,7 +61,6 @@ export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml",
 
 const EXTENSIONS: Record<string, string> = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg" };
 
-/** Save a drawn diagram as `name` (default `"diagram"`), as an SVG, PNG or JPEG (`diagramImage`). */
 export async function downloadDiagram(
   svg: SVGSVGElement,
   { name = "diagram", ...options }: DiagramImageOptions & { name?: string | undefined } = {},

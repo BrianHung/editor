@@ -63,14 +63,13 @@ function countNode(node: Node): CharacterCount {
   return count;
 }
 
-export function countText(doc: Node, range?: { from: number; to: number }): CharacterCount {
+function countText(doc: Node, range?: { from: number; to: number }): CharacterCount {
   if (!range || (range.from === 0 && range.to === doc.content.size)) return countNode(doc);
   const { from, to } = range;
   return countString(doc.textBetween(from, to, undefined, leafText), doc.textBetween(from, to, " ", leafText));
 }
 
-/** The characters and words in the selection (every range of it, for a selection of table cells); zero when it is empty. */
-export function selectionCountOf(state: EditorState): CharacterCount {
+function selectionCountOf(state: EditorState): CharacterCount {
   const total = { characters: 0, words: 0 };
   for (const { $from, $to } of state.selection.ranges) {
     const { characters, words } = countText(state.doc, { from: $from.pos, to: $to.pos });
@@ -158,7 +157,7 @@ export function characterCountOf(state: EditorState): CharacterCountState {
 /**
  * A cap on the characters or words a document has (`maxCharacters`, `maxWords`), which
  * `characterCountOf` and `useCharacterCount` report. Counting needs no extension:
- * `countText(state.doc)`.
+ * `characterCount.countText(state.doc)`.
  */
 export function characterCount(options: CharacterCountOptions = {}): Extension {
   return limitsFacet.of(options);
@@ -170,3 +169,6 @@ export function characterCount(options: CharacterCountOptions = {}): Extension {
  * isn't counted again.
  */
 characterCount.countText = countText;
+
+/** The characters and words in the selection (every range of it, for a selection of table cells); zero when it is empty. */
+characterCount.selectionOf = selectionCountOf;

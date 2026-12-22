@@ -3,7 +3,7 @@ import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { setCodeLanguage } from "../src";
+import { codeBlock } from "../src";
 
 // Spaces become hyphens; so must every other character a fence's info string can't hold, as the
 // fence writes the language bare. A backtick ends a backtick fence's info string, so the block
@@ -14,7 +14,7 @@ const roundTrip = (language: string) => {
     content: "<pre><code>x</code></pre>",
   });
   let next: EditorState = state;
-  setCodeLanguage(language, 0)(state, (tr) => (next = state.apply(tr)));
+  codeBlock.setLanguage(language, 0)(state, (tr) => (next = state.apply(tr)));
   const markdown = markdownOf(next);
   return { before: next.doc, after: markdown.parse(markdown.serialize(next.doc)) };
 };

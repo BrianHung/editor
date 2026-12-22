@@ -1,7 +1,7 @@
 "use client";
 
 import { useCodeBlock } from "@editor-components/code-block/react";
-import { type CodePreview, codePreviewOf, setCodePreview } from "@editor-components/mermaid";
+import { type CodePreview, mermaid } from "@editor-components/mermaid";
 import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { BlockActionsButton } from "@/components/ui/block-menu";
@@ -23,7 +23,7 @@ const PREVIEW_MODES = [
 function CodePreviewMenu() {
   const { node, getPos } = useCodeBlock();
   const view = useEditorView();
-  const mode = codePreviewOf(node);
+  const mode = mermaid.codePreviewOf(node);
   const current = PREVIEW_MODES.find((m) => m.mode === mode);
   const say = usePhrase();
   if (!current) return null;
@@ -35,7 +35,7 @@ function CodePreviewMenu() {
         </EditorMenuTrigger>
       </EditorTooltip>
       <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
-        <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && setCodePreview(next, getPos())(view.state, view.dispatch)}>
+        <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && mermaid.setCodePreview(next, getPos())(view.state, view.dispatch)}>
           {PREVIEW_MODES.map((m) => (
             <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-(--editor-icon-size)" />}>
               {say(m.label)}

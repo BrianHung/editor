@@ -1,8 +1,9 @@
 import { codeBlock } from "@editor-components/code-block";
 import { type Command, nodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
+import { diagramSize, downloadDiagram } from "./image";
 
-export { type DiagramImageOptions, diagramSize, downloadDiagram } from "./image";
+export type { DiagramImageOptions } from "./image";
 
 /** How a diagram's code block shows: its code, the diagram, or both, the diagram under the code. */
 export type CodePreview = "code" | "preview" | "split";
@@ -14,18 +15,12 @@ const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mo
 /** Whether `node` is a code block in Mermaid: a `code_block`, the node `mermaid` gives a `preview`. */
 const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && codeBlock.attrsOf(node).language === "mermaid";
 
-/** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
-export function codePreviewOf(node: Node | null | undefined): CodePreview | null {
+function codePreviewOf(node: Node | null | undefined): CodePreview | null {
   if (!isMermaid(node)) return null;
   return isMode(node.attrs.preview) ? node.attrs.preview : "split";
 }
 
-/**
- * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
- * the selection's (`codeBlock.target`). Fails when it shows that already, or the schema has no
- * `preview` to set (no `mermaid`).
- */
-export const setCodePreview =
+const setCodePreview =
   (mode: CodePreview, pos?: number): Command =>
   (state, dispatch) => {
     const block = codeBlock.target(state, pos);
@@ -119,11 +114,31 @@ export function renderMermaid(code: string, { load = () => import("mermaid"), th
   });
 }
 
-/** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */
-export const diagramZoom = { min: 0.5, max: 4, step: 0.5 } as const;
+const diagramZoom = { min: 0.5, max: 4, step: 0.5 } as const;
 
-/** The zoom one step in (`1`) or out (`-1`) from `zoom`, within `diagramZoom`. */
-export function zoomDiagram(zoom: number, dir: -1 | 1): number {
+function zoomDiagram(zoom: number, dir: -1 | 1): number {
   const { min, max, step } = diagramZoom;
   return Math.min(max, Math.max(min, Math.round((zoom + dir * step) / step) * step));
 }
+
+/** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
+mermaid.codePreviewOf = codePreviewOf;
+
+/** A diagram's size in its own units, from its `viewBox`, or as drawn when it has none. */
+mermaid.diagramSize = diagramSize;
+
+/** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */
+mermaid.diagramZoom = diagramZoom;
+
+/** Save a drawn diagram as `name` (default `"diagram"`), as an SVG, PNG or JPEG (`diagramImage`). */
+mermaid.download = downloadDiagram;
+
+/**
+ * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
+ * the selection's (`codeBlock.target`). Fails when it shows that already, or the schema has no
+ * `preview` to set (no `mermaid`).
+ */
+mermaid.setCodePreview = setCodePreview;
+
+/** The zoom one step in (`1`) or out (`-1`) from `zoom`, within `mermaid.diagramZoom`. */
+mermaid.zoom = zoomDiagram;

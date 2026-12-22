@@ -5,7 +5,7 @@ import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { splitBlock } from "prosemirror-commands";
 import { describe, expect, test } from "vitest";
-import { addComment, commentsOf, comments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const extension = union(basicSetup(), comments());
 
@@ -27,7 +27,7 @@ describe("Enter over a selection twice, undone, restores the comment", () => {
   for (const close of [true, false])
     test(`${close ? "separate" : "grouped"} history events`, () => {
       let state = createState(extension, { content: "<p>0123456789abcdef</p>" });
-      state = run(state, addComment("c", { from: 3, to: 14 }));
+      state = run(state, comments.add("c", { from: 3, to: 14 }));
       const start = all(state);
       const seen = [start];
       state = enterOver(state, 5, 7, close);
@@ -64,7 +64,7 @@ test("random selection replacements undo and redo the anchors", () => {
     for (let i = 0; i < 2; i++) {
       const at = textAt();
       const [a = 1, b = 2] = [at[random(at.length)], at[random(at.length)]].sort((x = 0, y = 0) => x - y);
-      if (a < b) state = run(state, addComment(`c${i}`, { from: a, to: b }));
+      if (a < b) state = run(state, comments.add(`c${i}`, { from: a, to: b }));
     }
     const close = random(2) === 0;
     const initial = state.doc.textContent;
@@ -107,7 +107,7 @@ test("random selection replacements undo and redo the anchors", () => {
 test("Enter over overlapping selections undoes to the original", () => {
   // Enter over two overlapping selections in one history event, undone, puts the comment back as it was, not one longer
   let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
-  state = run(state, addComment("c1", { from: 14, to: 20 }));
+  state = run(state, comments.add("c1", { from: 14, to: 20 }));
   const sel = (s: EditorState, a: number, b: number) => s.apply(s.tr.setSelection(TextSelection.create(s.doc, a, b)));
   state = run(sel(state, 10, 16), splitBlock);
   state = run(sel(state, 12, 17), splitBlock);

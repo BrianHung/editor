@@ -6,7 +6,7 @@ import { type EditorState, Plugin, PluginKey, type SelectionBookmark } from "pro
 /** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
   /**
-   * The selection the toolbar was put away for (`closeBubbleMenu`), until the selection changes:
+   * The selection the toolbar was put away for (`bubbleMenu.close`), until the selection changes:
    * a bookmark, mapped through every edit, another peer's too, so it stays the same text.
    */
   dismissed: SelectionBookmark | null;
@@ -15,12 +15,7 @@ export interface BubbleMenuState {
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
 const setState = Effect.define<BubbleMenuState>({ name: "setState" });
 
-/**
- * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
- * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
- * listens with `useEffectListener(toolbarFocusRequested, …)`.
- */
-export const toolbarFocusRequested = Effect.define<null>({ name: "toolbarFocusRequested" });
+const toolbarFocusRequested = Effect.define<null>({ name: "toolbarFocusRequested" });
 
 /** The bubble menu's state, or null in an editor without `bubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
@@ -35,31 +30,23 @@ const focusBubbleMenu: Command = (state, dispatch) => {
   return true;
 };
 
-/**
- * Put the toolbar away for the selection as it is, until it changes: for a selection the person
- * didn't make, as find leaves its match selected when it closes. Applies while something is selected.
- */
-export const closeBubbleMenu: Command = (state, dispatch) => {
+const closeBubbleMenu: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
   dispatch?.(skipHistory(Effect.add(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() }))));
   return true;
 };
 
-/**
- * Move focus from the text into the toolbar over the selection: Alt+F10, as in
- * most editors. Move it with `focusToolbar.keys(keys)`, or take it off with `focusToolbar.keys([])`.
- */
-export const focusToolbar = Command.define({ name: "focusToolbar", keys: ["Alt-F10"], prec: Prec.high, fallback: focusBubbleMenu });
+const focusToolbar = Command.define({ name: "focusToolbar", keys: ["Alt-F10"], prec: Prec.high, fallback: focusBubbleMenu });
 
-/** The editable's `aria-keyshortcuts` while something is selected: the keys `focusToolbar` is bound to. */
+/** The editable's `aria-keyshortcuts` while something is selected: the keys `bubbleMenu.focus` is bound to. */
 function shortcuts(state: EditorState): Record<string, string> {
   const keys = state.selection.empty ? [] : Command.keysOf(state, focusToolbar);
   return keys.length ? { "aria-keyshortcuts": ariaKeyShortcuts(keys) } : {};
 }
 
 /**
- * The toolbar over the selected text, from the keyboard: Alt+F10 (`focusToolbar`) moves focus into
+ * The toolbar over the selected text, from the keyboard: Alt+F10 (`bubbleMenu.focus`) moves focus into
  * it, as the editable's `aria-keyshortcuts` says while something is selected. `useBubbleMenu` in
  * `/react` reads it.
  */
@@ -88,3 +75,22 @@ export function bubbleMenu() {
     focusToolbar.keymap,
   );
 }
+
+/**
+ * Put the toolbar away for the selection as it is, until it changes: for a selection the person
+ * didn't make, as find leaves its match selected when it closes. Applies while something is selected.
+ */
+bubbleMenu.close = closeBubbleMenu;
+
+/**
+ * Move focus from the text into the toolbar over the selection: Alt+F10, as in
+ * most editors. Move it with `bubbleMenu.focus.keys(keys)`, or take it off with `bubbleMenu.focus.keys([])`.
+ */
+bubbleMenu.focus = focusToolbar;
+
+/**
+ * The toolbar over the selection was asked to take focus (`bubbleMenu.focus`, Alt+F10): an event, not
+ * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
+ * listens with `useEffectListener(bubbleMenu.focusRequested, …)`.
+ */
+bubbleMenu.focusRequested = toolbarFocusRequested;

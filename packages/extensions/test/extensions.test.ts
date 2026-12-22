@@ -1,5 +1,4 @@
 import { createState, htmlOf, isActive, parseContent, union } from "@editor-components/core";
-import { link } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
@@ -7,13 +6,13 @@ import { afterEach, describe, expect, test } from "vitest";
 import { type Builder, collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { baseKeymap } from "../src/base-keymap";
 import { blockKeys } from "../src/block-keys";
-import { blockquote, toggleBlockquote } from "../src/blockquote";
+import { blockquote } from "../src/blockquote";
 import { callout } from "../src/callout";
 import { doc } from "../src/doc";
 import { focusMode } from "../src/focus-mode";
-import { linkAt } from "../src/link";
+import { link } from "../src/link";
 import { heading } from "../src/heading";
-import { list, toggleBulletList, toggleOrderedList } from "../src/list";
+import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { placeholder } from "../src/placeholder";
 import { collapsibleHeading } from "../src/toggle-heading";
@@ -373,13 +372,13 @@ describe("links", () => {
     const { view, run, select, press, doc } = page('<p>read the <a href="https://a.com" title="A">guide</a> now</p>');
     const anchor = () => view.dom.querySelector("a")!;
     select(12);
-    expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
+    expect(link.at(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
     select(8, 13);
-    expect(linkAt(view.state)).toBe(null);
+    expect(link.at(view.state)).toBe(null);
     select(12);
     expect(run(link.set("https://b.com"))).toBe(true);
     expect([anchor().getAttribute("href"), anchor().title]).toEqual(["https://b.com", "A"]);
-    expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://b.com" });
+    expect(link.at(view.state)).toEqual({ from: 10, to: 15, href: "https://b.com" });
     press("Mod-z");
     expect(anchor().getAttribute("href")).toBe("https://a.com");
     select(16, 19);
@@ -585,14 +584,14 @@ describe("lists and quotes", () => {
   test("the numbered-list command turns a bulleted list into one", () => {
     const { run, select, doc } = page("<ul><li><p>a</p></li></ul>");
     select(3);
-    expect(run(toggleOrderedList)).toBe(true);
+    expect(run(list.toggleOrdered)).toBe(true);
     expect(doc()).toBe('doc(ordered_list(list_item(paragraph("a"))))');
   });
 
   test("toggling a quote off around a list removes the quote", () => {
     const { run, select, doc } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
     select(4);
-    run(toggleBlockquote);
+    run(blockquote.toggle);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))))');
   });
 });
@@ -695,8 +694,8 @@ test("whole-document replacement keeps toggles folded", () => {
 test("a heading becomes a list item's paragraph in one step", () => {
   // a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step
   const { view, run, doc } = (current = setup(basicSetup(), "<h2>Plan</h2>"));
-  expect(toggleBulletList(view.state)).toBe(true);
-  expect(run(toggleBulletList)).toBe(true);
+  expect(list.toggleBullet(view.state)).toBe(true);
+  expect(run(list.toggleBullet)).toBe(true);
   expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');
 });
 
@@ -781,6 +780,6 @@ describe("keys at a block's start", () => {
     press("Shift-Enter");
     type("https://example.com ");
     const end = view.state.selection.from - 1;
-    expect(linkAt(view.state, { from: end - 1, to: end })?.href).toBe("https://example.com");
+    expect(link.at(view.state, { from: end - 1, to: end })?.href).toBe("https://example.com");
   });
 });

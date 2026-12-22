@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { addRow, TableMap } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { table, deleteTableLine } from "../src";
+import { table } from "../src";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
 
 afterEach(cleanup);
@@ -51,7 +51,7 @@ test("the open menu's line follows a row a peer adds above it", async () => {
     addRow(tr, { table, map: TableMap.get(table), tableStart: 1, left: 0, top: 0, right: 1, bottom: 1 }, 0);
     view.dispatch(tr);
   });
-  await act(async () => controls.run(deleteTableLine));
+  await act(async () => controls.run(table.deleteLine));
   // "b" was the row whose menu was open.
   expect(view.state.doc.firstChild!.textContent).toBe("a");
 });

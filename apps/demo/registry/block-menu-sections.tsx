@@ -1,19 +1,11 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { setCodeCaption, setCodeLanguage, setCodeWrap, codeBlock } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import { Command, Effect, modeOf } from "@editor-components/core";
 import { addTransactionListener } from "@editor-components/core/binding";
-import {
-  type BlockRange,
-  blocksMovedOut,
-  deleteBlock,
-  duplicateBlock,
-  moveBlockDown,
-  moveBlocksOut,
-  moveBlockUp,
-} from "@editor-components/extensions/block-actions";
-import { type Palette, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
+import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
+import { type Palette, color } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useLatest, usePhrase } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
 
@@ -178,7 +170,7 @@ export function CodeBlockItems({
           onClick={() => {
             // A new caption takes the cursor, so the text takes focus back.
             if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
-            run(setCodeCaption(info.captioned ? null : "", block.from));
+            run(codeBlock.setCaption(info.captioned ? null : "", block.from));
           }}
         >
           {say("Caption")}
@@ -194,7 +186,7 @@ export function CodeBlockItems({
         indicator="switch"
         icon={<EditorIcons.wrap className={rowIcon} />}
         checked={info.wrap}
-        onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
+        onCheckedChange={(wrap: boolean) => run(codeBlock.setWrap(wrap, block.from))}
       >
         {say("Wrap code")}
       </EditorMenuCheckboxItem>
@@ -228,7 +220,7 @@ function LanguageSubmenu({
               value={language}
               onValueChange={(id: string) => {
                 rememberCodeLanguage(id);
-                run(setCodeLanguage(id, block.from));
+                run(codeBlock.setLanguage(id, block.from));
               }}
             >
               {codeBlock.languages.map((l) => (
@@ -258,7 +250,7 @@ export interface MoveToOptions {
   destinations: readonly MoveDestination[];
   /**
    * Take the blocks to `destination`: `content` is them, as a slice of this document. Called once
-   * they have left it (`blocksMovedOut`), so a move the editor refused, as while suggesting, never is.
+   * they have left it (`blockActions.movedOut`), so a move the editor refused, as while suggesting, never is.
    */
   onMove: (destination: MoveDestination, content: Slice) => void;
 }
@@ -275,7 +267,7 @@ export function useMoveTo(moveTo: MoveToOptions | undefined) {
       view
         ? addTransactionListener(view, ({ transactions }) => {
             for (const tr of transactions)
-              for (const { to, content } of Effect.valuesOf(tr, blocksMovedOut)) {
+              for (const { to, content } of Effect.valuesOf(tr, blockActions.movedOut)) {
                 const destination = latest.current?.destinations.find((d) => d.id === to);
                 if (destination) latest.current?.onMove(destination, content);
               }
@@ -296,11 +288,11 @@ export function MoveToSubmenu({ block, destinations, className, ...props }: RowP
   const { query, submenuProps } = useBlockMenu();
   const filter = useMenuFilter();
   const run = useRun();
-  const movable = useEditorState((state) => onBlock(block, moveBlocksOut(""))(state));
+  const movable = useEditorState((state) => onBlock(block, blockActions.moveOut(""))(state));
   const say = usePhrase();
   if (!movable) return null;
   const rows = destinations.map((destination) => (
-    <EditorMenuItem key={destination.id} icon={destination.icon} onClick={() => run(onBlock(block, moveBlocksOut(destination.id)))}>
+    <EditorMenuItem key={destination.id} icon={destination.icon} onClick={() => run(onBlock(block, blockActions.moveOut(destination.id)))}>
       {query.trim() === "" ? destination.label : say("Move to $1", destination.label)}
     </EditorMenuItem>
   ));
@@ -393,7 +385,7 @@ export function ColorSubmenu({
   }) {
   const { query, submenuProps } = useBlockMenu();
   const schema = useEditorState((state) => state.schema);
-  const recentColors = useEditorState(recentColorsOf);
+  const recentColors = useEditorState(color.recentOf);
   const run = useRun();
   const say = usePhrase();
   const searching = query.trim() !== "";
@@ -404,13 +396,17 @@ export function ColorSubmenu({
       text={current.text}
       background={current.background}
       recent={searching ? undefined : recentColors}
-      onText={(color) => {
-        run(rememberColor({ kind: "color", color }));
-        run(current.whole ? Command.sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
+      onText={(value) => {
+        run(color.remember({ kind: "color", color: value }));
+        run(current.whole ? Command.sequence(selectBlocks(block), color.setBlock({ color: value })) : onBlock(block, color.set(value), { text: true }));
       }}
-      onBackground={(color) => {
-        run(rememberColor({ kind: "background", color }));
-        run(current.whole ? Command.sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }));
+      onBackground={(value) => {
+        run(color.remember({ kind: "background", color: value }));
+        run(
+          current.whole
+            ? Command.sequence(selectBlocks(block), color.setBlock({ background: value }))
+            : onBlock(block, color.setBackground(value), { text: true }),
+        );
       }}
     />
   );
@@ -455,7 +451,7 @@ export function BlockActionItems({
           {say("Copy link to block")}
         </EditorMenuItem>
       )}
-      <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
+      <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} shortcut="⌘D" onClick={() => run(onBlock(block, blockActions.duplicate))}>
         {say("Duplicate")}
       </EditorMenuItem>
       {moveRows && (
@@ -464,7 +460,7 @@ export function BlockActionItems({
             icon={<EditorIcons.moveUp className={rowIcon} />}
             shortcut="⌘⇧↑"
             disabled={block.startIndex === 0}
-            onClick={() => run(onBlock(block, moveBlockUp))}
+            onClick={() => run(onBlock(block, blockActions.moveUp))}
           >
             {say("Move up")}
           </EditorMenuItem>
@@ -472,14 +468,14 @@ export function BlockActionItems({
             icon={<EditorIcons.moveDown className={rowIcon} />}
             shortcut="⌘⇧↓"
             disabled={block.endIndex >= block.parent.childCount}
-            onClick={() => run(onBlock(block, moveBlockDown))}
+            onClick={() => run(onBlock(block, blockActions.moveDown))}
           >
             {say("Move down")}
           </EditorMenuItem>
         </>
       )}
       {moveTo && <MoveToSubmenu block={block} destinations={moveTo.destinations} />}
-      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} shortcut={[say("Del")]} onClick={() => run(onBlock(block, deleteBlock))}>
+      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} shortcut={[say("Del")]} onClick={() => run(onBlock(block, blockActions.remove))}>
         {say("Delete")}
       </EditorMenuItem>
     </EditorMenuGroup>
@@ -565,7 +561,7 @@ function CodeItems({ block, linkTo, className, ...props }: CodeBlockMenuItemsPro
           onClick={() => {
             // A new caption takes the cursor, so the text takes focus back.
             if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
-            run(setCodeCaption(info.captioned ? null : "", block.from));
+            run(codeBlock.setCaption(info.captioned ? null : "", block.from));
           }}
         >
           {say("Caption")}
@@ -576,10 +572,10 @@ function CodeItems({ block, linkTo, className, ...props }: CodeBlockMenuItemsPro
           {say("Copy link to block")}
         </EditorMenuItem>
       )}
-      <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} onClick={() => run(onBlock(block, duplicateBlock))}>
+      <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} onClick={() => run(onBlock(block, blockActions.duplicate))}>
         {say("Duplicate")}
       </EditorMenuItem>
-      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} onClick={() => run(onBlock(block, deleteBlock))}>
+      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} onClick={() => run(onBlock(block, blockActions.remove))}>
         {say("Delete")}
       </EditorMenuItem>
     </MenuPrimitive.List>

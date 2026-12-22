@@ -74,7 +74,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 </Editor.Root>;
 ```
 
-Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `openBlockMenu`, which `openBlockMenu.keys(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Move to (with `moveTo`, your places), Delete, Comment (with `onComment`), Suggest edits (with `suggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`blockActions.add` from `@editor-components/extensions/block-actions`).
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `blockHandle.openMenu`, which `blockHandle.openMenu.keys(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Move to (with `moveTo`, your places), Delete, Comment (with `onComment`), Suggest edits (with `suggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`blockActions.add` from `@editor-components/extensions/block-actions`).
 
 ## Composition
 
@@ -117,7 +117,7 @@ The handle here has no +, and its menu is the app's: three actions on `useBlockM
 
 ```tsx
 import { Menu } from "@base-ui/react/menu";
-import { duplicateBlock } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { useEditorView } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { onBlock, useBlockMenu } from "@/components/ui/block-menu-state";
@@ -129,7 +129,7 @@ function ShortMenu() {
   if (!block || !view) return null;
   return (
     <Menu.List aria-label="Block">
-      <EditorMenuItem onClick={() => onBlock(block, duplicateBlock)(view.state, view.dispatch, view)}>Duplicate</EditorMenuItem>
+      <EditorMenuItem onClick={() => onBlock(block, blockActions.duplicate)(view.state, view.dispatch, view)}>Duplicate</EditorMenuItem>
     </Menu.List>
   );
 }

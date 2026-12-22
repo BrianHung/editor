@@ -123,10 +123,10 @@ that takes arguments is a command creator**, a function of its arguments that re
 as `setBlockType(type, attrs)` is.
 
 ```ts fragment
-toggleBold(view.state, view.dispatch);
+bold.toggle(view.state, view.dispatch);
 heading.set({ level: 2 })(state, dispatch);
-keymap.of({ "Mod-b": toggleBold, "Mod-Alt-2": heading.set({ level: 2 }) });
-acceptChange(id);
+keymap.of({ "Mod-b": bold.toggle, "Mod-Alt-2": heading.set({ level: 2 }) });
+review.accept(id);
 ```
 
 - **A creator's caller always gives it something.** This is a house rule, stricter than
@@ -138,12 +138,12 @@ acceptChange(id);
     `codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
     `autocompletion.accept` and `autocompletion.acceptAt(index)`;
   - a command with a configured form is a value, and the configured form a creator named for what
-    it adds: `find.open` and `find.openWith(query)`, `openCompletion` and `openCompletionWith("/")`,
-    `closeMath` and `closeMathTo("before")`, `toggleHighlight` and `color.toggleBackground(color)`;
+    it adds: `find.open` and `find.openWith(query)`, `autocompletion.open` and `autocompletion.openWith("/")`,
+    `math.close` and `math.closeTo("before")`, `color.toggleHighlight` and `color.toggleBackground(color)`;
   - a creator whose argument has no natural default needs it: `heading.set({ level: 2 })`,
     `table.insert({ rows: 3, columns: 3 })`, `columns.insert(2)`.
 
-  One with none at all is never wrapped in a function: `toggleBold`, not `toggleBold()`. `npm run
+  One with none at all is never wrapped in a function: `bold.toggle`, not `bold.toggle()`. `npm run
   check` fails on an exported creator that can be called with no arguments
   (`scripts/check-commands.mjs`); a rest parameter, as `sequence(...commands)` has, counts as given.
 - **Where a command's block goes.** A block is named by `pos`, the position directly before it, as
@@ -153,7 +153,7 @@ acceptChange(id);
     `toggleFold` and `toggleFoldAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
     `math.openAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
-    `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `columns.setWidths(widths, pos?)` and
+    `codeBlock.setWrap(wrap, pos?)`, `blockWidth.set(width, pos?)`, `columns.setWidths(widths, pos?)` and
     `columns.previewWidths(widths, pos?)`, `embed.convert(to, pos?)`, `dateMentions.setDate(value, pos?)`.
     What else narrows the block goes in one options object with it, never as a positional optional
     after another: `mediaBlock.setAttrs(attrs, { pos, name: "image" })`, `mediaBlock.setLink(url, { attrs, pos })`.
@@ -163,7 +163,7 @@ acceptChange(id);
   A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
   apart (`insertParagraph(pos)`, `blockActions.add(pos, { above })`). Table's commands are the one family
   that names its subject rather than a block: they take the table's position first
-  (`table.toggleHeader(tablePos, "row")`, `moveTableLine(tablePos, …)`), as the table is what they
+  (`table.toggleHeader(tablePos, "row")`, `table.moveLine(tablePos, …)`), as the table is what they
   change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button. It answers from the state it is given, building no state of its
@@ -176,7 +176,7 @@ acceptChange(id);
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
   reason (`splitListItem`, say). The one throw is a mistake in the calling code, not a command that
   doesn't apply.
-- One command per action, each named for it (`insertTableLine`, `deleteTableLine`), never one
+- One command per action, each named for it (`table.insertLine`, `table.deleteLine`), never one
   command switched by a string argument.
 - Commands of several steps compose with `Command.sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
@@ -185,7 +185,7 @@ acceptChange(id);
   instead, so its dry run is right.
 - **Named commands** follow the same rule: core's `enter`, `deleteBackward`, `deleteForward`,
   `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })`
-  (`toggleHighlight`, `editLink`, `sendMessage`), are values, with methods besides. Other extensions
+  (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`), are values, with methods besides. Other extensions
   extend one with `command.handler(fn)`. Keys bind to the named command, so a key, a button and a
   mobile return key run the same handlers. What a key means besides the command (Enter in a
   list starts an item where it would send) is `command.keyHandler(fn)`, which only its keys run: a
@@ -195,8 +195,8 @@ acceptChange(id);
   Used as they ship them, they are theirs: `undo` and `redo` from prosemirror-history, `findNext` and
   `findPrev` from prosemirror-search. A command of ours that does something else has a name of its own.
 - **One verb pair per meaning.** What takes a proposed change in is `accept`, and what drops it is
-  `reject`, wherever the change came from: `acceptChange(id)`, `rejectChange(id)`,
-  `acceptAllChanges`, `rejectAllChanges`. Opening and closing something the editor shows is
+  `reject`, wherever the change came from: `review.accept(id)`, `review.reject(id)`,
+  `review.acceptAll`, `review.rejectAll`. Opening and closing something the editor shows is
   `open`/`close` (`find.open`, `find.close`); showing and hiding a layer over the text is `show`/`hide`
   (`review.show`, `review.hide`).
 
@@ -205,12 +205,12 @@ acceptChange(id);
 Keys are one model: `keymap.of(keys)` (prosemirror-keymap's bindings, as a facet), at a precedence.
 A key a higher keymap handles never reaches a lower one.
 
-- **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
+- **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `composer.send`'s
   keys, it doesn't write a second send. `command.keys(keys)` binds a named command to other keys in
   place of its defaults (the highest `keys` wins), and `command.keys([])` takes it off them.
-- **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
-  `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
-  it with `editLink.keys(["Mod-Shift-k"])` and takes it off with `editLink.keys([])`, the one way to
+- **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `linkPopover.edit`, ⌘/
+  `blockHandle.openMenu`, ⌘⌥E `math.insertInline`, ⌘⇧H `color.toggleHighlight`, Alt+F10 `bubbleMenu.focus`. A host moves
+  it with `linkPopover.edit.keys(["Mod-Shift-k"])` and takes it off with `linkPopover.edit.keys([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
   `Command.keysOf(state, command)`, so it says the key the host chose.
 - **Unbind a key with `null`**: `Prec.high(keymap.of({ Tab: null }))` takes Tab
@@ -226,7 +226,7 @@ A key a higher keymap handles never reaches a lower one.
   `composer.editLastOnArrowUp()`, or for the key handler it adds (`composer.continueListOnSend()`). It is named for its
   behaviour, not as a feature, because it adds no feature, only says which key runs one. Compose them with `union`, one per
   command, and override one with a bind above it:
-  `union(composer.sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])))`.
+  `union(composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])))`.
   Which blocks and marks a box takes is its schema's (`message({ blocks })`), not its keys'.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
@@ -248,13 +248,13 @@ and are named for what they return:
 |---|---|---|
 | `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
 | `is<Thing>(state)` | Yes or no | `mode.isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
-| `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `linkPopover.previewTargetAt` |
+| `<thing>At(state, pos)` | The same, at a position | `blockIds.at`, `comments.at`, `linkPopover.previewTargetAt` |
 
 A plugin's state changes through effects: `Effect.define<T>({ name })` makes one, a command adds it with
 `Effect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
-A transaction can carry several effects of one kind (`Command.sequence(addComment(a), addComment(b))`), so
+A transaction can carry several effects of one kind (`Command.sequence(comments.add(a), comments.add(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
 `for (const value of Effect.valuesOf(tr, addEffect)) …`. Only a kind
@@ -291,13 +291,13 @@ plugin state for a view or a hook to compare with the last one it saw.
 
 ```ts fragment
 // The package: the command dispatches the effect, and nothing stores it.
-export const toolbarFocusRequested = Effect.define<null>({ name: "toolbarFocusRequested" });
-dispatch(Effect.add(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
+export const bubbleMenu.focusRequested = Effect.define<null>({ name: "bubbleMenu.focusRequested" });
+dispatch(Effect.add(state.tr, bubbleMenu.focusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
 onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
 // …or in a component, with the latest render's closure.
-useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
 ```
 
 - **One mechanism, after CodeMirror's.** `transactionListener` is core's one listener facet, as

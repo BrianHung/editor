@@ -1,4 +1,4 @@
-import { find as search, type FindOptions, type FindState, findNext, findOf, findPrev } from "@editor-components/find";
+import { find as search, type FindOptions, type FindState, findOf } from "@editor-components/find";
 import { type CloseOptions, elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, mode } from "@editor-components/core";
 
@@ -60,8 +60,8 @@ export function useFind(): UseFind {
       show: () => {
         if (run(search.openWith(query))) focusField(inputRef.current);
       },
-      next: () => void run(findNext),
-      previous: () => void run(findPrev),
+      next: () => void run(search.next),
+      previous: () => void run(search.prev),
       setReplacement: (replacement: string) => void run(search.setReplacement(replacement)),
       replace: () => void run(search.replace),
       replaceAll: () => void run(search.replaceAll),

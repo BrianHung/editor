@@ -1,7 +1,7 @@
 import { isDOMElement } from "@editor-components/core/internal";
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, replaceMediaWith, selectedMediaOf, spansWidth } from "#internal";
-import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
+import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
 import { type CloseOptions, elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -102,7 +102,7 @@ export interface UseMediaToolbar {
   setWidth: (width: MediaWidth) => void;
   /**
    * Let it reach past the text column, on a page (`wide`, `full`), or put it back with `null`
-   * (`setBlockWidth`). Only a block at the top of the document can.
+   * (`blockWidth.set`). Only a block at the top of the document can.
    */
   setLayout: (layout: BlockWidth | null) => void;
   /** Go to the caption, or from it back to the block. */
@@ -149,7 +149,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
         src,
         align: mediaBlock.attrsOf(node).align,
         width: mediaBlock.attrsOf(node).width,
-        layout: blockWidthOf(node),
+        layout: blockWidth.widthOf(node),
         caption: inCaption || node.content.size > 0,
         inCaption,
       };
@@ -188,7 +188,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
       [run, view, pos],
     ),
     setWidth: useCallback((width: MediaWidth) => pos !== null && run(mediaBlock.setAttrs({ width, layout: null }, { pos })), [run, pos]),
-    setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(layout, pos)), [run, pos]),
+    setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(blockWidth.set(layout, pos)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
       if (block?.inCaption) selectBlock(view, pos);

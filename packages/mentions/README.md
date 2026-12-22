@@ -14,7 +14,7 @@ npm install @editor-components/mentions
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { insertMention } from "@editor-components/mentions";
+import { mentions as mentionCommands } from "@editor-components/mentions";
 import { mentions } from "@editor-components/mentions/react";
 
 const people: CompletionSource = (ctx) => {
@@ -25,7 +25,7 @@ const people: CompletionSource = (ctx) => {
     queryFrom: at.queryFrom,
     options: PEOPLE.map((person) => ({
       label: person.name,
-      apply: (view, _, from, to) => insertMention({ id: person.id, kind: "person", label: person.name }, { from, to })(view.state, view.dispatch),
+      apply: (view, _, from, to) => mentionCommands.insert({ id: person.id, kind: "person", label: person.name }, { from, to })(view.state, view.dispatch),
     })),
   };
 };
@@ -48,7 +48,7 @@ Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete
 
 ## Links
 
-A mention of a web page is a `mention` with `kind: "link"`, its address in `attrs.url` (and as its id), and the page's title as its label. Notion's paste menu makes one, and so does `mentions({ resolveLink })`: it adds "Mention" to the menu under a pasted link (`pasteLinkChoice` from `@editor-components/extensions/link`; the registry's `paste-menu` shows it).
+A mention of a web page is a `mention` with `kind: "link"`, its address in `attrs.url` (and as its id), and the page's title as its label. Notion's paste menu makes one, and so does `mentions({ resolveLink })`: it adds "Mention" to the menu under a pasted link (`link.pasteChoice` from `@editor-components/extensions/link`; the registry's `paste-menu` shows it).
 
 ```ts fragment
 mentions({
@@ -112,10 +112,10 @@ Typed words are English. A day past 9999, or a count that would reach one, isn't
 
 - `dateMentions.suggestions(query, { today?, locale? })` gives the days an `@` query may mean, as `{ label, date }`: those whose words it starts (`tom` is Tomorrow, `next f` next week's Friday), or the day it names; Today and Tomorrow while nothing is typed. Labels are the locale's, from `Intl`: "Tomorrow", "Friday, Dec 18", "Demain", "vendredi 18 déc.". The registry's `MentionMenu dates` lists them first, under "Date".
 - `dateMentions.formatRange(value, { today?, locale? })` is what `DateMentionView` shows, its two ends apart as `{ start, end }`, from `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`, so "Demain 15:00" in French. `dateMentions.label(value)` is the label it is in plain text and Markdown, always in English ("December 25, 2026"). `dateMentions.formatLong(date, { locale? })` writes a day out in the locale, as the picker does. `dateMentions.toISO(Date)` and `dateMentions.fromISO(iso)` convert, by the local calendar; `dateMentions.fromISO` is null for anything that isn't a day.
-- `dateMentions.attrsFor(value)` is a date mention's attributes, or null when `value` isn't a date. `dateMentions.insert(date, { range?, open? })` puts one in and, with `open`, opens its picker; `dateMentions.insertToday` puts today in with its picker open, as `/date` does. `dateValueOf(node)` reads one's `{ date, end, timeZone, format }`.
-- `dateMentions.setDate(value, pos?)` points the date mention at `pos` (by default the one the picker is open on, or the selected one) at another date, an ISO string or a `DateValue` whose fields left out are kept, or makes a picker's change, a `DateChange`; it doesn't apply to what isn't a date. The changes are `{ days: { from, to? } }` from the calendar, keeping times; `{ time, of? }`; `{ includeEnd }`; `{ includeTime }`; `{ format }`; `{ timeZone }`, which keeps what the clock reads there. `dateMentions.insertToday` opens the picker on today, and `dateMentions.openPickerAt(pos)` on the date mention at `pos`; `dateMentions.closePicker` and `datePickerOf(state)` (`{ pos, date, end, timeZone, format }` or null) are the picker's state, which `dateMentions()` keeps: it follows its mention through edits, another peer's too, even from a binding that writes a remote edit as one step over the whole document (y-prosemirror), and closes when the mention goes or the selection moves away from it here.
+- `dateMentions.attrsFor(value)` is a date mention's attributes, or null when `value` isn't a date. `dateMentions.insert(date, { range?, open? })` puts one in and, with `open`, opens its picker; `dateMentions.insertToday` puts today in with its picker open, as `/date` does. `dateMentions.dateOf(node)` reads one's `{ date, end, timeZone, format }`.
+- `dateMentions.setDate(value, pos?)` points the date mention at `pos` (by default the one the picker is open on, or the selected one) at another date, an ISO string or a `DateValue` whose fields left out are kept, or makes a picker's change, a `DateChange`; it doesn't apply to what isn't a date. The changes are `{ days: { from, to? } }` from the calendar, keeping times; `{ time, of? }`; `{ includeEnd }`; `{ includeTime }`; `{ format }`; `{ timeZone }`, which keeps what the clock reads there. `dateMentions.insertToday` opens the picker on today, and `dateMentions.openPickerAt(pos)` on the date mention at `pos`; `dateMentions.closePicker` and `dateMentions.pickerOf(state)` (`{ pos, date, end, timeZone, format }` or null) are the picker's state, which `dateMentions()` keeps: it follows its mention through edits, another peer's too, even from a binding that writes a remote edit as one step over the whole document (y-prosemirror), and closes when the mention goes or the selection moves away from it here.
 
-`dateMentions({ locale })` sets the locale dates are shown in, once, for the view, the `@` list and the picker; `mentionLocaleOf(state)` reads it, and without it they use the runtime's. In React, `useDatePicker()` gives `{ open, value, locale, setDate, change, close, anchor, popupProps, partProps }` to build a picker from, and throws without `dateMentions()`: `setDate` sets the date and closes, `change` makes a `DateChange` and keeps it open. Spread `popupProps` on the popup and `partProps` on any popup of its own (a select's list); focus leaving all of them and the text closes the picker. `DateMentionView` draws a date's chip as a button with `aria-haspopup="dialog"` and `aria-expanded`. Every date on the page reads today from one store, with one timer to midnight; on the server and while the page hydrates, where the reader's day isn't known, a date shows its label until the next render. The registry's `date-picker` is one, laid out as Notion's: the date written out with a time field while it has times, shadcn's Base UI Calendar (react-day-picker, picking a range while it has an end) with its weeks from the locale's first day, switches (Base UI's `Switch`) for End date and Include time, and selects (Base UI's `Select`) for the format and, with times, the time zone, all in a Base UI popover under the mention. Arrows move between days and Enter picks one; Tab goes through the rest; Escape gives focus back to the text. A day picked for a date with neither an end nor times closes it. The page editor has it, and the `date-picker` example shows it.
+`dateMentions({ locale })` sets the locale dates are shown in, once, for the view, the `@` list and the picker; `dateMentions.localeOf(state)` reads it, and without it they use the runtime's. In React, `useDatePicker()` gives `{ open, value, locale, setDate, change, close, anchor, popupProps, partProps }` to build a picker from, and throws without `dateMentions()`: `setDate` sets the date and closes, `change` makes a `DateChange` and keeps it open. Spread `popupProps` on the popup and `partProps` on any popup of its own (a select's list); focus leaving all of them and the text closes the picker. `DateMentionView` draws a date's chip as a button with `aria-haspopup="dialog"` and `aria-expanded`. Every date on the page reads today from one store, with one timer to midnight; on the server and while the page hydrates, where the reader's day isn't known, a date shows its label until the next render. The registry's `date-picker` is one, laid out as Notion's: the date written out with a time field while it has times, shadcn's Base UI Calendar (react-day-picker, picking a range while it has an end) with its weeks from the locale's first day, switches (Base UI's `Switch`) for End date and Include time, and selects (Base UI's `Select`) for the format and, with times, the time zone, all in a Base UI popover under the mention. Arrows move between days and Enter picks one; Tab goes through the rest; Escape gives focus back to the text. A day picked for a date with neither an end nor times closes it. The page editor has it, and the `date-picker` example shows it.
 
 Notion, measured on a scratch page, shows a date as "@Tomorrow" in the muted mention color at weight 400, its @ fainter, and the `notion.css` style does the same. Notion also writes "Next Friday" for a day in the coming week and "December 25, 2026" in full for the rest, where `DateMentionView` writes "Dec 18" and "Dec 25". Its picker's end date, time, format and time zone are here; these aren't:
 
@@ -124,8 +124,8 @@ Notion, measured on a scratch page, shows a date as "@Tomorrow" in the muted men
 
 ## Commands
 
-- `insertMention(attrs, range?)` puts a mention in, followed by a space. It replaces `range` if given (a completion's trigger and query), otherwise the selection.
-- `unmentionBackward` is what Backspace does after a mention with `backspace` set to `"text"`: the mention back to text, less its last character. Run autocomplete's `openCompletion` after it to open the list on the text.
+- `mentions.insert(attrs, range?)` puts a mention in, followed by a space. It replaces `range` if given (a completion's trigger and query), otherwise the selection.
+- `mentions.unmentionBackward` is what Backspace does after a mention with `backspace` set to `"text"`: the mention back to text, less its last character. Run autocomplete's `autocompletion.open` after it to open the list on the text.
 
 For an editor not built with `@editor-components/core`, `mentions.spec({ kinds, selectable })` is the `NodeSpec`.
 

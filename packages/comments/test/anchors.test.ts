@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { stateOf, type Tagged, tagged } from "@editor-components/test-utils";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { addComment, commentsOf, comments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const extension = union(basicSetup(), comments());
 const { doc, p } = tagged(extension);
@@ -11,7 +11,7 @@ const { doc, p } = tagged(extension);
 /** `doc` with a comment on its `<a>`–`<b>` text, after `edit`: where the comment is, against the tags of `result`. */
 function anchored(start: Tagged, edit: (state: EditorState) => Transaction, result: Tagged) {
   let state = stateOf(extension, start);
-  addComment("c")(state, (tr) => (state = state.apply(tr)));
+  comments.add("c")(state, (tr) => (state = state.apply(tr)));
   state = state.apply(edit(state));
   expect(state.doc.eq(result)).toBe(true);
   const [comment] = commentsOf(state).comments;

@@ -8,8 +8,8 @@ import { composer, type SentMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { markdownMarks } from "@editor-components/extensions/markdown-marks";
-import { editLink } from "@editor-components/link-popover";
-import { insertMention, mentions } from "@editor-components/mentions";
+import { linkPopover } from "@editor-components/link-popover";
+import { mentions } from "@editor-components/mentions";
 import { Editor, useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -95,7 +95,7 @@ const slashCommands =
     const options = COMMANDS.map((command) => ({
       ...command,
       apply: (view: EditorView, _: unknown, from: number, to: number) => {
-        if (command.skill) insertMention({ id: command.label, kind: "skill", label: command.label }, { from, to })(view.state, view.dispatch);
+        if (command.skill) mentions.insert({ id: command.label, kind: "skill", label: command.label }, { from, to })(view.state, view.dispatch);
         else {
           view.dispatch(view.state.tr.delete(from, to));
           onCommand(command);
@@ -185,7 +185,7 @@ const extension = union(
   composer.recallOnArrows(),
   // ⌘B, ⌘I and ⌘E do nothing, and ⌘K is the app's search: the box leaves them alone.
   Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true, "Mod-e": () => true })),
-  editLink.keys([]),
+  linkPopover.edit.keys([]),
   message(TEXT),
   // **bold** and *italic* show their asterisks while the caret is in them.
   markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),

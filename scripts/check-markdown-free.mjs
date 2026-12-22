@@ -20,7 +20,6 @@ const MEMBER = /^[a-zA-Z]+\.(markdown|views) = /m;
 const HELPERS = [
   ["@editor-components/extensions/color", "resolveColor"],
   ["@editor-components/extensions/toggle-list", "isFolded"],
-  ["@editor-components/mentions", "insertMention"],
 ];
 const PARSER = /node_modules\/(markdown-it|prosemirror-markdown)\//;
 const root = fileURLToPath(new URL("../packages/", import.meta.url));

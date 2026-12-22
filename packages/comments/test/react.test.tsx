@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { addComment, comments } from "../src";
+import { comments } from "../src";
 import { type UseComments, useComments } from "../src/react";
 
 afterEach(cleanup);
@@ -34,7 +34,7 @@ test("useComments lists anchors with boxes and the active one", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void addComment("a", { from: 7, to: 12 })(view.state, view.dispatch));
+  await act(async () => void comments.add("a", { from: 7, to: 12 })(view.state, view.dispatch));
   expect(screen.getByRole("listitem").textContent).toBe("a");
   expect(hook.comments[0]!.anchor?.contextElement).toBe(view.dom);
 

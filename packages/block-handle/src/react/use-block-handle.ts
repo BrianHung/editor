@@ -1,8 +1,8 @@
-import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenuAtPointer } from "@editor-components/block-handle";
+import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { Command } from "@editor-components/core";
 import { editorError, isDOMElement, isDOMNode } from "@editor-components/core/internal";
 
-import { type BlockRange, blockRangeAt, blockRangeOf, blockActions } from "@editor-components/extensions/block-actions";
+import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -45,14 +45,14 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
 }
 
 /** Blocks selected whole (a block selection, a selected node): the handle of any of them is for all of them. */
-const wholeOf = (state: EditorState) => (state.selection instanceof TextSelection ? null : blockRangeOf(state));
+const wholeOf = (state: EditorState) => (state.selection instanceof TextSelection ? null : blockActions.rangeOf(state));
 /** Whether two ranges cover the same blocks at the same places, whatever their text now holds. */
 const sameRange = (a: BlockRange | null, b: BlockRange | null) =>
   a?.from === b?.from && a?.to === b?.to && a?.startIndex === b?.startIndex && a?.endIndex === b?.endIndex;
 
 /** The handle's blocks at `pos`: the block there, or all the blocks selected whole (`whole`) when it is one of them. */
 function blockFor(state: EditorState, pos: number, whole = wholeOf(state)): BlockRange | null {
-  const one = blockRangeAt(state, pos);
+  const one = blockActions.rangeAt(state, pos);
   return one && whole && whole.from <= one.from && one.to <= whole.to ? whole : one;
 }
 
@@ -83,7 +83,7 @@ export interface UseBlockHandle {
    * the menu acts on the selection, in one transaction.
    */
   setMenuOpen: (open: boolean) => void;
-  /** The menu was opened from the keyboard (`openBlockMenu`): put focus back in the text when it closes. */
+  /** The menu was opened from the keyboard (`blockHandle.openMenu`): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu and a drag act on the selection. Returns whether it could. */
   select: () => boolean;
@@ -108,7 +108,7 @@ export function useBlockHandle(): UseBlockHandle {
   const view = useEditorView();
   const editable = useEditable();
   // The hovered block is kept outside the state, so a pointer crossing blocks renders this alone.
-  const hover = view ? blockHoverOf(view) : null;
+  const hover = view ? blockHandle.hoverOf(view) : null;
   const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
   const { menu, dragging } = useEditorState((state) => {
     const value = blockHandleOf(state);
@@ -117,7 +117,7 @@ export function useBlockHandle(): UseBlockHandle {
   }, shallowEqual);
   const menuOpen = menu !== null;
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
-  const pos = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : hovered));
+  const pos = useEditorState((state) => (menuOpen ? (blockActions.rangeOf(state)?.from ?? null) : hovered));
   // The handle's blocks, a new value only when they move or become others, not on each keystroke in them.
   const block = useEditorState((state) => (pos !== null && pos < state.doc.content.size ? blockFor(state, pos) : null), sameRange);
   // Text selected in its block has the formatting toolbar over it: the handle steps aside until it is a cursor again.
@@ -129,7 +129,11 @@ export function useBlockHandle(): UseBlockHandle {
   const setMenuOpen = useCallback(
     (open: boolean) => {
       if (!view) return;
-      const command = !open ? closeBlockMenu : block ? Command.sequence(selectHandleBlock(block), openBlockMenuAtPointer) : openBlockMenuAtPointer;
+      const command = !open
+        ? blockHandle.closeMenu
+        : block
+          ? Command.sequence(selectHandleBlock(block), blockHandle.openMenuAtPointer)
+          : blockHandle.openMenuAtPointer;
       command(view.state, view.dispatch);
     },
     [view, block],
@@ -140,7 +144,7 @@ export function useBlockHandle(): UseBlockHandle {
   const onDragStart = useCallback(
     (e: DragEvent<HTMLElement>) => {
       if (!view || !block || !selectHandleBlock(block)(view.state, view.dispatch)) return e.preventDefault();
-      dragBlock(view, e.dataTransfer, blockFor(view.state, block.from) ?? block);
+      blockHandle.drag(view, e.dataTransfer, blockFor(view.state, block.from) ?? block);
     },
     [view, block],
   );
@@ -152,7 +156,7 @@ export function useBlockHandle(): UseBlockHandle {
     (e: { relatedTarget: EventTarget | null; buttons: number }) => {
       const to = e.relatedTarget;
       if (!view || view.isDestroyed || e.buttons || isPart(to) || (isDOMNode(to) && view.dom.contains(to))) return;
-      if (!blockHandleOf(view.state)?.menu) hideBlockHandle(view);
+      if (!blockHandleOf(view.state)?.menu) blockHandle.hide(view);
     },
     [view],
   );

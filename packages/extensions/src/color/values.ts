@@ -74,17 +74,11 @@ export interface PaletteEntry {
 /** Named colors, in the order a menu lists them: `{ red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } }`. */
 export type Palette = Readonly<Record<string, PaletteEntry>>;
 
-/** A palette entry's label: its own, or its name capitalized. */
 export const paletteLabel = (palette: Palette, name: string) =>
   (Object.hasOwn(palette, name) ? palette[name]?.label : undefined) ?? name.charAt(0).toUpperCase() + name.slice(1);
 
 const cssValue = (value: PaletteValue) => (typeof value === "string" ? value : `light-dark(${value.light}, ${value.dark})`);
 
-/**
- * A palette as CSS: `--editor-color-<name>` and `--editor-background-<name>` on `selector` (default
- * `:where(:root)`), each `light-dark()` where it has two, so the `color-scheme` of where it is drawn
- * picks one. Put it in a `<style>`, or a stylesheet at build time.
- */
 export function paletteCSS(palette: Palette, selector = ":where(:root)"): string {
   const lines: string[] = [];
   for (const [name, entry] of Object.entries(palette)) {
@@ -146,10 +140,6 @@ const GRAY = 0.12;
  */
 const GRAY_TEXT = 0.15;
 
-/**
- * Pasted colors as the nearest of `palette`'s names by hue, dropping what reads as no color and any
- * hue further than `maxHueDistance` degrees (40) from every entry's.
- */
 export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number | undefined } = {}): PastedColor {
   const entries = (kind: ColorKind) =>
     Object.entries(palette).flatMap(([name, entry]) => {

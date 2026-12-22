@@ -1,12 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
 import { EmojiRecord, EmojiStore } from "@emoji-components/core";
 import { Completion } from "@editor-components/autocomplete";
-declare const insertEmoji: (emoji: string, range?: {
-    from: number;
-    to: number;
-}) => Command;
 interface EmojiMatch {
     emoji: string;
     unified: string;
@@ -36,7 +31,13 @@ interface EmojiOptions {
     lazy?: boolean | undefined;
 }
 declare function emoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension;
-export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRank, emoji, emojiCompletions, insertEmoji };
+declare namespace emoji {
+    var insert: (emoji: string, range?: {
+        from: number;
+        to: number;
+    }) => _editor_components_core.Command;
+}
+export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRank, emoji, emojiCompletions };
 
 // ./react
 import { EmojiCompletionsOptions } from "@editor-components/emoji";

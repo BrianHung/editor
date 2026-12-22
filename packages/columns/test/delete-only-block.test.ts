@@ -1,14 +1,14 @@
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { BlockSelection, blockSelection } from "@editor-components/block-selection";
-import { deleteBlock } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { columns } from "../src";
 
 // The README says a column whose last block moves out goes, and a row of one column gives way to its
-// blocks. Deleting that block (the block menu's Delete, `deleteBlock`; a block selection's Backspace
+// blocks. Deleting that block (the block menu's Delete, `blockActions.remove`; a block selection's Backspace
 // goes the same way) leaves the column standing, empty, instead: `tr.delete` refills the isolating
 // column with an empty paragraph, so `repairRows` never sees a row of one column.
 test("deleting a column's only block removes the column", () => {
@@ -22,7 +22,7 @@ test("deleting a column's only block removes the column", () => {
     if (n.isText && n.text === "a") a = pos;
   });
   ed.view.dispatch(ed.view.state.tr.setSelection(TextSelection.create(ed.view.state.doc, a)));
-  expect(ed.run(deleteBlock)).toBe(true);
+  expect(ed.run(blockActions.remove)).toBe(true);
   expect(ed.doc()).toBe('doc(paragraph("b"), paragraph("c"))');
   ed.destroy();
 });

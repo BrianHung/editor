@@ -2,7 +2,7 @@
 
 import { Select } from "@base-ui/react/select";
 import { Switch } from "@base-ui/react/switch";
-import { type DateFormat, datePickerOf, dateMentions } from "@editor-components/mentions/dates";
+import { type DateFormat, dateMentions } from "@editor-components/mentions/dates";
 import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/react";
 import { type Say, useEditorState, usePhrase, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useId, useMemo } from "react";
@@ -238,7 +238,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
 function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: DayAndTime; end: DayAndTime | null }) {
   const { locale, setDate, change } = picker;
   // Which mention it is open on: its calendar is drawn afresh, on its month, for each.
-  const pos = useEditorState((state) => datePickerOf(state)?.pos ?? null);
+  const pos = useEditorState((state) => dateMentions.pickerOf(state)?.pos ?? null);
   const from = dateMentions.fromISO(start.day) || undefined;
   const to = (end && dateMentions.fromISO(end.day)) || undefined;
   const pickDay = (day: Date | undefined) => {

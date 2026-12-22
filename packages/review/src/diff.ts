@@ -20,7 +20,7 @@ export interface TextChange {
 /** One block added, removed or edited between two documents. */
 export interface ReviewChange {
   /**
-   * Names the change among the review's others, for `acceptChange(id)` and the like. Made from the
+   * Names the change among the review's others, for `review.accept(id)` and the like. Made from the
    * block's `id` attribute when the documents have one, it stays the same while that block is
    * changed. Otherwise it is made from the block's index: a removed block's in the base, an added
    * block's in the document, a changed block's in both. It holds only while those do: a block before

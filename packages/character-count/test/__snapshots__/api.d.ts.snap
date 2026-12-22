@@ -6,10 +6,6 @@ interface CharacterCount {
     characters: number;
     words: number;
 }
-declare function countText(doc: Node, range?: {
-    from: number;
-    to: number;
-}): CharacterCount;
 declare function selectionCountOf(state: EditorState): CharacterCount;
 interface CharacterCountOptions {
     maxCharacters?: number | undefined;
@@ -23,9 +19,13 @@ interface CharacterCountState extends CharacterCount {
 declare function characterCountOf(state: EditorState): CharacterCountState;
 declare function characterCount(options?: CharacterCountOptions): Extension;
 declare namespace characterCount {
-    var countText: typeof countText;
+    var countText: (doc: Node, range?: {
+        from: number;
+        to: number;
+    }) => CharacterCount;
+    var selectionOf: typeof selectionCountOf;
 }
-export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCount, characterCountOf, countText, selectionCountOf };
+export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCount, characterCountOf };
 
 // ./react
 import { CharacterCountState } from "@editor-components/character-count";

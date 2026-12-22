@@ -1,4 +1,4 @@
-import { blockRangeAt, blockRangeOf, blockActions } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { isFolded } from "@editor-components/extensions/toggle-list";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -8,7 +8,7 @@ import { BlockSelection, isBlockSelection } from "./selection";
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
 export const selectBlockAtCursor: Command = (state, dispatch) => {
   if (isBlockSelection(state.selection)) return false;
-  const range = blockRangeOf(state);
+  const range = blockActions.rangeOf(state);
   if (!range) return false;
   dispatch?.(state.tr.setSelection(BlockSelection.fromRange(state.doc, range)));
   return true;
@@ -53,7 +53,7 @@ function beside(doc: Node, pos: number, dir: -1 | 1): number | null {
 }
 
 /** The block at `pos` as a person sees it, where it starts: an item's first paragraph stands for the item. */
-const blockAt = (state: EditorState, pos: number) => blockRangeAt(state, pos)?.from ?? pos;
+const blockAt = (state: EditorState, pos: number) => blockActions.rangeAt(state, pos)?.from ?? pos;
 
 /** The start of the ancestor of the block at `pos` that is a child of the node at `depth`. */
 const ancestorAt = (doc: Node, pos: number, depth: number) => {
@@ -146,7 +146,7 @@ export const extendBlockSelection =
 
 /**
  * Select the one block above (-1) or below (1) the selected ones, as ↑ and ↓ do. Up from an item's
- * child is the item, its title and children, as `blockRangeOf` reads a title.
+ * child is the item, its title and children, as `blockActions.rangeOf` reads a title.
  */
 export const moveBlockSelection =
   (dir: -1 | 1): Command =>
@@ -240,7 +240,7 @@ export const keepBlockSelection =
         const [$from, $to] = [tr.doc.resolve(from), tr.doc.resolve(to)];
         // The blocks the text between the ends stands for, as a list made around them; where a table
         // or a leaf at an end leaves no such range, the blocks between the ends as they are.
-        const range = blockRangeOf(state, TextSelection.between($from, $to));
+        const range = blockActions.rangeOf(state, TextSelection.between($from, $to));
         const selection = range ? BlockSelection.fromRange(tr.doc, range) : BlockSelection.between($from, $to);
         dispatch(selection ? tr.setSelection(selection) : tr);
       },

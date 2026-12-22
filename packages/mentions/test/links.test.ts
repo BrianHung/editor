@@ -2,7 +2,7 @@ import { createState, Effect, htmlOf, textOf, union } from "@editor-components/c
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
-import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -59,8 +59,8 @@ test("resolveLink offers Mention: a chip that fills its title", async () => {
   const { view, select, run, doc, press } = page(resolveLink);
   select(4);
   paste(view, URL);
-  expect(pasteLinkChoicesOf(view.state)).toEqual(["mention", "link"]);
-  run(pasteLinkAs("mention"));
+  expect(link.pasteChoicesOf(view.state)).toEqual(["mention", "link"]);
+  run(link.pasteAs("mention"));
   expect(mention(view)).toMatchObject({ id: URL, kind: "link", label: "", url: URL });
   // The cursor is after it; until the title comes it reads as its address.
   expect(view.state.selection.from).toBe(5);
@@ -88,7 +88,7 @@ test("failed lookups show the address; only https icons kept", async () => {
   const mentionOf = (url: string) => {
     select(view.state.doc.firstChild?.content.size ?? 0);
     paste(view, url);
-    run(pasteLinkAs("mention"));
+    run(link.pasteAs("mention"));
   };
   mentionOf(URL);
   fail(URL);
@@ -112,14 +112,14 @@ test("resolveLink may answer at once; without it no mention", async () => {
   const { view, select, run } = page(() => ({ title: "Docs" }));
   select(4);
   paste(view, URL);
-  run(pasteLinkAs("mention"));
+  run(link.pasteAs("mention"));
   await settled();
   expect(mention(view)?.label).toBe("Docs");
 
   current = setup(union(basicSetup(), mentions()), "<p>See</p>");
   current.select(4);
   paste(current.view, URL);
-  expect(pasteLinkChoicesOf(current.view.state)).toEqual([]);
+  expect(link.pasteChoicesOf(current.view.state)).toEqual([]);
 });
 
 test("a page mention's attributes and host while waiting", () => {

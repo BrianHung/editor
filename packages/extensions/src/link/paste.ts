@@ -70,27 +70,14 @@ const pastedLinks = new Plugin<PastedLink | null>({
   },
 });
 
-/**
- * What a pasted link can become: each choice an extension offers (`pasteLinkChoices.of(choice)`;
- * `mentions({ resolveLink })` offers `"mention"`, `embed()` `"bookmark"` and `"embed"`).
- * An editor with any choice has the paste menu's plugin: a web address pasted over no selection goes
- * in as a link, and `pastedLinkOf` keeps it until anything else changes. Over selected text, the
- * link mark links the text instead.
- */
 export const pasteLinkChoice = Facet.define<PasteLinkChoice>({
   name: "pasteLinkChoices",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
   enables: Prec.low(plugins.of(pastedLinks)),
 });
 
-/** The link just pasted over no selection, until anything else changes; null when there is none. */
 export const pastedLinkOf = (state: EditorState): PastedLink | null => key.getState(state) ?? null;
 
-/**
- * What the pasted link can become now, in the order its extensions were given, then `"link"`, which
- * keeps it as it is: `["mention", "bookmark", "embed", "link"]`. Empty when nothing was just pasted, or
- * nothing but a link can be made of it.
- */
 export function pasteLinkChoicesOf(state: EditorState): string[] {
   const link = pastedLinkOf(state);
   if (!link) return [];
@@ -98,10 +85,6 @@ export function pasteLinkChoicesOf(state: EditorState): string[] {
   return kinds.length ? [...new Set([...kinds, "link"])] : [];
 }
 
-/**
- * Turn the link just pasted (`pastedLinkOf`, or `link`) into what a choice makes of it, as an undo
- * step of its own, so undo gives the link back; `"link"` keeps it, and puts the cursor after it.
- */
 export const pasteLinkAs =
   (kind: string, link?: PastedLink): Command =>
   (state, dispatch) => {

@@ -1,4 +1,4 @@
-import { addComment, comments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
 import { useState } from "react";
 import { page, PageEditor } from "@/components/page-editor";
@@ -28,7 +28,7 @@ const extension = union(page({ embeds: { providers } }), comments());
 
 export function PageEditorDemo() {
   // Comment, in the toolbar and each block's menu, opens a box under the text; sending hands you
-  // the comment with the text still selected, anchored here to it with `addComment`, which keeps the
+  // the comment with the text still selected, anchored here to it with `comments.add`, which keeps the
   // text highlighted through every edit. Your app keeps the thread under the same id.
   const [comment, setComment] = useState<string | null>(null);
   const [count, setCount] = useState(0);
@@ -41,7 +41,7 @@ export function PageEditorDemo() {
         onCommentSend={(view, { text }) => {
           const { from, to } = view.state.selection;
           setComment(`Comment on “${view.state.doc.textBetween(from, to, " ")}”: ${text}`);
-          addComment(crypto.randomUUID())(view.state, view.dispatch);
+          comments.add(crypto.randomUUID())(view.state, view.dispatch);
           setCount((n) => n + 1);
         }}
         defaultContent="<h2>Launch plan</h2><p>Type <code>/</code> for blocks, or select text for the toolbar.</p><ul><li><p>Write the announcement</p></li><li><p>Record the demo</p></li></ul><p></p>"

@@ -72,14 +72,14 @@ import { ColorMenu } from "@/components/ui/color-menu";
 `ColorItems` are the menu's items alone, for a menu or submenu of your own:
 
 ```tsx
-import { recentColorsOf, rememberColor, setBackground, setColor } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { useEditorState } from "@editor-components/react";
 import { ColorItems, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 
 function MyColorMenu() {
   const { text, background } = useSelectionColors();
-  const recent = useEditorState(recentColorsOf);
+  const recent = useEditorState(color.recentOf);
   return (
     <EditorMenu>
       <EditorMenuTrigger>Color</EditorMenuTrigger>
@@ -89,10 +89,10 @@ function MyColorMenu() {
           background={background}
           recent={recent}
           onText={(color) => {
-            rememberColor({ kind: "color", color })(view.state, view.dispatch);
-            setColor(color)(view.state, view.dispatch);
+            color.remember({ kind: "color", color })(view.state, view.dispatch);
+            color.set(color)(view.state, view.dispatch);
           }}
-          onBackground={(color) => setBackground(color)(view.state, view.dispatch)}
+          onBackground={(color) => color.setBackground(color)(view.state, view.dispatch)}
         />
       </EditorMenuContent>
     </EditorMenu>
@@ -100,7 +100,7 @@ function MyColorMenu() {
 }
 ```
 
-The colors picked lately are the editor's own state: `rememberColor` from `@editor-components/extensions/color` notes a pick for "Last used", and `recentColorsOf(state)` reads them. `ColorSwatch` draws one color as a letter over its background.
+The colors picked lately are the editor's own state: `color.remember` from `@editor-components/extensions/color` notes a pick for "Last used", and `color.recentOf(state)` reads them. `ColorSwatch` draws one color as a letter over its background.
 
 ## API Reference
 

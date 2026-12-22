@@ -17,6 +17,11 @@ import {
   tableOfContentsAttrsOf,
   tableOfContentsSpec,
   insertTableOfContents,
+  headingPosOf,
+  headingsOf,
+  isHeading,
+  scrollToHeading,
+  setTableOfContentsColor,
 } from "./headings";
 
 const sameHeading = (a: Heading, b: Heading) => a.id === b.id && a.level === b.level && a.text === b.text;
@@ -112,7 +117,7 @@ const targetPlugin = new Plugin<Target | null>({
 
 /**
  * A table of contents: the `table_of_contents` block, the headings kept in plugin state
- * (`headingsOf`), and the mark on the heading `scrollToHeading` went to.
+ * (`tableOfContents.headingsOf`), and the mark on the heading `tableOfContents.scrollTo` went to.
  */
 export function tableOfContents() {
   return union(
@@ -150,3 +155,41 @@ tableOfContents.attrsOf = tableOfContentsAttrsOf;
  * (`tableOfContents()` from `@editor-components/toc/react`) fills it in.
  */
 tableOfContents.spec = tableOfContentsSpec;
+
+/** The position before `heading` in `state`, or null when it isn't one of `tableOfContents.headingsOf(state)`. */
+tableOfContents.headingPosOf = headingPosOf;
+
+/**
+ * The headings in a state, in order: `[{ id, level, text }]`, leaving out those with no words. With
+ * `tableOfContents()` they are kept as the document changes, and an edit that changes none of
+ * them, typing above one included, keeps the same array, so a view that draws them doesn't redraw.
+ * Without it they are read once per document asked about.
+ */
+tableOfContents.headingsOf = headingsOf;
+
+/**
+ * Put a table of contents in place of the empty line the cursor is on, or after the block it is in
+ * or has selected (or the empty line, where it can't give way: a list item's first), and the cursor
+ * in the line after it (a new one, if none follows).
+ */
+tableOfContents.insert = insertTableOfContents;
+
+/**
+ * Whether a node type is a heading: it has a `level` attribute, and is `heading` or in the `heading`
+ * group. Put a heading of your own (one that holds blocks, say) in that group to have it listed.
+ */
+tableOfContents.isHeading = isHeading;
+
+/**
+ * Go to a heading, one of `tableOfContents.headingsOf(state)` or the heading with that id: the cursor at its start,
+ * and the view scrolled so it lands its `scroll-margin-top` below the top of the box it scrolls in,
+ * the page around that box staying put. It is marked with `[data-toc-target]` until the next edit or
+ * selection. The view scrolls only with the cursor in it, so focus it first, as a link to it does.
+ */
+tableOfContents.scrollTo = scrollToHeading;
+
+/**
+ * Give the table of contents at `pos`, or the selected one, a text color: a palette's name or a CSS
+ * color, or null for the default. Fails when it has that color.
+ */
+tableOfContents.setColor = setTableOfContentsColor;

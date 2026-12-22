@@ -22,14 +22,14 @@ Pasting with ⌘⇧V pastes plain text. A table cell with several paragraphs kee
 
 ## Colors
 
-Pasted colors are dropped by default, since a document stores colors by palette name. To keep them, `matchPalette` maps each to the nearest of your palette's colors, and drops black and white text, white backgrounds and hues far from all of them:
+Pasted colors are dropped by default, since a document stores colors by palette name. To keep them, `color.matchPalette` maps each to the nearest of your palette's colors, and drops black and white text, white backgrounds and hues far from all of them:
 
 ```ts title="editor.ts"
-import { matchPalette, color } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { palette } from "@/components/ui/color-palette";
 
 // In your copy of basicSetup's features, in place of color():
-color({ paste: matchPalette(palette) });
+color({ paste: color.matchPalette(palette) });
 ```
 
 ## Copying out

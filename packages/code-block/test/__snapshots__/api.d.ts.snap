@@ -1,15 +1,10 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command, Extension } from "@editor-components/core";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
 import { Node, Attrs } from "prosemirror-model";
-declare const setCodeCaption: (caption: string | null, pos?: number) => Command;
-declare const setCodeBlock: Command.Named;
-declare const setCodeLanguage: (language: string, pos?: number) => Command;
-declare const indentCodeLines: (unit: string) => Command;
-declare const setCodeWrap: (wrap: boolean, pos?: number) => Command;
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 interface CodeLanguage {
     id: string;
     label: string;
@@ -69,9 +64,14 @@ declare namespace codeBlock {
     export var openLanguageMenu: prosemirror_state.Command;
     export var openLanguageMenuAt: (pos: number) => Command;
     export var closeLanguageMenu: prosemirror_state.Command;
+    export var indentLines: (unit: string) => Command;
+    export var set: Command.Named;
+    export var setCaption: (caption: string | null, pos?: number) => Command;
+    export var setLanguage: (language: string, pos?: number) => Command;
+    export var setWrap: (wrap: boolean, pos?: number) => Command;
     export { _a as delete };
 }
-export { type CodeBlockOptions, type CodeLanguage, codeBlock, indentCodeLines, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap };
+export { type CodeBlockOptions, type CodeLanguage, codeBlock };
 
 // ./react
 import { Node } from "prosemirror-model";

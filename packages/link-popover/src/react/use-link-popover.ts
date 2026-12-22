@@ -1,8 +1,8 @@
 import { indent, Prec } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 
-import { linkAt, link } from "@editor-components/extensions/link";
-import { linkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { link } from "@editor-components/extensions/link";
+import { linkPopover, linkPopoverOf } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, type RefObject, useCallback, useMemo, useRef, useState } from "react";
@@ -21,7 +21,7 @@ import {
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
 export interface UseLinkPopover {
-  /** Whether the popover shows: never while a toolbar holds the link's field (`linkEditorHost`). */
+  /** Whether the popover shows: never while a toolbar holds the link's field (`linkPopover.editorHost`). */
   open: boolean;
   /**
    * `"view"` while the cursor rests in a link: focus stays in the text, and Tab moves it into the
@@ -67,18 +67,18 @@ export interface UseLinkPopover {
 const select = (state: EditorState) => {
   const popover = linkPopoverOf(state);
   if (!popover) throw editorError("link-popover/missing-extension", "useLinkPopover needs linkPopover() in the editor's extension.");
-  const link = linkAt(state);
+  const found = link.at(state);
   const { from, to, empty } = state.selection;
   return {
     ...popover,
     shows: !!linkPopoverTarget(state),
-    inToolbar: linkEditorOf(state) === "toolbar",
+    inToolbar: linkPopover.editorOf(state) === "toolbar",
     empty,
     from,
     to,
-    linkFrom: link?.from ?? -1,
-    linkTo: link?.to ?? -1,
-    linkHref: link?.href ?? null,
+    linkFrom: found?.from ?? -1,
+    linkTo: found?.to ?? -1,
+    linkHref: found?.href ?? null,
   };
 };
 
@@ -199,7 +199,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
       if (!view) return false;
       const value = picked ?? draft;
       if (!value.trim()) {
-        if (linkAt(view.state)) remove();
+        if (link.at(view.state)) remove();
         else close();
         return true;
       }
@@ -216,7 +216,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
   );
 
   const edit = useCallback(() => {
-    if (view) openLinkEditor(view.state, view.dispatch);
+    if (view) linkPopover.openEditor(view.state, view.dispatch);
   }, [view]);
 
   return { close, remove, submit, edit };

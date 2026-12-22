@@ -1,6 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
 import { editorError } from "@editor-components/core/internal";
-import { attachmentsOf, type ComposerHandlers, composerOf, composer, composerConfig } from "@editor-components/composer";
+import { type ComposerHandlers, composerOf, composer, composerConfig } from "@editor-components/composer";
 import { rootSettings } from "#internal";
 import {
   defaultAction,
@@ -137,7 +137,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const pending = useEditorState(composer.isSending);
   const refused = useEditorState((state) => composer.refusalOf(state) !== null);
   const disabled = !useEditable();
-  const files = useEditorState((state) => attachmentsOf(state).length);
+  const files = useEditorState((state) => composer.attachmentsOf(state).length);
   const [expanded, setExpanded] = useState(false);
   // Emptied, by a send or by hand, the box goes back to its size: on becoming empty, so an empty box can still expand.
   const [wasEmpty, setWasEmpty] = useState(empty);
@@ -205,7 +205,7 @@ export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(f
 
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing. It runs
- * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
+ * `composer.send`, as the send key does, so the command's handlers apply to it too. Disabled while there
  * is nothing to send or a send is pending (`data-pending`). A message one of the `composer.sendRule` holds back
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
  * Pressing it leaves focus in the text.

@@ -15,11 +15,11 @@ description: Comment anchors, ranges of text that follow every edit, and a hook 
 
 ## Usage
 
-`comments` keeps the anchors, `addComment(id)` anchors a comment to the selection, and `useComments()` reads them, each with an `anchor` to place its thread by. The threads, and where they're stored, are your app's:
+`comments` keeps the anchors, `comments.add(id)` anchors a comment to the selection, and `useComments()` reads them, each with an `anchor` to place its thread by. The threads, and where they're stored, are your app's:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
-import { addComment, comments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
@@ -29,7 +29,7 @@ const extension = union(basicSetup(), comments({ onChange: (anchors) => save(anc
 
 function CommentButton() {
   const run = useCommand();
-  return <button onClick={() => run(addComment(crypto.randomUUID()))}>Comment</button>;
+  return <button onClick={() => run(comments.add(crypto.randomUUID()))}>Comment</button>;
 }
 
 function ActiveThread() {
@@ -57,14 +57,14 @@ export function Page() {
 }
 ```
 
-Load the anchors your app has with `setComments(anchors)`. `useCommandEffect` inside `Editor.Root` runs it once the editor is ready, and again when the anchors change in storage:
+Load the anchors your app has with `comments.set(anchors)`. `useCommandEffect` inside `Editor.Root` runs it once the editor is ready, and again when the anchors change in storage:
 
 ```tsx
-import { type CommentAnchor, setComments } from "@editor-components/comments";
+import { type CommentAnchor, comments } from "@editor-components/comments";
 import { useCommandEffect } from "@editor-components/react";
 
 function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
-  useCommandEffect(() => setComments(anchors), [anchors]);
+  useCommandEffect(() => comments.set(anchors), [anchors]);
   return null;
 }
 ```
@@ -81,10 +81,10 @@ When its text is deleted, the anchor collapses to where the text was and is repo
 
 ### Storing comments
 
-`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `addComment` and `removeComment`. Another peer's edit moves the anchors here too but isn't reported, so with several peers each change is written once, by the peer that made it.
+`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `comments.add` and `comments.remove`. Another peer's edit moves the anchors here too but isn't reported, so with several peers each change is written once, by the peer that made it.
 
-- **A document you save whole**, such as JSON on a server: store what `onChange` reports, and load it with `setComments`.
-- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors, which follow concurrent edits by themselves. When the document or the threads change, resolve the cursors to positions and call `setComments`. Leave `onChange` out.
+- **A document you save whole**, such as JSON on a server: store what `onChange` reports, and load it with `comments.set`.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors, which follow concurrent edits by themselves. When the document or the threads change, resolve the cursors to positions and call `comments.set`. Leave `onChange` out.
 
 ### Styling
 
@@ -106,15 +106,15 @@ The styles color both with tokens, so a [theme](/docs/theming/) can change them:
 
 | Command | Does |
 |---|---|
-| `addComment(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
-| `removeComment(id)` | Removes an anchor. |
-| `setComments(anchors)` | Replaces every anchor with your app's. |
-| `setActiveComment(id \| null)` | Makes a comment active, or none. |
+| `comments.add(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
+| `comments.remove(id)` | Removes an anchor. |
+| `comments.set(anchors)` | Replaces every anchor with your app's. |
+| `comments.setActive(id \| null)` | Makes a comment active, or none. |
 
 | Helper | Returns |
 |---|---|
 | `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
-| `commentsAt(state, pos)` | The comments whose text covers `pos`. |
+| `comments.at(state, pos)` | The comments whose text covers `pos`. |
 
 `useComments()` returns `comments`, each with an `anchor` for a popover or a margin (`anchor?.getBoundingClientRect().top`), `active`, `setActive(id | null)` and `remove(id)`. It re-renders only when an anchor moves or the active comment changes.
 

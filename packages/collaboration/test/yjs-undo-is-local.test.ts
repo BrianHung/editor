@@ -4,7 +4,7 @@ import { isUndoRedo } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
-import { addComment, type CommentRange, comments } from "@editor-components/comments";
+import { type CommentRange, comments } from "@editor-components/comments";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -22,7 +22,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 // y-prosemirror dispatches this person's own Yjs undo that way too (`isUndoRedoOperation`). So
 // ⌘Z after deleting commented text puts the anchor back here, but `onChange` (which never reports
 // a remote edit) isn't called: the app keeps the orphaned anchor it was told of, and the comment
-// is lost the next time it loads the anchors (`setComments`), here and for every other peer.
+// is lost the next time it loads the anchors (`comments.set`), here and for every other peer.
 test("Yjs undo of own delete is local and reported", async () => {
   // Yjs's undo of this person's own delete is this person's edit: onChange reports the comment put back
   const doc = new Y.Doc();
@@ -52,7 +52,7 @@ test("Yjs undo of own delete is local and reported", async () => {
   });
   views.push(view);
   await settle();
-  addComment("c", { from: 7, to: 12 })(view.state, view.dispatch);
+  comments.add("c", { from: 7, to: 12 })(view.state, view.dispatch);
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 7, 12)).deleteSelection());
   await settle();
   expect(reported.at(-1)?.[0]?.orphaned).toBe(true);

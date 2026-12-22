@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { type Command, deleteBackward, deleteForward, enter, indent, outdent, undo } from "@editor-components/core";
-import { moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -96,8 +96,8 @@ const COMMANDS: [string, Command][] = [
   ["Delete", deleteForward],
   ["Tab", indent],
   ["Shift-Tab", outdent],
-  ["move up", moveBlockUp],
-  ["move down", moveBlockDown],
+  ["move up", blockActions.moveUp],
+  ["move down", blockActions.moveDown],
 ];
 
 /** Actions: `edit` (a cursor or range, then a key's command), `paste` (a copied range at a cursor), `fold`, `undo`. */

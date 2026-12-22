@@ -6,8 +6,7 @@ import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 import { markdownRules } from "@editor-components/markdown/rules";
 
-/** Insert a horizontal rule at the selection. */
-export const insertHorizontalRule: Command = insertNode("horizontal_rule");
+const insertHorizontalRule: Command = insertNode("horizontal_rule");
 
 // One object for every call, so adding the feature twice adds one spec.
 const horizontalRuleSpecs = { horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } } satisfies Record<string, NodeSpec>;
@@ -58,3 +57,6 @@ horizontalRule.markdown = markdownRules.of({
   },
   tokens: { hr: { node: "horizontal_rule" } },
 });
+
+/** Insert a horizontal rule at the selection. */
+horizontalRule.insert = insertHorizontalRule;

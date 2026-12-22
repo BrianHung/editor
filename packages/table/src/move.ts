@@ -29,7 +29,7 @@ function block(map: TableMap, axis: TableAxis, index: number): { start: number; 
 }
 
 /**
- * Where moving line `index` of `table` to `to` lands, as `moveTableLine` moves it: the lines that
+ * Where moving line `index` of `table` to `to` lands, as `table.moveLine` moves it: the lines that
  * move (`moving`, merged cells' lines with it) and the edge between lines they go before (`at`).
  * Null when it doesn't move: `to` is among the moving lines, out of the table, or before a header.
  */
@@ -88,17 +88,6 @@ function lineMoves(table: Node, tableStart: number, axis: TableAxis, { start, en
   return moves;
 }
 
-/**
- * Move a row or column of the table at `tablePos` so it is at `to`: after the line there when it
- * moves down (or right), before it when it moves up (or left). Merged cells move whole: a line a
- * merged cell spans moves with the lines it spans, and goes past the lines `to` is merged with. A
- * header row (or column) stays first: it doesn't move, and nothing moves before it.
- *
- * The lines are deleted and inserted again, steps that map, as prosemirror-tables' own `addRow` and
- * `removeRow` are, so another peer typing in the table keeps the typing anywhere but in the moved
- * lines. (prosemirror-tables' `moveTableRow` replaces the whole table, and throws with merged cells.)
- * The moved line is selected, and the move is its own undo step.
- */
 export const moveTableLine =
   (tablePos: number, { axis, index }: TableLine, to: number): Command =>
   (state, dispatch) => {

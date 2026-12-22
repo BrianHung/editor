@@ -6,7 +6,7 @@ import { undo } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { table, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
+import { table } from "../src";
 import { tableLineLanding } from "../src/move";
 import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
@@ -64,9 +64,9 @@ test("a grip opens its line's menu, tracking its table", async () => {
   expect(controls.menu?.anchor.contextElement).toBe(grip);
   await act(async () => controls.toggleHeader("row"));
   expect(controls.header).toEqual({ row: true, column: false });
-  expect(controls.can((pos, line) => insertTableLine(pos, line, "before"))).toBe(true);
+  expect(controls.can((pos, line) => table.insertLine(pos, line, "before"))).toBe(true);
   await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
-  await act(async () => controls.run(duplicateTableLine));
+  await act(async () => controls.run(table.duplicateLine));
   expect(controls.menu).toBeNull();
   expect(view.state.doc.lastChild!.childCount).toBe(3);
   expect(view.state.doc.lastChild!.textContent).toBe("abcdcd");
@@ -261,10 +261,10 @@ test("a row dragged over merged rows lands past them", () => {
   // Four rows 20px high; rows 1 and 2 merged in the first column.
   const html = '<table><tr><td>a</td><td>b</td></tr><tr><td rowspan="2">c</td><td>d</td></tr><tr><td>e</td></tr><tr><td>f</td><td>g</td></tr></table>';
   let state = createState(extension, { content: html });
-  const table = state.doc.firstChild!;
+  const node = state.doc.firstChild!;
   // Row 0 dropped on row 1 goes after row 2, the row merged with it.
-  expect(tableLineLanding(table, "row", 0, 1)?.at).toBe(3);
-  expect(tableLineLanding(table, "row", 3, 3)).toBeNull();
+  expect(tableLineLanding(node, "row", 0, 1)?.at).toBe(3);
+  expect(tableLineLanding(node, "row", 3, 3)).toBeNull();
   const element = document.createElement("div");
   element.innerHTML = html;
   const dom = element.querySelector("table")!;
@@ -274,7 +274,7 @@ test("a row dragged over merged rows lands past them", () => {
     return new DOMRect(0, row ? row.rowIndex * 20 : 0, 200, row ? 20 : 80);
   };
   try {
-    const landing = (to: number) => tableLineLanding(table, "row", 0, to)?.at ?? null;
+    const landing = (to: number) => tableLineLanding(node, "row", 0, to)?.at ?? null;
     expect(moveTarget(dom, "row", 0, 10, 30, landing)?.anchor.getBoundingClientRect().top).toBe(60);
     // Without the landing, the edge after the row under the pointer.
     expect(moveTarget(dom, "row", 0, 10, 30)?.anchor.getBoundingClientRect().top).toBe(40);
@@ -282,6 +282,6 @@ test("a row dragged over merged rows lands past them", () => {
     Element.prototype.getBoundingClientRect = original;
   }
   // And the move puts it there.
-  moveTableLine(0, { axis: "row", index: 0 }, 1)(state, (tr) => (state = state.apply(tr)));
+  table.moveLine(0, { axis: "row", index: 0 }, 1)(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.firstChild!.child(2).textContent).toBe("ab");
 });

@@ -2,9 +2,9 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { blockRangeOf } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { closeMath, math, insertMathInline } from "../src";
+import { math } from "../src";
 
 const extension = union(basicSetup(), math());
 const builders = tagged(extension);
@@ -19,20 +19,20 @@ const block = need("math_block");
 
 describe("insertMathInline", () => {
   test("makes the selected text an equation's source", () =>
-    apply(extension, doc(p("a <a>x^2<b> b")), insertMathInline, doc(p("a ", mathInline("x^2"), " b"))));
+    apply(extension, doc(p("a <a>x^2<b> b")), math.insertInline, doc(p("a ", mathInline("x^2"), " b"))));
 
-  test("puts an empty equation in at the cursor", () => apply(extension, doc(p("a<a>b")), insertMathInline, doc(p("a", mathInline(), "b"))));
+  test("puts an empty equation in at the cursor", () => apply(extension, doc(p("a<a>b")), math.insertInline, doc(p("a", mathInline(), "b"))));
 
   test("fails in code, and across lines", () => {
-    apply(extension, doc(pre("x<a>")), insertMathInline, null);
-    apply(extension, doc(p("a<a>b"), p("c<b>d")), insertMathInline, null);
+    apply(extension, doc(pre("x<a>")), math.insertInline, null);
+    apply(extension, doc(p("a<a>b"), p("c<b>d")), math.insertInline, null);
   });
 });
 
 test("inside an equation, the block range is its line", () => {
-  // Escape, the block handle and Turn into act on blockRangeOf; inside an equation's source it once gave the equation itself.
+  // Escape, the block handle and Turn into act on blockActions.rangeOf; inside an equation's source it once gave the equation itself.
   const state = stateOf(extension, doc(p("one"), p("a ", mathInline("x<a>^<b>2"), ".")));
-  const range = blockRangeOf(state);
+  const range = blockActions.rangeOf(state);
   expect(range && state.doc.slice(range.from, range.to).content.firstChild?.type.name).toBe("paragraph");
 });
 
@@ -46,8 +46,8 @@ describe("insertMathBlock", () => {
 describe("open equations", () => {
   test("openMathAt fails where there is no equation", () => apply(extension, doc(p("x<a>")), math.openAt(1), null));
 
-  test("closeMath and setMathSource fail with no equation open", () => {
-    apply(extension, doc(p("a", mathInline("x"), "<a>")), closeMath, null);
+  test("math.close and setMathSource fail with no equation open", () => {
+    apply(extension, doc(p("a", mathInline("x"), "<a>")), math.close, null);
     apply(extension, doc(p("a", mathInline("x"), "<a>")), math.setSource("y"), null);
   });
 

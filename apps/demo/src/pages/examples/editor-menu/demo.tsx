@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
-import { toggleBold } from "@editor-components/extensions/bold";
-import { toggleItalic } from "@editor-components/extensions/italic";
+import { bold } from "@editor-components/extensions/bold";
+import { italic } from "@editor-components/extensions/italic";
 import { Editor, useEditorView } from "@editor-components/react";
 
 import type { Command } from "@editor-components/core";
@@ -35,10 +35,10 @@ function MoreMenu() {
       <EditorMenuContent>
         <EditorMenuGroup>
           <EditorMenuLabel>Format</EditorMenuLabel>
-          <EditorMenuItem icon={<EditorIcons.bold className="size-(--editor-icon-size)" />} shortcut="⌘B" onClick={() => run(toggleBold)}>
+          <EditorMenuItem icon={<EditorIcons.bold className="size-(--editor-icon-size)" />} shortcut="⌘B" onClick={() => run(bold.toggle)}>
             Bold
           </EditorMenuItem>
-          <EditorMenuItem icon={<EditorIcons.italic className="size-(--editor-icon-size)" />} shortcut="⌘I" onClick={() => run(toggleItalic)}>
+          <EditorMenuItem icon={<EditorIcons.italic className="size-(--editor-icon-size)" />} shortcut="⌘I" onClick={() => run(italic.toggle)}>
             Italic
           </EditorMenuItem>
         </EditorMenuGroup>

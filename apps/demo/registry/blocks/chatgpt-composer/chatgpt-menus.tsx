@@ -3,7 +3,7 @@ import { autocompletion } from "@editor-components/autocomplete";
 import { plugins } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
-import { insertMention } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
@@ -325,4 +325,4 @@ export function ChatGPTMenus({
 
 /** Put an app's chip in the text, in place of `range` (the typed `@` and query) if given. */
 export const insertApp = (tool: Tool, view: EditorView, range?: { from: number; to: number }) =>
-  insertMention({ id: tool.id, kind: "app", label: tool.label }, range)(view.state, view.dispatch);
+  mentions.insert({ id: tool.id, kind: "app", label: tool.label }, range)(view.state, view.dispatch);

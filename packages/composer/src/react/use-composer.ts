@@ -1,7 +1,7 @@
 import { type Command, type Content, setContent } from "@editor-components/core";
 import { editorError, logWarning } from "@editor-components/core/internal";
 
-import { type Attachment, composer, attachmentsOf, cancelEdit, composerOf, sendMessage, stopReply } from "@editor-components/composer";
+import { type Attachment, composer, composerOf } from "@editor-components/composer";
 import { takesFiles } from "#internal";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
@@ -61,14 +61,14 @@ export interface UseComposer {
   /** Upload again a file whose upload failed. */
   retry(id: string): boolean;
   /**
-   * Send the message, or save the edit, as the send key does: it runs `sendMessage`, so the command's
+   * Send the message, or save the edit, as the send key does: it runs `composer.send`, so the command's
    * handlers apply, and a message one of the `composer.sendRule` holds back is refused, for `onRefused` to say
    * why. Returns whether it went.
    */
   send(): boolean;
-  /** Leave the edit without saving, as Escape does (`cancelEdit`). */
+  /** Leave the edit without saving, as Escape does (`composer.cancelEdit`). */
   cancel(): boolean;
-  /** Stop the reply coming in: `onStop` (`stopReply`). */
+  /** Stop the reply coming in: `onStop` (`composer.stopReply`). */
   stop(): boolean;
   /** Empty the box. */
   clear(): void;
@@ -106,7 +106,7 @@ export function useComposer(): UseComposer {
   const editable = useEditable();
   const canSend = useEditorState(composer.canSend);
   const refusal = useEditorState(composer.refusalOf);
-  const attachments = useEditorState(attachmentsOf);
+  const attachments = useEditorState(composer.attachmentsOf);
   const canAttach = useEditorState(takesFiles);
   return useMemo(
     () => ({
@@ -134,12 +134,12 @@ export function useComposer(): UseComposer {
         // Nothing to send: the send key's command still claims its key, so ask first. A refused
         // message goes on to the command, which tells `onRefused`.
         if (!view || (!composer.canSend(view.state) && composer.refusalOf(view.state) === null)) return false;
-        run(sendMessage);
+        run(composer.send);
         // A message that went is pending until its `onSend` settles, which is never before now.
         return composer.isSending(view.state);
       },
-      cancel: () => run(cancelEdit),
-      stop: () => run(stopReply),
+      cancel: () => run(composer.cancelEdit),
+      stop: () => run(composer.stopReply),
       clear: () => {
         run(clearAll);
       },

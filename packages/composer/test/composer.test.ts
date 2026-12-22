@@ -8,22 +8,7 @@ import { attachText } from "../src/commands";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
-import {
-  attachmentsOf,
-  cancelEdit,
-  type ComposerConfig,
-  composerConfig,
-  type ComposerHandlers,
-  composerOf,
-  type ComposerOptions,
-  composer,
-  editLastMessage,
-  focusAttachments,
-  newLine,
-  sendMessage,
-  type SentMessage,
-  stopReply,
-} from "../src";
+import { type ComposerConfig, composerConfig, type ComposerHandlers, composerOf, type ComposerOptions, composer, type SentMessage } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
@@ -199,7 +184,7 @@ function uploads() {
 }
 
 const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
-const statuses = (state: Parameters<typeof attachmentsOf>[0]) => attachmentsOf(state).map((a) => `${a.name} ${a.status}`);
+const statuses = (state: Parameters<typeof composer.attachmentsOf>[0]) => composer.attachmentsOf(state).map((a) => `${a.name} ${a.status}`);
 
 test("files go in the tray and upload with progress", async () => {
   // files go in the tray, not the text, and upload as they go: progress, then where they went
@@ -210,7 +195,7 @@ test("files go in the tray and upload with progress", async () => {
   expect(view.state.doc.textContent).toBe("");
   expect(statuses(view.state)).toEqual(["a.txt uploading", "b.png uploading"]);
   // The state holds what describes each file; the file and an image's preview are the view's.
-  const [a, b] = attachmentsOf(view.state);
+  const [a, b] = composer.attachmentsOf(view.state);
   expect(b).toMatchObject({ name: "b.png", type: "image/png", size: 5 });
   expect(Object.values(b ?? {}).some((v) => v instanceof File)).toBe(false);
   expect(composer.attachmentFilesOf(view)?.get(b?.id ?? "")?.preview).toBe("blob:b.png");
@@ -222,7 +207,7 @@ test("files go in the tray and upload with progress", async () => {
   const before = view.state;
   calls[0]?.progress(42.4);
   expect(view.state).toBe(before);
-  expect(composer.uploadProgressOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
+  expect(composer.uploadProgressOf(view)?.get(composer.attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
   // Nothing of it is in the editor's state: no plugin's state is a store to subscribe to.
   expect(view.state.plugins.some((p) => Object.values(p.getState(view.state) ?? {}).some((v) => typeof v === "object" && v !== null && "subscribe" in v))).toBe(
     false,
@@ -230,7 +215,7 @@ test("files go in the tray and upload with progress", async () => {
   calls[0]?.land("https://files/a");
   await settle();
   expect(statuses(view.state)).toEqual(["a.txt done", "b.png uploading"]);
-  expect(attachmentsOf(view.state)[0]?.src).toBe("https://files/a");
+  expect(composer.attachmentsOf(view.state)[0]?.src).toBe("https://files/a");
 });
 
 test("send waits for uploads, then carries and clears files", async () => {
@@ -250,7 +235,7 @@ test("send waits for uploads, then carries and clears files", async () => {
   const message = onSend.mock.calls[0]?.[0];
   expect(message?.text).toBe("");
   expect(message?.attachments.map((a) => [a.file.name, a.src])).toEqual([["notes.txt", "https://files/notes"]]);
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   // Sent, the file leaves the view: it is the app's now.
   await settle();
   expect(composer.attachmentFilesOf(view)?.get(message?.attachments[0]?.id ?? "")).toBeNull();
@@ -266,7 +251,7 @@ test("a send that fails brings its files back with its text", async () => {
   expect(statuses(view.state)).toEqual(["a.txt done"]);
   type("see attached");
   press("Enter");
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   await settle();
   expect(view.state.doc.textContent).toBe("see attached");
   expect(statuses(view.state)).toEqual(["a.txt done"]);
@@ -277,7 +262,7 @@ test("removing a file stops its upload; retry restarts it", async () => {
   const { view, run } = box({ attachments: true, upload });
   run(composer.addAttachments([file("a.png", "image/png"), file("b.txt")]));
   await settle();
-  const [a, b] = attachmentsOf(view.state);
+  const [a, b] = composer.attachmentsOf(view.state);
   expect(run(composer.removeAttachment(a?.id ?? ""))).toBe(true);
   expect(calls[0]?.signal.aborted).toBe(true);
   expect(revoked).toContain("blob:a.png");
@@ -300,7 +285,7 @@ test("removing a file stops its upload; retry restarts it", async () => {
 test("without a tray, files can't be attached", () => {
   const { view, run } = box();
   expect(run(composer.addAttachments([file("a.txt")]))).toBe(false);
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
 });
 
 test("a menu takes Enter first: it picks, and nothing is sent", async () => {
@@ -411,7 +396,7 @@ test("editLastOnArrowUp: ↑ in an empty box edits the last", async () => {
   const { view, type, press } = box({ onEditLast }, composer.editLastOnArrowUp());
   type("draft");
   // With text, editLast doesn't apply, so ↑ goes on to the caret.
-  expect(editLastMessage(view.state, undefined, view)).toBe(false);
+  expect(composer.editLast(view.state, undefined, view)).toBe(false);
   view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
   expect(press("ArrowUp")).toBe(true);
   await settle();
@@ -468,7 +453,7 @@ test("recallOnArrows yields ↑ to the tray and to editing", async () => {
   expect(press("ArrowUp")).toBe(true);
   expect(view.state.doc.textContent).toBe("");
   run(configure({ editing: true }));
-  run(composer.removeAttachment(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(composer.removeAttachment(composer.attachmentsOf(view.state)[0]?.id ?? ""));
   expect(press("ArrowUp")).toBe(false);
 });
 
@@ -487,7 +472,7 @@ test("a behaviour's key can be moved, unbound or taken", async () => {
   // a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key
   const onSend = sender();
   // ⌘Enter and Alt+Enter send: a bind above composer.sendOnModEnter's wins.
-  const moved = box({ onSend }, composer.sendOnModEnter(), Prec.high(sendMessage.keys(["Mod-Enter", "Alt-Enter"])));
+  const moved = box({ onSend }, composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])));
   moved.type("a");
   moved.press("Enter");
   expect(moved.view.state.doc.childCount).toBe(2);
@@ -496,7 +481,7 @@ test("a behaviour's key can be moved, unbound or taken", async () => {
   expect(texts(onSend)).toEqual(["a"]);
   moved.destroy();
   // Shift+Enter is no new line: the hard break below it gets the key.
-  const off = box({}, composer.newLineOnShiftEnter(), Prec.high(newLine.keys([])));
+  const off = box({}, composer.newLineOnShiftEnter(), Prec.high(composer.newLine.keys([])));
   off.type("a");
   off.press("Shift-Enter");
   expect(off.view.state.doc.childCount).toBe(1);
@@ -566,15 +551,15 @@ test("placeholderDecoration: false keeps aria-placeholder only", () => {
   expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
 });
 
-test("sendMessage run from a button sends from a list", async () => {
-  // continueListOnSend is the keys' only: sendMessage run another way (a button) sends from a list
+test("composer.send run from a button sends from a list", async () => {
+  // continueListOnSend is the keys' only: composer.send run another way (a button) sends from a list
   const onSend = sender();
   const { view, type, press, run } = box({ onSend }, composer.continueListOnSend());
   type("- one");
   press("Enter");
   expect(view.state.doc.child(0).childCount).toBe(2);
   type("two");
-  run(sendMessage);
+  run(composer.send);
   await settle();
   expect(texts(onSend)).toEqual(["one\ntwo"]);
 });
@@ -596,11 +581,11 @@ test("sendRules hold back sends and report refusals once", async () => {
   expect(composer.refusalOf(view.state)).toBe("Too long");
   // Asked without dispatch, as a Send button asks, nothing sends and nothing is said.
   expect(composer.canSend(view.state)).toBe(false);
-  expect(sendMessage(view.state, undefined, view)).toBe(true);
+  expect(composer.send(view.state, undefined, view)).toBe(true);
   await settle();
   expect(onRefused).not.toHaveBeenCalled();
   press("Enter");
-  run(sendMessage);
+  run(composer.send);
   await settle();
   expect(onRefused.mock.calls).toEqual([["Too long"], ["Too long"]]);
   expect(onSend).not.toHaveBeenCalled();
@@ -614,11 +599,11 @@ test("sendRules hold back sends and report refusals once", async () => {
 });
 
 test("while a reply streams nothing sends; stopReply calls onStop", async () => {
-  // while a reply streams, nothing sends, and stopReply calls onStop; not streaming, it doesn't apply
+  // while a reply streams, nothing sends, and composer.stopReply calls onStop; not streaming, it doesn't apply
   const onSend = sender();
   const onStop = vi.fn();
   const { view, run, type, press } = box({ onSend, onStop });
-  expect(run(stopReply)).toBe(false);
+  expect(run(composer.stopReply)).toBe(false);
   run(configure({ streaming: true }));
   expect(composerOf(view.state)?.streaming).toBe(true);
   type("next");
@@ -627,7 +612,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   await settle();
   expect(onSend).not.toHaveBeenCalled();
   expect(view.state.doc.textContent).toBe("next");
-  expect(run(stopReply)).toBe(true);
+  expect(run(composer.stopReply)).toBe(true);
   await settle();
   expect(onStop).toHaveBeenCalledTimes(1);
   // Escape is its key, as the Stop button.
@@ -639,26 +624,26 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   expect(press("Escape")).toBe(false);
 });
 
-test("cancelEdit runs onCancel only while editing", async () => {
+test("composer.cancelEdit runs onCancel only while editing", async () => {
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });
-  expect(cancelEdit(view.state, undefined, view)).toBe(false);
+  expect(composer.cancelEdit(view.state, undefined, view)).toBe(false);
   run(configure({ editing: true }));
-  expect(run(cancelEdit)).toBe(true);
+  expect(run(composer.cancelEdit)).toBe(true);
   await settle();
   expect(onCancel).toHaveBeenCalledTimes(1);
 });
 
-test("cancelEdit runs onCancel once, never on a dry run", () => {
-  // each cancelEdit runs onCancel once, when the view is shown several states at once, and a dry run never
+test("composer.cancelEdit runs onCancel once, never on a dry run", () => {
+  // each composer.cancelEdit runs onCancel once, when the view is shown several states at once, and a dry run never
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });
   run(configure({ editing: true }));
   let state = view.state;
-  expect(cancelEdit(state, undefined, view)).toBe(true);
+  expect(composer.cancelEdit(state, undefined, view)).toBe(true);
   // Two Escapes before the view is drawn again, as React draws only the newest state.
   for (let i = 0; i < 2; i++)
-    cancelEdit(
+    composer.cancelEdit(
       state,
       (tr) => {
         const applied = state.applyTransaction(tr);
@@ -673,7 +658,7 @@ test("cancelEdit runs onCancel once, never on a dry run", () => {
 });
 
 test("focusAttachments moves focus from text start to the tray", async () => {
-  // focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it
+  // composer.focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
   addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => Effect.valuesOf(tr, composer.trayFocusRequested)).length));
@@ -689,7 +674,7 @@ test("focusAttachments moves focus from text start to the tray", async () => {
   type("hi");
   expect(press("ArrowLeft")).toBe(false);
   current?.destroy();
-  const moved = box({ attachments: true }, Prec.high(focusAttachments.keys(["Mod-ArrowUp"])));
+  const moved = box({ attachments: true }, Prec.high(composer.focusAttachments.keys(["Mod-ArrowUp"])));
   moved.run(composer.addAttachments([file("a.txt")]));
   await settle();
   expect(moved.press("ArrowLeft")).toBe(false);
@@ -712,7 +697,7 @@ test("pasted or dropped files go to onFiles or the tray", () => {
   };
   paste([file("a.txt")]);
   expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "a.txt" })]);
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   composer.connect(view, {});
   paste([file("b.txt")]);
   // With no upload, a file is ready as it goes in.
@@ -736,11 +721,11 @@ test("text pasted at the threshold goes to the tray as a file", async () => {
   const long = "first line of a log\nsecond\nthird";
   pasteText(view, long);
   expect(view.state.doc.textContent).toBe("short");
-  const [pasted] = attachmentsOf(view.state);
+  const [pasted] = composer.attachmentsOf(view.state);
   expect(pasted).toMatchObject({ name: "Pasted text.txt", type: "text/plain", size: long.length, pasted: true, status: "done" });
   expect(composer.attachmentFilesOf(view)?.get(pasted?.id ?? "")).toMatchObject({ text: long, preview: null });
   view.dispatch(view.state.tr.insertText("!"));
-  run(sendMessage);
+  run(composer.send);
   await settle();
   const [message] = onSend.mock.calls[0] ?? [];
   expect(message?.attachments.map((a) => a.text)).toEqual([long]);
@@ -755,9 +740,9 @@ test("a long paste stays text without a tray or under 5,000", () => {
   current?.destroy();
   const { view } = box({ attachments: true }, composer.pasteAsAttachment());
   pasteText(view, "x".repeat(4999));
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   pasteText(view, "y".repeat(5000));
-  expect(attachmentsOf(view.state)).toHaveLength(1);
+  expect(composer.attachmentsOf(view.state)).toHaveLength(1);
 });
 
 test("a pasted table is measured as its Markdown for the tray", () => {
@@ -774,9 +759,9 @@ test("a pasted table is measured as its Markdown for the tray", () => {
   // The basic set has no tables: a short one goes in as Markdown text.
   pasteHTML(table(1));
   expect(view.state.doc.textBetween(0, view.state.doc.content.size, "\n")).toBe("| Ada | 36 |\n| --- | --- |");
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   pasteHTML(table(4));
-  const [pasted] = attachmentsOf(view.state);
+  const [pasted] = composer.attachmentsOf(view.state);
   expect(pasted?.pasted).toBe(true);
   expect(composer.attachmentFilesOf(view)?.get(pasted?.id ?? "")?.text).toBe(["| Ada | 36 |", "| --- | --- |", ...Array(3).fill("| Ada | 36 |")].join("\n"));
 });
@@ -786,7 +771,7 @@ test("a long paste goes to onFiles when the app keeps files", () => {
   const { view } = box({ attachments: true, onFiles }, composer.pasteAsAttachment({ minLength: 3 }));
   pasteText(view, "long");
   expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "Pasted text.txt", size: 4 })]);
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
 });
 
 test("convertAttachmentToText puts a text file back in the box", async () => {
@@ -794,13 +779,13 @@ test("convertAttachmentToText puts a text file back in the box", async () => {
   const { view, run, type } = box({ attachments: true });
   type("see ");
   expect(run(attachText("one\ntwo"))).toBe(true);
-  const [pasted] = attachmentsOf(view.state);
+  const [pasted] = composer.attachmentsOf(view.state);
   expect(run(composer.convertAttachmentToText(pasted?.id ?? ""))).toBe(true);
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   expect(view.state.doc.toString()).toBe('doc(paragraph("see one"), paragraph("two"))');
   // An image has no text to put back.
   run(composer.addAttachments([file("a.png", "image/png")]));
-  expect(run(composer.convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
+  expect(run(composer.convertAttachmentToText(composer.attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
 });
 
 test("Edit in code puts the text back as code lines", () => {
@@ -808,7 +793,7 @@ test("Edit in code puts the text back as code lines", () => {
   composer.connect(view, {});
   run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
-  run(composer.convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(composer.convertAttachmentToText(composer.attachmentsOf(view.state)[0]?.id ?? ""));
   expect(view.state.doc.toString()).toBe('doc(code_block("aone\\ntwo\\nthree"))');
 });
 
@@ -816,7 +801,7 @@ test("undo after Edit keeps the text", () => {
   const { view, run, type } = box({ attachments: true });
   type("see ");
   run(attachText("one\ntwo"));
-  run(composer.convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(composer.convertAttachmentToText(composer.attachmentsOf(view.state)[0]?.id ?? ""));
   // Undo takes back what was typed before; the text from the tray stays.
   run(undo);
   expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');
@@ -836,7 +821,7 @@ test("a long code paste goes to the tray in any extension order", () => {
       order === "after" ? union(composer({ attachments: true }), basicSetup(), paste) : union(paste, composer({ attachments: true }), basicSetup()),
     );
     vscode(current.view);
-    expect(attachmentsOf(current.view.state)).toHaveLength(1);
+    expect(composer.attachmentsOf(current.view.state)).toHaveLength(1);
     current.destroy();
   }
   current = undefined;
@@ -850,13 +835,13 @@ test("a text file over 1 MB isn't read: its text stays null", async () => {
   run(composer.addAttachments([big]));
   await settle();
   expect(read).not.toHaveBeenCalled();
-  expect(composer.attachmentFilesOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")?.text).toBeNull();
+  expect(composer.attachmentFilesOf(view)?.get(composer.attachmentsOf(view.state)[0]?.id ?? "")?.text).toBeNull();
 });
 
 test("an attached text file is read into the tray's file", async () => {
   const { view, run } = box({ attachments: true });
   run(composer.addAttachments([file("notes.txt")]));
-  const [a] = attachmentsOf(view.state);
+  const [a] = composer.attachmentsOf(view.state);
   expect(a?.pasted).toBe(false);
   await vi.waitFor(() => expect(composer.attachmentFilesOf(view)?.get(a?.id ?? "")?.text).toBe("hello"));
 });
@@ -867,8 +852,8 @@ test("tray effects in one transaction apply in order", async () => {
   expect(run(Command.sequence(composer.addAttachments([file("a.txt")]), composer.addAttachments([file("b.txt")])))).toBe(true);
   // With no upload, each is ready as it goes in.
   expect(statuses(view.state)).toEqual(["a.txt done", "b.txt done"]);
-  const [a, b] = attachmentsOf(view.state);
+  const [a, b] = composer.attachmentsOf(view.state);
   expect(run(Command.sequence(composer.removeAttachment(a?.id ?? ""), composer.removeAttachment(b?.id ?? "")))).toBe(true);
-  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(composer.attachmentsOf(view.state)).toEqual([]);
   expect(composer.attachmentFilesOf(view)?.get(a?.id ?? "")).toBeNull();
 });

@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { codeBlock, setCodeCaption, setCodeLanguage, setCodeWrap } from "../src";
+import { codeBlock } from "../src";
 
 // The basic set has code blocks, from this package.
 const extension = basicSetup();
@@ -37,23 +37,23 @@ describe("codeBlockToParagraph", () => {
 
 describe("setCodeLanguage", () => {
   test("sets the language of the block at the selection, by its name", () =>
-    apply(extension, doc(pre("x<a>")), setCodeLanguage("PY"), doc(pre({ language: "python" }, "x"))));
+    apply(extension, doc(pre("x<a>")), codeBlock.setLanguage("PY"), doc(pre({ language: "python" }, "x"))));
 
-  test("fails outside code", () => apply(extension, doc(p("x<a>")), setCodeLanguage("py"), null));
+  test("fails outside code", () => apply(extension, doc(p("x<a>")), codeBlock.setLanguage("py"), null));
 
-  test("fails on a block in that language already", () => apply(extension, doc(pre({ language: "python" }, "x<a>")), setCodeLanguage("PY"), null));
+  test("fails on a block in that language already", () => apply(extension, doc(pre({ language: "python" }, "x<a>")), codeBlock.setLanguage("PY"), null));
 });
 
 describe("setCodeWrap", () => {
-  test("wraps the block's lines", () => apply(extension, doc(pre("x<a>")), setCodeWrap(true), doc(pre({ wrap: true }, "x"))));
+  test("wraps the block's lines", () => apply(extension, doc(pre("x<a>")), codeBlock.setWrap(true), doc(pre({ wrap: true }, "x"))));
 
-  test("fails when they wrap already", () => apply(extension, doc(pre({ wrap: true }, "x<a>")), setCodeWrap(true), null));
+  test("fails when they wrap already", () => apply(extension, doc(pre({ wrap: true }, "x<a>")), codeBlock.setWrap(true), null));
 });
 
 describe("setCodeCaption", () => {
   test("fails when the caption is unchanged or missing", () => {
     if (!figure || !caption) throw new Error("No captions in the schema");
-    apply(extension, doc(figure(pre("x<a>"), caption("Setup"))), setCodeCaption("Setup"), null);
-    apply(extension, doc(pre("x<a>")), setCodeCaption(null), null);
+    apply(extension, doc(figure(pre("x<a>"), caption("Setup"))), codeBlock.setCaption("Setup"), null);
+    apply(extension, doc(pre("x<a>")), codeBlock.setCaption(null), null);
   });
 });

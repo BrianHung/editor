@@ -1,17 +1,7 @@
 import { rangeAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo } from "react";
-import {
-  acceptAllChanges,
-  acceptChange,
-  type Change,
-  changesOf,
-  currentChangeOf,
-  rejectAllChanges,
-  rejectChange,
-  goToChange,
-  selectChange,
-} from "@editor-components/review";
+import { type Change, review } from "@editor-components/review";
 import { reviewBaseOf } from "#internal";
 
 /** A change, with where it is on screen. */
@@ -57,7 +47,7 @@ const sameChanges = (a: readonly Change[], b: readonly Change[]) =>
   a.length === b.length && a.every((c, i) => c.id === b[i]?.id && c.kind === b[i]?.kind && c.from === b[i]?.from && c.to === b[i]?.to);
 
 /**
- * The changes in the nearest `Editor.Root`, suggestions and reviewed blocks alike (`changesOf`): the
+ * The changes in the nearest `Editor.Root`, suggestions and reviewed blocks alike (`review.changesOf`): the
  * current one, and how to move between them and accept or reject them. Behaviour only; draw the
  * list, the counter and the buttons as you like, and anchor a popover to a change with its `anchor`.
  */
@@ -65,19 +55,19 @@ export function useReview(): UseReview {
   const view = useEditorView();
   const run = useCommand();
   const active = useEditorState((state) => reviewBaseOf(state) !== null);
-  const found = useEditorState(changesOf, sameChanges);
-  const currentId = useEditorState((state) => currentChangeOf(state)?.id ?? null);
+  const found = useEditorState(review.changesOf, sameChanges);
+  const currentId = useEditorState((state) => review.currentChangeOf(state)?.id ?? null);
   const changes = useMemo<ReviewItem[]>(() => found.map((change) => ({ ...change, anchor: view ? anchorOf(view, change) : null })), [found, view]);
   return {
     active,
     changes,
     current: changes.find((c) => c.id === currentId) ?? null,
-    next: useCallback(() => void run(goToChange(1)), [run]),
-    previous: useCallback(() => void run(goToChange(-1)), [run]),
-    select: useCallback((id: string) => void run(selectChange(id)), [run]),
-    accept: useCallback((id: string) => void run(acceptChange(id)), [run]),
-    reject: useCallback((id: string) => void run(rejectChange(id)), [run]),
-    acceptAll: useCallback(() => void run(acceptAllChanges), [run]),
-    rejectAll: useCallback(() => void run(rejectAllChanges), [run]),
+    next: useCallback(() => void run(review.goTo(1)), [run]),
+    previous: useCallback(() => void run(review.goTo(-1)), [run]),
+    select: useCallback((id: string) => void run(review.select(id)), [run]),
+    accept: useCallback((id: string) => void run(review.accept(id)), [run]),
+    reject: useCallback((id: string) => void run(review.reject(id)), [run]),
+    acceptAll: useCallback(() => void run(review.acceptAll), [run]),
+    rejectAll: useCallback(() => void run(review.rejectAll), [run]),
   };
 }

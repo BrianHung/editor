@@ -4,7 +4,7 @@ import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { blockIds, findBlock } from "../src";
+import { blockIds } from "../src";
 
 // The same `id` attribute, without the plugin that fills it in: a peer that doesn't run block-ids.
 const idAttrOnly = nodeAttr.of({ type: (t) => t.isBlock && !t.isLeaf && t !== t.schema.topNodeType, attr: "id", default: null, toDOM: "data-block-id" });
@@ -113,7 +113,7 @@ test("Return at a block's start keeps its id during peer typing", () => {
   b!.edit((s) => s.tr.insertText("!", 4));
   sync();
   converged(a!, b!);
-  expect(findBlock(b!.state, "x")?.node.textContent).toBe("One!");
+  expect(blockIds.find(b!.state, "x")?.node.textContent).toBe("One!");
   expect(blocks(b!.state)[0]).toEqual(["a1", ""]);
   expect(minted).toEqual({ a: ["a1"], b: [] });
 });

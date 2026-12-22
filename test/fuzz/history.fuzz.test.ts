@@ -5,7 +5,7 @@ import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
 import { history, type UndoGrouping } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
+import { suggestions, review } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { EditorState, TextSelection } from "prosemirror-state";
@@ -50,7 +50,7 @@ const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edi
 /** `page` with every suggestion accepted, or rejected. */
 function settled(page: Node, accept: boolean): Node {
   let state = EditorState.create({ doc: page, plugins: settler.plugins });
-  (accept ? acceptAllChanges : rejectAllChanges)(state, (tr) => void (state = state.apply(tr)));
+  (accept ? review.acceptAll : review.rejectAll)(state, (tr) => void (state = state.apply(tr)));
   return state.doc;
 }
 

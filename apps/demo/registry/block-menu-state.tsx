@@ -1,10 +1,10 @@
 "use client";
 
-import { blockIdOf, findBlock } from "@editor-components/block-ids";
+import { blockIds } from "@editor-components/block-ids";
 import { codeBlock } from "@editor-components/code-block";
 import { Command, keymap, modeOf, setMode } from "@editor-components/core";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
-import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, useLatest } from "@editor-components/react";
 import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -120,7 +120,7 @@ export const BlockMenuProvider = BlockMenuContext.Provider;
 export interface BlockMenuKeysOptions {
   /** The address of a block, from its id (`blockIds`): this page with `#id` by default. */
   linkTo?: ((id: string) => string) | undefined;
-  /** Comment on the block (⌘⇧M): open the host's thread, say with `addComment` from @editor-components/comments. */
+  /** Comment on the block (⌘⇧M): open the host's thread, say with `comments.add` from @editor-components/comments. */
   onComment?: ((block: BlockRange, view: EditorView) => void) | undefined;
   /**
    * Offer Suggest edits (⌘⇧⌥X), which switches the editor between editing and suggesting: for an
@@ -140,7 +140,7 @@ const defaultLink = (id: string) => `${location.origin}${location.pathname}${loc
 /** The block's id, when the editor gives blocks ids. */
 const idOf = (state: EditorState, block: BlockRange) => {
   const node = state.doc.nodeAt(block.from);
-  return node && blockIdOf(node);
+  return node && blockIds.idOf(node);
 };
 
 /** The range of the top-level block at the selection, for keys that act on it without the menu. */
@@ -150,7 +150,7 @@ function blockAtSelection(state: EditorState): BlockRange | null {
   return { from: $from.before(1), to: $from.after(1), parent: state.doc, startIndex: $from.index(0), endIndex: $from.index(0) + 1 };
 }
 
-/** The range of the node at `pos`, itself rather than the item it stands for (as `blockRangeAt` reads it). */
+/** The range of the node at `pos`, itself rather than the item it stands for (as `blockActions.rangeAt` reads it). */
 export function nodeRangeAt(state: EditorState, pos: number): BlockRange | null {
   const node = state.doc.nodeAt(pos);
   if (!node) return null;
@@ -198,7 +198,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
     if (!view) return;
     const go = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      const found = id ? findBlock(view.state, id) : null;
+      const found = id ? blockIds.find(view.state, id) : null;
       if (!found) return;
       const tr = view.state.tr.setSelection(Selection.near(view.state.doc.resolve(found.pos + 1)));
       view.dispatch(tr.scrollIntoView());
@@ -243,7 +243,7 @@ export function useBlockKinds(block: BlockRange, open: boolean) {
     const choice = currentChoice(selected, kinds);
     // A block that takes colors is colored whole, as Notion's are; one that doesn't, through its text.
     const whole = takesBlockColor(selected);
-    const colors = whole ? blockColorOf(selected) : { color: colorOf(selected), background: backgroundOf(selected) };
+    const colors = whole ? color.blockOf(selected) : { color: color.textColorOf(selected), background: color.backgroundOf(selected) };
     return { kind: choice?.type.id ?? null, label: choice?.label ?? null, text: colors.color, background: colors.background, whole };
   }, shallowEqual);
   return { kinds, current };

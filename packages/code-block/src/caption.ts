@@ -3,7 +3,7 @@ import { type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { Command, Prec } from "@editor-components/core";
 import { targetCodeBlock } from "./schema";
-import { blockWidthOf } from "@editor-components/extensions/block-width";
+import { blockWidth } from "@editor-components/extensions/block-width";
 
 /*
  * A code block's caption is a node: `code_caption`, the second child of a `code_figure` whose first
@@ -53,13 +53,6 @@ const inCode = (doc: Node, figure: number) => {
   return TextSelection.create(doc, figure + 1 + (code ? code.nodeSize - 1 : 1));
 };
 
-/**
- * Give the code block at `pos` (or the selection's) a caption, or take it away with null. A new
- * caption, which wraps the block in a figure, takes the cursor; the figure takes over the block's
- * width, and gives it back when the caption goes. The code is wrapped and lifted in place, as
- * prosemirror-transform's `wrap` and `lift` do, so positions in it (a comment, another peer's
- * cursor) stay. Fails when the caption is already that, or there is none to take away.
- */
 export const setCodeCaption =
   (caption: string | null, pos?: number): Command =>
   (state, dispatch) => {
@@ -75,7 +68,7 @@ export const setCodeCaption =
         const wasInCaption = state.selection.$from.parent === figure.node.lastChild;
         // The figure's open and close, and the caption with them, go; the code between stays.
         const tr = state.tr.step(new ReplaceAroundStep(figure.pos, end, block.pos, block.pos + block.node.nodeSize, Slice.empty, 0));
-        const layout = blockWidthOf(figure.node);
+        const layout = blockWidth.widthOf(figure.node);
         if (layout !== null) tr.setNodeAttribute(figure.pos, "layout", layout);
         if (wasInCaption) tr.setSelection(Selection.near(tr.doc.resolve(figure.pos + block.node.nodeSize - 1), -1));
         dispatch(tr.scrollIntoView());
@@ -95,7 +88,7 @@ export const setCodeCaption =
     if (!$block.parent.canReplaceWith($block.index(), $block.index() + 1, figureType)) return false;
     if (dispatch) {
       // The width goes with the figure, which is what sits on the page.
-      const layout = blockWidthOf(block.node);
+      const layout = blockWidth.widthOf(block.node);
       const tr = state.tr;
       if (layout !== null) tr.setNodeAttribute(block.pos, "layout", null);
       // A figure holding only the caption, opened around the code: the code goes in ahead of the caption.

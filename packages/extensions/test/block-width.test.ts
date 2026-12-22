@@ -3,7 +3,7 @@ import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
 import { createState, htmlOf, nodeSpecs, nodeViews, union } from "@editor-components/core";
-import { blockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
+import { blockWidth } from "@editor-components/extensions/block-width";
 
 const nodes = nodeSpecs.of({
   doc: { content: "block+" },
@@ -33,16 +33,16 @@ test("block width round-trips HTML as layout and data-layout", () => {
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   expect(view.dom.children[0]?.getAttribute("data-layout")).toBe("wide");
   const second = state.doc.child(0).nodeSize;
-  expect(setBlockWidth("full", second)(view.state, view.dispatch)).toBe(false);
-  expect(setBlockWidth(null, 0)(view.state, view.dispatch)).toBe(true);
+  expect(blockWidth.set("full", second)(view.state, view.dispatch)).toBe(false);
+  expect(blockWidth.set(null, 0)(view.state, view.dispatch)).toBe(true);
   expect(view.dom.children[0]?.hasAttribute("data-layout")).toBe(false);
   // The width it has: nothing to do.
-  expect(setBlockWidth(null, 0)(view.state, () => expect.unreachable())).toBe(false);
+  expect(blockWidth.set(null, 0)(view.state, () => expect.unreachable())).toBe(false);
   // A block inside another isn't on the page's grid: no width for it.
-  expect(setBlockWidth("wide", 1)(view.state, view.dispatch)).toBe(false);
+  expect(blockWidth.set("wide", 1)(view.state, view.dispatch)).toBe(false);
   // Without a position, the block the cursor is in, at any depth in it.
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, second + 2)));
-  expect(setBlockWidth("wide")(view.state, view.dispatch)).toBe(true);
+  expect(blockWidth.set("wide")(view.state, view.dispatch)).toBe(true);
   expect(view.state.doc.child(1).attrs.layout).toBe("wide");
   view.destroy();
 });

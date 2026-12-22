@@ -15,7 +15,7 @@ import {
 } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
-import { acceptAllChanges, changesOf, suggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
+import { suggestions, type ReplacedBlocks, review } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
@@ -56,7 +56,7 @@ const suggesting = (clientID: string): Extension =>
 /** `doc` with every suggestion accepted, or rejected. */
 function settled(doc: Node, accept: boolean): Node {
   let state = EditorState.create({ doc, plugins: settler.plugins });
-  (accept ? acceptAllChanges : rejectAllChanges)(state, (tr) => void (state = state.apply(tr)));
+  (accept ? review.acceptAll : review.rejectAll)(state, (tr) => void (state = state.apply(tr)));
   return state.doc;
 }
 const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edit" })));
@@ -137,8 +137,8 @@ async function execute(actions: Action[]) {
         throw new Error(`${what}: recorded as replaced, saying ${reason} ("${message}") with ${error}`);
     const { doc } = view.state;
     doc.check();
-    const listed = changesOf(view.state);
-    const fresh = changesOf(EditorState.create({ doc, plugins: view.state.plugins }));
+    const listed = review.changesOf(view.state);
+    const fresh = review.changesOf(EditorState.create({ doc, plugins: view.state.plugins }));
     if (JSON.stringify(listed) !== JSON.stringify(fresh))
       throw new Error(`${what}: the suggestions listed are not the document's:\n${JSON.stringify(listed)}\n${JSON.stringify(fresh)}\n${doc}`);
     const rejected = settled(doc, false).textContent;

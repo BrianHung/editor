@@ -7,7 +7,7 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
-import { indentCodeLines, codeBlock, setCodeBlock, setCodeCaption, setCodeLanguage } from "../src";
+import { codeBlock } from "../src";
 import { codeLanguageMenuOf } from "#internal";
 
 // jsdom measures no text; ProseMirror asks whether the caret is on a block's last line.
@@ -171,20 +171,20 @@ test("indentUnit sets Tab's indent; null frees the keys", () => {
   expect(none.press("Shift-Tab")).toBe(false);
 });
 
-test("indentCodeLines indents each touched line's start", () => {
-  // indentCodeLines indents each line the selection touches at its start, the caret's alone too
+test("codeBlock.indentLines indents each touched line's start", () => {
+  // codeBlock.indentLines indents each line the selection touches at its start, the caret's alone too
   const { type, doc: outline, run, select } = (current = setup(union(doc(), paragraph(), codeBlock())));
   type("```ab");
   select(2);
-  expect(run(indentCodeLines("\t"))).toBe(true);
+  expect(run(codeBlock.indentLines("\t"))).toBe(true);
   expect(outline()).toBe('doc(code_block("\\tab"))');
   expect(current.view.state.selection.from).toBe(3);
 });
 
-test("indentCodeLines indents touched lines and undoes as one", () => {
+test("codeBlock.indentLines indents lines and undoes as one", () => {
   const { view, run, doc, select } = page("<pre><code>ab\ncd\nef</code></pre>");
   select(2, 5);
-  expect(run(indentCodeLines("\t"))).toBe(true);
+  expect(run(codeBlock.indentLines("\t"))).toBe(true);
   expect(doc()).toBe('doc(code_block("\\tab\\n\\tcd\\nef"))');
   run(undo);
   expect(view.state.doc.textContent).toBe("ab\ncd\nef");
@@ -248,13 +248,13 @@ test("commands target a position or the selection's block", () => {
   // commands act on the code block at a position or the selection's, and say no to a position that is gone
   const { view, run, select } = page("<p>a</p><pre><code>x</code></pre><p>b</p>");
   select(4);
-  expect(run(setCodeLanguage("PY"))).toBe(true);
+  expect(run(codeBlock.setLanguage("PY"))).toBe(true);
   expect(run(codeBlock.openLanguageMenu)).toBe(true);
   expect(codeLanguageMenuOf(view.state)).toBe(3);
   run(codeBlock.closeLanguageMenu);
   expect(codeLanguageMenuOf(view.state)).toBe(null);
   expect(view.state.doc.child(1).attrs.language).toBe("python");
-  for (const command of [setCodeLanguage("ts", 0), codeBlock.deleteAt(0), codeBlock.toggleWrapAt(99), codeBlock.openLanguageMenuAt(99)])
+  for (const command of [codeBlock.setLanguage("ts", 0), codeBlock.deleteAt(0), codeBlock.toggleWrapAt(99), codeBlock.openLanguageMenuAt(99)])
     expect(run(command)).toBe(false);
   expect(run(codeBlock.deleteAt(3))).toBe(true);
   expect(view.state.doc.childCount).toBe(2);
@@ -299,16 +299,16 @@ test("a caption reads and writes as figure and figcaption", () => {
   expect(other.doc()).toBe('doc(code_figure(code_block("y"), code_caption("From a docs site")))');
 });
 
-test("setCodeCaption writes, replaces and removes a caption", () => {
-  // setCodeCaption writes, replaces and takes away a caption; the width goes with the figure
+test("codeBlock.setCaption writes, replaces and removes a caption", () => {
+  // codeBlock.setCaption writes, replaces and takes away a caption; the width goes with the figure
   const { view, doc, run } = page('<pre data-layout="wide"><code>x</code></pre>');
-  expect(run(setCodeCaption("One", 0))).toBe(true);
+  expect(run(codeBlock.setCaption("One", 0))).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("One")))');
   expect(view.state.doc.firstChild!.attrs.layout).toBe("wide");
   expect(view.state.doc.firstChild!.firstChild!.attrs.layout).toBe(null);
-  expect(run(setCodeCaption("Two", 1))).toBe(true);
+  expect(run(codeBlock.setCaption("Two", 1))).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Two")))');
-  expect(run(setCodeCaption(null, 1))).toBe(true);
+  expect(run(codeBlock.setCaption(null, 1))).toBe(true);
   expect(doc()).toBe('doc(code_block("x"))');
   expect(view.state.doc.firstChild!.attrs.layout).toBe("wide");
 });
@@ -323,10 +323,10 @@ test("adding a caption keeps every position in the code", () => {
     return made!;
   };
   // Between "a" and "b", in the code: one on in the figure, and back again once the caption goes.
-  const added = caught(setCodeCaption("Setup", 0));
+  const added = caught(codeBlock.setCaption("Setup", 0));
   expect(added.mapping.mapResult(2).deleted).toBe(false);
   expect(added.mapping.map(2)).toBe(3);
-  const taken = caught(setCodeCaption(null, 1));
+  const taken = caught(codeBlock.setCaption(null, 1));
   expect(taken.mapping.mapResult(3).deleted).toBe(false);
   expect(taken.mapping.map(3)).toBe(2);
   expect(view.state.doc.toString()).toBe('doc(code_block("abc"))');
@@ -354,7 +354,7 @@ test("caption keys: Enter, Escape and Backspace", () => {
   press("Backspace");
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Set")), paragraph("up"))');
   expect(view.state.selection.$from.parent.type.name).toBe("code_block");
-  run(setCodeCaption("", 1));
+  run(codeBlock.setCaption("", 1));
   select(5);
   press("Backspace");
   expect(doc()).toBe('doc(code_block("x"), paragraph("up"))');
@@ -381,7 +381,7 @@ test("codeLanguageLabel and normalizeCodeLanguage are exported", () => {
 });
 
 test("the package's keys are named commands", () => {
-  const moved = union(basicSetup(), codeBlock.toggleCaption.keys(["Mod-Shift-m"]), codeBlock.exit.keys([]), setCodeBlock.keys([]));
+  const moved = union(basicSetup(), codeBlock.toggleCaption.keys(["Mod-Shift-m"]), codeBlock.exit.keys([]), codeBlock.set.keys([]));
   const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
   expect(Command.keysOf(view.state, codeBlock.toggleCaption)).toEqual(["Mod-Shift-m"]);
   expect(Command.keysOf(view.state, codeBlock.exitCaption)).toEqual(["Escape"]);
@@ -394,7 +394,7 @@ test("the package's keys are named commands", () => {
   expect(view.state.selection.$from.parent.type.name).toBe("code_block");
   press("Mod-Enter");
   expect(doc()).not.toContain("paragraph");
-  expect(Command.keysOf(view.state, setCodeBlock)).toEqual([]);
+  expect(Command.keysOf(view.state, codeBlock.set)).toEqual([]);
 });
 
 test("a language named like an Object member is ordinary", () => {
@@ -412,7 +412,7 @@ test("captions: false removes the caption nodes and keys", () => {
   select(2);
   press("Mod-Alt-m");
   expect(run(codeBlock.toggleCaption)).toBe(false);
-  expect(run(setCodeCaption("Setup"))).toBe(false);
+  expect(run(codeBlock.setCaption("Setup"))).toBe(false);
   expect(view.state.doc.toString()).not.toContain("code_caption");
   press("Mod-Enter");
   expect(outline()).toBe('doc(code_block("x"), paragraph)');

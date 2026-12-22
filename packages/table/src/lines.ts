@@ -48,7 +48,6 @@ export function lineSelection(doc: Node, tablePos: number, { axis, index }: Tabl
   return row ? CellSelection.rowSelection($first, $last) : CellSelection.colSelection($first, $last);
 }
 
-/** Select a whole row or column of the table at `tablePos`. */
 export const selectTableLine =
   (tablePos: number, line: TableLine): Command =>
   (state, dispatch) => {
@@ -175,10 +174,6 @@ const onLine =
 
 const always = () => true;
 
-/**
- * Insert an empty row (or column) before or after a line of the table at `tablePos`, as one undo
- * step, with the new line selected. A header row (or column) stays first: nothing goes in before it.
- */
 export const insertTableLine = (tablePos: number, line: TableLine, side: "before" | "after"): Command => {
   const row = line.axis === "row";
   const at = (rect: TableRect) => (side === "before" ? (row ? rect.top : rect.left) : row ? rect.bottom : rect.right);
@@ -195,13 +190,10 @@ export const insertTableLine = (tablePos: number, line: TableLine, side: "before
   );
 };
 
-/** Copy a row (or column) of the table at `tablePos` in after itself, as one undo step. */
 export const duplicateTableLine = (tablePos: number, line: TableLine): Command => onLine(tablePos, line, always, (tr, rect) => duplicateLine(tr, rect, line));
 
-/** Empty the cells of a row (or column) of the table at `tablePos`, as one undo step. */
 export const clearTableLine = (tablePos: number, line: TableLine): Command => onLine(tablePos, line, always, (tr, rect) => clearLine(tr, rect, line));
 
-/** Delete a row (or column) of the table at `tablePos`, as one undo step. The only row or column can't be deleted. */
 export const deleteTableLine = (tablePos: number, line: TableLine): Command =>
   onLine(
     tablePos,
@@ -210,7 +202,6 @@ export const deleteTableLine = (tablePos: number, line: TableLine): Command =>
     (tr, rect) => removeLine(tr, rect, line.axis),
   );
 
-/** Add a row under the table at `tablePos`, or a column at its right. */
 export const appendTableLine =
   (tablePos: number, axis: TableAxis): Command =>
   (state, dispatch) => {

@@ -11,10 +11,10 @@ npm install @editor-components/character-count
 ## Counting
 
 ```ts
-import { selectionCountOf, characterCount } from "@editor-components/character-count";
+import { characterCount } from "@editor-components/character-count";
 
 characterCount.countText(state.doc); // { characters: 42, words: 8 }
-selectionCountOf(state); // the same, for what is selected
+characterCount.selectionOf(state); // the same, for what is selected
 characterCount.countText(state.doc, { from, to }); // the same, for a range
 ```
 

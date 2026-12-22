@@ -83,6 +83,6 @@ Each removed test and what covers it now.
 | page-defaults: Enter in a quote leaves after it | notion: a quote is one block for Shift+Enter and Enter; packages/extensions/test/blockquote.test.ts |
 | page-defaults: a / search on text offers Turn into | autocomplete-menus: page / menu on text: best insert, best Turn into, rest |
 | linear: one Backspace deletes a mention | inline: a mention is one character to the cursor; packages/mentions/test/commands.test.ts |
-| rebind: openBlockMenu, insertMathInline, toggleHighlight, focusToolbar (4) | rebind: editLink; each package's keys test (block-handle, math, extensions, toolbar) |
+| rebind: blockHandle.openMenu, math.insertInline, color.toggleHighlight, bubbleMenu.focus (4) | rebind: linkPopover.edit; each package's keys test (block-handle, math, extensions, toolbar) |
 | math: $$ and Space on an empty line make a block equation | math: $$ and Enter, whose first half types `$$ ` |
 | block-selection: an IME starting before keydown types after the blocks | block-selection: an IME over selected blocks types after them; packages/block-selection/test/block-selection.test.ts |

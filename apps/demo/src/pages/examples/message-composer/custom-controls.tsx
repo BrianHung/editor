@@ -1,4 +1,4 @@
-import { openCompletionWith } from "@editor-components/autocomplete";
+import { autocompletion } from "@editor-components/autocomplete";
 import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
@@ -32,7 +32,7 @@ function SlashButton() {
       type="button"
       aria-label="Commands"
       onMouseDown={keepFocus()}
-      onClick={() => run(openCompletionWith("/"))}
+      onClick={() => run(autocompletion.openWith("/"))}
       className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
     >
       <EditorIcons.shortcuts className="size-(--editor-icon-size)" />

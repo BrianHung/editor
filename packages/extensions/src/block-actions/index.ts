@@ -36,13 +36,7 @@ const isFixed = (node: Node, parent: Node): boolean => {
   return (role != null && role !== "table") || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
 };
 
-/**
- * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
- * a toggle heading rather than its heading, and a quote rather than its only paragraph. A selected
- * block node is itself, and so are whole blocks selected as such (a block selection's, its ends
- * between them): an item's first paragraph selected alone is the paragraph.
- */
-export function blockRangeOf(state: EditorState, selection: Selection = state.selection): BlockRange | null {
+function blockRangeOf(state: EditorState, selection: Selection = state.selection): BlockRange | null {
   const { $from, $to } = selection;
   if (selection instanceof NodeSelection && selection.node.isBlock) {
     const $start = $from.doc.resolve(selection.from);
@@ -76,8 +70,7 @@ export function blockRangeOf(state: EditorState, selection: Selection = state.se
   return range;
 }
 
-/** The block that starts at `pos`, as `blockRangeOf` reads it: a list item's first paragraph stands for the item. */
-export function blockRangeAt(state: EditorState, pos: number): BlockRange | null {
+function blockRangeAt(state: EditorState, pos: number): BlockRange | null {
   const node = state.doc.nodeAt(pos);
   if (!node?.isBlock) return null;
   if (node.isTextblock) return blockRangeOf(state, TextSelection.create(state.doc, pos + 1));
@@ -167,8 +160,7 @@ function deletionRange(doc: Node, from: number, to: number): { from: number; to:
   return { from, to };
 }
 
-/** Delete the selected blocks, putting the cursor in the block that takes their place. */
-export const deleteBlock: Command = (state, dispatch) => {
+const deleteBlock: Command = (state, dispatch) => {
   const range = blockRangeOf(state);
   if (!range) return false;
   if (dispatch) {
@@ -180,26 +172,15 @@ export const deleteBlock: Command = (state, dispatch) => {
   return true;
 };
 
-/** Blocks `moveBlocksOut` took out of the document: where to, as the host named it, and the blocks. */
+/** Blocks `blockActions.moveOut` took out of the document: where to, as the host named it, and the blocks. */
 export interface MovedBlocks {
   to: string;
   content: Slice;
 }
 
-/**
- * Carried by the transaction that moved blocks out (`moveBlocksOut`), so the host takes them only
- * once they have left: `onEffect(blocksMovedOut, ({ to, content }) => pages.append(to, content))`.
- */
-export const blocksMovedOut = Effect.define<MovedBlocks>({ name: "blocksMovedOut" });
+const blocksMovedOut = Effect.define<MovedBlocks>({ name: "blocksMovedOut" });
 
-/**
- * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
- * heard as `blocksMovedOut` once the transaction is applied. Only in the `"edit"` mode: a move
- * can't be a suggestion, as rejecting its deletion would leave the blocks in both places, so it is
- * a `directEdit`, which `suggestions.propose` lets through too. Kept out of the undo history for the same
- * reason: undo would copy the blocks back while the host keeps them.
- */
-export const moveBlocksOut =
+const moveBlocksOut =
   (to: string): Command =>
   (state, dispatch, view) => {
     const range = blockRangeOf(state);
@@ -264,36 +245,29 @@ const selectBlockAt =
     return true;
   };
 
-/**
- * Move the selected blocks above the block before them, keeping the selection on them (⌘⇧↑, ⌥⇧↑).
- * Doesn't apply at the start of their container, but in a flat list's item, where they move out
- * to the item's own level, above it. A named command: move its keys with `moveBlockUp.keys(keys)`.
- */
-export const moveBlockUp = Command.define({
+const moveBlockUp = Command.define({
   name: "moveBlockUp",
   keys: ["Mod-Shift-ArrowUp", "Alt-Shift-ArrowUp"],
   prec: Prec.default,
   fallback: moveBlock(-1),
 });
 
-/** Move the selected blocks below the block after them, as `moveBlockUp` moves them up (⌘⇧↓, ⌥⇧↓). */
-export const moveBlockDown = Command.define({
+const moveBlockDown = Command.define({
   name: "moveBlockDown",
   keys: ["Mod-Shift-ArrowDown", "Alt-Shift-ArrowDown"],
   prec: Prec.default,
   fallback: moveBlock(1),
 });
 
-/** Copy the selected blocks below themselves and select the copy (⌘D). A named command, as `moveBlockUp` is. */
-export const duplicateBlock = Command.define({ name: "duplicateBlock", keys: ["Mod-d"], prec: Prec.default, fallback: duplicate });
+const duplicateBlock = Command.define({ name: "duplicateBlock", keys: ["Mod-d"], prec: Prec.default, fallback: duplicate });
 
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
 let made: Extension | undefined;
 
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
- * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
- * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.keys(["Mod-Shift-d"])`.
+ * keyboard: `blockActions.moveUp` (⌘⇧↑) and `blockActions.moveDown` (⌘⇧↓) move the blocks the selection is in,
+ * `blockActions.duplicate` (⌘D) duplicates them. Rebind one with its `bind`: `blockActions.duplicate.keys(["Mod-Shift-d"])`.
  */
 export function blockActions(): Extension {
   return (made ??= union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap));
@@ -310,3 +284,45 @@ blockActions.deletionRange = deletionRange;
 
 /** Whether a node is no block a handle moves: a page's title, or a table's row or cell. */
 blockActions.isFixed = isFixed;
+
+/** Delete the selected blocks, putting the cursor in the block that takes their place. */
+blockActions.remove = deleteBlock;
+
+/** Copy the selected blocks below themselves and select the copy (⌘D). A named command, as `blockActions.moveUp` is. */
+blockActions.duplicate = duplicateBlock;
+
+/**
+ * Move the selected blocks above the block before them, keeping the selection on them (⌘⇧↑, ⌥⇧↑).
+ * Doesn't apply at the start of their container, but in a flat list's item, where they move out
+ * to the item's own level, above it. A named command: move its keys with `blockActions.moveUp.keys(keys)`.
+ */
+blockActions.moveUp = moveBlockUp;
+
+/** Move the selected blocks below the block after them, as `blockActions.moveUp` moves them up (⌘⇧↓, ⌥⇧↓). */
+blockActions.moveDown = moveBlockDown;
+
+/**
+ * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
+ * heard as `blockActions.movedOut` once the transaction is applied. Only in the `"edit"` mode: a move
+ * can't be a suggestion, as rejecting its deletion would leave the blocks in both places, so it is
+ * a `directEdit`, which `suggestions.propose` lets through too. Kept out of the undo history for the same
+ * reason: undo would copy the blocks back while the host keeps them.
+ */
+blockActions.moveOut = moveBlocksOut;
+
+/**
+ * Carried by the transaction that moved blocks out (`blockActions.moveOut`), so the host takes them only
+ * once they have left: `onEffect(blockActions.movedOut, ({ to, content }) => pages.append(to, content))`.
+ */
+blockActions.movedOut = blocksMovedOut;
+
+/** The block that starts at `pos`, as `blockActions.rangeOf` reads it: a list item's first paragraph stands for the item. */
+blockActions.rangeAt = blockRangeAt;
+
+/**
+ * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
+ * a toggle heading rather than its heading, and a quote rather than its only paragraph. A selected
+ * block node is itself, and so are whole blocks selected as such (a block selection's, its ends
+ * between them): an item's first paragraph selected alone is the paragraph.
+ */
+blockActions.rangeOf = blockRangeOf;

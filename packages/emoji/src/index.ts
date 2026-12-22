@@ -2,8 +2,8 @@ import { inputRule, plugins, Prec, union } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
 import { emojiShortcodeRule } from "./rules";
 import { emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore } from "./store";
+import { insertEmoji } from "./commands";
 
-export { insertEmoji } from "./commands";
 export { emojiCompletions, type EmojiCompletion, type EmojiCompletionsOptions } from "./completions";
 export type { EmojiKeywords, EmojiMatch, EmojiRank } from "./search";
 
@@ -30,7 +30,7 @@ export interface EmojiOptions {
 
 /**
  * Emoji as plain text: `:smile:` turns into 😄 as its closing colon is typed. Offer them after `:`
- * with `emojiCompletions`, and insert one with `insertEmoji` from a picker.
+ * with `emojiCompletions`, and insert one with `emoji.insert` from a picker.
  */
 export function emoji({ store, lazy }: EmojiOptions = {}) {
   return union(
@@ -41,3 +41,9 @@ export function emoji({ store, lazy }: EmojiOptions = {}) {
     recordTypedEmoji,
   );
 }
+
+/**
+ * Put an emoji in as text, in place of `range` (a `:` completion's query) if given, else the
+ * selection. The emoji takes the marks of the text it joins.
+ */
+emoji.insert = insertEmoji;

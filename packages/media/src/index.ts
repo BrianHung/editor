@@ -5,13 +5,7 @@
  * `mediaBlock` makes a node of your own one.
  */
 export { mediaBlock } from "./blocks";
-export {
-  type MediaBlockAttrs,
-  type MediaBlockAttrsOf,
-  type SetMediaAttrsOptions,
-  type SetMediaLinkOptions,
-  insertImageInline,
-} from "./commands";
+export type { MediaBlockAttrs, MediaBlockAttrsOf, SetMediaAttrsOptions, SetMediaLinkOptions } from "./commands";
 export { file } from "./file";
 export type { FileAttrs } from "./file-schema";
 export { image } from "./image";

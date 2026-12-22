@@ -7,7 +7,7 @@ import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { type TableLine, clearTableLine, table, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
+import { type TableLine, table } from "../src";
 
 const extension = union(basicSetup(), table());
 const base = createState(extension);
@@ -65,11 +65,11 @@ const cellsOf = (doc: Node) => {
 
 /** The menu's commands on a line, by name. */
 const lineCommands = {
-  before: (line: TableLine) => insertTableLine(0, line, "before"),
-  after: (line: TableLine) => insertTableLine(0, line, "after"),
-  duplicate: (line: TableLine) => duplicateTableLine(0, line),
-  clear: (line: TableLine) => clearTableLine(0, line),
-  delete: (line: TableLine) => deleteTableLine(0, line),
+  before: (line: TableLine) => table.insertLine(0, line, "before"),
+  after: (line: TableLine) => table.insertLine(0, line, "after"),
+  duplicate: (line: TableLine) => table.duplicateLine(0, line),
+  clear: (line: TableLine) => table.clearLine(0, line),
+  delete: (line: TableLine) => table.deleteLine(0, line),
 };
 
 describe("moveTableLine", () => {
@@ -84,8 +84,8 @@ describe("moveTableLine", () => {
       ["r3c0", "r3c1"],
     ]);
     let after = state;
-    expect(moveTableLine(0, { axis: "row", index: 1 }, 3)(state)).toBe(true);
-    moveTableLine(0, { axis: "row", index: 1 }, 3)(state, (tr) => (after = state.apply(tr)));
+    expect(table.moveLine(0, { axis: "row", index: 1 }, 3)(state)).toBe(true);
+    table.moveLine(0, { axis: "row", index: 1 }, 3)(state, (tr) => (after = state.apply(tr)));
     expect(rows(after.doc)).toEqual([
       ["r2c0", "r2c1"],
       ["r3c0", "r3c1"],
@@ -93,7 +93,7 @@ describe("moveTableLine", () => {
       ["·", "r1c1"],
     ]);
     // Moved onto the merged rows from below: the row goes above both.
-    moveTableLine(0, { axis: "row", index: 3 }, 1)(state, (tr) => (after = state.apply(tr)));
+    table.moveLine(0, { axis: "row", index: 3 }, 1)(state, (tr) => (after = state.apply(tr)));
     expect(rows(after.doc)).toEqual([
       ["r3c0", "r3c1"],
       ["r0c0r1c0", "r0c1"],
@@ -101,21 +101,21 @@ describe("moveTableLine", () => {
       ["r2c0", "r2c1"],
     ]);
     // Onto its own span: nothing to do.
-    expect(moveTableLine(0, { axis: "row", index: 1 }, 0)(state)).toBe(false);
+    expect(table.moveLine(0, { axis: "row", index: 1 }, 0)(state)).toBe(false);
   });
 
   test("a merged column moves with its span", () => {
     // r0c1 spans columns 1 and 2.
     const state = merged(grid(2, 4), 0, 1, 0, 2);
     let after = state;
-    moveTableLine(0, { axis: "column", index: 2 }, 0)(state, (tr) => (after = state.apply(tr)));
+    table.moveLine(0, { axis: "column", index: 2 }, 0)(state, (tr) => (after = state.apply(tr)));
     expect(rows(after.doc)).toEqual([
       ["r0c1r0c2", "·", "r0c0", "r0c3"],
       ["r1c1", "r1c2", "r1c0", "r1c3"],
     ]);
     // A column under a cell that spans rows moves in the rows under it too.
     const tall = merged(grid(3, 3), 0, 1, 1, 1);
-    moveTableLine(0, { axis: "column", index: 1 }, 2)(tall, (tr) => (after = tall.apply(tr)));
+    table.moveLine(0, { axis: "column", index: 1 }, 2)(tall, (tr) => (after = tall.apply(tr)));
     expect(rows(after.doc)).toEqual([
       ["r0c0", "r0c2", "r0c1r1c1"],
       ["r1c0", "r1c2", "·"],
@@ -126,7 +126,7 @@ describe("moveTableLine", () => {
   test("the moved line is selected, and one undo puts it back", () => {
     const start = merged(grid(3, 3), 0, 0, 0, 1);
     let state = start;
-    moveTableLine(0, { axis: "row", index: 0 }, 2)(state, (tr) => (state = state.apply(tr)));
+    table.moveLine(0, { axis: "row", index: 0 }, 2)(state, (tr) => (state = state.apply(tr)));
     expect(state.selection).toBeInstanceOf(CellSelection);
     expect((state.selection as CellSelection).isRowSelection()).toBe(true);
     expect(state.doc.firstChild!.lastChild!.textContent).toBe("r0c0r0c1r0c2");
@@ -158,7 +158,7 @@ describe("moveTableLine", () => {
         for (let index = 0; index < count; index++)
           for (let to = 0; to < count; to++) {
             const where = `round ${round}, ${axis} ${index} to ${to}, ${state.doc.firstChild}`;
-            const command = moveTableLine(0, { axis, index }, to);
+            const command = table.moveLine(0, { axis, index }, to);
             let moved = state;
             const answer = command(state);
             const ran = command(state, (tr) => (moved = state.apply(tr)));
@@ -186,7 +186,7 @@ describe("moveTableLine", () => {
       } = collabPeers("<table><tr><td>alpha</td><td>beta</td></tr><tr><td>gamma</td><td>delta</td></tr></table><p></p>", { a: extension, b: extension });
       a!.edit((state) => {
         let made: Transaction | undefined;
-        moveTableLine(0, { axis, index: from }, to)(state, (tr) => void (made = tr));
+        table.moveLine(0, { axis, index: from }, to)(state, (tr) => void (made = tr));
         return made!;
       });
       // A cell neither in the moved row nor the moved column.
@@ -208,8 +208,8 @@ describe("moveTableLine", () => {
     const markdown = markdownOf(base);
     const doc = markdown.parse("| h | i |\n| --- | --- |\n| a | b |\n| c | d |\n");
     let state = EditorState.create({ doc, plugins: base.plugins });
-    moveTableLine(0, { axis: "row", index: 2 }, 1)(state, (tr) => (state = state.apply(tr)));
-    moveTableLine(0, { axis: "column", index: 1 }, 0)(state, (tr) => (state = state.apply(tr)));
+    table.moveLine(0, { axis: "row", index: 2 }, 1)(state, (tr) => (state = state.apply(tr)));
+    table.moveLine(0, { axis: "column", index: 1 }, 0)(state, (tr) => (state = state.apply(tr)));
     expect(rows(state.doc)).toEqual([
       ["i", "h"],
       ["d", "c"],

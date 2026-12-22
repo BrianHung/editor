@@ -7,7 +7,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
-import { link, type PasteLinkChoice, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
+import { link, type PasteLinkChoice } from "../src/link";
 import { basicSetup } from "@editor-components/basic";
 
 /** A choice that writes the link's address out in capitals, where its line is only the link. */
@@ -22,7 +22,7 @@ const shout: PasteLinkChoice = {
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content = "<p>See</p>", choices = [shout]) =>
-  (current = setup(union(basicSetup(), ...choices.map((choice) => pasteLinkChoice.of(choice))), content));
+  (current = setup(union(basicSetup(), ...choices.map((choice) => link.pasteChoice.of(choice))), content));
 
 /** Paste plain text as the browser hands it over; jsdom has no ClipboardEvent. Falls back to inserting it, as ProseMirror would. */
 function paste(view: EditorView, text: string) {
@@ -40,18 +40,18 @@ describe("a pasted link", () => {
     select(4);
     paste(view, ` ${URL} `);
     expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
-    expect(pastedLinkOf(view.state)).toEqual({ from: 4, to: 4 + URL.length, url: URL });
+    expect(link.pastedOf(view.state)).toEqual({ from: 4, to: 4 + URL.length, url: URL });
     expect(view.state.selection.from).toBe(4 + URL.length);
-    expect(pasteLinkChoicesOf(view.state)).toEqual(["shout", "link"]);
+    expect(link.pasteChoicesOf(view.state)).toEqual(["shout", "link"]);
   });
 
   test("a choice is its own undo step", () => {
     const { view, doc, select, press, run } = page();
     select(4);
     paste(view, URL);
-    expect(run(pasteLinkAs("shout"))).toBe(true);
+    expect(run(link.pasteAs("shout"))).toBe(true);
     expect(doc()).toBe(`doc(paragraph("See${URL.toUpperCase()}"))`);
-    expect(pastedLinkOf(view.state)).toBeNull();
+    expect(link.pastedOf(view.state)).toBeNull();
     press("Mod-z");
     expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
   });
@@ -60,14 +60,14 @@ describe("a pasted link", () => {
     const { view, doc, select, run, type } = page();
     select(4);
     paste(view, URL);
-    run(pasteLinkAs("link"));
-    expect(pastedLinkOf(view.state)).toBeNull();
+    run(link.pasteAs("link"));
+    expect(link.pastedOf(view.state)).toBeNull();
     expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
     paste(view, URL);
-    expect(pastedLinkOf(view.state)).not.toBeNull();
+    expect(link.pastedOf(view.state)).not.toBeNull();
     type("!");
-    expect(pastedLinkOf(view.state)).toBeNull();
-    expect(pasteLinkChoicesOf(view.state)).toEqual([]);
+    expect(link.pastedOf(view.state)).toBeNull();
+    expect(link.pasteChoicesOf(view.state)).toEqual([]);
   });
 
   test("over selected text, links the text instead", () => {
@@ -75,7 +75,7 @@ describe("a pasted link", () => {
     select(1, 4);
     paste(view, URL);
     expect(doc()).toBe(`doc(paragraph(link("See")))`);
-    expect(pastedLinkOf(view.state)).toBeNull();
+    expect(link.pastedOf(view.state)).toBeNull();
   });
 
   test("not in code, mixed text, or without a choice", () => {
@@ -83,13 +83,13 @@ describe("a pasted link", () => {
     const code = page("<p><code>ab</code></p>");
     code.select(2);
     paste(code.view, URL);
-    expect(pastedLinkOf(code.view.state)).toBeNull();
+    expect(link.pastedOf(code.view.state)).toBeNull();
     const text = page();
     text.select(4);
     paste(text.view, `see ${URL}`);
-    expect(pastedLinkOf(text.view.state)).toBeNull();
+    expect(link.pastedOf(text.view.state)).toBeNull();
     paste(text.view, "javascript:alert(1)");
-    expect(pastedLinkOf(text.view.state)).toBeNull();
+    expect(link.pastedOf(text.view.state)).toBeNull();
     const none = page("<p>See</p>", []);
     none.select(4);
     paste(none.view, URL);
@@ -101,9 +101,9 @@ describe("a pasted link", () => {
     select(4);
     paste(view, URL);
     view.dispatch(Effect.add(view.state.tr.insertText("> ", 1), remoteEffect.of(true)));
-    expect(pastedLinkOf(view.state)).toEqual({ from: 6, to: 6 + URL.length, url: URL });
+    expect(link.pastedOf(view.state)).toEqual({ from: 6, to: 6 + URL.length, url: URL });
     view.dispatch(Effect.add(view.state.tr.delete(8, 10), remoteEffect.of(true)));
-    expect(pastedLinkOf(view.state)).toBeNull();
+    expect(link.pastedOf(view.state)).toBeNull();
   });
 });
 

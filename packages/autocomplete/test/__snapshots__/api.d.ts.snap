@@ -83,8 +83,6 @@ interface AutocompleteState {
     parent: CompletionOption | null;
     path: readonly number[];
 }
-declare const openCompletion: Command;
-declare const openCompletionWith: (trigger: string) => Command;
 declare function highlightCompletion(index: number): Command;
 interface CompletionListOptions {
     ifCurrent?: string | undefined;
@@ -122,8 +120,10 @@ declare namespace autocompletion {
     var close: prosemirror_state.Command;
     var highlight: typeof highlightCompletion;
     var setList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => _editor_components_core.Command;
+    var open: prosemirror_state.Command;
+    var openWith: (trigger: string) => _editor_components_core.Command;
 }
-export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, autocompleteOf, autocompletion, completionSource, openCompletion, openCompletionWith };
+export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, autocompleteOf, autocompletion, completionSource };
 
 // ./react
 import * as react from "react";

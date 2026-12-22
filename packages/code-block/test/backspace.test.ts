@@ -5,14 +5,14 @@ import { collabPeers, setup } from "@editor-components/test-utils";
 import { history } from "@editor-components/extensions/history";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { codeBlock, setCodeCaption } from "../src";
+import { codeBlock } from "../src";
 
 const extension = basicSetup();
 
 /** A page with code "a\nb", captioned `caption`, the cursor at the code's start. */
 function captioned(caption: string) {
   const t = setup(extension, "<p>x</p><pre><code>a\nb</code></pre>");
-  t.run(setCodeCaption(caption, 3));
+  t.run(codeBlock.setCaption(caption, 3));
   t.view.dispatch(history.isolate(t.view.state.tr));
   t.select(5);
   return t;
@@ -57,7 +57,7 @@ test("with two peers, text typed in the code meanwhile stays", () => {
     if (!made) throw new Error("The command didn't run");
     return made;
   };
-  a!.edit(run(setCodeCaption("cap", 3)));
+  a!.edit(run(codeBlock.setCaption("cap", 3)));
   sync();
   a!.edit((state) => state.tr.setSelection(TextSelection.create(state.doc, 5)));
   a!.edit(run(codeBlock.toParagraph));

@@ -871,7 +871,7 @@ function renameDoc(text: string): string {
     return `import${type ?? ""} {${multiline ? `\n  ${unique.join(",\n  ")},\n` : ` ${unique.join(", ")} `}}`;
   });
   out = renameText(out, false);
-  // A named command's keys: `editLink.bind([...])` is `editLink.keys([...])` (R10).
+  // A named command's keys: `linkPopover.edit.bind([...])` is `linkPopover.edit.keys([...])` (R10).
   if (methods && (interfaceRenames() || exportedInterfaceHas(methods.type, methods.new)))
     out = out.replace(/(\b[a-z]\w*)\.bind\((\[)/g, `$1.${methods.new}($2`);
   return out;

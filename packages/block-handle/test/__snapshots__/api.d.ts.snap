@@ -1,26 +1,31 @@
 // .
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 import { BlockRange } from "@editor-components/extensions/block-actions";
-import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 interface BlockHandleState {
     menu: "pointer" | "keyboard" | null;
     dragging: boolean;
 }
 declare const blockHandleOf: (state: EditorState) => BlockHandleState | null;
-declare const openBlockMenuAtPointer: Command;
-declare const openBlockMenu: Command.Named;
-declare const closeBlockMenu: Command;
 declare function hideBlockHandle(view: EditorView): void;
 declare function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void;
 interface BlockHover {
     get(): number | null;
     subscribe(listener: () => void): () => void;
 }
-declare const blockHoverOf: (view: EditorView) => BlockHover | null;
 declare function blockHandle(): _editor_components_core.Extension;
-export { type BlockHandleState, type BlockHover, blockHandle, blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu, openBlockMenuAtPointer };
+declare namespace blockHandle {
+    var closeMenu: prosemirror_state.Command;
+    var drag: typeof dragBlock;
+    var hide: typeof hideBlockHandle;
+    var openMenu: Command.Named;
+    var openMenuAtPointer: prosemirror_state.Command;
+    var hoverOf: (view: EditorView) => BlockHover | null;
+}
+export { type BlockHandleState, type BlockHover, blockHandle, blockHandleOf };
 
 // ./react
 import * as react from "react";

@@ -1,17 +1,17 @@
 "use client";
 
 import { clearFormatting, type Command, isActive } from "@editor-components/core";
-import { toggleBlockquote } from "@editor-components/extensions/blockquote";
-import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
-import { toggleBold } from "@editor-components/extensions/bold";
-import { toggleCode } from "@editor-components/extensions/code";
-import { toggleItalic } from "@editor-components/extensions/italic";
-import { toggleStrike } from "@editor-components/extensions/strike";
-import { toggleUnderline } from "@editor-components/extensions/underline";
-import { setCodeBlock } from "@editor-components/code-block";
-import { editLink } from "@editor-components/link-popover";
-import { toggleHighlight } from "@editor-components/extensions/color";
-import { insertMathInline } from "@editor-components/math";
+import { blockquote } from "@editor-components/extensions/blockquote";
+import { list } from "@editor-components/extensions/list";
+import { bold } from "@editor-components/extensions/bold";
+import { code } from "@editor-components/extensions/code";
+import { italic } from "@editor-components/extensions/italic";
+import { strike } from "@editor-components/extensions/strike";
+import { underline } from "@editor-components/extensions/underline";
+import { codeBlock } from "@editor-components/code-block";
+import { linkPopover } from "@editor-components/link-popover";
+import { color } from "@editor-components/extensions/color";
+import { math } from "@editor-components/math";
 import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorView } from "prosemirror-view";
@@ -32,11 +32,11 @@ export interface MarkType {
 }
 
 const MARKS: MarkType[] = [
-  { mark: "strong", label: "Bold", icon: EditorIcons.bold, command: toggleBold },
-  { mark: "em", label: "Italic", icon: EditorIcons.italic, command: toggleItalic },
-  { mark: "underline", label: "Underline", icon: EditorIcons.underline, command: toggleUnderline },
-  { mark: "strike", label: "Strikethrough", icon: EditorIcons.strikethrough, command: toggleStrike },
-  { mark: "code", label: "Code", icon: EditorIcons.code, command: toggleCode },
+  { mark: "strong", label: "Bold", icon: EditorIcons.bold, command: bold.toggle },
+  { mark: "em", label: "Italic", icon: EditorIcons.italic, command: italic.toggle },
+  { mark: "underline", label: "Underline", icon: EditorIcons.underline, command: underline.toggle },
+  { mark: "strike", label: "Strikethrough", icon: EditorIcons.strikethrough, command: strike.toggle },
+  { mark: "code", label: "Code", icon: EditorIcons.code, command: code.toggle },
 ];
 
 /**
@@ -110,10 +110,10 @@ export interface BlockTypeButtonProps extends Omit<ComponentProps<typeof Toolbar
 
 /** The named commands that make block types, by id, whose keys a block type's button names. */
 const BLOCK_COMMANDS: Readonly<Record<string, Command.Named>> = {
-  "bulleted-list": toggleBulletList,
-  "numbered-list": toggleOrderedList,
-  quote: toggleBlockquote,
-  code: setCodeBlock,
+  "bulleted-list": list.toggleBullet,
+  "numbered-list": list.toggleOrdered,
+  quote: blockquote.toggle,
+  code: codeBlock.set,
 };
 
 /**
@@ -157,7 +157,7 @@ export function ListButtons({ className, ...props }: ComponentProps<typeof Toolb
   );
 }
 
-/** The link button: opens `onLink` for the selection; its tooltip names `editLink`'s keys. Shown when the schema has links. */
+/** The link button: opens `onLink` for the selection; its tooltip names `linkPopover.edit`'s keys. Shown when the schema has links. */
 export function LinkButton({
   onLink,
   className,
@@ -173,7 +173,7 @@ export function LinkButton({
   const say = usePhrase();
   if (!has) return null;
   return (
-    <EditorTooltip label={say("Link")} command={editLink}>
+    <EditorTooltip label={say("Link")} command={linkPopover.edit}>
       <Toolbar.Button
         data-slot="toolbar-buttons-link"
         aria-label={say("Link")}
@@ -195,7 +195,7 @@ export function LinkButton({
   );
 }
 
-/** Quote, on and off (`toggleBlockquote`). Shown when the schema has quotes. */
+/** Quote, on and off (`blockquote.toggle`). Shown when the schema has quotes. */
 export function QuoteButton({
   label,
   className,
@@ -210,14 +210,14 @@ export function QuoteButton({
   const quoted = useEditorState((state) => isActive(state, "blockquote"));
   if (!has) return null;
   return (
-    <EditorTooltip label={name} command={toggleBlockquote}>
+    <EditorTooltip label={name} command={blockquote.toggle}>
       <Toolbar.Button
         data-slot="toolbar-buttons-quote"
         aria-label={name}
         render={<Button variant="ghost" />}
         className={cn(toolbarButton, className)}
         active={quoted}
-        command={toggleBlockquote}
+        command={blockquote.toggle}
         {...props}
       >
         <EditorIcons.quote className={toolbarIcon} />
@@ -226,7 +226,7 @@ export function QuoteButton({
   );
 }
 
-/** Code block, on and off; its tooltip names `setCodeBlock`'s keys. Shown when the schema has code blocks. */
+/** Code block, on and off; its tooltip names `codeBlock.set`'s keys. Shown when the schema has code blocks. */
 export function CodeBlockButton({
   label,
   className,
@@ -240,7 +240,7 @@ export function CodeBlockButton({
   const has = useEditorState((state) => !!state.schema.nodes.code_block);
   if (!has) return null;
   return (
-    <EditorTooltip label={name} command={setCodeBlock}>
+    <EditorTooltip label={name} command={codeBlock.set}>
       <Toolbar.Block
         data-slot="toolbar-buttons-code-block"
         node="code_block"
@@ -255,7 +255,7 @@ export function CodeBlockButton({
   );
 }
 
-/** Highlight, on and off (`toggleHighlight`: the color picked last, or yellow). Shown when the schema has colors. */
+/** Highlight, on and off (`color.toggleHighlight`: the color picked last, or yellow). Shown when the schema has colors. */
 export function HighlightButton({
   label,
   className,
@@ -269,13 +269,13 @@ export function HighlightButton({
   const has = useEditorState((state) => !!state.schema.marks.color);
   if (!has) return null;
   return (
-    <EditorTooltip label={name} command={toggleHighlight}>
+    <EditorTooltip label={name} command={color.toggleHighlight}>
       <Toolbar.Button
         data-slot="toolbar-buttons-highlight"
         aria-label={name}
         render={<Button variant="ghost" />}
         className={cn(toolbarButton, className)}
-        command={toggleHighlight}
+        command={color.toggleHighlight}
         {...props}
       >
         <EditorIcons.highlight className={toolbarIcon} />
@@ -325,13 +325,13 @@ export function EquationButton({
   const has = useEditorState((state) => !!state.schema.nodes.math_inline);
   if (!has) return null;
   return (
-    <EditorTooltip label={name} command={insertMathInline}>
+    <EditorTooltip label={name} command={math.insertInline}>
       <Toolbar.Button
         data-slot="toolbar-buttons-equation"
         aria-label={name}
         render={<Button variant="ghost" />}
         className={cn(toolbarButton, className)}
-        command={insertMathInline}
+        command={math.insertInline}
         {...props}
       >
         <EditorIcons.mathInline className={toolbarIcon} />

@@ -4,7 +4,7 @@ import { suggestions } from "@editor-components/review";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { find, findNext, findOf, findPrev } from "../src";
+import { find, findOf } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(basicSetup(), find()), content));
@@ -25,13 +25,13 @@ test("matches are marked; next and previous wrap", () => {
   expect(view.dom.querySelectorAll(".ProseMirror-search-match, .ProseMirror-active-search-match")).toHaveLength(3);
   expect(view.dom.querySelector(".ProseMirror-active-search-match")?.textContent).toBe("cat");
 
-  run(findPrev);
+  run(find.prev);
   expect(findOf(view.state).current).toBe(2);
-  run(findNext);
+  run(find.next);
   expect(findOf(view.state).current).toBe(0);
 
   // Escape closes find, leaves the match selected, and takes the marks away; the query stays.
-  run(findNext);
+  run(find.next);
   expect(press("Escape")).toBe(true);
   expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.to)).toBe("Cat");
   expect(view.dom.querySelector(".ProseMirror-search-match")).toBeNull();
@@ -70,7 +70,7 @@ test("replace all is one undoable change with groups", () => {
 test("matches follow edits, and replacing selects the next", () => {
   const { view, run, select } = editor("<p>red fish</p><p>blue fish</p><p>old fish</p>");
   run(find.openWith("fish"));
-  run(findNext);
+  run(find.next);
   expect(findOf(view.state).current).toBe(1);
 
   // Typing in another paragraph makes a new match; breaking one leaves it out.
@@ -98,7 +98,7 @@ test("peer edits move matches and keep the current one", () => {
     bob: union(basicSetup(), find()),
   });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
-  for (const command of [find.openWith("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
+  for (const command of [find.openWith("fish"), find.next]) command(ada.state, (tr) => ada.edit(() => tr));
   bob.edit((state) => state.tr.insertText("red fish, ", 1));
   sync();
   expect(found(ada.state)).toEqual({ all: ["fish", "fish", "fish"], current: "fish" });

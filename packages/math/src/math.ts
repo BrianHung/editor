@@ -2,7 +2,17 @@ import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plu
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection, insertMathInline } from "./commands";
-import { closeMath, type MathEditMode, mathEditingPlugin, openMathAt, removeClosedEmpty, setMathSource, mathEditingOf, mathOpened } from "./editing";
+import {
+  closeMath,
+  type MathEditMode,
+  mathEditingPlugin,
+  openMathAt,
+  removeClosedEmpty,
+  setMathSource,
+  mathEditingOf,
+  mathOpened,
+  closeMathTo,
+} from "./editing";
 import { mathArrow, mathDelete, mathEnter, mathNewline, mathSelectAll, undoMathRule } from "./keys";
 import { mathClipboardPlugin } from "./clipboard";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
@@ -20,7 +30,7 @@ export interface MathOptions {
   edit?: MathEditMode | undefined;
   /**
    * Whether there are inline equations, `math_inline`, as well as block ones. Default true. False
-   * leaves out the node, the `$x^2$` rules, ⌘⌥E (`insertMathInline`) and the "Inline equation" block
+   * leaves out the node, the `$x^2$` rules, ⌘⌥E (`math.insertInline`) and the "Inline equation" block
    * type, for a host that can't store an inline node with text of its own: an equation is then
    * always a block.
    */
@@ -153,3 +163,19 @@ math.opened = mathOpened;
  * selection ends in. A selected inline equation turns into a block one, keeping its source.
  */
 math.insertBlock = insertMathBlock;
+
+/**
+ * Close the open equation, the cursor going after an inline equation and onto a block one, selected:
+ * Escape. The source is already in the document; an inline equation left empty goes.
+ */
+math.close = closeMath;
+
+/** Close the open equation with the cursor `exit`: before it, after it, or onto it, selected. */
+math.closeTo = closeMathTo;
+
+/**
+ * The selected text in a line as an inline equation's source, or a new empty one open for editing: ⌘⌥E.
+ * A toolbar button runs it too, with the same handlers. Move it with `math.insertInline.keys(keys)`,
+ * or take it off with `math.insertInline.keys([])`.
+ */
+math.insertInline = insertMathInline;

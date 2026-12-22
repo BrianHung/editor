@@ -1,5 +1,5 @@
 import { useCodeBlock } from "@editor-components/code-block/react";
-import { codePreviewOf, type MermaidResult, type RenderMermaidOptions, renderMermaid } from "@editor-components/mermaid";
+import { type MermaidResult, type RenderMermaidOptions, renderMermaid, mermaid } from "@editor-components/mermaid";
 import { usePhrase } from "@editor-components/react";
 import { useEffect, useRef, useState } from "react";
 
@@ -26,7 +26,7 @@ function themeFor(element: Element | null): string {
 export function MermaidPreview({ load, theme, delay = 300, "aria-label": label }: MermaidPreviewProps) {
   const { node } = useCodeBlock();
   const say = usePhrase();
-  const mode = codePreviewOf(node);
+  const mode = mermaid.codePreviewOf(node);
   const code = node.textContent;
   const ref = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState<MermaidResult | null>(null);

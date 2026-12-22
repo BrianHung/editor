@@ -1,7 +1,7 @@
 // .
+import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-import * as prosemirror_state from "prosemirror-state";
 type TableAxis = "row" | "column";
 interface TableResize {
     row?: number | undefined;
@@ -11,13 +11,6 @@ interface TableLine {
     axis: TableAxis;
     index: number;
 }
-declare const selectTableLine: (tablePos: number, line: TableLine) => Command;
-declare const insertTableLine: (tablePos: number, line: TableLine, side: "before" | "after") => Command;
-declare const duplicateTableLine: (tablePos: number, line: TableLine) => Command;
-declare const clearTableLine: (tablePos: number, line: TableLine) => Command;
-declare const deleteTableLine: (tablePos: number, line: TableLine) => Command;
-declare const appendTableLine: (tablePos: number, axis: TableAxis) => Command;
-declare const moveTableLine: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
 interface TableResizePreview {
     pos: number;
     row: number;
@@ -47,8 +40,15 @@ declare namespace table {
     var previewResize: (tablePos: number, resize: TableResize | null) => Command;
     var insert: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
     var exit: prosemirror_state.Command;
+    var appendLine: (tablePos: number, axis: TableAxis) => Command;
+    var clearLine: (tablePos: number, line: TableLine) => Command;
+    var deleteLine: (tablePos: number, line: TableLine) => Command;
+    var duplicateLine: (tablePos: number, line: TableLine) => Command;
+    var insertLine: (tablePos: number, line: TableLine, side: "before" | "after") => Command;
+    var moveLine: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
+    var selectLine: (tablePos: number, line: TableLine) => Command;
 }
-export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine, selectTableLine, table };
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, table };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

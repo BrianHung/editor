@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { composer, type SentMessage, sendMessage } from "../src";
+import { composer, type SentMessage } from "../src";
 import { attachText } from "../src/commands";
 import { Composer, useComposer } from "../src/react";
 
@@ -184,12 +184,12 @@ test("a refused Send stays enabled and calls onRefused", async () => {
   expect(document.activeElement).toBe(view.dom);
 });
 
-test("Send runs sendMessage, honouring its handlers", async () => {
-  // Send runs sendMessage, as the key does: a handler that holds a message back holds it from the button too
+test("Send runs composer.send, honouring its handlers", async () => {
+  // Send runs composer.send, as the key does: a handler that holds a message back holds it from the button too
   const onSend = vi.fn();
   // A length limit, as an app adds one: over it, the send key and the button both keep the text.
   const overLimit = vi.fn((state: import("prosemirror-state").EditorState, dispatch?: unknown) => !!dispatch && state.doc.textContent.length > 5);
-  render(<Box onSend={onSend} more={sendMessage.handler(overLimit)} />);
+  render(<Box onSend={onSend} more={composer.send.handler(overLimit)} />);
   type("far too long");
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();

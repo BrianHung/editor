@@ -5,7 +5,7 @@ import { undo } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { moveBlockUp } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
 import { pageAttrs, pageTitle, pageAttrsOf, pageTitleOf } from "../src";
 import { DEFAULT_PAGE_ATTRS } from "#internal";
@@ -64,7 +64,7 @@ test("every page has a title first, and blocks stay below", () => {
   expect(pageTitleOf(parsed)).toBe("Notes");
   expect(pageTitleOf(createState(basicSetup()))).toBe(null);
   const inFirst = parsed.apply(parsed.tr.setSelection(TextSelection.create(parsed.doc, parsed.doc.firstChild!.nodeSize + 1)));
-  expect(moveBlockUp(inFirst)).toBe(false);
+  expect(blockActions.moveUp(inFirst)).toBe(false);
 });
 
 test("Backspace at the first block never touches the title", () => {

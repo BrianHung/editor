@@ -1000,3 +1000,49 @@ of asking the user's Content parts to forward it. This replaces round 2's "Your 
 | site | the demos' `dropdown-menu` and `tooltip` were the demo's, edited to forward `anchor` | docs-ui's own again | The registry needs no edited parts. |
 | registry build | (none) | fails unless every `@editor-components/*` package has one version, which the items pin | `shadcn add` installs a set built together. |
 | registry | `@editor/editor-icons` a `registry:ui` item at `components/ui/editor-icons.tsx`, with a docs page | a `registry:lib` item at `lib/editor-icons.tsx`, added with the items that draw icons; Styling's Icons section says how to swap the set | shadcn/ui documents no icon module as a component; like `lib/utils`, it is plumbing with one file to edit. |
+
+### Marijn round 3: commands and readers as feature members
+
+A feature's commands, readers and effects are members of the feature, as `heading.set` already was:
+460 runtime names became 342 (`count-exports`). Only the top-level names went; each value is the
+same object under its member, and a `Command.define` keeps its `name` (`keysOf` reports it).
+`resolveColor` stays top-level: `toc` reads it without bringing in the color feature
+(`check-markdown-free`). A react entry's feature (`table` from `/react`) doesn't carry the root's
+members; import the root's under another name (`table as tables`), as before.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/bold | `toggleBold` | `bold.toggle` | Members of `bold`: one import, and autocompletion lists what the feature does. |
+| extensions/italic | `toggleItalic` | `italic.toggle` | Members of `italic`: one import, and autocompletion lists what the feature does. |
+| extensions/code | `toggleCode` | `code.toggle` | Members of `code`: one import, and autocompletion lists what the feature does. |
+| extensions/strike | `toggleStrike` | `strike.toggle` | Members of `strike`: one import, and autocompletion lists what the feature does. |
+| extensions/subscript | `toggleSubscript` | `subscript.toggle` | Members of `subscript`: one import, and autocompletion lists what the feature does. |
+| extensions/superscript | `toggleSuperscript` | `superscript.toggle` | Members of `superscript`: one import, and autocompletion lists what the feature does. |
+| extensions/underline | `toggleUnderline` | `underline.toggle` | Members of `underline`: one import, and autocompletion lists what the feature does. |
+| extensions/blockquote | `toggleBlockquote` | `blockquote.toggle` | Members of `blockquote`: one import, and autocompletion lists what the feature does. |
+| extensions/horizontal-rule | `insertHorizontalRule` | `horizontalRule.insert` | Members of `horizontalRule`: one import, and autocompletion lists what the feature does. |
+| extensions/list | `toggleBulletList`, `toggleOrderedList` | `list.toggleBullet`, `list.toggleOrdered` | Members of `list`: one import, and autocompletion lists what the feature does. |
+| extensions/checklist | `setChecklist` | `checklist.set` | Members of `checklist`: one import, and autocompletion lists what the feature does. |
+| extensions/block-width | `blockWidthOf`, `setBlockWidth` | `blockWidth.widthOf`, `blockWidth.set` | Members of `blockWidth`: one import, and autocompletion lists what the feature does. |
+| extensions/block-actions | `deleteBlock`, `duplicateBlock`, `moveBlockUp`, `moveBlockDown`, `moveBlocksOut`, `blocksMovedOut`, `blockRangeAt`, `blockRangeOf` | `blockActions.remove`, `blockActions.duplicate`, `blockActions.moveUp`, `blockActions.moveDown`, `blockActions.moveOut`, `blockActions.movedOut`, `blockActions.rangeAt`, `blockActions.rangeOf` | Members of `blockActions`: one import, and autocompletion lists what the feature does. |
+| extensions/color | `setColor`, `setBackground`, `setBlockColor`, `toggleHighlight`, `applyLastColor`, `rememberColor`, `colorOf`, `backgroundOf`, `blockColorOf`, `recentColorsOf`, `matchPalette`, `paletteCSS`, `paletteLabel` | `color.set`, `color.setBackground`, `color.setBlock`, `color.toggleHighlight`, `color.applyLast`, `color.remember`, `color.textColorOf`, `color.backgroundOf`, `color.blockOf`, `color.recentOf`, `color.matchPalette`, `color.paletteCSS`, `color.paletteLabel` | Members of `color`: one import, and autocompletion lists what the feature does. |
+| extensions/link | `linkAt`, `pasteLinkAs`, `pasteLinkChoice`, `pasteLinkChoicesOf`, `pastedLinkOf` | `link.at`, `link.pasteAs`, `link.pasteChoice`, `link.pasteChoicesOf`, `link.pastedOf` | Members of `link`: one import, and autocompletion lists what the feature does. |
+| composer | `attachmentsOf`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `newLine`, `recallNextMessage`, `recallPreviousMessage`, `sendMessage`, `stopReply` | `composer.attachmentsOf`, `composer.cancelEdit`, `composer.editLast`, `composer.focusAttachments`, `composer.newLine`, `composer.recallNext`, `composer.recallPrevious`, `composer.send`, `composer.stopReply` | Members of `composer`: one import, and autocompletion lists what the feature does. |
+| comments | `addComment`, `removeComment`, `setActiveComment`, `setComments`, `commentsAt` | `comments.add`, `comments.remove`, `comments.setActive`, `comments.set`, `comments.at` | Members of `comments`: one import, and autocompletion lists what the feature does. |
+| review | `acceptAllChanges`, `acceptChange`, `rejectChange`, `rejectAllChanges`, `changesOf`, `currentChangeOf`, `goToChange`, `selectChange` | `review.acceptAll`, `review.accept`, `review.reject`, `review.rejectAll`, `review.changesOf`, `review.currentChangeOf`, `review.goTo`, `review.select` | Members of `review`: one import, and autocompletion lists what the feature does. |
+| table | `appendTableLine`, `clearTableLine`, `deleteTableLine`, `duplicateTableLine`, `insertTableLine`, `moveTableLine`, `selectTableLine` | `table.appendLine`, `table.clearLine`, `table.deleteLine`, `table.duplicateLine`, `table.insertLine`, `table.moveLine`, `table.selectLine` | Members of `table`: one import, and autocompletion lists what the feature does. |
+| toc | `headingPosOf`, `headingsOf`, `insertTableOfContents`, `isHeading`, `scrollToHeading`, `setTableOfContentsColor` | `tableOfContents.headingPosOf`, `tableOfContents.headingsOf`, `tableOfContents.insert`, `tableOfContents.isHeading`, `tableOfContents.scrollTo`, `tableOfContents.setColor` | Members of `tableOfContents`: one import, and autocompletion lists what the feature does. |
+| mermaid | `codePreviewOf`, `diagramSize`, `diagramZoom`, `downloadDiagram`, `setCodePreview`, `zoomDiagram` | `mermaid.codePreviewOf`, `mermaid.diagramSize`, `mermaid.diagramZoom`, `mermaid.download`, `mermaid.setCodePreview`, `mermaid.zoom` | Members of `mermaid`: one import, and autocompletion lists what the feature does. |
+| find | `findNext`, `findPrev` | `find.next`, `find.prev` | Members of `find`: one import, and autocompletion lists what the feature does. |
+| block-handle | `closeBlockMenu`, `dragBlock`, `hideBlockHandle`, `openBlockMenu`, `openBlockMenuAtPointer`, `blockHoverOf` | `blockHandle.closeMenu`, `blockHandle.drag`, `blockHandle.hide`, `blockHandle.openMenu`, `blockHandle.openMenuAtPointer`, `blockHandle.hoverOf` | Members of `blockHandle`: one import, and autocompletion lists what the feature does. |
+| block-ids | `blockIdAt`, `blockIdOf`, `findBlock` | `blockIds.at`, `blockIds.idOf`, `blockIds.find` | Members of `blockIds`: one import, and autocompletion lists what the feature does. |
+| character-count | `countText`, `selectionCountOf` | `characterCount.countText`, `characterCount.selectionOf` | Members of `characterCount`: one import, and autocompletion lists what the feature does. |
+| code-block | `indentCodeLines`, `setCodeBlock`, `setCodeCaption`, `setCodeLanguage`, `setCodeWrap` | `codeBlock.indentLines`, `codeBlock.set`, `codeBlock.setCaption`, `codeBlock.setLanguage`, `codeBlock.setWrap` | Members of `codeBlock`: one import, and autocompletion lists what the feature does. |
+| autocomplete | `openCompletion`, `openCompletionWith` | `autocompletion.open`, `autocompletion.openWith` | Members of `autocompletion`: one import, and autocompletion lists what the feature does. |
+| link-popover | `editLink`, `openLinkEditor`, `linkEditorOf`, `linkEditorHost` | `linkPopover.edit`, `linkPopover.openEditor`, `linkPopover.editorOf`, `linkPopover.editorHost` | Members of `linkPopover`: one import, and autocompletion lists what the feature does. |
+| math | `closeMath`, `closeMathTo`, `insertMathInline` | `math.close`, `math.closeTo`, `math.insertInline` | Members of `math`: one import, and autocompletion lists what the feature does. |
+| media | `insertImageInline` | `image.insertInline` | Members of `image`: one import, and autocompletion lists what the feature does. |
+| mentions | `insertMention`, `unmentionBackward` | `mentions.insert`, `mentions.unmentionBackward` | Members of `mentions`: one import, and autocompletion lists what the feature does. |
+| mentions/dates | `datePickerOf`, `dateValueOf`, `mentionLocaleOf` | `dateMentions.pickerOf`, `dateMentions.dateOf`, `dateMentions.localeOf` | Members of `dateMentions`: one import, and autocompletion lists what the feature does. |
+| emoji | `insertEmoji` | `emoji.insert` | Members of `emoji`: one import, and autocompletion lists what the feature does. |
+| toolbar | `closeBubbleMenu`, `focusToolbar`, `toolbarFocusRequested` | `bubbleMenu.close`, `bubbleMenu.focus`, `bubbleMenu.focusRequested` | Members of `bubbleMenu`: one import, and autocompletion lists what the feature does. |

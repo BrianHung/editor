@@ -1,4 +1,4 @@
-import { type DateValue, datePickerOf, dateValueOf, mentionLocaleOf, dateMentions } from "@editor-components/mentions/dates";
+import { type DateValue, dateMentions } from "@editor-components/mentions/dates";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { forwardRef } from "react";
 import { useToday } from "./use-today";
@@ -13,7 +13,7 @@ import type { Filled } from "@editor-components/core";
  */
 function RelativeDate({ value }: { value: Filled<DateValue> }) {
   const today = useToday();
-  const locale = useEditorState(mentionLocaleOf);
+  const locale = useEditorState(dateMentions.localeOf);
   if (!today) return <span data-slot="mention-label">{dateMentions.label(value)}</span>;
   const { start, end } = dateMentions.formatRange(value, { today, locale });
   if (value.end === null || end === null) {
@@ -40,9 +40,9 @@ function RelativeDate({ value }: { value: Filled<DateValue> }) {
  */
 export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function DateMentionView(props, ref) {
   const { node, getPos } = props.nodeProps;
-  const date = dateValueOf(node);
+  const date = dateMentions.dateOf(node);
   // A date opens a picker: say so, and whether it is open, to assistive technology.
-  const expanded = useEditorState((state) => !!date && datePickerOf(state)?.pos === getPos());
+  const expanded = useEditorState((state) => !!date && dateMentions.pickerOf(state)?.pos === getPos());
   if (!date) return <MentionView {...props} ref={ref} />;
   return <MentionView {...props} ref={ref} role="button" aria-haspopup="dialog" aria-expanded={expanded} labelElement={<RelativeDate value={date} />} />;
 });

@@ -1,6 +1,6 @@
 import { isDOMElement } from "@editor-components/core/internal";
 import { useCodeBlock } from "@editor-components/code-block/react";
-import { codePreviewOf } from "@editor-components/mermaid";
+import { mermaid } from "@editor-components/mermaid";
 import { useEditorView } from "@editor-components/react";
 
 /** The diagram of the code block a header is in, for Expand and Download. */
@@ -15,7 +15,7 @@ export interface UseMermaidDiagram {
 export function useMermaidDiagram(): UseMermaidDiagram {
   const { node, getPos } = useCodeBlock();
   const view = useEditorView();
-  const mode = codePreviewOf(node);
+  const mode = mermaid.codePreviewOf(node);
   return {
     shown: mode === "preview" || mode === "split",
     diagram: () => {

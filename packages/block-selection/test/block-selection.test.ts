@@ -1,10 +1,10 @@
 import { createState, Effect, requestMeasure, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
-import { setColor } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { heading } from "@editor-components/extensions/heading";
-import { toggleBulletList } from "@editor-components/extensions/list";
+import { list } from "@editor-components/extensions/list";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -161,10 +161,10 @@ test("range commands run on selected blocks as they are", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view, run } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
-  expect(run(keepBlockSelection(setColor("red")))).toBe(true);
+  expect(run(keepBlockSelection(color.set("red")))).toBe(true);
   expect(view.state.doc.firstChild?.firstChild?.marks.map((m) => m.attrs.color)).toEqual(["red"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
-  expect(run(keepBlockSelection(toggleBulletList))).toBe(true);
+  expect(run(keepBlockSelection(list.toggleBullet))).toBe(true);
   expect(view.state.doc.firstChild?.type.name).toBe("bullet_list");
   // The list that now holds them is the block selected.
   expect(texts(view.state.selection)).toEqual(["onetwo"]);

@@ -1,10 +1,6 @@
 import { TextSelection } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
 
-/**
- * Put an emoji in as text, in place of `range` (a `:` completion's query) if given, else the
- * selection. The emoji takes the marks of the text it joins.
- */
 export const insertEmoji =
   (emoji: string, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {

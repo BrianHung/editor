@@ -6,9 +6,9 @@ import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "
 import { NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test, vi } from "vitest";
 import { callout } from "../src/callout";
-import { toggleBlockquote } from "../src/blockquote";
+import { blockquote } from "../src/blockquote";
 import { heading } from "../src/heading";
-import { toggleBulletList, toggleOrderedList } from "../src/list";
+import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { collapsibleHeading } from "../src/toggle-heading";
 
@@ -161,14 +161,14 @@ describe("turnInto", () => {
     apply(
       extension,
       doc(ul(li(p("a")), li(p("<a>b"), ul(li(p("b1")))), li(p("c")))),
-      turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      turnInto(list.toggleOrdered, { into: "ordered_list", children: true }),
       doc(ul(li(p("a"))), ol(li(p("<a>b"), ul(li(p("b1"))))), ul(li(p("c")))),
     ));
 
   test("a quote becomes text or a heading, leaving the quote", () => {
     apply(extension, doc(quote(p("<a>q"))), blockType("text"), doc(p("<a>q")));
     apply(extension, doc(quote(p("<a>q"))), turnInto(heading.set({ level: 1 })), doc(h1("<a>q")));
-    apply(extension, doc(p("<a>q")), turnInto(toggleBlockquote, { into: "blockquote", children: true }), doc(quote(p("<a>q"))));
+    apply(extension, doc(p("<a>q")), turnInto(blockquote.toggle, { into: "blockquote", children: true }), doc(quote(p("<a>q"))));
   });
 
   test("a quote in a callout is left at once", () =>
@@ -186,7 +186,7 @@ describe("turnInto", () => {
     apply(extension, doc(toggleHeading(h1("<a>h"), p("x"))), turnInto(heading.set({ level: 2 })), doc(h2("<a>h"), p("x"))));
 
   test("a heading becomes a bulleted item", () =>
-    apply(extension, doc(h1("<a>h")), turnInto(toggleBulletList, { into: "bullet_list", children: true }), doc(ul(li(p("<a>h"))))));
+    apply(extension, doc(h1("<a>h")), turnInto(list.toggleBullet, { into: "bullet_list", children: true }), doc(ul(li(p("<a>h"))))));
 
   test("a block in no wrapper is up to the command", () => {
     apply(extension, doc(p("<a>t")), turnInto(paragraph.set), null);
@@ -197,7 +197,7 @@ describe("turnInto", () => {
     apply(
       extension,
       doc(ul(li(p("a"), quote(p("<a>q"))))),
-      turnInto(toggleBulletList, { into: "bullet_list", children: true }),
+      turnInto(list.toggleBullet, { into: "bullet_list", children: true }),
       doc(ul(li(p("a"), ul(li(p("<a>q")))))),
     ));
 
@@ -205,7 +205,7 @@ describe("turnInto", () => {
     apply(
       extension,
       doc(ol(li(p("a")), li(p("b"), quote(p("<a>q"))), li(p("c")))),
-      turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      turnInto(list.toggleOrdered, { into: "ordered_list", children: true }),
       doc(ol(li(p("a")), li(p("b"), ol(li(p("<a>q")))), li(p("c")))),
     ));
 
@@ -247,7 +247,7 @@ describe("turnInto", () => {
     const turned = apply(
       withIds,
       doc(ul(item("a", p("a")), item("b", p("<a>b"), ul(item("b1", p("b1")))), item("c", p("c<b>")), item("d", p("d")))),
-      turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      turnInto(list.toggleOrdered, { into: "ordered_list", children: true }),
       doc(ul(item("a", p("a"))), ol(item("b", p("<a>b"), ul(item("b1", p("b1")))), item("c", p("c<b>"))), ul(item("d", p("d")))),
     );
     // One undo step puts the one list back.

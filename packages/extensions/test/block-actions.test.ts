@@ -4,8 +4,8 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
-import { blockActions, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "../src/block-actions";
-import { backgroundOf, colorOf, color, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
+import { blockActions } from "../src/block-actions";
+import { color } from "../src/color";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 import { textAlign } from "../src/text-align";
@@ -91,13 +91,13 @@ describe("moving blocks from the keyboard", () => {
       },
     ]);
     select(posOf(view, "t"));
-    run(moveBlockDown);
+    run(blockActions.moveDown);
     expect(view.state.doc.firstChild!.type.name).toBe("bullet_list");
     expect(run(blockActions.selectAt(posOf(view, "t") - 1))).toBe(true);
-    run(moveBlockUp);
+    run(blockActions.moveUp);
     expect(view.state.doc.firstChild!.type.name).toBe("toggle_heading");
     select(posOf(view, "h"));
-    expect(run(moveBlockUp)).toBe(false);
+    expect(run(blockActions.moveUp)).toBe(false);
     expect(view.state.doc.child(1).toString()).toBe('bullet_list(list_item(paragraph("p"), heading("h")))');
   });
 });
@@ -113,10 +113,10 @@ describe("duplicating and deleting blocks", () => {
     expect(blocks(view).slice(0, 2)).toEqual(["Title", "after"]);
   });
 
-  test("deleteBlock removes the block and keeps a cursor", () => {
+  test("blockActions.remove removes the block and keeps a cursor", () => {
     const { view, run, select } = page("<p>one</p><p>two</p>");
     select(7);
-    run(deleteBlock);
+    run(blockActions.remove);
     expect(blocks(view)).toEqual(["one"]);
     expect(view.state.selection.empty).toBe(true);
   });
@@ -126,11 +126,11 @@ describe("duplicating and deleting blocks", () => {
     const { view, run, doc } = page("<p>before</p><ul><li><p>title</p><p>x</p></li></ul><p>after</p>");
     // Between blocks, as a block selection's ends are: around the item's first paragraph.
     view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(10), view.state.doc.resolve(17))));
-    run(deleteBlock);
+    run(blockActions.remove);
     expect(doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
     const both = page("<ul><li><p>a</p></li><li><p>b</p></li></ul><p>after</p>");
     both.view.dispatch(both.view.state.tr.setSelection(new Span(both.view.state.doc.resolve(1), both.view.state.doc.resolve(11))));
-    both.run(duplicateBlock);
+    both.run(blockActions.duplicate);
     expect(both.doc()).toBe(
       'doc(bullet_list(list_item(paragraph("a")), list_item(paragraph("b")), list_item(paragraph("a")), list_item(paragraph("b"))), paragraph("after"))',
     );
@@ -138,7 +138,7 @@ describe("duplicating and deleting blocks", () => {
 
   test("selectBlockAt selects a list item from its paragraph", () => {
     const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
-    expect(blockRangeAt(view.state, 2)?.from).toBe(1);
+    expect(blockActions.rangeAt(view.state, 2)?.from).toBe(1);
     run(blockActions.selectAt(2));
     expect(view.state.selection).toBeInstanceOf(NodeSelection);
     expect((view.state.selection as NodeSelection).node.type.name).toBe("list_item");
@@ -161,7 +161,7 @@ class Span extends Selection {
 test("moving a block keeps any selection on it", () => {
   const { view, run } = page("<p>one</p><p>two</p>");
   view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(1), view.state.doc.resolve(3))));
-  run(moveBlockDown);
+  run(blockActions.moveDown);
   expect(blocks(view)).toEqual(["two", "one"]);
   expect(view.state.selection).toBeInstanceOf(Span);
   expect([view.state.selection.anchor, view.state.selection.head]).toEqual([6, 8]);
@@ -172,38 +172,38 @@ describe("colors", () => {
     // text color and background are set apart, by a palette's name or a CSS color, and read back
     const { view, run, select, press } = page("<p>hello</p>");
     select(1, 6);
-    run(setColor("red"));
+    run(color.set("red"));
     press("Mod-Shift-h");
-    expect([colorOf(view.state), backgroundOf(view.state)]).toEqual(["red", "yellow"]);
+    expect([color.textColorOf(view.state), color.backgroundOf(view.state)]).toEqual(["red", "yellow"]);
     const mark = view.dom.querySelector("mark");
     expect(mark?.dataset).toMatchObject({ color: "red", background: "yellow" });
     expect([mark?.style.color, mark?.style.backgroundColor]).toEqual(["var(--editor-color-red)", "var(--editor-background-yellow)"]);
-    run(setBackground("#ffee00"));
-    run(setColor(null));
+    run(color.setBackground("#ffee00"));
+    run(color.set(null));
     expect(view.dom.querySelector<HTMLElement>("[data-background]")?.style.cssText).toBe("background-color: rgb(255, 238, 0);");
-    run(setBackground(null));
+    run(color.setBackground(null));
     expect(view.state.doc.rangeHasMark(1, 6, view.state.schema.marks.color!)).toBe(false);
     // A selection of mixed colors has no one color.
     select(1, 3);
-    run(setColor("blue"));
+    run(color.set("blue"));
     select(1, 6);
-    expect(colorOf(view.state)).toBeNull();
+    expect(color.textColorOf(view.state)).toBeNull();
   });
 
   test("inline code, which excludes every other mark, takes no color", () => {
     const { view, select } = page("<p><code>hello</code></p>");
     select(1, 6);
-    expect(setColor("red")(view.state)).toBe(false);
+    expect(color.set("red")(view.state)).toBe(false);
     select(3);
-    expect(setBackground("yellow")(view.state)).toBe(false);
+    expect(color.setBackground("yellow")(view.state)).toBe(false);
   });
 
   test("a palette is CSS for both schemes, and HTML for one", () => {
     const palette = { red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } };
-    expect(paletteCSS(palette, ".app")).toBe(".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: light-dark(#fdebec, #522e2a);\n}\n");
+    expect(color.paletteCSS(palette, ".app")).toBe(".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: light-dark(#fdebec, #522e2a);\n}\n");
     const { view, run, select } = page("<p>hi</p>");
     select(1, 3);
-    run(setBackground("red"));
+    run(color.setBackground("red"));
     const html = htmlOf(view.state.doc, { serializer: color.serializer(view.state.schema, { palette, scheme: "dark" }) });
     expect(html).toContain('<mark data-background="red" style="background-color: rgb(82, 46, 42);">hi</mark>');
     expect(htmlOf(view.state.doc)).toContain("var(--editor-background-red)");
@@ -212,7 +212,7 @@ describe("colors", () => {
   test("blocks given colors keep them beside their other styles", () => {
     current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p>");
     current.run(textAlign.set("center"));
-    current.run(setBlockColor({ background: "gray" }));
+    current.run(color.setBlock({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
     expect([style.textAlign, style.backgroundColor]).toEqual(["center", "var(--editor-background-gray)"]);
     // Written for outside the editor, the palette's color replaces the variable, and the alignment stays.
@@ -227,9 +227,9 @@ describe("colors", () => {
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
     current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
     current.run(textAlign.set("center"));
-    current.run(setBlockColor({ background: "gray" }));
+    current.run(color.setBlock({ background: "gray" }));
     current.select(4, 5);
-    current.run(setColor("gray"));
+    current.run(color.set("gray"));
     const { doc: content, schema } = current.view.state;
     const html = htmlOf(content, { serializer: color.serializer(schema, { palette, scheme: "dark" }) });
     expect(html).toBe(

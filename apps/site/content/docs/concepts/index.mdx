@@ -58,13 +58,13 @@ export function Notes() {
 A **command** is ProseMirror's: a function `(state, dispatch?, view?) => boolean`. Called without `dispatch`, it only answers whether it would apply, which is how a button knows to disable itself. Called with it, it applies.
 
 ```ts
-import { toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 
-const canBold = toggleBold(view.state); // asks
-toggleBold(view.state, view.dispatch); // does
+const canBold = bold.toggle(view.state); // asks
+bold.toggle(view.state, view.dispatch); // does
 ```
 
-A command that needs arguments is a creator that returns one: `table.insert({ rows: 3, columns: 3 })`. A command that takes none is the command itself: `toggleBold`, never `toggleBold()`. `Command.sequence(a, b)` runs commands as one transaction, and one undo step.
+A command that needs arguments is a creator that returns one: `table.insert({ rows: 3, columns: 3 })`. A command that takes none is the command itself: `bold.toggle`, never `bold.toggle()`. `Command.sequence(a, b)` runs commands as one transaction, and one undo step.
 
 In React, `useCommand()` runs a command on the editor it is inside, and a toolbar's `Toolbar.Button` takes one as its `command`.
 

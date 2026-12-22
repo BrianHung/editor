@@ -5,7 +5,7 @@ import { undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { addComment, commentsOf, comments, setComments } from "../src";
+import { commentsOf, comments } from "../src";
 
 const extension = union(basicSetup(), comments());
 const run = (state: EditorState, command: Command) => {
@@ -14,8 +14,8 @@ const run = (state: EditorState, command: Command) => {
   return next;
 };
 const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, to }) => `${id} ${from}-${to}`);
-/** What an app does with `onChange`: store the anchors, then load them back with `setComments`. */
-const reload = (state: EditorState) => run(state, setComments(commentsOf(state).comments.map(({ id, from, to }) => ({ id, from, to }))));
+/** What an app does with `onChange`: store the anchors, then load them back with `comments.set`. */
+const reload = (state: EditorState) => run(state, comments.set(commentsOf(state).comments.map(({ id, from, to }) => ({ id, from, to }))));
 
 function failures(loading: boolean) {
   let seed = 11;
@@ -36,7 +36,7 @@ function failures(loading: boolean) {
     for (let i = 0; i < 2; i++) {
       const at = textAt();
       const [a = 1, b = 2] = [at[random(at.length)], at[random(at.length)]].sort((x = 0, y = 0) => x - y);
-      if (a < b) state = run(state, addComment(`c${i}`, { from: a, to: b }));
+      if (a < b) state = run(state, comments.add(`c${i}`, { from: a, to: b }));
     }
     const seen = [all(state)];
     for (let step = 0; step < 4; step++) {
@@ -62,7 +62,7 @@ function failures(loading: boolean) {
 }
 
 test("reloading unchanged anchors keeps undo's restore", () => {
-  // loading the unchanged anchors back after each edit (setComments) doesn't change what undo puts back
+  // loading the unchanged anchors back after each edit (comments.set) doesn't change what undo puts back
   expect(failures(false)).toEqual([]);
   const loaded = failures(true);
   expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);

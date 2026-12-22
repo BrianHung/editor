@@ -1,4 +1,3 @@
-export { insertMention, unmentionBackward } from "./commands";
 export type { LinkMetadata, ResolveLink } from "./links";
 export type { ResolvePage } from "./rules";
 export type {

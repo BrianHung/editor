@@ -2,13 +2,13 @@ import { Command, Effect, plugins, Prec, requestMeasure, transactionListener, ty
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isDOMElement, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
 
-import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
+import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /** What `blockHandleOf` reads: what the handle is doing, which only intent (a press, a key) changes. */
 export interface BlockHandleState {
-  /** The block's menu: closed, or opened from the pointer or from the keyboard (`openBlockMenu`). */
+  /** The block's menu: closed, or opened from the pointer or from the keyboard (`blockHandle.openMenu`). */
   menu: "pointer" | "keyboard" | null;
   /** A block is being dragged from the handle. */
   dragging: boolean;
@@ -37,37 +37,26 @@ const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHist
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>
   (state, dispatch) => {
-    if (!key.getState(state) || (from === "keyboard" && !blockRangeOf(state))) return false;
+    if (!key.getState(state) || (from === "keyboard" && !blockActions.rangeOf(state))) return false;
     dispatch?.(handleTr(state, setMenu.of(from)));
     return true;
   };
 
-/** Open the block's menu, from its handle. */
-export const openBlockMenuAtPointer: Command = openMenu("pointer");
+const openBlockMenuAtPointer: Command = openMenu("pointer");
 
-/**
- * Open the menu of the block with the cursor, from the text, putting focus back in the text after:
- * ⌘/. Move it with `openBlockMenu.keys(keys)`, or take it off with `openBlockMenu.keys([])`.
- */
-export const openBlockMenu = Command.define({ name: "openBlockMenu", keys: ["Mod-/"], prec: Prec.high, fallback: openMenu("keyboard") });
+const openBlockMenu = Command.define({ name: "openBlockMenu", keys: ["Mod-/"], prec: Prec.high, fallback: openMenu("keyboard") });
 
-/** Close the block's menu. */
-export const closeBlockMenu: Command = (state, dispatch) => {
+const closeBlockMenu: Command = (state, dispatch) => {
   if (!key.getState(state)?.menu) return false;
   dispatch?.(handleTr(state, setMenu.of(null)));
   return true;
 };
 
-/** Hide the handle until the pointer moves over a block again. */
-export function hideBlockHandle(view: EditorView): void {
+function hideBlockHandle(view: EditorView): void {
   handles.get(view)?.hover.set(null);
 }
 
-/**
- * Start dragging `block` from the handle: put the selected blocks on `dataTransfer` and in
- * ProseMirror's `view.dragging`, so its drop moves them. Select the blocks first (`selectBlockAt`).
- */
-export function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void {
+function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void {
   const slice = view.state.selection.content();
   const { dom, text } = view.serializeForClipboard(slice);
   dataTransfer.clearData();
@@ -102,12 +91,7 @@ class Hover implements BlockHover {
   }
 }
 
-/**
- * The block under the pointer in `view`, kept outside the editor state so a pointer crossing blocks
- * makes no transaction. Another peer's edit moves it; typing and `hideBlockHandle` clear it. Null
- * in an editor without `blockHandle`.
- */
-export const blockHoverOf = (view: EditorView): BlockHover | null => handles.get(view)?.hover ?? null;
+const blockHoverOf = (view: EditorView): BlockHover | null => handles.get(view)?.hover ?? null;
 
 /** Whether an event is a drag's, from any window. */
 const isDragEvent = (event: Event): event is DragEvent => "dataTransfer" in event;
@@ -121,11 +105,11 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   const { doc } = view.state;
   const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null;
   // An atom (a divider, an image, an equation) is its own block.
-  if (inside?.isBlock && inside.isAtom) return blockRangeAt(view.state, hit.inside)?.from ?? null;
+  if (inside?.isBlock && inside.isAtom) return blockActions.rangeAt(view.state, hit.inside)?.from ?? null;
   // A point in a block's padding below its content is at the block's end: the block is the one
   // before it, not the next.
   const atEnd = inside != null && hit.pos === hit.inside + inside.nodeSize - 1;
-  const range = blockRangeOf(view.state, Selection.near(doc.resolve(hit.pos), atEnd ? -1 : 1));
+  const range = blockActions.rangeOf(view.state, Selection.near(doc.resolve(hit.pos), atEnd ? -1 : 1));
   return range ? range.from : null;
 }
 
@@ -351,11 +335,39 @@ const plugin = new Plugin<BlockHandleState>({
 const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.followEdits(update);
 
 /**
- * The handle beside the block under the pointer (`blockHoverOf(view)`, outside the state) and its
+ * The handle beside the block under the pointer (`blockHandle.hoverOf(view)`, outside the state) and its
  * menu and dragging (`blockHandleOf(state)`). The block is mapped through another peer's edit and
- * forgotten when you type. ⌘/ (`openBlockMenu`) opens the menu for the block with the cursor. Needs
+ * forgotten when you type. ⌘/ (`blockHandle.openMenu`) opens the menu for the block with the cursor. Needs
  * `blockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function blockHandle() {
   return union(plugins.of(plugin), transactionListener.of(followEdits), openBlockMenu.keymap);
 }
+
+/** Close the block's menu. */
+blockHandle.closeMenu = closeBlockMenu;
+
+/**
+ * Start dragging `block` from the handle: put the selected blocks on `dataTransfer` and in
+ * ProseMirror's `view.dragging`, so its drop moves them. Select the blocks first (`selectBlockAt`).
+ */
+blockHandle.drag = dragBlock;
+
+/** Hide the handle until the pointer moves over a block again. */
+blockHandle.hide = hideBlockHandle;
+
+/**
+ * Open the menu of the block with the cursor, from the text, putting focus back in the text after:
+ * ⌘/. Move it with `blockHandle.openMenu.keys(keys)`, or take it off with `blockHandle.openMenu.keys([])`.
+ */
+blockHandle.openMenu = openBlockMenu;
+
+/** Open the block's menu, from its handle. */
+blockHandle.openMenuAtPointer = openBlockMenuAtPointer;
+
+/**
+ * The block under the pointer in `view`, kept outside the editor state so a pointer crossing blocks
+ * makes no transaction. Another peer's edit moves it; typing and `blockHandle.hide` clear it. Null
+ * in an editor without `blockHandle`.
+ */
+blockHandle.hoverOf = blockHoverOf;

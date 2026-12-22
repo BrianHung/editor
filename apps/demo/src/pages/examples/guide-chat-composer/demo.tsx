@@ -1,16 +1,16 @@
 "use client";
 
-import { type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
-import { setCodeBlock } from "@editor-components/code-block";
+import { type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
+import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
-import { toggleCode } from "@editor-components/extensions/code";
+import { code } from "@editor-components/extensions/code";
 import { heading } from "@editor-components/extensions/heading";
 import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { toggleStrike } from "@editor-components/extensions/strike";
-import { editLink } from "@editor-components/link-popover";
-import { mentions, unmentionBackward } from "@editor-components/mentions";
+import { strike } from "@editor-components/extensions/strike";
+import { linkPopover } from "@editor-components/link-popover";
+import { mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { Message, messageView } from "@/components/message";
@@ -57,10 +57,10 @@ const extension = union(
   composer.continueListOnSend(),
   composer.editLastOnArrowUp(),
   // The keys for strike, code and a code block and a link, moved to where chat apps have them.
-  toggleStrike.keys(["Mod-Shift-x"]),
-  toggleCode.keys(["Mod-Shift-c"]),
-  setCodeBlock.keys(["Mod-Alt-Shift-c"]),
-  editLink.keys(["Mod-Shift-u"]),
+  strike.toggle.keys(["Mod-Shift-x"]),
+  code.toggle.keys(["Mod-Shift-c"]),
+  codeBlock.set.keys(["Mod-Alt-Shift-c"]),
+  linkPopover.edit.keys(["Mod-Shift-u"]),
   completionSource.of(channels),
   // `:smi` lists the shortest shortcodes first: smile, then smiley.
   emojiCompletions({ rank: "shortest" }),
@@ -68,8 +68,8 @@ const extension = union(
   Prec.high(
     keymap.of({
       Backspace: (state, dispatch, view) => {
-        if (!unmentionBackward(state, dispatch)) return false;
-        if (view) openCompletion(view.state, view.dispatch, view);
+        if (!mentions.unmentionBackward(state, dispatch)) return false;
+        if (view) autocompletion.open(view.state, view.dispatch, view);
         return true;
       },
     }),
@@ -85,7 +85,7 @@ function Formatting() {
     <FormattingToolbar collapsible>
       <MarkButtons marks={["strong", "em", "underline", "strike"]} />
       <ToolbarSeparator />
-      <LinkButton onLink={(view) => editLink(view.state, view.dispatch, view)} />
+      <LinkButton onLink={(view) => linkPopover.edit(view.state, view.dispatch, view)} />
       <BlockTypeButton id="numbered-list" label="Ordered list" />
       <BlockTypeButton id="bulleted-list" />
       <ToolbarSeparator />

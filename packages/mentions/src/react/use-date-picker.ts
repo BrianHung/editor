@@ -1,7 +1,7 @@
 import type { Filled } from "@editor-components/core";
 import { editorError, isDOMElement } from "@editor-components/core/internal";
 
-import { dateMentions, type DateChange, type DatePicker, type DateValue, datePickerOf, mentionLocaleOf } from "@editor-components/mentions/dates";
+import { dateMentions, type DateChange, type DatePicker, type DateValue } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef } from "react";
@@ -48,8 +48,8 @@ export function useDatePicker(): UseDatePicker {
   const view = useEditorView();
   const has = useEditorState(hasDatePicker);
   if (!has) throw editorError("mentions/missing-extension", "useDatePicker needs dateMentions() in the editor's extension.");
-  const picker = useEditorState(datePickerOf, samePicker);
-  const locale = useEditorState(mentionLocaleOf);
+  const picker = useEditorState(dateMentions.pickerOf, samePicker);
+  const locale = useEditorState(dateMentions.localeOf);
   const pos = picker?.pos ?? null;
   const popup = useRef<HTMLElement | null>(null);
 

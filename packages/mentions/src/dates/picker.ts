@@ -5,7 +5,7 @@ import { changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { insertMention, type MentionAttrs, mentions } from "@editor-components/mentions";
+import { type MentionAttrs, mentions } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
@@ -22,7 +22,6 @@ const key = new PluginKey<number | null>("date-picker");
 export const isDateMention = (node: Node | null | undefined): node is Node =>
   node?.type.name === "mention" && mentions.attrsOf(node).kind === "date" && mentions.attrsOf(node).date !== null;
 
-/** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
 export function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null {
   if (!isDateMention(node)) return null;
   const { date, end, timeZone, format } = mentions.attrsOf(node);
@@ -38,7 +37,6 @@ export const dateMentionAttrs = (value: string | DateValue): MentionAttrs | null
 /** Whether the editor keeps a date picker's state: it has `dateMentions()`. */
 export const hasDatePicker = (state: EditorState): boolean => key.getState(state) !== undefined;
 
-/** The date mention whose picker is open, if any. */
 export const datePickerOf = (state: EditorState): DatePicker | null => {
   const pos = key.getState(state);
   const value = pos == null ? null : dateValueOf(state.doc.nodeAt(pos));
@@ -144,20 +142,20 @@ export const setMentionDate =
 
 /** Options for `dateMentions.insert`. */
 export interface InsertDateMentionOptions {
-  /** What it replaces, as `insertMention` takes it: a completion's `@query`. Default: the selection. */
+  /** What it replaces, as `mentions.insert` takes it: a completion's `@query`. Default: the selection. */
   range?: { from: number; to: number } | undefined;
   /** Open the picker on it once it is in. Default false. */
   open?: boolean | undefined;
 }
 
-/** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `insertMention` does. */
+/** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `mentions.insert` does. */
 export const insertDateMention =
   (date: string | DateValue, { range, open = false }: InsertDateMentionOptions = {}): Command =>
   (state, dispatch) => {
     const attrs = dateMentionAttrs(date);
     if (!attrs) return false;
     const from = range?.from ?? state.selection.from;
-    return insertMention(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? Effect.add(tr, setOpen.of(from)) : tr)));
+    return mentions.insert(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? Effect.add(tr, setOpen.of(from)) : tr)));
   };
 
 /** Put a mention of today in, with its picker open on it: the `/` menu's "Date". Today when it runs, not when a menu made it. */

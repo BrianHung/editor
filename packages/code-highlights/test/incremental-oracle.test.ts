@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
-import { setCodeCaption } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 import * as highlights from "@pierre/highlights";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
@@ -40,7 +40,7 @@ const ops: [string, (s: EditorState) => Transaction][] = [
     "caption",
     (s) => {
       let tr!: Transaction;
-      setCodeCaption("hi", 0)(s, (t) => (tr = t));
+      codeBlock.setCaption("hi", 0)(s, (t) => (tr = t));
       return tr;
     },
   ],

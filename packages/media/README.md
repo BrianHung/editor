@@ -196,13 +196,13 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | Command | Does |
 |---|---|
 | `mediaBlock.insert(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
-| `mediaBlock.setAttrs(attrs, { pos, name }?)`, `mediaBlock.setAlign(align, pos?)` | Changes its attributes (`SetMediaAttrsOptions`: `pos`, the selected block's by default, and `name`, which limits it to one kind of block). `setBlockWidth` from `@editor-components/extensions/block-width` sets `layout` |
+| `mediaBlock.setAttrs(attrs, { pos, name }?)`, `mediaBlock.setAlign(align, pos?)` | Changes its attributes (`SetMediaAttrsOptions`: `pos`, the selected block's by default, and `name`, which limits it to one kind of block). `blockWidth.set` from `@editor-components/extensions/block-width` sets `layout` |
 | `mediaBlock.setLink(url, { attrs, pos }?)` | Gives the block whose picker is open a link as its source, with other attributes (`SetMediaLinkOptions`: `attrs`, and `pos`, the open picker's block by default), or turns it into the kind that claims the link |
 | `mediaBlock.editCaption`, `mediaBlock.editCaptionAt(pos)`, `mediaBlock.toggleCaption` | Moves into the caption, or between it and the block |
 | `mediaBlock.openPicker`, `mediaBlock.openPickerAt(pos)`, `mediaBlock.closePicker` | Opens and closes the picker |
 | `mediaBlock.remove`, `mediaBlock.removeAt(pos)` | Deletes the block |
 | `mediaBlock.upload(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `mediaBlock.insert`) |
-| `insertImageInline(attrs)` | An image in the line, in place of the selection |
+| `image.insertInline(attrs)` | An image in the line, in place of the selection |
 
 `mediaBlock.attrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
 

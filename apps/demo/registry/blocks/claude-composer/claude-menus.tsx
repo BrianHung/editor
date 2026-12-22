@@ -2,7 +2,7 @@ import { EditorPopoverContent } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import type { Completion, CompletionOption, CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { insertMention } from "@editor-components/mentions";
+import { mentions } from "@editor-components/mentions";
 import { usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type CSSProperties, useEffect, useState } from "react";
@@ -87,7 +87,7 @@ const COMMANDS: Entry[] = [
 ].map((c) => ({
   ...c,
   apply: (view: EditorView, _c: Completion, from: number, to: number) => {
-    if (c.skill) insertMention({ id: c.id, kind: "skill", label: c.label }, { from, to })(view.state, view.dispatch);
+    if (c.skill) mentions.insert({ id: c.id, kind: "skill", label: c.label }, { from, to })(view.state, view.dispatch);
     else view.dispatch(view.state.tr.delete(from, to));
   },
 }));
@@ -113,7 +113,7 @@ const ARTIFACTS: Artifact[] = (
   kind: "artifact" as const,
   section: "Artifacts",
   apply: (view: EditorView, _a: Completion, from: number, to: number) => {
-    insertMention({ id: a.id, kind: "page", label: a.label }, { from, to })(view.state, view.dispatch);
+    mentions.insert({ id: a.id, kind: "page", label: a.label }, { from, to })(view.state, view.dispatch);
   },
 }));
 const artifactOf = (id: string) => ARTIFACTS.find((a) => a.id === id);

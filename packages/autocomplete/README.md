@@ -84,8 +84,8 @@ A list that moves its own highlight, such as emoji-components' picker grid, name
 
 | Command | Does |
 |---|---|
-| `openCompletion` | Asks every source where the cursor is (⌃Space). |
-| `openCompletionWith(trigger)` | Types `trigger` first, after a space past a word, as one undo step: `openCompletionWith("/")` opens the `/` menu from a button, as typing `/` would. |
+| `autocompletion.open` | Asks every source where the cursor is (⌃Space). |
+| `autocompletion.openWith(trigger)` | Types `trigger` first, after a space past a word, as one undo step: `autocompletion.openWith("/")` opens the `/` menu from a button, as typing `/` would. |
 | `autocompletion.close` | Closes the list for the rest of the word (Escape). |
 | `autocompletion.accept` | Picks the highlighted option. A completion whose `apply` is a function needs the view. |
 | `autocompletion.acceptAt(index)` | Picks the option at `index`, as a click does. |
@@ -143,5 +143,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `autocompletion.keys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompleteOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `autocompletion.keys`, `CompletionContext`, `autocompletion.open`, `autocompletion.openWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompleteOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
 | `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

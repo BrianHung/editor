@@ -10,13 +10,9 @@ import { codeBlockAttrsOf, isCodeBlock, targetCodeBlock } from "./schema";
 
 const INDENT = "  ";
 
-/**
- * Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`.
- * Move its key with `setCodeBlock.keys(keys)`, or take it off with `setCodeBlock.keys([])`.
- */
 export const setCodeBlock = Command.define({ name: "setCodeBlock", keys: ["Mod-Alt-c"], prec: Prec.default });
 
-/** What `setCodeBlock` runs: `codeBlock` adds it as its handler. */
+/** What `codeBlock.set` runs: `codeBlock` adds it as its handler. */
 export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
 
 /**
@@ -25,7 +21,6 @@ export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
  */
 export const exitCodeBlock = Command.define({ name: "exitCodeBlock", keys: ["Mod-Enter"], prec: Prec.default });
 
-/** Set the language of the code block at `pos`, or the selection's. Fails when it has that language. */
 export const setCodeLanguage =
   (language: string, pos?: number): Command =>
   (state, dispatch) => {
@@ -69,11 +64,6 @@ const indentWith =
 /** Tab in code indents by `unit`: at the cursor when nothing is selected, or at the start of each selected line. */
 export const indentCodeWith = (unit: string): Command => indentWith(unit, true);
 
-/**
- * Tab in code indents each line the selection touches by `unit` at its start, the caret's line
- * alone when nothing is selected, as a chat box with no editor's Tab does. Bind it on `indent`;
- * `outdentCodeWith(unit)` is its Shift+Tab, as it is `indentCodeWith`'s.
- */
 export const indentCodeLines = (unit: string): Command => indentWith(unit, false);
 
 /** Tab in code indents two spaces. */
@@ -223,7 +213,6 @@ function deleteCode(pos?: number): Command {
   };
 }
 
-/** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. Fails when they already do. */
 export const setCodeWrap =
   (wrap: boolean, pos?: number): Command =>
   (state, dispatch) => {

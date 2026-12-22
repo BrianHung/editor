@@ -2,7 +2,7 @@ import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { addComment, comments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import { blockIds } from "@editor-components/block-ids";
 import { automergeSync } from "@editor-components/collaboration/automerge";
 import { loroSync } from "@editor-components/collaboration/loro";
@@ -32,7 +32,7 @@ import { skipHistory } from "@editor-components/core/internal";
 
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";
-import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
+import { suggestions, review } from "@editor-components/review";
 import { LoroDoc } from "loro-crdt";
 import {
   type LoroDocType,
@@ -449,7 +449,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             break;
           }
           case "move": {
-            // A top-level block moved to another page, as Move to does (`moveBlocksOut`): out of the history, never a suggestion.
+            // A top-level block moved to another page, as Move to does (`blockActions.moveOut`): out of the history, never a suggestion.
             if (modeOf(view.state) !== "edit" || doc.childCount < 2) break;
             const $block = doc.resolve(pos(b));
             const from = $block.before(1);
@@ -493,11 +493,11 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             setMode(modeOf(view.state) === "suggest" ? "edit" : "suggest")(view.state, view.dispatch);
             break;
           case "settle":
-            (c < 0.5 ? acceptAllChanges : rejectAllChanges)(view.state, view.dispatch, view);
+            (c < 0.5 ? review.acceptAll : review.rejectAll)(view.state, view.dispatch, view);
             break;
           case "comment": {
             const [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
-            addComment(`c${index}`, { from, to })(view.state, view.dispatch);
+            comments.add(`c${index}`, { from, to })(view.state, view.dispatch);
             break;
           }
           case "send":

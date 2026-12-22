@@ -1,18 +1,7 @@
 "use client";
 
 import { type Command, Prec } from "@editor-components/core";
-import {
-  applyLastColor,
-  backgroundOf,
-  colorOf,
-  type Palette,
-  type PickedColor,
-  setBackground,
-  setColor,
-  toggleHighlight,
-  resolveColor,
-  paletteLabel,
-} from "@editor-components/extensions/color";
+import { type Palette, type PickedColor, color, resolveColor } from "@editor-components/extensions/color";
 import { type Say, shallowEqual, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { ComponentProps } from "react";
@@ -35,7 +24,7 @@ import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
 
 /** A color's name in the palette, or the color itself when it isn't one. */
-const labelOf = (palette: Palette, color: string) => (color in palette ? paletteLabel(palette, color) : color);
+const labelOf = (palette: Palette, value: string) => (value in palette ? color.paletteLabel(palette, value) : value);
 
 /**
  * A letter in a text color over a background: what a color looks like, beside its name. Each is a
@@ -46,9 +35,9 @@ const labelOf = (palette: Palette, color: string) => (color in palette ? palette
  * A anyway.
  */
 export function ColorSwatch({
-  color,
+  color: text,
   background,
-  letter = color != null || background === undefined,
+  letter = text != null || background === undefined,
   className,
   style,
   ...props
@@ -60,7 +49,7 @@ export function ColorSwatch({
   /** Whether it shows the A; on unless it is a background alone. */
   letter?: boolean | undefined;
 }) {
-  const tint = background ?? color;
+  const tint = background ?? text;
   return (
     <span
       aria-hidden
@@ -70,7 +59,7 @@ export function ColorSwatch({
         className,
       )}
       style={{
-        color: color ? resolveColor(color, "color") : undefined,
+        color: text ? resolveColor(text, "color") : undefined,
         background: background ? resolveColor(background, "background") : undefined,
         boxShadow: `inset 0 0 0 1px ${tint ? `var(--editor-swatch-ring-${tint}, var(--editor-menu-border))` : "var(--editor-swatch-ring, var(--editor-menu-border))"}`,
         ...style,
@@ -82,8 +71,8 @@ export function ColorSwatch({
   );
 }
 
-/** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last; before any, `color`'s background. */
-export const lastColorKey = () => Prec.high(toggleHighlight.handler(applyLastColor));
+/** ⌘⇧H (`color.toggleHighlight`, wherever it is bound) applies the color picked last; before any, `color`'s background. */
+export const lastColorKey = () => Prec.high(color.toggleHighlight.handler(color.applyLast));
 
 /** English, with `$1` in it filled in: what `say` is outside an editor's words. */
 const english: Say = (text, ...insert) => text.replace("$1", String(insert[0] ?? ""));
@@ -127,7 +116,7 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
               <EditorMenuItem
                 key={`${picked.kind}-${picked.color}`}
                 closeOnClick
-                command={toggleHighlight}
+                command={color.toggleHighlight}
                 icon={picked.kind === "color" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
                 onClick={() => (picked.kind === "color" ? onText : onBackground)(picked.color)}
               >
@@ -171,7 +160,7 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
 
 /** The selection's text color and background; for `ColorItems`. */
 export function useSelectionColors() {
-  return useEditorState((state) => ({ text: colorOf(state), background: backgroundOf(state) }), shallowEqual);
+  return useEditorState((state) => ({ text: color.textColorOf(state), background: color.backgroundOf(state) }), shallowEqual);
 }
 
 export interface ColorMenuProps extends Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> {
@@ -221,7 +210,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
         <EditorIcons.dropdown aria-hidden />
       </Toolbar.Button>
       <EditorMenuContent {...partProps} aria-label={say("Color")} sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
-        <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />
+        <ColorItems palette={palette} text={text} background={background} onText={(c) => run(color.set(c))} onBackground={(c) => run(color.setBackground(c))} />
       </EditorMenuContent>
     </EditorMenu>
   );

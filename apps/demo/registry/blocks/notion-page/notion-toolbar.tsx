@@ -1,15 +1,15 @@
 import { Menu } from "@base-ui/react/menu";
 import { clearFormatting, type Command } from "@editor-components/core";
-import { toggleBold } from "@editor-components/extensions/bold";
-import { toggleCode } from "@editor-components/extensions/code";
-import { toggleItalic } from "@editor-components/extensions/italic";
-import { toggleStrike } from "@editor-components/extensions/strike";
-import { toggleUnderline } from "@editor-components/extensions/underline";
-import { editLink } from "@editor-components/link-popover";
-import { type PickedColor, recentColorsOf, rememberColor, setBackground, setColor, resolveColor, paletteLabel } from "@editor-components/extensions/color";
-import { toggleSubscript } from "@editor-components/extensions/subscript";
-import { toggleSuperscript } from "@editor-components/extensions/superscript";
-import { insertMathInline } from "@editor-components/math";
+import { bold } from "@editor-components/extensions/bold";
+import { code } from "@editor-components/extensions/code";
+import { italic } from "@editor-components/extensions/italic";
+import { strike } from "@editor-components/extensions/strike";
+import { underline } from "@editor-components/extensions/underline";
+import { linkPopover } from "@editor-components/link-popover";
+import { type PickedColor, color, resolveColor } from "@editor-components/extensions/color";
+import { subscript } from "@editor-components/extensions/subscript";
+import { superscript } from "@editor-components/extensions/superscript";
+import { math } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
@@ -71,11 +71,11 @@ function Hint({
 }
 
 const MARKS: { mark: string; name: string; hint: string; command: Command.Named; icon: ReactNode }[] = [
-  { mark: "strong", name: "Bold", hint: "Bold", command: toggleBold, icon: <EditorIcons.bold className="size-[18px]" /> },
-  { mark: "em", name: "Italic", hint: "Italicize", command: toggleItalic, icon: <EditorIcons.italic className="size-[18px]" /> },
-  { mark: "underline", name: "Underline", hint: "Underline", command: toggleUnderline, icon: <EditorIcons.underline className="size-[19px]" /> },
-  { mark: "strike", name: "Strikethrough", hint: "Strike-through", command: toggleStrike, icon: <EditorIcons.strikethrough className="size-[19px]" /> },
-  { mark: "code", name: "Code", hint: "Mark as code", command: toggleCode, icon: <EditorIcons.code className="size-[19px]" /> },
+  { mark: "strong", name: "Bold", hint: "Bold", command: bold.toggle, icon: <EditorIcons.bold className="size-[18px]" /> },
+  { mark: "em", name: "Italic", hint: "Italicize", command: italic.toggle, icon: <EditorIcons.italic className="size-[18px]" /> },
+  { mark: "underline", name: "Underline", hint: "Underline", command: underline.toggle, icon: <EditorIcons.underline className="size-[19px]" /> },
+  { mark: "strike", name: "Strikethrough", hint: "Strike-through", command: strike.toggle, icon: <EditorIcons.strikethrough className="size-[19px]" /> },
+  { mark: "code", name: "Code", hint: "Mark as code", command: code.toggle, icon: <EditorIcons.code className="size-[19px]" /> },
 ];
 
 function MarkButton({ mark }: { mark: string }) {
@@ -132,12 +132,12 @@ function MoreButton() {
 }
 
 const MORE: { mark: string; name: string; command: Command.Named }[] = [
-  { mark: "superscript", name: "Superscript", command: toggleSuperscript },
-  { mark: "subscript", name: "Subscript", command: toggleSubscript },
+  { mark: "superscript", name: "Superscript", command: superscript.toggle },
+  { mark: "subscript", name: "Subscript", command: subscript.toggle },
 ];
 
 const DEFAULT = "default";
-const name = (color: string) => paletteLabel(palette, color);
+const name = (value: string) => color.paletteLabel(palette, value);
 const NAMES = Object.keys(palette);
 /** A swatch's 1px inner ring, tinted by its color (--editor-swatch-ring-<color>). */
 const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--editor-swatch-ring-${color}, var(--editor-swatch-ring))` : "var(--editor-swatch-ring)");
@@ -210,15 +210,15 @@ function ColorButton() {
   const partProps = useBubblePart();
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
-  const recent = useEditorState(recentColorsOf);
+  const recent = useEditorState(color.recentOf);
   const focus = useMenuFocus();
   if (!has) return null;
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
   };
-  const pick = (color: PickedColor) => {
-    run(rememberColor(color));
-    run(color.kind === "color" ? setColor(color.color) : setBackground(color.color));
+  const pick = (picked: PickedColor) => {
+    run(color.remember(picked));
+    run(picked.kind === "color" ? color.set(picked.color) : color.setBackground(picked.color));
   };
   const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
   return (
@@ -277,7 +277,7 @@ function LinkButton() {
   const has = useEditorState((state) => !!state.schema.marks.link);
   if (!has) return null;
   return (
-    <Hint label="Add link" command={editLink}>
+    <Hint label="Add link" command={linkPopover.edit}>
       <Toolbar.Button
         aria-label="Link"
         className={button}
@@ -300,8 +300,8 @@ function EquationButton() {
   const has = useEditorState((state) => !!state.schema.nodes.math_inline);
   if (!has) return null;
   return (
-    <Hint label="Mark as equation" command={insertMathInline}>
-      <Toolbar.Button aria-label="Equation" className={button} command={insertMathInline}>
+    <Hint label="Mark as equation" command={math.insertInline}>
+      <Toolbar.Button aria-label="Equation" className={button} command={math.insertInline}>
         <span className={glyph}>
           <EditorIcons.mathInline className="size-[19px]" />
         </span>

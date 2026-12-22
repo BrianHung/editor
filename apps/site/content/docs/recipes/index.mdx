@@ -87,7 +87,7 @@ export function Channel() {
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
 
 export function Chat() {
-  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={composer.stopReply} />;
 }
 ```
 
@@ -99,7 +99,7 @@ The same props as ChatGPT's, and `docked`: in a conversation the box is one line
 import { ClaudeComposer } from "@/components/claude-composer";
 
 export function Chat() {
-  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={composer.stopReply} />;
 }
 ```
 
@@ -138,7 +138,7 @@ export function slackMessage() {
 
 Other changes work the same way:
 
-- **Keys.** Each command's `.keys([...])` sets its keys, such as `toggleStrike.keys(["Mod-Shift-x"])`. `keymap.of` adds keys of your own.
+- **Keys.** Each command's `.keys([...])` sets its keys, such as `strike.toggle.keys(["Mod-Shift-x"])`. `keymap.of` adds keys of your own.
 - **Menus.** `slashActions({ palette })` builds the `/` menu's color actions from your palette. An `@` menu's sections come from a search function, so point it at your API.
 - **Pastes and files.** `composer.pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
 - **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.

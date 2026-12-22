@@ -37,7 +37,7 @@ export class CompletionContext {
     readonly state: EditorState,
     /** The cursor. */
     readonly pos: number,
-    /** Whether it was asked for (⌃Space, `openCompletion`) rather than opened by typing. */
+    /** Whether it was asked for (⌃Space, `autocompletion.open`) rather than opened by typing. */
     readonly explicit: boolean,
   ) {}
 

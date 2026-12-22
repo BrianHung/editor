@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { blockSelection } from "@editor-components/block-selection";
 import { type Command, setBlockType, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { Editor, useEditorView } from "@editor-components/react";
 
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -26,11 +26,11 @@ function ShortMenu() {
       >
         Make plain text
       </EditorMenuItem>
-      <EditorMenuItem icon={<EditorIcons.copy className="size-(--editor-icon-size)" />} onClick={() => run(onBlock(block, duplicateBlock))}>
+      <EditorMenuItem icon={<EditorIcons.copy className="size-(--editor-icon-size)" />} onClick={() => run(onBlock(block, blockActions.duplicate))}>
         Duplicate
       </EditorMenuItem>
       <EditorMenuSeparator />
-      <EditorMenuItem icon={<EditorIcons.trash className="size-(--editor-icon-size)" />} onClick={() => run(onBlock(block, deleteBlock))}>
+      <EditorMenuItem icon={<EditorIcons.trash className="size-(--editor-icon-size)" />} onClick={() => run(onBlock(block, blockActions.remove))}>
         Delete
       </EditorMenuItem>
     </Menu.List>

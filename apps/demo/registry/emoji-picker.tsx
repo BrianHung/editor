@@ -1,7 +1,7 @@
 "use client";
 
 import { usePhrase } from "@editor-components/react";
-import { insertEmoji } from "@editor-components/emoji";
+import { emoji } from "@editor-components/emoji";
 import { EmojiPicker } from "@editor-components/emoji/react";
 import { emojiPickerInitialFocus } from "emoji-components";
 import { type ReactNode, useRef, useState } from "react";
@@ -185,7 +185,7 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
           onSelect={(selection, view) => {
             setOpen(false);
             if (props.onSelect) props.onSelect(selection, view);
-            else insertEmoji(selection.emoji)(view.state, view.dispatch);
+            else emoji.insert(selection.emoji)(view.state, view.dispatch);
           }}
         />
       </EditorPopoverContent>

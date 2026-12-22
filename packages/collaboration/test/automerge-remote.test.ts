@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { addComment, comments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import { createState, markSpecs, nodeSpecs, transactionListener, union } from "@editor-components/core";
 import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
@@ -67,7 +67,7 @@ test("automergeSync marks peer changes remote, own changes local", async () => {
     state: createState(extension, { content: pmDocFromSpans(basicSchemaAdapter, A.spans(doc, path)).toJSON() }),
     dispatchTransaction,
   });
-  addComment("c", { from: 7, to: 12 })(view.state, view.dispatch);
+  comments.add("c", { from: 7, to: 12 })(view.state, view.dispatch);
   reported.length = 0;
   // Another peer types at the start.
   remote((d) => A.splice(d, path, 0, 0, "Oh, "));

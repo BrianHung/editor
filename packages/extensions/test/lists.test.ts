@@ -4,7 +4,7 @@ import { markdownOf } from "@editor-components/markdown";
 import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { list, toggleBulletList, toggleOrderedList } from "../src/list";
+import { list } from "../src/list";
 import { toggleFoldAt, collapsibleList } from "../src/toggle-list";
 import { liftAtLineStart } from "../src/utils/lift";
 import { indentListItem, outdentListItem } from "../src/utils/list";
@@ -20,22 +20,22 @@ const toggles: Builder =
 
 describe("toggleBulletList", () => {
   test("wraps the lines the selection covers", () =>
-    apply(extension, doc(p("o<a>ne"), p("tw<b>o")), toggleBulletList, doc(ul(li(p("o<a>ne")), li(p("tw<b>o"))))));
+    apply(extension, doc(p("o<a>ne"), p("tw<b>o")), list.toggleBullet, doc(ul(li(p("o<a>ne")), li(p("tw<b>o"))))));
 
-  test("takes a heading in as a line of text", () => apply(extension, doc(h1("Ti<a>tle")), toggleBulletList, doc(ul(li(p("Ti<a>tle"))))));
+  test("takes a heading in as a line of text", () => apply(extension, doc(h1("Ti<a>tle")), list.toggleBullet, doc(ul(li(p("Ti<a>tle"))))));
 
-  test("lifts the line back out of the list it is in", () => apply(extension, doc(ul(li(p("o<a>ne")))), toggleBulletList, doc(p("o<a>ne"))));
+  test("lifts the line back out of the list it is in", () => apply(extension, doc(ul(li(p("o<a>ne")))), list.toggleBullet, doc(p("o<a>ne"))));
 
   test("makes a numbered list bulleted", () =>
-    apply(extension, doc(ol(li(p("o<a>ne")), li(p("two")))), toggleBulletList, doc(ul(li(p("o<a>ne")), li(p("two"))))));
+    apply(extension, doc(ol(li(p("o<a>ne")), li(p("two")))), list.toggleBullet, doc(ul(li(p("o<a>ne")), li(p("two"))))));
 
   test("a numbered list made bulleted stays loose", () =>
-    apply(extension, doc(ol({ tight: false }, li(p("o<a>ne")))), toggleBulletList, doc(ul({ tight: false }, li(p("o<a>ne"))))));
+    apply(extension, doc(ol({ tight: false }, li(p("o<a>ne")))), list.toggleBullet, doc(ul({ tight: false }, li(p("o<a>ne"))))));
 
   test("a lower line in an item gets its own nested list", () =>
-    apply(extension, doc(ul(li(p("one"), p("t<a>wo")))), toggleBulletList, doc(ul(li(p("one"), ul(li(p("t<a>wo"))))))));
+    apply(extension, doc(ul(li(p("one"), p("t<a>wo")))), list.toggleBullet, doc(ul(li(p("one"), ul(li(p("t<a>wo"))))))));
 
-  test("takes any line in as text: a code block's too", () => apply(extension, doc(pre("x<a>")), toggleBulletList, doc(ul(li(p("x<a>"))))));
+  test("takes any line in as text: a code block's too", () => apply(extension, doc(pre("x<a>")), list.toggleBullet, doc(ul(li(p("x<a>"))))));
 });
 
 test("“1. ” in a loose bulleted list keeps it loose", () => {
@@ -45,8 +45,8 @@ test("“1. ” in a loose bulleted list keeps it loose", () => {
   destroy();
 });
 
-describe("toggleOrderedList and toggleToggleList", () => {
-  test("number the line", () => apply(extension, doc(p("o<a>ne")), toggleOrderedList, doc(ol(li(p("o<a>ne"))))));
+describe("list.toggleOrdered and toggleToggleList", () => {
+  test("number the line", () => apply(extension, doc(p("o<a>ne")), list.toggleOrdered, doc(ol(li(p("o<a>ne"))))));
 
   test("make it a toggle", () => apply(extension, doc(p("o<a>ne")), collapsibleList.toggle, doc(toggles(li(p("o<a>ne"))))));
 });

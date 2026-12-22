@@ -1,4 +1,4 @@
-import { addComment, comments } from "@editor-components/comments";
+import { comments } from "@editor-components/comments";
 import { phrases, union } from "@editor-components/core";
 import { page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
@@ -17,7 +17,7 @@ export function GermanPageDemo() {
       aria-label="Seitentext"
       className="w-full max-w-xl pl-12"
       mentions={MENTIONS}
-      onCommentSend={(view) => addComment(`comment-${crypto.randomUUID()}`)(view.state, view.dispatch)}
+      onCommentSend={(view) => comments.add(`comment-${crypto.randomUUID()}`)(view.state, view.dispatch)}
     />
   );
 }

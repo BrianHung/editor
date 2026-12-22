@@ -2,7 +2,7 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { diagramZoom, diagramSize, downloadDiagram, zoomDiagram } from "@editor-components/mermaid";
+import { mermaid } from "@editor-components/mermaid";
 import { useMermaidDiagram } from "@editor-components/mermaid/react";
 import { keepFocus, useEditorView, useIsomorphicLayoutEffect, usePhrase, usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type MouseEvent, useEffect, useRef, useState } from "react";
@@ -64,7 +64,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
           onMouseDown={keepFocus()}
           onClick={() => {
             const svg = diagram();
-            if (svg) void downloadDiagram(svg, { type: "image/jpeg", background: groundOf(svg) });
+            if (svg) void mermaid.download(svg, { type: "image/jpeg", background: groundOf(svg) });
           }}
         >
           <EditorIcons.download aria-hidden className="size-(--editor-icon-size)" />
@@ -100,8 +100,8 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         render={<Button variant="ghost" />}
         aria-label={say("Zoom out")}
         className={bar}
-        disabled={zoom <= diagramZoom.min}
-        onClick={() => zoomTo(zoomDiagram(zoom, -1))}
+        disabled={zoom <= mermaid.diagramZoom.min}
+        onClick={() => zoomTo(mermaid.zoom(zoom, -1))}
       >
         <EditorIcons.zoomOut aria-hidden className="size-(--editor-icon-size)" />
       </Toolbar.Button>
@@ -117,8 +117,8 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         render={<Button variant="ghost" />}
         aria-label={say("Zoom in")}
         className={bar}
-        disabled={zoom >= diagramZoom.max}
-        onClick={() => zoomTo(zoomDiagram(zoom, 1))}
+        disabled={zoom >= mermaid.diagramZoom.max}
+        onClick={() => zoomTo(mermaid.zoom(zoom, 1))}
       >
         <EditorIcons.zoomIn aria-hidden className="size-(--editor-icon-size)" />
       </Toolbar.Button>
@@ -149,7 +149,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
   const shown = useRef<HTMLDivElement>(null);
   // The point to keep in place as the zoom changes: where it is on the diagram, and on the screen.
   const anchor = useRef<{ fx: number; fy: number; x: number; y: number } | null>(null);
-  const size = diagram ? diagramSize(diagram) : { width: 0, height: 0 };
+  const size = diagram ? mermaid.diagramSize(diagram) : { width: 0, height: 0 };
 
   // Each time it opens: at 100%, the whole diagram as large as the window allows.
   useEffect(() => {
@@ -157,7 +157,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
     setZoom(1);
     const measure = () => {
       const inset = Number.parseFloat(getComputedStyle(scroller.current ?? document.documentElement).getPropertyValue("--editor-diagram-inset")) || 32;
-      const { width, height } = diagramSize(diagram);
+      const { width, height } = mermaid.diagramSize(diagram);
       setFit(Math.min((window.innerWidth - 2 * inset) / width, (window.innerHeight - 2 * inset) / height));
     };
     measure();
@@ -181,7 +181,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
     if (box?.width && box.height) anchor.current = { fx: (x - box.left) / box.width, fy: (y - box.top) / box.height, x, y };
     setZoom(next);
   };
-  const clickZoom = (e: MouseEvent) => zoomTo(zoom >= diagramZoom.max ? 1 : zoomDiagram(zoom, 1), e.clientX, e.clientY);
+  const clickZoom = (e: MouseEvent) => zoomTo(zoom >= mermaid.diagramZoom.max ? 1 : mermaid.zoom(zoom, 1), e.clientX, e.clientY);
 
   return (
     <Dialog open={diagram !== null} onOpenChange={(open) => !open && onClose()}>
@@ -203,7 +203,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
                 role="img"
                 data-slot="diagram-viewer-diagram"
                 aria-label={say("Diagram")}
-                className={cn("[&>svg]:size-full [&>svg]:max-w-none!", zoom >= diagramZoom.max ? "cursor-zoom-out" : "cursor-zoom-in")}
+                className={cn("[&>svg]:size-full [&>svg]:max-w-none!", zoom >= mermaid.diagramZoom.max ? "cursor-zoom-out" : "cursor-zoom-in")}
                 style={{ width: size.width * fit * zoom, height: size.height * fit * zoom }}
                 onClick={clickZoom}
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: the diagram already on the page, drawn by Mermaid at its strict security level.

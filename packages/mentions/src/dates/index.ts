@@ -1,20 +1,29 @@
 import { plugins, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
-import { mentionLocale } from "./locale";
-import { datePickerPlugin, insertToday, dateMentionAttrs, insertDateMention, closeDatePicker, openDatePickerAt, setMentionDate } from "./picker";
+import { mentionLocale, mentionLocaleOf } from "./locale";
+import {
+  datePickerPlugin,
+  insertToday,
+  dateMentionAttrs,
+  insertDateMention,
+  closeDatePicker,
+  openDatePickerAt,
+  setMentionDate,
+  datePickerOf,
+  dateValueOf,
+} from "./picker";
 import { dateFormats, isDateFormat, dateLabel, dayAndTime, formatDateRange, formatLongDate, fromISODate, toISODate } from "./dates";
 import { firstDayOfWeek, dateSuggestions } from "./parse";
 
 export type { DateFormat, DateOptions, DateValue } from "./dates";
 export type { DateSuggestion, Weekday } from "./parse";
-export { mentionLocaleOf } from "./locale";
-export { type DateChange, type DatePicker, datePickerOf, dateValueOf, type InsertDateMentionOptions } from "./picker";
+export type { DateChange, DatePicker, InsertDateMentionOptions } from "./picker";
 
 /** Options for `dateMentions`. */
 export interface DateMentionsOptions {
   /**
    * The locale dates are shown in, as `Intl` takes it: by `DateMentionView`, the `@` list's days and
-   * the picker, all read with `mentionLocaleOf(state)`. Default: the runtime's. What a date mention
+   * the picker, all read with `dateMentions.localeOf(state)`. Default: the runtime's. What a date mention
    * stores, and reads as in plain text, doesn't depend on it.
    */
   locale?: Intl.LocalesArgument | undefined;
@@ -23,7 +32,7 @@ export interface DateMentionsOptions {
 /**
  * Date mentions: a `mention` of `kind: "date"` (`dateMentionAttrs`, `dateMentions.insert`) holding a day or
  * a time, or a range, as ISO 8601, and its picker's state. A click on a date mention, Enter while it
- * is selected, or Alt+↓ beside it opens its picker (`datePickerOf`). Add it beside
+ * is selected, or Alt+↓ beside it opens its picker (`dateMentions.pickerOf`). Add it beside
  * `mentions()`, which has the node; in React, `dateMentions()` from
  * `@editor-components/mentions/react` draws dates relative to today and `useDatePicker()` builds the picker.
  */
@@ -108,7 +117,7 @@ dateMentions.suggestions = dateSuggestions;
 /** Put a mention of today in, with its picker open on it: the `/` menu's "Date". Today when it runs, not when a menu made it. */
 dateMentions.insertToday = insertToday;
 
-/** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `insertMention` does. */
+/** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `mentions.insert` does. */
 dateMentions.insert = insertDateMention;
 
 /** Close the date picker. */
@@ -126,3 +135,12 @@ dateMentions.openPickerAt = openDatePickerAt;
  * (`normalizeDate`) or a change that makes none (a time for a mention of days), or to the date it has.
  */
 dateMentions.setDate = setMentionDate;
+
+/** The date mention whose picker is open, if any. */
+dateMentions.pickerOf = datePickerOf;
+
+/** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
+dateMentions.dateOf = dateValueOf;
+
+/** The locale date mentions are shown in, or undefined for the runtime's. */
+dateMentions.localeOf = mentionLocaleOf;

@@ -2,8 +2,7 @@ import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, markSpecs, union, type Extension } from "@editor-components/core";
 import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
 
-/** Toggle superscript on the selection, taking subscript off: ⌘.. Move it with `toggleSuperscript.keys(keys)`. */
-export const toggleSuperscript = Command.define({ name: "toggleSuperscript", keys: ["Mod-."], prec: Prec.default, fallback: toggleMark("superscript") });
+const toggleSuperscript = Command.define({ name: "toggleSuperscript", keys: ["Mod-."], prec: Prec.default, fallback: toggleMark("superscript") });
 
 // One object for every call, so adding the feature twice adds one spec.
 const superscriptSpecs = {
@@ -13,7 +12,7 @@ const superscriptSpecs = {
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
 let made: Extension | undefined;
 
-/** Superscript, `<sup>`: ⌘. and `toggleSuperscript`. It and subscript exclude each other (their marks share the group `script`). */
+/** Superscript, `<sup>`: ⌘. and `superscript.toggle`. It and subscript exclude each other (their marks share the group `script`). */
 export function superscript(): Extension {
   return (made ??= union(markSpecs.of(superscriptSpecs), toggleSuperscript.keymap, superscript.markdown));
 }
@@ -26,3 +25,6 @@ superscript.markdown = markdownRules.of({
   tokens: { html_sup: { mark: "superscript" } },
   plugins: [element],
 });
+
+/** Toggle superscript on the selection, taking subscript off: ⌘.. Move it with `superscript.toggle.keys(keys)`. */
+superscript.toggle = toggleSuperscript;

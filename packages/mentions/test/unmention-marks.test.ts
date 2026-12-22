@@ -2,9 +2,9 @@ import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { mentions, unmentionBackward } from "../src";
+import { mentions } from "../src";
 
-test("unmentionBackward keeps the mention's marks", () => {
+test("mentions.unmentionBackward keeps the mention's marks", () => {
   const start = createState(union(basicSetup(), mentions()));
   const { schema } = start;
   const strong = schema.marks.strong!.create();
@@ -12,7 +12,7 @@ test("unmentionBackward keeps the mention's marks", () => {
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("hi "), mention])]);
   let state = start.apply(start.tr.replaceWith(0, start.doc.content.size, doc.content));
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 5)));
-  unmentionBackward(state, (tr) => (state = state.apply(tr)));
+  mentions.unmentionBackward(state, (tr) => (state = state.apply(tr)));
   const para = state.doc.firstChild!;
   expect(para.textContent).toBe("hi @Ad");
   // The "@Ad" that was a bold mention is still bold.

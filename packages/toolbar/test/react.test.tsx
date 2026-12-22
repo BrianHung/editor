@@ -6,7 +6,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { createPortal } from "react-dom";
-import { bubbleMenu, closeBubbleMenu, focusToolbar } from "../src";
+import { bubbleMenu } from "../src";
 import { Toolbar, useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -128,8 +128,8 @@ test("the bubble menu's showing, focus and keys", async () => {
   expect(view.dom.hasAttribute("aria-keyshortcuts")).toBe(false);
 });
 
-test("closeBubbleMenu hides it until the selection changes", async () => {
-  // closeBubbleMenu puts the menu away for the selection as it is, until the selection changes
+test("bubbleMenu.close hides it until the selection changes", async () => {
+  // bubbleMenu.close puts the menu away for the selection as it is, until the selection changes
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
   await act(async () => {
@@ -137,7 +137,7 @@ test("closeBubbleMenu hides it until the selection changes", async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(bubble()).not.toBe(null);
-  await act(async () => void closeBubbleMenu(view.state, view.dispatch));
+  await act(async () => void bubbleMenu.close(view.state, view.dispatch));
   expect(bubble()).toBe(null);
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3))));
   expect(bubble()).not.toBe(null);
@@ -238,7 +238,7 @@ test("two editors focus their own bubble menu", async () => {
       v.focus();
       v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 1, 6)));
     });
-    await act(async () => void focusToolbar(v.state, v.dispatch));
+    await act(async () => void bubbleMenu.focus(v.state, v.dispatch));
     expect(document.activeElement?.textContent).toBe(v === views[0] ? "A's" : "B's");
   }
 });

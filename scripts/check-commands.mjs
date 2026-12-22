@@ -1,6 +1,6 @@
 // Fails on an exported command of the wrong shape (docs/api-conventions.md, "Commands"). As in
 // prosemirror-commands and CodeMirror, a command that needs nothing is a `Command` value
-// (`joinBackward`, `undo`, `toggleBold`), and one that needs arguments is a creator, a function
+// (`joinBackward`, `undo`, `bold.toggle`), and one that needs arguments is a creator, a function
 // returning a `Command` (`setBlockType(type, attrs?)`). The house rule goes further than
 // prosemirror-commands, whose `splitBlockAs()` can be called with nothing: a function exported from a
 // package entry that returns a `Command` must take at least one argument its caller has to give, and

@@ -27,18 +27,19 @@ interface LinkPopoverOptions {
 }
 declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
 type LinkEditorHost = "popover" | "toolbar";
-declare const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost>;
 declare function linkEditorOf(state: EditorState): LinkEditorHost | null;
-declare const openLinkEditor: Command;
-declare const editLink: Command.Named;
 declare function linkPopover({ atCursor }?: LinkPopoverOptions): _editor_components_core.Extension;
 declare namespace linkPopover {
     var close: prosemirror_state.Command;
     var closeEditor: prosemirror_state.Command;
     var isEditorOpen: (state: EditorState) => boolean;
     var previewTargetAt: typeof previewTargetAt;
+    var edit: Command.Named;
+    var openEditor: prosemirror_state.Command;
+    var editorOf: typeof linkEditorOf;
+    var editorHost: Facet<LinkEditorHost, LinkEditorHost>;
 }
-export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, editLink, linkEditorHost, linkEditorOf, linkPopover, linkPopoverOf, openLinkEditor };
+export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, linkPopover, linkPopoverOf };
 
 // ./react
 import * as react from "react";

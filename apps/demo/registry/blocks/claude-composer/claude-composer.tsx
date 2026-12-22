@@ -1,13 +1,13 @@
 "use client";
 
 import { codeBlock } from "@editor-components/code-block";
-import { attachmentsOf, composer, type SentMessage } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { autocompletion } from "@editor-components/autocomplete";
 import { keymap, Prec, union } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { markdownMarks } from "@editor-components/extensions/markdown-marks";
-import { editLink } from "@editor-components/link-popover";
+import { linkPopover } from "@editor-components/link-popover";
 import { mentions } from "@editor-components/mentions";
 import { Editor, useEditorState, useFocusChange } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
@@ -64,7 +64,7 @@ const claudeMessage = () =>
     composer.sendOnEnter(),
     composer.newLineOnShiftEnter(),
     Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true })),
-    editLink.keys([]),
+    linkPopover.edit.keys([]),
     message({
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
@@ -143,7 +143,7 @@ export interface ClaudeBoxProps extends Omit<ComponentProps<typeof MessageCompos
 
 /** The box, its placeholder Claude's hint for skills while files wait in it and the text has focus. */
 function HintingBox({ placeholder, ...props }: ComponentProps<typeof MessageComposer>) {
-  const files = useEditorState((state) => attachmentsOf(state).length > 0);
+  const files = useEditorState((state) => composer.attachmentsOf(state).length > 0);
   const [focused, setFocused] = useState(false);
   useFocusChange(setFocused);
   return <MessageComposer placeholder={files && focused ? "Type / for skills" : placeholder} {...props} />;

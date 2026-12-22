@@ -3,8 +3,7 @@ import { createState, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { attachmentsOf, composer, type SentMessage } from "../src";
-import { sendMessage } from "../src";
+import { composer, type SentMessage } from "../src";
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:x";
@@ -31,7 +30,7 @@ test("a remounted box keeps and sends its tray's files", async () => {
   const first = mount(createState(union(composer({ attachments: true }), basicSetup())));
   composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
   await flush();
-  const [attachment] = attachmentsOf(first.state);
+  const [attachment] = composer.attachmentsOf(first.state);
   expect(attachment?.status).toBe("done");
   const state = first.state;
   first.destroy();
@@ -40,7 +39,7 @@ test("a remounted box keeps and sends its tray's files", async () => {
   const sent: SentMessage[] = [];
   composer.connect(second, { onSend: (message) => void sent.push(message) });
   expect.soft(composer.attachmentFilesOf(second)?.get(attachment!.id)?.file.name).toBe("a.txt");
-  sendMessage(second.state, second.dispatch, second);
+  composer.send(second.state, second.dispatch, second);
   await flush();
   expect(sent[0]?.attachments.map((a) => a.name)).toEqual(["a.txt"]);
 });

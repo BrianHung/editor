@@ -1,9 +1,9 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
 import { NodeType } from "prosemirror-model";
+import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
 interface Heading {
     readonly id: string | null;
     readonly level: number;
@@ -15,12 +15,9 @@ declare function headingPosOf(state: EditorState, heading: Heading): number | nu
 interface ScrollToHeadingOptions {
     behavior?: ScrollBehavior | undefined;
 }
-declare const scrollToHeading: (target: Heading | string, { behavior }?: ScrollToHeadingOptions) => Command;
 interface TableOfContentsAttrs {
     color: string | null;
 }
-declare const insertTableOfContents: Command;
-declare const setTableOfContentsColor: (color: string | null, pos?: number) => Command;
 declare function tableOfContents(): _editor_components_core.Extension;
 declare namespace tableOfContents {
     var markdown: _editor_components_core.Extension;
@@ -33,8 +30,14 @@ declare namespace tableOfContents {
         };
     }>;
     var spec: prosemirror_model.NodeSpec;
+    var headingPosOf: typeof headingPosOf;
+    var headingsOf: typeof headingsOf;
+    var insert: prosemirror_state.Command;
+    var isHeading: typeof isHeading;
+    var scrollTo: (target: Heading | string, { behavior }?: ScrollToHeadingOptions) => _editor_components_core.Command;
+    var setColor: (color: string | null, pos?: number) => _editor_components_core.Command;
 }
-export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, headingPosOf, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContents };
+export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, tableOfContents };
 
 // ./react
 import { Heading, ScrollToHeadingOptions } from "@editor-components/toc";

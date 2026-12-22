@@ -38,27 +38,27 @@ A feature that draws itself in React is the same-named feature in its package's 
 
 ## Commands
 
-Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`), and `…With` or `…To` one for a configured form (`find.open` and `find.openWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`.
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`), and `…With` or `…To` one for a configured form (`find.open` and `find.openWith(query)`, `math.close` and `math.closeTo(exit)`). A setter may keep an optional trailing position: `codeBlock.setLanguage(language, pos?)`.
 
 ```ts
-import { toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 import { heading } from "@editor-components/extensions/heading";
 
-toggleBold(view.state, view.dispatch);
+bold.toggle(view.state, view.dispatch);
 heading.set({ level: 2 })(state, dispatch);
 ```
 
 Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do. Several commands compose into one transaction and one undo step with `Command.sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
 
-Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `autocompletion.keys`), are `Command` values that other extensions extend with `command.handler(fn)`.
+Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })` (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`, autocomplete's `autocompletion.keys`), are `Command` values that other extensions extend with `command.handler(fn)`.
 
-A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
+A pair of commands shares one verb pair: review's are `accept` and `reject`, as `review.accept(id)` and `review.rejectAll`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `find.replace`, `suggestions.propose`, `insertTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `find.replace`, `suggestions.propose`, `table.insertLine`.
 
 ## Keys
 
-Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.keys(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it (the browser has it), a key bound to `() => true` does nothing at all, and precedence (`Prec.high`) decides who gets a key first. A key behavior, such as `composer.sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `keys` and read back with `Command.keysOf(state, command)`.
+Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.keys(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it (the browser has it), a key bound to `() => true` does nothing at all, and precedence (`Prec.high`) decides who gets a key first. A key behavior, such as `composer.sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `linkPopover.edit`, ⌘/ `blockHandle.openMenu`, ⌘⌥E `math.insertInline`, ⌘⇧H `color.toggleHighlight`, Alt+F10 `bubbleMenu.focus`, each moved with `keys` and read back with `Command.keysOf(state, command)`.
 
 ## Reading state
 
@@ -66,7 +66,7 @@ Functions that read take a state and are named for what they return.
 
 <AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
 
-A plugin's state changes through effects, made with `Effect.define<T>({ name })`, never through `tr.setMeta`. A transaction can carry several of one kind (`Command.sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: one kind's values with `Effect.valuesOf(tr, add)`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`Effect.define({ name, map })`, as CodeMirror's `Effect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `Command.sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `Effect.define<T>({ name })`, and only it can be read last-wins, with `Effect.valuesOf(tr, kind).at(-1)`.
+A plugin's state changes through effects, made with `Effect.define<T>({ name })`, never through `tr.setMeta`. A transaction can carry several of one kind (`Command.sequence(comments.add(a), comments.add(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: one kind's values with `Effect.valuesOf(tr, add)`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`Effect.define({ name, map })`, as CodeMirror's `Effect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `Command.sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `Effect.define<T>({ name })`, and only it can be read last-wins, with `Effect.valuesOf(tr, kind).at(-1)`.
 
 ## Per-editor state
 
@@ -79,16 +79,16 @@ Something that happens because of a transaction, such as a callback running or f
 ```ts
 import { Effect, onEffect } from "@editor-components/core";
 import { useEffectListener } from "@editor-components/react";
-import { toolbarFocusRequested } from "@editor-components/toolbar";
+import { bubbleMenu } from "@editor-components/toolbar";
 
 // The command dispatches the effect; nothing stores it.
-dispatch(Effect.add(state.tr, toolbarFocusRequested.of(null)));
+dispatch(Effect.add(state.tr, bubbleMenu.focusRequested.of(null)));
 
 // Heard in an extension…
-onEffect(toolbarFocusRequested, (_, { view }) => console.log("toolbar asked for", view.dom));
+onEffect(bubbleMenu.focusRequested, (_, { view }) => console.log("toolbar asked for", view.dom));
 // …or in a component, with the latest render's closure.
 function useToolbarFocus(toolbar: { current: HTMLElement | null }) {
-  useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+  useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
 }
 ```
 

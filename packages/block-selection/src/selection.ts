@@ -59,7 +59,7 @@ export class BlockSelection extends Selection {
     return forward ? new BlockSelection(doc.resolve(from), doc.resolve(to)) : new BlockSelection(doc.resolve(to), doc.resolve(from));
   }
 
-  /** The blocks of a `BlockRange` (from `blockRangeOf`), selected. */
+  /** The blocks of a `BlockRange` (from `blockActions.rangeOf`), selected. */
   static fromRange(doc: Node, range: { from: number; to: number }): BlockSelection {
     return new BlockSelection(doc.resolve(range.from), doc.resolve(range.to));
   }

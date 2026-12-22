@@ -5,7 +5,7 @@ import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { linkPopover, openLinkEditor } from "../src";
+import { linkPopover } from "../src";
 import { LinkPopover, useLinkPopover } from "../src/react";
 
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
@@ -42,7 +42,7 @@ test("LinkPopover.Input respects a prevented onKeyDown", async () => {
   );
   await act(async () => view.dom.focus());
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
-  await act(async () => void openLinkEditor(view.state, view.dispatch));
+  await act(async () => void linkPopover.openEditor(view.state, view.dispatch));
   const field = document.querySelector<HTMLInputElement>("[data-slot=link-popover-input]")!;
   await act(async () => void fireEvent.keyDown(field, { key: "Escape" }));
   expect(linkPopover.isEditorOpen(view.state)).toBe(true);

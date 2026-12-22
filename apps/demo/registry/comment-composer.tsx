@@ -103,7 +103,7 @@ export function CommentComposer({
   );
 }
 
-/** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
+/** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`comments.add`). */
 export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown;
 
 export interface CommentPopoverProps

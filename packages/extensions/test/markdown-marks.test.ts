@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { toggleBold } from "../src/bold";
+import { bold } from "../src/bold";
 import { markdownMarks } from "../src/markdown-marks";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -14,7 +14,7 @@ test("marked text shows its Markdown, never in the document", () => {
   const shown = () => view.dom.textContent;
   expect(shown()).toBe("a **b *c*** `d`");
   select(1, 2);
-  run(toggleBold);
+  run(bold.toggle);
   expect(shown()).toBe("**a** **b *c*** `d`");
   expect(view.state.doc.textContent).toBe("a b c d");
 });

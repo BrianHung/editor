@@ -14,8 +14,6 @@ import {
   type CompletionSource,
   completionSource,
   autocompletion,
-  openCompletion,
-  openCompletionWith,
 } from "../src";
 import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/commands";
 import { valid } from "../src/state";
@@ -604,22 +602,22 @@ test("a source is asked from the state's own list", async () => {
   expect(people.asked).toEqual([""]);
 });
 
-test("openCompletionWith types the trigger and opens the list", async () => {
-  // openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer
+test("autocompletion.openWith types the trigger and opens the list", async () => {
+  // autocompletion.openWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer
   const people: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
   };
   const { view, type, run, press } = editor(slash, people);
   type("see");
-  expect(run(openCompletionWith("/"))).toBe(true);
+  expect(run(autocompletion.openWith("/"))).toBe(true);
   await settle();
   expect(text(view)).toBe("see /");
   expect(labels(view.state)).toEqual(["Notetaker", "Heading 1", "Heading 2", "Bulleted list"]);
   press("Escape");
   // Another trigger is another source's: which menu opens is the sources' to say, not the button's.
   type(" ");
-  run(openCompletionWith("@"));
+  run(autocompletion.openWith("@"));
   await settle();
   expect(text(view)).toBe("see / @");
   expect(labels(view.state)).toEqual(["Ada"]);
@@ -627,7 +625,7 @@ test("openCompletionWith types the trigger and opens the list", async () => {
   current?.destroy();
   current = undefined;
   const ro = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: "view" })));
-  expect(openCompletionWith("/")(ro.view.state)).toBe(false);
+  expect(autocompletion.openWith("/")(ro.view.state)).toBe(false);
   ro.destroy();
 });
 
@@ -706,13 +704,13 @@ test("a transaction's effects apply in order", async () => {
   const { view, type, run } = (current = setup(union(basicSetup(), autocompletion({ sources: [source] }))));
   type("/");
   await settle();
-  expect(run(Command.sequence(autocompletion.close, openCompletion))).toBe(true);
+  expect(run(Command.sequence(autocompletion.close, autocompletion.open))).toBe(true);
   expect(status(view.state)).toBe("pending");
   await settle();
   expect(run(Command.sequence(openCompletionSubmenu(0), openCompletionSubmenu(0)))).toBe(true);
   expect(labels(view.state)).toEqual(["Deepest"]);
   expect(autocompleteOf(view.state)?.path).toEqual([0, 0]);
-  expect(run(Command.sequence(openCompletion, autocompletion.close))).toBe(true);
+  expect(run(Command.sequence(autocompletion.open, autocompletion.close))).toBe(true);
   expect(status(view.state)).toBeNull();
 });
 

@@ -1,15 +1,15 @@
-import { autocompletion, openCompletion } from "@editor-components/autocomplete";
-import { setCodeBlock } from "@editor-components/code-block";
-import { composer, type SentMessage, sendMessage } from "@editor-components/composer";
+import { autocompletion } from "@editor-components/autocomplete";
+import { codeBlock } from "@editor-components/code-block";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
-import { toggleCode } from "@editor-components/extensions/code";
+import { code } from "@editor-components/extensions/code";
 import { heading } from "@editor-components/extensions/heading";
 import { history } from "@editor-components/extensions/history";
 import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { toggleStrike } from "@editor-components/extensions/strike";
-import { editLink } from "@editor-components/link-popover";
-import { unmentionBackward, mentions } from "@editor-components/mentions";
+import { strike } from "@editor-components/extensions/strike";
+import { linkPopover } from "@editor-components/link-popover";
+import { mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import type { BlockLooks } from "@/components/ui/block-types";
@@ -58,10 +58,10 @@ export function slackMessage(directory = new Directory()) {
     composer.newLineOnShiftEnter(),
     composer.continueListOnSend(),
     composer.editLastOnArrowUp(),
-    editLink.keys(["Mod-Shift-u"]),
-    toggleStrike.keys(["Mod-Shift-x"]),
-    toggleCode.keys(["Mod-Shift-c"]),
-    setCodeBlock.keys(["Mod-Alt-Shift-c"]),
+    linkPopover.edit.keys(["Mod-Shift-u"]),
+    strike.toggle.keys(["Mod-Shift-x"]),
+    code.toggle.keys(["Mod-Shift-c"]),
+    codeBlock.set.keys(["Mod-Alt-Shift-c"]),
     autocompletion({ sources: [slackSource(directory)] }),
     // `:smi` offers smile, smirk, smiley: Slack lists the shortest shortcode first.
     emojiCompletions({ rank: "shortest" }),
@@ -69,8 +69,8 @@ export function slackMessage(directory = new Directory()) {
     Prec.high(
       keymap.of({
         Backspace: (state, dispatch, view) => {
-          if (!unmentionBackward(state, dispatch)) return false;
-          if (view) openCompletion(view.state, view.dispatch, view);
+          if (!mentions.unmentionBackward(state, dispatch)) return false;
+          if (view) autocompletion.open(view.state, view.dispatch, view);
           return true;
         },
       }),
@@ -148,7 +148,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
                     </MessageComposer.Start>
                     <MessageComposer.End className="gap-1">
                       <Schedule />
-                      <EditorTooltip label="Send now" command={sendMessage}>
+                      <EditorTooltip label="Send now" command={composer.send}>
                         <MessageComposer.Send aria-label="Send now" />
                       </EditorTooltip>
                     </MessageComposer.End>
@@ -207,7 +207,7 @@ function Formatting() {
         trigger={() => <EditorIcons.paragraph className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />}
       />
       <ToolbarSeparator />
-      <LinkButton onLink={(view) => editLink(view.state, view.dispatch, view)} />
+      <LinkButton onLink={(view) => linkPopover.edit(view.state, view.dispatch, view)} />
       <BlockTypeButton id="numbered-list" label="Ordered list" />
       <BlockTypeButton id="bulleted-list" />
       <ToolbarSeparator />

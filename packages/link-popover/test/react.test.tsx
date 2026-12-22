@@ -8,7 +8,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { linkPopover, linkEditorHost, openLinkEditor } from "../src";
+import { linkPopover } from "../src";
 import { previewTargetOf } from "../src/preview";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
@@ -136,9 +136,9 @@ test("⌘K edits selections or links; local edits close it", () => {
 
 test("the popover yields to a toolbar holding the field", async () => {
   // the popover steps aside while a toolbar holds the link's field, but not for a link the cursor rests in
-  await mount('<p>read the <a href="https://a.com">guide</a> now</p>', union(extension, linkEditorHost.of("toolbar")));
+  await mount('<p>read the <a href="https://a.com">guide</a> now</p>', union(extension, linkPopover.editorHost.of("toolbar")));
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
-  await act(async () => void openLinkEditor(view.state, view.dispatch));
+  await act(async () => void linkPopover.openEditor(view.state, view.dispatch));
   expect(linkPopover.isEditorOpen(view.state)).toBe(true);
   expect(document.querySelector('[data-slot="link-popover"]')).toBeNull();
   await cursor(12);

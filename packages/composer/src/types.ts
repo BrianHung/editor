@@ -106,14 +106,14 @@ export interface ComposerHandlers {
    * only answers.
    */
   onRefused?: ((reason: string) => void) | undefined;
-  /** Called by `cancelEdit`, which Escape runs while editing: leave without saving. */
+  /** Called by `composer.cancelEdit`, which Escape runs while editing: leave without saving. */
   onCancel?: (() => void) | undefined;
   /**
-   * Called by `editLastMessage`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your
+   * Called by `composer.editLast`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your
    * last message to edit. Without it, ↑ moves the caret as ever.
    */
   onEditLast?: (() => void) | undefined;
-  /** Called by `stopReply`, the Stop button's, while a reply streams: stop it. */
+  /** Called by `composer.stopReply`, the Stop button's, while a reply streams: stop it. */
   onStop?: (() => void) | undefined;
   /** Takes the files pasted or dropped in the box, for an app that keeps files itself. Without it, they go to the tray, or to the editor. */
   onFiles?: ((files: File[]) => void) | undefined;
@@ -135,7 +135,7 @@ export interface ComposerState {
   editing: boolean;
   /** Shown while the box is empty (`composerConfig`'s `placeholder`). */
   placeholder: string | null;
-  /** A reply is coming in (`composerConfig`'s `streaming`): nothing sends, and `stopReply` applies. */
+  /** A reply is coming in (`composerConfig`'s `streaming`): nothing sends, and `composer.stopReply` applies. */
   streaming: boolean;
 }
 
@@ -151,7 +151,7 @@ export interface ComposerConfig {
    * `composer({ placeholderDecoration: false })`; null shows none.
    */
   placeholder?: string | null | undefined;
-  /** A reply to the conversation is coming in: nothing sends until it ends, and `stopReply` calls `onStop`. */
+  /** A reply to the conversation is coming in: nothing sends until it ends, and `composer.stopReply` calls `onStop`. */
   streaming?: boolean | undefined;
 }
 

@@ -1,5 +1,5 @@
 import { editorError, isDOMNode } from "@editor-components/core/internal";
-import { bubbleMenuOf, toolbarFocusRequested } from "@editor-components/toolbar";
+import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -113,12 +113,12 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     };
   }, [view]);
 
-  // Into the toolbar when asked (`focusToolbar`); Escape back out.
+  // Into the toolbar when asked (`bubbleMenu.focus`); Escape back out.
   const element = useRef<HTMLElement | null>(null);
   const ref = useCallback((node: HTMLElement | null) => {
     element.current = node;
   }, []);
-  useEffectListener(toolbarFocusRequested, () => {
+  useEffectListener(bubbleMenu.focusRequested, () => {
     element.current?.querySelector<HTMLElement>("button:not([aria-disabled=true]):not(:disabled)")?.focus();
   });
   const onKeyDown = useCallback(

@@ -1,7 +1,7 @@
 import { nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
-import { pasteLinkChoice } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import { mediaBlock } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn, convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
@@ -21,7 +21,7 @@ export interface EmbedOptions {
   generic?: boolean | undefined;
   /**
    * What an `https:` link pasted on an empty line does: `"menu"` leaves it a link and offers
-   * Bookmark, and Embed when a provider takes it, in the paste menu (`pasteLinkChoice` from
+   * Bookmark, and Embed when a provider takes it, in the paste menu (`link.pasteChoice` from
    * `@editor-components/extensions/link`); `"embed"` embeds it at once when a provider takes it;
    * `"link"` leaves it to the text, offering neither. Undo after either turns it back into the link.
    * Image and video addresses go first (media's `mediaBlock.pasteURL`). Default `"menu"`.
@@ -59,8 +59,8 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
     ...given.map((provider) => embedProvider.of(provider)),
     ...(paste === "menu"
       ? [
-          pasteLinkChoice.of({ kind: "bookmark", command: (link) => pasteAs("bookmark", link) }),
-          pasteLinkChoice.of({ kind: "embed", command: (link) => pasteAs("embed", link) }),
+          link.pasteChoice.of({ kind: "bookmark", command: (link) => pasteAs("bookmark", link) }),
+          link.pasteChoice.of({ kind: "embed", command: (link) => pasteAs("embed", link) }),
         ]
       : []),
     // Last of all: any link the others don't take.

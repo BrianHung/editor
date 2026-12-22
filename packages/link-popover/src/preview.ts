@@ -1,5 +1,5 @@
 import { attrsReader } from "@editor-components/core";
-import { linkAt } from "@editor-components/extensions/link";
+import { link } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -30,8 +30,8 @@ function targetAt(state: EditorState, pos: number): LinkPreviewTarget | null {
     return { kind: "mention", id, mentionKind: kind, label: label || url || "", pos };
   }
   if (!node?.isText) return null;
-  const link = linkAt(state, { from: pos, to: Math.min(pos + 1, state.doc.content.size) });
-  return link && { kind: "link", href: link.href, text: state.doc.textBetween(link.from, link.to), from: link.from, to: link.to };
+  const found = link.at(state, { from: pos, to: Math.min(pos + 1, state.doc.content.size) });
+  return found && { kind: "link", href: found.href, text: state.doc.textBetween(found.from, found.to), from: found.from, to: found.to };
 }
 
 /**
@@ -65,6 +65,6 @@ export function previewTargetOf(state: EditorState): LinkPreviewTarget | null {
   const { selection } = state;
   if (selection instanceof NodeSelection) return isMention(selection.node) ? targetAt(state, selection.from) : null;
   if (!selection.empty || linkPopoverOf(state)) return null;
-  const link = linkAt(state);
-  return link && { kind: "link", href: link.href, text: state.doc.textBetween(link.from, link.to), from: link.from, to: link.to };
+  const found = link.at(state);
+  return found && { kind: "link", href: found.href, text: state.doc.textBetween(found.from, found.to), from: found.from, to: found.to };
 }

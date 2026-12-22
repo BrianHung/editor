@@ -1,7 +1,7 @@
 import { nodeSpecs, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
-import { insertMedia } from "./commands";
+import { insertMedia, insertImageInline } from "./commands";
 import { type Node, Schema } from "prosemirror-model";
 import { mediaBlock, isFileURL } from "./blocks";
 import type { MediaFileOptions } from "./spec";
@@ -171,3 +171,6 @@ image.markdown = markdownRules.of({
   },
   plugins: [container("figure"), imageBlocks, htmlElement("html_img", (tag, attrs) => tag === "img" && !!attrs.src)],
 });
+
+/** An image in the line, in place of the selection. */
+image.insertInline = insertImageInline;

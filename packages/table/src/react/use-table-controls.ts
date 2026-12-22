@@ -1,5 +1,5 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
-import { appendTableLine, selectTableLine, type TableAxis, type TableLine, table as tables } from "@editor-components/table";
+import { type TableAxis, type TableLine, table as tables } from "@editor-components/table";
 import { hasTableHeader } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
@@ -47,8 +47,8 @@ export interface TableMenuChange {
 }
 
 /**
- * A command for a line of the table at `tablePos`: one of the root's (`duplicateTableLine`,
- * `deleteTableLine`), or `(pos, line) => insertTableLine(pos, line, "before")`.
+ * A command for a line of the table at `tablePos`: one of the root's (`table.duplicateLine`,
+ * `table.deleteLine`), or `(pos, line) => table.insertLine(pos, line, "before")`.
  */
 export type TableLineCommand = (tablePos: number, line: TableLine) => Command;
 
@@ -85,7 +85,7 @@ export interface UseTableControls {
   moving: TableMove | null;
   /**
    * Pointer handlers that make a grip a drag handle for its line: dragged along the
-   * table, the row (or column) goes where it's dropped (`moveTableLine`, one undo step), never before
+   * table, the row (or column) goes where it's dropped (`table.moveLine`, one undo step), never before
    * a header. A press that doesn't move stays a click, which opens the menu; Escape drops the move.
    */
   getMoveProps: (axis: TableAxis) => TableDragProps;
@@ -126,7 +126,7 @@ export function useTableControls(): UseTableControls {
   );
   const append = useCallback(
     (axis: TableAxis) => {
-      if (view?.editable && hovered) appendTableLine(hovered.pos, axis)(view.state, view.dispatch);
+      if (view?.editable && hovered) tables.appendLine(hovered.pos, axis)(view.state, view.dispatch);
     },
     [view, hovered],
   );
@@ -246,7 +246,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
       if (!view?.editable || !hovered || !trigger) return;
       const at = axis === "row" ? hovered.row : hovered.column;
       const line = { axis, index: at.index };
-      if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
+      if (!tables.selectLine(hovered.pos, line)(view.state, view.dispatch)) return;
       const cells = selectedCells(view.state, hovered.pos);
       menuOffset.current = cells ? line.index - lineStart(cells, axis) : 0;
       menuOpen.current = true;

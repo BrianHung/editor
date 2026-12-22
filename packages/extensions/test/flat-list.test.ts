@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { setup } from "@editor-components/test-utils";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { NodeSelection } from "prosemirror-state";
-import { moveBlockUp } from "../src/block-actions";
+import { blockActions } from "../src/block-actions";
 import { outdentList } from "../src/flat-list/commands";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 
@@ -185,7 +185,7 @@ describe("flat list keys", () => {
     const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
     expect(view.state.selection.$from.parent.type.name).toBe("list");
-    expect(run(moveBlockUp)).toBe(false);
+    expect(run(blockActions.moveUp)).toBe(false);
     expect(outline(view.state.doc)).toBe('bullet("a") bullet("b")');
   });
 

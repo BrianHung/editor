@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { mentions, insertMention, unmentionBackward } from "../src";
+import { mentions } from "../src";
 import { deleteMentionBefore, selectMentionBefore } from "../src/commands";
 
 const extension = union(basicSetup(), mentions());
@@ -17,12 +17,12 @@ const ada = { id: "ada", label: "Ada Lovelace" };
 
 describe("insertMention", () => {
   test("puts a mention and a space in place of the selection", () =>
-    apply(extension, doc(p("hi <a>@ad<b>")), insertMention(ada), doc(p("hi ", mention(ada), " <a>"))));
+    apply(extension, doc(p("hi <a>@ad<b>")), mentions.insert(ada), doc(p("hi ", mention(ada), " <a>"))));
 
   test("in place of a range, keeping a space that is already there", () =>
-    apply(extension, doc(p("hi @ad<a> there")), insertMention(ada, { from: 4, to: 7 }), doc(p("hi ", mention(ada), " <a>there"))));
+    apply(extension, doc(p("hi @ad<a> there")), mentions.insert(ada, { from: 4, to: 7 }), doc(p("hi ", mention(ada), " <a>there"))));
 
-  test("fails in code", () => apply(extension, doc(pre("x<a>")), insertMention(ada), null));
+  test("fails in code", () => apply(extension, doc(pre("x<a>")), mentions.insert(ada), null));
 });
 
 describe("Backspace after a mention", () => {
@@ -34,10 +34,11 @@ describe("Backspace after a mention", () => {
 
   test("deleteMentionBefore deletes it whole", () => apply(extension, doc(p("hi ", mention(ada), "<a>!")), deleteMentionBefore, doc(p("hi <a>!"))));
 
-  test("unmentionBackward restores its text less one char", () =>
-    apply(extension, doc(p("hi ", mention(ada), "<a>")), unmentionBackward, doc(p("hi @Ada Lovelac<a>"))));
+  test("mentions.unmentionBackward restores its text less one char", () =>
+    apply(extension, doc(p("hi ", mention(ada), "<a>")), mentions.unmentionBackward, doc(p("hi @Ada Lovelac<a>"))));
 
   test("each fails with no mention just before the cursor", () => {
-    for (const command of [selectMentionBefore, deleteMentionBefore, unmentionBackward]) apply(extension, doc(p("hi<a> ", mention(ada))), command, null);
+    for (const command of [selectMentionBefore, deleteMentionBefore, mentions.unmentionBackward])
+      apply(extension, doc(p("hi<a> ", mention(ada))), command, null);
   });
 });

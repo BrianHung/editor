@@ -2,9 +2,9 @@
 
 import { type CompletionResult, type CompletionSource, completionSource, type CompletionOption, autocompletion } from "@editor-components/autocomplete";
 import { Command, phrase, union } from "@editor-components/core";
-import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
-import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
+import { type Palette, color } from "@editor-components/extensions/color";
 import { useExtension, usePhrase } from "@editor-components/react";
 
 import type { EditorState } from "prosemirror-state";
@@ -292,8 +292,8 @@ export function BlockRow({
  */
 export function slashActions({ palette = defaultPalette }: { palette?: Palette | undefined } = {}): CompletionSource<BlockCompletion> {
   const kinds = [
-    { kind: "color", id: "text", swatch: (color: string) => ({ color }), set: setColor },
-    { kind: "background", id: "background", swatch: (background: string) => ({ background }), set: setBackground },
+    { kind: "color", id: "text", swatch: (color: string) => ({ color }), set: color.set },
+    { kind: "background", id: "background", swatch: (background: string) => ({ background }), set: color.setBackground },
   ] as const;
   // In the editor's words, made again for a new translation, which gives new block types (`blockTypesOf`).
   const actionRows = (state: EditorState): BlockCompletion[] =>
@@ -314,13 +314,13 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
         label: phrase(state, "Duplicate"),
         icon: <EditorIcons.copy className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
         shortcut: keyLabels("Mod-d"),
-        apply: runBlock(duplicateBlock),
+        apply: runBlock(blockActions.duplicate),
       },
       {
         id: "delete",
         label: phrase(state, "Delete"),
         icon: <EditorIcons.trash className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size))]" />,
-        apply: runBlock(deleteBlock),
+        apply: runBlock(blockActions.remove),
       },
     ]);
   const made = new WeakMap<readonly BlockType[], BlockCompletion[]>();

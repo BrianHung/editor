@@ -5,7 +5,7 @@ import { type EditorState, NodeSelection, PluginKey, Selection, TextSelection } 
 
 /**
  * A heading in the document, as a table of contents lists it. It holds no position, so typing above
- * it keeps the same object: `headingPosOf(state, heading)` is where it is now.
+ * it keeps the same object: `tableOfContents.headingPosOf(state, heading)` is where it is now.
  */
 export interface Heading {
   /** The heading's block id, from `@editor-components/block-ids`; null until it has one. */
@@ -16,10 +16,6 @@ export interface Heading {
   readonly text: string;
 }
 
-/**
- * Whether a node type is a heading: it has a `level` attribute, and is `heading` or in the `heading`
- * group. Put a heading of your own (one that holds blocks, say) in that group to have it listed.
- */
 export function isHeading(type: NodeType): boolean {
   if (!type.spec.attrs || !("level" in type.spec.attrs)) return false;
   return type.name === "heading" || (type.spec.group ?? "").split(" ").includes("heading");
@@ -78,24 +74,17 @@ function outlineIn(state: EditorState): Outline {
   return outline;
 }
 
-/**
- * The headings in a state, in order: `[{ id, level, text }]`, leaving out those with no words. With
- * `tableOfContents()` they are kept as the document changes, and an edit that changes none of
- * them, typing above one included, keeps the same array, so a view that draws them doesn't redraw.
- * Without it they are read once per document asked about.
- */
 export function headingsOf(state: EditorState): readonly Heading[] {
   return outlineIn(state).headings;
 }
 
-/** The position before `heading` in `state`, or null when it isn't one of `headingsOf(state)`. */
 export function headingPosOf(state: EditorState, heading: Heading): number | null {
   const outline = outlineIn(state);
   const i = outline.headings.indexOf(heading);
   return i < 0 ? null : (outline.positions[i] ?? null);
 }
 
-/** How `scrollToHeading` moves. */
+/** How `tableOfContents.scrollTo` moves. */
 export interface ScrollToHeadingOptions {
   /** `"auto"`, a jump, or `"smooth"`; smooth is a jump when the reader prefers reduced motion. Default `"auto"`. */
   behavior?: ScrollBehavior | undefined;
@@ -109,12 +98,6 @@ export interface Target {
 
 export const setTarget = Effect.define<Target>({ name: "setTarget" });
 
-/**
- * Go to a heading, one of `headingsOf(state)` or the heading with that id: the cursor at its start,
- * and the view scrolled so it lands its `scroll-margin-top` below the top of the box it scrolls in,
- * the page around that box staying put. It is marked with `[data-toc-target]` until the next edit or
- * selection. The view scrolls only with the cursor in it, so focus it first, as a link to it does.
- */
 export const scrollToHeading =
   (target: Heading | string, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
   (state, dispatch) => {
@@ -143,17 +126,12 @@ export const tableOfContentsSpec: NodeSpec = {
   attrs: tocAttrs,
   parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
-    const { color } = tableOfContentsAttrsOf(node);
-    const css = color ? resolveColor(color, "color") : undefined;
-    return ["nav", { "data-node": "table_of_contents", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
+    const { color: value } = tableOfContentsAttrsOf(node);
+    const css = value ? resolveColor(value, "color") : undefined;
+    return ["nav", { "data-node": "table_of_contents", ...(value ? { "data-color": value } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
 };
 
-/**
- * Put a table of contents in place of the empty line the cursor is on, or after the block it is in
- * or has selected (or the empty line, where it can't give way: a list item's first), and the cursor
- * in the line after it (a new one, if none follows).
- */
 export const insertTableOfContents: Command = (state, dispatch) => {
   const type = state.schema.nodes.table_of_contents;
   if (!type) return false;
@@ -178,10 +156,6 @@ export const insertTableOfContents: Command = (state, dispatch) => {
   return true;
 };
 
-/**
- * Give the table of contents at `pos`, or the selected one, a text color: a palette's name or a CSS
- * color, or null for the default. Fails when it has that color.
- */
 export const setTableOfContentsColor =
   (color: string | null, pos?: number): Command =>
   (state, dispatch) => {

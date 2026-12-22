@@ -65,23 +65,23 @@ Changes come from two sources, and the package has one model for both:
 
 ```ts
 import { heading } from "@editor-components/extensions/heading";
-import { acceptAllChanges, acceptChange, changesOf, suggestions, goToChange, rejectAllChanges, rejectChange, selectChange, review } from "@editor-components/review";
+import { suggestions, review } from "@editor-components/review";
 
-changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
-acceptChange(id);
-rejectAllChanges;           // a command: rejectAllChanges(state, dispatch)
-goToChange(1);              // the next change; -1 the previous
+review.changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
+review.accept(id);
+review.rejectAll;           // a command: review.rejectAll(state, dispatch)
+review.goTo(1);              // the next change; -1 the previous
 suggestions.propose(heading.set({ level: 2 })); // an agent's edit, as a suggestion, in any mode
 ```
 
 | API | Does |
 |---|---|
-| `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (text typed or pasted over, a reviewed block whose content changed) or `"format"` (a suggested mark, attribute or Turn into, which keeps the text). `from` and `to` are in the current document; a deleted block is a point where it was. |
-| `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
-| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `review.undoAccept` takes it back, and so does ⌘Z (see below). |
-| `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
-| `selectChange(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
-| `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
+| `review.changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (text typed or pasted over, a reviewed block whose content changed) or `"format"` (a suggested mark, attribute or Turn into, which keeps the text). `from` and `to` are in the current document; a deleted block is a point where it was. |
+| `review.currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
+| `review.accept(id)`, `review.acceptAll` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `review.undoAccept` takes it back, and so does ⌘Z (see below). |
+| `review.reject(id)`, `review.rejectAll` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
+| `review.select(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
+| `review.goTo(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
 | `suggestions.propose(command)` | Runs `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits what the reader types, not what the app proposes, and a suggestion changes nothing until someone accepts it. For an agent's or an inline prompt's edit. Needs `suggestions`. |
 
 Accepting and rejecting suggestions, and rejecting a reviewed block, are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode.
@@ -101,7 +101,7 @@ Accepting a reviewed block moves the base, which is the review's own state, not 
 - An accept doesn't end the document's redo, as prosemirror-history has no way to: ⌘⇧Z after an accept can still redo an edit undone before it.
 - The review reads the document's history only through `undoDepth` and `redoDepth`, in its commands, so the order of the plugins doesn't matter. Another peer's edit moves the document away from where an accept was made, so ⌘Z then reaches that accept only once the document's history is done. With another history (y-prosemirror's), which these read as empty, ⌘Z takes back accepts before edits.
 
-`acceptAllChanges` with both suggestions and reviewed blocks is one transaction: the suggestions' edit, and the blocks' accept on top of it. ⌘Z takes back the blocks first, then the suggestions.
+`review.acceptAll` with both suggestions and reviewed blocks is one transaction: the suggestions' edit, and the blocks' accept on top of it. ⌘Z takes back the blocks first, then the suggestions.
 
 Accepting a removed block that is the base's only block leaves the base an empty paragraph, as a document has at least one block; the new block then shows as changed from it.
 
@@ -118,7 +118,7 @@ Accepting a removed block that is the base's only block leaves the base an empty
 
 Each block and deleted-block widget carries `data-review-id` with its change's id. Another peer's edit shows as a change against the base, and doesn't change which change is current.
 
-An edit diffs again only the top-level blocks it wrote (`changedRanges`), widened to the changes beside them; the changes before it stay as they are and those after it move. Typing in a reviewed document of 10,000 blocks costs a fraction of a millisecond a key, and a binding that replaces the whole document (y-prosemirror) is narrowed to what it changed, through `changedMapping`, rather than diffed whole. Suggestions are found the same way, and `changesOf` is worked out once per state however many hooks read it.
+An edit diffs again only the top-level blocks it wrote (`changedRanges`), widened to the changes beside them; the changes before it stay as they are and those after it move. Typing in a reviewed document of 10,000 blocks costs a fraction of a millisecond a key, and a binding that replaces the whole document (y-prosemirror) is narrowed to what it changed, through `changedMapping`, rather than diffed whole. Suggestions are found the same way, and `review.changesOf` is worked out once per state however many hooks read it.
 
 ## React
 

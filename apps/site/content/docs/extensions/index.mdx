@@ -50,7 +50,7 @@ Helpers take a state or a view. Commands are ProseMirror `Command`s.
 
 ```ts title="editor.ts"
 import { union } from "@editor-components/core";
-import { bold, toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
 import { link } from "@editor-components/extensions/link";
@@ -60,10 +60,10 @@ import { paragraph } from "@editor-components/extensions/paragraph";
 const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 
 // Your editor's view: the one you made, as above, or useEditorView() under Editor.Root.
-toggleBold(view.state, view.dispatch);
+bold.toggle(view.state, view.dispatch);
 ```
 
-Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `toggleBold` is one, and a command that takes arguments is a creator that returns one, `heading.set({ level: 2 })`.
+Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `bold.toggle` is one, and a command that takes arguments is a creator that returns one, `heading.set({ level: 2 })`.
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
 
@@ -76,7 +76,7 @@ Some are left out of `basicSetup()` for you to add. `typography()` turns `->` an
 `color()`, part of `basicSetup()`, gives text a color and a background, set apart. Each is stored as written: a palette's name or any CSS color. The package has no list of colors.
 
 ```tsx
-import { setBackground, setColor, paletteCSS } from "@editor-components/extensions/color";
+import { color } from "@editor-components/extensions/color";
 import { useEditorView } from "@editor-components/react";
 
 function ColorButtons() {
@@ -84,8 +84,8 @@ function ColorButtons() {
   if (!view) return null;
   return (
     <>
-      <button type="button" onClick={() => setColor("#e03e3e")(view.state, view.dispatch)}>Red</button>
-      <button type="button" onClick={() => setBackground("yellow")(view.state, view.dispatch)}>Highlight</button>
+      <button type="button" onClick={() => color.set("#e03e3e")(view.state, view.dispatch)}>Red</button>
+      <button type="button" onClick={() => color.setBackground("yellow")(view.state, view.dispatch)}>Highlight</button>
     </>
   );
 }
@@ -93,18 +93,18 @@ function ColorButtons() {
 
 `"#e03e3e"` is drawn as it is; `"yellow"` as `var(--editor-background-yellow)`.
 
-A name is drawn from CSS variables your app sets: `--editor-color-<name>` and `--editor-background-<name>`. Write them by hand, or from a palette with `paletteCSS`, which uses `light-dark()` so the `color-scheme` picks light or dark. Light and dark are never stored in the document.
+A name is drawn from CSS variables your app sets: `--editor-color-<name>` and `--editor-background-<name>`. Write them by hand, or from a palette with `color.paletteCSS`, which uses `light-dark()` so the `color-scheme` picks light or dark. Light and dark are never stored in the document.
 
 ```ts
-import { type Palette, color, paletteCSS } from "@editor-components/extensions/color";
+import { type Palette, color } from "@editor-components/extensions/color";
 
 const palette: Palette = {
   red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
 };
-const css = paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
+const css = color.paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
 ```
 
-Pass `resolve` to `color` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `setBlockColor({ background: "gray" })` on the innermost block that takes them, the one `blockColorOf` reads. `setColor`, `setBackground` and `setBlockColor` fail when nothing would change. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
+Pass `resolve` to `color` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `color.setBlock({ background: "gray" })` on the innermost block that takes them, the one `color.blockOf` reads. `color.set`, `color.setBackground` and `color.setBlock` fail when nothing would change. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
 
 `htmlOf(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: htmlOf(doc) }} />` is styled by `base.css` and the packages' `styles.css` (or `content.css`). Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 

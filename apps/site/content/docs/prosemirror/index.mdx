@@ -12,7 +12,7 @@ Nothing under `@editor-components/core` needs React or `Editor.Root`. An extensi
 ```ts title="editor.ts"
 import { union } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension } from "@editor-components/core/binding";
-import { toggleBold } from "@editor-components/extensions/bold";
+import { bold } from "@editor-components/extensions/bold";
 import { basicSetup } from "@editor-components/basic";
 import { table } from "@editor-components/table";
 import { EditorState } from "prosemirror-state";
@@ -22,7 +22,7 @@ const { schema, plugins } = resolveExtension(union(basicSetup(), table()));
 const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }), dispatchTransaction });
 
 table.insert({ rows: 2, columns: 2 })(view.state, view.dispatch);
-toggleBold(view.state, view.dispatch);
+bold.toggle(view.state, view.dispatch);
 ```
 
 `createState(extension, { content })` does the same and parses HTML or JSON content.
@@ -33,7 +33,7 @@ Pass your schema as an option, `resolveExtension(extension, { schema })`, and it
 
 ```ts title="editor.ts"
 import { resolveExtension } from "@editor-components/core/binding";
-import { math, insertMathInline } from "@editor-components/math";
+import { math } from "@editor-components/math";
 import { Schema } from "prosemirror-model";
 import { schema as basic } from "prosemirror-schema-basic";
 import { EditorState } from "prosemirror-state";
@@ -69,7 +69,7 @@ Tiptap is ProseMirror underneath, so an extension's plugins work in a Tiptap `Ex
 
 ```ts title="math.ts"
 import { resolveExtension } from "@editor-components/core/binding";
-import { math, insertMathInline } from "@editor-components/math";
+import { math } from "@editor-components/math";
 import { Editor, Extension, Node } from "@tiptap/core";
 import type { NodeSpec } from "@tiptap/pm/model";
 
@@ -97,6 +97,6 @@ export const MathExtension = Extension.create({
 });
 
 // Commands run through Tiptap's `command`.
-export const insertEquation = (editor: Editor) => editor.commands.command(({ state, dispatch }) => insertMathInline(state, dispatch));
+export const insertEquation = (editor: Editor) => editor.commands.command(({ state, dispatch }) => math.insertInline(state, dispatch));
 ```
 

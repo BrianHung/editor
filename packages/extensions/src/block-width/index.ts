@@ -15,8 +15,7 @@ const widthsAll: readonly BlockWidth[] = ["wide", "full"];
 
 const isBlockWidth = (value: unknown): value is BlockWidth => value === "wide" || value === "full";
 
-/** How wide a block sits past the text column, or null in the column (or for a block that takes no width). */
-export const blockWidthOf = (node: Node): BlockWidth | null => (isBlockWidth(node.attrs.layout) ? node.attrs.layout : null);
+const blockWidthOf = (node: Node): BlockWidth | null => (isBlockWidth(node.attrs.layout) ? node.attrs.layout : null);
 
 /** `data-layout` for a block's DOM, or nothing in the column. */
 const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidth(width) ? { "data-layout": width } : {});
@@ -83,7 +82,7 @@ export interface BlockWidthOptions {
 /**
  * Lets a top-level block of `type` sit wider than the page's text column: a `layout` attribute,
  * `null` (the column), `"wide"` or `"full"`, written and read as `data-layout`. Each package declares
- * its own blocks' widths; `setBlockWidth` changes one.
+ * its own blocks' widths; `blockWidth.set` changes one.
  */
 export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
   return union(
@@ -115,11 +114,7 @@ function selectedBlock({ selection }: EditorState): number | null {
   return $from.depth ? $from.before(1) : selection instanceof NodeSelection ? selection.from : null;
 }
 
-/**
- * Set the width of the top-level block at `pos`, the selection's by default, or put it back in the
- * column with null. Fails where the block takes no such width or has it already.
- */
-export const setBlockWidth =
+const setBlockWidth =
   (width: BlockWidth | null, pos?: number): Command =>
   (state, dispatch) => {
     const at = pos ?? selectedBlock(state);
@@ -130,3 +125,12 @@ export const setBlockWidth =
     dispatch?.(state.tr.setNodeAttribute(at, "layout", width));
     return true;
   };
+
+/** How wide a block sits past the text column, or null in the column (or for a block that takes no width). */
+blockWidth.widthOf = blockWidthOf;
+
+/**
+ * Set the width of the top-level block at `pos`, the selection's by default, or put it back in the
+ * column with null. Fails where the block takes no such width or has it already.
+ */
+blockWidth.set = setBlockWidth;

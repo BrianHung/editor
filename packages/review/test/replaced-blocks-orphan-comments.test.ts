@@ -1,11 +1,11 @@
 import { mode, setMode, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { addComment, commentsOf, comments } from "@editor-components/comments";
+import { commentsOf, comments } from "@editor-components/comments";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { findWrapping } from "prosemirror-transform";
 import { afterEach, expect, test } from "vitest";
-import { suggestions, rejectAllChanges } from "../src";
+import { suggestions, review } from "../src";
 
 let editor: ReturnType<typeof setup> | undefined;
 afterEach(() => editor?.destroy());
@@ -18,7 +18,7 @@ function commented(html: string) {
   view.state.doc.descendants((node, pos) => {
     if (from < 0 && node.text?.includes("world")) from = pos + node.text.indexOf("world");
   });
-  addComment("c", { from, to: from + 5 })(view.state, view.dispatch);
+  comments.add("c", { from, to: from + 5 })(view.state, view.dispatch);
   setMode("suggest")(view.state, view.dispatch);
   return view;
 }
@@ -37,7 +37,7 @@ test("a comment survives a rejected quote suggestion", () => {
   const range = view.state.doc.resolve(3).blockRange()!;
   view.dispatch(view.state.tr.wrap(range, findWrapping(range, view.state.schema.nodes.blockquote!)!));
   setMode("edit")(view.state, view.dispatch);
-  rejectAllChanges(view.state, view.dispatch);
+  review.rejectAll(view.state, view.dispatch);
   expect(view.state.doc.toString()).toBe('doc(paragraph("Hello world"), paragraph("next"))');
   expect(commentedText(view)).toEqual({ text: "world", orphaned: false });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { linkPopover, linkPopoverOf } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
 import { isComposingKey, keepFocus, useEditorState, useExtension, useLatest, usePhrase } from "@editor-components/react";
@@ -25,7 +25,7 @@ const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
 
 /** The link popover's field, for the selection: a toolbar's Link button (`onLink={openLink}`). */
-export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
+export const openLink = (view: EditorView) => linkPopover.openEditor(view.state, view.dispatch, view);
 
 /** A page or site offered under the field while editing: a title, where it goes, and a line under it. */
 export interface LinkSuggestion {
@@ -53,8 +53,8 @@ export function LinkPopover({ atCursor = true, className, ...props }: LinkPopove
   return ready && !inToolbar ? <Popup data-slot="link-popover" className={className} {...props} /> : null;
 }
 
-const holdsLinkField = linkEditorHost.of("toolbar");
-const editsInToolbar = (state: EditorState) => linkEditorOf(state) === "toolbar";
+const holdsLinkField = linkPopover.editorHost.of("toolbar");
+const editsInToolbar = (state: EditorState) => linkPopover.editorOf(state) === "toolbar";
 
 /** Props for `ToolbarLinkField`. */
 export interface ToolbarLinkFieldProps extends Omit<ComponentProps<"div">, "children"> {
@@ -67,7 +67,7 @@ export interface ToolbarLinkFieldProps extends Omit<ComponentProps<"div">, "chil
 }
 
 /**
- * The selection toolbar turned into the link's field (`linkEditorHost`): wrap the toolbar's buttons
+ * The selection toolbar turned into the link's field (`linkPopover.editorHost`): wrap the toolbar's buttons
  * in it, and its Link button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather
  * than opening the popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
  */

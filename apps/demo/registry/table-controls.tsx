@@ -1,7 +1,7 @@
 "use client";
 
 import { usePhrase } from "@editor-components/react";
-import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, type TableAxis } from "@editor-components/table";
+import { type TableAxis, table } from "@editor-components/table";
 import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
@@ -82,8 +82,8 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
   );
 }
 
-const insertBefore: TableLineCommand = (pos, line) => insertTableLine(pos, line, "before");
-const insertAfter: TableLineCommand = (pos, line) => insertTableLine(pos, line, "after");
+const insertBefore: TableLineCommand = (pos, line) => table.insertLine(pos, line, "before");
+const insertAfter: TableLineCommand = (pos, line) => table.insertLine(pos, line, "after");
 
 /** The menu of the row or column whose grip was clicked: its header switch, then what can be done to it. */
 function LineMenu({ controls }: { controls: UseTableControls }) {
@@ -93,9 +93,9 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
   const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
     { command: insertBefore, label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
     { command: insertAfter, label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
-    { command: duplicateTableLine, label: "Duplicate", icon: EditorIcons.copy },
-    { command: clearTableLine, label: "Clear contents", icon: EditorIcons.clearFormatting },
-    { command: deleteTableLine, label: "Delete", icon: EditorIcons.trash },
+    { command: table.duplicateLine, label: "Duplicate", icon: EditorIcons.copy },
+    { command: table.clearLine, label: "Clear contents", icon: EditorIcons.clearFormatting },
+    { command: table.deleteLine, label: "Delete", icon: EditorIcons.trash },
   ];
   return (
     <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>

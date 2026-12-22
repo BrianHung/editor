@@ -1,7 +1,7 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
 interface CommentAnchor {
     id: string;
     from: number;
@@ -15,19 +15,21 @@ interface CommentsState {
     active: string | null;
 }
 declare function commentsOf(state: EditorState): CommentsState;
-declare const commentsAt: (state: EditorState, pos: number) => readonly CommentRange[];
 interface CommentsOptions {
     onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
 }
-declare const addComment: (id: string, range?: {
-    from: number;
-    to: number;
-}) => Command;
-declare const removeComment: (id: string) => Command;
-declare const setComments: (anchors: readonly CommentAnchor[]) => Command;
-declare const setActiveComment: (id: string | null) => Command;
 declare function comments(options?: CommentsOptions): _editor_components_core.Extension;
-export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, addComment, comments, commentsAt, commentsOf, removeComment, setActiveComment, setComments };
+declare namespace comments {
+    var add: (id: string, range?: {
+        from: number;
+        to: number;
+    }) => _editor_components_core.Command;
+    var remove: (id: string) => _editor_components_core.Command;
+    var setActive: (id: string | null) => _editor_components_core.Command;
+    var set: (anchors: readonly CommentAnchor[]) => _editor_components_core.Command;
+    var at: (state: prosemirror_state.EditorState, pos: number) => readonly CommentRange[];
+}
+export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, comments, commentsOf };
 
 // ./react
 import { CommentRange } from "@editor-components/comments";

@@ -150,7 +150,7 @@ Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatib
   <MermaidDemo />
 </ComponentPreview>
 
-`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `mermaid()` keeps whether each block shows its code, the diagram or both (`setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
+`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `mermaid()` keeps whether each block shows its code, the diagram or both (`mermaid.setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
 
 <PackageManagers install="@editor-components/mermaid mermaid" />
 
@@ -164,7 +164,7 @@ import { MermaidPreview } from "@editor-components/mermaid/react";
 const extension = union(basicSetup(), codeBlock.views({ preview: MermaidPreview }), mermaid());
 ```
 
-The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos?)`.
+The Page Editor's code header adds the Code, Preview and Split menu with `mermaid.codePreviewOf(node)` and `mermaid.setCodePreview(mode, pos?)`.
 
 ## API Reference
 

@@ -62,15 +62,15 @@ export function App() {
 
 ## The popover
 
-The popover has two modes. In `"view"` mode the cursor rests in a link, focus stays in the text, and Tab moves it into the popover. In `"edit"` mode the field has focus: Enter submits, and Escape returns focus to the text. ⌘K opens edit mode for the link at the cursor or for the selected text (the named command `editLink`); move it with `editLink.keys(["Mod-Shift-k"])`, or take it off with `editLink.keys([])`.
+The popover has two modes. In `"view"` mode the cursor rests in a link, focus stays in the text, and Tab moves it into the popover. In `"edit"` mode the field has focus: Enter submits, and Escape returns focus to the text. ⌘K opens edit mode for the link at the cursor or for the selected text (the named command `linkPopover.edit`); move it with `linkPopover.edit.keys(["Mod-Shift-k"])`, or take it off with `linkPopover.edit.keys([])`.
 
 `useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized (`example.com` becomes `https://example.com`); one that isn't a link, such as `javascript:`, is refused and sets `invalid`. `LinkPopover.Open` renders nothing for such an href.
 
 The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on Base UI's `useRender`, so each takes `render`, and render no styles. Their words are phrases, translated with core's `phrases` facet: `phrases.of({ "Edit link": "Modifier le lien" })`.
 
-The editor's state is plain ProseMirror: `linkPopover.isEditorOpen(state)`, `openLinkEditor`, `linkPopover.closeEditor` and `linkPopover.close`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
+The editor's state is plain ProseMirror: `linkPopover.isEditorOpen(state)`, `linkPopover.openEditor`, `linkPopover.closeEditor` and `linkPopover.close`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
 
-One part edits a link at a time. A selection toolbar that turns into the link's field adds `linkEditorHost.of("toolbar")` while it is mounted; `linkEditorOf(state)` then says `"toolbar"` for selected text being linked, and the popover steps aside: `useLinkPopover().open` stays false. A link the cursor rests in is always the popover's.
+One part edits a link at a time. A selection toolbar that turns into the link's field adds `linkPopover.editorHost.of("toolbar")` while it is mounted; `linkPopover.editorOf(state)` then says `"toolbar"` for selected text being linked, and the popover steps aside: `useLinkPopover().open` stays false. A link the cursor rests in is always the popover's.
 
 ## The preview card
 
@@ -91,7 +91,7 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `linkPopover.isEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `linkPopover.closeEditor`, `linkPopover.close`, `editLink`, `linkPopover.previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
+| `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `linkPopover.isEditorOpen`, `linkPopover.editorHost`, `LinkEditorHost`, `linkPopover.editorOf`, `linkPopover.openEditor`, `linkPopover.closeEditor`, `linkPopover.close`, `linkPopover.edit`, `linkPopover.previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
 | `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License

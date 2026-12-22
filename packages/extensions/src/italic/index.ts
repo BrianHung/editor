@@ -6,8 +6,7 @@ import { markType } from "../utils/schema";
 import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
 
-/** Toggle italic on the selection: ⌘I. Move it with `toggleItalic.keys(keys)`. */
-export const toggleItalic = Command.define({ name: "toggleItalic", keys: ["Mod-i"], prec: Prec.default, fallback: toggleMark("em") });
+const toggleItalic = Command.define({ name: "toggleItalic", keys: ["Mod-i"], prec: Prec.default, fallback: toggleMark("em") });
 
 /** Options for `italic`. */
 export interface ItalicOptions {
@@ -37,7 +36,7 @@ const italicParts = sameFor(
     ),
 );
 
-/** Italic (`em`): ⌘I (`toggleItalic`), and `*text*` or `_text_` as you type. */
+/** Italic (`em`): ⌘I (`italic.toggle`), and `*text*` or `_text_` as you type. */
 export function italic({ delimiters = ITALIC_DELIMITERS }: ItalicOptions = {}): Extension {
   return italicParts(delimiters);
 }
@@ -50,3 +49,6 @@ italic.markdown = markdownRules.of({
   tokens: { em: { mark: "em" }, html_em: { mark: "em" } },
   plugins: [element],
 });
+
+/** Toggle italic on the selection: ⌘I. Move it with `italic.toggle.keys(keys)`. */
+italic.toggle = toggleItalic;

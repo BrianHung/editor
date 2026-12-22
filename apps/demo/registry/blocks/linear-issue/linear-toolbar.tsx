@@ -1,10 +1,10 @@
 import { keymap, Prec } from "@editor-components/core";
 import type { ComponentProps } from "react";
-import { setCodeBlock } from "@editor-components/code-block";
-import { toggleBlockquote } from "@editor-components/extensions/blockquote";
-import { setChecklist } from "@editor-components/extensions/checklist";
-import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { toggleOrderedList } from "@editor-components/extensions/list";
+import { codeBlock } from "@editor-components/code-block";
+import { blockquote } from "@editor-components/extensions/blockquote";
+import { checklist } from "@editor-components/extensions/checklist";
+import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { list } from "@editor-components/extensions/list";
 import { type BlockLooks, listTypes } from "@/components/ui/block-types";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuSeparator } from "@/components/ui/editor-menu";
@@ -14,11 +14,11 @@ import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
 /** Linear's keys, where they differ from the basic set's. Commands the schema lacks do nothing. */
 export const linearKeys = Prec.high(
   keymap.of({
-    "Mod-Shift-9": toggleOrderedList,
-    "Mod-Shift-7": setChecklist,
-    "Alt-Shift-.": toggleBlockquote,
-    "Mod-Shift-\\": setCodeBlock,
-    "Mod-Shift--": insertHorizontalRule,
+    "Mod-Shift-9": list.toggleOrdered,
+    "Mod-Shift-7": checklist.set,
+    "Alt-Shift-.": blockquote.toggle,
+    "Mod-Shift-\\": codeBlock.set,
+    "Mod-Shift--": horizontalRule.insert,
   }),
 );
 

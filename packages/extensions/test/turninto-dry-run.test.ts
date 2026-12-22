@@ -5,7 +5,7 @@ import { EditorState, Selection, SelectionRange } from "prosemirror-state";
 import type { Mapping } from "prosemirror-transform";
 import { expect, test, vi } from "vitest";
 import { turnInto } from "../src/block-types";
-import { toggleBulletList } from "../src/list";
+import { list } from "../src/list";
 
 /** A selection of whole blocks, as a block selection is: neither text, node nor all. */
 class Blocks extends Selection {
@@ -30,7 +30,7 @@ test("turnInto asked without dispatch makes no state", () => {
   const base = stateOf(extension, doc(p("one"), p("two")));
   const state = base.apply(base.tr.setSelection(new Blocks(base.doc, 0, base.doc.content.size)));
   const apply = vi.spyOn(EditorState.prototype, "apply");
-  const answer = turnInto(toggleBulletList, { into: "bullet_list", children: true })(state);
+  const answer = turnInto(list.toggleBullet, { into: "bullet_list", children: true })(state);
   expect(answer).toBe(true);
   expect(apply).not.toHaveBeenCalled();
 });

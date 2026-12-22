@@ -23,8 +23,7 @@ import {
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 
-/** Make the selected textblocks to-dos. */
-export const setChecklist: Command = setBlockTypeKeepingAttrs("checklist_item");
+const setChecklist: Command = setBlockTypeKeepingAttrs("checklist_item");
 
 /** `open`, a list's opening token, for the piece of the list that starts at its `n`th item: numbered from there. */
 function pieceOpen(state: StateCore, open: Token, n: number): Token {
@@ -214,3 +213,6 @@ checklist.attrsOf = checklistAttrsOf;
 
 /** Tick or untick the to-do whose first line holds the cursor: ⌘Enter. */
 checklist.toggleChecked = toggleChecked;
+
+/** Make the selected textblocks to-dos. */
+checklist.set = setChecklist;

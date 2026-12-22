@@ -6,8 +6,7 @@ import { markType } from "../utils/schema";
 import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
 
-/** Toggle bold on the selection: ⌘B. Move it with `toggleBold.keys(keys)`; `keysOf(state, toggleBold)` names its keys. */
-export const toggleBold = Command.define({ name: "toggleBold", keys: ["Mod-b"], prec: Prec.default, fallback: toggleMark("strong") });
+const toggleBold = Command.define({ name: "toggleBold", keys: ["Mod-b"], prec: Prec.default, fallback: toggleMark("strong") });
 
 /** Options for `bold`. */
 export interface BoldOptions {
@@ -46,7 +45,7 @@ const boldParts = sameFor(
     ),
 );
 
-/** Bold (`strong`): ⌘B (`toggleBold`), and `**text**` as you type. */
+/** Bold (`strong`): ⌘B (`bold.toggle`), and `**text**` as you type. */
 export function bold({ delimiters = BOLD_DELIMITERS }: BoldOptions = {}): Extension {
   return boldParts(delimiters);
 }
@@ -59,3 +58,6 @@ bold.markdown = markdownRules.of({
   tokens: { strong: { mark: "strong" }, html_strong: { mark: "strong" } },
   plugins: [element],
 });
+
+/** Toggle bold on the selection: ⌘B. Move it with `bold.toggle.keys(keys)`; `keysOf(state, bold.toggle)` names its keys. */
+bold.toggle = toggleBold;

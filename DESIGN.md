@@ -12,7 +12,7 @@ CSS tokens for the style, and components you copy into your project and own.
      `plugins.of(dropCursor())`, or another editor's whole `schema.spec`.
    - The state and the view are ProseMirror's own, and there is no editor object of ours wrapping
      them. Helpers are functions of a state or a view (`isActive(state, "heading")`), and commands are
-     ProseMirror `Command`s, so `toggleBold(view.state, view.dispatch)` and anything from
+     ProseMirror `Command`s, so `bold.toggle(view.state, view.dispatch)` and anything from
      prosemirror-commands mix freely.
    - No wrapper classes, no command chains, and no document model of our own. Node and mark names
      are ProseMirror's (`paragraph`, `strong`, `code_block`), so documents, `prosemirror-markdown` and
@@ -130,7 +130,7 @@ is a few lines over ProseMirror.
 | From | Adopted | As |
 |---|---|---|
 | ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `heading()`, `union`, `Prec`, `useExtension` |
-| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `Command.sequence(toggleBold, link.set(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `Command.sequence(bold.toggle, link.set(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
 | Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(state, "heading", { level: 2 })`, a function of a state |
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `htmlOf(doc)`, `textOf(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |
@@ -148,7 +148,7 @@ We leave:
   registry and a chain proxy are a second way to call what is already a function. We had an
   `Editor` object with typed `commands` and `chain()` for one alpha, and took it out.
 - **Tiptap's `can()`.** A ProseMirror command without `dispatch` already answers that:
-  `toggleBold(view.state)`.
+  `bold.toggle(view.state)`.
 - **BlockNote's block JSON and styled UI.** Documents leave ProseMirror's format, and the UI is
   hard to restyle.
 - **Lexical's own engine and `editor.update(() => …)`.** We are ProseMirror by choice.
@@ -169,7 +169,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   (`undo`, `findNext`), and one of ours that does something else has another name.
 - **Reading state.** A plugin's state, or a value worked out from a state, is `<thing>Of(state)`
   (`findOf`, `modeOf`); a yes or no is `is<Thing>(state)` (`mode.isEditable`); at a position,
-  `<thing>At(state, pos)` (`blockIdAt`). A plugin changes its state through effects (`Effect.define`),
+  `<thing>At(state, pos)` (`blockIds.at`). A plugin changes its state through effects (`Effect.define`),
   every one of a transaction's read in order (`effectsIn(tr)`), and last-wins (`effectOf`) only for a
   kind declared `{ set: true }`; never through `tr.setMeta`.
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
@@ -283,7 +283,7 @@ reasons live here.
   `command.keys(keys)`. A handler is asked without `dispatch` whenever something wants to know
   whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
   key handler is for what a key means besides the command, as Enter in a list starts an item where
-  it would send: `sendMessage.keyHandler(list.continue)`, while the Send button still sends. The
+  it would send: `composer.send.keyHandler(list.continue)`, while the Send button still sends. The
   command's keys are bound at `Prec.low`, so a key bound anywhere else wins; `Command.keysOf` reports
   the defaults or a `keys`', for a hint or `aria-keyshortcuts`.
 - **Narrowed mappings.** A binding that rewrites the document rather than stepping through it
@@ -363,7 +363,7 @@ reasons live here.
   from screen readers, as columns' widths are layout.
 - **Send rules.** A `refuseSend` rule is a question, asked whenever something wants to know whether
   the box can send (a Send button drawing itself disabled), so it has no effects; the box tells
-  `onRefused` once, when a send is refused. It is not a `sendMessage` handler, as a handler is a
+  `onRefused` once, when a send is refused. It is not a `composer.send` handler, as a handler is a
   command, asked without `dispatch`. The box's keys are bound at high priority, below a menu's, so an
   open `@` menu takes Enter and Escape first.
 - **Embed shields.** While an embed isn't selected, or a block is being dragged, a shield over its

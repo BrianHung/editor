@@ -19,8 +19,7 @@ export interface BlockIdsOptions {
 /** The attribute a block's id is kept in. */
 const BLOCK_ID = "id";
 
-/** A block's id, or null for one without (not given one yet, or of a type that takes none). */
-export const blockIdOf = (node: Node): string | null => {
+const blockIdOf = (node: Node): string | null => {
   const id: unknown = node.attrs[BLOCK_ID];
   return typeof id === "string" ? id : null;
 };
@@ -171,8 +170,7 @@ function idBefore(trs: readonly Transaction[], doc: Node, pos: number, carriers:
   return node && carriers.has(node.type) && typeof id === "string" ? id : null;
 }
 
-/** The block with this id, and the position before it. Null without the extension. */
-export function findBlock(state: EditorState, id: string): { node: Node; pos: number } | null {
+function findBlock(state: EditorState, id: string): { node: Node; pos: number } | null {
   const carriers = blockIdsKey.getState(state)?.carriers;
   let found: { node: Node; pos: number } | null = null;
   if (carriers)
@@ -184,8 +182,7 @@ export function findBlock(state: EditorState, id: string): { node: Node; pos: nu
   return found;
 }
 
-/** The id of the innermost block around `pos`, the selection's head by default. Null without the extension. */
-export function blockIdAt(state: EditorState, pos: number = state.selection.head): string | null {
+function blockIdAt(state: EditorState, pos: number = state.selection.head): string | null {
   const carriers = blockIdsKey.getState(state)?.carriers;
   const $pos = state.doc.resolve(pos);
   for (let depth = $pos.depth; carriers && depth > 0; depth--) {
@@ -195,3 +192,12 @@ export function blockIdAt(state: EditorState, pos: number = state.selection.head
   }
   return null;
 }
+
+/** The id of the innermost block around `pos`, the selection's head by default. Null without the extension. */
+blockIds.at = blockIdAt;
+
+/** A block's id, or null for one without (not given one yet, or of a type that takes none). */
+blockIds.idOf = blockIdOf;
+
+/** The block with this id, and the position before it. Null without the extension. */
+blockIds.find = findBlock;

@@ -37,7 +37,7 @@ A cell holds inline content. Blocks pasted into one (paragraphs, a heading, a li
 
 A header row is a first row of `table_header` cells, and a header column a first column of them. `table.toggleHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
 
-A header row stays first. `insertTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
+A header row stays first. `table.insertLine` inserts nothing before it, and `table.moveLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
 While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `table({ stickyHeader: false })` turns this off.
 
@@ -47,12 +47,12 @@ These act on a table by its position, as a table's controls do:
 
 | Command | What it does |
 |---|---|
-| `selectTableLine(tablePos, { axis, index })` | Selects a whole row or column |
-| `insertTableLine(tablePos, line, "before" \| "after")` | Inserts an empty row or column beside the line, as one undo step |
-| `duplicateTableLine(tablePos, line)` | Copies the line in after itself, as one undo step. A line covers the whole span of every merged cell in it, so a duplicate goes after them rather than into one |
-| `clearTableLine(tablePos, line)`, `deleteTableLine(tablePos, line)` | Empties the line's cells, or deletes it (never the only row or column), as one undo step |
-| `appendTableLine(tablePos, axis)` | Adds a row at the bottom or a column at the right |
-| `moveTableLine(tablePos, line, to)` | Moves a row or column so it is at `to`, selected, as one undo step. A line a merged cell spans moves with the lines it spans, and goes past the lines merged with the one at `to`. The lines are deleted and inserted again, so another peer typing in the table keeps the typing, except in the moved lines. A row or column another peer adds at the same moment isn't lined up with the moved lines: the table stays valid and the same for both, its new cells where the peer put them, as with prosemirror-tables' own `addColumn`. A comment on the moved lines is orphaned |
+| `table.selectLine(tablePos, { axis, index })` | Selects a whole row or column |
+| `table.insertLine(tablePos, line, "before" \| "after")` | Inserts an empty row or column beside the line, as one undo step |
+| `table.duplicateLine(tablePos, line)` | Copies the line in after itself, as one undo step. A line covers the whole span of every merged cell in it, so a duplicate goes after them rather than into one |
+| `table.clearLine(tablePos, line)`, `table.deleteLine(tablePos, line)` | Empties the line's cells, or deletes it (never the only row or column), as one undo step |
+| `table.appendLine(tablePos, axis)` | Adds a row at the bottom or a column at the right |
+| `table.moveLine(tablePos, line, to)` | Moves a row or column so it is at `to`, selected, as one undo step. A line a merged cell spans moves with the lines it spans, and goes past the lines merged with the one at `to`. The lines are deleted and inserted again, so another peer typing in the table keeps the typing, except in the moved lines. A row or column another peer adds at the same moment isn't lined up with the moved lines: the table stays valid and the same for both, its new cells where the peer put them, as with prosemirror-tables' own `addColumn`. A comment on the moved lines is orphaned |
 | `table.resize(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |
 | `table.previewResize(tablePos, { row, column } \| null)` | Shows what `table.resize` would do, in this editor only, without changing the document; `null` stops |
 | `table.toggleHeader(tablePos, axis)` | Turns the header row or column on or off |
@@ -114,9 +114,9 @@ function Controls() {
 
 The parts are unstyled: `[data-slot=table-grip]` with `data-axis`, `data-active` while its menu is open and `data-dragging` while it's dragged; `[data-slot=table-add]` with `data-axis`, `data-near` and `data-dragging`; and `[data-slot=table-corner]`, which adds rows and columns at once when dragged. Dragging a bar or the corner out shows the lines it adds as it goes, and back in hides the empty ones it removes. Until the release this is a preview in this editor only, so other people editing the document see nothing; the release makes the change in one transaction and one undo step. Place each part at `tableAnchor(controls.hovered, part, axis, controls.dragging)` in a popover of your own, and hide it while that is `null`. The grips are named "Row 2 options" and "Column 1 options", and the bars "Add a row" and "Add a column"; they are phrases, translated with core's `phrases` facet.
 
-Dragging a grip along the table moves its row or column, as in Notion: `controls.moving` says which line, where it would land (`to`) and the edge between lines it lands on (`anchor`), where `[data-slot=table-drop]` goes; the release moves it with `moveTableLine`, in one undo step, and Escape leaves it. Nothing moves above a header row or column. A press that doesn't move is still a click, which opens the menu.
+Dragging a grip along the table moves its row or column, as in Notion: `controls.moving` says which line, where it would land (`to`) and the edge between lines it lands on (`anchor`), where `[data-slot=table-drop]` goes; the release moves it with `table.moveLine`, in one undo step, and Escape leaves it. Nothing moves above a header row or column. A press that doesn't move is still a click, which opens the menu.
 
-The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Give each item a command of the root's for the menu's line (`duplicateTableLine`, `deleteTableLine`, or `(pos, line) => insertTableLine(pos, line, "before")`): show it where `controls.can(command)` is true, and call `controls.run(command)`; an insert selects the new line. The registry's `table-controls` does this with Base UI.
+The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Give each item a command of the root's for the menu's line (`table.duplicateLine`, `table.deleteLine`, or `(pos, line) => table.insertLine(pos, line, "before")`): show it where `controls.can(command)` is true, and call `controls.run(command)`; an insert selects the new line. The registry's `table-controls` does this with Base UI.
 
 ## Markdown
 

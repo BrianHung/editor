@@ -7,9 +7,9 @@ import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMath, closeMathTo, math, insertMathInline, type MathEditMode } from "../src";
+import { math, type MathEditMode } from "../src";
 import { mathClipboardText } from "../src/clipboard";
-import { codeBlock, setCodeLanguage } from "@editor-components/code-block";
+import { codeBlock } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, edit: MathEditMode = "popover") =>
@@ -95,7 +95,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     } else {
       expect(view.state.selection).toBeInstanceOf(NodeSelection);
       // The popover's field leaves by the same command.
-      closeMathTo("after")(view.state, view.dispatch);
+      math.closeTo("after")(view.state, view.dispatch);
       expect(view.state.selection.from).toBe(5);
       press("ArrowLeft");
       expect(math.editingOf(view.state)).toMatchObject({ pos: 2, select: "end" });
@@ -123,7 +123,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     // an inline equation closed empty goes; Backspace after one selects it, then deletes it
     const { run, press, doc, view, select } = page("<p>a</p>", edit);
     select(2);
-    run(insertMathInline);
+    run(math.insertInline);
     expect(math.editingOf(view.state)).toMatchObject({ pos: 2, latex: "" });
     press("Escape");
     expect(doc()).toBe('doc(paragraph("a"))');
@@ -272,7 +272,7 @@ test("each popover opening is an event, never kept", () => {
     '<p>a <span data-node="math_inline">x</span> b</p>',
   );
   run(math.openAt(3));
-  run(closeMath);
+  run(math.close);
   run(math.openAt(3));
   expect(opened).toEqual([3, 3]);
   expect(math.editingOf(view.state)).not.toHaveProperty("opened");
@@ -292,7 +292,7 @@ describe("code-block's commands leave an equation alone", () => {
     select(1);
     press("Backspace");
     expect(doc()).toBe('doc(math_block("x^2"))');
-    expect(setCodeLanguage("ts")(view.state)).toBe(false);
+    expect(codeBlock.setLanguage("ts")(view.state)).toBe(false);
     expect(codeBlock.delete(view.state)).toBe(false);
   });
 });

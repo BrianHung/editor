@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core/internal";
-import { closeMath, closeMathTo, type MathExit, math } from "@editor-components/math";
+import { type MathExit, math } from "@editor-components/math";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 import { renderMath } from "./render";
@@ -43,7 +43,7 @@ export function useMathEditor(): UseMathEditor {
   const error = ready && latex.trim() ? (renderMath(latex, block)?.error ?? null) : null;
   const close = useCallback(
     ({ exit, focus = true }: MathCloseOptions = {}) => {
-      if (!view || !(exit ? closeMathTo(exit) : closeMath)(view.state, view.dispatch)) return;
+      if (!view || !(exit ? math.closeTo(exit) : math.close)(view.state, view.dispatch)) return;
       if (focus) view.focus();
     },
     [view],

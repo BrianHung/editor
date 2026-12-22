@@ -1,16 +1,19 @@
 // .
+import * as prosemirror_state from "prosemirror-state";
+import { SelectionBookmark, EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command, Effect } from "@editor-components/core";
-import { SelectionBookmark, EditorState } from "prosemirror-state";
 interface BubbleMenuState {
     dismissed: SelectionBookmark | null;
 }
-declare const toolbarFocusRequested: Effect.Type<null>;
 declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
-declare const closeBubbleMenu: Command;
-declare const focusToolbar: Command.Named;
 declare function bubbleMenu(): _editor_components_core.Extension;
-export { type BubbleMenuState, bubbleMenu, bubbleMenuOf, closeBubbleMenu, focusToolbar, toolbarFocusRequested };
+declare namespace bubbleMenu {
+    var close: prosemirror_state.Command;
+    var focus: Command.Named;
+    var focusRequested: Effect.Type<null>;
+}
+export { type BubbleMenuState, bubbleMenu, bubbleMenuOf };
 
 // ./react
 import * as react from "react";

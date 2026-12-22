@@ -1,12 +1,2 @@
-export {
-  linkPopover,
-  editLink,
-  type LinkEditorHost,
-  linkEditorHost,
-  linkEditorOf,
-  type LinkPopoverOptions,
-  type LinkPopoverState,
-  linkPopoverOf,
-  openLinkEditor,
-} from "./popover";
+export { linkPopover, type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, linkPopoverOf } from "./popover";
 export type { LinkPreviewTarget } from "./preview";

@@ -115,11 +115,11 @@ const extension = union(composer({ attachments: true }), messageView());
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 
 function Box() {
-  const { sendMessage } = useChat({ transport });
+  const { composer.send } = useChat({ transport });
   const markdown = useEditorState(markdownOf);
   return (
     <MessageComposer
-      onSend={async ({ doc, attachments }) => sendMessage({ text: markdown.serialize(doc), files: await Promise.all(attachments.map(filePart)) })}
+      onSend={async ({ doc, attachments }) => composer.send({ text: markdown.serialize(doc), files: await Promise.all(attachments.map(filePart)) })}
     >
       <MessageComposer.Attachments />
       <MessageComposer.Content />
@@ -132,7 +132,7 @@ function Box() {
 </Editor.Root>;
 ```
 
-`sendMessage` settles when the reply is in, so returning it keeps the box pending until then: Send is off and Enter sends nothing over a reply still coming.
+`composer.send` settles when the reply is in, so returning it keeps the box pending until then: Send is off and Enter sends nothing over a reply still coming.
 
 #### Stop
 
@@ -149,13 +149,13 @@ import { MessageComposer } from "@/components/message-composer";
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 
 function Box() {
-  const { sendMessage, status, stop } = useChat({ transport });
+  const { composer.send, status, stop } = useChat({ transport });
   const markdown = useEditorState(markdownOf);
   return (
     <MessageComposer
       streaming={status === "submitted" || status === "streaming"}
       onStop={stop}
-      onSend={async ({ doc, attachments }) => sendMessage({ text: markdown.serialize(doc), files: await Promise.all(attachments.map(filePart)) })}
+      onSend={async ({ doc, attachments }) => composer.send({ text: markdown.serialize(doc), files: await Promise.all(attachments.map(filePart)) })}
     >
       <MessageComposer.Attachments />
       <MessageComposer.Content />

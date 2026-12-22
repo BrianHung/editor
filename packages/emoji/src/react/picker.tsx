@@ -1,4 +1,4 @@
-import { insertEmoji } from "@editor-components/emoji";
+import { emoji } from "@editor-components/emoji";
 import { useEditorView } from "@editor-components/react";
 import { type EmojiPickerRootProps, type EmojiSelection, EmojiPicker as Parts } from "emoji-components";
 import type { EditorView } from "prosemirror-view";
@@ -20,7 +20,7 @@ const Root = forwardRef<HTMLElement, EmojiPicker.RootProps>(function EmojiPicker
       onSelect={(selection) => {
         if (!view || !selection.emoji) return;
         if (onSelect) onSelect(selection, view);
-        else insertEmoji(selection.emoji)(view.state, view.dispatch);
+        else emoji.insert(selection.emoji)(view.state, view.dispatch);
         view.focus();
       }}
     />

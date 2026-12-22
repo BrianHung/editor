@@ -4,7 +4,7 @@ import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
-import { Extension, Facet, Filled, Command } from "@editor-components/core";
+import { Extension, Facet, Filled } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 interface Attachment {
     id: string;
@@ -67,17 +67,8 @@ interface PasteAsAttachmentOptions {
 declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
 declare const composerConfig: Facet<ComposerConfig, Filled<ComposerConfig>>;
 declare function composerOf(state: EditorState): ComposerState | null;
-declare const attachmentsOf: (state: EditorState) => readonly Attachment[];
 declare function isComposerEmpty(state: EditorState): boolean;
 declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
-declare const sendMessage: Command.Named;
-declare const newLine: Command.Named;
-declare const cancelEdit: Command.Named;
-declare const stopReply: Command.Named;
-declare const editLastMessage: Command.Named;
-declare const recallPreviousMessage: Command.Named;
-declare const recallNextMessage: Command.Named;
-declare const focusAttachments: Command.Named;
 declare function composer({ attachments, placeholderDecoration, editing, placeholder: placeholderText, streaming, }?: ComposerOptions): Extension;
 declare namespace composer {
     var sendOnEnter: () => Extension;
@@ -102,8 +93,17 @@ declare namespace composer {
     var refusalOf: (state: prosemirror_state.EditorState) => string | null;
     var sendRule: _editor_components_core.Facet<SendRule, readonly SendRule[]>;
     var trayFocusRequested: _editor_components_core.Effect.Type<null>;
+    var attachmentsOf: (state: prosemirror_state.EditorState) => readonly Attachment[];
+    var cancelEdit: _editor_components_core.Command.Named;
+    var editLast: _editor_components_core.Command.Named;
+    var focusAttachments: _editor_components_core.Command.Named;
+    var newLine: _editor_components_core.Command.Named;
+    var recallPrevious: _editor_components_core.Command.Named;
+    var recallNext: _editor_components_core.Command.Named;
+    var send: _editor_components_core.Command.Named;
+    var stopReply: _editor_components_core.Command.Named;
 }
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, attachmentsOf, cancelEdit, composer, composerConfig, composerOf, editLastMessage, focusAttachments, newLine, recallNextMessage, recallPreviousMessage, sendMessage, stopReply };
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, composer, composerConfig, composerOf };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

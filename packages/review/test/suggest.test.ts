@@ -9,7 +9,7 @@ import { AllSelection, type EditorState, NodeSelection, TextSelection } from "pr
 import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllChanges, acceptChange, type Change, changesOf, suggestions, rejectAllChanges, rejectChange } from "../src";
+import { type Change, suggestions, review } from "../src";
 
 /** `state` in `mode`, as the `setMode` command leaves it. */
 function inMode(state: EditorState, mode: EditorMode): EditorState {
@@ -27,7 +27,7 @@ afterEach(() => {
 let id = 0;
 const suggesting = (content: string) =>
   (current = setup(union(basicSetup(), suggestions({ generateId: () => `s${++id}` }), mode({ mode: "suggest" })), content));
-const kinds = (state: Parameters<typeof changesOf>[0]) => changesOf(state).map((s) => s.kind);
+const kinds = (state: Parameters<typeof review.changesOf>[0]) => review.changesOf(state).map((s) => s.kind);
 
 /** Where the textblock whose text, but for the marks of a suggested break, starts with `text` starts. */
 function start(view: EditorView, text: string): number {
@@ -94,11 +94,11 @@ test("Enter and Tab are suggested too, not made", () => {
   select(4);
   press("Enter");
   expect(view.state.doc.textContent.replace(/\u200B/g, "")).toBe(before);
-  expect(changesOf(view.state).length).toBeGreaterThan(0);
-  const marked = changesOf(view.state).length;
+  expect(review.changesOf(view.state).length).toBeGreaterThan(0);
+  const marked = review.changesOf(view.state).length;
   select(view.state.doc.content.size - 3);
   press("Tab");
-  expect(changesOf(view.state).length).toBeGreaterThanOrEqual(marked);
+  expect(review.changesOf(view.state).length).toBeGreaterThanOrEqual(marked);
 });
 
 test("accepting and rejecting give the made or unmade document", () => {
@@ -109,11 +109,11 @@ test("accepting and rejecting give the made or unmade document", () => {
   view.dispatch(view.state.tr.delete(17, 18));
   // Accepting and rejecting is for someone editing.
   setMode("edit")(view.state, view.dispatch);
-  const [insertion, deletion] = changesOf(view.state);
-  expect(run(acceptChange(insertion!.id))).toBe(true);
-  expect(run(rejectChange(deletion!.id))).toBe(true);
+  const [insertion, deletion] = review.changesOf(view.state);
+  expect(run(review.accept(insertion!.id))).toBe(true);
+  expect(run(review.reject(deletion!.id))).toBe(true);
   expect(view.state.doc.textContent).toBe("Hello there world");
-  expect(changesOf(view.state)).toEqual([]);
+  expect(review.changesOf(view.state)).toEqual([]);
 });
 
 test("accept all and reject all", () => {
@@ -121,15 +121,15 @@ test("accept all and reject all", () => {
   select(6);
   type("!");
   setMode("edit")(view.state, view.dispatch);
-  run(rejectAllChanges);
+  run(review.rejectAll);
   expect(view.state.doc.textContent).toBe("Hello");
   setMode("suggest")(view.state, view.dispatch);
   select(6);
   type("?");
   setMode("edit")(view.state, view.dispatch);
-  run(acceptAllChanges);
+  run(review.acceptAll);
   expect(view.state.doc.textContent).toBe("Hello?");
-  expect(changesOf(view.state)).toEqual([]);
+  expect(review.changesOf(view.state)).toEqual([]);
 });
 
 test("settling one suggestion leaves the others", () => {
@@ -141,18 +141,18 @@ test("settling one suggestion leaves the others", () => {
   view.dispatch(view.state.tr.setBlockType(12, 17, heading!, { level: 2 }));
   setMode("edit")(view.state, view.dispatch);
   const suggested = view.state;
-  const [typed, turned, leveled] = changesOf(suggested);
-  expect(changesOf(suggested).map((c) => c.kind)).toEqual(["insert", "format", "format"]);
+  const [typed, turned, leveled] = review.changesOf(suggested);
+  expect(review.changesOf(suggested).map((c) => c.kind)).toEqual(["insert", "format", "format"]);
   const blocks = () => view.state.doc.content.content.map((block) => `${block.type.name}:${block.textContent}`);
-  expect(run(rejectChange(typed!.id))).toBe(true);
+  expect(run(review.reject(typed!.id))).toBe(true);
   expect(blocks()).toEqual(["paragraph:one", "heading:two", "heading:three"]);
-  expect(run(rejectChange(turned!.id))).toBe(true);
+  expect(run(review.reject(turned!.id))).toBe(true);
   expect(blocks()).toEqual(["paragraph:one", "paragraph:two", "heading:three"]);
-  expect(changesOf(view.state).map((c) => c.id)).toEqual([leveled!.id]);
+  expect(review.changesOf(view.state).map((c) => c.id)).toEqual([leveled!.id]);
   view.updateState(suggested);
-  expect(run(acceptChange(turned!.id))).toBe(true);
-  expect(changesOf(view.state).map((c) => c.id)).toEqual([typed!.id, leveled!.id]);
-  expect(run(rejectChange(leveled!.id))).toBe(true);
+  expect(run(review.accept(turned!.id))).toBe(true);
+  expect(review.changesOf(view.state).map((c) => c.id)).toEqual([typed!.id, leveled!.id]);
+  expect(run(review.reject(leveled!.id))).toBe(true);
   expect(blocks()).toEqual(["paragraph:oXne", "heading:two", "paragraph:three"]);
 });
 
@@ -181,8 +181,8 @@ test("code turned into a heading or item settles exactly", () => {
     edit(current);
     const suggested = current.view.state;
     expect(suggested.doc.eq(before), name).toBe(false);
-    rejectAllChanges(inMode(suggested, "edit"), (tr) => expect(tr.doc.toString(), name).toBe(before.toString()));
-    acceptAllChanges(inMode(suggested, "edit"), (tr) => tr.doc.check());
+    review.rejectAll(inMode(suggested, "edit"), (tr) => expect(tr.doc.toString(), name).toBe(before.toString()));
+    review.acceptAll(inMode(suggested, "edit"), (tr) => tr.doc.check());
   }
 });
 
@@ -206,7 +206,7 @@ test("random suggestions settled one by one converge", () => {
     ][random(6)]!();
   /** `state`'s suggestions settled one at a time by `settle`, in random order, each answering true and settling its own. */
   const oneByOne = (state: EditorState, settle: (id: string) => Command, where: string) => {
-    for (let left = changesOf(state); left.length; left = changesOf(state)) {
+    for (let left = review.changesOf(state); left.length; left = review.changesOf(state)) {
       const { id } = left[random(left.length)]!;
       expect(settle(id)(state), `${where}: a dry run of ${id}`).toBe(true);
       expect(
@@ -214,7 +214,7 @@ test("random suggestions settled one by one converge", () => {
         where,
       ).toBe(true);
       expect(
-        changesOf(state).some((c) => c.id === id),
+        review.changesOf(state).some((c) => c.id === id),
         `${where}: ${id} is still there`,
       ).toBe(false);
     }
@@ -251,10 +251,10 @@ test("random suggestions settled one by one converge", () => {
     }
     const suggested = inMode(view.state, "edit");
     const where = `round ${round}: ${html} as ${view.state.doc}`;
-    expect(oneByOne(suggested, rejectChange, where).toString(), where).toBe(start.toString());
+    expect(oneByOne(suggested, review.reject, where).toString(), where).toBe(start.toString());
     let all = suggested.doc;
-    acceptAllChanges(suggested, (tr) => void (all = tr.doc));
-    expect(oneByOne(suggested, acceptChange, where).toString(), where).toBe(all.toString());
+    review.acceptAll(suggested, (tr) => void (all = tr.doc));
+    expect(oneByOne(suggested, review.accept, where).toString(), where).toBe(all.toString());
   }
 });
 
@@ -262,14 +262,14 @@ test("suggest mode refuses accepts; undo removes suggestions", () => {
   const { view, type, select, run } = suggesting("<p>Hello</p>");
   select(6);
   type("!");
-  expect(run(acceptAllChanges)).toBe(false);
-  const [change] = changesOf(view.state);
-  expect(change && run(acceptChange(change.id))).toBe(false);
-  expect(change && run(rejectChange(change.id))).toBe(false);
+  expect(run(review.acceptAll)).toBe(false);
+  const [change] = review.changesOf(view.state);
+  expect(change && run(review.accept(change.id))).toBe(false);
+  expect(change && run(review.reject(change.id))).toBe(false);
   expect(kinds(view.state)).toEqual(["insert"]);
   undo(view.state, view.dispatch);
   expect(view.state.doc.textContent).toBe("Hello");
-  expect(changesOf(view.state)).toEqual([]);
+  expect(review.changesOf(view.state)).toEqual([]);
 });
 
 test("suggestions and peer edits reach each other as made", () => {
@@ -283,15 +283,15 @@ test("suggestions and peer edits reach each other as made", () => {
   expect(ada.state.doc.textContent).toBe("Oh, Hello!");
   expect(bo.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   // Bo's "!" is a suggestion on both; Ada's words are made.
-  expect(changesOf(ada.state).map((s) => [s.kind, ada.state.doc.textBetween(s.from, s.to)])).toEqual([["insert", "!"]]);
+  expect(review.changesOf(ada.state).map((s) => [s.kind, ada.state.doc.textBetween(s.from, s.to)])).toEqual([["insert", "!"]]);
   // Ada accepts it, and Bo's copy has it made too.
   ada.edit((s) => {
     let accepted = s.tr;
-    acceptAllChanges(s, (tr) => (accepted = tr));
+    review.acceptAll(s, (tr) => (accepted = tr));
     return accepted;
   });
   sync();
-  expect(changesOf(bo.state)).toEqual([]);
+  expect(review.changesOf(bo.state)).toEqual([]);
   expect(bo.state.doc.textContent).toBe("Oh, Hello!");
 });
 
@@ -299,7 +299,7 @@ test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
   const { view } = suggesting("<p>Hello world</p>");
   view.dispatch(mode.bookkeeping(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
-  expect(changesOf(view.state)).toEqual([]);
+  expect(review.changesOf(view.state)).toEqual([]);
 });
 
 test("allowDocChange edits are still suggestions", () => {
@@ -307,7 +307,7 @@ test("allowDocChange edits are still suggestions", () => {
   const { view } = suggesting("<p>Hello world</p>");
   view.dispatch(mode.allowDocChange(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
-  expect(changesOf(view.state)).toHaveLength(1);
+  expect(review.changesOf(view.state)).toHaveLength(1);
 });
 
 test("proposeEdit records a command's edit as a suggestion", () => {
@@ -318,13 +318,13 @@ test("proposeEdit records a command's edit as a suggestion", () => {
     return true;
   };
   expect(run(suggestions.propose(typeBang))).toBe(true);
-  expect(changesOf(view.state).map((c) => [c.kind, c.source, view.state.doc.textBetween(c.from, c.to)])).toEqual([["insert", "suggestion", "!"]]);
+  expect(review.changesOf(view.state).map((c) => [c.kind, c.source, view.state.doc.textBetween(c.from, c.to)])).toEqual([["insert", "suggestion", "!"]]);
   // An edit made directly stays an edit.
   run(typeBang);
-  expect(changesOf(view.state)).toHaveLength(1);
-  run(rejectAllChanges);
+  expect(review.changesOf(view.state)).toHaveLength(1);
+  run(review.rejectAll);
   expect(view.state.doc.textContent).toBe("Hello!");
-  expect(changesOf(view.state)).toEqual([]);
+  expect(review.changesOf(view.state)).toEqual([]);
 });
 
 test("proposeEdit needs suggestions", () => {
@@ -400,8 +400,8 @@ test("random cross-block suggestions record and settle", () => {
       recorded++;
       // Accepting gives what the edit made, as the edit mode would have it.
       expect(
-        settled(view.state, acceptAllChanges).eq(
-          settled(view.state.apply(mode.allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, tr.doc.content))), acceptAllChanges),
+        settled(view.state, review.acceptAll).eq(
+          settled(view.state.apply(mode.allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, tr.doc.content))), review.acceptAll),
         ),
         `round ${round}: accepted ${kind} ${a}-${b} on ${before}`,
       ).toBe(true);
@@ -409,10 +409,10 @@ test("random cross-block suggestions record and settle", () => {
     setMode("edit")(view.state, view.dispatch);
     const suggested = view.state;
     const where = `round ${round}: ${html}`;
-    run(rejectAllChanges);
+    run(review.rejectAll);
     expect(view.state.doc.eq(start), `${where}, rejected: ${view.state.doc}`).toBe(true);
     view.updateState(suggested);
-    run(acceptAllChanges);
+    run(review.acceptAll);
     expect(marked(view.state.doc), where).toBe(false);
   }
   // Only edits inside a block already struck out are refused: the random places land in one often,
@@ -483,13 +483,13 @@ test("whole-block edits are suggested as replaced blocks", () => {
     const before = view.state.doc;
     edit(editor);
     expect(view.state.doc.eq(before), `${name} changed nothing`).toBe(false);
-    expect(changesOf(view.state).length, name).toBeGreaterThan(0);
+    expect(review.changesOf(view.state).length, name).toBeGreaterThan(0);
     setMode("edit")(view.state, view.dispatch);
     const suggested = view.state;
-    expect(run(rejectAllChanges), name).toBe(true);
+    expect(run(review.rejectAll), name).toBe(true);
     expect(view.state.doc.toString(), `${name}, rejected`).toBe(before.toString());
     view.updateState(suggested);
-    expect(run(acceptAllChanges), name).toBe(true);
+    expect(run(review.acceptAll), name).toBe(true);
     expect(view.state.doc.toString(), `${name}, accepted`).toBe(expected.toString());
   }
 });
@@ -505,7 +505,7 @@ test("proposeEdit's dry run and run agree on whole blocks", () => {
   expect(run(suggestions.propose(divider))).toBe(true);
   expect(view.state.doc.eq(before)).toBe(false);
   expect(kinds(view.state)).toEqual(["insert"]);
-  run(rejectAllChanges);
+  run(review.rejectAll);
   expect(view.state.doc.eq(before)).toBe(true);
 });
 
@@ -531,10 +531,10 @@ test("Turn into any type suggests, rejects and accepts", () => {
     expect(view.state.doc.eq(before), `${id} changed nothing`).toBe(false);
     setMode("edit")(view.state, view.dispatch);
     const suggested = view.state;
-    run(rejectAllChanges);
+    run(review.rejectAll);
     expect(view.state.doc.toString(), `${id}, rejected`).toBe(before.toString());
     view.updateState(suggested);
-    run(acceptAllChanges);
+    run(review.acceptAll);
     expect(view.state.doc.toString(), `${id}, accepted`).toBe(expected.toString());
   }
 });
@@ -560,7 +560,7 @@ test("an edit inside a struck block is refused", () => {
   expect(view.state.doc.eq(suggested)).toBe(false);
   expect(view.state.doc.firstChild!.eq(struck)).toBe(true);
   setMode("edit")(view.state, view.dispatch);
-  run(acceptAllChanges);
+  run(review.acceptAll);
   expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });
 
@@ -575,12 +575,12 @@ test("a mark over pasted blocks is recorded once in each", () => {
   expect(view.state.doc.firstChild!.marks).toEqual([]);
   setMode("edit")(view.state, view.dispatch);
   const suggested = view.state;
-  run(acceptAllChanges);
+  run(review.acceptAll);
   view.state.doc.forEach((block) => {
     expect(block.firstChild!.marks.map((mark) => mark.type.name)).toEqual(["strong"]);
   });
   view.updateState(suggested);
-  run(rejectAllChanges);
+  run(review.rejectAll);
   expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');
 });
 
@@ -617,10 +617,10 @@ test("a paste over a split line takes both halves", () => {
   paste(view, "<p>x</p><p>y</p>");
   setMode("edit")(view.state, view.dispatch);
   const suggested = view.state;
-  run(acceptAllChanges);
+  run(review.acceptAll);
   expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A "), paragraph("mid"), paragraph("x"), paragraph("y")), paragraph("end"))');
   view.updateState(suggested);
-  run(rejectAllChanges);
+  run(review.rejectAll);
   expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A quote")), paragraph("end"))');
 });
 
@@ -646,7 +646,7 @@ test("an edit reaching into a struck block is refused", () => {
     expect(view.state.doc.eq(suggested), name).toBe(true);
     expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck, name).toBe(true);
     setMode("edit")(view.state, view.dispatch);
-    run(acceptAllChanges);
+    run(review.acceptAll);
     expect(view.state.doc.textContent, name).toBe("onetXYwothree");
   }
 });
@@ -677,19 +677,19 @@ test("a range edit over a struck block keeps the block", () => {
     const { view, run } = editor;
     view.dispatch(view.state.tr.delete(5, 10));
     const struck = view.state;
-    const [strike] = changesOf(struck);
+    const [strike] = review.changesOf(struck);
     edit(editor, 2, view.state.doc.content.size - 2);
     expect(view.state.doc.eq(struck.doc), `${name} changed nothing`).toBe(false);
     setMode("edit")(view.state, view.dispatch);
     const suggested = view.state;
-    const recorded = changesOf(suggested).filter((c) => c.id !== strike!.id);
+    const recorded = review.changesOf(suggested).filter((c) => c.id !== strike!.id);
     expect(recorded.length, name).toBeGreaterThan(0);
     // Its suggestions rejected, the struck block is as it was, struck still.
-    for (const { id } of recorded) expect(run(rejectChange(id)), name).toBe(true);
+    for (const { id } of recorded) expect(run(review.reject(id)), name).toBe(true);
     expect(view.state.doc.toString(), `${name}, rejected`).toBe(struck.doc.toString());
-    expect(changesOf(view.state), name).toEqual(changesOf(struck));
+    expect(review.changesOf(view.state), name).toEqual(review.changesOf(struck));
     view.updateState(suggested);
-    run(acceptAllChanges);
+    run(review.acceptAll);
     expect(view.state.doc.toString(), `${name}, accepted`).toBe(expected);
   }
 });
@@ -716,12 +716,12 @@ test("joins into code leave struck text out", () => {
     suggest(editor);
     const made = setup(union(basicSetup(), mode({ mode: "edit" })), "<p></p>");
     let accepted = editor.view.state.doc;
-    acceptAllChanges(inMode(editor.view.state, "edit"), (tr) => void (accepted = tr.doc));
+    review.acceptAll(inMode(editor.view.state, "edit"), (tr) => void (accepted = tr.doc));
     made.view.dispatch(made.view.state.tr.replaceWith(0, made.view.state.doc.content.size, made.view.state.schema.nodeFromJSON(accepted.toJSON()).content));
     edit(editor);
     edit(made);
     setMode("edit")(editor.view.state, editor.view.dispatch);
-    editor.run(acceptAllChanges);
+    editor.run(review.acceptAll);
     expect(editor.view.state.doc.textContent, name).toBe(made.view.state.doc.textContent);
     made.destroy();
   }
@@ -741,10 +741,10 @@ test("an edit inside a list with a suggested type settles", () => {
   expect(() => press("Delete") || view.dispatch(view.state.tr.delete(32, 33))).not.toThrow();
   setMode("edit")(view.state, view.dispatch);
   const suggested = view.state;
-  run(rejectAllChanges);
+  run(review.rejectAll);
   expect(view.state.doc.toString()).toBe(before.toString());
   view.updateState(suggested);
-  run(acceptAllChanges);
+  run(review.acceptAll);
   let marked = false;
   view.state.doc.descendants((node) => void (marked ||= node.marks.some((mark) => ["insertion", "deletion", "modification"].includes(mark.type.name))));
   expect(marked).toBe(false);
@@ -784,7 +784,7 @@ test("accepted suggest-mode chains match edit mode", () => {
   ];
   const settled = (state: EditorState) => {
     let tr = state.tr;
-    acceptAllChanges(inMode(state, "edit"), (made) => void (tr = made));
+    review.acceptAll(inMode(state, "edit"), (made) => void (tr = made));
     return tr;
   };
   /**

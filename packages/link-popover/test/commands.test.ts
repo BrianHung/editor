@@ -2,31 +2,31 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "../src";
+import { linkPopover, linkPopoverOf } from "../src";
 
 const extension = union(basicSetup(), linkPopover());
 const { doc, p, a, pre } = tagged(extension);
 
 describe("openLinkEditor", () => {
   test("opens for selected text, changing nothing in the document", () => {
-    const state = apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two")));
+    const state = apply(extension, doc(p("<a>one<b> two")), linkPopover.openEditor, doc(p("<a>one<b> two")));
     expect(linkPopover.isEditorOpen(state)).toBe(true);
   });
 
   test("opens for the link around the cursor", () => {
-    const state = apply(extension, doc(p(a("on<a>e"))), openLinkEditor, doc(p(a("on<a>e"))));
+    const state = apply(extension, doc(p(a("on<a>e"))), linkPopover.openEditor, doc(p(a("on<a>e"))));
     expect(linkPopover.isEditorOpen(state)).toBe(true);
   });
 
   test("fails with only a cursor outside a link, or in code", () => {
-    apply(extension, doc(p("on<a>e")), openLinkEditor, null);
-    apply(extension, doc(pre("<a>code<b>")), openLinkEditor, null);
+    apply(extension, doc(p("on<a>e")), linkPopover.openEditor, null);
+    apply(extension, doc(pre("<a>code<b>")), linkPopover.openEditor, null);
   });
 
   test("fails in an editor without the popover", () => {
     const plain = basicSetup();
     const { doc, p } = tagged(plain);
-    apply(plain, doc(p("<a>one<b>")), openLinkEditor, null);
+    apply(plain, doc(p("<a>one<b>")), linkPopover.openEditor, null);
   });
 });
 
@@ -50,7 +50,7 @@ describe("closeLinkEditor", () => {
 describe("the open editor", () => {
   test("closes on an edit, stays open on a skipped one", () => {
     // closes on an edit here, and stays open through one kept out of the undo history (an upload arriving)
-    const open = apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two")));
+    const open = apply(extension, doc(p("<a>one<b> two")), linkPopover.openEditor, doc(p("<a>one<b> two")));
     const background = open.apply(open.tr.insertText("!", open.doc.content.size - 1).setMeta("addToHistory", false));
     expect(linkPopover.isEditorOpen(background)).toBe(true);
     const typed = background.apply(background.tr.insertText("?", background.doc.content.size - 1));
@@ -60,10 +60,10 @@ describe("the open editor", () => {
 
 test("the popover edits a link unless a toolbar holds it", () => {
   // the popover edits a link unless a toolbar holds the field, and then only selected text's
-  const held = union(extension, linkEditorHost.of("toolbar"));
+  const held = union(extension, linkPopover.editorHost.of("toolbar"));
   const t = tagged(held);
-  expect(linkEditorOf(apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two"))))).toBe("popover");
-  expect(linkEditorOf(apply(held, t.doc(t.p("<a>one<b> two")), openLinkEditor, t.doc(t.p("<a>one<b> two"))))).toBe("toolbar");
-  expect(linkEditorOf(apply(held, t.doc(t.p(t.a("on<a>e"))), openLinkEditor, t.doc(t.p(t.a("on<a>e")))))).toBe("popover");
-  expect(linkEditorOf(apply(held, t.doc(t.p("<a>one<b> two")), linkPopover.close, null))).toBe(null);
+  expect(linkPopover.editorOf(apply(extension, doc(p("<a>one<b> two")), linkPopover.openEditor, doc(p("<a>one<b> two"))))).toBe("popover");
+  expect(linkPopover.editorOf(apply(held, t.doc(t.p("<a>one<b> two")), linkPopover.openEditor, t.doc(t.p("<a>one<b> two"))))).toBe("toolbar");
+  expect(linkPopover.editorOf(apply(held, t.doc(t.p(t.a("on<a>e"))), linkPopover.openEditor, t.doc(t.p(t.a("on<a>e")))))).toBe("popover");
+  expect(linkPopover.editorOf(apply(held, t.doc(t.p("<a>one<b> two")), linkPopover.close, null))).toBe(null);
 });
