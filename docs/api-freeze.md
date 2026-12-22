@@ -1092,14 +1092,13 @@ names that tests reach now sit in a feature's entry, marked `@internal`: `clipbo
   their own modules. Merged, a feature's top-level statements would ride in every bundle that
   imports the helper (`check-markdown-free`), or the entry would export internals.
 - **The six `@internal` names.** Tests could reach them through their features
-  (`clipboard.text`, `flatList.outdent`), but that adds public members; `count-exports` counts them
-  until it learns to skip `@internal`, as the rubric treats it.
-- **A core `announce`.** Autocomplete and block selection each still make a live region; one
-  `announce` effect in core, as CodeMirror's `EditorView.announce`, is a new public name (C10).
+  (`clipboard.text`, `flatList.outdent`), but that adds public members. `count-exports` now skips
+  `@internal` (Marijn round 5).
+- **A core `announce`.** Done in Marijn round 5.
 - **File-wide lint exemptions.** `check-helpers` exempts whole files, so `react/src/hooks.ts` may now
   call `useLayoutEffect` anywhere in it, and `code-block.ts` and `table-of-contents.ts` may probe
   attributes by name. Scoping an exemption to one function would keep the rule as tight as before.
-- **Mermaid's download timer** revokes the object URL a second after the click, and nothing owns it.
+- **Mermaid's download timer.** Done in Marijn round 5: the editor's plugin view owns the URL.
 
 ### shadcn round 5: neutral guides, a look by id, the selection from the theme
 
@@ -1110,3 +1109,27 @@ names that tests reach now sit in a feature's entry, marked `@internal`: `clipbo
 | autocomplete | the empty query's hint (`placeholder`) shown wherever the query is empty, in English | shown only while nothing but whitespace follows it in the block, and translated by `phrases` | `/` typed before text showed "Type to search" glued to it. |
 | docs | four guides wrapped in product looks (`StylePortal`, `style-notion`, measured `[Npx]` values) | the neutral default, which works when copied into a stock shadcn/ui app; the recipes stay second | Product names appear only in the Gallery and the recipes (`docs/style-guide.md`). |
 | registry (classes) | 92 arbitrary pixel values outside the recipes' blocks, and hooks that set nothing | Tailwind's scale; `check-registry-parts` fails a pixel value outside `registry/blocks/` | The classes read as written for shadcn/ui, not measured. |
+
+### Marijn round 5: singular facets, no `/internal`, an owned live region
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `plugins`, `keptPositions`, `blockMarks` | `plugin`, `keptPosition`, `blockMark` | A facet is named for one input (naming R12), as CodeMirror's `EditorView.decorations` is not and Wordgard's `editorPlugin` is. Plural only for a record keyed by name (`nodeSpecs`, `markSpecs`, `nodeViews`, `nodeComponents`, `markComponents`, `markdownRules`, `phrases`). |
+| extensions (clipboard) | `pasteSourceReaders`, `pastedBlockParsers`, `pastedInlineParsers`; `clipboard.sourceReaders` and the parser members | `clipboard.sourceReader`, `clipboard.blockParser`, `clipboard.inlineParser` (`PasteSourceReaderFacet`, `PastedBlockParserFacet`, `PastedInlineParserFacet`) | Same rule. |
+| extensions (commands) | `command.handlers`, `command.keyHandlers` | `command.handler`, `command.keyHandler` | Same rule. |
+| extensions (block width), media, autocomplete, character count, emoji | `widthTypes`, `mediaBlocks`, `appUpload`, `config`, `limitsFacet`, `completionOptions` | `blockWidthFacet` ("blockWidth"), `mediaBlockFacet` ("mediaBlock"), `mediaUploadFacet`, `autocompleteConfig`, `characterCountFacet`, `emojiCompletionConfig` | Each facet's name is its binding's, singular; the `Facet` suffix only where the extension function has the bare name. `check-api` now fails a facet named otherwise. |
+| core | `@editor-components/core/internal`, 37 names | gone. To `/binding`, documented for binding authors: `historyTransaction`, `isUndoRedo`, `keptPosition` (`KeptPosition`), `positionFinder`, `remoteEffect`, `remoteTransaction`, `keepsBlockMarks`. The rest are root exports marked `/** @internal */` and left out of the published types (`stripInternal`): `changedMapping`, `changedRanges`, `effectsIn`, `imeCompositionOf`, `isDirectEdit`, `mapPos`, `mapPosOrNull`, `positionFinderOf`, `skipHistory`, `skipsHistory`, `ArrowDirection`, `arrowIsForward`, `directionOf`, `isComposing`, `isComposingKey`, `isDOMElement`, `isDOMNode`, `watchCompositions`, `addAttrs`, `sameFor`, `blockMark`, `isInCode`, `leafText`, `pasteOneLine`, `randomId`, `textSlice`, `translate`, `EditorErrorOptions`, `editorError`, `logWarning`, `ariaKeyShortcuts`, `insertParagraph`, `InsertParagraphOptions` | CodeMirror publishes no internals. The workspace still imports them from the root; the other packages build their types against core's unstripped `.types`, and `check-exports` fails a published `.d.ts` that imports a name core's published types lack. |
+| react | `isComposingKey`, `ariaKeyShortcuts` re-exported from core's internals | declared in `react/src/field-keys.ts` with their own types | They are public in react; core's are not. |
+| core | live regions in autocomplete, block selection and find | `announce`, an effect (`announce.of("3 results")`) the view says from one `role="status"` region it owns (`data-slot="editor-announcer"`); an empty text clears it | CodeMirror's `EditorView.announce`. The three regions are gone. |
+| mermaid | `mermaid.download(svg, options)`, its object URL revoked by a timer | `mermaid.download(view, svg, options)`; the editor's plugin view keeps the last URL and revokes it on the next download or on `destroy` | Everything that lives past a call belongs to something that cleans it up. |
+| extensions (history) | grouping joined edits by setting prosemirror-history's `"composition"` meta | `history.join(tr)`, a documented effect (`historyJoin`) the history plugin reads, beside `history.isolate(tr)` | Upstream's meta means IME composition; reusing it would break when upstream changes what it does. |
+| test-utils | `setup(extension, html \| tagged)` | also `setup(extension, ({ doc, p }) => doc(p("one<a>")))`, the same for `stateOf` and `collabPeers`; `docOf`; `Builders` types the common marks; `table`, `tr`, `td`, `th` short names as prosemirror-tables' tests | Tests build documents, not HTML. |
+
+Checks: `count-exports` skips `@internal` names, `check-length --stats` prints the median without
+one-extension entry files (rubric C7), `check-api` checks facet names, and `check-exports` checks
+the published types' cross-package imports.
+
+#### Kept
+
+- **One import path per extension** (`/bold`, `/gap-cursor`): they tree-shake, and they are what
+  people expect from Tiptap. The rubric's C7 median leaves those files out.

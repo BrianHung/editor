@@ -11,12 +11,6 @@
       "name": "Field",
       "lines": 83,
       "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
-    },
-    {
-      "file": "packages/block-selection/src/index.ts",
-      "name": "blockSelection",
-      "lines": 82,
-      "why": "The extension's keymap and plugins in one union: each binding is a line, the behaviour lives in commands.ts and marquee.ts."
     }
   ],
   "files": []

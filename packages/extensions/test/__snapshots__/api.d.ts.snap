@@ -222,11 +222,11 @@ type BlockParsers = {
 type InlineParsers = {
     [Source in PasteSource]: PastedInlineParser<Source>;
 };
-interface PastedBlockParsers extends Facet<BlockParsers[PasteSource], readonly BlockParsers[PasteSource][]> {
+interface PastedBlockParserFacet extends Facet<BlockParsers[PasteSource], readonly BlockParsers[PasteSource][]> {
 }
-interface PastedInlineParsers extends Facet<InlineParsers[PasteSource], readonly InlineParsers[PasteSource][]> {
+interface PastedInlineParserFacet extends Facet<InlineParsers[PasteSource], readonly InlineParsers[PasteSource][]> {
 }
-interface PasteSourceReaders extends Facet<PasteSourceReader<PasteSource>, readonly PasteSourceReader<PasteSource>[]> {
+interface PasteSourceReaderFacet extends Facet<PasteSourceReader<PasteSource>, readonly PasteSourceReader<PasteSource>[]> {
 }
 interface PasteSourceParsers<Source extends PasteSource> {
     blocks: readonly BlockParsers[Source][];
@@ -261,9 +261,9 @@ interface ClipboardOptions {
 }
 declare function clipboard({ colors, plainText, tableText }?: ClipboardOptions): Extension;
 declare namespace clipboard {
-    var sourceReaders: PasteSourceReaders;
-    var blockParsers: PastedBlockParsers;
-    var inlineParsers: PastedInlineParsers;
+    var sourceReader: PasteSourceReaderFacet;
+    var blockParser: PastedBlockParserFacet;
+    var inlineParser: PastedInlineParserFacet;
     var parsersOf: <Source extends PasteSource>(state: EditorState, source: Source) => PasteSourceParsers<Source>;
 }
 export { type ClipboardOptions, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, clipboard };
@@ -544,6 +544,7 @@ interface HistoryOptions {
 declare function history({ depth, newGroupDelay, group }?: HistoryOptions): Extension;
 declare namespace history {
     var isolate: (tr: Transaction) => Transaction;
+    var join: (tr: Transaction) => Transaction;
     var ungrouped: (tr: Transaction) => Transaction;
     var skip: (tr: Transaction) => Transaction;
     var undoDepth: (state: EditorState) => number;

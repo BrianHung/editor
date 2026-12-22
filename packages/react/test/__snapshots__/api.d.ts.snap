@@ -8,7 +8,6 @@ import { EditorView, DecorationSource } from "prosemirror-view";
 import { Extension, Content as Content$1, EditorMode, Command, Compartment, Effect, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
 import { Direction } from "@editor-components/core/binding";
-export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
     unstyled?: boolean | undefined;
@@ -109,6 +108,8 @@ declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => 
 interface CloseOptions {
     focus?: boolean | undefined;
 }
+declare const isComposingKey: (event: KeyboardEvent) => boolean;
+declare const ariaKeyShortcuts: (keys: readonly string[]) => string;
 interface FieldKeyEvent {
     readonly nativeEvent: KeyboardEvent;
     readonly currentTarget: EventTarget & Element;
@@ -120,7 +121,7 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type Say, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defaultAction, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type Say, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, ariaKeyShortcuts, defaultAction, elementAnchor, fieldKeyDown, isComposingKey, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

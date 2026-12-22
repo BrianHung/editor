@@ -66,7 +66,8 @@ if (process.argv.includes("--stats")) {
     }
   }
   // An entry alone in a folder of its own below the package's `src`, other than a `/react` one.
-  const alone = (file) => entries.has(file) && !/\/src\/index\.ts$|\/react\/index\.tsx?$/.test(file) && files.filter((f) => dirname(f) === dirname(file)).length === 1;
+  const alone = (file) =>
+    entries.has(file) && !/\/src\/index\.ts$|\/react\/index\.tsx?$/.test(file) && files.filter((f) => dirname(f) === dirname(file)).length === 1;
   const sources = files.filter((f) => f.startsWith("packages/"));
   const lengths = sources
     .filter((f) => !alone(f))

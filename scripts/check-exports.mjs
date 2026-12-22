@@ -75,7 +75,14 @@ for (const dir of readdirSync(root)) {
     const text = readFileSync(join(root, dir, types), "utf8");
     const names = new Set();
     for (const [, list] of text.matchAll(/export\s*(?:type\s*)?\{([^}]*)\}/g))
-      for (const name of list.split(",")) names.add(name.trim().replace(/^type\s+/, "").split(/\s+as\s+/).pop());
+      for (const name of list.split(","))
+        names.add(
+          name
+            .trim()
+            .replace(/^type\s+/, "")
+            .split(/\s+as\s+/)
+            .pop(),
+        );
     for (const [, name] of text.matchAll(/export\s+(?:declare\s+)?(?:const|let|function|class|interface|type|namespace|enum)\s+([\w$]+)/g)) names.add(name);
     declared.set(join(manifest.name, subpath), names);
   }
@@ -87,13 +94,23 @@ for (const dir of readdirSync(root)) {
     for (const [, list, from] of readFileSync(file, "utf8").matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](@editor-components\/[^'"]+)['"]/g)) {
       const names = declared.get(from);
       if (!names) continue;
-      for (const name of list.split(",").map((n) => n.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]))
+      for (const name of list.split(",").map(
+        (n) =>
+          n
+            .trim()
+            .replace(/^type\s+/, "")
+            .split(/\s+as\s+/)[0],
+      ))
         if (name && !names.has(name)) missing.push(`${file.slice(root.length)} imports ${name} from ${from}, whose declarations don't export it`);
     }
 }
 
 if (missing.length) {
-  console.error(`Exports with no built file, CSS that isn't layered, @internal declarations, or imports of names an entry's types lack:\n  ${missing.join("\n  ")}`);
+  console.error(
+    `Exports with no built file, CSS that isn't layered, @internal declarations, or imports of names an entry's types lack:\n  ${missing.join("\n  ")}`,
+  );
   process.exit(1);
 }
-console.log("Every export has its built file, every stylesheet is exported and layered, no declaration is @internal, and every declaration imports only what an entry declares.");
+console.log(
+  "Every export has its built file, every stylesheet is exported and layered, no declaration is @internal, and every declaration imports only what an entry declares.",
+);

@@ -46,7 +46,7 @@ test("a grip-dragged row moves after a peer adds a row above", async () => {
   };
   try {
     render(
-      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")), tr(td("c")))))}>
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")), tr(td("c")))))}>
         <Probe />
         <Editor.Content />
         <Controls />

@@ -378,7 +378,7 @@ namespace of hooks; nothing overloads another plugin's metadata.**
   members of `history` (`packages/core/src/history.ts:15-58`).
 
 What already scores well here: api-conventions.md's "Remote edits" contract, `isRemoteTransaction`,
-`keptPositions`, and two-peer tests through `test-utils`.
+`keptPosition`, and two-peer tests through `test-utils`.
 
 **Measure.** `git grep -n "\"composition\"\|setMeta(\"" -- 'packages/*/src/**'`: every string meta must
 be one upstream reads, used as upstream means it. Every `appendTransaction` and `filterTransaction`

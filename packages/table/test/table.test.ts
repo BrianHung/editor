@@ -270,7 +270,7 @@ test("a sticky header re-added before a frame still sticks", () => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, {
-    state: stateOf(union(basicSetup(), table()), ({ doc, p, table, td, th, tr }) => doc(table(tr(th("a")), tr(td("b"))))),
+    state: stateOf(union(basicSetup(), table()), ({ doc, table, td, th, tr }) => doc(table(tr(th("a")), tr(td("b"))))),
   });
   const v = view;
   // The page scrolled 50px past the table's top: its header row is kept in view, moved down by as much.

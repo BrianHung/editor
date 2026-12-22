@@ -74,7 +74,8 @@ async function exportsOf(file) {
 function internalNames(file) {
   const text = readFileSync(file, "utf8");
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  const marked = (node) => ts.getJSDocTags(node).some((tag) => tag.tagName.text === "internal") || /@internal\b/.test(text.slice(node.getFullStart(), node.getStart()));
+  const marked = (node) =>
+    ts.getJSDocTags(node).some((tag) => tag.tagName.text === "internal") || /@internal\b/.test(text.slice(node.getFullStart(), node.getStart()));
   const names = new Set();
   for (const statement of source.statements) {
     if (!marked(statement)) continue;

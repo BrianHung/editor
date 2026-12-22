@@ -70,7 +70,7 @@ describe("moving blocks from the keyboard", () => {
   });
 
   test("table cells don't move or duplicate as blocks", () => {
-    const { view, press, select } = (current = setup(union(basicSetup(), table()), ({ doc, p, table, td, tr }) =>
+    const { view, press, select } = (current = setup(union(basicSetup(), table()), ({ doc, table, td, tr }) =>
       doc(table(tr(td("a"), td("b")), tr(td("c"), td("d")))),
     ));
     const before = view.state.doc.toString();

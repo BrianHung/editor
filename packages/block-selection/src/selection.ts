@@ -2,7 +2,6 @@ import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark, PluginKey, type EditorState } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { announce, dispatchFilter, Effect, phrase, editorError } from "@editor-components/core";
-import type { EditorView } from "prosemirror-view";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;

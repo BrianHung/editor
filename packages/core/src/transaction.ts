@@ -376,8 +376,8 @@ export interface KeptPosition {
 export const keptPosition = Facet.define<readonly KeptPosition[]>({ name: "keptPosition" });
 
 /**
- * A binding's way to find positions again after another peer's change, where `changedMapping`,
- * which diffs a change written as one step over the whole document, can only guess: beside a
+ * A binding's way to find positions again after another peer's change, where diffing a
+ * change written as one step over the whole document can only guess: beside a
  * repeated character it can't tell which one was typed. Given the change, it answers where a kept
  * position went, or null for one it doesn't know.
  */

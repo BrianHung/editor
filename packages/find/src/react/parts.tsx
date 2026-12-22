@@ -7,7 +7,18 @@ import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, use
 import { keydownHandler } from "prosemirror-keymap";
 
 import type { EditorView } from "prosemirror-view";
-import { type ChangeEvent, type ComponentProps, createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
+import {
+  type ChangeEvent,
+  type ComponentProps,
+  createContext,
+  forwardRef,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { focusField, type UseFind } from "./use-find";
 
 interface FindContextValue {
