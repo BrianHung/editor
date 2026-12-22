@@ -113,17 +113,20 @@ function copiesOf(modules, name) {
   return versions;
 }
 
-/** Every `.css` file under `dir`, recursively. */
-const cssUnder = (dir) =>
-  existsSync(dir)
-    ? readdirSync(dir, { withFileTypes: true, recursive: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith(".css"))
-        .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
-    : [];
+/** The built page's stylesheets in the order it links them: Vite's `dist/index.html`, Next.js's prerendered `/`. */
+function stylesheets(dir) {
+  const pages = [
+    [join(dir, "dist/index.html"), (href) => join(dir, "dist", href)],
+    [join(dir, ".next/server/app/index.html"), (href) => join(dir, ".next", href.replace(/^\/_next\//, ""))],
+  ];
+  const [html, file] = pages.find(([page]) => existsSync(page)) ?? [];
+  if (!html) throw new Error(`${dir}: no built page to read the stylesheets of`);
+  return [...readFileSync(html, "utf8").matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => readFileSync(file(m[1]), "utf8"));
+}
 
-/** Fails unless the built CSS (Vite's `dist`, Next.js's `.next/static`) puts the editor's layers between Tailwind's base and its utilities. */
+/** Fails unless the built CSS, as the page loads it, puts the editor's layers between Tailwind's base and its utilities. */
 function layered(dir) {
-  const css = [...cssUnder(join(dir, "dist")), ...cssUnder(join(dir, ".next/static"))].join("\n");
+  const css = stylesheets(dir).join("\n");
   // Layers stack in the order they are first named, in a statement or a block.
   const order = [...new Set([...css.matchAll(/@layer\s+([^;{]+)[;{]/g)].flatMap((m) => m[1].split(",").map((name) => name.trim().split(".")[0])))];
   const at = (layer) => order.indexOf(layer);
@@ -392,10 +395,11 @@ try {
       const block = addArgs("recipes")[0].slice("@editor/".length);
       const Block = { "notion-page": "NotionPage", "linear-issue": "LinearIssue", "slack-composer": "SlackComposer" }[block];
       if (!Block) throw new Error(`registry: no page for the Recipes page's block ${block}`);
-      // The Installation page's page, and beside it a message box and the block.
+      // The Installation page's page, and beside it the Message Composer page's box and the block.
       const pageEditor = sample("installation", "## Components", "app/page.tsx").replace("export default function Page", "function PageEditorPage");
+      const messageBox = `<Editor.Root extension={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
       const app = (clientOnly) =>
-        `${clientOnly ? '"use client";\n\n' : ""}import { MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      <MessageComposer${onSend} />\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
+        `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { union } from "@editor-components/core";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = union(composer(), message());\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
       for (const pm of PACKAGE_MANAGERS)
         for (const template of (option("--template") ?? "vite,next").split(",")) {
           const name = `${template}-${pm}`;
