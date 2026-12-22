@@ -1,11 +1,22 @@
 import { type InputRule, inputRules as inputRulesPlugin } from "prosemirror-inputrules";
-import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
-import type { NodeViewConstructor } from "prosemirror-view";
+import {
+  type AttributeSpec,
+  type MarkSpec,
+  type NodeSpec,
+  type NodeType,
+  type Schema,
+  DOMParser,
+  Fragment,
+  type Node,
+  type ResolvedPos,
+  Slice,
+} from "prosemirror-model";
+import { type Command, EditorState, Plugin, type PluginKey, type Transaction, Selection } from "prosemirror-state";
+import type { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { correctionsAfter, measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
-import { inputRule } from "./input-rules";
+import { inputRule } from "./commands";
 import { assertIn, schemaOf } from "./schema";
 import { Effect, effectValues } from "./transaction";
 import {
@@ -26,8 +37,10 @@ import {
   configuration,
   locate,
   contentsOf,
+  keymap,
+  facetValue,
 } from "./facet";
-import { keymap } from "./facet";
+
 // The built-in facets, whose inputs make the schema, the plugins, the keymaps and the node views.
 
 /** Plugins, or a function making each editor's own from its schema. */
@@ -572,4 +585,159 @@ export function settle(state: EditorState): EditorState {
   const { plugins } = resolveExtension(built.root, { schema: state.schema, compartments: swapped.contents, state });
   const outside = state.plugins.filter((p) => !built.plugins.includes(p));
   return state.reconfigure({ plugins: [...plugins, ...outside] });
+}
+
+/**
+ * 12 random hex characters, from `getRandomValues`, which works on plain-http pages too, where
+ * `randomUUID` doesn't: an id for a block, a suggestion or an upload.
+ */
+export const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+/** A leaf's text for `Node.textBetween`: its `leafText`, or a newline for the schema's line break. */
+export const leafText = (leaf: Node): string => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : "");
+
+/** Whether `$pos` is in a code textblock (`spec.code`), whose text is plain: no marks, input rules or rich paste. */
+export const isInCode = ($pos: ResolvedPos): boolean => !!$pos.parent.type.spec.code;
+
+/**
+ * `text` as a slice of paragraphs, a line each, blank lines kept: ProseMirror's plain-text paste
+ * merges them. Open at both ends, so its first and last lines join the text around them. Empty in a
+ * schema without paragraphs.
+ */
+export function textSlice(schema: Schema, text: string): Slice {
+  const { paragraph } = schema.nodes;
+  if (!paragraph) return Slice.empty;
+  const lines = text.split(/\r\n?|\n/).map((line) => paragraph.create(null, line ? schema.text(line) : null));
+  return new Slice(Fragment.from(lines), 1, 1);
+}
+
+/**
+ * Paste `slice` as one line of its text, for a one-line textblock such as a caption (in its
+ * `handlePaste`): blocks pasted in it would carry its tail out as paragraphs. False when the slice
+ * is inline already, which pastes as it is.
+ */
+export function pasteOneLine(view: EditorView, slice: Slice): boolean {
+  if (!slice.content.firstChild?.isBlock) return false;
+  const line = slice.content
+    // A hard break is a line too, so its words stay apart.
+    .textBetween(0, slice.content.size, "\n", (leaf) => leaf.type.spec.leafText?.(leaf) ?? "\n")
+    .trim()
+    .replace(/\s*\n\s*/g, " ");
+  const tr = line ? view.state.tr.insertText(line) : view.state.tr.deleteSelection();
+  view.dispatch(tr.setMeta("paste", true).setMeta("uiEvent", "paste").scrollIntoView());
+  return true;
+}
+
+/*
+ * Documents in and out: a node from a node, its JSON or HTML, and a node as HTML or text.
+ */
+
+/** Content: a ProseMirror node, its JSON, or HTML. */
+export type Content = Node | Record<string, unknown> | string;
+
+const isNode = (content: Content): content is Node => typeof content === "object" && "nodeSize" in content && typeof content.nodeSize === "number";
+
+function dom(what: string): Document {
+  if (typeof document === "undefined") throw editorError("core/no-dom", `${what} needs a DOM. On the server, pass the document as JSON instead.`);
+  return document;
+}
+
+/**
+ * A document in `schema` from a node, its JSON, or HTML (parsed by the schema's `parseDOM` rules,
+ * so it needs a DOM). A node from another schema is carried over through its JSON.
+ */
+export function parseContent(schema: Schema, content: Content): Node {
+  if (typeof content === "string") {
+    const el = dom("Parsing HTML").createElement("div");
+    el.innerHTML = content;
+    return DOMParser.fromSchema(schema).parse(el);
+  }
+  if (isNode(content)) return content.type.schema === schema ? content : schema.nodeFromJSON(content.toJSON());
+  return schema.nodeFromJSON(content);
+}
+
+/*
+ * Thin helpers over ProseMirror's EditorState: there is no editor object of ours. Make a state from
+ * extensions, then use it as ProseMirror does.
+ */
+
+/** Options for `createState`. */
+export interface CreateStateOptions {
+  /** The schema, which must hold the extension's nodes and marks. Made from them by default. */
+  schema?: Schema | undefined;
+  /** The document. Defaults to an empty one. */
+  content?: Content | undefined;
+  /** Where the cursor starts. */
+  selection?: "start" | "end" | undefined;
+}
+
+/** An `EditorState` with the schema and plugins `extension` makes. */
+export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
+  const { schema, plugins } = resolveExtension(extension, { schema: given });
+  const doc = content === undefined ? emptyDoc(schema) : parseContent(schema, content);
+  if (selection === undefined) return EditorState.create({ schema, plugins, doc });
+  return EditorState.create({ schema, plugins, doc, selection: selection === "end" ? Selection.atEnd(doc) : Selection.atStart(doc) });
+}
+
+function emptyDoc(schema: Schema): Node {
+  const doc = schema.topNodeType.createAndFill();
+  if (!doc)
+    throw editorError("core/no-empty-doc", `"${schema.topNodeType.name}" can't be made empty: its content needs a node that can't be made by itself.`, {
+      kind: RangeError,
+    });
+  return doc;
+}
+
+/** Replace the whole document, in one undoable step. */
+export function setContent(content: Content): Command {
+  return (state, dispatch) => {
+    if (!dispatch) return true;
+    const doc = parseContent(state.schema, content);
+    const tr = state.tr.replaceWith(0, state.doc.content.size, doc.content);
+    for (const [name, value] of Object.entries(doc.attrs)) if (value !== state.doc.attrs[name]) tr.setDocAttribute(name, value);
+    dispatch(tr);
+    return true;
+  };
+}
+
+// Words, as CodeMirror's: the English at the call site is the key, so English needs no setup and no
+// catalogue of keys; a translation is a facet input, so it reaches node views, `toDOM`, plugin views
+// and announcements as well as React parts.
+
+/** A translation: each English phrase, as the editor writes it, and what to show instead. */
+export type Phrases = Readonly<Record<string, string>>;
+
+/**
+ * Translations, as CodeMirror's `EditorState.phrases`: `phrases.of({ Bold: "Fett" })`. The first
+ * input that has a phrase wins, so a higher-precedence record overrides a lower one.
+ */
+export const phrases = Facet.define<Phrases>({ name: "phrases" });
+
+const has = Object.prototype.hasOwnProperty;
+
+/** `english` in the first of `records` that translates it, with `insert` in place of `$1`, `$2`…. */
+export function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string {
+  let text = english;
+  for (const record of records) {
+    const found = has.call(record, english) ? record[english] : undefined;
+    if (found !== undefined) {
+      text = found;
+      break;
+    }
+  }
+  if (!insert.length) return text;
+  return text.replace(/\$(\$|\d*)/g, (marker, index: string) => {
+    if (index === "$") return "$";
+    const n = +(index || 1);
+    return !n || n > insert.length ? marker : String(insert[n - 1]);
+  });
+}
+
+/**
+ * `english` as the editor of `state` says it: its translation in the `phrases` facet, else the
+ * English. Further arguments replace `$1`, `$2`…, a lone `$` is `$1`, and `$$` is a dollar sign:
+ * `phrase(state, "$1 of $2", 3, 12)`.
+ */
+export function phrase(state: EditorState, english: string, ...insert: unknown[]): string {
+  return translate(facetValue(state, phrases), english, insert);
 }

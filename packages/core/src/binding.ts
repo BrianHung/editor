@@ -9,6 +9,6 @@ export { addTransactionListener, dispatchTransaction, filterDispatch, recordTran
 export { resolveExtension, settle } from "./config";
 export { carryOver, copyMeta, isRemoteTransaction, rebaseTransaction } from "./transaction";
 export { readMutations } from "./dom";
-export { nodeMarksAsAttrs, withNodeMarks } from "./node-marks";
+export { nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export { type ComponentTypes, type Components, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./config";
-export { type Direction, textDirection } from "./direction";
+export { type Direction, textDirection } from "./dom";

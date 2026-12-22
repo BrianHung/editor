@@ -31,11 +31,11 @@ export {
   type ResolvedExtension,
   type ResolveExtensionOptions,
 } from "./config";
-export { inputRule } from "./input-rules";
+export { inputRule } from "./commands";
 export { onEffect, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
 
 // A state, its content and its mode.
-export { type Content, type CreateStateOptions, createState, parseContent, setContent } from "./content";
+export { type Content, type CreateStateOptions, createState, parseContent, setContent } from "./config";
 export { type EditorMode, mode, type ModeOptions, modeOf, setMode } from "./mode";
 
 // Commands every editor has: named ones that extensions add handlers to, and commands over types.
@@ -57,8 +57,8 @@ export {
 } from "./commands";
 
 // Words: translations every part reads.
-export { phrase, type Phrases, phrases } from "./phrases";
+export { phrase, type Phrases, phrases } from "./config";
 
-export { type AttrsOf, attrsReader } from "./attrs";
+export { type AttrsOf, attrsReader } from "./schema";
 export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic";
 export type { DiagnosticCodes } from "./diagnostic-codes";

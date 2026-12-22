@@ -648,7 +648,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineImage` | `image()` | packages/media/src/image.ts |  |
 | `defineImageViews` | folded into `image()` from `/react` | packages/media/src/react/image.tsx |  |
 | `defineInactiveSelection` | `inactiveSelection()` | packages/extensions/src/inactive-selection/index.ts |  |
-| `defineInputRule` | `inputRule.of(rule)` | packages/core/src/input-rules.ts | R12: singular, like `schemaElement` |
+| `defineInputRule` | `inputRule.of(rule)` | packages/core/src/commands.ts | R12: singular, like `schemaElement` |
 | `defineInvisibleCharacters` | `invisibleCharacters()` | packages/extensions/src/invisible-characters/index.ts |  |
 | `defineItalic` | `italic()` | packages/extensions/src/italic/index.ts |  |
 | `defineItalicMarkdown` | folded into `italic()` | packages/extensions/src/markdown/italic.ts |  |
