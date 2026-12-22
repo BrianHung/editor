@@ -913,6 +913,17 @@ progress join its view. No file's length allowance was raised.
 | columns | 8 | 2 |
 | Median source file (`packages/*/src`, no tests) | 61 lines, 478 files | 74 lines, 419 files |
 
+### Formats, not products
+
+An entry is named for the clipboard format it reads, and `check-api` no longer excuses a product
+name in an entry named for the product: product names are for docs and demos.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions | `notionPaste()` from `/clipboard/notion` | `blockJSON`, a `PasteSourceReader`, from `/clipboard/block-json`: `clipboard.sourceReaders.of(blockJSON)` | A reader of the block-JSON clipboard format, registered through `clipboard.sourceReaders` as any other source's is, and named for the format rather than the app that writes it. |
+| extensions | `NotionBlock`, `NotionBlockContext`, `PasteSources.notion`, `source: "notion"` | `JSONBlock`, `JSONBlockContext`, `PasteSources.blockJSON`, `source: "blockJSON"` | The same format, named the same way. |
+| registry (`notion-page`) | `resolveExtension(notionPage).schema` from `core/binding` | `createState(notionPage, { content }).doc` | A block uses public API; `/binding` is for code that binds a view to a state. |
+
 ## Kept
 
 | Package | Name | Reason |

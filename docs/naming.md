@@ -369,9 +369,9 @@ too (`codeBlock.views(options)`, `math.views`), for an app that adds the root fe
 *Because:* CodeMirror's `emacsStyleKeymap`, `basicSetup` and `minimalSetup`, and Wordgard's
 `fullSchema()`. Neither ships a product's preset.
 *Ours:* `sendOnEnter()`, `sendOnModEnter()`, `newLineOnShiftEnter()`, `leaveCodeOnTripleEnter()`,
-`pasteAsAttachment()`. A product name may name a **format or library we read or write**
-(`yjsSync()`, `automergeSync()`, `notionPaste()` reads Notion's clipboard HTML, `mermaid()`), and
-may appear in demos, registry blocks and their parity tests (`chatGPTMenus()`).
+`pasteAsAttachment()`. A library we bind to may name its binding
+(`yjsSync()`, `automergeSync()`, `mermaid()`). A clipboard format is named for the format, not the
+app that writes it (`blockJSON` reads the block-JSON clipboard format). A product name may appear in demos, registry blocks and their parity tests (`chatGPTMenus()`).
 
 **R18. A bundle is an array of feature calls, named `<scope>Setup`, and takes no options.**
 *Because:* `basicSetup` and `minimalSetup` "do not allow customization". You copy the array. The
@@ -686,7 +686,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineNodeComponents` | `nodeComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
 | `defineNodeViews` | `nodeViews.of({...})` | packages/core/src/builtins.ts | R12: plural, keyed by name |
 | `defineNodes` | `nodeSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
-| `defineNotionPaste` | `notionPaste()` | packages/extensions/src/clipboard/notion/index.ts | Reads a clipboard format (R17) |
+| `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/reader.ts | Named for the format it reads (R17) |
 | `definePage` | `page()` | apps/demo/registry/page-extensions.ts |  |
 | `definePageAttrs` | `pageAttrs()` | packages/page/src/index.ts |  |
 | `definePageMarkdown` | folded into `pageAttrs()` and `pageTitle()` | packages/page/src/markdown/index.ts |  |

@@ -259,8 +259,8 @@ declare namespace clipboard {
 }
 export { type ClipboardOptions, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, clipboard };
 
-// ./clipboard/notion
-import { Extension } from "@editor-components/core";
+// ./clipboard/block-json
+import { EditorState } from "prosemirror-state";
 interface PastedBlock {
     id: string;
     type: string;
@@ -269,26 +269,34 @@ interface PastedBlockContext<Block extends PastedBlock = PastedBlock> {
     el(tag: string, attrs?: Record<string, string>, ...children: (Node | string)[]): HTMLElement;
     children(block: Block): Node[];
 }
-interface NotionBlock extends PastedBlock {
+interface PasteSources {
+}
+type PasteSource = keyof PasteSources;
+interface PasteSourceReader<Source extends PasteSource> {
+    source: Source;
+    type: string;
+    toHTML(data: string, doc: Document, state: EditorState): string | null;
+}
+declare const blockJSON: PasteSourceReader<"blockJSON">;
+interface JSONBlock extends PastedBlock {
     properties?: Record<string, unknown> | undefined;
     format?: Record<string, unknown> | undefined;
     content?: string[] | undefined;
 }
-interface NotionBlockContext extends PastedBlockContext<NotionBlock> {
-    rich(block: NotionBlock, key: string): Node[];
-    text(block: NotionBlock, key: string): string;
-    words(block: NotionBlock): Node[];
+interface JSONBlockContext extends PastedBlockContext<JSONBlock> {
+    rich(block: JSONBlock, key: string): Node[];
+    text(block: JSONBlock, key: string): string;
+    words(block: JSONBlock): Node[];
 }
 declare module "@editor-components/extensions/clipboard" {
     interface PasteSources {
-        notion: {
-            block: NotionBlock;
-            context: NotionBlockContext;
+        blockJSON: {
+            block: JSONBlock;
+            context: JSONBlockContext;
         };
     }
 }
-declare function notionPaste(): Extension;
-export { type NotionBlock, type NotionBlockContext, notionPaste };
+export { type JSONBlock, type JSONBlockContext, blockJSON };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";

@@ -1,7 +1,8 @@
 import { onEffect, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { basicSetup } from "@editor-components/basic";
-import { notionPaste } from "@editor-components/extensions/clipboard/notion";
+import { clipboard } from "@editor-components/extensions/clipboard";
+import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -11,7 +12,7 @@ import { mathClipboardText } from "../src/clipboard";
 import { codeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(basicSetup(), notionPaste(), math({ edit })), content));
+const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ edit })), content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {
@@ -211,7 +212,7 @@ test("exported equations paste as inline and block", () => {
 });
 
 describe("block equations only", () => {
-  const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), notionPaste(), math({ inline: false })), content));
+  const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ inline: false })), content));
 
   test("pasted inline math is TeX; displayed math a block", () => {
     // pasted inline math is its TeX in the line; displayed math is still a block equation

@@ -17,32 +17,32 @@ const language = (name: string) => {
 
 /** An item of a list: its words as its line, then the blocks under it. */
 const item =
-  (attrs: Record<string, string> = {}): PastedBlockParser<"notion">["toHTML"] =>
+  (attrs: Record<string, string> = {}): PastedBlockParser<"blockJSON">["toHTML"] =>
   (b, ctx) => [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
 
 /** The kinds Notion's paste reads, after any `clipboard.blockParsers` of an app's own. */
-export const notionBlocks: readonly PastedBlockParser<"notion">[] = [
+export const blockKinds: readonly PastedBlockParser<"blockJSON">[] = [
   ...(["header", "sub_header", "sub_sub_header"] as const).map(
-    (type, level): PastedBlockParser<"notion"> => ({
-      source: "notion",
+    (type, level): PastedBlockParser<"blockJSON"> => ({
+      source: "blockJSON",
       type,
       toHTML: (b, ctx) => [ctx.el(`h${level + 1}`, {}, ...ctx.words(b)), ...ctx.children(b)],
     }),
   ),
-  { source: "notion", type: "bulleted_list", list: (ctx) => ctx.el("ul"), toHTML: item() },
-  { source: "notion", type: "numbered_list", list: (ctx) => ctx.el("ol"), toHTML: item() },
+  { source: "blockJSON", type: "bulleted_list", list: (ctx) => ctx.el("ul"), toHTML: item() },
+  { source: "blockJSON", type: "numbered_list", list: (ctx) => ctx.el("ol"), toHTML: item() },
   // A to-do holds the blocks under it, in a flat list; a to-do block has them follow it.
   {
-    source: "notion",
+    source: "blockJSON",
     type: "to_do",
     list: (ctx) => ctx.el("ul"),
     toHTML: (b, ctx) => item({ role: "checkbox", "aria-checked": String(ctx.text(b, "checked") === "Yes") })(b, ctx),
   },
   // Its title the summary, the blocks under it folded.
-  { source: "notion", type: "toggle", list: (ctx) => ctx.el("ul", { "data-node": "toggle_list" }), toHTML: item() },
-  { source: "notion", type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
+  { source: "blockJSON", type: "toggle", list: (ctx) => ctx.el("ul", { "data-node": "toggle_list" }), toHTML: item() },
+  { source: "blockJSON", type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
   {
-    source: "notion",
+    source: "blockJSON",
     type: "callout",
     toHTML(b, ctx) {
       // Its emoji, not an uploaded icon, and its color, a background or not, by name.
@@ -59,17 +59,17 @@ export const notionBlocks: readonly PastedBlockParser<"notion">[] = [
     },
   },
   {
-    source: "notion",
+    source: "blockJSON",
     type: "code",
     toHTML(b, ctx) {
       const id = language(ctx.text(b, "language"));
       return [ctx.el("pre", id ? { "data-language": id } : {}, ctx.el("code", {}, ctx.text(b, "title")))];
     },
   },
-  { source: "notion", type: "equation", toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math_block" }, ctx.text(b, "title"))] },
-  { source: "notion", type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
+  { source: "blockJSON", type: "equation", toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math_block" }, ctx.text(b, "title"))] },
+  { source: "blockJSON", type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
   {
-    source: "notion",
+    source: "blockJSON",
     type: "image",
     toHTML(b, ctx) {
       const src = ctx.text(b, "source");
@@ -80,8 +80,8 @@ export const notionBlocks: readonly PastedBlockParser<"notion">[] = [
     },
   },
   ...["bookmark", "embed", "video", "file", "pdf"].map(
-    (type): PastedBlockParser<"notion"> => ({
-      source: "notion",
+    (type): PastedBlockParser<"blockJSON"> => ({
+      source: "blockJSON",
       type,
       toHTML(b, ctx) {
         const src = ctx.text(b, "link") || ctx.text(b, "source");
@@ -90,21 +90,21 @@ export const notionBlocks: readonly PastedBlockParser<"notion">[] = [
       },
     }),
   ),
-  ...["column_list", "column"].map((type): PastedBlockParser<"notion"> => ({ source: "notion", type, toHTML: (b, ctx) => ctx.children(b) })),
-  ...["page", "alias", "table_row"].map((type): PastedBlockParser<"notion"> => ({ source: "notion", type, toHTML: () => [] })),
+  ...["column_list", "column"].map((type): PastedBlockParser<"blockJSON"> => ({ source: "blockJSON", type, toHTML: (b, ctx) => ctx.children(b) })),
+  ...["page", "alias", "table_row"].map((type): PastedBlockParser<"blockJSON"> => ({ source: "blockJSON", type, toHTML: () => [] })),
 ];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** The inline placeholders Notion's paste reads: an equation, and a date, a day or a range, reading as its first day. */
-export const notionInlines: readonly PastedInlineParser<"notion">[] = [
+export const inlineKinds: readonly PastedInlineParser<"blockJSON">[] = [
   {
-    source: "notion",
+    source: "blockJSON",
     annotation: "e",
     toHTML: (tex, ctx) => (typeof tex === "string" ? ctx.el("span", { "data-node": "math_inline" }, tex) : null),
   },
   {
-    source: "notion",
+    source: "blockJSON",
     annotation: "d",
     toHTML(arg, ctx) {
       if (!isObject(arg) || typeof arg.start_date !== "string") return null;

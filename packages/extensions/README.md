@@ -223,24 +223,24 @@ On a page (`@editor-components/page`), a block can sit wider than the text colum
 
 ### Pasting from another editor
 
-`clipboard` reads another editor's own clipboard format for blocks before its HTML, through a reader in `clipboard.sourceReaders` for each. Notion's, its blocks as JSON, is `notionPaste()` from `/clipboard/notion`, beside `clipboard`:
+`clipboard` reads another editor's own clipboard format for blocks before its HTML, through a reader in `clipboard.sourceReaders` for each. Notion's, its blocks as JSON, is `clipboard.sourceReaders.of(blockJSON)` from `/clipboard/block-json`, beside `clipboard`:
 
 ```ts
 import { union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
-import { notionPaste } from "@editor-components/extensions/clipboard/notion";
+import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 
-const pasting = union(clipboard(), notionPaste());
+const pasting = union(clipboard(), clipboard.sourceReaders.of(blockJSON));
 ```
 
-It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`NotionBlock`, `NotionBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `clipboard.blockParsers` and `clipboard.inlineParsers`.
+It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`JSONBlock`, `JSONBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `clipboard.blockParsers` and `clipboard.inlineParsers`.
 
 ```ts
 import { clipboard } from "@editor-components/extensions/clipboard";
-import "@editor-components/extensions/clipboard/notion";
+import "@editor-components/extensions/clipboard/block-json";
 
 const quotes = clipboard.blockParsers.of({
-  source: "notion",
+  source: "blockJSON",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });

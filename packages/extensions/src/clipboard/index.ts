@@ -84,7 +84,7 @@ export interface ClipboardOptions {
  * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
  * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
  * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
- * read first by a `clipboard.sourceReaders` entry, Notion's by `notionPaste()` from `./clipboard/notion`.
+ * read first by a `clipboard.sourceReaders` entry, the block-JSON format by `blockJSON` from `./clipboard/block-json`.
  */
 export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `markdownCopy`, math's) is used instead.
@@ -136,7 +136,7 @@ function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): stri
   return null;
 }
 
-/** The readers of other editors' own clipboard formats for blocks, each its source's: Notion's is `notionPaste()`. */
+/** The readers of other editors' own clipboard formats for blocks, each its source's: `blockJSON` reads the block-JSON format. */
 clipboard.sourceReaders = pasteSourceReaders;
 
 /** Parsers of a source's blocks, each of one kind, ahead of the source's own. */

@@ -2,7 +2,8 @@ import { type Command, Effect, htmlOf, textOf, union } from "@editor-components/
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
-import { notionPaste } from "@editor-components/extensions/clipboard/notion";
+import { clipboard } from "@editor-components/extensions/clipboard";
+import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -201,7 +202,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p>Due</p>") => (current = setup(union(basicSetup(), notionPaste(), mentions(), dateMentions()), content));
+const page = (content = "<p>Due</p>") => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), mentions(), dateMentions()), content));
 
 test("exported dates paste as date mentions with ranges", () => {
   const { view } = page("<p></p>");
