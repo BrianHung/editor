@@ -229,7 +229,7 @@ test("a swapped uploadPresence is the one used", async () => {
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
   const slot = Compartment.define();
-  const { view, destroy } = setup(union(basicSetup(), image(), slot.of(uploadPresence.of(first.presence))), "<p></p>");
+  const { view, destroy } = setup(union(basicSetup(), image(), slot.of(uploadPresence.of(first.presence))), ({ doc, p }) => doc(p()));
   await flush();
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
   view.dispatch(Effect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
@@ -246,7 +246,7 @@ test("a swapped uploadPresence is the one used", async () => {
 // Word, Excel, PowerPoint and Numbers on macOS (and Google Sheets in Chrome) put a PNG picture of
 // the copied text beside its HTML, which Chrome lists in `clipboardData.files`.
 test("office-app text with a picture pastes as text", () => {
-  const ed = setup(union(basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })), "<p></p>");
+  const ed = setup(union(basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })), ({ doc, p }) => doc(p()));
   const html = '<html><body><p class="MsoNormal"><span lang="EN-US">Quarterly numbers</span></p></body></html>';
   const clipboardData = {
     files: [new File(["png"], "image.png", { type: "image/png" })],

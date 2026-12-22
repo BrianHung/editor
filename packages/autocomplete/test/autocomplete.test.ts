@@ -107,7 +107,7 @@ test("keywords match at word starts, labels inside words", async () => {
 
 test("edits that keep the cursor in the query keep the list open", async () => {
   // edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite
-  const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
+  const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), ({ doc, h2, p }) => doc(h2("Plan"), p())));
   select(view.state.doc.content.size - 1);
   type("/h");
   await settle();
@@ -477,7 +477,9 @@ test("no source is asked until a view owns the state", async () => {
 
 test.each(["view", "comment"] as const)("in the %s mode the slash menu does nothing", async (editorMode) => {
   // in the %s mode the slash menu neither opens nor inserts, and the text is unchanged
-  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), "<p></p>"));
+  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), ({ doc, p }) =>
+    doc(p()),
+  ));
   type("/h1");
   expect(autocompleteOf(view.state)).toBeNull();
   press("Enter");

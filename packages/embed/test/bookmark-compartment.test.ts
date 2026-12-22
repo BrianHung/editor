@@ -17,7 +17,7 @@ test("a bookmark lookup survives embed reconfiguration", async () => {
       lookups.push({ signal, answer: resolve });
     });
   const slot = Compartment.define();
-  const { view, destroy } = setup(union(basicSetup(), slot.of(embed({ fetchBookmark }))), "<p></p>");
+  const { view, destroy } = setup(union(basicSetup(), slot.of(embed({ fetchBookmark }))), ({ doc, p }) => doc(p()));
   embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);
   // A host re-rendering with `embed({ fetchBookmark })` again (say, a `paste` option changed).

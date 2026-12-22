@@ -143,7 +143,7 @@ describe("a Mermaid code block", () => {
 
 test("the editor owns its last download's file", async () => {
   // the editor owns its downloaded file: the next download revokes the last one's URL, and destroying the editor revokes its own
-  current = setup(union(basicSetup(), mermaid()), "<p>x</p>");
+  current = setup(union(basicSetup(), mermaid()), ({ doc, p }) => doc(p("x")));
   let made = 0;
   const revoked: string[] = [];
   vi.stubGlobal(

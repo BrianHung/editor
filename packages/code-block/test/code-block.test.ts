@@ -27,7 +27,7 @@ test("``` makes a code block at once, in the default language", () => {
 
 test("a new code block starts in the current default language", () => {
   let last = "python";
-  const { view, select } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: () => last })), "<p>x</p><p>y</p>"));
+  const { view, select } = (current = setup(union(doc(), paragraph(), codeBlock({ defaultLanguage: () => last })), ({ doc, p }) => doc(p("x"), p("y"))));
   const code = blockTypesOf(view.state).find((type) => type.id === "code")!;
   code.turnInto!(view.state, view.dispatch, view);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");

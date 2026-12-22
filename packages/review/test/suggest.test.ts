@@ -312,7 +312,7 @@ test("allowDocChange edits are still suggestions", () => {
 
 test("proposeEdit records a command's edit as a suggestion", () => {
   // proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept
-  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
+  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), ({ doc, p }) => doc(p("Hello"))));
   const typeBang: Parameters<typeof suggestions.propose>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insertText("!", 6));
     return true;
@@ -328,7 +328,7 @@ test("proposeEdit records a command's edit as a suggestion", () => {
 });
 
 test("proposeEdit needs suggestions", () => {
-  const { run } = (current = setup(basicSetup(), "<p>Hello</p>"));
+  const { run } = (current = setup(basicSetup(), ({ doc, p }) => doc(p("Hello"))));
   expect(run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
 });
 
@@ -495,7 +495,7 @@ test("whole-block edits are suggested as replaced blocks", () => {
 });
 
 test("proposeEdit's dry run and run agree on whole blocks", () => {
-  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
+  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), ({ doc, p }) => doc(p("Hello"))));
   const divider: Parameters<typeof suggestions.propose>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insert(state.doc.content.size, state.schema.nodes.horizontal_rule!.create()));
     return true;
@@ -668,7 +668,7 @@ test("a range edit over a struck block keeps the block", () => {
     ["made bold", ({ press, select }, from, to) => (select(from - 1, to + 1), press("Mod-b"))],
   ];
   for (const [name, edit] of edits) {
-    const made = setup(union(basicSetup(), mode({ mode: "edit" })), "<p>one</p><p>three</p>");
+    const made = setup(union(basicSetup(), mode({ mode: "edit" })), ({ doc, p }) => doc(p("one"), p("three")));
     edit(made, 2, made.view.state.doc.content.size - 2);
     const expected = made.view.state.doc.toString();
     made.destroy();
@@ -714,7 +714,7 @@ test("joins into code leave struck text out", () => {
     current?.destroy();
     const editor = suggesting(content);
     suggest(editor);
-    const made = setup(union(basicSetup(), mode({ mode: "edit" })), "<p></p>");
+    const made = setup(union(basicSetup(), mode({ mode: "edit" })), ({ doc, p }) => doc(p()));
     let accepted = editor.view.state.doc;
     review.acceptAll(inMode(editor.view.state, "edit"), (tr) => void (accepted = tr.doc));
     made.view.dispatch(made.view.state.tr.replaceWith(0, made.view.state.doc.content.size, made.view.state.schema.nodeFromJSON(accepted.toJSON()).content));

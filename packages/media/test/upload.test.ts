@@ -356,7 +356,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
   // in every mode, an upload under way still puts its address in, and never as a suggestion
   for (const editorMode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), "<p></p>");
+    const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), ({ doc, p }) => doc(p()));
     select(1);
     const done = mediaBlock.upload(view, [png()]);
     await settled();
@@ -372,7 +372,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
 test("in the comment and view modes, nothing uploads", async () => {
   for (const editorMode of ["comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, destroy } = setup(union(kinds(upload), mode({ mode: editorMode })), "<p></p>");
+    const { view, destroy } = setup(union(kinds(upload), mode({ mode: editorMode })), ({ doc, p }) => doc(p()));
     expect(await mediaBlock.upload(view, [png()])).toBe(false);
     expect(view.state.doc.toString()).toBe("doc(paragraph)");
     expect(calls).toHaveLength(0);
@@ -562,8 +562,8 @@ test("upload effects in one transaction apply in order", async () => {
 test("two editors from one extension each keep their own uploads", async () => {
   const { upload, calls } = controlled();
   const extension = kinds(upload);
-  const a = setup(extension, "<p></p>");
-  const b = setup(extension, "<p></p>");
+  const a = setup(extension, ({ doc, p }) => doc(p()));
+  const b = setup(extension, ({ doc, p }) => doc(p()));
   a.select(1);
   b.select(1);
   void mediaBlock.upload(a.view, [png()]);

@@ -98,7 +98,7 @@ describe("Markdown as you type", () => {
   });
 
   test("no Markdown or typography in code", () => {
-    const { type, doc, select } = (current = setup(union(basicSetup(), typography()), "<p><code>ab</code></p>"));
+    const { type, doc, select } = (current = setup(union(basicSetup(), typography()), ({ code, doc, p }) => doc(p(code("ab")))));
     select(2);
     type("**x**->");
     expect(doc()).toBe('doc(paragraph(code("a**x**->b")))');
@@ -260,7 +260,7 @@ describe("keys", () => {
 
   test("keepFirstHeading keeps the first heading on Backspace", () => {
     // with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading
-    const { press, doc, select } = (current = setup(keepFirstHeading, "<h2>Title</h2>"));
+    const { press, doc, select } = (current = setup(keepFirstHeading, ({ doc, h2 }) => doc(h2("Title"))));
     select(1);
     press("Backspace");
     expect(doc()).toBe('doc(heading("Title"))');
@@ -332,7 +332,7 @@ describe("keys", () => {
 
   test("tabNests: Tab moves a paragraph under the list above", () => {
     // with tabNests, Tab moves a paragraph under the list above, and does nothing under a paragraph
-    const { press, doc, select } = (current = setup(tabNests, "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>"));
+    const { press, doc, select } = (current = setup(tabNests, ({ doc, li, p, ul }) => doc(p("c"), p("d"), ul(li(p("a"))), p("b"))));
     select(5);
     press("Tab");
     expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"))), paragraph("b"))');
@@ -535,7 +535,7 @@ describe("hardening", () => {
 
   test("a keyed plugin given twice keeps the first options", () => {
     const twice = union(basicSetup(), trailingNode(), trailingNode({ node: "heading" }));
-    const { view, doc } = (current = setup(twice, "<p>a</p>"));
+    const { view, doc } = (current = setup(twice, ({ doc, p }) => doc(p("a"))));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
   });
@@ -545,7 +545,7 @@ describe("the trailing paragraph", () => {
   const trailing = () => union(basicSetup(), trailingNode());
 
   test("is part of the edit that needed it for undo and redo", () => {
-    const { view, press, doc } = (current = setup(trailing(), "<p>a</p>"));
+    const { view, press, doc } = (current = setup(trailing(), ({ doc, p }) => doc(p("a"))));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
     press("Mod-z");
@@ -639,7 +639,7 @@ describe("parsing", () => {
 
 describe("focus mode", () => {
   test("marks the cursor block only while on", () => {
-    const s = setup(union(basicSetup(), focusMode()), "<p>one</p><p>two</p>");
+    const s = setup(union(basicSetup(), focusMode()), ({ doc, p }) => doc(p("one"), p("two")));
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     s.select(7);
     expect(focused()).toEqual([]);
@@ -694,7 +694,7 @@ test("whole-document replacement keeps toggles folded", () => {
 
 test("a heading becomes a list item's paragraph in one step", () => {
   // a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step
-  const { view, run, doc } = (current = setup(basicSetup(), "<h2>Plan</h2>"));
+  const { view, run, doc } = (current = setup(basicSetup(), ({ doc, h2 }) => doc(h2("Plan"))));
   expect(list.toggleBullet(view.state)).toBe(true);
   expect(run(list.toggleBullet)).toBe(true);
   expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');

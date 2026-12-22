@@ -111,7 +111,9 @@ test("Enter and Backspace around media are core commands", () => {
 });
 
 test("media block keys can be unbound or rebound", () => {
-  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption })), basicSetup(), image()), "<p></p>");
+  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption })), basicSetup(), image()), ({ doc, p }) =>
+    doc(p()),
+  );
   const { view, run, press, select } = current;
   select(1);
   run(mediaBlock.insert("image"));

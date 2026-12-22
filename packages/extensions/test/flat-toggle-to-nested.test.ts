@@ -20,7 +20,7 @@ const copyAll = (ed: ReturnType<typeof setup>) => {
 
 test("control: a nested toggle pastes into flat lists", () => {
   const from = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>t</p><p>body</p></li></ul>`);
-  const into = setup(flatListSetup(), "<p></p>");
+  const into = setup(flatListSetup(), ({ doc, p }) => doc(p()));
   into.select(1);
   paste(into.view, copyAll(from));
   expect(into.doc()).toBe('doc(list(paragraph("t"), paragraph("body")))');
@@ -31,7 +31,7 @@ test("control: a nested toggle pastes into flat lists", () => {
 
 test("a flat toggle pastes into nested lists", () => {
   const from = setup(flatListSetup(), `<ul><li data-list-kind="toggle"><p>t</p><p>body</p></li></ul>`);
-  const into = setup(basicSetup(), "<p></p>");
+  const into = setup(basicSetup(), ({ doc, p }) => doc(p()));
   into.select(1);
   paste(into.view, copyAll(from));
   expect(into.doc()).toBe('doc(toggle_list(list_item(paragraph("t"), paragraph("body"))))');

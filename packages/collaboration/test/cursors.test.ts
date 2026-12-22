@@ -123,8 +123,8 @@ test("drawing a caret reads idleness without searching", () => {
 test("two editors keep their own idle timers", () => {
   // two editors made from one extension each keep their own timers: destroying one leaves the other's names hiding
   const extension = union(basicSetup(), collaborationCursors({ idleAfter: 1000 }));
-  const a = setup(extension, "<p>Hello world</p>");
-  const b = (current = setup(extension, "<p>Hello world</p>"));
+  const a = setup(extension, ({ doc, p }) => doc(p("Hello world")));
+  const b = (current = setup(extension, ({ doc, p }) => doc(p("Hello world"))));
   a.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
   b.run(setCollaborators([{ ...ada, anchor: 3, head: 3 }]));
   a.destroy();
@@ -147,7 +147,7 @@ test("past-end positions clamp; a leaving person takes their caret", () => {
 });
 
 test("setCollaborators needs the extension", () => {
-  const plain = (current = setup(basicSetup(), "<p>Hi</p>"));
+  const plain = (current = setup(basicSetup(), ({ doc, p }) => doc(p("Hi"))));
   expect(setCollaborators([ada])(plain.view.state)).toBe(false);
   expect(collaboratorsOf(plain.view.state)).toBeNull();
 });
@@ -168,8 +168,8 @@ test("a cursor moved by an edit doesn't show its name", () => {
 test("two editors keep their own activity", () => {
   // two editors from one extension each have their own activity: a person moving in one shows their name there alone
   const extension = union(basicSetup(), collaborationCursors({ idleAfter: 1000 }));
-  const a = setup(extension, "<p>Hello world</p>");
-  const b = (current = setup(extension, "<p>Hello world</p>"));
+  const a = setup(extension, ({ doc, p }) => doc(p("Hello world")));
+  const b = (current = setup(extension, ({ doc, p }) => doc(p("Hello world"))));
   a.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
   b.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
   vi.advanceTimersByTime(1000);
@@ -181,8 +181,8 @@ test("two editors keep their own activity", () => {
 
 test("two editors from one extension each draw their own people", () => {
   const extension = union(basicSetup(), collaborationCursors());
-  const a = setup(extension, "<p>Hello world</p>");
-  const b = setup(extension, "<p>Hello world</p>");
+  const a = setup(extension, ({ doc, p }) => doc(p("Hello world")));
+  const b = setup(extension, ({ doc, p }) => doc(p("Hello world")));
   a.run(setCollaborators([{ ...ada, anchor: 1, head: 6 }]));
   b.run(setCollaborators([{ ...grace, anchor: 7, head: 7 }]));
   expect(carets(a.view.dom).map((c) => c.id)).toEqual(["ada"]);

@@ -26,7 +26,7 @@ test("code pasted over select-all replaces the document", () => {
 });
 
 test("code pasted over a selected divider replaces it", () => {
-  const { view, doc } = (current = setup(basicSetup(), "<p>one</p><hr><p>two</p>"));
+  const { view, doc } = (current = setup(basicSetup(), ({ doc, hr, p }) => doc(p("one"), hr(), p("two"))));
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 5)));
   expect(() => vscodePaste(view, "const a = 1;")).not.toThrow();
   expect(doc()).toContain('code_block("const a = 1;")');

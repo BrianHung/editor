@@ -138,7 +138,7 @@ test("a match scrolls clear of the scroller's padding", () => {
 
 test("in suggest mode a replaced match is struck and skipped", () => {
   // in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on
-  current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), "<p>cat cat</p>");
+  current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), ({ doc, p }) => doc(p("cat cat")));
   const { run, view } = current;
   run(find.openWith("cat"));
   run(find.setReplacement("dog"));
