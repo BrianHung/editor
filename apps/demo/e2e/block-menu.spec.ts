@@ -155,6 +155,28 @@ test("Color from the block menu colors the selected block", async ({ page }) => 
   await expect(page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown background/ })).toHaveAttribute("aria-checked", "true");
 });
 
+test("a submenu pick that changes nothing gives the text focus", { tag: "@landing" }, async ({ page }) => {
+  // picking the color a block already has, from its handle's menu by the keys, closes the menu with focus in the text, as a pick that changes it does
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("plain");
+  const box = (await text.locator(":scope > p", { hasText: /^plain$/ }).boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + box.height / 2);
+  await page.getByRole("button", { name: "Block options" }).click();
+  const menu = page.getByRole("menu", { name: "Block" });
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "Color" })).toHaveAttribute("data-highlighted", "");
+  await page.keyboard.press("ArrowRight");
+  const current = page.locator("[data-menu=color]").getByRole("menuitemradio", { name: "Default text" });
+  await expect(current).toHaveAttribute("aria-checked", "true");
+  await expect(current).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
+  await expect(text).toBeFocused();
+});
+
 test("a handle-picked block stays selected through actions", async ({ page }) => {
   // a block picked by its handle stays selected as a block through Turn into, Color and a second Turn into, then Backspace deletes it, as Notion's does
   await page.goto("/");

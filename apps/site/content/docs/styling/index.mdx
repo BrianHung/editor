@@ -129,11 +129,11 @@ import { tokens } from "@editor-components/react/tokens.stylex";
 
 const compact = stylex.createTheme(tokens, {
   "--editor-font-size": "14px",
-  "--editor-menu-radius": "6px",
+  "--editor-block-gap": "0",
 });
 
 const styles = stylex.create({
-  menu: { backgroundColor: tokens["--editor-menu-background"], borderRadius: tokens["--editor-menu-radius"] },
+  menu: { width: tokens["--editor-menu-width"], minHeight: tokens["--editor-menu-item-height"] },
 });
 
 export function Page() {

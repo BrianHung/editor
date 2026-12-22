@@ -4097,7 +4097,7 @@
    * Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
    * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
    * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
-   * line (base.css's --editor-list-markers: boxed).
+   * line (as base.css boxes them).
    */
 /* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
    * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text

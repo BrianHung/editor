@@ -2,7 +2,7 @@ import { Switch } from "@base-ui/react/switch";
 import { useCollaborators } from "@editor-components/collaboration/react";
 import { Compartment, type Content, type Extension, plugins, union } from "@editor-components/core";
 import { Editor, useCompartment } from "@editor-components/react";
-import { Plugin } from "prosemirror-state";
+import { type Command, Plugin } from "prosemirror-state";
 import { useMemo, useState } from "react";
 
 /** One person at one editor: their name and their cursor's color. */
@@ -22,6 +22,15 @@ export interface Pair {
   connect: () => Extension;
   content?: Content | undefined;
 }
+
+/**
+ * `command` as the editor's only undo (or redo): run, it applies whether or not there was anything to
+ * take back, so the key stops there rather than reaching another history further down.
+ */
+export const only =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    command(state, dispatch, view) || dispatch !== undefined;
 
 export const SEED = "<p>Two editors, one document: type in either. Turn one offline, edit both, and turn it back on.</p>";
 

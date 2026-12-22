@@ -96,3 +96,13 @@
     --notion-swatch-ring-red: light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24));
   }
 }
+
+@layer utilities {
+  /* The toolbar's color menu has 10px corners; its Turn into menu's rows, 6px. */
+  .style-notion .cn-notion-color-menu {
+    border-radius: 10px;
+  }
+  .style-notion .cn-notion-turn-into .cn-editor-menu-item {
+    border-radius: 6px;
+  }
+}

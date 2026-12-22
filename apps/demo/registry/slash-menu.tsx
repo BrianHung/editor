@@ -262,12 +262,12 @@ export function BlockRow({
         <span className="ml-auto flex flex-none items-center gap-2">
           {/* The Markdown shows unless a style hides it; the keys only where it shows shortcuts. */}
           {markdown && (
-            <kbd aria-hidden data-slot="slash-menu-markdown" className="font-sans text-xs text-muted-foreground block">
+            <kbd aria-hidden dir="ltr" data-slot="slash-menu-markdown" className="font-sans text-xs text-muted-foreground block">
               {markdown}
             </kbd>
           )}
           {shortcut && (
-            <kbd aria-hidden data-slot="slash-menu-shortcut" className="font-normal font-sans text-xs text-muted-foreground tracking-[0.1em] hidden">
+            <kbd aria-hidden dir="ltr" data-slot="slash-menu-shortcut" className="font-normal font-sans text-xs text-muted-foreground tracking-[0.1em] hidden">
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>
           )}

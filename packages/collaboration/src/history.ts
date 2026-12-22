@@ -13,6 +13,11 @@ const undone = Effect.define<true>({ name: "undone" });
  * (`isRemoteTransaction`) otherwise: another editor's undo on the same document is that editor's.
  * Asked as the transaction is dispatched, the moment the undo manager says it is undoing.
  *
+ * A transaction the binding drew is another peer's change, the document's first load, or its undo
+ * manager's own undo: none is an edit this editor's history (prosemirror-history) may take back, so
+ * each is kept out of it, as y-prosemirror and @automerge/prosemirror mark theirs and
+ * loro-prosemirror does not. Otherwise ⌘Z under that history would take back the shared document.
+ *
  * What a plugin appends to a transaction kept out of the history, or to one the binding drew, is
  * kept out too, as prosemirror-history reads it. The binding's undo manager reads each transaction
  * alone (y-prosemirror takes the last one's word for the whole write), so a block id given to a block
@@ -34,7 +39,11 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
   return union(
     Prec.highest(
       union(
-        dispatchFilter.of((tr, state) => (applied(tr) && undoing(state) ? Effect.add(tr, undone.of(true)) : tr)),
+        dispatchFilter.of((tr, state) => {
+          if (!applied(tr)) return tr;
+          skipHistory(tr);
+          return undoing(state) ? Effect.add(tr, undone.of(true)) : tr;
+        }),
         plugins.of(followsRoot),
       ),
     ),

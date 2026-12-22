@@ -30,6 +30,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
   return (
     <kbd
       aria-hidden
+      dir="ltr"
       data-slot="autocomplete-row-shortcut"
       className="ml-auto flex flex-none gap-0 font-normal font-sans text-xs text-muted-foreground tracking-[0.1em] hidden"
     >

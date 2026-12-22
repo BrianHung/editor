@@ -80,12 +80,12 @@ The node and mark view props (`NodeViewComponentProps`, `MarkViewComponentProps`
 
 ## Styling
 
-Every part reads the tokens in `tokens.css`, CSS variables named `--editor-*`, with defaults for light and dark. Set a token on the editor or any ancestor to restyle what is inside it:
+Every part reads shadcn/ui's variables for its colors and corners, and the editor's own sizes in `tokens.css`, CSS variables named `--editor-*`. Set either on the editor or any ancestor to restyle what is inside it:
 
 ```css
 .compact {
   --editor-font-size: 0.875rem;
-  --editor-menu-radius: 4px;
+  --radius: 4px;
   --editor-code-keyword: #7c3aed;
 }
 ```

@@ -224,7 +224,7 @@ test("the selection panel opens after the selection's end", async ({ page }) => 
     "Bold",
     "Italic",
     "Underline",
-    "Clear format",
+    "Clear formatting",
     "Link",
     "Strikethrough",
     "Code",
@@ -305,7 +305,7 @@ test.describe("motion", () => {
   });
 
   test("the handle hides while text is keyboard-selected", async ({ page }) => {
-    // the handle steps aside while text is selected with the keys, under the toolbar, whose Clear format is on, and comes back at a cursor
+    // the handle steps aside while text is selected with the keys, under the toolbar, whose Clear formatting is on, and comes back at a cursor
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     const blocks = text.locator(":scope > :not([data-node=title])");
     const handle = page.locator("[data-slot=block-handle]");
@@ -315,8 +315,8 @@ test.describe("motion", () => {
     for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
     const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
     await expect(bar).toBeVisible();
-    // Clear format is on with nothing to clear, as Notion's.
-    await expect(bar.getByRole("button", { name: "Clear format" })).not.toHaveAttribute("aria-disabled");
+    // Clear formatting is on with nothing to clear, as Notion's.
+    await expect(bar.getByRole("button", { name: "Clear formatting" })).not.toHaveAttribute("aria-disabled");
     await blocks.nth(0).hover({ position: { x: 4, y: 4 } });
     await expect(handle).toBeHidden();
     await page.keyboard.press("ArrowRight");
