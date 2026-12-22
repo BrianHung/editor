@@ -3,7 +3,7 @@ import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosem
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { measureCycle, transactionLog } from "./view";
+import { correctionsAfter, measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./input-rules";
 import { assertIn, schemaOf } from "./schema";
@@ -46,7 +46,8 @@ export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState)
  * Corrections that keep an invariant inside the transaction that would break it, as Wordgard's
  * `Correction`: each adds to `tr` the steps that restore it. They run on each of the editor's own
  * transactions as the view dispatches it, after the dispatch filters, so the fix is part of the
- * edit and undoes with it. A correction that only an edit needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own peer
+ * edit and undoes with it; a transaction applied without the view's dispatch (`state.apply`) is
+ * corrected by a transaction appended to it, in the same undo event. A correction that only an edit needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own peer
  * corrected, nor on an undo or redo, which goes back to a document already corrected.
  */
 export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
@@ -401,7 +402,8 @@ export function resolveExtension(
     applySwaps,
   );
   // First, so its state, which `facetValue` reads, is applied before the plugins that read it in theirs.
-  const out = firstOfEachKey([built.plugin, ...pluginList]);
+  const corrects = (groups.get(correction) ?? []).length > 0;
+  const out = firstOfEachKey([built.plugin, ...(corrects ? [correctionsAfter] : []), ...pluginList]);
   built.plugins = out;
   return { schema, plugins: out, components };
 }

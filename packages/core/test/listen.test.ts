@@ -263,4 +263,7 @@ test("a correction joins its edit and skips a peer's", () => {
   v.dispatch(Effect.add(v.state.tr.delete(8, 9), remoteEffect.of(true)));
   expect(v.state.doc.textContent).toBe("xhelloo");
   expect(heard).toEqual([1, 1, 1]);
+  // Applied without the view's dispatch, as a test or a server does: corrected all the same.
+  const applied = v.state.apply(v.state.tr.insertText("y", 1));
+  expect(applied.doc.textContent).toBe("yxhelloo!");
 });

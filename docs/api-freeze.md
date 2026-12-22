@@ -1046,3 +1046,19 @@ members; import the root's under another name (`table as tables`), as before.
 | mentions/dates | `datePickerOf`, `dateValueOf`, `mentionLocaleOf` | `dateMentions.pickerOf`, `dateMentions.dateOf`, `dateMentions.localeOf` | Members of `dateMentions`: one import, and autocompletion lists what the feature does. |
 | emoji | `insertEmoji` | `emoji.insert` | Members of `emoji`: one import, and autocompletion lists what the feature does. |
 | toolbar | `closeBubbleMenu`, `focusToolbar`, `toolbarFocusRequested` | `bubbleMenu.close`, `bubbleMenu.focus`, `bubbleMenu.focusRequested` | Members of `bubbleMenu`: one import, and autocompletion lists what the feature does. |
+
+### Marijn round 3: primitives, names and corrections (audit rubric 3)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `compartment.reconfigure(extension): Command` | `compartment.reconfigure(extension): Effect<unknown>`; dispatch it with `Effect.add(tr, …)` in any transaction | CodeMirror's `compartment.reconfigure` is an effect, so it rides in a transaction that edits too. In a state without the compartment it does nothing, as CodeMirror's. |
+| core | `Facet.define(spec?)`, `name` optional (`facet${n}`) | `Facet.define(spec)`, `name` required | Every facet names its inputs in errors and `toString` (naming.md R11). |
+| core | `ViewPlugin.define(create)` | `ViewPlugin.define(name, create)` | Named as every other primitive is; `toString` shows it. |
+| core | `command.handler(h)`, `command.keyHandler(h)` | `command.handlers.of(h)`, `command.keyHandlers.of(h)` | One way into a facet. |
+| core | `EffectSpec`, `EffectType`, `FacetConfig` declared top-level beside the namespace aliases | `Effect.Spec`, `Effect.Type`, `Facet.Spec` declared in the namespaces | Spec types live under their primitive (C6, R8). |
+| core | `htmlOf`, `textOf`, `HTMLOptions` from the root | from `@editor-components/core/serialize` | Writing a document out is its own module, with the DOM-less document it writes HTML through; the root keeps state and content in. |
+| core | corrections ran only in a view's dispatch | also on `state.apply(tr)`: a transaction built without the dispatch is corrected by one appended to it, in the same undo event | A test, a server or a headless transform can't break an invariant the editor keeps (C1). |
+| core/internal | `remoteTransactions`, `historyTransactions` | `remoteTransaction`, `historyTransaction` | A facet is named for one of its inputs. |
+| review | `suggestionIds` | `suggestionId` | Same. |
+| autocomplete | `completionSource`'s name `"completionSources"` | `"completionSource"` | The name is the facet's own. So are `sendRule`, `embedProvider`, `pasteLinkChoice` and `blockType`. |
+| extensions/block-types | `blockType.of({ isActive })` | `blockType.of({ active })` | As naming.md says: a field is named for what it is, the predicate prefix is for functions. |

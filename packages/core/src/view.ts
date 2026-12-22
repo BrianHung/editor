@@ -1,9 +1,9 @@
-import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
-import { correction, dispatchFilter, settle } from "./config";
-import { type Effect, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
+import { correction as correctionFacet, dispatchFilter, settle } from "./config";
+import { Effect, effectsIn, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -334,6 +334,15 @@ export function addTransactionListener(view: EditorView, listener: TransactionLi
   };
 }
 
+/** Marks a transaction whose corrections ran as it was built, so `correctionsAfter` leaves it alone. */
+const correctedKey = new PluginKey<true>("corrected");
+
+/** Run `state`'s corrections on `tr`, when it is an edit of the editor's own, and mark it corrected. */
+function correct(tr: Transaction, state: EditorState): Transaction {
+  if (!isRemoteTransaction(tr, state) && !isUndoRedo(tr, state)) for (const correction of facetValue(state, correctionFacet)) correction(tr, state);
+  return tr.setMeta(correctedKey, true);
+}
+
 /**
  * `tr` through each dispatch filter, highest priority first, then each correction when it is an
  * edit of the editor's own; null when a filter drops it.
@@ -344,9 +353,35 @@ export function filterDispatch(state: EditorState, tr: Transaction): Transaction
     next = filter(next, state);
     if (!next) return null;
   }
-  if (!isRemoteTransaction(next, state) && !isUndoRedo(next, state)) for (const correct of facetValue(state, correction)) correct(next, state);
-  return next;
+  return correct(next, state);
 }
+
+/**
+ * The corrections of a transaction applied without a view's dispatch (`state.apply` in a test, a
+ * server's transform), so no state breaks an invariant however it was made. ProseMirror can't add
+ * steps to a transaction as it applies, so the transaction is built again from the state before it,
+ * corrected, and the steps the corrections add follow it as one appended transaction, in the same
+ * undo event. It comes right after the configuration's own plugin, so it is the first to see a
+ * transaction, before any other plugin appends one.
+ */
+export const correctionsAfter = new Plugin({
+  appendTransaction(trs, oldState, newState) {
+    const [tr] = trs;
+    if (trs.length !== 1 || !tr || tr.getMeta(correctedKey) || tr.getMeta("appendedTransaction")) return null;
+    if (!facetValue(oldState, correctionFacet).length) return null;
+    const again = oldState.tr;
+    for (const step of tr.steps) again.step(step);
+    if (tr.selectionSet) again.setSelection(Selection.fromJSON(again.doc, tr.selection.toJSON()));
+    const effects = effectsIn(tr);
+    if (effects.length) Effect.add(again, ...effects);
+    if (isRemoteTransaction(tr, oldState) || isUndoRedo(tr, oldState)) return null;
+    for (const correction of facetValue(oldState, correctionFacet)) correction(again, oldState);
+    if (again.steps.length === tr.steps.length) return null;
+    const out = newState.tr.setMeta(correctedKey, true);
+    for (const step of again.steps.slice(tr.steps.length)) out.step(step);
+    return out;
+  },
+});
 
 /** A view's `dispatchTransaction`: filter the transaction, apply it, record it for the listeners, show it. */
 export function dispatchTransaction(this: EditorView, tr: Transaction): void {
