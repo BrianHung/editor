@@ -1,6 +1,6 @@
 import { dispatchFilter, mode, plugins, redo, undo, union, type Extension } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { historyTransactions, imeCompositionOf, skipHistory, skipsHistory, sameFor } from "@editor-components/core/internal";
+import { historyTransaction, imeCompositionOf, skipHistory, skipsHistory, sameFor } from "@editor-components/core/internal";
 
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -133,9 +133,9 @@ const historyParts = sameFor(
   ): Extension =>
     union(
       plugins.of(pmHistory({ depth, newGroupDelay })),
-      historyTransactions.of(isHistoryTransaction),
-      undo.handler((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
-      redo.handler((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
+      historyTransaction.of(isHistoryTransaction),
+      undo.handlers.of((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
+      redo.handlers.of((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
       group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay, !neverJoins.has(group)),
     ),
 );

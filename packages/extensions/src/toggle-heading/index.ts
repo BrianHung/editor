@@ -145,7 +145,7 @@ export function collapsibleHeading(): Extension {
   return (made ??= union(
     nodeSpecs.of(toggleHeadingSpecs),
     folding,
-    deleteBackward.handler(backspaceToHeading),
+    deleteBackward.handlers.of(backspaceToHeading),
     inputRule.of(
       () =>
         new InputRule(/^>\s$/, (state, _match, start, end) => {
@@ -166,7 +166,7 @@ export function collapsibleHeading(): Extension {
         markdown: `${"#".repeat(level)} >`,
         node: "toggle_heading",
         turnInto: turnInto(setToggleHeading({ level }), { into: "toggle_heading", children: true }),
-        isActive: (state) => isToggleHeading(state, level),
+        active: (state) => isToggleHeading(state, level),
       }),
     ),
     collapsibleHeading.markdown,

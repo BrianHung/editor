@@ -21,6 +21,7 @@ function syncSelection(view: EditorView): void {
     anchor = view.posAtDOM(dom.anchorNode, dom.anchorOffset);
     head = view.posAtDOM(dom.focusNode, dom.focusOffset);
   } catch {
+    // posAtDOM throws on a node the view is drawing but hasn't mapped yet (a node view's own DOM): leave the selection.
     return;
   }
   const { doc, selection } = view.state;

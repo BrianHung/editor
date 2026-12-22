@@ -1,4 +1,5 @@
-import { htmlOf, nodeSpecs, union } from "@editor-components/core";
+import { nodeSpecs, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";

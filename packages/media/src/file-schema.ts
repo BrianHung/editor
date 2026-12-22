@@ -27,12 +27,16 @@ export interface FileAttrs {
 
 /** The name a link gives a file: the last part of its path, decoded, or the host. */
 export function fileNameOf(url: string): string {
+  const text = url.trim();
+  if (!URL.canParse(text)) return text;
+  const { pathname, hostname } = new URL(text);
+  const last = pathname.split("/").filter(Boolean).pop();
+  if (!last) return hostname;
   try {
-    const { pathname, hostname } = new URL(url.trim());
-    const last = pathname.split("/").filter(Boolean).pop();
-    return last ? decodeURIComponent(last) : hostname;
+    return decodeURIComponent(last);
   } catch {
-    return url.trim();
+    // A malformed escape (`%E0%A4`) can't be decoded: the name as the link writes it.
+    return last;
   }
 }
 

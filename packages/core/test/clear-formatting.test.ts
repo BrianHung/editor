@@ -2,7 +2,8 @@ import { TextSelection } from "prosemirror-state";
 import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { clearFormatting, createState, htmlOf, markSpecs, nodeSpecs, union } from "../src";
+import { clearFormatting, createState, markSpecs, nodeSpecs, union } from "../src";
+import { htmlOf } from "../src/serialize";
 
 const extension = union(
   nodeSpecs.of({

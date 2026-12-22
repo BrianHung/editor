@@ -6,6 +6,7 @@ import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { attachText } from "../src/commands";
 import { TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
 import { type ComposerConfig, composerConfig, type ComposerHandlers, composerOf, type ComposerOptions, composer, type SentMessage } from "../src";
@@ -44,6 +45,8 @@ const settings = Compartment.define();
 let shown: ComposerConfig = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
 const configure = (config: ComposerConfig) => settings.reconfigure(composerConfig.of((shown = { ...shown, ...config })));
+/** Dispatch `effect` in a transaction of its own. */
+const swap = (view: EditorView, effect: Effect<unknown>) => view.dispatch(Effect.add(view.state.tr, effect));
 
 /** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
@@ -452,7 +455,7 @@ test("recallOnArrows yields ↑ to the tray and to editing", async () => {
   run(composer.addAttachments([file("a.txt")]));
   expect(press("ArrowUp")).toBe(true);
   expect(view.state.doc.textContent).toBe("");
-  run(configure({ editing: true }));
+  swap(view, configure({ editing: true }));
   run(composer.removeAttachment(composer.attachmentsOf(view.state)[0]?.id ?? ""));
   expect(press("ArrowUp")).toBe(false);
 });
@@ -518,19 +521,17 @@ test("the box reads its callbacks when it needs them", async () => {
 
 test("a swapped composerConfig updates mode and placeholder live", () => {
   // composerConfig swapped in a compartment sets the edit mode and the placeholder, live, and neither is an edit
-  const { view, run } = box();
+  const { view } = box();
   const placeholder = () => view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder") ?? null;
   expect(placeholder()).toBeNull();
   const general = composerConfig.of({ placeholder: "Message #general" });
-  expect(run(settings.reconfigure(general))).toBe(true);
+  swap(view, settings.reconfigure(general));
   expect(placeholder()).toBe("Message #general");
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
-  // The same again changes nothing, so it doesn't apply.
-  expect(settings.reconfigure(general)(view.state)).toBe(false);
   shown = { placeholder: "Message #general" };
-  run(configure({ editing: true }));
+  swap(view, configure({ editing: true }));
   expect(composerOf(view.state)).toMatchObject({ editing: true, placeholder: "Message #general" });
-  run(configure({ placeholder: null }));
+  swap(view, configure({ placeholder: null }));
   expect(placeholder()).toBeNull();
   // Not an undo step: undo has nothing to take back.
   expect(undo(view.state)).toBe(false);
@@ -604,7 +605,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   const onStop = vi.fn();
   const { view, run, type, press } = box({ onSend, onStop });
   expect(run(composer.stopReply)).toBe(false);
-  run(configure({ streaming: true }));
+  swap(view, configure({ streaming: true }));
   expect(composerOf(view.state)?.streaming).toBe(true);
   type("next");
   expect(composer.canSend(view.state)).toBe(false);
@@ -619,7 +620,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   expect(press("Escape")).toBe(true);
   await settle();
   expect(onStop).toHaveBeenCalledTimes(2);
-  run(configure({ streaming: false }));
+  swap(view, configure({ streaming: false }));
   expect(composer.canSend(view.state)).toBe(true);
   expect(press("Escape")).toBe(false);
 });
@@ -628,7 +629,7 @@ test("composer.cancelEdit runs onCancel only while editing", async () => {
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });
   expect(composer.cancelEdit(view.state, undefined, view)).toBe(false);
-  run(configure({ editing: true }));
+  swap(view, configure({ editing: true }));
   expect(run(composer.cancelEdit)).toBe(true);
   await settle();
   expect(onCancel).toHaveBeenCalledTimes(1);
@@ -637,8 +638,8 @@ test("composer.cancelEdit runs onCancel only while editing", async () => {
 test("composer.cancelEdit runs onCancel once, never on a dry run", () => {
   // each composer.cancelEdit runs onCancel once, when the view is shown several states at once, and a dry run never
   const onCancel = vi.fn();
-  const { view, run } = box({ onCancel });
-  run(configure({ editing: true }));
+  const { view } = box({ onCancel });
+  swap(view, configure({ editing: true }));
   let state = view.state;
   expect(composer.cancelEdit(state, undefined, view)).toBe(true);
   // Two Escapes before the view is drawn again, as React draws only the newest state.

@@ -1,4 +1,5 @@
-import { Compartment, Effect, Facet, facetValue, type Filled, textOf, mode } from "@editor-components/core";
+import { Compartment, Effect, Facet, facetValue, type Filled, mode } from "@editor-components/core";
+import { textOf } from "@editor-components/core/serialize";
 import { skipHistory } from "@editor-components/core/internal";
 
 import type { Node } from "prosemirror-model";
@@ -45,7 +46,7 @@ export const recalling = Effect.define<number | null>({ name: "recalling" });
  * Rules that hold a message back, each giving the reason it can't go or null; the first reason, in
  * priority order, wins: `sendRules.of((state) => (tooLong(state) ? "Too long" : null))`.
  */
-export const sendRule = Facet.define<SendRule>({ name: "sendRules" });
+export const sendRule = Facet.define<SendRule>({ name: "sendRule" });
 
 const first = <T>(higher: T): T => higher;
 
@@ -53,7 +54,7 @@ const first = <T>(higher: T): T => higher;
  * What the app shows the box as: whether it edits a message already sent, its placeholder, and
  * whether a reply is streaming. Each field is the first (highest) input's that sets it. Give the
  * values to `composer`, or hold them in a compartment of your own to change them while the
- * editor runs: `settings.reconfigure(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`,
+ * editor runs: `view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
 export const composerConfig = Facet.define<ComposerConfig, Filled<ComposerConfig>>({

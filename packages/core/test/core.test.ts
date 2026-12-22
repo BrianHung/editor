@@ -14,7 +14,6 @@ import {
   Effect,
   type Extension,
   facetValue,
-  textOf,
   inputRule,
   isActive,
   keymap,
@@ -28,8 +27,9 @@ import {
   toggleMark,
   union,
 } from "../src";
+import { textOf } from "../src/serialize";
 import { filterDispatch, isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
-import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
+import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransaction, textSlice } from "../src/internal";
 
 import { mapEffects } from "../src/transaction";
 
@@ -281,12 +281,12 @@ test("rebaseTransaction moves steps and effects, keeps meta", () => {
 });
 
 test("isRemoteTransaction reads effects and binding marks", () => {
-  // isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history
+  // isRemoteTransaction: the remote effect, a binding's own mark through remoteTransaction, and not a local edit kept out of history
   const sync = new PluginKey("sync");
   const state = createState(
     union(
       basics(),
-      remoteTransactions.of((tr) => tr.getMeta(sync)?.origin === "peer"),
+      remoteTransaction.of((tr) => tr.getMeta(sync)?.origin === "peer"),
     ),
   );
   const tr = () => state.tr.insertText("x", 1);

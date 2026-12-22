@@ -1,6 +1,6 @@
 import { createState, parseContent, plugins, union } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core/binding";
-import { remoteTransactions } from "@editor-components/core/internal";
+import { remoteTransaction } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { commentsOf, comments } from "@editor-components/comments";
@@ -29,7 +29,7 @@ async function peers(content: string) {
       comments(),
       plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       plugins.of(yUndoPlugin()),
-      remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+      remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       yjsPositions(),
     );
   const seed = createState(basicSetup(), { content });

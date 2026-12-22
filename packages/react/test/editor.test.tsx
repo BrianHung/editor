@@ -313,7 +313,7 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
 });
 
 const mode = Compartment.define();
-const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
   useCompartment(

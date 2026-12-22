@@ -188,7 +188,7 @@ let made: Extension | undefined;
 export function checklist(): Extension {
   return (made ??= union(
     nodeSpecs.of(checklistSpecs),
-    enter.handler(continueTodo),
+    enter.handlers.of(continueTodo),
     toggleChecked.keymap,
     todoShortcuts,
     inputRule.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
@@ -199,7 +199,7 @@ export function checklist(): Extension {
       group: "list",
       node: "checklist_item",
       turnInto: turnInto(setChecklist),
-      isActive: (state) => isActive(state, "checklist_item"),
+      active: (state) => isActive(state, "checklist_item"),
     }),
     checklist.markdown,
   ));

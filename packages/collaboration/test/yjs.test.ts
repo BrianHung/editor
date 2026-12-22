@@ -1,6 +1,6 @@
 import { createState, parseContent, plugins, union } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core/binding";
-import { remoteTransactions } from "@editor-components/core/internal";
+import { remoteTransaction } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection } from "@editor-components/block-selection";
@@ -28,7 +28,7 @@ async function peers(content: string) {
       basicSetup(),
       blockSelection({ marquee: false }),
       plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
-      remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+      remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       collaborationCursors(),
     );
   const seed = createState(basicSetup(), { content });

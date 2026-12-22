@@ -8,23 +8,8 @@ import { NodeSelection, TextSelection, type Transaction } from "prosemirror-stat
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import {
-  Command,
-  createState,
-  Effect,
-  htmlOf,
-  textOf,
-  isActive,
-  keymap,
-  markSpecs,
-  mode,
-  nodeSpecs,
-  onEffect,
-  plugins,
-  setContent,
-  toggleMark,
-  union,
-} from "../src";
+import { Command, createState, Effect, isActive, keymap, markSpecs, mode, nodeSpecs, onEffect, plugins, setContent, toggleMark, union } from "../src";
+import { htmlOf, textOf } from "../src/serialize";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { isAllowedDocChange } from "../src/transaction";
 

@@ -62,4 +62,4 @@ export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(
 
 export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
-export const continueListOnSend = (): Extension => union(sendMessage.keyHandler(list.continueOrLeave), newLine.handler(list.continueOrLeave));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandlers.of(list.continueOrLeave), newLine.handlers.of(list.continueOrLeave));

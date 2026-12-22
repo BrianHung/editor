@@ -85,7 +85,7 @@ describe("keymaps", () => {
     expect(Command.keysOf(state(union()), find)).toEqual([]);
     expect(Command.keysOf(state(find.keymap), find)).toEqual(["Mod-f", "F3"]);
     // A handler binds the defaults too.
-    expect(Command.keysOf(state(find.handler(named("other"))), find)).toEqual(["Mod-f", "F3"]);
+    expect(Command.keysOf(state(find.handlers.of(named("other"))), find)).toEqual(["Mod-f", "F3"]);
     expect(Command.keysOf(state(union(find.keymap, find.keys(["Mod-Shift-f"]))), find)).toEqual(["Mod-Shift-f"]);
     expect(Command.keysOf(state(union(find.keymap, find.keys([]))), find)).toEqual([]);
   });
@@ -102,7 +102,7 @@ describe("keymaps", () => {
   test("a key handler runs only for the command's keys", () => {
     // a key handler runs for the command's keys only: pressed, before its handlers; run another way, never
     const send = Command.define({ name: "send", keys: ["Enter"], fallback: named("send") });
-    const press = keys(union(send.keyHandler(named("continueList")), send.handler(named("guard", false))));
+    const press = keys(union(send.keyHandlers.of(named("continueList")), send.handlers.of(named("guard", false))));
     expect(press("Enter")).toBe("continueList");
     // Run as a button runs it, the key handler isn't asked: the command's handlers and fallback are.
     ran = null;
@@ -111,6 +111,6 @@ describe("keymaps", () => {
     expect(ran).toBe("send");
     view?.destroy();
     // A key handler that doesn't apply passes the key on to the command.
-    expect(keys(send.keyHandler(named("continueList", false)))("Enter")).toBe("send");
+    expect(keys(send.keyHandlers.of(named("continueList", false)))("Enter")).toBe("send");
   });
 });

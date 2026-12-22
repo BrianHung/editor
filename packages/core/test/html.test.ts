@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { createState, htmlOf, markSpecs, nodeSpecs, union } from "../src";
+import { createState, markSpecs, nodeSpecs, union } from "../src";
+import { htmlOf } from "../src/serialize";
 
 describe("getHTML without a DOM", () => {
   test("writes escaped HTML from the specs", () => {

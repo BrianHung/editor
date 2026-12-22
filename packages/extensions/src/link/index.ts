@@ -134,7 +134,7 @@ class Press implements PluginView {
   }
 }
 
-const presses = ViewPlugin.define((view) => new Press(view));
+const presses = ViewPlugin.define("linkPresses", (view) => new Press(view));
 
 /**
  * Where the text can't be edited (the `"comment"` and `"view"` modes), a click on a link opens it in

@@ -9,7 +9,7 @@ import { Editor, useCompartment } from "../src";
 
 afterEach(cleanup);
 
-const label = Facet.define<string, string>({ combine: (values) => values[0] ?? "none" });
+const label = Facet.define<string, string>({ name: "label", combine: (values) => values[0] ?? "none" });
 const slot = Compartment.define("label");
 const extension = union(basicSetup(), slot.of(label.of("tree")));
 

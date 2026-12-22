@@ -534,7 +534,7 @@ test("a submenu closes with its list when sources change", async () => {
   await settle();
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
-  more.reconfigure(completionSource.of(() => null))(view.state, view.dispatch);
+  view.dispatch(Effect.add(view.state.tr, more.reconfigure(completionSource.of(() => null))));
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
@@ -551,12 +551,12 @@ test("sources are matched by identity", async () => {
   type("/");
   await settle();
   // Configured again with the same source: the list stays.
-  swapped.reconfigure(completionSource.of(source))(view.state, view.dispatch);
+  view.dispatch(Effect.add(view.state.tr, swapped.reconfigure(completionSource.of(source))));
   expect(labels(view.state)).toEqual(["Model"]);
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
   // Another source in its place, the count the same.
-  swapped.reconfigure(completionSource.of(() => null))(view.state, view.dispatch);
+  view.dispatch(Effect.add(view.state.tr, swapped.reconfigure(completionSource.of(() => null))));
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
@@ -568,12 +568,17 @@ test("a moved source's answer lands where it now is", async () => {
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
-  slot.reconfigure(
-    union(
-      completionSource.of(() => null),
-      completionSource.of(people.source),
+  view.dispatch(
+    Effect.add(
+      view.state.tr,
+      slot.reconfigure(
+        union(
+          completionSource.of(() => null),
+          completionSource.of(people.source),
+        ),
+      ),
     ),
-  )(view.state, view.dispatch);
+  );
   people.answer(0, ["Ada"]);
   await settle();
   expect(labels(view.state)).toEqual(["Ada"]);
@@ -588,15 +593,20 @@ test("a source is asked from the state's own list", async () => {
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   // Reconfigured before the view asks for what was typed: only the source that was there is asked.
-  slot.reconfigure(
-    union(
-      completionSource.of(() => {
-        other++;
-        return null;
-      }),
-      completionSource.of(people.source),
+  view.dispatch(
+    Effect.add(
+      view.state.tr,
+      slot.reconfigure(
+        union(
+          completionSource.of(() => {
+            other++;
+            return null;
+          }),
+          completionSource.of(people.source),
+        ),
+      ),
     ),
-  )(view.state, view.dispatch);
+  );
   await settle();
   expect(other).toBe(0);
   expect(people.asked).toEqual([""]);

@@ -1,4 +1,5 @@
-import { textOf, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { textOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";

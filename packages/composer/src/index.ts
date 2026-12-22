@@ -128,7 +128,7 @@ composer.editLastOnArrowUp = editLastOnArrowUp;
 /**
  * In a list, the keys that send and start a line both start the next item, and on an empty item
  * leave the whole list; out of a list, they send and start a line as ever. The Send button still
- * sends: it is the send key's only (`composer.send.keyHandler`).
+ * sends: it is the send key's only (`composer.send.keyHandlers`).
  */
 composer.continueListOnSend = continueListOnSend;
 /**

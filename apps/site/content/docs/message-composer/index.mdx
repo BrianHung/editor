@@ -378,7 +378,7 @@ const extension = union(composer(), composer.sendRule.of((state) => (state.doc.t
 
 A rule only answers: whatever asks whether the box can send (`composer.canSend`, the Send button drawing itself) asks it, often, and nothing sends; `onRefused` is called once, when a send is refused. It is ProseMirror's rule that a command called without `dispatch` only answers, made into the API, so a toast can't show on a dry run. While a rule refuses, `composer.canSend` is false, `useComposer().refusal` has the reason for a hint by the box, and the box and Send have `data-refused`; Send stays enabled, so pressing it says why.
 
-What a key means besides sending is a key handler, `composer.send.keyHandler(fn)`, which the button never runs: with `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
+What a key means besides sending is a key handler, `composer.send.keyHandlers.of(fn)`, which the button never runs: with `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
 ### In an editor of yours
 
@@ -405,7 +405,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and reconfigure it (`settings.reconfigure(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit.
+Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and reconfigure it (`view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`), which is not an edit.
 
 ### Layouts from state
 

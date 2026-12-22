@@ -275,7 +275,7 @@ const colorParts = sameFor(
   (resolve: ColorResolver, paste: PastedColor, highlight: string): Extension =>
     union(
       markSpecs.of({ color: colorSpec(resolve, paste, highlight) }),
-      toggleHighlight.handler(toggleBackground(highlight)),
+      toggleHighlight.handlers.of(toggleBackground(highlight)),
       plugins.of(recentColors),
       color.markdown({ highlight }),
     ),

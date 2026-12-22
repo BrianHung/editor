@@ -131,7 +131,7 @@ A name fades a few seconds after its person stops moving or typing (`idleAfter`,
 
 ## Plugins that write
 
-A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` tells them apart. Each binding's sync feature tells it which those are: `yjsSync`, `loroSync` and `automergeSync`. A binding of your own that dispatches another peer's edits adds the `remoteEffect` effect to them (`Effect.add(tr, remoteEffect.of(true))`), or is recognised by its own plugin key through the `remoteTransactions` facet.
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` tells them apart. Each binding's sync feature tells it which those are: `yjsSync`, `loroSync` and `automergeSync`. A binding of your own that dispatches another peer's edits adds the `remoteEffect` effect to them (`Effect.add(tr, remoteEffect.of(true))`), or is recognised by its own plugin key through the `remoteTransaction` facet.
 
 ## Turning it on and off
 

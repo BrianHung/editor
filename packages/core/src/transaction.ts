@@ -3,20 +3,12 @@ import { type Mappable, Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
 import { Facet, facetValue } from "./facet";
 
-/** What `Effect.define` makes an effect type from. */
-export interface EffectSpec<T> {
-  /** The type's name, for debugging: `toString` and error messages show it. */
-  name: string;
-  /** How a value moves through a change: undefined when the change deletes it. Without it, values are kept as they are. */
-  map?(value: T, mapping: Mappable): T | undefined;
-}
-
-/** A type of state effect, made with `Effect.define`. */
-export class EffectType<T> {
+/** A type of state effect, made with `Effect.define`: `Effect.Type`. */
+class EffectType<T> {
   /** @internal */
   constructor(
     /** @internal */
-    readonly spec: EffectSpec<T>,
+    readonly spec: Effect.Spec<T>,
   ) {}
 
   /** An effect of this type holding `value`. */
@@ -68,7 +60,12 @@ export class Effect<T> {
 
 export declare namespace Effect {
   /** What `Effect.define` makes an effect type from. */
-  type Spec<T> = EffectSpec<T>;
+  interface Spec<T> {
+    /** The type's name, for debugging: `toString` and error messages show it. */
+    name: string;
+    /** How a value moves through a change: undefined when the change deletes it. Without it, values are kept as they are. */
+    map?(value: T, mapping: Mappable): T | undefined;
+  }
   /** A type of state effect, made with `Effect.define`. */
   type Type<T> = EffectType<T>;
 }
@@ -91,7 +88,7 @@ export function effectsIn(tr: Transaction): readonly Effect<unknown>[] {
 }
 
 /** The values of `tr`'s effects of `type`, in order. */
-export function effectValues<T>(tr: Transaction, type: EffectType<T>): T[] {
+export function effectValues<T>(tr: Transaction, type: Effect.Type<T>): T[] {
   const values: T[] = [];
   for (const effect of effectsIn(tr)) if (effect.is(type)) values.push(effect.value);
   return values;
@@ -220,12 +217,12 @@ export function sequence(...commands: Command[]): Command {
 export const remoteEffect = Effect.define<true>({ name: "remoteEffect" });
 
 /** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
-export const remoteTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransactions" });
+export const remoteTransaction = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransaction" });
 
 /** Whether `tr` brings in another peer's edit. `state` is any state of the editor. */
 export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
   if (effectValues(tr, remoteEffect).length) return true;
-  for (const recognise of facetValue(state, remoteTransactions)) if (recognise(tr)) return true;
+  for (const recognise of facetValue(state, remoteTransaction)) if (recognise(tr)) return true;
   return false;
 }
 
@@ -267,15 +264,15 @@ export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: nu
  * Tests that tell undo and redo apart from other edits: the history's (`history` adds
  * it) and a collaboration binding's own undo manager's (`yjsSync`, `loroSync`).
  */
-export const historyTransactions = Facet.define<(tr: Transaction) => boolean>({ name: "historyTransactions" });
+export const historyTransaction = Facet.define<(tr: Transaction) => boolean>({ name: "historyTransaction" });
 
 /**
  * Whether `tr` undoes or redoes an edit made in this editor, by any history it has
- * (`historyTransactions`). Such a transaction is this editor's own, never another peer's, even
+ * (`historyTransaction`). Such a transaction is this editor's own, never another peer's, even
  * when a binding applies it as it applies a peer's change. `state` is any state of the editor.
  */
 export function isUndoRedo(tr: Transaction, state: EditorState): boolean {
-  for (const recognise of facetValue(state, historyTransactions)) if (recognise(tr)) return true;
+  for (const recognise of facetValue(state, historyTransaction)) if (recognise(tr)) return true;
   return false;
 }
 

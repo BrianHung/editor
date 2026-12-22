@@ -4,8 +4,8 @@
 export { effectsIn } from "./transaction";
 export { isDirectEdit } from "./transaction";
 export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
-export { historyTransactions, imeCompositionOf, isUndoRedo, skipHistory, skipsHistory } from "./transaction";
-export { type KeptPosition, keptPositions, positionFinderOf, positionFinder, remoteEffect, remoteTransactions } from "./transaction";
+export { historyTransaction, imeCompositionOf, isUndoRedo, skipHistory, skipsHistory } from "./transaction";
+export { type KeptPosition, keptPositions, positionFinderOf, positionFinder, remoteEffect, remoteTransaction } from "./transaction";
 export { isComposing, isComposingKey, isDOMElement, isDOMNode, watchCompositions } from "./dom";
 export { addAttrs, sameFor } from "./schema";
 export { isInCode, leafText, pasteOneLine, randomId, textSlice } from "./content";

@@ -222,14 +222,10 @@ export declare namespace Command {
   export interface Named extends PMCommand {
     /** Its name, for debugging. */
     readonly name: string;
-    /** The handlers, highest precedence first. */
+    /** The handlers, highest precedence first: `command.handlers.of(handler)` adds one, a command that acts only when given `dispatch`. */
     readonly handlers: Facet<PMCommand>;
-    /** An extension that adds a handler, a command that acts only when given `dispatch`. */
-    handler(handler: PMCommand): Extension;
-    /** The key handlers, highest precedence first. */
+    /** The handlers asked only when one of the command's keys is pressed, highest precedence first. */
     readonly keyHandlers: Facet<PMCommand>;
-    /** An extension that adds a handler asked only when one of the command's keys is pressed. */
-    keyHandler(handler: PMCommand): Extension;
     /** The extension binding the command's keys at its precedence. A handler adds it when the command has default keys. */
     readonly keymap: Extension;
     /** An extension binding the command to `keys` in place of its defaults. The highest `keys` wins. */
@@ -277,9 +273,7 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Options)
   Object.defineProperty(command, "name", { value: name });
   return Object.assign(command, {
     handlers,
-    handler: (handler: PMCommand) => handlers.of(handler),
     keyHandlers,
-    keyHandler: (handler: PMCommand) => keyHandlers.of(handler),
     keymap,
     keys: (to: readonly string[]) => union(bound.of(to), keymap),
   });

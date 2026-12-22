@@ -36,7 +36,7 @@ export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
     // Above doc(): the first definition of a name wins.
     Prec.high(nodeSpecs.of(titledDocSpecs)),
     nodeSpecs.of(titleSpecs),
-    Prec.high(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1)))),
+    Prec.high(union(deleteBackward.handlers.of(joinTitle(-1)), deleteForward.handlers.of(joinTitle(1)))),
     plugins.of(
       new Plugin({
         props: {

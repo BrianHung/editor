@@ -1,4 +1,5 @@
-import { createState, facetValue, htmlOf, mode, parseContent, setMode, union } from "@editor-components/core";
+import { createState, facetValue, mode, parseContent, setMode, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { resolveExtension } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { link } from "@editor-components/extensions/link";

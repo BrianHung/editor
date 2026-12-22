@@ -41,6 +41,11 @@
       "types": "./dist/internal.d.ts",
       "default": "./dist/internal.js"
     },
+    "./serialize": {
+      "@editor-components/source": "./src/serialize.ts",
+      "types": "./dist/serialize.d.ts",
+      "default": "./dist/serialize.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

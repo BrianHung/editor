@@ -154,7 +154,7 @@ test("a reconfigured view hears each transaction once", () => {
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  slot.reconfigure(plugins.of(new Plugin({})))(pingedState, (tr) => v.updateState(settle(applyLogged(v, pingedState, tr))));
+  v.updateState(settle(applyLogged(v, pingedState, Effect.add(pingedState.tr, slot.reconfigure(plugins.of(new Plugin({})))))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });

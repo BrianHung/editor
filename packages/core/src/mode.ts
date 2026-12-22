@@ -2,7 +2,7 @@ import { type Command, type EditorState, Plugin, type Transaction } from "prosem
 import { dispatchFilter, plugins } from "./config";
 import { Compartment } from "./config";
 import { Facet, type Extension, facetValue, Prec, union } from "./facet";
-import { isUndoRedo } from "./transaction";
+import { Effect, isUndoRedo, skipHistory } from "./transaction";
 import { allowDocChange, bookkeeping, directEdit, isAllowedDocChange, isRemoteTransaction } from "./transaction";
 
 /**
@@ -71,8 +71,11 @@ export function mode({ mode: editorMode = "edit" }: ModeOptions = {}): Extension
 /** Switch to another mode, in a transaction that isn't an edit. Fails when the editor is in `mode`, or has no `mode`. */
 export const setMode =
   (mode: EditorMode): Command =>
-  (state, dispatch) =>
-    modeOf(state) !== mode && modeCompartment.reconfigure(modeFacet.of(mode))(state, dispatch);
+  (state, dispatch) => {
+    if (modeOf(state) === mode || !modeCompartment.get(state)) return false;
+    dispatch?.(skipHistory(Effect.add(state.tr, modeCompartment.reconfigure(modeFacet.of(mode)))));
+    return true;
+  };
 
 /** The mode of `state`: `"edit"` unless `mode` says otherwise. */
 export function modeOf(state: EditorState): EditorMode {

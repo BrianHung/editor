@@ -1,4 +1,5 @@
-import { createState, Effect, htmlOf, textOf, union } from "@editor-components/core";
+import { createState, Effect, union } from "@editor-components/core";
+import { htmlOf, textOf } from "@editor-components/core/serialize";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";

@@ -16,5 +16,5 @@ export const textBlockType: BlockType = {
   icon: "text",
   node: "paragraph",
   turnInto: turnInto(setBlockTypeKeepingAttrs("paragraph")),
-  isActive: (state) => isActive(state, "paragraph"),
+  active: (state) => isActive(state, "paragraph"),
 };

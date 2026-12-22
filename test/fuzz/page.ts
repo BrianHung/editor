@@ -1,5 +1,6 @@
 import { commentsOf, comments } from "@editor-components/comments";
-import { Compartment, htmlOf, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { Compartment, mode, modeOf, parseContent, setMode, union, Effect } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -526,7 +527,7 @@ function act(editor: Editor, { kind, at }: Action) {
     case "mode":
       return setMode(modeOf(state) === "suggest" ? "edit" : "suggest")(state, view.dispatch);
     case "swap":
-      return extras.reconfigure(extras.get(state) === swapped ? union() : swapped)(state, view.dispatch);
+      return view.dispatch(Effect.add(state.tr, extras.reconfigure(extras.get(state) === swapped ? union() : swapped)));
     case "comment":
       return comment(editor, a, b, c, d);
     case "around":

@@ -150,15 +150,15 @@ export function codeBlock({
     nodeSpecs.of({ code_block: codeBlockSpec }),
     blockWidth({ type: "code_block" }),
     captionNodes,
-    !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
-    enter.handler(newlineKeepingIndent),
-    deleteBackward.handler(codeBlockToParagraph),
-    setCodeBlock.handler(makeCodeBlock),
-    exitCodeBlock.handler(exitCode),
+    !indentUnit ? union() : union(indent.handlers.of(indentCodeWith(indentUnit)), outdent.handlers.of(outdentCodeWith(indentUnit))),
+    enter.handlers.of(newlineKeepingIndent),
+    deleteBackward.handlers.of(codeBlockToParagraph),
+    setCodeBlock.handlers.of(makeCodeBlock),
+    exitCodeBlock.handlers.of(exitCode),
     languageMenu,
     fenceOn === "backticks"
       ? inputRule.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
-      : enter.handler(fenceOnEnter(language, lineAfterFence)),
+      : enter.handlers.of(fenceOnEnter(language, lineAfterFence)),
     fenceOn === "space"
       ? inputRule.of(
           () =>
@@ -180,7 +180,7 @@ export function codeBlock({
       keys: "Mod-Alt-c",
       node: "code_block",
       turnInto: turnInto((state, dispatch, view) => setBlockTypeKeepingAttrs("code_block", { language: language() })(state, dispatch, view)),
-      isActive: (state) => isActive(state, "code_block"),
+      active: (state) => isActive(state, "code_block"),
     }),
     codeBlock.markdown({ captions }),
   );
@@ -196,12 +196,12 @@ function captionParts(): Extension {
       }),
     ),
     blockWidth({ type: "code_figure" }),
-    enter.handler(leaveCodeCaption),
-    deleteBackward.handler(deleteCodeCaptionBackward),
+    enter.handlers.of(leaveCodeCaption),
+    deleteBackward.handlers.of(deleteCodeCaptionBackward),
     // Before the code's own ⌘Enter, which would leave the code for a line inside the figure.
-    Prec.high(exitCodeBlock.handler(exitCodeFigure)),
-    toggleCodeCaption.handler(toggleSelectedCodeCaption),
-    exitCodeCaption.handler(leaveCaptionToCode),
+    Prec.high(exitCodeBlock.handlers.of(exitCodeFigure)),
+    toggleCodeCaption.handlers.of(toggleSelectedCodeCaption),
+    exitCodeCaption.handlers.of(leaveCaptionToCode),
   ));
 }
 

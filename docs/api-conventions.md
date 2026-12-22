@@ -90,8 +90,8 @@ codeBlock();
 - What an app changes while the editor runs (a placeholder, a limit, a data store) is a facet
   value the extension holds in a compartment (`Compartment.define`), read with `facetValue(state,
   facet)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
-  the one way to change it: a command, dispatched like any other, as CodeMirror's
-  `compartment.reconfigure` effect (`useCompartment` in React). Facet values change as the
+  the one way to change it: an effect added to any transaction, as CodeMirror's
+  `compartment.reconfigure` (`useCompartment` in React). Facet values change as the
   transaction applies; plugins, keys and views once the view's dispatch settles the state
   (core's `dispatchTransaction` and `Editor.Root` do; a view whose state you keep calls `settle`
   from `@editor-components/core/binding`).
@@ -186,9 +186,9 @@ review.accept(id);
 - **Named commands** follow the same rule: core's `enter`, `deleteBackward`, `deleteForward`,
   `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })`
   (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`), are values, with methods besides. Other extensions
-  extend one with `command.handler(fn)`. Keys bind to the named command, so a key, a button and a
+  extend one with `command.handlers.of(fn)`. Keys bind to the named command, so a key, a button and a
   mobile return key run the same handlers. What a key means besides the command (Enter in a
-  list starts an item where it would send) is `command.keyHandler(fn)`, which only its keys run: a
+  list starts an item where it would send) is `command.keyHandlers.of(fn)`, which only its keys run: a
   button that runs the command (Send) never does.
 - A command ProseMirror's own packages export keeps its name only with their signature: core's
   `toggleMark(type, attrs?, options?)`, `setBlockType` and `wrapIn` are prosemirror-commands' own.
@@ -273,7 +273,7 @@ class Press implements PluginView {
   at: { x: number; y: number } | null = null;
   // …listens on view.dom, and stops in destroy()
 }
-const presses = ViewPlugin.define((view) => new Press(view));
+const presses = ViewPlugin.define("presses", (view) => new Press(view));
 const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } });
 ```
 
@@ -614,7 +614,7 @@ the packages safe under any collaboration binding:
 4. **Tell remote from local with `isRemoteTransaction(tr, state)`** from core, never by
    `addToHistory`. Local transactions that stay out of undo (selection-only updates, UI state, a
    normalizer) set `addToHistory: false` too. A binding adds the `remoteEffect` effect to the transactions
-   it dispatches, or is recognised by its own plugin key through the `remoteTransactions` facet;
+   it dispatches, or is recognised by its own plugin key through the `remoteTransaction` facet;
    never by a plugin's name. The collaboration adapters do this for their bindings, so no app
    writes it: each binding's sync is a `define…Sync` (`yjsSync`, `loroSync`,
    `automergeSync`) that registers its own test.

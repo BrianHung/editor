@@ -76,7 +76,7 @@ interface BlockType {
     attrs?: Attrs | undefined;
     insert?: Command | undefined;
     turnInto?: Command | undefined;
-    isActive?: ((state: EditorState) => boolean) | undefined;
+    active?: ((state: EditorState) => boolean) | undefined;
 }
 declare const blockType: Facet<BlockType>;
 declare function blockTypesOf(state: EditorState): readonly BlockType[];

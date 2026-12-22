@@ -66,7 +66,7 @@ const headingParts = sameFor((levels: number): Extension => {
         node: "heading",
         attrs: { level },
         turnInto: turnInto(setHeading({ level })),
-        isActive: (state) => isActive(state, "heading", { level }),
+        active: (state) => isActive(state, "heading", { level }),
       }),
     ),
     heading.markdown,

@@ -289,7 +289,7 @@ export function review(): Extension {
       }),
     ),
     // Asked before the history's own handler.
-    Prec.high(union(undo.handler(undoKey), redo.handler(redoKey))),
+    Prec.high(union(undo.handlers.of(undoKey), redo.handlers.of(redoKey))),
   );
 }
 

@@ -1,4 +1,5 @@
-import { htmlOf, parseContent, setMode } from "@editor-components/core";
+import { parseContent, setMode } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { markdownOf } from "@editor-components/markdown";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";

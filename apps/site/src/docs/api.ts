@@ -83,7 +83,7 @@ export const extensionPoints: [string, string][] = [
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   [
     "Command.define({ name, keys, prec, fallback })",
-    "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by precedence. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command.",
+    "A ProseMirror `Command` whose handlers extensions add with `command.handlers.of(fn)`; they run by precedence. `command.keyHandlers.of(fn)` runs only from its keys, never from a button that runs the command.",
   ],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   [
@@ -346,7 +346,7 @@ export const composerCommands: string[][] = [
   ],
   [
     "`sendMessage`",
-    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
+    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandlers.of(fn)`.",
   ],
   [
     "`composer.sendRule.of(rule)`",

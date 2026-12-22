@@ -104,7 +104,7 @@ A **facet** is an extension point that any package can define and any extension 
 ```ts
 import { Facet, facetValue, union } from "@editor-components/core";
 
-const toolbarButtons = Facet.define<string>();
+const toolbarButtons = Facet.define<string>({ name: "toolbarButtons" });
 const withButtons = union(toolbarButtons.of("bold"), toolbarButtons.of("link"));
 
 facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from withButtons
@@ -115,15 +115,15 @@ facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from wi
 A **compartment** is a part of the configuration you can change while the editor runs, without making a new state: turn a feature on or off, change an option. It holds plugins, keys, rules and facet inputs, never nodes or marks, since the schema is fixed.
 
 ```ts
-import { createState, Compartment, union } from "@editor-components/core";
+import { createState, Compartment, Effect, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { typography } from "@editor-components/extensions/typography";
 
 const typographySlot = Compartment.define("typography");
 const start = createState(union(basicSetup(), typographySlot.of(typography())));
 
-// A command: the view's dispatch applies it.
-typographySlot.reconfigure(union())(view.state, view.dispatch);
+// An effect, in a transaction of its own here; it can ride in any.
+view.dispatch(Effect.add(view.state.tr, typographySlot.reconfigure(union())));
 ```
 
 `compartment.reconfigure(extension)` is the one way to change a compartment, as CodeMirror's `reconfigure` effect is. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` for the new plugins and keys; a view whose state you keep calls `settle` from there. In React, `useCompartment(compartment, extension)` does this while a component is mounted.

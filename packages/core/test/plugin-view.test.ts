@@ -21,7 +21,7 @@ class Counter {
   }
 }
 
-const counter = ViewPlugin.define(() => new Counter());
+const counter = ViewPlugin.define("counter", () => new Counter());
 const plugin = new Plugin({ view: counter.view });
 
 function view() {

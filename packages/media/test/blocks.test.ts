@@ -1,4 +1,5 @@
-import { deleteBackward, enter, htmlOf, keymap, Prec, union } from "@editor-components/core";
+import { deleteBackward, enter, keymap, Prec, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged, type Tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";

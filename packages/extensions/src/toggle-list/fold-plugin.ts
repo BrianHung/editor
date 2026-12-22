@@ -189,8 +189,8 @@ export const folding = Prec.high(
   union(
     plugins.of(foldPlugin()),
     toggleFold.keymap,
-    enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
-    deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
-    deleteForward.handler(joinForwardAcrossToggle),
+    enter.handlers.of(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
+    deleteBackward.handlers.of(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
+    deleteForward.handlers.of(joinForwardAcrossToggle),
   ),
 );

@@ -2,7 +2,8 @@
 import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, htmlOf, nodeSpecs, nodeViews, union } from "@editor-components/core";
+import { createState, nodeSpecs, nodeViews, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { blockWidth } from "@editor-components/extensions/block-width";
 
 const nodes = nodeSpecs.of({

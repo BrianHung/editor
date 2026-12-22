@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { createState, htmlOf, setBlockType, union } from "@editor-components/core";
+import { createState, setBlockType, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";

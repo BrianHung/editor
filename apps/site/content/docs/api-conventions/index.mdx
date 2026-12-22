@@ -50,7 +50,7 @@ heading.set({ level: 2 })(state, dispatch);
 
 Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do. Several commands compose into one transaction and one undo step with `Command.sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
 
-Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })` (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`, autocomplete's `autocompletion.keys`), are `Command` values that other extensions extend with `command.handler(fn)`.
+Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })` (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`, autocomplete's `autocompletion.keys`), are `Command` values that other extensions extend with `command.handlers.of(fn)`.
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `review.accept(id)` and `review.rejectAll`.
 
@@ -158,7 +158,7 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 ## Options and names
 
-What an app changes while the editor runs (a placeholder, a limit) is a facet value in a compartment, never a "configure" command: `compartment.reconfigure(extension)` is a command that changes it in a transaction, as CodeMirror's `compartment.reconfigure` effect does, and `useCompartment` runs it from a component. An exported node spec is named `<node>Spec` (`codeBlock.spec`).
+What an app changes while the editor runs (a placeholder, a limit) is a facet value in a compartment, never a "configure" command: `compartment.reconfigure(extension)` is an effect that changes it in any transaction, as CodeMirror's is, and `useCompartment` runs it from a component. An exported node spec is named `<node>Spec` (`codeBlock.spec`).
 
 Options are objects, never positional booleans: `table.insert({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `composer.sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
 

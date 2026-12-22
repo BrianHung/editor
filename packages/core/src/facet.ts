@@ -101,23 +101,6 @@ export const Prec = {
   lowest: at(0),
 };
 
-/** Options for `Facet.define`. */
-export interface FacetConfig<I, O> {
-  /** The facet's value from its inputs, highest precedence first. Defaults to the array of inputs. */
-  combine?(inputs: readonly I[]): O;
-  /**
-   * An extension added, once, to any editor that has an input to this facet. A function is given the
-   * facet, for an extension computed from it: `enables: (self) => plugins.compute([self], …)`.
-   */
-  enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
-  /** Shown in errors in place of an anonymous facet. */
-  name?: string | undefined;
-  /** Whether its inputs are all given as they are, never computed (`compute`): a facet the schema is made from. */
-  static?: boolean | undefined;
-}
-
-let facetCount = 0;
-
 /** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facetValue`. */
 export class Facet<I, O = readonly I[]> {
   /**
@@ -131,7 +114,7 @@ export class Facet<I, O = readonly I[]> {
   private constructor(
     /** @internal */
     readonly name: string,
-    private readonly config: FacetConfig<I, O>,
+    private readonly config: Facet.Spec<I, O>,
   ) {}
 
   /** @internal The facet's value from its inputs. */
@@ -151,9 +134,9 @@ export class Facet<I, O = readonly I[]> {
    */
   static combineConfig = combineConfig;
 
-  /** Define a new facet: `const completionSources = Facet.define<CompletionSource>()`. */
-  static define<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
-    return new Facet(config.name ?? `facet${++facetCount}`, config);
+  /** Define a new facet: `const completionSource = Facet.define<CompletionSource>({ name: "completionSource" })`. */
+  static define<I, O = readonly I[]>(spec: Facet.Spec<I, O>): Facet<I, O> {
+    return new Facet(spec.name, spec);
   }
 
   /** An extension that adds `value` to the facet. */
@@ -197,7 +180,19 @@ export class Facet<I, O = readonly I[]> {
 
 export declare namespace Facet {
   /** Options for `Facet.define`. */
-  type Spec<I, O> = FacetConfig<I, O>;
+  interface Spec<I, O> {
+    /** The facet's value from its inputs, highest precedence first. Defaults to the array of inputs. */
+    combine?(inputs: readonly I[]): O;
+    /**
+     * An extension added, once, to any editor that has an input to this facet. A function is given the
+     * facet, for an extension computed from it: `enables: (self) => plugins.compute([self], …)`.
+     */
+    enables?: Extension | ((self: Facet<I, O>) => Extension) | undefined;
+    /** The facet's name, for errors and debugging: what its inputs are, singular for one-at-a-time inputs (`completionSource`). */
+    name: string;
+    /** Whether its inputs are all given as they are, never computed (`compute`): a facet the schema is made from. */
+    static?: boolean | undefined;
+  }
 }
 
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.

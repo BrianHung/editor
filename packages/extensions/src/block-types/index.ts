@@ -51,11 +51,11 @@ export interface BlockType {
   /** Makes the selected blocks this kind, from any block (`turnInto`): what "Turn into" runs. Without it, "Turn into" doesn't offer it. */
   turnInto?: Command | undefined;
   /** Whether the selection is in one. */
-  isActive?: ((state: EditorState) => boolean) | undefined;
+  active?: ((state: EditorState) => boolean) | undefined;
 }
 
 /** The kinds of block an editor offers, from its extensions, highest priority first. */
-export const blockType: Facet<BlockType> = Facet.define<BlockType>({ name: "blockTypes" });
+export const blockType: Facet<BlockType> = Facet.define<BlockType>({ name: "blockType" });
 
 /** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
 const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
@@ -102,7 +102,7 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
 export function blockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
   const { $from } = state.selection;
   const textblock = $from.parent;
-  const active = types.filter((type) => type.isActive?.(state));
+  const active = types.filter((type) => type.active?.(state));
   const own = active.find((type) => type.node === textblock.type.name);
   const title = $from.depth > 0 && $from.index(-1) === 0 && hasTitle($from.node(-1));
   const plain = textblock.type === state.schema.topNodeType.contentMatch.defaultType;

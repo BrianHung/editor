@@ -240,8 +240,8 @@ function toggleWrap(pos?: number): Command {
  * always a new line: `union(codeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`.
  */
 
-export const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handler(leaveCodeAfterBlankLines));
+export const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handlers.of(leaveCodeAfterBlankLines));
 
-export const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handler(leaveCodeAfterFence));
+export const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handlers.of(leaveCodeAfterFence));
 
 export const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });

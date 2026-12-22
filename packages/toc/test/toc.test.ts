@@ -1,5 +1,6 @@
 import { blockIds } from "@editor-components/block-ids";
-import { createState, htmlOf, nodeSpecs, requestMeasure, undo, union } from "@editor-components/core";
+import { createState, nodeSpecs, requestMeasure, undo, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

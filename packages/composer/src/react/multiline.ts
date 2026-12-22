@@ -1,4 +1,4 @@
-import { textOf } from "@editor-components/core";
+import { textOf } from "@editor-components/core/serialize";
 import { useEditorState, useIsomorphicLayoutEffect } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";

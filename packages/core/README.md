@@ -42,7 +42,7 @@ An extension is an opaque value made of facet inputs. Everything an extension ho
 | `filterDispatch`, `addTransactionListener`, `settle` (from `@editor-components/core/binding`) | The transaction a view dispatches in place of another, through `dispatchFilter`, or `null` when a filter drops it (see [Dispatch filters](#dispatch-filters)); a listener added to a running view; a state with its reconfigured compartments' plugins made (see [Compartments](#compartments)). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `readMutations` (from `@editor-components/core/binding`) | `readMutations(view, mutations)`: the transactions prosemirror-view's own observer makes of DOM mutations, held rather than dispatched, for a binding that draws the DOM itself and must read an edit the browser made without `beforeinput` (`Editor.Root` does). It uses the view's `readDOMChange` where prosemirror-view has one ([proposed upstream](../../docs/upstream/prosemirror-view-read-dom-change.md)), and otherwise its private reader, checked first: null where a release keeps it otherwise. |
-| `Command.define`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `undo`, `redo`, `Command.keysOf` | Commands that extensions add handlers to, with `command.handler(fn)` (or `command.keyHandler(fn)`, for its keys alone), rebound with `command.keys(keys)`; `Command.keysOf` reads the keys one is bound to (`ariaKeyShortcuts(keys)` in `@editor-components/react` writes them for `aria-keyshortcuts`). |
+| `Command.define`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `undo`, `redo`, `Command.keysOf` | Commands that extensions add handlers to, with `command.handlers.of(fn)` (or `command.keyHandlers.of(fn)`, for its keys alone), rebound with `command.keys(keys)`; `Command.keysOf` reads the keys one is bound to (`ariaKeyShortcuts(keys)` in `@editor-components/react` writes them for `aria-keyshortcuts`). |
 | `createState`, `parseContent`, `resolveExtension` (from `@editor-components/core/binding`) | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType` | prosemirror-commands' own, for a mark or node type, or its name. |
 | `toggleBlockType`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -50,7 +50,7 @@ An extension is an opaque value made of facet inputs. Everything an extension ho
 | `clearFormatting` | Takes the styles off the selection (bold, colors, code), keeping what marks a range rather than a style (`inclusive: false`: links, suggestions). |
 | `Command.sequence` | Several commands as one transaction and one undo step. |
 | `isActive` | Whether a mark or node type, or its name, is active in a state or a view. |
-| `htmlOf`, `textOf` | A document as HTML or text. `htmlOf(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
+| `htmlOf`, `textOf`, `HTMLOptions` (from `@editor-components/core/serialize`) | A document written out as HTML or text, with or without a DOM. `htmlOf(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `isRemoteTransaction` (from `@editor-components/core/binding`) | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 | `attrsReader`, `AttrsOf` | Typed reads of a node's attributes from its spec, with no cast. |
 | `phrases`, `phrase`, `Phrases` | Translations of every word the packages show or announce, and a phrase in a state's words. See [Phrases](#phrases). |
@@ -147,7 +147,7 @@ A facet is an extension point that any package can define. Extensions add inputs
 import { Facet, plugins, facetValue, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
-export const toolbarButtons = Facet.define<Button>({ enables: plugins.of(toolbarPlugin) });
+export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", enables: plugins.of(toolbarPlugin) });
 
 // In another package, or an app:
 const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
@@ -172,16 +172,16 @@ A compartment is a part of the configuration that can change while the editor ru
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, createState, union } from "@editor-components/core";
+import { Compartment, createState, Effect, union } from "@editor-components/core";
 import { characterCount } from "@editor-components/character-count";
 
 const limit = Compartment.define("limit");
 const state = createState(union(basicSetup(), limit.of(characterCount({ maxCharacters: 280 }))));
 
-limit.reconfigure(union())(view.state, view.dispatch);
+view.dispatch(Effect.add(view.state.tr, limit.reconfigure(union())));
 ```
 
-`compartment.reconfigure(extension)` is the one way to change it: a command, run in a transaction kept out of the undo history, as CodeMirror's `compartment.reconfigure` effect. Facet values change as it applies. Plugins, keys, rules and views change once the view's dispatch settles the state: core's `dispatchTransaction` and `Editor.Root` do, and a view whose state you keep yourself calls `settle(state)` from `@editor-components/core/binding` on what it applied. Plugins in both configurations keep their state, and plugins added outside the extension stay. The schema is fixed when a state is made, so a compartment holds plugins, keys, rules and facet inputs, not nodes or marks. The command doesn't apply when the state has no such compartment or it already holds `extension`. In React, `useCompartment(limit, extension)` does the same while a component is mounted.
+`compartment.reconfigure(extension)` is the one way to change it: an effect, as CodeMirror's, that rides in any transaction, one that edits the document too. Facet values change as it applies. Plugins, keys, rules and views change once the view's dispatch settles the state: core's `dispatchTransaction` and `Editor.Root` do, and a view whose state you keep yourself calls `settle(state)` from `@editor-components/core/binding` on what it applied. Plugins in both configurations keep their state, and plugins added outside the extension stay. The schema is fixed when a state is made, so a compartment holds plugins, keys, rules and facet inputs, not nodes or marks. In a state without the compartment, the effect does nothing. In React, `useCompartment(limit, extension)` does the same while a component is mounted.
 
 ## Modes
 
@@ -218,14 +218,14 @@ import { list } from "@editor-components/extensions/list";
 import { enter, Prec } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
-const quoteKeys = enter.handler(blockquote.leave);
+const quoteKeys = enter.handlers.of(blockquote.leave);
 // A higher precedence runs first.
-const listKeys = Prec.high(enter.handler(list.continue));
+const listKeys = Prec.high(enter.handlers.of(list.continue));
 ```
 
 Move a command to other keys with `command.keys(keys)` in place of its defaults (the highest `keys` wins), or take it off its keys with `command.keys([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]))`. `Command.keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` (`ariaKeyShortcuts(keys)` from `@editor-components/react` writes them as it reads them) that names the key the host chose.
 
-A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `composer.send` applies to the key and the button, and `composer.send.keyHandler(list.continue)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `composer.sendRule` and `onRefused` do.
+A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandlers.of(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `composer.send` applies to the key and the button, and `composer.send.keyHandlers.of(list.continue)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `composer.sendRule` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a precedence above low still run before any handler, so an open menu takes Enter first.
 
@@ -237,24 +237,24 @@ A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dis
 view.dispatch(Effect.add(tr, remoteEffect.of(true)));
 ```
 
-A binding that marks them its own way is recognised through the `remoteTransactions` facet (also `core/internal`), by its own plugin key. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`yjsSync`, `loroSync`, `automergeSync`):
+A binding that marks them its own way is recognised through the `remoteTransaction` facet (also `core/internal`), by its own plugin key. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`yjsSync`, `loroSync`, `automergeSync`):
 
 ```ts
-import { remoteTransactions } from "@editor-components/core/internal";
+import { remoteTransaction } from "@editor-components/core/internal";
 import { ySyncPluginKey } from "y-prosemirror";
 
-remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true && !tr.getMeta(ySyncPluginKey)?.isUndoRedoOperation);
+remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true && !tr.getMeta(ySyncPluginKey)?.isUndoRedoOperation);
 ```
 
 Don't tell them apart by `addToHistory: false`: local edits kept out of undo carry it too.
 
-A binding's own undo (y-prosemirror's `yUndoPlugin`, loro-prosemirror's `LoroUndoPlugin`) is applied by the binding as it applies a peer's change, but it takes back an edit made here: it is this editor's own, never remote, and it is an undo, as prosemirror-history's is. `isUndoRedo(tr, state)` (`core/internal`) says so for every history the editor has, through `historyTransactions`; `history` adds prosemirror-history's, and each `define…Sync` its binding's. This is how y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`) themselves tell it apart. The packages that record edits (comments' anchors, the suggest mode, the character limit) take an undo back rather than record it, so read `isUndoRedo` rather than prosemirror-history's own. An app with prosemirror-history's plugin and not `history` adds it:
+A binding's own undo (y-prosemirror's `yUndoPlugin`, loro-prosemirror's `LoroUndoPlugin`) is applied by the binding as it applies a peer's change, but it takes back an edit made here: it is this editor's own, never remote, and it is an undo, as prosemirror-history's is. `isUndoRedo(tr, state)` (`core/internal`) says so for every history the editor has, through `historyTransaction`; `history` adds prosemirror-history's, and each `define…Sync` its binding's. This is how y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`) themselves tell it apart. The packages that record edits (comments' anchors, the suggest mode, the character limit) take an undo back rather than record it, so read `isUndoRedo` rather than prosemirror-history's own. An app with prosemirror-history's plugin and not `history` adds it:
 
 ```ts
-import { historyTransactions } from "@editor-components/core/internal";
+import { historyTransaction } from "@editor-components/core/internal";
 import { isHistoryTransaction } from "prosemirror-history";
 
-historyTransactions.of(isHistoryTransaction);
+historyTransaction.of(isHistoryTransaction);
 ```
 
 A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:

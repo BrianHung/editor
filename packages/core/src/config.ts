@@ -7,7 +7,7 @@ import { measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./input-rules";
 import { assertIn, schemaOf } from "./schema";
-import { addEffects, Effect, effectValues, skipHistory } from "./transaction";
+import { Effect, effectValues } from "./transaction";
 import {
   computeContext,
   type ExtensionContext,
@@ -167,19 +167,15 @@ export class Compartment {
   }
 
   /**
-   * A command that makes the compartment hold `extension`, in a transaction, as CodeMirror's
-   * `compartment.reconfigure` effect. Facet values change as it applies. Plugins, keys, rules and
-   * views change once the view's dispatch settles the state (`dispatchTransaction`, `Editor.Root`;
-   * a view whose state you keep calls `settle` from `@editor-components/core/binding`). Nodes and marks
-   * can't change: the schema is fixed when the state is made.
+   * An effect that makes the compartment hold `extension`, as CodeMirror's `compartment.reconfigure`:
+   * add it to any transaction (`Effect.add(tr, compartment.reconfigure(extension))`). Facet values
+   * change as the transaction applies. Plugins, keys, rules and views change once the view's dispatch
+   * settles the state (`dispatchTransaction`, `Editor.Root`; a view whose state you keep calls
+   * `settle` from `@editor-components/core/binding`). Nodes and marks can't change: the schema is
+   * fixed when the state is made. In a state without the compartment, the effect does nothing.
    */
-  reconfigure(extension: Extension): Command {
-    return (state, dispatch) => {
-      const held = this.get(state);
-      if (!locate(state) || held === undefined || held === extension) return false;
-      dispatch?.(skipHistory(addEffects(state.tr, reconfigured.of({ compartment: this, extension }))));
-      return true;
-    };
+  reconfigure(extension: Extension): Effect<unknown> {
+    return reconfigured.of({ compartment: this, extension });
   }
 }
 

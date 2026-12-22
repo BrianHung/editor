@@ -1,4 +1,5 @@
-import { type Command, Effect, htmlOf, textOf, union } from "@editor-components/core";
+import { type Command, Effect, union } from "@editor-components/core";
+import { htmlOf, textOf } from "@editor-components/core/serialize";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";

@@ -111,10 +111,10 @@ export interface BlockKeysOptions {
 const blockKeysParts = sameFor(
   (keepFirstHeading: Exclude<BlockKeysOptions["keepFirstHeading"], undefined>, tabNests: Exclude<BlockKeysOptions["tabNests"], undefined>): Extension =>
     union(
-      deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
-      tabNests ? Prec.low(indent.handler(nestInBlockAbove)) : union(),
+      deleteBackward.handlers.of(backspaceToParagraph(keepFirstHeading)),
+      tabNests ? Prec.low(indent.handlers.of(nestInBlockAbove)) : union(),
       keymap.of({ "Mod-a": selectBlockThenAll }),
-      Prec.lowest(union(indent.handler(keepFocus), outdent.handler(keepFocus))),
+      Prec.lowest(union(indent.handlers.of(keepFocus), outdent.handlers.of(keepFocus))),
     ),
 );
 

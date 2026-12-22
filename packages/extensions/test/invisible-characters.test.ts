@@ -1,4 +1,5 @@
-import { htmlOf, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";

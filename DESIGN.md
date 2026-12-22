@@ -271,7 +271,7 @@ reasons live here.
   attribute) skips another peer's edits (`isRemoteTransaction`): the peer that made the edit
   already wrote what it needed, and writing it again would make every peer write it differently.
   `addToHistory: false` doesn't tell them apart, since local edits kept out of undo carry it too.
-  A binding is recognised by its own plugin key through `remoteTransactions`, never its name, so
+  A binding is recognised by its own plugin key through `remoteTransaction`, never its name, so
   core depends on no binding.
 - **Click counts.** prosemirror-view counts clicks itself, by time and distance only, so a press
   soon after a double click on the same word counts as its third even when a click outside the
@@ -283,7 +283,7 @@ reasons live here.
   `command.keys(keys)`. A handler is asked without `dispatch` whenever something wants to know
   whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
   key handler is for what a key means besides the command, as Enter in a list starts an item where
-  it would send: `composer.send.keyHandler(list.continue)`, while the Send button still sends. The
+  it would send: `composer.send.keyHandlers.of(list.continue)`, while the Send button still sends. The
   command's keys are bound at `Prec.low`, so a key bound anywhere else wins; `Command.keysOf` reports
   the defaults or a `keys`', for a hint or `aria-keyshortcuts`.
 - **Narrowed mappings.** A binding that rewrites the document rather than stepping through it

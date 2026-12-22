@@ -110,7 +110,7 @@ describe("blockTypesOf", () => {
     ]);
     expect(blockTypesOf(state)).toBe(types);
     const text = types[0];
-    expect(text?.isActive?.(state)).toBe(true);
+    expect(text?.active?.(state)).toBe(true);
   });
 
   test("an extension's paragraph type stands", () => {

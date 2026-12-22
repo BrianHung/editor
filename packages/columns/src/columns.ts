@@ -16,7 +16,7 @@ export function columns() {
     nodeSpecs.of({ column_list: columnList, column }),
     blockWidth({ type: "column_list" }),
     // Above the base keys, so arrows and Backspace at a column's edge come here first.
-    Prec.high(union(plugins.of(columnsPlugin()), columnsCorrection, keymap.of(columnKeys), deleteBackward.handler(columnBackspace))),
+    Prec.high(union(plugins.of(columnsPlugin()), columnsCorrection, keymap.of(columnKeys), deleteBackward.handlers.of(columnBackspace))),
     ...[2, 3, 4, 5].map((count) =>
       blockType.of({
         id: `columns-${count}`,

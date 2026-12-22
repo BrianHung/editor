@@ -48,6 +48,7 @@ function jsonOf(text: string | undefined): unknown {
   try {
     return text === undefined ? null : JSON.parse(text);
   } catch {
+    // Pasted HTML can carry an attribute that isn't JSON: the suggestion reads it as absent.
     return null;
   }
 }

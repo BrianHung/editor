@@ -38,7 +38,7 @@ const plugin: Extension = Prec.highest(
  * on, so a menu can bring its own. Sources are asked highest priority first; every answer is shown,
  * grouped by section.
  */
-export const completionSource = Facet.define<CompletionSource>({ name: "completionSources", enables: plugin });
+export const completionSource = Facet.define<CompletionSource>({ name: "completionSource", enables: plugin });
 
 /**
  * Completions as you type, from sources that answer now or later: a `/` menu of blocks, `@` people

@@ -1,5 +1,5 @@
 import { dispatchFilter, Effect, type Extension, plugins, Prec, union } from "@editor-components/core";
-import { historyTransactions, remoteTransactions, skipHistory, skipsHistory } from "@editor-components/core/internal";
+import { historyTransaction, remoteTransaction, skipHistory, skipsHistory } from "@editor-components/core/internal";
 
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 
@@ -38,7 +38,7 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
         plugins.of(followsRoot),
       ),
     ),
-    remoteTransactions.of((tr) => applied(tr) && !isUndone(tr)),
-    historyTransactions.of(isUndone),
+    remoteTransaction.of((tr) => applied(tr) && !isUndone(tr)),
+    historyTransaction.of(isUndone),
   );
 }

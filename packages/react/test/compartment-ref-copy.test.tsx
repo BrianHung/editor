@@ -20,7 +20,7 @@ function Probe() {
 }
 
 const slot = Compartment.define();
-const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 function Hold({ value }: { value: string }) {
   // A stable extension, as useExtension's docs ask for.
   const [ext] = useState(() => label.of(value));

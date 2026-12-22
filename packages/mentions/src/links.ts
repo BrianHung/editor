@@ -127,7 +127,7 @@ class Lookups implements PluginView {
  * counted or dropped however many mentions a paste brings.
  */
 export function linkLookups(resolveLink: ResolveLink): Extension {
-  const lookups = ViewPlugin.define((view) => new Lookups(view, resolveLink));
+  const lookups = ViewPlugin.define("linkLookups", (view) => new Lookups(view, resolveLink));
   return union(
     plugins.of(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes

@@ -35,7 +35,7 @@ export { inputRule } from "./input-rules";
 export { onEffect, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
 
 // A state, its content and its mode.
-export { type Content, type CreateStateOptions, createState, htmlOf, type HTMLOptions, parseContent, setContent, textOf } from "./content";
+export { type Content, type CreateStateOptions, createState, parseContent, setContent } from "./content";
 export { type EditorMode, mode, type ModeOptions, modeOf, setMode } from "./mode";
 
 // Commands every editor has: named ones that extensions add handlers to, and commands over types.

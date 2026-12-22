@@ -7,7 +7,7 @@ import type { EditorState, Transaction } from "prosemirror-state";
 import { compositionPlugin, composedAsTyped, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
-import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionIds, blocksReplacedReasons } from "./suggest/record";
+import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionId, blocksReplacedReasons } from "./suggest/record";
 import { settle } from "./suggest/settle";
 
 export { type Suggestion, suggestionsIn } from "./suggest/find";
@@ -59,7 +59,7 @@ export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions
     plugins.of(suggestionsPlugin()),
     plugins.of(compositionPlugin()),
     dispatchFilter.of(suggest),
-    generateId ? suggestionIds.of(generateId) : union(),
+    generateId ? suggestionId.of(generateId) : union(),
     onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
   );
 }

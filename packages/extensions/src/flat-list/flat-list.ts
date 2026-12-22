@@ -125,12 +125,12 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     plugins.of(createListEventPlugin()),
     folding,
     namedBoxes("list"),
-    enter.handler(splitPlainLine),
-    enter.handler(keepingPlainItems(createSplitListCommand({ strict: true }))),
-    deleteBackward.handler(keepingPlainItems(joinListUp)),
-    deleteBackward.handler(keepingPlainItems(joinAfterList(isListNode))),
-    indent.handler(indentList),
-    outdent.handler(outdentList),
+    enter.handlers.of(splitPlainLine),
+    enter.handlers.of(keepingPlainItems(createSplitListCommand({ strict: true }))),
+    deleteBackward.handlers.of(keepingPlainItems(joinListUp)),
+    deleteBackward.handlers.of(keepingPlainItems(joinAfterList(isListNode))),
+    indent.handlers.of(indentList),
+    outdent.handlers.of(outdentList),
     keymap.of({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
     toggleChecked.keymap,
     todoShortcuts,
@@ -159,7 +159,7 @@ const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "attr
   attrs: { kind },
   // Never toggled off: an item this kind already stays one.
   turnInto: turnInto(withFlatList(createWrapInListCommand<ListAttributes>({ kind })), { into: "list", children: true }),
-  isActive: (state) => listKindOf(state) === kind,
+  active: (state) => listKindOf(state) === kind,
 });
 
 /** A flat list's items as Markdown's lists, toggles in a `:::toggle` container. */

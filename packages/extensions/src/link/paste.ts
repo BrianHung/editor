@@ -71,7 +71,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
 });
 
 export const pasteLinkChoice = Facet.define<PasteLinkChoice>({
-  name: "pasteLinkChoices",
+  name: "pasteLinkChoice",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
   enables: Prec.low(plugins.of(pastedLinks)),
 });

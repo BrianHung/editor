@@ -13,7 +13,7 @@ import { changedChildren, padded, settle } from "./settle";
 import { refusal, shaped, struckChanged } from "./shape";
 
 /** How the editor's suggestions get their ids: the first `suggestions`'s. */
-export const suggestionIds = Facet.define<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
+export const suggestionId = Facet.define<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionId" });
 
 /** What the library's exact record of an edit would have broken, each with its words for a log. */
 export const blocksReplacedReasons = {
@@ -189,7 +189,7 @@ export function asProposal(edit: Transaction, state: EditorState): Transaction {
 
 /** The library's record of `tr` where it is exact, else its blocks recorded as replaced. */
 function recorded(tr: Transaction, state: EditorState): Transaction {
-  const generateId = facetValue(state, suggestionIds);
+  const generateId = facetValue(state, suggestionId);
   const library = libraryRecord(tr, state, generateId);
   if (library instanceof Error) return replaced(tr, state, generateId, "threw", library);
   const reason = inexactness(library, tr, state);

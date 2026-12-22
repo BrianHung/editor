@@ -1,5 +1,5 @@
 import { autocompleteOf } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
+import { union, Effect } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { emoji, emojiCompletions } from "../src";
@@ -153,16 +153,13 @@ test("swapped options override the source's option by option", async () => {
   const { type, view, press } = editor();
   const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
   const two = completionOptions.of({ limit: 2 });
-  expect(listOptions.reconfigure(two)(view.state)).toBe(true);
-  listOptions.reconfigure(two)(view.state, view.dispatch);
-  // The same again changes nothing, so it doesn't apply.
-  expect(listOptions.reconfigure(two)(view.state)).toBe(false);
+  view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(two)));
   type("hi :smi");
   await settle();
   expect(labels()).toHaveLength(2);
   press("Escape");
   // Left out, an option is the source's own again: three, from `emojiCompletions({ limit: 3 })`.
-  listOptions.reconfigure(completionOptions.of({ minQuery: 1 }))(view.state, view.dispatch);
+  view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(completionOptions.of({ minQuery: 1 }))));
   type(" :s");
   await settle();
   expect(labels()).toHaveLength(3);

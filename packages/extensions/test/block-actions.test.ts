@@ -1,4 +1,5 @@
-import { htmlOf, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { table } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";

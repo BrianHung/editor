@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, union } from "@editor-components/core";
+import { Compartment, union, Effect } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { type BookmarkMetadata, embed, type FetchBookmark } from "../src";
@@ -21,7 +21,7 @@ test("a bookmark lookup survives embed reconfiguration", async () => {
   embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);
   // A host re-rendering with `embed({ fetchBookmark })` again (say, a `paste` option changed).
-  slot.reconfigure(embed({ fetchBookmark, paste: "link" }))(view.state, view.dispatch);
+  view.dispatch(Effect.add(view.state.tr, slot.reconfigure(embed({ fetchBookmark, paste: "link" }))));
   await flush();
   // Either the first lookup goes on, or the reconfigured plugin asks again: the card must fill in.
   const live = lookups.filter((l) => !l.signal.aborted);

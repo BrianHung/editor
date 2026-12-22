@@ -44,6 +44,7 @@ export function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null
     const top = Math.min(a.top, b.top);
     return new DOMRect(left, top, Math.max(a.right, b.right) - left, Math.max(a.bottom, b.bottom) - top);
   } catch {
+    // coordsAtPos throws for a position the document no longer has, as a range read before a remote edit: no anchor.
     return null;
   }
 }

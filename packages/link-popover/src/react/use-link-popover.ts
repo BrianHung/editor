@@ -233,7 +233,7 @@ function useTabIntoPopover(viewing: boolean, popover: RefObject<HTMLElement | nu
     useMemo(
       () =>
         Prec.highest(
-          indent.handler(() => {
+          indent.handlers.of(() => {
             const now = latest.current;
             const first = now.viewing ? now.popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
             first?.focus();

@@ -55,7 +55,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
   useExtension(
     useMemo(
       () =>
-        linkPopover.edit.handler((state, dispatch) => {
+        linkPopover.edit.handlers.of((state, dispatch) => {
           if (!state.schema.marks.link) return false;
           if (dispatch) {
             const found = link.at(state);

@@ -122,7 +122,7 @@ export function collaborationCursors({ collaborators, idleAfter }: Collaboration
  * activity, shared by every editor on its awareness, which also marks the carets it draws itself.
  */
 export function cursorsWith(activity: () => Activity, initial: readonly Collaborator[] = NONE): Extension {
-  const cursors = ViewPlugin.define((view) => new Cursors(view, activity()));
+  const cursors = ViewPlugin.define("cursors", (view) => new Cursors(view, activity()));
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
     cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
   const plugin = new Plugin<PluginState>({

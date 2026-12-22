@@ -26,7 +26,7 @@ export interface EmbedProvider {
 }
 
 /** The providers an editor embeds links from, highest priority first. */
-export const embedProvider = Facet.define<EmbedProvider>({ name: "embedProviders" });
+export const embedProvider = Facet.define<EmbedProvider>({ name: "embedProvider" });
 
 /** Only `https:`, never a relative address: a frame loads another site. */
 const HTTPS = { schemes: ["https"], relative: false };
@@ -43,12 +43,8 @@ export function parseEmbedURL(input: string): URL | null {
   if (/^(?:\/(?!\/)|\.|\?|#)/.test(text)) return null;
   const withScheme = /^[a-z][a-z\d+.-]*:/i.test(text) && !/^[a-z\d.-]+:\d+(\/|$)/i.test(text) ? text : `https://${text}`;
   if (!link.isSafeURL(withScheme, HTTPS)) return null;
-  let url: URL;
-  try {
-    url = new URL(withScheme);
-  } catch {
-    return null;
-  }
+  if (!URL.canParse(withScheme)) return null;
+  const url = new URL(withScheme);
   if (url.username || url.password || !url.hostname.includes(".")) return null;
   return url;
 }
@@ -77,6 +73,7 @@ export function resolveEmbed(input: string, providers: readonly EmbedProvider[])
     try {
       match = provider.match(new URL(url.href));
     } catch {
+      // A provider of the app's that throws on a link it can't read doesn't match it; the next is asked.
       match = null;
     }
     if (!match || !isSafeEmbedSrc(match.src)) continue;

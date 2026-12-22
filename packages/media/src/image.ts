@@ -26,12 +26,9 @@ const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "
 
 /** Whether a link given to an image's picker is one it can show: `http(s)`, or a `data:image` URL. */
 function isImageSrc(text: string): boolean {
-  try {
-    const url = new URL(text.trim());
-    return url.protocol === "https:" || url.protocol === "http:" || /^data:image\//i.test(text.trim());
-  } catch {
-    return false;
-  }
+  if (!URL.canParse(text.trim())) return false;
+  const url = new URL(text.trim());
+  return url.protocol === "https:" || url.protocol === "http:" || /^data:image\//i.test(text.trim());
 }
 
 /**

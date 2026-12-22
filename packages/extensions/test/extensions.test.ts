@@ -1,4 +1,5 @@
-import { createState, htmlOf, isActive, parseContent, union } from "@editor-components/core";
+import { createState, isActive, parseContent, union } from "@editor-components/core";
+import { htmlOf } from "@editor-components/core/serialize";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";

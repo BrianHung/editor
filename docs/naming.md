@@ -96,7 +96,7 @@ facets are what ProseMirror's own props look like (`nodeViews: { table: ... }`).
 - **Events and listeners.** A function that only hears is a `*Listener` (`updateListener`,
   `transactionListener`) or `*Observer` (`domEventObservers`). A function that can consume, by
   returning `true`, is a `*Handler` (`domEventHandlers`, `inputHandler`, `scrollHandler`,
-  `pasteHandler`, `dropHandler`, `Command.handler`). A sink is a `*Sink` (`exceptionSink`).
+  `pasteHandler`, `dropHandler`, `command.handlers`). A sink is a `*Sink` (`exceptionSink`).
   CodeMirror's docs spell out the difference between `domEventHandlers` and `domEventObservers`.
 - **Predicates.** Exported predicates are noun phrases (`searchPanelOpen(state)`) or use `has`
   (`hasNextSnippetField`, `collab.hasUnsentUpdate`). The `is` form shows up on transactions and
@@ -158,7 +158,7 @@ From [Migrating from ProseMirror](https://wordgard.net/docs/prosemirror/), the
 | `attrs` (many, untyped) | One typed **parameter** per node (`Heading.of(2)`), and optional attributes become marks on the node (`Alignment`, `Direction`, `CodeBlockLanguage`) | No. We keep attrs and type them with `attrsReader` (R19). |
 | Content expressions | Each plot lists its allowed children. Other invariants are `Correction`s, which run inside the transaction. | No. This is the document model. |
 | `toDOM` and `parseDOM` | One declarative `shape` (`{ element: "p" }`, `{ structure: level => Elt.mk("h" + level, [0]) }`) produces both | Later. The "Not yet" list already has it. |
-| `(state, dispatch, view) => boolean` commands | `Command<Param> = (wg, param) => boolean \| Transaction.Spec`, plus `Command.Pure` (state only, testable without a view). `Command.handler(cmd, fn)` lets an extension take over a command, which is identified by function identity. `Command.bind(cmd, param)` binds a parameter. | Already copied as named commands (`Command.define`, `.handler`). The `can` check stays ProseMirror's dispatch-less call (R24). |
+| `(state, dispatch, view) => boolean` commands | `Command<Param> = (wg, param) => boolean \| Transaction.Spec`, plus `Command.Pure` (state only, testable without a view). `Command.handlers.of(cmd, fn)` lets an extension take over a command, which is identified by function identity. `Command.bind(cmd, param)` binds a parameter. | Already copied as named commands (`Command.define`, `.handler`). The `can` check stays ProseMirror's dispatch-less call (R24). |
 | Plugins with `state` and `props` | An extension tree with `GardState.prec`. Plugin state becomes `GardState.Field`, props become facets, and view plugins become `Wordgard.Plugin`. | Already copied: facets, priority, compartments. |
 | Decorations: `DecorationSet` | Separate `PointSet` and `RangeSet`, plus **tag decorations** that style every node of a type. `decoratePlots` decorates by query. | No, for now. |
 | Node views | Tag decorations plus `Widget.define({ render, connect, disconnect, eq })`. Most node views disappear into `shape`. | Copy the `connect` and `disconnect` names if we add widget lifecycle. |
@@ -279,8 +279,8 @@ packages.
 *Because:* a named command is a function, so a `bind` property hides JavaScript's own
 `Function.prototype.bind`. Wordgard's `Command.bind(cmd, param)` also means something else (binding
 a parameter). Reading keys is already `keysOf(state, command)`.
-*Ours:* `composer.send.keys(["Mod-Enter"])` and `linkPopover.edit.keys([])`. `.handler(fn)` and
-`.keyHandler(fn)` stay, because they are nouns for the extension they return, like `facet.of`.
+*Ours:* `composer.send.keys(["Mod-Enter"])` and `linkPopover.edit.keys([])`. `.handlers.of(fn)` and
+`.keyHandlers.of(fn)` stay, because they are nouns for the extension they return, like `facet.of`.
 
 **R11. Every `define` takes a `name` for debugging, used in `toString` and error messages.**
 *Because:* `Facet.Spec.name`, `Field.Spec.name`, `Effect.define({ name })` and

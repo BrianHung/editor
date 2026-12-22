@@ -125,7 +125,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         "Shift-ArrowDown": extendBlockSelection(1),
       }),
     ),
-    Prec.high(union(enter.handler(editBlockSelection), deleteBackward.handler(deleteBlockSelection), deleteForward.handler(deleteBlockSelection))),
+    Prec.high(union(enter.handlers.of(editBlockSelection), deleteBackward.handlers.of(deleteBlockSelection), deleteForward.handlers.of(deleteBlockSelection))),
     keymap.of({ "Mod-a": selectAllBlocks }),
     // Last, so an open menu, find or an equation takes Escape first.
     Prec.low(keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) })),

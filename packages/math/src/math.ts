@@ -45,15 +45,15 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
     nodeSpecs.of({ math_block: mathBlockSpec }),
     inputRule.of(() => [blockMathRule()]),
-    Prec.highest(deleteBackward.handler(undoMathRule)),
+    Prec.highest(deleteBackward.handlers.of(undoMathRule)),
     // Below the history's Backspace, which takes a conversion back first.
-    deleteBackward.handler(mathDelete(false)),
-    deleteForward.handler(mathDelete(true)),
+    deleteBackward.handlers.of(mathDelete(false)),
+    deleteForward.handlers.of(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
     Prec.low(plugins.of(mathClipboardPlugin())),
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
-    Prec.high(enter.handler(mathEnter)),
-    Prec.high(enter.handler(blockMathOnEnter)),
+    Prec.high(enter.handlers.of(mathEnter)),
+    Prec.high(enter.handlers.of(blockMathOnEnter)),
     Prec.high(
       union(
         plugins.of(mathEditingPlugin(edit)),

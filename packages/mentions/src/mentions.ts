@@ -47,7 +47,7 @@ export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink
   return union(
     nodeSpecs.of(mentionSpecs(kinds, selectable)),
     resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
-    Prec.high(deleteBackward.handler(press)),
+    Prec.high(deleteBackward.handlers.of(press)),
     plugins.of(openLinkMentions()),
     resolveLink ? union(link.pasteChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
     mentions.markdown({ kinds }),

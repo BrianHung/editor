@@ -176,7 +176,7 @@ class ComposerView {
 /** How each send ended, whether it failed: a view mounted on the state while it was pending (a box remounted) settles it too. */
 const deliveries = new WeakMap<Sent, Promise<boolean>>();
 
-const composers = ViewPlugin.define((view) => new ComposerView(view));
+const composers = ViewPlugin.define("composers", (view) => new ComposerView(view));
 
 export const composerViewOf = (view: EditorView): ComposerView | null => composers.get(view);
 

@@ -81,7 +81,7 @@ class Press implements PluginView {
   }
 }
 
-const presses = ViewPlugin.define((view) => new Press(view));
+const presses = ViewPlugin.define("pagePresses", (view) => new Press(view));
 
 /**
  * A press holds the page still until the pointer drags. prosemirror-view, since 1.43, sets the

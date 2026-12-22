@@ -114,7 +114,7 @@ function useChatGPTMessage() {
       // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
       composer({ attachments: true }),
       composer.pasteAsAttachment({ minLength: 10000 }),
-      Prec.high(indent.handler(codeBlock.indentLines("\t"))),
+      Prec.high(indent.handlers.of(codeBlock.indentLines("\t"))),
       composer.sendOnEnter(),
       composer.newLineOnShiftEnter(),
       composer.recallOnArrows(),

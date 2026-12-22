@@ -43,7 +43,7 @@ const collapsibleListParts = sameFor(
         markdown: trigger ?? undefined,
         node: "toggle_list",
         turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),
-        isActive: (state) => isItemOf(state, "toggle_list"),
+        active: (state) => isItemOf(state, "toggle_list"),
       }),
       collapsibleList.markdown,
     ),

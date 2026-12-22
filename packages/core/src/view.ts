@@ -3,7 +3,7 @@ import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
 import { correction, dispatchFilter, settle } from "./config";
-import { type EffectType, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
+import { type Effect, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -22,11 +22,19 @@ export class ViewPlugin<V extends PluginView> {
   /** Whether each list of plugins seen has this one. */
   private readonly lists = new WeakMap<readonly Plugin[], boolean>();
 
-  private constructor(private readonly create: (view: EditorView) => V) {}
+  private constructor(
+    /** @internal */
+    readonly name: string,
+    private readonly create: (view: EditorView) => V,
+  ) {}
 
-  /** Define a view plugin, whose instance `create` makes for each editor it is in. */
-  static define<V extends PluginView>(create: (view: EditorView) => V): ViewPlugin<V> {
-    return new ViewPlugin(create);
+  /** Define a view plugin, named for debugging, whose instance `create` makes for each editor it is in. */
+  static define<V extends PluginView>(name: string, create: (view: EditorView) => V): ViewPlugin<V> {
+    return new ViewPlugin(name, create);
+  }
+
+  toString(): string {
+    return `ViewPlugin:${this.name}`;
   }
 
   /** The plugin spec's `view`. */
@@ -157,7 +165,7 @@ class Measure implements PluginView {
   }
 }
 
-const measures = ViewPlugin.define((view) => new Measure(view));
+const measures = ViewPlugin.define("measures", (view) => new Measure(view));
 
 /** The plugin that runs each view's measure cycle; `resolveExtension` adds it to every editor. */
 export const measureCycle = new Plugin({ view: measures.view });
@@ -204,7 +212,7 @@ export type TransactionListener = (update: TransactionUpdate) => void;
 export const transactionListener = Facet.define<TransactionListener>({ name: "transactionListener" });
 
 /** A listener for each value of `type` a view's transactions carry. */
-export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension {
+export function onEffect<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension {
   return transactionListener.of((update) => {
     for (const tr of update.transactions) for (const value of effectValues(tr, type)) listener(value, update);
   });
@@ -289,7 +297,7 @@ class TransactionLog implements PluginView {
   }
 }
 
-const logs = ViewPlugin.define((view) => new TransactionLog(view));
+const logs = ViewPlugin.define("transactionLogs", (view) => new TransactionLog(view));
 
 /**
  * Record that `view` applied `transactions` to `startState`, for its listeners to hear once it

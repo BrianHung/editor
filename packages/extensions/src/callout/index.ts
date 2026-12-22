@@ -66,7 +66,7 @@ const calloutSpecs = sameFor(
 export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
   return union(
     nodeSpecs.of(calloutSpecs(icon, color)),
-    deleteBackward.handler(unwrapAtStart),
+    deleteBackward.handlers.of(unwrapAtStart),
     blockType.of({
       id: "callout",
       title: "Callout",
@@ -76,7 +76,7 @@ export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) 
       icon: "callout",
       node: "callout",
       turnInto: turnInto(toggleCallout, { into: "callout", children: true }),
-      isActive: (state) => isActive(state, "callout"),
+      active: (state) => isActive(state, "callout"),
     }),
     callout.markdown,
   );

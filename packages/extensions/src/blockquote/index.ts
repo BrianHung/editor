@@ -54,7 +54,7 @@ const blockquoteSpecs = {
 const blockquoteParts = sameFor(
   (trigger: Exclude<BlockquoteOptions["trigger"], undefined>, onEnter: Exclude<BlockquoteOptions["enter"], undefined>): Extension =>
     union(
-      onEnter === "leave" ? enter.handler(leaveQuote) : union(),
+      onEnter === "leave" ? enter.handlers.of(leaveQuote) : union(),
       nodeSpecs.of(blockquoteSpecs),
       toggleBlockquote.keymap,
       inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
@@ -69,7 +69,7 @@ const blockquoteParts = sameFor(
         keys: "Mod-Shift-9",
         node: "blockquote",
         turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
-        isActive: (state) => isActive(state, "blockquote"),
+        active: (state) => isActive(state, "blockquote"),
       }),
       blockquote.markdown,
     ),
