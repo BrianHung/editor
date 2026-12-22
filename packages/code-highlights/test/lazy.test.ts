@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
 import { createState, Effect, plugin, union, effectsIn } from "@editor-components/core";
 
@@ -43,7 +44,7 @@ test("Pierre loads once on first language, again after failure", async () => {
     return highlights;
   });
   const extension = union(basicSetup(), codeHighlights({ highlights: load }));
-  const state = createState(extension, { content: "<p>Intro</p><pre><code>plain</code></pre>" });
+  const state = stateOf(extension, ({ doc, p, pre }) => doc(p("Intro"), pre("plain")));
   const view = new EditorView(document.createElement("div"), { state });
   const spans = () => view.dom.querySelectorAll("span[data-code-token]").length;
   expect(load).not.toHaveBeenCalled();

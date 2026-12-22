@@ -433,7 +433,7 @@ test("with collab, accepting during peer typing stays in sync", () => {
 // prosemirror-transform inverts an AddMarkStep over text that had the same mark type with other
 // attributes into a step whose map is empty; the review reads where it wrote all the same.
 test("undoing a link over a link shows no change", () => {
-  current = setup(union(basicSetup(), review(), mode({ mode: "edit" })), '<p><a href="https://a.example">ab</a>c</p>');
+  current = setup(union(basicSetup(), review(), mode({ mode: "edit" })), ({ a, doc, p }) => doc(p(a({ href: "https://a.example" }, "ab"), "c")));
   const { view, run } = current;
   run(review.show('<p><a href="https://a.example">ab</a>c</p>'));
   view.dispatch(view.state.tr.addMark(1, 4, view.state.schema.marks.link!.create({ href: "https://b.example" })));

@@ -382,7 +382,7 @@ test("codeLanguageLabel and normalizeCodeLanguage are exported", () => {
 
 test("the package's keys are named commands", () => {
   const moved = union(basicSetup(), codeBlock.toggleCaption.keys(["Mod-Shift-m"]), codeBlock.exit.keys([]), codeBlock.set.keys([]));
-  const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
+  const { view, select, press, doc } = (current = setup(moved, ({ doc, pre }) => doc(pre("x"))));
   expect(Command.keysOf(view.state, codeBlock.toggleCaption)).toEqual(["Mod-Shift-m"]);
   expect(Command.keysOf(view.state, codeBlock.exitCaption)).toEqual(["Escape"]);
   select(2);
@@ -406,7 +406,7 @@ test("a language named like an Object member is ordinary", () => {
 test("captions: false removes the caption nodes and keys", () => {
   // with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code
   const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
-  const { view, select, press, doc: outline, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
+  const { view, select, press, doc: outline, run } = (current = setup(plain, ({ doc, pre }) => doc(pre("x"))));
   expect(view.state.schema.nodes.code_figure).toBeUndefined();
   expect(view.state.schema.nodes.code_caption).toBeUndefined();
   select(2);

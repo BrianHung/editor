@@ -176,7 +176,7 @@ test("changedRanges counts content changes with empty maps", () => {
       parseDOM: [{ tag: "a[href]", getAttrs: (d) => ({ href: d.getAttribute("href") }) }],
     },
   });
-  const state = createState(union(basics(), link), { content: '<p>one</p><p><a href="a">ab</a>c</p>' });
+  const state = stateOf(union(basics(), link), ({ a, doc, p }) => doc(p("one"), p(a({ href: "a" }, "ab"), "c")));
   const over = state.tr.addMark(6, 9, state.schema.marks.link!.create({ href: "b" }));
   const after = state.apply(over);
   // prosemirror-transform inverts it into a step of several mark steps, a class it doesn't export.

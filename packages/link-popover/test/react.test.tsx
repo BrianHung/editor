@@ -120,7 +120,7 @@ test("a script link from stored JSON shows no link to open", async () => {
 
 test("⌘K edits selections or links; local edits close it", () => {
   // ⌘K edits a selection or a link, not a bare cursor; another peer's edit keeps it open, an edit or a click here closes it
-  const { view, press, select } = setup(extension, '<p>read the <a href="https://a.com">guide</a> now</p>');
+  const { view, press, select } = setup(extension, ({ a, doc, p }) => doc(p("read the ", a({ href: "https://a.com" }, "guide"), " now")));
   select(3);
   expect(press("Mod-k")).toBe(false);
   select(1, 5);
@@ -227,7 +227,7 @@ test("a preview reads the link or mention after a delay", async () => {
   // Without a link popover, the cursor in a link is a target; with one, the popover shows it.
   await cursor(6);
   expect(previewTargetOf(view.state)).toMatchObject({ kind: "link", href: "https://a.com" });
-  expect(previewTargetOf(setup(extension, '<p><a href="https://a.com">here</a></p>').view.state)).toBe(null);
+  expect(previewTargetOf(setup(extension, ({ a, doc, p }) => doc(p(a({ href: "https://a.com" }, "here")))).view.state)).toBe(null);
 
   await act(async () => {
     view.focus();

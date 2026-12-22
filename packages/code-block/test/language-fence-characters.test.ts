@@ -1,5 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { createState } from "@editor-components/core";
+
 import { markdownOf } from "@editor-components/markdown";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
@@ -10,9 +11,7 @@ import { codeBlock } from "../src";
 // reads back as a paragraph and an empty code block: the code is lost to its block. A `{` starts the
 // attribute list, so the language reads back cut there.
 const roundTrip = (language: string) => {
-  const state = createState(basicSetup(), {
-    content: "<pre><code>x</code></pre>",
-  });
+  const state = stateOf(basicSetup(), ({ doc, pre }) => doc(pre("x")));
   let next: EditorState = state;
   codeBlock.setLanguage(language, 0)(state, (tr) => (next = state.apply(tr)));
   const markdown = markdownOf(next);
