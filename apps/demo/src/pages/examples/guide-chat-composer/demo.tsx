@@ -6,8 +6,6 @@ import { composer, type SentMessage } from "@editor-components/composer";
 import { keymap, Prec, union } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
 import { code } from "@editor-components/extensions/code";
-import { heading } from "@editor-components/extensions/heading";
-import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { strike } from "@editor-components/extensions/strike";
 import { linkPopover } from "@editor-components/link-popover";
 import { mentions } from "@editor-components/mentions";
@@ -34,8 +32,12 @@ import { LinkDialog } from "@/components/ui/link-dialog";
 import { applyMention, MentionMenu } from "@/components/ui/mention-menu";
 
 // What a message holds, in the box and once sent: `*bold*` and `_italic_` as chat apps write them,
-// and `#channel` mentions beside `@person`.
-const TEXT: MessageOptions = { inlineSyntax: "chat", mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" } } } };
+// headings and dividers beside lists, quotes and code, and `#channel` mentions beside `@person`.
+const TEXT: MessageOptions = {
+  inlineSyntax: "chat",
+  blocks: ["list", "quote", "code", "heading", "divider"],
+  mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" } } },
+};
 const VIEW = messageView(TEXT);
 
 const CHANNELS = ["announcements", "design", "general", "random"];
@@ -74,8 +76,6 @@ const extension = union(
     }),
   ),
   message(TEXT),
-  heading(),
-  horizontalRule(),
 );
 
 /** Formatting, folded behind `Aa` until it is asked for or the text is formatted. */

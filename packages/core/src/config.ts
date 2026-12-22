@@ -6,6 +6,7 @@ import {
   type NodeType,
   type Schema,
   DOMParser,
+  DOMSerializer,
   Fragment,
   type Node,
   type ResolvedPos,
@@ -644,7 +645,10 @@ function dom(what: string): Document {
 
 /**
  * A document in `schema` from a node, its JSON, or HTML (parsed by the schema's `parseDOM` rules,
- * so it needs a DOM). A node from another schema is carried over through its JSON.
+ * so it needs a DOM). A node from another schema is carried over through its JSON when `schema` has
+ * every type it uses; otherwise through its HTML, as a paste would bring it, so a block `schema`
+ * lacks (a heading sent from a box that has them, drawn where there are none) comes in as the
+ * nearest one it has, rather than throwing.
  */
 export function parseContent(schema: Schema, content: Content): Node {
   if (typeof content === "string") {
@@ -652,8 +656,22 @@ export function parseContent(schema: Schema, content: Content): Node {
     el.innerHTML = content;
     return DOMParser.fromSchema(schema).parse(el);
   }
-  if (isNode(content)) return content.type.schema === schema ? content : schema.nodeFromJSON(content.toJSON());
-  return schema.nodeFromJSON(content);
+  if (!isNode(content)) return schema.nodeFromJSON(content);
+  if (content.type.schema === schema) return content;
+  if (typesIn(content).every((name) => name in schema.nodes || name in schema.marks)) return schema.nodeFromJSON(content.toJSON());
+  const el = dom("Carrying a node into a schema without all of its types").createElement("div");
+  el.append(DOMSerializer.fromSchema(content.type.schema).serializeFragment(content.content));
+  return DOMParser.fromSchema(schema).parse(el);
+}
+
+/** The names of the node and mark types in `node`, itself included. */
+function typesIn(node: Node): string[] {
+  const names = new Set([node.type.name]);
+  node.descendants((child) => {
+    names.add(child.type.name);
+    for (const mark of child.marks) names.add(mark.type.name);
+  });
+  return [...names];
 }
 
 /*
