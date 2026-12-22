@@ -12,7 +12,7 @@ import demo from "@/pages/examples/color-menu/demo.tsx?raw";
   <ColorMenuDemo />
 </ComponentPreview>
 
-The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). Each color is a radio item with a swatch, checked where it is the current one, under "Text color" and "Background color", and the color picked last under "Last used". Picking one colors the selection and gives the text its focus back. Needs `color`, which `basicSetup` has. The colors are the [Color Palette](/docs/color-palette/)'s.
+The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). The button opens the colors as swatches, five to a row (`ColorGrid`), under "Recently used", "Text color" and "Background color", each named by its tooltip; the submenu lists them as rows with their names (`ColorItems`), the color picked last under "Last used". Each is a radio item, checked where it is the current one. Picking one colors the selection, is remembered, and gives the text its focus back. Needs `color`, which `basicSetup` has. The colors are the [Color Palette](/docs/color-palette/)'s.
 
 ## Installation
 
@@ -69,7 +69,7 @@ import { ColorMenu } from "@/components/ui/color-menu";
 
 ## Composition
 
-`ColorItems` are the menu's items alone, for a menu or submenu of your own:
+`ColorItems` (rows) and `ColorGrid` (swatches) are the menu's items alone, for a menu or submenu of your own; they take the same props:
 
 ```tsx
 import { color } from "@editor-components/extensions/color";
