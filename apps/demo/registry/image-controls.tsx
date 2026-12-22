@@ -119,7 +119,7 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
         <Toolbar.Button
           render={<PopoverTrigger render={<Button variant="ghost" />} />}
           aria-label={say(missing ? "Add alt text" : "Alt text")}
-          className={cn(mediaButton, "font-semibold text-[11px] tracking-wide")}
+          className={cn(mediaButton, "font-semibold text-xs tracking-wide")}
         >
           ALT
           {missing && <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />}

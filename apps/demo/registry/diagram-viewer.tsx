@@ -85,7 +85,7 @@ export interface DiagramViewerProps extends Omit<ComponentProps<typeof DialogPri
 
 /** A button of the zoom bar, over your ghost `Button`. */
 const bar =
-  "cn-diagram-viewer-bar h-7 min-w-7 gap-0 rounded-[4px] border-0 px-0 font-normal text-[length:inherit] text-inherit hover:bg-[rgb(255_255_255_/_0.1)] hover:text-inherit focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 dark:hover:bg-[rgb(255_255_255_/_0.1)]";
+  "cn-diagram-viewer-bar h-7 min-w-7 gap-0 rounded-sm border-0 px-0 font-normal text-[length:inherit] text-inherit hover:bg-[rgb(255_255_255_/_0.1)] hover:text-inherit focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 dark:hover:bg-[rgb(255_255_255_/_0.1)]";
 
 /** The viewer's bar: zoom out, the zoom (which resets it), zoom in, and close. */
 function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => void }) {
@@ -94,7 +94,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
     <Toolbar.Root
       aria-label={say("Zoom")}
       data-slot="diagram-viewer-bar"
-      className="-translate-x-1/2 absolute bottom-[30px] left-1/2 flex items-center rounded-[4px] bg-[rgb(0_0_0_/_0.62)] font-editor text-[rgb(240_239_237)] text-sm"
+      className="-translate-x-1/2 absolute bottom-7.5 left-1/2 flex items-center rounded-sm bg-[rgb(0_0_0_/_0.62)] font-editor text-[rgb(240_239_237)] text-sm"
     >
       <Toolbar.Button
         render={<Button variant="ghost" />}
@@ -108,7 +108,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
       <Toolbar.Button
         render={<Button variant="ghost" />}
         aria-label={say("Reset zoom")}
-        className={cn(bar, "w-[46px] text-[rgb(255_255_255_/_0.5)] tabular-nums")}
+        className={cn(bar, "w-11.5 text-[rgb(255_255_255_/_0.5)] tabular-nums")}
         onClick={() => zoomTo(1)}
       >
         {Math.round(zoom * 100)}%

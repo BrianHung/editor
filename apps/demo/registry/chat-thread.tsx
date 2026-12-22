@@ -91,8 +91,8 @@ export function SentFiles({
           <li key={file.id} data-slot="chat-thread-file" aria-label={name} className={itemClassName}>
             {icon}
             <span className="flex min-w-0 flex-col">
-              <span className="truncate font-medium text-[14px] leading-5">{name}</span>
-              <span className="truncate text-[12px] leading-4 opacity-60">{kind(file)}</span>
+              <span className="truncate font-medium text-sm">{name}</span>
+              <span className="truncate text-xs opacity-60">{kind(file)}</span>
             </span>
           </li>
         );
@@ -127,7 +127,7 @@ export function ChatThread({ messages, extension, files, replyFooter, className,
   }, [messages]);
   return (
     <div ref={listRef} data-slot="chat-thread" className={cn("min-h-0 flex-1 overflow-y-auto px-4", className)} {...props}>
-      <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 pt-4 pb-6">
         {messages.map((m, index) =>
           m.role === "user" ? (
             <div key={m.id} data-slot="chat-thread-turn" data-role="user" className="flex flex-col gap-2">

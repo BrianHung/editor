@@ -424,7 +424,7 @@ export function MediaPickerTabs({
         ))}
         <Tabs.Indicator
           data-slot="media-picker-tab-indicator"
-          className="absolute bottom-0 left-[calc(var(--active-tab-left)+0px)] h-0.5 w-[calc(var(--active-tab-width)-2*0px)] bg-popover-foreground transition-[left,width] duration-150 ease-out"
+          className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) bg-popover-foreground transition-[left,width] duration-150 ease-out"
         />
         {actions && (
           <span data-slot="media-picker-actions" className="ms-auto flex items-center">

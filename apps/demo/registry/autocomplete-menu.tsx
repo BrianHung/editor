@@ -17,8 +17,7 @@ import { cn } from "@/lib/utils";
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel =
-  "cn-autocomplete-menu-group p-[6px_0.5rem_4px] in-[[data-slot=autocomplete-group]:first-child]:p-[6px_0.5rem_4px] static top-0 z-1 bg-transparent font-medium text-xs text-muted-foreground leading-[1.2] block";
+const groupLabel = "cn-autocomplete-menu-group px-2 pt-1.5 pb-1 static top-0 z-1 bg-transparent font-medium text-xs text-muted-foreground leading-[1.2] block";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -206,7 +205,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="mx-[calc(0.25rem*-1)] mt-1 mb-1 h-[1px] bg-border block" />}
+      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="-mx-1 my-1 h-px bg-border block" />}
       <Autocomplete.Group
         className={columns > 1 ? "cn-autocomplete-menu-group-item-spacing grid gap-0" : "cn-autocomplete-menu-group-2 flex flex-col gap-0"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}

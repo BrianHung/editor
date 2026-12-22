@@ -54,10 +54,7 @@ export function ColorSwatch({
       aria-hidden
       data-slot="color-menu-swatch"
       data-tint={tint ?? undefined}
-      className={cn(
-        "flex size-[20px] items-center justify-center rounded-[4px] font-medium text-[length:0.8rem] shadow-[inset_0_0_0_1px_var(--border)]",
-        className,
-      )}
+      className={cn("flex size-5 items-center justify-center rounded-sm font-medium text-[length:0.8rem] shadow-[inset_0_0_0_1px_var(--border)]", className)}
       style={{
         color: text ? resolveColor(text, "color") : undefined,
         background: background ? resolveColor(background, "background") : undefined,

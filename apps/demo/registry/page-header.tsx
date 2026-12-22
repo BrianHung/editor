@@ -239,9 +239,9 @@ const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.r
 
 /** Add icon and Add cover over your ghost `Button`: `--muted-foreground`, filled `--accent` under the pointer. */
 const headerButton =
-  "cn-page-header h-7 gap-1.5 rounded-md border-0 px-2 font-editor font-normal text-[14px] text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent";
+  "cn-page-header h-7 gap-1.5 rounded-md border-0 px-2 font-editor font-normal text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent";
 /** The cover's own buttons: Change, Reposition. */
-const coverButton = cn(quietButton, "cn-page-header-cover h-6 rounded-md px-1.5 font-editor text-[14px]");
+const coverButton = cn(quietButton, "cn-page-header-cover h-6 rounded-md px-1.5 font-editor");
 
 /** The cover across the page, with Change cover and Reposition while the pointer is on it. */
 function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
@@ -254,7 +254,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         data-repositioning={page.repositioning ? "" : undefined}
       />
       {page.repositioning && (
-        <span className="cn-page-header-cover-menu-item -translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-md bg-black/40 px-3 py-1 font-editor text-[14px] text-white">
+        <span className="cn-page-header-cover-menu-item -translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-md bg-black/40 px-3 py-1 font-editor text-sm text-white">
           {say("Drag image to reposition")}
         </span>
       )}
@@ -338,14 +338,14 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
                 <PopoverTrigger
                   data-slot="page-header-icon-trigger"
                   aria-label={say("Change icon")}
-                  className="flex size-[78px] items-center justify-center rounded-md outline-none transition-colors duration-100 hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent"
+                  className="flex size-19.5 items-center justify-center rounded-md outline-none transition-colors duration-100 hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent"
                 >
                   <PageIconGlyph icon={icon} />
                 </PopoverTrigger>
               }
             />
           ) : (
-            <span className="cn-page-header-body-icon-size flex size-[78px] items-center justify-center">
+            <span className="cn-page-header-body-icon-size flex size-19.5 items-center justify-center">
               <PageIconGlyph icon={icon} />
             </span>
           )}
@@ -416,10 +416,10 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
               closeOnClick={false}
               className="flex h-16 cursor-default flex-col items-center justify-center rounded-md text-muted-foreground outline-none data-checked:text-primary data-highlighted:bg-accent"
             >
-              <span aria-hidden className={cn("text-[22px] leading-none", FONT_FAMILIES[font])}>
+              <span aria-hidden className={cn("text-2xl leading-none", FONT_FAMILIES[font])}>
                 Ag
               </span>
-              <span className="mt-1 text-[12px]">{say(FONT_LABELS[font])}</span>
+              <span className="mt-1 text-xs">{say(FONT_LABELS[font])}</span>
             </MenuPrimitive.RadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -463,7 +463,7 @@ export function PageSettingsMenu({ className, ...props }: Omit<ComponentProps<ty
       >
         <EditorIcons.more aria-hidden className="size-(--editor-icon-size)" />
       </EditorMenuTrigger>
-      <EditorMenuContent align="end" className="w-[265px]">
+      <EditorMenuContent align="end" className="w-66">
         <PageAppearanceItems />
       </EditorMenuContent>
     </EditorMenu>

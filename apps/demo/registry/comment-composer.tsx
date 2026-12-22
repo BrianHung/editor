@@ -50,7 +50,7 @@ function CommentSend() {
   const { isEditing } = useComposer();
   const say = usePhrase();
   return (
-    <MessageComposer.Send className="in-data-editing:w-auto in-data-editing:px-2.5 in-data-editing:font-medium in-data-editing:text-[13px]">
+    <MessageComposer.Send className="in-data-editing:w-auto in-data-editing:px-2.5 in-data-editing:font-medium in-data-editing:text-xs">
       {isEditing ? say("Save") : undefined}
     </MessageComposer.Send>
   );

@@ -38,7 +38,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       className={cn(
         SEND,
         "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:[display:inline-flex]",
-        "px-3 font-medium text-[13px] has-[>svg:only-child]:w-8 has-[>svg:only-child]:px-0",
+        "px-3 font-medium text-sm has-[>svg:only-child]:w-8 has-[>svg:only-child]:px-0",
         className,
       )}
       {...props}
@@ -52,7 +52,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
 export function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
   return (
     <ComposerPrimitive.Stop data-slot="message-composer-stop" render={<Button />} className={cn(SEND, "w-8 px-0", className)} {...props}>
-      {children ?? <span aria-hidden className="cn-message-composer-buttons-stop size-[calc(var(--editor-icon-size)*0.75)] rounded-[2px] bg-current" />}
+      {children ?? <span aria-hidden className="cn-message-composer-buttons-stop size-[calc(var(--editor-icon-size)*0.75)] rounded-xs bg-current" />}
     </ComposerPrimitive.Stop>
   );
 }
@@ -63,7 +63,7 @@ export function Cancel({ className, ...props }: ComponentProps<typeof ComposerPr
     <ComposerPrimitive.Cancel
       data-slot="message-composer-cancel"
       render={<Button variant="ghost" />}
-      className={cn("h-8 rounded-full border-0 px-2.5 font-medium text-[13px]", QUIET, className)}
+      className={cn("h-8 rounded-full border-0 px-2.5 font-medium text-sm", QUIET, className)}
       {...props}
     />
   );

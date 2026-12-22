@@ -81,7 +81,7 @@ export function AiChat({ transport, renderReply, placeholder, className, ...prop
             );
           })}
           {error && (
-            <div data-slot="ai-chat-error" role="alert" className="flex items-center gap-2 text-muted-foreground text-[13px]">
+            <div data-slot="ai-chat-error" role="alert" className="flex items-center gap-2 text-muted-foreground text-sm">
               {say("Something went wrong.")}
               <Button variant="ghost" size="sm" onClick={() => regenerate()}>
                 {say("Try again")}
@@ -108,7 +108,7 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
               <span
                 // biome-ignore lint/suspicious/noArrayIndexKey: as above.
                 key={i}
-                className="cn-ai-chat-user-turn flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-muted-foreground text-[13px]"
+                className="cn-ai-chat-user-turn flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-muted-foreground text-xs"
               >
                 <EditorIcons.file className="size-(--editor-icon-size-sm)" />
                 {file.filename}
