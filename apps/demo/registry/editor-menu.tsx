@@ -3,7 +3,7 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
-import { useEditorView, usePortalContainer, useTextDirection } from "@editor-components/react";
+import { useEditorView, useMergedRef, usePortalContainer, useTextDirection } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -56,7 +56,7 @@ const SubmenuPress = createContext<(() => void) | null>(null);
  * A submenu's popup, which opens beside its row at once, its first row level with it: the row, or
  * null outside a submenu.
  */
-const InSubmenu = createContext<{ current: HTMLElement | null } | null>(null);
+const InSubmenu = createContext<{ current: HTMLDivElement | null } | null>(null);
 
 /**
  * A submenu's `finalFocus`: back to its row while the menu around it stays open (← or Escape), and
@@ -65,7 +65,7 @@ const InSubmenu = createContext<{ current: HTMLElement | null } | null>(null);
  * too, and so on to the menu's button: a pick that changed nothing, so drew nothing first, left
  * focus on the button.
  */
-const submenuFinalFocus = (row: { current: HTMLElement | null }) => () =>
+const submenuFinalFocus = (row: { current: HTMLDivElement | null }) => () =>
   row.current?.closest("[role=menu]")?.hasAttribute("data-open") === true;
 
 /**
@@ -428,7 +428,7 @@ function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<type
   const actions = useRef<MenuPrimitive.Root.Actions | null>(null);
   const own = useRef<MenuPrimitive.Root.Actions | null>(null);
   const [open, setOpen] = useState(props.defaultOpen ?? false);
-  const row = useRef<HTMLElement | null>(null);
+  const row = useRef<HTMLDivElement | null>(null);
   const track = (next: boolean) => {
     if (parent && next) parent.current = actions.current;
     else if (parent?.current === actions.current) parent.current = null;
@@ -461,11 +461,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="editor-submenu-trigger"
-      ref={(element: HTMLDivElement | null) => {
-        if (row) row.current = element;
-        if (typeof ref === "function") return ref(element);
-        if (ref) ref.current = element;
-      }}
+      ref={useMergedRef(row, ref)}
       onClick={(event) => {
         // A click from the keys or a touch is Base UI's, which opens and closes on them itself.
         const { nativeEvent } = event;

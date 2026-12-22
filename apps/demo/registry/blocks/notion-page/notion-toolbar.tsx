@@ -10,11 +10,11 @@ import { type PickedColor, color, resolveColor } from "@editor-components/extens
 import { subscript } from "@editor-components/extensions/subscript";
 import { superscript } from "@editor-components/extensions/superscript";
 import { math } from "@editor-components/math";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from "react";
+import { type ComponentProps, type CSSProperties, createContext, type ReactElement, type ReactNode, type RefObject, useContext, useRef } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -91,7 +91,7 @@ function MarkButton({ mark }: { mark: string }) {
   );
 }
 
-/** Clear format stays on with text selected even when there is nothing to clear, as Notion's does. */
+/** Clear formatting stays on with text selected even when there is nothing to clear, as Notion's does. */
 const clearable = (state: EditorState) => !state.selection.empty;
 
 /** Notion's "T" for the block's type, and its "Tx" for clear format: drawn, as SF Symbols has neither. */
@@ -101,6 +101,18 @@ function TextGlyph({ clear }: { clear?: boolean | undefined }) {
       {clear ? <path d="M3.5 4.5h9M8 4.5V15.5M12.5 11.5l4 4.5M16.5 11.5l-4 4.5" /> : <path d="M4.5 4.5h11M10 4.5v11" />}
     </svg>
   );
+}
+
+/**
+ * The panel, which its buttons' menus open beside, as Turn into's does: one under its button would
+ * cover the rows below it, and Comment.
+ */
+const Panel = createContext<RefObject<HTMLDivElement | null> | null>(null);
+
+/** Where a button's menu opens: beside the panel, level with its top. */
+function usePanelPlacement() {
+  const panel = useContext(Panel);
+  return { anchor: panel ?? undefined, side: "right", align: "start", sideOffset: 4 } as const;
 }
 
 /** "More", after the equation: the marks the grid has no room for, superscript and subscript, where the editor has them. */
@@ -120,7 +132,7 @@ function MoreButton() {
           </span>
         </Toolbar.Button>
       </Hint>
-      <EditorMenuContent {...partProps} aria-label="More formatting" sideOffset={4} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} {...usePanelPlacement()} aria-label="More formatting" initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         {marks.map((m) => (
           <EditorMenuItem key={m.mark} command={m.command} onClick={() => view && m.command(view.state, view.dispatch, view)}>
             {m.name}
@@ -236,8 +248,8 @@ function ColorButton() {
       </Hint>
       <EditorMenuContent
         {...partProps}
+        {...usePanelPlacement()}
         aria-label="Color"
-        sideOffset={4}
         className="w-[190px] min-w-0 p-0 [--editor-menu-radius:10px]"
         initialFocus={focus.initialFocus}
         finalFocus={focus.finalFocus}
@@ -339,54 +351,58 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
 
 /**
  * The panel by the selection: "Turn into" on top, then a grid of text color, bold, italic,
- * underline, clear format, link, strikethrough, code, equation and more, and Comment with `onComment`.
+ * underline, clear formatting, link, strikethrough, code, equation and more, and Comment with `onComment`.
  * It opens after the selection, below where it ends, as Notion's does however wide the page. Alt+F10 from the text moves into it,
  * the arrows move along it, Escape goes back.
  */
 export function NotionToolbar({ className, onComment, ...props }: Omit<ComponentProps<typeof BubbleToolbar>, "children" | "placement">) {
+  const say = usePhrase();
+  const panel = useRef<HTMLDivElement>(null);
   return (
-    <BubbleToolbar placement="after" className={cn("w-[192px] flex-col items-stretch gap-0", className)} onComment={onComment} {...props}>
-      <BlockMenu
-        label="Turn into"
-        side="right"
-        sideOffset={0}
-        tooltip={false}
-        className={row}
-        contentClassName="w-[220px] min-w-0 [--editor-menu-item-height:28px] [--editor-menu-item-padding-x:8px] [--editor-menu-item-radius:6px] [--editor-menu-item-gap:8px]"
-        chevron={<SFChevronRight aria-hidden size={10} className="mr-[3px] flex-none text-(--notion-toolbar-muted)" />}
-        trigger={(current) => (
+    <BubbleToolbar ref={panel} placement="after" className={cn("w-[192px] flex-col items-stretch gap-0", className)} onComment={onComment} {...props}>
+      <Panel.Provider value={panel}>
+        <BlockMenu
+          label="Turn into"
+          side="right"
+          sideOffset={0}
+          tooltip={false}
+          className={row}
+          contentClassName="w-[220px] min-w-0 [--editor-menu-item-height:28px] [--editor-menu-item-padding-x:8px] [--editor-menu-item-radius:6px] [--editor-menu-item-gap:8px]"
+          chevron={<SFChevronRight aria-hidden size={10} className="mr-[3px] flex-none text-(--notion-toolbar-muted)" />}
+          trigger={(current) => (
+            <>
+              {/* The block's own icon, as its row in the menu has it; the T for text. */}
+              <span className={glyph}>{current?.icon && current.type.id !== "text" ? <current.icon aria-hidden className="size-5" /> : <TextGlyph />}</span>
+              <span className="min-w-0 flex-1 truncate text-left">{current?.label ?? say("Text")}</span>
+            </>
+          )}
+        />
+        <Toolbar.Separator orientation="horizontal" className={rule} />
+        <Toolbar.Group aria-label="Text style" className="grid grid-cols-[repeat(5,32px)] gap-1">
+          <ColorButton />
+          <MarkButton mark="strong" />
+          <MarkButton mark="em" />
+          <MarkButton mark="underline" />
+          <Hint label={say("Clear formatting")}>
+            <Toolbar.Button aria-label={say("Clear formatting")} className={cn(button, "w-7")} command={clearFormatting} enabled={clearable}>
+              <span className={glyph}>
+                <TextGlyph clear />
+              </span>
+            </Toolbar.Button>
+          </Hint>
+          <LinkButton />
+          <MarkButton mark="strike" />
+          <MarkButton mark="code" />
+          <EquationButton />
+          <MoreButton />
+        </Toolbar.Group>
+        {onComment && (
           <>
-            {/* The block's own icon, as its row in the menu has it; the T for text. */}
-            <span className={glyph}>{current?.icon && current.type.id !== "text" ? <current.icon aria-hidden className="size-5" /> : <TextGlyph />}</span>
-            <span className="min-w-0 flex-1 truncate text-left">{current?.type.id === "text" || !current ? "Normal Text" : current.label}</span>
+            <Toolbar.Separator orientation="horizontal" className={rule} />
+            <CommentRow onComment={onComment} />
           </>
         )}
-      />
-      <Toolbar.Separator orientation="horizontal" className={rule} />
-      <Toolbar.Group aria-label="Text style" className="grid grid-cols-[repeat(5,32px)] gap-1">
-        <ColorButton />
-        <MarkButton mark="strong" />
-        <MarkButton mark="em" />
-        <MarkButton mark="underline" />
-        <Hint label="Clear format">
-          <Toolbar.Button aria-label="Clear format" className={cn(button, "w-7")} command={clearFormatting} enabled={clearable}>
-            <span className={glyph}>
-              <TextGlyph clear />
-            </span>
-          </Toolbar.Button>
-        </Hint>
-        <LinkButton />
-        <MarkButton mark="strike" />
-        <MarkButton mark="code" />
-        <EquationButton />
-        <MoreButton />
-      </Toolbar.Group>
-      {onComment && (
-        <>
-          <Toolbar.Separator orientation="horizontal" className={rule} />
-          <CommentRow onComment={onComment} />
-        </>
-      )}
+      </Panel.Provider>
     </BubbleToolbar>
   );
 }
