@@ -14,7 +14,7 @@ import {
   moveBlockUp,
 } from "@editor-components/extensions/block-actions";
 import { type Palette, recentColorsOf, rememberColor, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useLatest } from "@editor-components/react";
+import { useEditorState, useEditorView, useLatest, usePhrase } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
 
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
@@ -123,6 +123,7 @@ export function BlockMenuFooter({
   /** The block's length in characters. */
   characters: number;
 }) {
+  const say = usePhrase();
   return (
     <div
       data-slot="block-menu-footer"
@@ -134,7 +135,7 @@ export function BlockMenuFooter({
     >
       {edited && (
         <>
-          <span className="font-(--editor-menu-group-label-weight)">Last edited</span>
+          <span className="font-(--editor-menu-group-label-weight)">{say("Last edited")}</span>
           <span className="flex items-center gap-1">
             {edited.avatar}
             {edited.name}
@@ -143,7 +144,7 @@ export function BlockMenuFooter({
         </>
       )}
       <span>
-        {words} {words === 1 ? "word" : "words"}, {characters} {characters === 1 ? "character" : "characters"}
+        {say(words === 1 ? "$1 word" : "$1 words", words)}, {say(characters === 1 ? "$1 character" : "$1 characters", characters)}
       </span>
     </div>
   );
@@ -167,6 +168,7 @@ export function CodeBlockItems({
   const view = useEditorView();
   const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
   const run = useRun();
+  const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="block-menu-code-items" className={cn("contents", className)} {...props}>
       {figures && (
@@ -179,14 +181,14 @@ export function CodeBlockItems({
             run(setCodeCaption(info.captioned ? null : "", block.from));
           }}
         >
-          Caption
+          {say("Caption")}
         </EditorMenuItem>
       )}
       <EditorMenuItem
         icon={<EditorIcons.copy className={rowIcon} />}
         onClick={() => navigator.clipboard?.writeText(codeOf(view?.state.doc.nodeAt(block.from))?.textContent ?? "").catch(() => {})}
       >
-        Copy code
+        {say("Copy code")}
       </EditorMenuItem>
       <EditorMenuCheckboxItem
         indicator="switch"
@@ -194,7 +196,7 @@ export function CodeBlockItems({
         checked={info.wrap}
         onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
       >
-        Wrap code
+        {say("Wrap code")}
       </EditorMenuCheckboxItem>
       <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />
     </EditorMenuGroup>
@@ -214,13 +216,14 @@ function LanguageSubmenu({
   submenuProps?: object | undefined;
 }) {
   const filter = useMenuFilter();
+  const say = usePhrase();
   return (
     <MenuPrimitive.FilterProvider {...filter.provider}>
       <EditorSubmenu {...filter.root}>
-        <EditorSubmenuTrigger icon={<EditorIcons.language className={rowIcon} />}>Language</EditorSubmenuTrigger>
+        <EditorSubmenuTrigger icon={<EditorIcons.language className={rowIcon} />}>{say("Language")}</EditorSubmenuTrigger>
         <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
-          <MenuSearch placeholder="Search for a language…" />
-          <MenuPrimitive.List aria-label="Language" className={blockMenuList}>
+          <MenuSearch placeholder={say("Search for a language…")} />
+          <MenuPrimitive.List aria-label={say("Language")} className={blockMenuList}>
             <EditorMenuRadioGroup
               value={language}
               onValueChange={(id: string) => {
@@ -294,10 +297,11 @@ export function MoveToSubmenu({ block, destinations, className, ...props }: RowP
   const filter = useMenuFilter();
   const run = useRun();
   const movable = useEditorState((state) => onBlock(block, moveBlocksOut(""))(state));
+  const say = usePhrase();
   if (!movable) return null;
   const rows = destinations.map((destination) => (
     <EditorMenuItem key={destination.id} icon={destination.icon} onClick={() => run(onBlock(block, moveBlocksOut(destination.id)))}>
-      {query.trim() === "" ? destination.label : `Move to ${destination.label}`}
+      {query.trim() === "" ? destination.label : say("Move to $1", destination.label)}
     </EditorMenuItem>
   ));
   if (query.trim() !== "") return rows;
@@ -305,11 +309,11 @@ export function MoveToSubmenu({ block, destinations, className, ...props }: RowP
     <MenuPrimitive.FilterProvider {...filter.provider}>
       <EditorSubmenu {...filter.root}>
         <EditorSubmenuTrigger data-slot="block-menu-move-to" icon={<EditorIcons.moveTo className={rowIcon} />} className={className} {...props}>
-          Move to
+          {say("Move to")}
         </EditorSubmenuTrigger>
         <EditorMenuContent side="right" align="start" data-menu="move-to" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
-          <MenuSearch placeholder="Move block to…" />
-          <MenuPrimitive.List aria-label="Move to" className={blockMenuList}>
+          <MenuSearch placeholder={say("Move block to…")} />
+          <MenuPrimitive.List aria-label={say("Move to")} className={blockMenuList}>
             {rows}
           </MenuPrimitive.List>
         </EditorMenuContent>
@@ -339,6 +343,7 @@ export function TurnIntoSubmenu({ block, kinds, current, className, ...props }: 
   const { query, submenuProps } = useBlockMenu();
   const [row, setRow] = useState<HTMLElement | null>(null);
   const run = useRun();
+  const say = usePhrase();
   const items = (
     <EditorMenuRadioGroup
       value={current.kind}
@@ -354,7 +359,7 @@ export function TurnIntoSubmenu({ block, kinds, current, className, ...props }: 
   return (
     <EditorSubmenu>
       <EditorSubmenuTrigger data-slot="block-menu-turn-into" ref={setRow} icon={<EditorIcons.turnInto className={rowIcon} />} className={className} {...props}>
-        Turn into
+        {say("Turn into")}
       </EditorSubmenuTrigger>
       {/* Its long list starts level with the menu's top, as Notion's does, rather than at its row,
           and moves up to stay on screen rather than hanging from the menu's foot. */}
@@ -390,6 +395,7 @@ export function ColorSubmenu({
   const schema = useEditorState((state) => state.schema);
   const recentColors = useEditorState(recentColorsOf);
   const run = useRun();
+  const say = usePhrase();
   const searching = query.trim() !== "";
   if (!schema.marks.color) return null;
   const items = (
@@ -412,7 +418,7 @@ export function ColorSubmenu({
   return (
     <EditorSubmenu>
       <EditorSubmenuTrigger data-slot="block-menu-color" icon={<EditorIcons.color className={rowIcon} />} className={className} {...props}>
-        Color
+        {say("Color")}
       </EditorSubmenuTrigger>
       <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
         {items}
@@ -441,15 +447,16 @@ export function BlockActionItems({
   } & Pick<BlockMenuKeysOptions, "linkTo">) {
   const view = useEditorView();
   const run = useRun();
+  const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="block-menu-action-items" className={cn("contents", className)} {...props}>
       {linked && (
         <EditorMenuItem icon={<EditorIcons.link className={rowIcon} />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
-          Copy link to block
+          {say("Copy link to block")}
         </EditorMenuItem>
       )}
       <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
-        Duplicate
+        {say("Duplicate")}
       </EditorMenuItem>
       {moveRows && (
         <>
@@ -459,7 +466,7 @@ export function BlockActionItems({
             disabled={block.startIndex === 0}
             onClick={() => run(onBlock(block, moveBlockUp))}
           >
-            Move up
+            {say("Move up")}
           </EditorMenuItem>
           <EditorMenuItem
             icon={<EditorIcons.moveDown className={rowIcon} />}
@@ -467,13 +474,13 @@ export function BlockActionItems({
             disabled={block.endIndex >= block.parent.childCount}
             onClick={() => run(onBlock(block, moveBlockDown))}
           >
-            Move down
+            {say("Move down")}
           </EditorMenuItem>
         </>
       )}
       {moveTo && <MoveToSubmenu block={block} destinations={moveTo.destinations} />}
-      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
-        Delete
+      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} shortcut={[say("Del")]} onClick={() => run(onBlock(block, deleteBlock))}>
+        {say("Delete")}
       </EditorMenuItem>
     </EditorMenuGroup>
   );
@@ -490,12 +497,13 @@ export function ReviewItems({
   const view = useEditorView();
   const suggesting = useEditorState((state) => (suggestEdits && canSuggest(state) ? modeOf(state) === "suggest" : null));
   const run = useRun();
+  const say = usePhrase();
   if (!onComment && suggesting === null) return null;
   return (
     <EditorMenuGroup data-slot="block-menu-review-items" className={cn("contents", className)} {...props}>
       {onComment && (
         <EditorMenuItem icon={<EditorIcons.comment className={rowIcon} />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
-          Comment
+          {say("Comment")}
         </EditorMenuItem>
       )}
       {suggesting !== null && (
@@ -506,7 +514,7 @@ export function ReviewItems({
           checked={suggesting}
           onCheckedChange={() => run(toggleSuggesting)}
         >
-          Suggest edits
+          {say("Suggest edits")}
         </EditorMenuCheckboxItem>
       )}
     </EditorMenuGroup>

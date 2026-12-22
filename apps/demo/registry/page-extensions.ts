@@ -5,7 +5,7 @@ import { codeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { columns } from "@editor-components/columns";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { union } from "@editor-components/core";
+import { phrase, union } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { type BlockKeysOptions, blockKeys } from "@editor-components/extensions/block-keys";
@@ -188,12 +188,13 @@ export function page({
   );
 }
 
-/** `text` in an empty paragraph; the title shows its own, a table's cells, as in Notion, none. */
+/** `text` in an empty paragraph, in the editor's words; the title shows its own, a table's cells, as in Notion, none. */
 const pagePlaceholder = (text: string) =>
   placeholder({
     text: (block, state) => {
       if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
-      return block.type === "heading" ? `Heading ${heading.attrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? text);
+      if (block.type === "heading") return phrase(state, `Heading ${heading.attrsOf(block).level}`);
+      return phrase(state, itemPlaceholder(block.type, state) ?? text);
     },
   });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { link } from "@editor-components/extensions/link";
-import { keepFocus, useEditorView } from "@editor-components/react";
+import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";
@@ -36,6 +36,7 @@ const button =
 function LinkAddress({ href, from }: { href: string; from: number }) {
   const view = useEditorView();
   const [copied, setCopied] = useState(false);
+  const say = usePhrase();
   const edit = () => {
     const at = view && linkNear(view.state.doc, href, from);
     if (!view || at === null) return;
@@ -49,15 +50,15 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <Button
         variant="ghost"
-        aria-label={copied ? "Copied" : "Copy link"}
+        aria-label={say(copied ? "Copied" : "Copy link")}
         onMouseDown={keepFocus()}
         onClick={() => void navigator.clipboard?.writeText(href).then(() => setCopied(true))}
         className={button}
       >
         {copied ? <EditorIcons.check aria-hidden className="size-3.5" /> : <EditorIcons.copy aria-hidden className="size-3.5" />}
       </Button>
-      <Button variant="ghost" aria-label="Edit link" onMouseDown={keepFocus()} onClick={edit} className={cn(button, "text-editor-menu-foreground")}>
-        Edit
+      <Button variant="ghost" aria-label={say("Edit link")} onMouseDown={keepFocus()} onClick={edit} className={cn(button, "text-editor-menu-foreground")}>
+        {say("Edit")}
       </Button>
     </p>
   );

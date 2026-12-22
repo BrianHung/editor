@@ -863,8 +863,7 @@ const groups = [
     { name: "--editor-link-input-background", value: "transparent", doc: "Its field." },
     { name: "--editor-link-input-focus-shadow", value: "none" },
     { name: "--editor-link-input-radius", fallback: "--editor-toolbar-button-radius" },
-    { name: "--editor-link-popover-align", doc: "start, center or end. Without it, start." },
-    { name: "--editor-link-popover-offset", doc: "Its gap to the link. Without it, 6px." },
+    { name: "--editor-link-popover-offset", value: "6px", doc: "Its gap to the link." },
     { name: "--editor-link-popover-padding", fallback: "--editor-toolbar-padding" },
     { name: "--editor-link-suggestion-icon", fallback: "--editor-menu-muted", doc: "A suggested page's icon in the field." },
   ]),
@@ -898,7 +897,6 @@ const groups = [
     { name: "--editor-handle-offset", doc: "Its gap to the text. Without it, 4px." },
   ]),
   group("A hint over an editor button, after the pointer rests on it", [
-    { name: "--editor-tooltip-delay", value: "600ms" },
     { name: "--editor-tooltip-duration", value: "150ms", doc: "Its fade in, after the delay; 0ms is at once. It goes at once." },
     { name: "--editor-tooltip-easing", value: "ease-out" },
     { name: "--editor-tooltip-offset", value: "6px" },
@@ -914,7 +912,6 @@ const groups = [
     { name: "--editor-tooltip-font-weight", value: "400" },
     { name: "--editor-tooltip-line-height", value: "16px" },
     { name: "--editor-tooltip-gap", value: "6px" },
-    { name: "--editor-tooltip-side", doc: "Where a style puts them: top or bottom." },
     { name: "--editor-tooltip-muted", fallback: "--editor-tooltip-foreground", doc: "The text beside a <b>." },
   ]),
   group("The keys in a hint", [

@@ -2,13 +2,14 @@ import { composer, type SentMessage } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { Editor, useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { Editor, useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
+import { type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { messageView, Message } from "@/components/message";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
@@ -24,8 +25,8 @@ export type Threads = ReadonlyMap<string, readonly ThreadMessage[]>;
 
 const VIEW = messageView();
 
-/** `CommentThreads`' props; the rest go to the open thread's popup (your `PopoverContent`). */
-export interface CommentThreadsProps extends Omit<ComponentProps<typeof PopoverContent>, "children" | "container"> {
+/** `CommentThreads`' props; the rest go to the open thread's popup (`EditorPopoverContent`). */
+export interface CommentThreadsProps extends Omit<EditorPopoverContentProps, "children" | "container"> {
   threads: Threads;
   onReply: (id: string, message: SentMessage) => void;
   /** The page's scroller, where the counts go, so they scroll with their blocks. */
@@ -62,16 +63,15 @@ function ActiveThread({
   ...props
 }: Omit<CommentThreadsProps, "container" | "drafting" | "avatar"> & { avatar: (author: string) => ReactNode }) {
   const { comments, active, setActive } = useComments();
-  const container = usePortalContainer();
+  const say = usePhrase();
   const [reply] = useState(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message()));
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   return (
     <Popover open={!!thread} onOpenChange={(open) => !open && setActive(null)}>
-      <PopoverContent
+      <EditorPopoverContent
         data-slot="comment-threads"
-        aria-label="Comments"
-        container={container}
+        aria-label={say("Comments")}
         anchor={comment?.anchor}
         side="bottom"
         align="start"
@@ -88,21 +88,21 @@ function ActiveThread({
       >
         {thread?.map(({ author, message }, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a thread only grows at its end.
-          <article key={i} data-slot="comment-threads-comment" aria-label={`Comment by ${author}`} className="flex flex-col gap-1">
+          <article key={i} data-slot="comment-threads-comment" aria-label={say("Comment by $1", author)} className="flex flex-col gap-1">
             <header data-slot="comment-threads-comment-header" className="flex items-center gap-2">
               {avatar(author)}
               <span className="font-medium">{author}</span>
-              <span className="text-editor-menu-muted text-xs">Just now</span>
+              <span className="text-editor-menu-muted text-xs">{say("Just now")}</span>
             </header>
             <Message extension={VIEW} content={message.doc} className="pl-7" />
           </article>
         ))}
         {comment && (
           <Editor.Root key={comment.id} extension={reply}>
-            <CommentComposer placeholder="Reply…" onSend={(message) => onReply(comment.id, message)} />
+            <CommentComposer placeholder={say("Reply…")} onSend={(message) => onReply(comment.id, message)} />
           </Editor.Root>
         )}
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -124,6 +124,7 @@ const blockAt = (doc: Node, pos: number) => {
 /** The count of comments beside each block that has any, and the draft's, in the page's right margin. A click opens its first. */
 function Margin({ threads, container, drafting }: { threads: Threads; container: HTMLElement | null; drafting: boolean }) {
   const view = useEditorView();
+  const say = usePhrase();
   const { comments, setActive } = useComments();
   const [markers, setMarkers] = useState<Marker[]>([]);
 
@@ -164,7 +165,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
   return createPortal(
     <div
       data-slot="comment-threads-margin"
-      aria-label="Comments in the margin"
+      aria-label={say("Comments in the margin")}
       role="group"
       className="pointer-events-none absolute inset-x-0 top-0 hidden @min-[640px]:block"
     >
@@ -173,7 +174,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
           key={marker.ids[0] ?? "draft"}
           type="button"
           data-slot="comment-threads-marker"
-          aria-label={`${marker.count} ${marker.count === 1 ? "comment" : "comments"}`}
+          aria-label={say(marker.count === 1 ? "$1 comment" : "$1 comments", marker.count)}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setActive(marker.ids[0] ?? null)}
           className="pointer-events-auto absolute flex h-6 items-center gap-1 rounded-[4px] px-1 text-[14px] text-editor-muted hover:bg-editor-menu-highlight"

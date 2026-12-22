@@ -1,8 +1,9 @@
 "use client";
 
+import { phrase } from "@editor-components/core";
 import { type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
-import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
+import { shallowEqual, useEditorState, useEditorView, useExtension, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
@@ -31,7 +32,7 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
     options: [...kinds]
       .sort((a, b) => rank(a) - rank(b))
       .map((kind) => ({
-        label: CHOICES[kind]?.label ?? kind,
+        label: phrase(ctx.state, CHOICES[kind]?.label ?? kind),
         section: "Paste as",
         icon: CHOICES[kind]?.icon,
         apply: (view) => {
@@ -52,12 +53,20 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
 export function PasteMenu({ className, ...props }: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu" | "aria-label" | "children">) {
   const view = useEditorView();
   const link = useEditorState(pastedLinkOf, shallowEqual);
+  const say = usePhrase();
   useExtension(useMemo(() => completionSource.of(pasteSource), []));
   // A paste opens the list, as a key asking for it would.
   useEffect(() => {
     if (link && view && pasteLinkChoicesOf(view.state).length) openCompletion(view.state, view.dispatch, view);
   }, [link, view]);
   return (
-    <AutocompleteMenu<MenuCompletion> data-slot="paste-menu" aria-label="Paste as" trigger="http" menu="paste" className={cn("w-50", className)} {...props} />
+    <AutocompleteMenu<MenuCompletion>
+      data-slot="paste-menu"
+      aria-label={say("Paste as")}
+      trigger="http"
+      menu="paste"
+      className={cn("w-50", className)}
+      {...props}
+    />
   );
 }

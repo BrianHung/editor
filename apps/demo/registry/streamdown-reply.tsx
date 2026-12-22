@@ -1,7 +1,7 @@
 "use client";
 
 import { codeBlock } from "@editor-components/code-block";
-import { useCopy } from "@editor-components/react";
+import { useCopy, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -10,15 +10,16 @@ import { cn } from "@/lib/utils";
 /** A fenced block drawn as a message's is: our code block header, with its language and Copy, over the code. */
 function CodeBlock({ language, code }: { language: string; code: string }) {
   const { copied, copy } = useCopy();
-  const label = codeBlock.languageLabel(language) || "Plain text";
+  const say = usePhrase();
+  const label = codeBlock.languageLabel(language) || say("Plain text");
   return (
     <pre data-language={language || undefined}>
       <div data-slot="code-header">
-        <button type="button" data-slot="code-language" aria-label={`Language: ${label}`} aria-disabled>
+        <button type="button" data-slot="code-language" aria-label={say("Language: $1", label)} aria-disabled>
           {label}
         </button>
         <span data-slot="code-actions">
-          <button type="button" data-slot="code-copy" data-copied={copied ? "" : undefined} aria-label="Copy code" onClick={() => copy(code)}>
+          <button type="button" data-slot="code-copy" data-copied={copied ? "" : undefined} aria-label={say("Copy code")} onClick={() => copy(code)}>
             {copied ? <EditorIcons.check className="size-4" /> : <EditorIcons.copy className="size-4" />}
           </button>
         </span>

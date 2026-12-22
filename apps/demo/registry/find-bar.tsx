@@ -2,13 +2,14 @@
 
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf } from "@editor-components/extensions/scroller";
-import { useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
+import { useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
 import { closeBubbleMenu } from "@editor-components/toolbar";
-import { type ComponentProps, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,25 +50,25 @@ function insetOf(element: Element) {
 }
 
 /**
- * Find and replace in your `PopoverContent` at the top right of the frame the text scrolls in, open
+ * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
  * it. It stays open while you click in the text, and Escape closes it. Needs `find()`; put
  * `findHighlights` on `Editor.Content` to see the matches. Styled by the --editor-menu-*,
  * --editor-toolbar-* and --editor-find-inset tokens.
  */
-export type FindBarProps = ComponentProps<typeof PopoverContent> & {
+export type FindBarProps = EditorPopoverContentProps & {
   /** Whether it offers Replace and Replace all. Default true. */
   replace?: boolean | undefined;
 };
 
 export function FindBar({ replace = true, className, ...props }: FindBarProps) {
   const find = useFind();
-  const container = usePortalContainer();
   const { anchor } = find;
   const { corner, frame, inset } = useFrameCorner(anchor);
   useQuietToolbar(find);
   const [popup, setPopup] = useState<HTMLElement | null>(null);
   useMatchesBelow(find.open ? popup : null, anchor);
+  const say = usePhrase();
   return (
     <Popover
       open={find.open}
@@ -76,7 +77,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         if (!next && reason === "escape-key") find.close();
       }}
     >
-      <PopoverContent
+      <EditorPopoverContent
         data-slot="find-bar"
         ref={setPopup}
         anchor={corner}
@@ -86,8 +87,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         collisionBoundary={frame}
         collisionPadding={inset}
         sticky
-        container={container}
-        aria-label="Find and replace"
+        aria-label={say("Find and replace")}
         initialFocus={false}
         finalFocus={false}
         className={cn(
@@ -102,7 +102,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
           <FindRow />
           {replace && <ReplaceRow />}
         </Find.Root>
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -185,6 +185,7 @@ function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
 
 /** The find field with its options, the count, and the previous, next and close buttons. */
 function FindRow() {
+  const say = usePhrase();
   return (
     <div data-slot="find-bar-row" className="flex items-center gap-1">
       <InputGroup className={cn(field, "has-[[data-invalid]]:border-destructive")}>
@@ -193,7 +194,7 @@ function FindRow() {
           <Find.Toggle
             key={option}
             option={option}
-            title={label}
+            title={say(label)}
             render={<InputGroupButton size="icon-xs" />}
             className="rounded-(--editor-toolbar-button-radius) text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-muted dark:hover:bg-editor-toolbar-hover data-pressed:bg-editor-menu-highlight data-pressed:text-editor-toolbar-active data-pressed:hover:text-editor-toolbar-active"
           >
@@ -202,13 +203,13 @@ function FindRow() {
         ))}
       </InputGroup>
       <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
-      <Find.Previous title="Previous match ⇧⌘G" render={<Button variant="ghost" />} className={iconButton}>
+      <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>
         <EditorIcons.chevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
       </Find.Previous>
-      <Find.Next title="Next match ⌘G" render={<Button variant="ghost" />} className={iconButton}>
+      <Find.Next title={`${say("Next match")} ⌘G`} render={<Button variant="ghost" />} className={iconButton}>
         <EditorIcons.chevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
       </Find.Next>
-      <Find.Close title="Close Esc" render={<Button variant="ghost" />} className={iconButton}>
+      <Find.Close title={`${say("Close")} Esc`} render={<Button variant="ghost" />} className={iconButton}>
         <EditorIcons.close aria-hidden className="size-(--editor-toolbar-icon-size)" />
       </Find.Close>
     </div>
@@ -217,16 +218,17 @@ function FindRow() {
 
 /** The replace field, Replace and Replace all. */
 function ReplaceRow() {
+  const say = usePhrase();
   return (
     <div data-slot="find-bar-row" className="flex items-center gap-1">
       <InputGroup className={field}>
         <Find.ReplaceInput render={<InputGroupInput />} className={input} />
       </InputGroup>
       <Find.Replace render={<Button variant="ghost" />} className={textButton}>
-        Replace
+        {say("Replace")}
       </Find.Replace>
       <Find.ReplaceAll render={<Button variant="ghost" />} className={textButton}>
-        All
+        {say("All")}
       </Find.ReplaceAll>
     </div>
   );

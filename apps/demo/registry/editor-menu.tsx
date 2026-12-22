@@ -4,33 +4,24 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
 import { useEditorView, useMergedRef, usePortalContainer, useTextDirection } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuRadioGroup,
-  DropdownMenuSub,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import type { EditorPlacementProps } from "@/components/ui/editor-popover";
 import { ariaKeyShortcuts, useShortcut } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /*
- * The editor's menus: your shadcn `dropdown-menu` for the root, trigger, groups, submenus and the
- * popup (`DropdownMenuContent`, which forwards `anchor`, the collision props and `container`), with
- * rows the editor draws itself. The popup portals into the editor's container and can open against
- * an anchor that isn't its trigger; the rows read the --editor-menu-* tokens a style measures
- * (height, padding, the pointer's and the keys' highlight), and show a command's keys.
+ * The editor's menus: your shadcn `dropdown-menu` for the root, trigger, groups and submenus, with a
+ * popup and rows the editor draws itself. The popup is Base UI's positioner and popup, as
+ * `EditorPopoverContent` is, since shadcn/ui's `DropdownMenuContent` passes on only side and align:
+ * it portals into the editor's container and can open against an anchor that isn't its trigger. The
+ * rows read the --editor-menu-* tokens a style measures (height, padding, the pointer's and the keys'
+ * highlight), and show a command's keys.
  */
 
-/**
- * A menu's surface, for any popup that should look like one: over your `DropdownMenuContent`'s or
- * `PopoverContent`'s own look, which it replaces (its ring, radius, shadow, padding and keyframes)
- * in classes your `cn` merges away.
- */
+/** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "animate-none! p-0 font-editor rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) font-(--editor-menu-font-weight) text-editor-menu-foreground text-[length:inherit] shadow-(--editor-menu-shadow) ring-0 outline-none";
+  "font-editor rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) font-(--editor-menu-font-weight) text-editor-menu-foreground text-[length:inherit] shadow-(--editor-menu-shadow) ring-0 outline-none";
 
 /**
  * How a menu opens: a fade from --editor-menu-scale over --editor-menu-duration, at once where a
@@ -53,13 +44,6 @@ export const menuItem =
 /** A row's muted part (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
 const highlightedMuted =
   "group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted in-data-keys:group-data-highlighted/item:text-editor-menu-highlight-muted";
-
-/** A length token's value in pixels where `element` sits, or `fallback`: a style's gap between a trigger and its menu. */
-export function tokenPx(element: Element | null | undefined, token: string, fallback: number): number {
-  if (!element) return fallback;
-  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(token));
-  return Number.isNaN(value) ? fallback : value;
-}
 
 /** A fade's eased ramp: fractions of its length, and the opacity there. */
 const EASED_RAMP = [
@@ -156,43 +140,67 @@ function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<typeof Drop
   );
 }
 
-type EditorMenuContentProps = ComponentProps<typeof DropdownMenuContent> & {
-  /**
-   * Whether it takes focus as it opens (the default). Base UI 1.9's types leave it out though
-   * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
-   */
-  initialFocus?: boolean | (() => boolean) | undefined;
-  /** The menu's name, for its own tokens: `[data-menu="color"] { --editor-menu-width: 220px }`. */
-  "data-menu"?: string | undefined;
-};
+type EditorMenuContentProps = MenuPrimitive.Popup.Props &
+  EditorPlacementProps & {
+    /** Where it portals to. The editor's container by default, so it keeps the editor's tokens. */
+    container?: MenuPrimitive.Portal.Props["container"] | undefined;
+    /**
+     * Whether it takes focus as it opens (the default). Base UI 1.9's types leave it out though
+     * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
+     */
+    initialFocus?: boolean | (() => boolean) | undefined;
+    /** The menu's name, for its own tokens: `[data-menu="color"] { --editor-menu-width: 220px }`. */
+    "data-menu"?: string | undefined;
+  };
 
-/** The popup: your `DropdownMenuContent`, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
+/** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
 function EditorMenuContent({
-  className,
+  anchor,
   side = "bottom",
+  sideOffset = 4,
   align = "start",
   alignOffset = 0,
-  sideOffset = 4,
+  collisionAvoidance,
+  collisionBoundary,
   collisionPadding = 8,
+  sticky,
+  positionMethod,
+  disableAnchorTracking,
+  container,
+  className,
   ref,
   ...props
 }: EditorMenuContentProps) {
   const popupRef = useMergedRef(useScrollFade(), ref);
+  const editorContainer = usePortalContainer();
+  // The editor's direction, so `align="start"` and the menu's text follow it out of the editor.
+  const dir = useTextDirection();
   return (
-    <DropdownMenuContent
-      data-slot="editor-menu-content"
-      // The editor's direction, so `align="start"` and the menu's text follow it out of the editor.
-      dir={useTextDirection()}
-      container={usePortalContainer()}
-      side={side}
-      align={align}
-      alignOffset={alignOffset}
-      sideOffset={sideOffset}
-      collisionPadding={collisionPadding}
-      ref={popupRef}
-      className={cn(menuSurface, "max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
-      {...props}
-    />
+    <MenuPrimitive.Portal container={container ?? editorContainer}>
+      <MenuPrimitive.Positioner
+        anchor={anchor}
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
+        collisionAvoidance={collisionAvoidance}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
+        positionMethod={positionMethod}
+        disableAnchorTracking={disableAnchorTracking}
+        dir={dir}
+        className="isolate z-50 outline-none"
+      >
+        <MenuPrimitive.Popup
+          data-slot="editor-menu-content"
+          dir={dir}
+          ref={popupRef}
+          className={cn(menuSurface, "max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
+          {...props}
+        />
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
   );
 }
 
@@ -471,7 +479,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-editor-menu-muted", highlightedMuted)} />
+      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-editor-menu-muted rtl:-scale-x-100", highlightedMuted)} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

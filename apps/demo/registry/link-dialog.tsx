@@ -1,7 +1,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { linkAt, link } from "@editor-components/extensions/link";
 import { editLink } from "@editor-components/link-popover";
-import { useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import { useEditorView, useExtension, usePhrase, usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -48,6 +48,7 @@ function LinkField({ label, ...props }: ComponentProps<typeof Input> & { label: 
 export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof DialogPrimitive.Popup>, "children">) {
   const view = useEditorView();
   const container = usePortalContainer();
+  const say = usePhrase();
   const [draft, setDraft] = useState<Draft | null>(null);
   // The address is what the dialog is for: it takes focus.
   const address = useRef<HTMLInputElement>(null);
@@ -91,24 +92,24 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
           {...props}
         >
           <div data-slot="link-dialog-header" className="mb-5 flex items-center justify-between gap-3">
-            <DialogPrimitive.Title className="font-bold text-[22px] leading-7">Add link</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="font-bold text-[22px] leading-7">{say("Add link")}</DialogPrimitive.Title>
             <DialogPrimitive.Close
               render={<Button variant="ghost" />}
-              aria-label="Close"
+              aria-label={say("Close")}
               className="-my-1 -mr-2 size-9 flex-none rounded-[8px] border-0 p-0 text-(--editor-muted) hover:bg-(--editor-menu-highlight) hover:text-(--editor-foreground) focus-visible:shadow-[0_0_0_2px_var(--editor-focus-ring)] focus-visible:ring-0 dark:hover:bg-(--editor-menu-highlight)"
             >
               <EditorIcons.close aria-hidden className="size-4" />
             </DialogPrimitive.Close>
           </div>
           <form onSubmit={submit} className="flex flex-col gap-4">
-            <LinkField label="Text" value={draft?.text ?? ""} onChange={(e) => draft && setDraft({ ...draft, text: e.target.value })} />
-            <LinkField label="Link" ref={address} value={draft?.href ?? ""} onChange={(e) => draft && setDraft({ ...draft, href: e.target.value })} />
+            <LinkField label={say("Text")} value={draft?.text ?? ""} onChange={(e) => draft && setDraft({ ...draft, text: e.target.value })} />
+            <LinkField label={say("Link")} ref={address} value={draft?.href ?? ""} onChange={(e) => draft && setDraft({ ...draft, href: e.target.value })} />
             <div className="mt-2 flex justify-end gap-3">
               <DialogPrimitive.Close render={<Button variant="outline" />} className={cancel}>
-                Cancel
+                {say("Cancel")}
               </DialogPrimitive.Close>
               <Button type="submit" disabled={!href} className={save}>
-                Save
+                {say("Save")}
               </Button>
             </div>
           </form>

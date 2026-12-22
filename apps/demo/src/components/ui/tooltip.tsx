@@ -19,36 +19,14 @@ function TooltipContent({
   className,
   side = "top",
   sideOffset = 4,
-  anchor,
-  collisionAvoidance,
-  collisionBoundary,
-  collisionPadding,
-  sticky,
-  container,
   align = "center",
   alignOffset = 0,
   children,
   ...props
-}: TooltipPrimitive.Popup.Props &
-  Pick<
-    TooltipPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "anchor" | "collisionAvoidance" | "collisionBoundary" | "collisionPadding" | "sticky"
-  > &
-  Pick<TooltipPrimitive.Portal.Props, "container">) {
+}: TooltipPrimitive.Popup.Props & Pick<TooltipPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
-    <TooltipPrimitive.Portal container={container}>
-      <TooltipPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        anchor={anchor}
-        collisionAvoidance={collisionAvoidance}
-        collisionBoundary={collisionBoundary}
-        collisionPadding={collisionPadding}
-        sticky={sticky}
-        className="isolate z-50"
-      >
+    <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Positioner align={align} alignOffset={alignOffset} side={side} sideOffset={sideOffset} className="isolate z-50">
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(

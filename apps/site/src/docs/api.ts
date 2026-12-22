@@ -197,6 +197,10 @@ export const registry: [string, string][] = [
   ["page-outline", "A line for each heading at the page's right edge; pointing or tabbing opens the list of headings."],
   ["color-menu", "A palette's text colors and backgrounds, for a toolbar or a menu of your own."],
   ["color-palette", "Nine named colors for text and backgrounds, light and dark, and `PaletteStyle`, which writes them as CSS variables."],
+  [
+    "editor-popover",
+    "Your Popover's popup placed against what the editor gives it (a selection, a link, a block), as shadcn/ui's Combobox places its own; the floating items open in it.",
+  ],
   ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
   ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
   ["editor-tooltip", "A hint over an editor button, with its keys."],

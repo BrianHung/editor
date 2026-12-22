@@ -54,12 +54,26 @@
       ]
     },
     {
+      "name": "editor-popover",
+      "type": "registry:ui",
+      "title": "Editor Popover",
+      "description": "The popup for your shadcn Popover that the editor's popovers open in: Base UI's positioner and popup, placed against an anchor of the editor's (the selection, a link, a block) with its collision props, and portalled into the editor's container, which shadcn's PopoverContent doesn't pass on. No look of its own.",
+      "dependencies": ["@base-ui/react", "@editor-components/react"],
+      "registryDependencies": ["@editor/init", "utils"],
+      "files": [
+        {
+          "path": "registry/editor-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "The editor's menus on your shadcn dropdown-menu: its root, trigger, groups and submenus, with a popup that portals into the editor and rows in the editor's look, each with an icon, description and a command's keys. The + menu of a message box, a toolbar's Turn into.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "dropdown-menu", "@editor/editor-icons", "@editor/editor-tooltip"],
+      "registryDependencies": ["@editor/init", "utils", "dropdown-menu", "@editor/editor-icons", "@editor/editor-tooltip", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/editor-menu.tsx",
@@ -86,7 +100,7 @@
       "type": "registry:ui",
       "title": "Autocomplete Row",
       "description": "A completion's row in an Autocomplete Menu: its icon, label with the match marked, detail, badge and shortcut (MenuRow and its parts), Match for text that isn't a label, EnterHint, and MenuSkeleton rows while a source searches.",
-      "dependencies": ["@editor-components/autocomplete"],
+      "dependencies": ["@editor-components/autocomplete", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils"],
       "files": [
         {
@@ -136,7 +150,8 @@
         "@editor/autocomplete-menu-state",
         "@editor/autocomplete-row",
         "@editor/editor-menu",
-        "@editor/menu-placement"
+        "@editor/menu-placement",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -201,7 +216,7 @@
       "type": "registry:ui",
       "title": "Emoji Menu",
       "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs emoji.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/emoji", "emoji-components"],
+      "dependencies": ["@editor-components/autocomplete", "@editor-components/emoji", "@editor-components/react", "emoji-components"],
       "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/autocomplete-row"],
       "files": [
         {
@@ -216,7 +231,7 @@
       "title": "Emoji Picker",
       "description": "An emoji picker in your Popover, opened from a toolbar or composer button; it inserts at the selection.",
       "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/emoji-picker.tsx",
@@ -442,7 +457,7 @@
       "title": "Math Editor",
       "description": "A popover for an equation's TeX, on your Textarea and Button, previewed in place as you type. Needs math from @editor-components/math/react.",
       "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "textarea"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "textarea", "@editor/editor-popover"],
       "css": {
         "@import \"@editor-components/math/katex.css\"": {}
       },
@@ -473,7 +488,7 @@
       "title": "Date Picker",
       "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions from @editor-components/mentions/dates and /react.",
       "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
-      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-calendar", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-calendar", "@editor/editor-icons", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/date-picker.tsx",
@@ -487,7 +502,17 @@
       "title": "Media Controls",
       "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On your Button, Input and Popover.",
       "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons", "button", "input", "popover"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "button",
+        "input",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/media-controls.tsx",
@@ -510,7 +535,8 @@
         "button",
         "checkbox",
         "input",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -524,7 +550,7 @@
       "type": "registry:ui",
       "title": "Video Controls",
       "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video from @editor-components/media/react.",
-      "dependencies": ["@editor-components/media"],
+      "dependencies": ["@editor-components/media", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "@editor/media-controls"],
       "files": [
         {
@@ -539,7 +565,17 @@
       "title": "File Block",
       "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs file from @editor-components/media.",
       "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/media-controls", "@editor/editor-icons", "@editor/editor-menu", "button", "input", "popover"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/media-controls",
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "button",
+        "input",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/file-block.tsx",
@@ -702,7 +738,7 @@
       "type": "registry:ui",
       "title": "Paste Menu",
       "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (mentions with resolveLink, embed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/extensions", "@editor-components/react"],
+      "dependencies": ["@editor-components/autocomplete", "@editor-components/core", "@editor-components/extensions", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "@editor/autocomplete-menu", "@editor/editor-icons", "utils", "@editor/autocomplete-row"],
       "files": [
         {
@@ -717,7 +753,7 @@
       "title": "Find Bar",
       "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs find.",
       "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input-group", "popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input-group", "popover", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/find-bar.tsx",
@@ -745,7 +781,15 @@
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs table.",
       "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons", "popover"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "popover",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/table-controls.tsx",
@@ -794,7 +838,7 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input", "popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input", "popover", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/link-popover.tsx",
@@ -830,7 +874,8 @@
         "@editor/emoji-picker",
         "@editor/media-controls",
         "button",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -972,7 +1017,7 @@
       "title": "Comment Composer",
       "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save. CommentPopover opens one under an editor's selection, for a comment on it.",
       "dependencies": ["@base-ui/react", "@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-view"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message-composer", "popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message-composer", "popover", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/comment-composer.tsx",
@@ -1080,7 +1125,7 @@
       "title": "Column Controls",
       "description": "The handle between two columns: a line down the gap that drags to share the row between them. Needs columns.",
       "dependencies": ["@base-ui/react", "@editor-components/columns", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "popover"],
+      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/column-controls.tsx",
@@ -1247,7 +1292,8 @@
         "@editor/message",
         "@editor/message-composer",
         "@editor/user-avatar",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1372,7 +1418,8 @@
         "@editor/slash-menu",
         "@editor/style-portal",
         "@editor/user-avatar",
-        "@editor/mention-chip"
+        "@editor/mention-chip",
+        "@editor/editor-tooltip"
       ],
       "css": {
         "@import \"@editor-components/react/styles/linear.css\"": {}
@@ -1487,7 +1534,8 @@
         "@editor/editor-tooltip",
         "@editor/mention-chip",
         "@editor/model-menu",
-        "@editor/autocomplete-row"
+        "@editor/autocomplete-row",
+        "@editor/editor-popover"
       ],
       "css": {
         "@import \"@editor-components/react/styles/chatgpt.css\"": {}
@@ -1547,7 +1595,9 @@
         "@editor/editor-tooltip",
         "@editor/mention-chip",
         "@editor/model-menu",
-        "@editor/autocomplete-row"
+        "@editor/autocomplete-row",
+        "@editor/editor-popover",
+        "popover"
       ],
       "css": {
         "@import \"@editor-components/react/styles/claude.css\"": {}

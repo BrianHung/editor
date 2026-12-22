@@ -4,12 +4,13 @@ import { Select } from "@base-ui/react/select";
 import { Switch } from "@base-ui/react/switch";
 import { type DateFormat, datePickerOf, dateMentions } from "@editor-components/mentions/dates";
 import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/react";
-import { useEditorState, usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, type ReactNode, useId, useMemo } from "react";
+import { type Say, useEditorState, usePhrase, usePortalContainer } from "@editor-components/react";
+import { type ReactNode, useId, useMemo } from "react";
 import type { DateRange } from "react-day-picker";
 import { EditorCalendar } from "@/components/ui/editor-calendar";
 import { EditorIcons } from "@/components/ui/editor-icons";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** Notion's names for the formats. */
@@ -24,8 +25,8 @@ const FORMAT_LABELS: Record<DateFormat, string> = {
 const LOCAL = "local";
 
 /** Every time zone the runtime knows, by name, and the reader's own first. */
-const timeZones = (): Record<string, string> =>
-  Object.fromEntries([[LOCAL, "Local time"], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]);
+const timeZones = (say: Say): Record<string, string> =>
+  Object.fromEntries([[LOCAL, say("Local time")], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]);
 
 const field = "flex h-7 items-center gap-2 rounded-md border border-editor-menu-border px-2 text-sm";
 const control =
@@ -149,13 +150,13 @@ function SelectRow({
  * `dateMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `mentions()`, and
  * `dateMentions()` from `@editor-components/mentions/react`.
  */
-export function DatePicker({ className, ...props }: Omit<ComponentProps<typeof PopoverContent>, "children">) {
+export function DatePicker({ className, ...props }: Omit<EditorPopoverContentProps, "children">) {
   const picker = useDatePicker();
   const { open, value, close, anchor, popupProps } = picker;
-  const container = usePortalContainer();
   const zone = value?.timeZone ?? undefined;
   const start = value && dateMentions.dayAndTime(value.date, zone);
   const end = value?.end ? dateMentions.dayAndTime(value.end, zone) : null;
+  const say = usePhrase();
   return (
     <Popover
       open={open}
@@ -165,16 +166,15 @@ export function DatePicker({ className, ...props }: Omit<ComponentProps<typeof P
       }}
     >
       {/* `popupProps` carries `data-slot="date-picker"`. */}
-      <PopoverContent
+      <EditorPopoverContent
         anchor={anchor}
         side="bottom"
         align="start"
         sideOffset={6}
         collisionPadding={8}
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-        container={container}
         {...popupProps}
-        aria-label="Date"
+        aria-label={say("Date")}
         initialFocus={false}
         finalFocus={false}
         className={cn(
@@ -192,7 +192,7 @@ export function DatePicker({ className, ...props }: Omit<ComponentProps<typeof P
             <DateOptions picker={picker} timed={start.time !== null} ranged={!!end} />
           </>
         )}
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -203,11 +203,12 @@ type DayAndTime = { day: string; time: string | null };
 function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayAndTime; end: DayAndTime | null }) {
   const { locale, setDate, change } = picker;
   const ranged = !!end;
+  const say = usePhrase();
   return (
     <div className="flex flex-col gap-1.5">
       <DateField
-        label={ranged ? "Start" : "Date"}
-        timeLabel={ranged ? "Start time" : "Time"}
+        label={say(ranged ? "Start" : "Date")}
+        timeLabel={say(ranged ? "Start time" : "Time")}
         day={start.day}
         time={start.time}
         locale={locale}
@@ -215,11 +216,20 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
       >
         {!ranged && start.time === null && (
           <button type="button" className={cn(control, "font-medium text-editor-menu-muted text-xs")} onClick={() => setDate(dateMentions.toISO(new Date()))}>
-            Today
+            {say("Today")}
           </button>
         )}
       </DateField>
-      {end && <DateField label="End" timeLabel="End time" day={end.day} time={end.time} locale={locale} onTime={(time) => change({ time, of: "end" })} />}
+      {end && (
+        <DateField
+          label={say("End")}
+          timeLabel={say("End time")}
+          day={end.day}
+          time={end.time}
+          locale={locale}
+          onTime={(time) => change({ time, of: "end" })}
+        />
+      )}
     </div>
   );
 }
@@ -269,14 +279,15 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
 /** End date and Include time, the format, and with a time its zone. */
 function DateOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: boolean; ranged: boolean }) {
   const { value, change, partProps } = picker;
-  const formats = useMemo(() => Object.fromEntries(dateMentions.formats.map((format) => [format, FORMAT_LABELS[format]])), []);
-  const zones = useMemo(() => (timed ? timeZones() : {}), [timed]);
+  const say = usePhrase();
+  const formats = useMemo(() => Object.fromEntries(dateMentions.formats.map((format) => [format, say(FORMAT_LABELS[format])])), [say]);
+  const zones = useMemo(() => (timed ? timeZones(say) : {}), [timed, say]);
   return (
     <div className="-mx-1 flex flex-col border-editor-menu-border border-t pt-1.5">
-      <ToggleRow label="End date" checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
-      <ToggleRow label="Include time" checked={timed} onCheckedChange={(includeTime) => change({ includeTime })} />
+      <ToggleRow label={say("End date")} checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
+      <ToggleRow label={say("Include time")} checked={timed} onCheckedChange={(includeTime) => change({ includeTime })} />
       <SelectRow
-        label="Date format"
+        label={say("Date format")}
         value={value?.format ?? "relative"}
         items={formats}
         partProps={partProps}
@@ -284,7 +295,7 @@ function DateOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: 
       />
       {timed && (
         <SelectRow
-          label="Time zone"
+          label={say("Time zone")}
           value={value?.timeZone ?? LOCAL}
           items={zones}
           partProps={partProps}

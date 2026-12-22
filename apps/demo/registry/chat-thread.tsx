@@ -2,7 +2,7 @@
 
 import type { SentAttachment, SentMessage } from "@editor-components/composer";
 import type { Extension } from "@editor-components/core";
-import { useMergedRef } from "@editor-components/react";
+import { useMergedRef, usePhrase } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Message } from "@/components/message";
@@ -81,9 +81,10 @@ export function SentFiles({
   className,
   ...props
 }: ComponentProps<"ul"> & SentFilesLook & { files: readonly SentAttachment[] | undefined }) {
+  const say = usePhrase();
   if (!files?.length) return null;
   return (
-    <ul data-slot="chat-thread-files" aria-label="Files sent" className={cn("flex flex-wrap justify-end gap-2 self-end", className)} {...props}>
+    <ul data-slot="chat-thread-files" aria-label={say("Files sent")} className={cn("flex flex-wrap justify-end gap-2 self-end", className)} {...props}>
       {files.map((file) => {
         const name = (file.pasted && file.text?.split("\n").find((line) => line.trim())) || file.name;
         return (

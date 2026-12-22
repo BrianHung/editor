@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { useChat } from "@ai-sdk/react";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
-import { rangeAnchor, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, usePhrase, type VirtualAnchor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ChatStatus, type ChatTransport, isTextUIPart, type UIMessage } from "ai";
 import type { EditorState } from "prosemirror-state";
@@ -114,13 +114,14 @@ function useAiEditSession(transport: AiEditProps["transport"]) {
  */
 function Root({ transport, edits = aiEdits, children, className, ...props }: AiEditProps) {
   const { target, filter, status, error, stop, reply, busy, instruction, context, close, ask, act, asked } = useAiEditSession(transport);
+  const say = usePhrase();
   return (
     <AiEditContext.Provider value={context}>
       {children}
       <Menu.FilterProvider {...filter.provider}>
         <EditorMenu {...filter.root} open={!!target} onOpenChange={(next: boolean) => !next && close()}>
           <EditorMenuContent
-            aria-label="Ask AI"
+            aria-label={say("Ask AI")}
             data-menu="ask-ai"
             anchor={target?.anchor}
             sideOffset={8}
@@ -136,38 +137,38 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
             )}
             {error && (
               <p data-slot="ai-edit-error" role="alert" className="px-(--editor-menu-item-padding-x) py-1 text-editor-menu-muted">
-                {error.message || "Something went wrong."}
+                {error.message || say("Something went wrong.")}
               </p>
             )}
             <Menu.Input
               data-slot="ai-edit-input"
-              aria-label="Instruction"
-              placeholder={asked ? "Tell AI what to do next…" : "Ask AI to edit…"}
+              aria-label={say("Instruction")}
+              placeholder={say(asked ? "Tell AI what to do next…" : "Ask AI to edit…")}
               autoComplete="off"
               className="h-8 rounded-editor-menu-item bg-transparent px-(--editor-menu-item-padding-x) text-editor-menu-foreground outline-none placeholder:text-editor-menu-muted"
             />
             <EditorMenuSeparator />
-            <Menu.List aria-label={asked ? "Use the reply" : "Edits"} className="flex flex-col outline-none">
+            <Menu.List aria-label={say(asked ? "Use the reply" : "Edits")} className="flex flex-col outline-none">
               {busy ? (
-                <EditorMenuItem label="Stop" closeOnClick={false} onClick={stop}>
-                  Stop
+                <EditorMenuItem label={say("Stop")} closeOnClick={false} onClick={stop}>
+                  {say("Stop")}
                 </EditorMenuItem>
               ) : (
                 <>
                   {(asked ? replyActions(status, reply) : []).map((action) => (
                     <EditorMenuItem key={action} closeOnClick={false} onClick={() => act(action)}>
-                      {ACTION_LABELS[action]}
+                      {say(ACTION_LABELS[action])}
                     </EditorMenuItem>
                   ))}
                   {!asked &&
                     edits.map((edit) => (
                       <EditorMenuItem key={edit} closeOnClick={false} onClick={() => ask(edit)}>
-                        {edit}
+                        {say(edit)}
                       </EditorMenuItem>
                     ))}
                   {instruction && (
                     <EditorMenuItem label={instruction} closeOnClick={false} onClick={() => ask(instruction)}>
-                      Ask AI: {instruction}
+                      {say("Ask AI: $1", instruction)}
                     </EditorMenuItem>
                   )}
                 </>
@@ -185,6 +186,7 @@ function Trigger({ className, ...props }: Omit<ComponentProps<typeof Toolbar.But
   const context = useContext(AiEditContext);
   if (!context) throw new Error("AiEdit.Trigger must be inside AiEdit.");
   const { open } = context;
+  const say = usePhrase();
   const command = useCallback<Command>(
     (state, dispatch, view) => {
       if (state.selection.empty) return false;
@@ -201,7 +203,7 @@ function Trigger({ className, ...props }: Omit<ComponentProps<typeof Toolbar.But
       command={command}
       {...props}
     >
-      Ask AI
+      {say("Ask AI")}
     </Toolbar.Button>
   );
 }

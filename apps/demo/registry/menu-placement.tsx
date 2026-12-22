@@ -1,8 +1,7 @@
 "use client";
 
-import { useEditorView, useIsomorphicLayoutEffect, useTextDirection, type VirtualAnchor } from "@editor-components/react";
-import { createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
-import { tokenPx } from "@/components/ui/editor-menu";
+import { useIsomorphicLayoutEffect, useTextDirection, type VirtualAnchor } from "@editor-components/react";
+import { type CSSProperties, createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 
 /** Where a menu opens: `AutocompleteMenu.Content`'s props, and what `MenuPlacement` sets for every one inside it. */
 export interface MenuPlacementProps {
@@ -64,12 +63,18 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
 }
 
 /**
+ * The gap to what a menu opens against, and its shift along the line: the popup's margins, so a
+ * style sets them in CSS (--editor-menu-trigger-gap, --editor-menu-trigger-shift) and a prop over it.
+ */
+export const menuGap = "data-[side=bottom]:mt-(--editor-menu-trigger-gap) data-[side=top]:mb-(--editor-menu-trigger-gap) ms-(--editor-menu-trigger-shift)";
+
+/**
  * Where a menu at the query's `chip` opens, by its own `props` over the nearest `MenuPlacement`'s:
- * props for your `PopoverContent`, with the editor's `dir` and a `ref` for it. A `submenu` shows in the list's place: on the side the
+ * props for `EditorPopoverContent`, with the editor's `dir`, a `ref` for it, and the `style` that
+ * sets a `sideOffset` or `alignOffset` given as a prop over the style's (`menuGap`). A `submenu` shows in the list's place: on the side the
  * list took, flipped or not, rather than flipping back to the preferred side because it is shorter.
  */
 export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: { chip: VirtualAnchor | null; submenu: boolean }) {
-  const view = useEditorView();
   const placed = useContext(Placement);
   const element = props.anchor ?? placed.anchor ?? null;
   // An anchor of its own opens the menu against it; the placement's may follow the chip along the line.
@@ -92,14 +97,19 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
     setKept(submenu && (placed === "top" || placed === "bottom") ? placed : null);
   }, [submenu]);
 
+  const style: CSSProperties & { "--editor-menu-trigger-gap"?: string; "--editor-menu-trigger-shift"?: string } = {};
+  if (sideOffset !== undefined) style["--editor-menu-trigger-gap"] = `${sideOffset}px`;
+  if (alignOffset !== undefined) style["--editor-menu-trigger-shift"] = `${alignOffset}px`;
+
   return {
     ref,
     dir,
     anchor,
     side: (submenu && kept) || (props.side ?? placed.side ?? "bottom"),
     align: "start",
-    sideOffset: sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4)),
-    alignOffset: alignOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0)),
+    sideOffset: 0,
+    alignOffset: 0,
+    style,
     collisionPadding: 8,
     collisionBoundary: props.collisionBoundary ?? placed.collisionBoundary ?? "clipping-ancestors",
     collisionAvoidance: { side: submenu && kept ? "none" : "flip", align: "shift", fallbackAxisSide: "none" },

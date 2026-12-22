@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { useVideoPicker, useVideoToolbar } from "@editor-components/media/react";
 import {
@@ -21,24 +22,29 @@ import {
  */
 export function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useVideoPicker();
+  const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={picker.replacing ? "Replace video" : "Add a video"}
+      label={say(picker.replacing ? "Replace video" : "Add a video")}
       data-slot="video-controls-picker"
       className={className}
       {...props}
       tabs={[
-        { value: "upload", label: "Upload", content: <MediaUploadButton accept="video/*" label="Choose a video" onFile={(file) => picker.upload(file)} /> },
+        {
+          value: "upload",
+          label: say("Upload"),
+          content: <MediaUploadButton accept="video/*" label={say("Choose a video")} onFile={(file) => picker.upload(file)} />,
+        },
         {
           value: "link",
-          label: "Link",
+          label: say("Link"),
           content: (
             <MediaLinkForm
-              placeholder="Paste the video link…"
-              submitLabel="Embed video"
-              hint="Works with YouTube, Vimeo, Loom and video files."
-              error="Paste a link to a video file, or to YouTube, Vimeo or Loom."
+              placeholder={say("Paste the video link…")}
+              submitLabel={say("Embed video")}
+              hint={say("Works with YouTube, Vimeo, Loom and video files.")}
+              error={say("Paste a link to a video file, or to YouTube, Vimeo or Loom.")}
               onSubmit={picker.submit}
             />
           ),
@@ -63,8 +69,9 @@ export function VideoToolbar({
   breakout?: boolean | undefined;
 }) {
   const toolbar = useVideoToolbar();
+  const say = usePhrase();
   return (
-    <MediaToolbar toolbar={toolbar} label="Video" className={className} data-slot="video-controls-toolbar" {...props}>
+    <MediaToolbar toolbar={toolbar} label={say("Video")} className={className} data-slot="video-controls-toolbar" {...props}>
       <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.src} />

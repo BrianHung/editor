@@ -10,7 +10,7 @@ import {
 import { union } from "@editor-components/core";
 import { type MentionAttrs, insertMention } from "@editor-components/mentions";
 import { mentionLocaleOf, dateMentions } from "@editor-components/mentions/dates";
-import { useExtension } from "@editor-components/react";
+import { useExtension, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useMemo, useRef } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
@@ -305,6 +305,7 @@ export function MentionMenu({ sections, dates, empty, className, ...props }: Men
   );
   const onlyPeople = !dates && all.every((s) => s.items?.every((item) => item.kind === "person"));
   const searching = all.some((s) => s.search);
+  const say = usePhrase();
   return (
     <AutocompleteMenu.Root trigger="@" openWhenEmpty openWhilePending={searching}>
       <AutocompleteMenu.Content>
@@ -314,14 +315,14 @@ export function MentionMenu({ sections, dates, empty, className, ...props }: Men
           className={cn("max-h-[min(var(--available-height),var(--editor-menu-max-height,18rem))]", className)}
           {...props}
         >
-          <AutocompleteMenu.List<MentionCompletion> aria-label={onlyPeople ? "People" : "Mentions"}>
+          <AutocompleteMenu.List<MentionCompletion> aria-label={say(onlyPeople ? "People" : "Mentions")}>
             {(option) => (
               <AutocompleteMenu.Item>
                 <MentionRow option={option} />
               </AutocompleteMenu.Item>
             )}
           </AutocompleteMenu.List>
-          <AutocompleteMenu.Empty>{empty ?? (onlyPeople ? "No one matches" : "No results")}</AutocompleteMenu.Empty>
+          <AutocompleteMenu.Empty>{empty ?? say(onlyPeople ? "No one matches" : "No results")}</AutocompleteMenu.Empty>
           {searching && (
             <AutocompleteMenu.Pending>
               <MenuSkeleton />

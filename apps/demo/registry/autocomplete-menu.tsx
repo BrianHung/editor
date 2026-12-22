@@ -2,13 +2,14 @@
 
 import type { CompletionOption, CompletionSection } from "@editor-components/autocomplete";
 import { Autocomplete, type CompletionGroup, useCompletionPreview } from "@editor-components/autocomplete/react";
-import { useIsomorphicLayoutEffect, useMergedRef, usePortalContainer } from "@editor-components/react";
+import { useIsomorphicLayoutEffect, useMergedRef, usePhrase } from "@editor-components/react";
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext } from "react";
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuEnter, menuItem, useScrollFade } from "@/components/ui/editor-menu";
-import { type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { menuGap, type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The part of a menu that scrolls: its list. */
@@ -30,40 +31,49 @@ const Columns = createContext(1);
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
   extends MenuPlacementProps,
-    Omit<ComponentProps<typeof PopoverContent>, keyof MenuPlacementProps | "align" | "collisionAvoidance" | "collisionPadding" | "container"> {}
+    Omit<EditorPopoverContentProps, keyof MenuPlacementProps | "align" | "collisionAvoidance" | "collisionPadding" | "container"> {}
 
 /**
- * The menu in your `PopoverContent`, open while the menu shows: under the query's chip, its left edge
+ * The menu in your `Popover`, open while the menu shows: under the query's chip, its left edge
  * on the chip's, or where its props (or a `MenuPlacement` around it) say. Focus stays in the text. A
  * submenu shows on the side the list took. It is clear itself: put `AutocompleteMenu.Popup`, the
  * card, in it, and `AutocompleteMenu.Preview` beside it.
  */
-function Content({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary, className, ref, ...props }: AutocompleteMenuContentProps) {
+function Content({
+  side,
+  anchor,
+  sideOffset,
+  alignOffset,
+  followChip,
+  clearance,
+  collisionBoundary,
+  className,
+  style,
+  ref,
+  ...props
+}: AutocompleteMenuContentProps) {
   const { list, open } = useAutocompleteMenuState("Content");
   const {
     ref: placed,
     dir,
+    style: gap,
     ...position
   } = useMenuPlacement({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }, { chip: list.anchor, submenu: !!list.parent });
   const popupRef = useMergedRef(placed, ref);
   return (
     <Popover open={open} onOpenChange={(next) => !next && list.close()}>
-      <PopoverContent
+      <EditorPopoverContent
         {...position}
         {...list.popupProps}
         data-slot="autocomplete-menu-content"
         ref={popupRef}
         dir={dir}
-        container={usePortalContainer()}
         initialFocus={false}
         finalFocus={false}
         role="presentation"
-        className={cn(
-          // Clear, for the card inside: none of your popover's own look.
-          "relative block w-auto min-w-0 gap-0 rounded-none bg-transparent p-0 font-editor text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!",
-          menuEnter,
-          className,
-        )}
+        // Clear, for the card inside.
+        className={cn("relative block font-editor", menuGap, menuEnter, className)}
+        style={typeof style === "function" ? style : { ...gap, ...style }}
         {...props}
       />
     </Popover>
@@ -177,6 +187,8 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
 }) {
   const { list, pending } = useAutocompleteMenuState("Collection");
   const columns = useContext(Columns);
+  // A heading is the source's English, as the editor's phrases key it: put in its words here.
+  const say = usePhrase();
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (pending && list.pending) {
     const found = groups.findIndex((g) => g.section?.name === pending.section.name);
@@ -201,7 +213,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
         className={columns > 1 ? "grid gap-(--editor-menu-item-spacing)" : "flex flex-col gap-(--editor-menu-item-spacing)"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
       >
-        {group.section && <Autocomplete.GroupLabel className={groupLabel}>{group.section.name}</Autocomplete.GroupLabel>}
+        {group.section && <Autocomplete.GroupLabel className={groupLabel}>{say(group.section.name)}</Autocomplete.GroupLabel>}
         {columns > 1
           ? rowsOf(group.options, columns).map((row) => (
               <Autocomplete.Row key={row[0]?.index} className="col-span-full grid grid-cols-subgrid">

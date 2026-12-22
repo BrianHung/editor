@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { composer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
-import { Editor, useCommand, useEditorState, useIsomorphicLayoutEffect } from "@editor-components/react";
+import { Editor, useCommand, useEditorState, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { messageView, Message } from "@/components/message";
@@ -40,7 +40,8 @@ export interface AiChatProps extends Omit<ComponentProps<"div">, "children"> {
  * that sends its text as Markdown, with files, and stops a reply while it comes. Give it a height,
  * and the turns scroll inside it.
  */
-export function AiChat({ transport, renderReply, placeholder = "Ask anything", className, ...props }: AiChatProps) {
+export function AiChat({ transport, renderReply, placeholder, className, ...props }: AiChatProps) {
+  const say = usePhrase();
   const { messages: turns, sendMessage, regenerate, status, stop, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
   const log = useRef<HTMLDivElement>(null);
@@ -56,7 +57,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
           ref={log}
           data-slot="ai-chat-log"
           role="log"
-          aria-label="Conversation"
+          aria-label={say("Conversation")}
           onScroll={(e) => {
             const el = e.currentTarget;
             atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < END;
@@ -81,14 +82,14 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
           })}
           {error && (
             <div data-slot="ai-chat-error" role="alert" className="flex items-center gap-2 text-(--editor-muted) text-[13px]">
-              Something went wrong.
+              {say("Something went wrong.")}
               <Button variant="ghost" size="sm" onClick={() => regenerate()}>
-                Try again
+                {say("Try again")}
               </Button>
             </div>
           )}
         </div>
-        <ChatComposer placeholder={placeholder} busy={busy} stop={stop} send={sendMessage} />
+        <ChatComposer placeholder={placeholder ?? say("Ask anything")} busy={busy} stop={stop} send={sendMessage} />
       </div>
     </Editor.Root>
   );
@@ -174,6 +175,7 @@ export function CopyToComposer({
 }) {
   const run = useCommand();
   const { focus } = useComposer();
+  const say = usePhrase();
   return (
     <Button
       data-slot="ai-chat-copy"
@@ -188,7 +190,7 @@ export function CopyToComposer({
       {...props}
     >
       <EditorIcons.copy />
-      Copy to composer
+      {say("Copy to composer")}
     </Button>
   );
 }

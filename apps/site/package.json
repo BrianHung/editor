@@ -10,7 +10,7 @@
     "typecheck": "node scripts/packages.ts && node scripts/routes.ts && node scripts/props.ts && fumadocs-mdx && tsc --noEmit",
     "test": "node scripts/packages.ts && node scripts/check-release.ts && node scripts/check-samples.ts && node scripts/check-manual.ts",
     "test:e2e": "playwright test",
-    "deploy": "npm run build && npx wrangler deploy"
+    "deploy": "node ../../scripts/check-registry-versions.mjs && npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",

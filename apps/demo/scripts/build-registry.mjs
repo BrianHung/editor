@@ -18,6 +18,10 @@ const versions = Object.fromEntries(
     .filter((p) => !p.private)
     .map((p) => [p.name, p.version]),
 );
+// The registry pins ours to the one version a release gives them all (changesets' fixed group), so
+// `shadcn add` installs a set built together.
+const release = new Set(Object.values(versions));
+if (release.size !== 1) throw new Error(`packages/*: a release has one version, but they have ${[...release].join(", ")}`);
 // Items name each other in the namespace a project's components.json gives this registry.
 const NAMESPACE = "@editor/";
 

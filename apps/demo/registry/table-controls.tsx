@@ -1,13 +1,14 @@
 "use client";
 
-import { usePortalContainer } from "@editor-components/react";
+import { usePhrase } from "@editor-components/react";
 import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, type TableAxis } from "@editor-components/table";
 import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
@@ -20,19 +21,18 @@ const add =
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, measured
  * against Notion's, and Button's press nudge and focus ring would move them. Each is placed by your
- * `PopoverContent`, made clear (`placed`), on its edge of the table.
+ * `EditorPopoverContent`, made clear (`placed`), on its edge of the table.
  */
 
-/** A `PopoverContent` with none of its own look, for a control drawn inside it. */
+/** An `EditorPopoverContent` with none of its own look, for a control drawn inside it. */
 const placed = "block w-auto min-w-0 gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!";
 
 /** The line a dragged grip would drop its row or column on, in the accent color, across the table's edge between two lines. */
 function DropLine({ controls }: { controls: UseTableControls }) {
-  const container = usePortalContainer();
   const { moving } = controls;
   return (
     <Popover open={!!moving && moving.to !== moving.from}>
-      <PopoverContent
+      <EditorPopoverContent
         data-slot="table-controls-drop-line"
         anchor={moving?.anchor}
         side={moving?.axis === "row" ? "bottom" : "right"}
@@ -40,31 +40,29 @@ function DropLine({ controls }: { controls: UseTableControls }) {
         // Centred on the edge: half of its 2px each side.
         sideOffset={-1}
         collisionAvoidance={{ side: "none", align: "none" }}
-        container={container}
         initialFocus={false}
         finalFocus={false}
         role="presentation"
         className={cn(placed, "pointer-events-none")}
       >
         <Parts.Drop className="bg-editor-accent data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
 
 /**
- * One of the controls, placed on its edge of the hovered table by your `PopoverContent`: across the edge for a
+ * One of the controls, placed on its edge of the hovered table by `EditorPopoverContent`: across the edge for a
  * grip, beside it for a "+" bar. It stays on that edge rather than flipping, and goes while its edge
  * is scrolled out of the table's scroll area.
  */
 function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add" | "corner"; axis: TableAxis; children: ReactNode }) {
-  const container = usePortalContainer();
   const { hovered, dragging } = controls;
   const anchor = hovered ? tableAnchor(hovered, part, axis, dragging) : null;
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
   return (
     <Popover open={!!anchor}>
-      <PopoverContent
+      <EditorPopoverContent
         data-slot={`table-controls-${part}`}
         anchor={anchor ?? undefined}
         side={side}
@@ -73,14 +71,13 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
         // on it. A "+" bar's gap to the table is its own padding, so the pointer crossing it stays on the bar.
         sideOffset={part === "add" ? 0 : -8}
         collisionAvoidance={{ side: "none", align: "none" }}
-        container={container}
         initialFocus={false}
         finalFocus={false}
         role="presentation"
         className={cn(placed, part === "add" && (axis === "row" ? "pt-[var(--editor-table-add-offset,4px)]" : "pl-[var(--editor-table-add-offset,4px)]"))}
       >
         {children}
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -92,6 +89,7 @@ const insertAfter: TableLineCommand = (pos, line) => insertTableLine(pos, line, 
 function LineMenu({ controls }: { controls: UseTableControls }) {
   const { menu, header } = controls;
   const row = menu?.line.axis === "row";
+  const say = usePhrase();
   const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
     { command: insertBefore, label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
     { command: insertAfter, label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
@@ -101,7 +99,7 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
   ];
   return (
     <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>
-      <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? `${row ? "Row" : "Column"} ${menu.line.index + 1}` : undefined}>
+      <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? say(row ? "Row $1" : "Column $1", menu.line.index + 1) : undefined}>
         <EditorMenuCheckboxItem
           indicator="switch"
           icon={<EditorIcons.table className="size-4" />}
@@ -109,7 +107,7 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
           closeOnClick={false}
           onCheckedChange={() => controls.toggleHeader("row")}
         >
-          Header row
+          {say("Header row")}
         </EditorMenuCheckboxItem>
         <EditorMenuCheckboxItem
           indicator="switch"
@@ -118,14 +116,14 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
           closeOnClick={false}
           onCheckedChange={() => controls.toggleHeader("column")}
         >
-          Header column
+          {say("Header column")}
         </EditorMenuCheckboxItem>
         <EditorMenuSeparator />
         {actions
           .filter(({ command }) => controls.can(command))
           .map(({ command, label, icon: Icon }) => (
             <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
-              {label}
+              {say(label)}
             </EditorMenuItem>
           ))}
       </EditorMenuContent>
@@ -142,6 +140,7 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
  */
 export function TableControls() {
   const controls = useTableControls();
+  const say = usePhrase();
   return (
     <>
       <Parts.Root value={controls}>
@@ -160,8 +159,9 @@ export function TableControls() {
             side="bottom"
             label={
               <>
-                <b>Click</b> to add a new row{"\n"}
-                <b>Drag</b> to add or remove rows
+                <b>{say("Click")}</b> {say("to add a new row")}
+                {"\n"}
+                <b>{say("Drag")}</b> {say("to add or remove rows")}
               </>
             }
           >
@@ -175,8 +175,9 @@ export function TableControls() {
             side="right"
             label={
               <>
-                <b>Click</b> to add a new column{"\n"}
-                <b>Drag</b> to add or remove columns
+                <b>{say("Click")}</b> {say("to add a new column")}
+                {"\n"}
+                <b>{say("Drag")}</b> {say("to add or remove columns")}
               </>
             }
           >
@@ -190,7 +191,7 @@ export function TableControls() {
             side="bottom"
             label={
               <>
-                <b>Drag</b> to add or remove rows/columns
+                <b>{say("Drag")}</b> {say("to add or remove rows/columns")}
               </>
             }
           >

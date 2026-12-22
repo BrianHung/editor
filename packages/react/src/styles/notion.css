@@ -189,8 +189,6 @@
       --editor-menu-preview-display: none;
     }
     /* Tooltips: a dark card in both modes, under the button, after a third of a second. */
-    --editor-tooltip-delay: 330ms;
-    --editor-tooltip-side: bottom;
     --editor-tooltip-offset: 6px;
     --editor-tooltip-background: #2c2c2b;
     --editor-tooltip-foreground: #f0efed;
@@ -216,7 +214,6 @@
      * 12px in from the sides and 14px from the top, drawn like the language menu's search. */
     --editor-link-popover-width: 330px;
     --editor-link-popover-padding: 14px 12px;
-    --editor-link-popover-align: center;
     --editor-link-popover-offset: 8px;
     /* A link's card, measured: a pill as wide as its address, Copy and Edit, 4px in, 12/16px text (200 by 32px) */
     --editor-link-preview-width: max-content;

@@ -15,15 +15,12 @@ const registry = `${demo}registry/`;
 // docs-ui's parts (`@brianhung/docs-ui/ui/*`), for the `@/components/ui/<name>` the registry doesn't have
 const ui = `${dirname(createRequire(import.meta.url).resolve("@brianhung/docs-ui/ui/button"))}/`;
 const src = path("./src/");
-// The parts the editor anchors, which forward `anchor` as the Installation page asks: the demo's, never docs-ui's.
-const anchored = new Set(["dropdown-menu", "popover", "tooltip"]);
 
 /**
  * `@/…` as the registry's files and the gallery's looks write it, once installed: `@/components/ui/<name>`,
  * `@/components/<name>` and `@/lib/<name>` are the registry's file when there is one, else the docs' own part
  * (button, card, tooltip…, and `showcase`, the chrome the looks and the gallery are shown in), else the
- * shadcn part the registry builds on, as the demo has it (popover, input…), which the parts the editor
- * anchors (dropdown-menu, popover, tooltip) always are;
+ * shadcn part the registry builds on, as the demo has it (popover, input…);
  * `@/registry/`, `@/styles` and `@/pages/` (the examples, the looks and the gallery) are
  * editor-components' own; the rest, `@/lib/utils` included, is this site's `src/`.
  */
@@ -32,8 +29,7 @@ function alias(request: string): string | undefined {
   const part = /^(?:components\/(?:ui\/)?|lib\/)([\w-]+)$/.exec(rest)?.[1];
   const file = part && [`${registry}${part}.tsx`, `${registry}${part}.ts`].find((f) => existsSync(f));
   if (file) return file;
-  if (part && rest.startsWith("components/ui/"))
-    return existsSync(`${ui}${part}.tsx`) && !anchored.has(part) ? `${ui}${part}.tsx` : `${demo}src/components/ui/${part}.tsx`;
+  if (part && rest.startsWith("components/ui/")) return existsSync(`${ui}${part}.tsx`) ? `${ui}${part}.tsx` : `${demo}src/components/ui/${part}.tsx`;
   if (rest.startsWith("registry/")) return demo + rest;
   if (rest === "styles" || rest.startsWith("styles/") || rest.startsWith("pages/")) return `${demo}src/${rest}`;
   return src + rest;
