@@ -127,6 +127,20 @@ const comment = commentComposer();
 
 Send becomes Save, Cancel shows, and Escape cancels.
 
+## Comment Threads [#comment-threads]
+
+`CommentThreads` shows a page's comments (`comments` from [`@editor-components/comments`](/docs/comments/)) with threads your app keeps: a count in the margin beside each block with any, and the thread of the comment clicked under its text, with a box to reply. Render it inside the editor, given the page's scroller for the counts:
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-threads" />
+
+```tsx
+import { CommentThreads, type Threads } from "@/components/comment-threads";
+
+const threads: Threads = new Map();
+
+<CommentThreads threads={threads} onReply={(id, message) => addThread(id, message)} container={document.querySelector("main")} />;
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

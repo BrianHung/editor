@@ -110,7 +110,7 @@ export interface PageOptions {
  * images, videos, files, embeds (a pasted link offers one, or a mention of its page with `mentions.resolveLink`), columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
-export function page({
+export function pageSetup({
   placeholder: placeholderText = "Write, or type '/' for commands…",
   mentions: mentionOptions,
   images,

@@ -23,7 +23,7 @@ import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { CommentPopover } from "@/components/comment-composer";
 import { CommentThreads, type Threads } from "@/components/comment-threads";
-import { commentOnBlock, page, PageEditor } from "@/components/page-editor";
+import { commentOnBlock, pageSetup, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu-sections";
@@ -50,7 +50,7 @@ const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> fo
 // the arrows step over it rather than select it. Its lists are flat, as Notion's are: an item of any
 // kind holds any blocks. Tab nests a block in a list, toggle or quote above it; under a paragraph it
 // does nothing, as the page has no indented paragraphs.
-const notionPage = page({
+const notionPage = pageSetup({
   mentions: { selectable: false },
   placeholder: "Press / to insert blocks",
   title: "New page",
@@ -64,7 +64,7 @@ const notionPage = page({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(notionPage, comments(), suggestions(), clipboard.sourceReaders.of(blockJSON));
+const extension = union(comments(), suggestions(), clipboard.sourceReaders.of(blockJSON));
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -166,7 +166,7 @@ function Page({
       className="relative min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:80px] @min-[640px]:[--editor-page-icon-padding:96px]"
     >
       {/* The room below the last block is the page's own: a click there starts a block at the end. */}
-      <PageEditor.Root defaultContent={content} extension={extension}>
+      <PageEditor.Root defaultContent={content} setup={notionPage} extension={extension}>
         <PageHeader />
         <PageEditor.Content className="pb-24" />
         <BlockHandle palette={notionPalette} onComment={commentOnBlock(comment)} moveRows={false} moveTo={moveTo} suggestEdits lastEdited={lastEdited} />

@@ -1,7 +1,6 @@
 import { comments } from "@editor-components/comments";
-import { union } from "@editor-components/core";
 import { useState } from "react";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { providers } from "@/lib/embed-providers";
 import type { MentionSection } from "@/components/ui/mention-menu";
 
@@ -24,7 +23,8 @@ const mentions: MentionSection[] = [
 ];
 
 // Links from these sites embed; the package names none. Comments keep their text highlighted.
-const extension = union(page({ embeds: { providers } }), comments());
+const setup = pageSetup({ embeds: { providers } });
+const extension = comments();
 
 export function PageEditorDemo() {
   // Comment, in the toolbar and each block's menu, opens a box under the text; sending hands you
@@ -35,6 +35,7 @@ export function PageEditorDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-2">
       <PageEditor
+        setup={setup}
         extension={extension}
         className="pl-10 max-sm:pl-0"
         mentions={mentions}

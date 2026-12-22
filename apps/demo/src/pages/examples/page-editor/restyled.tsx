@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 
-const extension = page();
+const setup = pageSetup();
 
 // Tokens set on an element apply inside it only; the rest of the app keeps the defaults.
 const look = {
@@ -18,7 +18,7 @@ export function PageEditorRestyled() {
   return (
     <div style={look} className="w-full max-w-xl">
       <PageEditor
-        extension={extension}
+        setup={setup}
         className="pl-10 max-sm:pl-0"
         aria-label="Essay"
         defaultContent="<h1>On margins</h1><p>The same editor in a serif, with a warmer accent and rounder menus. Type <code>/</code> to see them.</p><blockquote><p>Every token falls back to its default.</p></blockquote>"

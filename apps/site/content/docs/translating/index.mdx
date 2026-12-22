@@ -53,7 +53,7 @@ A block's own words, such as `SlashMenu`'s `empty` or a caption's `placeholder`,
 
 The editor reads its direction from the page, as CodeMirror does: set `dir="rtl"` on the editor or anything around it. In right-to-left text ← moves forward, so the arrows that step out of an equation, a captioned block, a column or a table, through a menu's grid or into its submenus, go the way the text runs. The block handle sits on the right, and menus at the caret open from its right edge. Code blocks stay left to right.
 
-`textDirection(view)` from `@editor-components/core` reads the direction, and `useTextDirection()` gives it to a part of your own, such as a popup portalled out of the editor:
+`textDirection(view)` from `@editor-components/core/binding` reads the direction, and `useTextDirection()` gives it to a part of your own, such as a popup portalled out of the editor:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";

@@ -187,6 +187,30 @@ const issue = (row: { id: string; key: string; title: string; status: string }):
 
 `mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the sources the menu makes, for an `AutocompleteMenu` of your own; `MentionRow` draws their rows, and `applyMention(mentionAttrs(item))` inserts one.
 
+## User Avatar [#user-avatar]
+
+`UserAvatar` is someone's initials on your shadcn `Avatar`: a quiet circle by default, or a fill of your own, for a mention list, a comment or a member list without pictures:
+
+<PackageManagers dlx="shadcn@latest add @editor/user-avatar" />
+
+```tsx
+import { UserAvatar } from "@/components/ui/user-avatar";
+
+<UserAvatar name="Ada Lovelace" size={24} />;
+```
+
+## Mention Chip [#mention-chip]
+
+`mentionChips` draws an app's own kinds of mention as chips: each kind's icon and label in the mention's slots, and every other kind (a person, a date) as before. It is an extension; add it to the editor's:
+
+<PackageManagers dlx="shadcn@latest add @editor/mention-chip" />
+
+```tsx
+import { mentionChips } from "@/components/ui/mention-chip";
+
+const chips = mentionChips({ kinds: { issue: { icon: () => <span aria-hidden>◎</span> } } });
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

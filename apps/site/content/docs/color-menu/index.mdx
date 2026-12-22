@@ -88,11 +88,11 @@ function MyColorMenu() {
           text={text}
           background={background}
           recent={recent}
-          onText={(color) => {
-            color.remember({ kind: "color", color })(view.state, view.dispatch);
-            color.set(color)(view.state, view.dispatch);
+          onText={(value) => {
+            color.remember({ kind: "color", color: value })(view.state, view.dispatch);
+            color.set(value)(view.state, view.dispatch);
           }}
-          onBackground={(color) => color.setBackground(color)(view.state, view.dispatch)}
+          onBackground={(value) => color.setBackground(value)(view.state, view.dispatch)}
         />
       </EditorMenuContent>
     </EditorMenu>

@@ -7,7 +7,7 @@ import { toggleList } from "@editor-components/extensions/flat-list";
 import { useState } from "react";
 import { CommentPopover } from "@/components/comment-composer";
 import { CommentThreads, type Threads } from "@/components/comment-threads";
-import { commentOnBlock, page, PageEditor } from "@/components/page-editor";
+import { commentOnBlock, pageSetup, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -20,8 +20,9 @@ import { StylePortal } from "@/components/ui/style-portal";
 
 const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Try Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>.</p><p></p>`;
 
+const setup = pageSetup({ title: "New page", placeholder: "Press / to insert blocks", mentions: { selectable: false }, lists: "flat" });
+
 const extension = union(
-  page({ title: "New page", placeholder: "Press / to insert blocks", mentions: { selectable: false }, lists: "flat" }),
   Prec.high(
     keymap.of({
       "Mod-Alt-4": toggleList({ kind: "task" }),
@@ -84,7 +85,7 @@ export function DocEditorDemo() {
         data-style="notion"
         className="style-notion @container relative h-[28rem] w-full overflow-y-auto [--editor-page-gutter:48px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px]"
       >
-        <PageEditor.Root defaultContent={CONTENT} extension={extension}>
+        <PageEditor.Root defaultContent={CONTENT} setup={setup} extension={extension}>
           <PageHeader />
           <PageEditor.Content className="pb-24" />
           <SlashMenu actions />

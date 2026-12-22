@@ -14,7 +14,7 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { palette } from "@/components/ui/color-palette";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -29,20 +29,16 @@ import "./linear-issue.css";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
-const issueDescription = union(
-  // A quote goes on line by line until an empty one, as Linear's does.
-  // A code block starts as plain text, made by ``` and a space, which it takes, as Linear's is.
-  page({
-    blockSelection: false,
-    blockquote: { trigger: ">", enter: "continue" },
-    blockKeys: { keepFirstHeading: true },
-    codeBlock: { defaultLanguage: "", fenceOn: "space" },
-    palette,
-  }),
-  codeBlock.leaveOnTripleEnter(),
-  linearMentionView,
-  linearKeys,
-);
+// A quote goes on line by line until an empty one, as Linear's does.
+// A code block starts as plain text, made by ``` and a space, which it takes, as Linear's is.
+const issueSetup = pageSetup({
+  blockSelection: false,
+  blockquote: { trigger: ">", enter: "continue" },
+  blockKeys: { keepFirstHeading: true },
+  codeBlock: { defaultLanguage: "", fenceOn: "space" },
+  palette,
+});
+const issueDescription = union(codeBlock.leaveOnTripleEnter(), linearMentionView, linearKeys);
 
 /** The faces Linear's `:` list offers first, in its order (`:smi` shows these twelve), and a word it finds one by that the data lacks. */
 const EMOJI_RANK = [
@@ -125,7 +121,7 @@ function Description() {
   return (
     <>
       <div className={`mt-6 ${BODY}`}>
-        <PageEditor.Root defaultContent={DESCRIPTION} extension={issueDescription}>
+        <PageEditor.Root defaultContent={DESCRIPTION} setup={issueSetup} extension={issueDescription}>
           <PageEditor.Content aria-label="Issue description" />
           <BlockHandle palette={palette} />
           {/* Linear's `:` list: twelve rows, found by name and keyword, in its order. */}

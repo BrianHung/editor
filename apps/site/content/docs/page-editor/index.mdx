@@ -78,7 +78,7 @@ import { PageEditor } from "@/components/page-editor";
 <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
 ```
 
-`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `htmlOf(doc)` from `@editor-components/core`, or as JSON (`doc.toJSON()`).
+`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `htmlOf(doc)` from `@editor-components/core/serialize`, or as JSON (`doc.toJSON()`).
 
 `className` sizes and places the page: `min-h-[70vh]` makes the whole box take a click below the last block, which starts a line there. A class wins over the editor's own CSS because `@editor/init` puts the editor's layers before Tailwind's utilities ([Installation](/docs/installation/#components)); set up by hand, add that line too, or the class has no effect.
 
@@ -87,7 +87,7 @@ import { PageEditor } from "@/components/page-editor";
 `PageEditor` is its parts and the menus, each a registry item of its own. Assemble them yourself to put a header or a title before the text, or your own menus in place of the defaults:
 
 ```tsx
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { openLink } from "@/components/ui/link-popover";
 import { PageHeader } from "@/components/ui/page-header";
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -96,9 +96,9 @@ import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = page({ title: "Untitled" });
+const setup = pageSetup({ title: "Untitled" });
 
-<PageEditor.Root extension={extension} defaultContent={content}>
+<PageEditor.Root setup={setup} defaultContent={content}>
   <PageHeader />
   <PageEditor.Content />
   <SlashMenu />
@@ -113,6 +113,8 @@ const extension = page({ title: "Untitled" });
 <AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
 
 The menus' order is the order their keys are tried in, and the order their popovers stack in.
+
+`setup` is the page's own extensions, `pageSetup()` unless you give one; pass `pageSetup({ … })` to configure it, or a set of your own to replace it. `extension` is added to `setup`, so `extension={comments()}` keeps every block the page has.
 
 ## Examples
 
@@ -145,17 +147,17 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`page()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([page](#page)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
+`pageSetup()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([pageSetup](#pagesetup)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
 
 ```tsx
 import type { BlockType } from "@editor-components/extensions/block-types";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = page({ placeholder: "Start writing…" });
+const setup = pageSetup({ placeholder: "Start writing…" });
 const noMath = (type: BlockType) => type.group !== "math";
 
-<PageEditor.Root extension={extension}>
+<PageEditor.Root setup={setup}>
   <PageEditor.Content />
   <SlashMenu filter={noMath} />
   {/* … the other menus, and <PageEditor.Controls /> */}
@@ -179,7 +181,7 @@ import { PageEditor } from "@/components/page-editor";
 
 ### A title of your own
 
-The title here is the app's own field, kept in its state rather than in the document, above `PageEditor.Content`; Enter in it goes on into the text. With `page({ title })` the title is the page's first node instead, as in [Page Header](/docs/page-header/).
+The title here is the app's own field, kept in its state rather than in the document, above `PageEditor.Content`; Enter in it goes on into the text. With `pageSetup({ title })` the title is the page's first node instead, as in [Page Header](/docs/page-header/).
 
 <ComponentPreview code={titleDemo} align="start">
   <PageWithAppTitle />
@@ -215,10 +217,10 @@ Tokens set on an element restyle every editor inside it and leave the rest of th
 
 ```tsx
 import { comments } from "@editor-components/comments";
-import { union } from "@editor-components/core";
-import { page, PageEditor } from "@/components/page-editor";
+import { PageEditor } from "@/components/page-editor";
 
-const extension = union(page(), comments({ onChange: save }));
+// Added to the page's own extensions, pageSetup().
+const extension = comments({ onChange: save });
 
 export function Page() {
   return (
@@ -254,7 +256,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 <AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
 
-### page
+### pageSetup
 
 <PropsTable rows={api.definePageOptions} />
 

@@ -121,11 +121,13 @@ export function MyEmojiMenu() {
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
 
-### EmojiMenu
+### EmojiMenu [#emoji-menu]
 
 <PropsTable rows={api.classNameOnly} />
 
-### EmojiPickerButton
+### EmojiPickerButton [#emoji-picker]
+
+From `@editor/emoji-picker`: a button that opens the picker (`EmojiPickerPanel`) in your shadcn `Popover`, for a toolbar or a message box; a pick goes in at the selection.
 
 <PropsTable rows={api.emojiPickerButtonProps} />
 

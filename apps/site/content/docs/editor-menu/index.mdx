@@ -153,6 +153,23 @@ function ModelMenu() {
 
 `useMenuFilter()` filters a menu as you type in a search field at its top, as the Block Menu does.
 
+## Editor Popover [#editor-popover]
+
+`EditorPopoverContent` is the popup every editor popover opens in: Base UI's positioner and popup inside your shadcn `Popover`, placed against an `anchor` the editor gives (the selection, a link, a block) rather than a trigger, with collision props, and portalled into the editor's container. It draws nothing of its own, so give it the surface you want. The menus, the link popover and the comment box are built on it; add it alone for a popover of your own:
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-popover" />
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+
+<Popover.Root open>
+  <EditorPopoverContent anchor={view.dom} side="bottom" align="start" className="rounded-lg border bg-popover p-2 text-popover-foreground shadow-md">
+    Anything of yours, under the editor
+  </EditorPopoverContent>
+</Popover.Root>;
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

@@ -17,7 +17,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { message, MessageComposer } from "@/components/message-composer";
 import { MenuPlacement } from "@/components/ui/menu-placement";
 import { openLink } from "@/components/ui/link-popover";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import {
@@ -187,8 +187,8 @@ function TypeOnMount({ text }: { text: string }) {
   return null;
 }
 
-const nestedPage = page();
-const flatPage = page({ lists: "flat" });
+const nestedPage = pageSetup();
+const flatPage = pageSetup({ lists: "flat" });
 
 /** The `@` menu with what the style's own lists: users and issues, people and pages. */
 function StyleMentions({ appStyle }: { appStyle: Style }) {
@@ -272,7 +272,7 @@ export function GalleryPage() {
           previewClassName="justify-start gap-6 pl-14"
         >
           <PageEditor defaultContent={SAMPLES.lists} aria-label={`${appStyle.label} nested lists`} />
-          <PageEditor extension={flatPage} defaultContent={SAMPLES.lists} aria-label={`${appStyle.label} flat lists`} />
+          <PageEditor setup={flatPage} defaultContent={SAMPLES.lists} aria-label={`${appStyle.label} flat lists`} />
         </GalleryCard>
         <GalleryCard
           title="Message composer"

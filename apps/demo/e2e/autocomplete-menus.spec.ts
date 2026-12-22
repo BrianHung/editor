@@ -24,6 +24,26 @@ const groups = (page: Page, menu: string) =>
     .getByRole("group")
     .evaluateAll((els) => els.map((el) => el.querySelector("[data-slot=autocomplete-group-label]")?.textContent));
 
+test("a / pick logs nothing to the console", { tag: "@landing" }, async ({ page }) => {
+  // A pick closes the menu inside its own dispatch; nothing it does then may warn (React's flushSync in a lifecycle).
+  const logged: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" || message.type() === "error") logged.push(message.text());
+  });
+  await page.goto("/examples/page-editor/");
+  const text = page.getByLabel("Page text").first();
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/heading 2");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toBeHidden();
+  await page.keyboard.type("Picked");
+  await expect(text.locator("h2", { hasText: "Picked" })).toBeVisible();
+  expect(logged).toEqual([]);
+});
+
 test("page / menu: Suggested, then Basic blocks with Markdown", async ({ page }) => {
   // Notion's / menu: Suggested, then Basic blocks in Notion's order, each with its Markdown
   await atEnd(page, "Notion");

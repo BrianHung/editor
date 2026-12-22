@@ -129,6 +129,24 @@ When `streaming` turns false, the reply is read exactly as `Markdown.parse` read
 
 The text selects as any page's does. A copy from inside one block gives that block's text: a code block's code, exactly, with none of its header. A copy across blocks gives Markdown, with mentions as their text. The HTML goes beside it, for an editor to paste with its marks and mentions.
 
+## Chat Thread [#chat-thread]
+
+`ChatThread` is a conversation: the person's messages in bubbles under the files they went with, replies as text across the row, kept scrolled to the latest as a reply streams in. `useSimulatedChat(initial, reply)` stands in for a model until you swap in the AI SDK's `useChat` ([AI Chat](/docs/ai-chat/)):
+
+<PackageManagers dlx="shadcn@latest add @editor/chat-thread" />
+
+```tsx
+import { ChatThread, useSimulatedChat } from "@/components/chat-thread";
+import { messageView } from "@/components/message";
+
+const view = messageView();
+
+export function Conversation() {
+  const { messages } = useSimulatedChat([], "Hello! How can I help?");
+  return <ChatThread messages={messages} extension={view} files={{ kind: (file) => file.name }} />;
+}
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

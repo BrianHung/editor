@@ -46,7 +46,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/), and add 
 
 | Interaction | Provided by |
 | --- | --- |
-| `> ` makes a quote that goes on line by line | [`page({ blockquote: { trigger: ">", enter: "continue" } })`](/docs/page-editor/) |
+| `> ` makes a quote that goes on line by line | [`pageSetup({ blockquote: { trigger: ">", enter: "continue" } })`](/docs/page-editor/) |
 | ```` ``` ```` and a space make a code block; Enter on two blank lines leaves it | [`codeBlock: { fenceOn: "space" }`, `codeBlock.leaveOnTripleEnter()`](/docs/code-block/) |
 | `/` and the handle insert blocks | [`SlashMenu`](/docs/slash-menu/), [`BlockHandle`](/docs/block-handle/) |
 | A toolbar above selected text, with `Aa` and `…` menus | [`BubbleToolbar`, `BlockMenu`, `ToolbarMenu`](/docs/formatting-toolbar/) |
@@ -58,6 +58,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/), and add 
 
 ## Notes
 
-- **Options reach the features inside a bundle.** `page()` is an array of features, and `blockquote`, `codeBlock` and `blockKeys` are their options; `codeBlock.leaveOnTripleEnter()` is a member, one behaviour taken on its own. See [Extensions](/docs/extensions/).
+- **Options reach the features inside a bundle.** `pageSetup()` is an array of features, and `blockquote`, `codeBlock` and `blockKeys` are their options; `codeBlock.leaveOnTripleEnter()` is a member, one behaviour taken on its own. See [Extensions](/docs/extensions/).
 - **`Prec.high` on the keymap.** The page binds `⌘⇧9` to a quote; the higher precedence puts the numbered list first. See [Keymap](/docs/keymap/).
 - **Two editors, two extensions.** The comment box is a second `Editor.Root` with its own extension, each made once outside the component.

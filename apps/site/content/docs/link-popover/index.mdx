@@ -150,11 +150,11 @@ A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and
 <PackageManagers dlx="shadcn@latest add @editor/page-preview" />
 
 ```tsx
-import { page } from "@/components/page-editor";
+import { pageSetup } from "@/components/page-editor";
 import { LinkPreview } from "@/components/ui/link-preview";
 import { PagePreview } from "@/components/ui/page-preview";
 
-const extension = page();
+const extension = pageSetup();
 
 <LinkPreview className="w-auto">
   {async (target) =>
@@ -177,11 +177,11 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 <PropsTable rows={api.classNameOnly} />
 
-### LinkPreview
+### LinkPreview [#link-preview]
 
 <PropsTable rows={api.linkPreviewProps} />
 
-### PagePreview
+### PagePreview [#page-preview]
 
 <PropsTable rows={api.pagePreviewProps} />
 

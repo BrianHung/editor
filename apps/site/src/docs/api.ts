@@ -242,7 +242,7 @@ export const tokens: string[][] = [
 export const pageEditorParts: string[][] = [
   [
     "`PageEditor.Root`",
-    "The page's editor, `page()`'s by default, with `defaultContent`, `onDocChange` and `mode`. It renders only its children, in order: a header or a title of your own, then `PageEditor.Content`, then the menus.",
+    "The page's editor: `setup` (`pageSetup()` unless given) with your `extension` added, `defaultContent`, `onDocChange` and `mode`. It renders only its children, in order: a header or a title of your own, then `PageEditor.Content`, then the menus.",
   ],
   ["`PageEditor.Content`", 'The text, named "Page text" unless given `aria-label`, with find\'s matches highlighted.'],
   [

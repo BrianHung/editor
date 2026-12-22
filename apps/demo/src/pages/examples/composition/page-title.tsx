@@ -2,13 +2,13 @@ import { isComposingKey, useEditorView } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";
 import { openLink } from "@/components/ui/link-popover";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 // No title node: the title is the app's, kept beside the document rather than in it.
-const extension = page();
+const setup = pageSetup();
 
 /** The app's title field, above the text: Enter or ↓ at its end goes on into the text. */
 function TitleField({ title, onTitle }: { title: string; onTitle: (title: string) => void }) {
@@ -35,7 +35,7 @@ export function PageWithAppTitle() {
   const [title, setTitle] = useState("Launch plan");
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <PageEditor.Root extension={extension} defaultContent="<p>The title above is the app's own field, not a node in the page.</p><p></p>">
+      <PageEditor.Root setup={setup} defaultContent="<p>The title above is the app's own field, not a node in the page.</p><p></p>">
         <TitleField title={title} onTitle={setTitle} />
         <PageEditor.Content className="pl-10" />
         <SlashMenu />

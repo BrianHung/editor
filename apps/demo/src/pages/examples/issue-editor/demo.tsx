@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import type { Mentionable } from "@/components/ui/mention-menu";
 import { IssueComments } from "./parts/comments";
 import { type Issue, IssueProperties } from "./parts/properties";
@@ -13,7 +13,7 @@ const mentionable: Mentionable[] = [
 ];
 
 // The title is the document's first node, so it moves, undoes and syncs with the description.
-const extension = page({ title: "Issue title", placeholder: "Add a description, or type '/' for blocks…" });
+const setup = pageSetup({ title: "Issue title", placeholder: "Add a description, or type '/' for blocks…" });
 
 export function IssueEditorDemo() {
   const [issue, setIssue] = useState<Issue>({ status: "In progress", priority: "High", assignee: "Ada Lovelace", labels: ["Bug"], due: undefined });
@@ -21,7 +21,7 @@ export function IssueEditorDemo() {
     <div className="grid w-full max-w-3xl gap-6 md:grid-cols-[1fr_14rem]">
       <div className="flex min-w-0 flex-col gap-6">
         <PageEditor
-          extension={extension}
+          setup={setup}
           className="pl-10"
           aria-label="Issue"
           mentions={[

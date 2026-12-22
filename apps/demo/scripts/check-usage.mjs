@@ -1,12 +1,20 @@
-// Fails when a demo the docs show as code (an `@/pages/…?raw` import in apps/site/content) wouldn't
-// compile in a reader's app: each is type-checked with its `@/` imports resolved only as `shadcn add`
-// installs them (installs.mjs) and shadcn's own parts, and its packages by their published names.
-// A site-only file (`@/styles/kit`) or a registry file imported from the wrong folder fails here.
+// Fails when the docs (apps/site/content) tell a reader something their app won't bear out:
+// - a demo the docs show as code (an `@/pages/…?raw` import) wouldn't compile in a reader's app: each is
+//   type-checked with its `@/` imports resolved only as `shadcn add` installs them (installs.mjs) and
+//   shadcn's own parts, and its packages by their published names. A site-only file (`@/styles/kit`) or
+//   a registry file imported from the wrong folder fails here;
+// - the prose names an export from a package ("`textDirection` from `@editor-components/core`") that
+//   the package doesn't export, checked the same way;
+// - a registry item a reader installs has no page (`docs/<name>/`) and no section of its own (a heading
+//   with the id `[#<name>]` on a page that says `shadcn add @editor/<name>`); plumbing that only other
+//   items install, like shadcn's `lib/utils`, is listed in PLUMBING;
+// - a page's frontmatter reads differently from what its line says: an unquoted value with ` #` in it
+//   is cut there, as YAML takes the rest for a comment.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { installs } from "./installs.mjs";
+import { installs, registryItems } from "./installs.mjs";
 
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
@@ -14,6 +22,56 @@ const content = join(root, "apps/site/content");
 
 const mdx = (dir) =>
   readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? mdx(join(dir, name)) : name.endsWith(".mdx") ? [join(dir, name)] : []));
+const pages = mdx(content).map((file) => ({ file, text: readFileSync(file, "utf8") }));
+const problems = [];
+
+// Frontmatter: an unquoted value YAML would cut (` #` starts a comment) or misread (`: ` starts a
+// mapping, a leading indicator starts something else) must be quoted.
+for (const { file, text } of pages) {
+  const front = /^---\n([\s\S]*?)\n---/.exec(text)?.[1];
+  for (const line of front?.split("\n") ?? []) {
+    const [, key, raw = ""] = /^(\w+):\s*(.*)$/.exec(line) ?? [];
+    if (!key || /^(["'|>]|$)/.test(raw)) continue;
+    if (/ #|: |^[-?:,[\]{}#&*!%@`]/.test(raw))
+      problems.push(`${relative(root, file)}: frontmatter \`${key}\` isn't quoted, and YAML reads it as less than its line says; quote it`);
+  }
+}
+
+// Registry items, each with a page or a section of its own. Plumbing is installed by the items that
+// need it and has no page, as shadcn's `lib/utils` has none.
+const PLUMBING = new Set(["init", "menu-placement", "autocomplete-menu-state", "block-menu-state", "style-portal", "sample-data", "guess-language"]);
+const pageIds = new Set(pages.map(({ file }) => relative(join(content, "docs"), file).split("/")[0]));
+for (const item of registryItems) {
+  if (item.type === "registry:lib" || PLUMBING.has(item.name) || pageIds.has(item.name)) continue;
+  const adds = new RegExp(`shadcn@latest add [^"\\n]*@editor/${item.name}(?![\\w-])`);
+  const section = pages.some(({ text }) => text.includes(`[#${item.name}]`) && adds.test(text));
+  if (!section)
+    problems.push(`registry item ${item.name} has no page (docs/${item.name}/) and no section: a heading ending [#${item.name}] on a page that installs it`);
+}
+
+// Exports the prose names: "`name` from `@editor-components/x`", "`name.member(…)` from …".
+const named = new Map();
+for (const { file, text } of pages) {
+  const prose = text.replace(/^```[\s\S]*?^```/gm, "");
+  for (const m of prose.matchAll(/`([A-Za-z_$][\w$]*)((?:\.[A-Za-z_$][\w$]*)*)(?:\([^`]*\))?` from `(@editor-components\/[a-z0-9/-]+)`/g))
+    named.set(`${m[3]} ${m[1]}${m[2]}`, relative(root, file));
+}
+const proseFile = join(demo, "src/__prose-exports.ts");
+const proseLines = [];
+const proseAt = [];
+for (const [key, file] of named) {
+  const [from, path] = key.split(" ");
+  const [name, ...members] = path.split(".");
+  const local = `_${proseLines.length}`;
+  proseLines.push(
+    members.length
+      ? `import { ${name} as ${local} } from "${from}"; export type T${local} = typeof ${local}.${members.join(".")};`
+      : `export type { ${name} as ${local} } from "${from}";`,
+  );
+  proseAt.push(`${file}: \`${path}\` from \`${from}\``);
+}
+const proseSource = `${proseLines.join("\n")}\n`;
+
 const shown = [
   ...new Set(
     mdx(content).flatMap((file) => [...readFileSync(file, "utf8").matchAll(/from "@\/pages\/([^"?]+)\?raw"/g)].map((m) => join(demo, "src/pages", m[1] ?? ""))),
@@ -28,16 +86,28 @@ paths["@/lib/utils"] = [join(demo, "src/lib/utils.ts")];
 
 const config = ts.getParsedCommandLineOfConfigFile(join(demo, "tsconfig.json"), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} });
 if (!config) throw new Error("apps/demo/tsconfig.json doesn't parse");
-const program = ts.createProgram(shown, { ...config.options, paths, baseUrl: undefined, noEmit: true, incremental: false });
-const errors = ts
-  .getPreEmitDiagnostics(program)
-  .filter((d) => d.file && !d.file.fileName.includes("/node_modules/"))
-  .map((d) => {
-    const { line } = d.file.getLineAndCharacterOfPosition(d.start ?? 0);
-    return `${relative(root, d.file.fileName)}:${line + 1}  ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`;
-  });
-if (errors.length) {
-  console.error(`${errors.join("\n")}\n\nThe docs show these demos as code to copy; each must compile in an app with the registry installed.`);
+const options = { ...config.options, paths, baseUrl: undefined, noEmit: true, incremental: false };
+// The prose's exports are one file that exists only here.
+const host = ts.createCompilerHost(options);
+const { getSourceFile, fileExists, readFile } = host;
+host.fileExists = (name) => name === proseFile || fileExists(name);
+host.readFile = (name) => (name === proseFile ? proseSource : readFile(name));
+host.getSourceFile = (name, version, ...rest) => (name === proseFile ? ts.createSourceFile(name, proseSource, version) : getSourceFile(name, version, ...rest));
+const program = ts.createProgram([...shown, proseFile], options, host);
+for (const d of ts.getPreEmitDiagnostics(program)) {
+  if (!d.file || d.file.fileName.includes("/node_modules/")) continue;
+  const { line } = d.file.getLineAndCharacterOfPosition(d.start ?? 0);
+  const message = ts.flattenDiagnosticMessageText(d.messageText, "\n");
+  if (d.file.fileName === proseFile) problems.push(`${proseAt[line]}, which it doesn't export: ${message}`);
+  else
+    problems.push(
+      `${relative(root, d.file.fileName)}:${line + 1}  ${message} (the docs show this demo as code to copy; it must compile in an app with the registry installed)`,
+    );
+}
+if (problems.length) {
+  console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`usage: the ${shown.length} demos the docs show compile as an installed app would`);
+console.log(
+  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every installable item has a page or a section, and each page's frontmatter reads as written`,
+);

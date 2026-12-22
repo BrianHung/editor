@@ -67,14 +67,12 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 The title is the page's first node, and the cover, icon, typeface and text size are the `doc` node's attributes. Give the editor both:
 
 ```tsx
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { PageHeader, PageSettingsMenu } from "@/components/ui/page-header";
 
-const extension = page({ title: "Untitled" });
-```
+const setup = pageSetup({ title: "Untitled" });
 
-```tsx
-<PageEditor.Root extension={extension} defaultContent='<h1 data-node="title">Field notes</h1><p></p>'>
+<PageEditor.Root setup={setup} defaultContent='<h1 data-node="title">Field notes</h1><p></p>'>
   <PageHeader />
   <PageEditor.Content />
   {/* the menus: <SlashMenu />, <BlockHandle />, <BubbleToolbar />, <PageEditor.Controls /> */}
@@ -91,12 +89,12 @@ Add icon and Add cover show while the pointer is on the header or the title, and
 The header goes in the page editor's root, right before the text; the settings menu anywhere inside it:
 
 ```tsx
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { PageHeader, PageSettingsMenu } from "@/components/ui/page-header";
 
-const extension = page({ title: "Untitled" });
+const setup = pageSetup({ title: "Untitled" });
 
-<PageEditor.Root extension={extension}>
+<PageEditor.Root setup={setup}>
   <PageHeader />
   <PageEditor.Content />
   <PageSettingsMenu />

@@ -70,9 +70,9 @@ A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comm
 import { union } from "@editor-components/core";
 import { heading } from "@editor-components/extensions/heading";
 import { suggestions, review } from "@editor-components/review";
-import { page } from "@/components/page-editor";
+import { pageSetup } from "@/components/page-editor";
 
-const extension = union(page(), suggestions());
+const extension = union(pageSetup(), suggestions());
 review.changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 review.accept(id)(view.state, view.dispatch);
 review.rejectAll(view.state, view.dispatch);

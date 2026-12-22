@@ -31,7 +31,9 @@ The block's files go to `components/`. It brings the registry items it builds on
 
 Each block is one component, imported from its main file.
 
-### `notion-page`
+### `notion-page` [#notion-page]
+
+<PackageManagers dlx="shadcn@latest add @editor/notion-page" />
 
 `NotionPage` takes a `div`'s props, for its root. It fills its parent, a flex container, so give the parent a height:
 
@@ -49,7 +51,9 @@ export default function Page() {
 
 Its data is constants in `notion-page.tsx`, to replace with your own: the page's content (`CONTENT`), the sidebar's pages (`PAGES`), and where the block menu's Move to sends a block (`moveTo`). `moveTo.destinations` are the pages it offers, and `moveTo.onMove(destination, content)` gets the page picked and the blocks as a ProseMirror `Slice`, for your app to append to that page; the block's own does nothing.
 
-### `linear-issue`
+### `linear-issue` [#linear-issue]
+
+<PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
 
 `LinearIssue` takes a `div`'s props too, and fills its parent the same way:
 
@@ -67,7 +71,9 @@ export function Issue() {
 
 The description (`DESCRIPTION`) and the comments (`COMMENTS`) are constants in `linear-issue.tsx`, and the `@` menu searches `sample-data`'s stand-ins.
 
-### `slack-composer`
+### `slack-composer` [#slack-composer]
+
+<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
 `onSend` gets the message: its text, its document and its attachments. `onEditLast` is ↑ in the empty box, to edit your last message.
 
@@ -79,7 +85,9 @@ export function Channel() {
 }
 ```
 
-### `chatgpt-composer`
+### `chatgpt-composer` [#chatgpt-composer]
+
+<PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
 
 `onSend` is required. While a reply streams in, pass `streaming` and the box shows Stop, which calls `onStop`. `menuSide="bottom"` opens the menus under the box, as a new chat's do.
 
@@ -87,11 +95,13 @@ export function Channel() {
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
 
 export function Chat() {
-  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={composer.stopReply} />;
+  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
 }
 ```
 
-### `claude-composer`
+### `claude-composer` [#claude-composer]
+
+<PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
 
 The same props as ChatGPT's, and `docked`: in a conversation the box is one line with its buttons beside the text, where a new chat's has them under it.
 
@@ -99,7 +109,7 @@ The same props as ChatGPT's, and `docked`: in a conversation the box is one line
 import { ClaudeComposer } from "@/components/claude-composer";
 
 export function Chat() {
-  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={composer.stopReply} />;
+  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
 }
 ```
 

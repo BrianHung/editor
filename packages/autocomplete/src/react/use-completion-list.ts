@@ -1,5 +1,4 @@
-import { useCommandEffect, useEditorView } from "@editor-components/react";
-import { useEffect } from "react";
+import { useCommandEffect, useEditorView, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { autocompletion } from "@editor-components/autocomplete";
 
 /** Options for `useCompletionList`. */
@@ -21,7 +20,14 @@ export interface UseCompletionListOptions {
 export function useCompletionList({ id, label, ownKeys = false, columns = 1 }: UseCompletionListOptions): void {
   const view = useEditorView();
   useCommandEffect(() => autocompletion.setList(id, { ownKeys, label, columns }), [id, ownKeys, label, columns]);
-  // Let the list go only when it goes, not when its name changes (a submenu's), so the text never
-  // points nowhere between. From a passive effect, after React's commit, which a dispatch would flush inside.
-  useEffect(() => (view ? () => void (view.isDestroyed || autocompletion.setList(null, { ifCurrent: id })(view.state, view.dispatch)) : undefined), [view, id]);
+  // The list goes when it unmounts or its id changes. A pick unmounts it inside the pick's own
+  // dispatch, which React is still committing, so the editor's dispatch waits for a microtask, as
+  // useCommandEffect's does; queued from a layout cleanup, it runs before the next list's.
+  useIsomorphicLayoutEffect(() => {
+    if (!view) return;
+    return () =>
+      queueMicrotask(() => {
+        if (!view.isDestroyed) autocompletion.setList(null, { ifCurrent: id })(view.state, view.dispatch);
+      });
+  }, [view, id]);
 }

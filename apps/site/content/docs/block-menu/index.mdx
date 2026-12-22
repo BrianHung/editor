@@ -106,6 +106,18 @@ Move to lists the places you give (`moveTo.destinations`: other pages, channels)
 
 Items of your own go in `BlockMenuItems`' `children`, in a group of their own, and read the block from `useBlockMenu()`. `useBlockMenuKeys` binds the menu's keys without the menu: ⌘⌃L copies a link to the block at the cursor, ⌘⇧M comments when you pass `onComment`, and ⌘⇧⌥X switches to suggesting and back with `suggestEdits`.
 
+## Block Menu Sections [#block-menu-sections]
+
+The block menu's rows, each for the block `useBlockMenu` gives: the Turn into and Color submenus, a code block's own rows (`CodeBlockItems`), Copy link, Duplicate, Move to (`MoveToSubmenu`), Delete, the footer with who last edited it (`BlockMenuFooter`) and the search field (`MenuSearch`). `BlockMenu` and the handle install them; add them alone to compose a block menu of your own from the same rows:
+
+<PackageManagers dlx="shadcn@latest add @editor/block-menu-sections" />
+
+```tsx
+import { BlockMenuFooter } from "@/components/ui/block-menu-sections";
+
+<BlockMenuFooter edited={{ name: "Ada", when: "Today at 5:03 PM" }} words={12} characters={64} />;
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

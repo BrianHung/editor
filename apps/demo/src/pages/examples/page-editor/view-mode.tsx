@@ -1,9 +1,9 @@
 import type { EditorMode } from "@editor-components/core";
 import { useState } from "react";
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { Button } from "@/components/ui/button";
 
-const extension = page();
+const setup = pageSetup();
 
 export function PageEditorViewMode() {
   const [mode, setMode] = useState<EditorMode>("view");
@@ -15,7 +15,7 @@ export function PageEditorViewMode() {
         </Button>
       </div>
       <PageEditor
-        extension={extension}
+        setup={setup}
         mode={mode}
         className="pl-10 max-sm:pl-0"
         aria-label="Release notes"

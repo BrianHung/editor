@@ -1,11 +1,11 @@
 import { comments } from "@editor-components/comments";
 import { phrases, union } from "@editor-components/core";
-import { page, PageEditor } from "@/components/page-editor";
+import { PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { germanPhrases } from "./german-phrases";
 
-// The page editor's own extension, with one phrases record over it.
-const extension = union(page(), comments(), phrases.of(germanPhrases));
+// Added to the page editor's own extensions: comments, and one phrases record over them.
+const extension = union(comments(), phrases.of(germanPhrases));
 const MENTIONS = [{ name: "People", items: people }];
 
 /** A page in German: one phrases record translates its handle, menus, toolbar and comment box. */

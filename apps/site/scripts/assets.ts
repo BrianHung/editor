@@ -23,8 +23,14 @@ const out = join(root, "public");
 rmSync(out, { recursive: true, force: true });
 cpSync(join(demo, "public"), out, { recursive: true });
 
-/** Pages that moved: the guides named for apps, and each parts page, now its component's "Built on" section. Cloudflare reads `_redirects` from the assets. */
+/**
+ * Pages that moved: the guides named for apps, and each parts page, now its component's "Built on"
+ * section; and `/docs/`, which has no page of its own, to the introduction. Cloudflare reads
+ * `_redirects` from the assets.
+ */
 const REDIRECTS: [from: string, to: string][] = [
+  ["/docs", "/"],
+  ["/docs/", "/"],
   ["/docs/build-a-notion-page/", "/docs/build-a-doc-editor/"],
   ["/docs/build-a-linear-issue-editor/", "/docs/build-an-issue-editor/"],
   ["/docs/build-a-slack-message-box/", "/docs/build-a-chat-composer/"],

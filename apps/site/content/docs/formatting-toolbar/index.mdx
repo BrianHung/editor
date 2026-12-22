@@ -184,6 +184,41 @@ import { openLink } from "@/components/ui/link-popover";
 </BubbleToolbar>;
 ```
 
+## Toolbar Buttons [#toolbar-buttons]
+
+The toolbar's buttons, each shown only when the editor's schema has what it makes: `MarkButtons`, `BlockTypeButton`, `ListButtons`, `LinkButton`, `QuoteButton`, `CodeBlockButton`, `HighlightButton`, `EquationButton`, `ClearFormattingButton`, with `ToolbarSeparator` and the `toolbarButton` classes. `formatting-toolbar.tsx` re-exports them; add them alone for a toolbar of your own on `Toolbar` from `@editor-components/toolbar/react`:
+
+<PackageManagers dlx="shadcn@latest add @editor/toolbar-buttons" />
+
+```tsx
+import { Toolbar } from "@editor-components/toolbar/react";
+import { ListButtons, MarkButtons, ToolbarSeparator } from "@/components/ui/toolbar-buttons";
+
+<Toolbar.Root aria-label="Formatting">
+  <MarkButtons marks={["strong", "em"]} />
+  <ToolbarSeparator />
+  <ListButtons />
+</Toolbar.Root>;
+```
+
+## Toolbar Menus [#toolbar-menus]
+
+The toolbar's buttons that open a menu: `BlockMenu` (the block types, or some of them, as Turn into or a list menu) and `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s for what doesn't fit in the row, with `BubblePartProvider` and `useBubblePart` to keep a bubble toolbar open while focus is in one. Re-exported from `formatting-toolbar.tsx` too:
+
+<PackageManagers dlx="shadcn@latest add @editor/toolbar-menus" />
+
+```tsx
+import { BlockItem, BlockMenu, MarkItem, ToolbarMenu } from "@/components/ui/toolbar-menus";
+
+<>
+  <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />
+  <ToolbarMenu>
+    <MarkItem mark="underline" />
+    <BlockItem id="quote" />
+  </ToolbarMenu>
+</>;
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

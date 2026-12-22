@@ -687,7 +687,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineNodeViews` | `nodeViews.of({...})` | packages/core/src/builtins.ts | R12: plural, keyed by name |
 | `defineNodes` | `nodeSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
 | `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/reader.ts | Named for the format it reads (R17) |
-| `definePage` | `page()` | apps/demo/registry/page-extensions.ts |  |
+| `definePage` | `pageSetup()`, named for `basicSetup()` and apart from `@editor-components/page` | apps/demo/registry/page-extensions.ts |  |
 | `definePageAttrs` | `pageAttrs()` | packages/page/src/index.ts |  |
 | `definePageMarkdown` | folded into `pageAttrs()` and `pageTitle()` | packages/page/src/markdown/index.ts |  |
 | `definePageTitle` | `pageTitle()` | packages/page/src/title.ts |  |

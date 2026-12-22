@@ -160,6 +160,22 @@ const editor = union(basicSetup(), autocompletion({ sources: [commands] }));
 
 <PropsTable rows={api.completionResult} />
 
+## Autocomplete Row [#autocomplete-row]
+
+`MenuRow` draws a completion's row: its icon, its label with the query marked (`MenuLabel`, `Match`), its detail, badge (`MenuBadge`) and shortcut, and `MenuSkeleton` stands in for rows while a source searches. Every menu here is built on it, and it comes with them; add it alone for a menu of your own, as [Composition](#composition) shows:
+
+<PackageManagers dlx="shadcn@latest add @editor/autocomplete-row" />
+
+```tsx
+import { MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
+import type { CompletionOption } from "@editor-components/autocomplete";
+import type { MenuCompletion } from "@/components/ui/autocomplete-row";
+
+export function Row({ option, loading }: { option: CompletionOption<MenuCompletion>; loading: boolean }) {
+  return loading ? <MenuSkeleton rows={[0.6, 0.8]} /> : <MenuRow option={option} />;
+}
+```
+
 ## API Reference
 
 Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.

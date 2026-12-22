@@ -35,19 +35,19 @@ Then copy the three files below into your app and change them as you like. They 
 ## Composition
 
 ```tsx
-import { page, PageEditor } from "@/components/page-editor";
+import { pageSetup, PageEditor } from "@/components/page-editor";
 import { Editor } from "@editor-components/react";
 import { CommentComposer, commentComposer } from "@/components/comment-composer";
 import { messageView, Message } from "@/components/message";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 
-const extension = page({ title: "Issue title" });
+const setup = pageSetup({ title: "Issue title" });
 const view = messageView();
 const comment = commentComposer();
 
 <div>
-  <PageEditor extension={extension} />
+  <PageEditor setup={setup} />
   <aside>
     <EditorMenu>
       <EditorMenuTrigger />
@@ -67,6 +67,6 @@ const comment = commentComposer();
 
 ## How it fits together
 
-- **The app owns the state.** The title and description are the page's document: the title is its first node (`page({ title })`), so it undoes and syncs with the rest. Read the document with `onDocChange`. The properties are the app's own state, never in the document. Each control is a menu that calls back with the new value.
+- **The app owns the state.** The title and description are the page's document: the title is its first node (`pageSetup({ title })`), so it undoes and syncs with the rest. Read the document with `onDocChange`. The properties are the app's own state, never in the document. Each control is a menu that calls back with the new value.
 - **An issue mention is a node.** `@` lists people and issues from the `mentions` sections the app passes. Picking an issue stores its `id`, `kind: "issue"` and `identifier` (such as `ENG-41`) in a mention node. The app resolves the id to the issue's current title and status when it shows or links it. See [Mentions](/docs/mention-menu/).
 - **Comments are separate documents.** The composer's `onSend` gives each comment as its own document. The app stores it, and draws it with `Message`. Comments are outside the description, so editing the issue never touches them. To anchor a comment to text in the description, see [Comment Composer](/docs/comment-composer/).
