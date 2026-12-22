@@ -55,14 +55,14 @@ export { type CodePreview, type DiagramImageOptions, type MermaidApi, type Merma
 // ./react
 import * as react from "react";
 import { RenderMermaidOptions } from "@editor-components/mermaid";
-interface UseMermaidDiagram {
-    shown: boolean;
-    diagram: () => SVGSVGElement | null;
-}
-declare function useMermaidDiagram(): UseMermaidDiagram;
 interface MermaidPreviewProps extends RenderMermaidOptions {
     delay?: number | undefined;
     "aria-label"?: string | undefined;
 }
 declare function MermaidPreview({ load, theme, delay, "aria-label": label }: MermaidPreviewProps): react.JSX.Element | null;
+interface UseMermaidDiagram {
+    shown: boolean;
+    diagram: () => SVGSVGElement | null;
+}
+declare function useMermaidDiagram(): UseMermaidDiagram;
 export { MermaidPreview, type MermaidPreviewProps, type UseMermaidDiagram, useMermaidDiagram };
