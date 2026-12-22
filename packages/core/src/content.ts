@@ -74,17 +74,17 @@ export function parseContent(schema: Schema, content: Content): Node {
   return schema.nodeFromJSON(content);
 }
 
-/** Options for `getHTML`. */
-export interface GetHTMLOptions {
+/** Options for `htmlOf`. */
+export interface HTMLOptions {
   /** Writes the nodes and marks instead of the schema's own: one that inlines colors, say. */
   serializer?: DOMSerializer | undefined;
 }
 
 /**
  * A document as HTML, from its schema's `toDOM`. It works without a DOM too, so a server can render a
- * page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />`.
+ * page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: htmlOf(doc) }} />`.
  */
-export function getHTML(doc: Node, { serializer = DOMSerializer.fromSchema(doc.type.schema) }: GetHTMLOptions = {}): string {
+export function htmlOf(doc: Node, { serializer = DOMSerializer.fromSchema(doc.type.schema) }: HTMLOptions = {}): string {
   if (typeof document === "undefined") {
     // A `toDOM` that makes real elements (rather than returning a spec) can't run here.
     const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument });
@@ -96,7 +96,7 @@ export function getHTML(doc: Node, { serializer = DOMSerializer.fromSchema(doc.t
 }
 
 /** A document's text, blocks `separator` apart (a blank line), leaves as their `leafText`. */
-export function getText(doc: Node, separator = "\n\n"): string {
+export function textOf(doc: Node, separator = "\n\n"): string {
   return doc.textBetween(0, doc.content.size, separator, leafText);
 }
 

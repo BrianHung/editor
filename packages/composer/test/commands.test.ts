@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { addAttachments, composer, newLine } from "../src";
+import { composer, newLine } from "../src";
 
 const extension = union(composer(), basicSetup());
 const { doc, p, ul, li } = tagged(extension);
@@ -19,5 +19,5 @@ describe("newLine", () => {
 });
 
 describe("addAttachments", () => {
-  test("fails in a box without a tray", () => apply(extension, doc(p("<a>")), addAttachments([new File(["a"], "a.txt")]), null));
+  test("fails in a box without a tray", () => apply(extension, doc(p("<a>")), composer.addAttachments([new File(["a"], "a.txt")]), null));
 });

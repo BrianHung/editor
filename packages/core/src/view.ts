@@ -2,8 +2,8 @@ import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction 
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
-import { dispatchFilter, settle } from "./config";
-import { type EffectType, effectValues } from "./transaction";
+import { correction, dispatchFilter, settle } from "./config";
+import { type EffectType, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -16,9 +16,6 @@ interface Live<V> {
  * A plugin's view that lives as long as its editor has the plugin, and that code holding the view
  * reaches with `get`, as CodeMirror's `ViewPlugin`: `new Plugin({ view: completions.view })`.
  */
-// prosemirror-view destroys plugin views on any change to the state's plugins as well as on
-// `view.destroy()`, and can't tell the two apart, so the instance is destroyed a microtask later,
-// once it is clear the editor no longer has the plugin.
 export class ViewPlugin<V extends PluginView> {
   /** Each editor's instance; null once it went with its editor, until the editor makes the plugin's view again. */
   private readonly live = new WeakMap<EditorView, Live<V> | null>();
@@ -49,15 +46,12 @@ export class ViewPlugin<V extends PluginView> {
       },
       destroy: () => {
         live.held--;
-        // A reconfigure makes the plugin's view again before this runs.
-        queueMicrotask(() => {
-          if (this.live.get(view) !== live || live.held) return;
-          const destroyed = view.isDestroyed;
-          if (!destroyed && this.isIn(view)) return;
-          if (destroyed) this.live.set(view, null);
-          else this.live.delete(view);
-          live.value.destroy?.();
-        });
+        // prosemirror-view destroys every plugin view when the plugins change, after taking the new
+        // state, and makes the kept ones again; `view.destroy()` keeps the state it had. So a new
+        // state that still has the plugin is a reconfigure that keeps this instance.
+        if (live.held || (view.state !== live.seen && this.isIn(view))) return;
+        if (this.live.get(view) === live) this.live.set(view, null);
+        live.value.destroy?.();
       },
     };
   };
@@ -89,6 +83,104 @@ export class ViewPlugin<V extends PluginView> {
     return live;
   }
 }
+
+/**
+ * A layout read and the DOM write that follows from it, run in a view's next measure: CodeMirror's
+ * `MeasureRequest`.
+ */
+export interface MeasureRequest<T> {
+  /** Requests with the same key are one: a later one replaces the one still waiting. */
+  readonly key?: unknown;
+  /** Read the layout. It must not write to the DOM. */
+  read(view: EditorView): T;
+  /** Write to the DOM from what `read` returned. It must not read the layout. */
+  write?(measure: T, view: EditorView): void;
+}
+
+/** A request waiting for the measure: its key, and its read, which returns its write. */
+interface Pending {
+  readonly key: unknown;
+  readonly read: () => () => void;
+}
+
+/** Report a request's failure without stopping the others, or the view. */
+const report = (error: unknown) =>
+  queueMicrotask(() => {
+    throw error;
+  });
+
+/** A view's measure cycle: what waits for its next frame, and the frame. Destroyed with the view. */
+class Measure implements PluginView {
+  private pending: Pending[] = [];
+  private frame: number | null = null;
+  private readonly win: (Window & typeof globalThis) | null;
+
+  constructor(private readonly view: EditorView) {
+    this.win = view.dom.ownerDocument.defaultView;
+  }
+
+  request(request: Pending) {
+    const at = request.key === undefined ? -1 : this.pending.findIndex((p) => p.key === request.key);
+    if (at < 0) this.pending.push(request);
+    else this.pending[at] = request;
+    if (this.frame === null && this.win) this.frame = this.win.requestAnimationFrame(this.run);
+  }
+
+  /** Every read, then every write, so no write makes a later read lay the page out again. */
+  readonly run = () => {
+    if (this.frame !== null) this.win?.cancelAnimationFrame(this.frame);
+    this.frame = null;
+    const pending = this.pending;
+    this.pending = [];
+    if (this.view.isDestroyed) return;
+    const writes: (() => void)[] = [];
+    for (const { read } of pending) {
+      try {
+        writes.push(read());
+      } catch (error) {
+        report(error);
+      }
+    }
+    for (const write of writes) {
+      try {
+        write();
+      } catch (error) {
+        report(error);
+      }
+    }
+  };
+
+  destroy() {
+    if (this.frame !== null) this.win?.cancelAnimationFrame(this.frame);
+    this.frame = null;
+    this.pending = [];
+  }
+}
+
+const measures = ViewPlugin.define((view) => new Measure(view));
+
+/** The plugin that runs each view's measure cycle; `resolveExtension` adds it to every editor. */
+export const measureCycle = new Plugin({ view: measures.view });
+
+/**
+ * Read `view`'s layout and then write from it in the next animation frame, batched with every other
+ * request: all reads first, then all writes, as CodeMirror's `view.requestMeasure`. A plugin's
+ * `update` and a transaction listener measure through it rather than reading the layout as the view
+ * draws. Nothing runs once the view is destroyed, and nothing runs in an editor without
+ * `resolveExtension`'s plugins.
+ */
+export function requestMeasure<T>(view: EditorView, request: MeasureRequest<T>): void {
+  measures.get(view)?.request({
+    key: request.key,
+    read: () => {
+      const measure = request.read(view);
+      return () => request.write?.(measure, view);
+    },
+  });
+}
+
+/** Run `view`'s waiting measure now, rather than in the next frame: for a test, or before reading a result of it. */
+requestMeasure.flush = (view: EditorView): void => measures.get(view)?.run();
 
 // How a view applies a transaction: through the dispatch filters, recorded, shown, then told to the listeners.
 
@@ -234,13 +326,17 @@ export function addTransactionListener(view: EditorView, listener: TransactionLi
   };
 }
 
-/** `tr` through each dispatch filter, highest priority first, or null when one drops it. */
+/**
+ * `tr` through each dispatch filter, highest priority first, then each correction when it is an
+ * edit of the editor's own; null when a filter drops it.
+ */
 export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
   let next: Transaction | null = tr;
   for (const filter of facetValue(state, dispatchFilter)) {
     next = filter(next, state);
     if (!next) return null;
   }
+  if (!isRemoteTransaction(next, state) && !isUndoRedo(next, state)) for (const correct of facetValue(state, correction)) correct(next, state);
   return next;
 }
 

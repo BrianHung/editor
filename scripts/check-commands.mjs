@@ -92,7 +92,7 @@ function positionProblem(name, parameters) {
 const PROSEMIRROR_SIGNATURES = new Set(["toggleMark"]);
 
 /** Creators that take a required `pos` and have no form for the selection's block, so no `…At` to tell them apart from. */
-const EXCEPT = new Set(["insertParagraph", "addBlock"]);
+const EXCEPT = new Set(["insertParagraph", "blockActions.add"]);
 
 const bad = [];
 const list = [];
@@ -107,30 +107,44 @@ for (const entry of entries) {
     const declaration = target.valueDeclaration ?? target.declarations?.[0];
     if (!declaration) continue;
     const type = checker.getTypeOfSymbolAtLocation(target, declaration);
-    const where = `${declaration.getSourceFile().fileName.slice(repo.length)}:${declaration.getSourceFile().getLineAndCharacterOfPosition(declaration.getStart()).line + 1}`;
-    if (seen.has(where)) continue;
-    seen.add(where);
-    if (isCommand(type)) {
-      list.push({ kind: "value", name: symbol.getName(), entry: entry.id, where });
-      continue;
-    }
-    for (const signature of type.getCallSignatures()) {
-      const returned = signature.getReturnType();
-      if (!isCommand(returned)) continue;
-      const parameters = signature.getParameters();
-      list.push({ kind: "creator", name: symbol.getName(), entry: entry.id, where });
-      if (!parameters.some((p) => !isOptional(p)))
-        bad.push(
-          `${where}: ${entry.id} exports ${symbol.getName()}, a command creator that needs no arguments.\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is (a house rule: no creator callable with nothing): export it as a value, and a creator with required arguments for any other form (toggleCodeWrap, toggleCodeWrapAt(pos)).`,
-        );
-      if (!PROSEMIRROR_SIGNATURES.has(symbol.getName()) && parameters.some((p, i) => i > 0 && isOptional(p) && isOptional(parameters[i - 1])))
-        bad.push(
-          `${where}: ${entry.id} exports ${symbol.getName()}, a command creator with a positional optional after another: put them in one options object.`,
-        );
-      const position = positionProblem(symbol.getName(), parameters);
-      if (position) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, ${position}`);
+    if (!check(symbol.getName(), type, declaration, entry) && target.flags & ts.SymbolFlags.Function) {
+      // A feature's commands are members of it (naming.md R4): `heading.set`, `codeBlock.exit`.
+      for (const member of type.getProperties()) {
+        const memberDeclaration = member.valueDeclaration ?? member.declarations?.[0];
+        if (memberDeclaration)
+          check(`${symbol.getName()}.${member.getName()}`, checker.getTypeOfSymbolAtLocation(member, memberDeclaration), memberDeclaration, entry);
+      }
     }
   }
+}
+
+/** Lists `name` if it is a command or a creator of one, and checks a creator's shape. Whether it was one. */
+function check(name, type, declaration, entry) {
+  const where = `${declaration.getSourceFile().fileName.slice(repo.length)}:${declaration.getSourceFile().getLineAndCharacterOfPosition(declaration.getStart()).line + 1}`;
+  if (isCommand(type)) {
+    if (!seen.has(where)) list.push({ kind: "value", name, entry: entry.id, where });
+    seen.add(where);
+    return true;
+  }
+  let creator = false;
+  for (const signature of type.getCallSignatures()) {
+    const returned = signature.getReturnType();
+    if (!isCommand(returned)) continue;
+    creator = true;
+    if (seen.has(where)) continue;
+    const parameters = signature.getParameters();
+    list.push({ kind: "creator", name, entry: entry.id, where });
+    if (!parameters.some((p) => !isOptional(p)))
+      bad.push(
+        `${where}: ${entry.id} exports ${name}, a command creator that needs no arguments.\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is (a house rule: no creator callable with nothing): export it as a value, and a creator with required arguments for any other form (codeBlock.toggleWrap, codeBlock.toggleWrapAt(pos)).`,
+      );
+    if (!PROSEMIRROR_SIGNATURES.has(name) && parameters.some((p, i) => i > 0 && isOptional(p) && isOptional(parameters[i - 1])))
+      bad.push(`${where}: ${entry.id} exports ${name}, a command creator with a positional optional after another: put them in one options object.`);
+    const position = positionProblem(name, parameters);
+    if (position) bad.push(`${where}: ${entry.id} exports ${name}, ${position}`);
+  }
+  if (creator) seen.add(where);
+  return creator;
 }
 
 if (process.argv.includes("--json")) {

@@ -14,13 +14,12 @@ import {
   Effect,
   type Extension,
   facetValue,
-  getText,
+  textOf,
   inputRule,
   isActive,
   keymap,
   markSpecs,
   nodeAttr,
-  nodeComponents,
   nodeSpecs,
   nodeViews,
   plugins,
@@ -29,7 +28,7 @@ import {
   toggleMark,
   union,
 } from "../src";
-import { filterDispatch, isRemoteTransaction, rebaseTransaction, resolveExtension } from "../src/binding";
+import { filterDispatch, isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
 import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
 
 import { mapEffects } from "../src/transaction";
@@ -418,7 +417,7 @@ test("getText reads leafText, line breaks as newlines", () => {
     paragraph!.create(null, [schema.text("hi "), mention!.create({ label: "Grace" }), br!.create(), schema.text("ok"), image!.create()]),
     paragraph!.create(null, schema.text("next")),
   ]);
-  expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
+  expect(textOf(doc)).toBe("hi @Grace\nok\n\nnext");
 });
 
 test("textSlice makes a paragraph per line, open at ends", () => {

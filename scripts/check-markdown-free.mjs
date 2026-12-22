@@ -19,7 +19,6 @@ const MEMBER = /^[a-zA-Z]+\.(markdown|views) = /m;
 /** Helpers other packages import without their feature: `[entry, name]`. */
 const HELPERS = [
   ["@editor-components/extensions/color", "resolveColor"],
-  ["@editor-components/extensions/list", "continueOrLeaveList"],
   ["@editor-components/extensions/toggle-list", "isFolded"],
   ["@editor-components/mentions", "insertMention"],
 ];

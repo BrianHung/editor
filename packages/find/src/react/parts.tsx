@@ -3,7 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { type Command, keymap, Prec } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 
-import { type FindOptions, openFind } from "@editor-components/find";
+import { type FindOptions, find as search } from "@editor-components/find";
 import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, useMergedRef, usePhrase } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
 
@@ -97,7 +97,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
         Prec.high(
           keymap.of({
             "Mod-f": (state, dispatch) => {
-              if (!openFind(state, dispatch)) return false;
+              if (!search.open(state, dispatch)) return false;
               if (dispatch) focusField(field.current);
               return true;
             },

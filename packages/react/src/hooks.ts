@@ -3,9 +3,8 @@ import {
   type Compartment,
   type EditorMode,
   Effect,
-  type EffectType,
   type Extension,
-  isEditable,
+  mode,
   type KeyBindings,
   keymap,
   modeOf,
@@ -15,7 +14,7 @@ import {
 import { addTransactionListener } from "@editor-components/core/binding";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type RefCallback } from "react";
 import { useEditorContext } from "./context";
 import { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
 
@@ -77,7 +76,7 @@ export function useMode(): EditorMode {
  * and `"view"` modes. A part hides or disables what would edit when it is false.
  */
 export function useEditable(): boolean {
-  return useEditorState(useEditorContext("useEditable").drawnOnly ? never : isEditable);
+  return useEditorState(useEditorContext("useEditable").drawnOnly ? never : mode.isEditable);
 }
 
 /**
@@ -169,7 +168,7 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
  * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
  * with the latest render's closure.
  */
-export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+export function useEffectListener<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");
   const latest = useLatest(listener);
   useIsomorphicLayoutEffect(
@@ -202,4 +201,27 @@ export function useFocusChange(onChange: (focused: boolean, event: FocusEvent | 
       view.dom.removeEventListener("blur", blur);
     };
   }, [view]);
+}
+
+/** A ref a part sets: a callback (a state setter too) or an object, as React 18 and 19 both type them. */
+export type SetRef<T> = RefCallback<T> | { current: T | null } | null | undefined;
+
+/** Give `node` to a ref of either kind. */
+export function setRef<T>(ref: SetRef<T>, node: T | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
+/**
+ * One ref that sets both a part's own (an object, or a state setter) and the one passed to it. It
+ * changes only when one of them does, so React doesn't call it again on every render.
+ */
+export function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T> {
+  return useCallback(
+    (node: T | null) => {
+      setRef(own, node);
+      setRef(passed, node);
+    },
+    [own, passed],
+  );
 }

@@ -5,8 +5,8 @@
 // And when an options interface has more than three boolean fields: a behaviour that adds to a
 // feature is an extension beside it (docs/api-conventions.md, "Options and names"). And when a string
 // value an option takes is camelCase rather than kebab-case (the same section). And when an entry's
-// API names a product (Notion, Slack…), but in an entry named for it that reads its format
-// (`./clipboard/notion`): behaviour is named, never the app that has it (the same section).
+// API names a product (Notion, Slack…): behaviour and formats are named, never the app that has
+// them (the same section).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,10 +52,8 @@ if (bundles.length)
   );
 if (camel.length) console.error(`String values in camelCase; write them in kebab-case, as data-* attributes take them:\n  ${camel.join("\n  ")}`);
 if (products.length)
-  console.error(
-    `Product names in an entry's API; name the behaviour, or read the product's format from an entry named for it (\`./clipboard/notion\`):\n  ${products.join("\n  ")}`,
-  );
+  console.error(`Product names in an entry's API; name the behaviour, or the format (\`./clipboard/block-json\`):\n  ${products.join("\n  ")}`);
 if (missing.length || wide.length || bundles.length || camel.length || products.length) process.exit(1);
 console.log(
-  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, and names no product but in an entry for its format.",
+  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, and names no product.",
 );

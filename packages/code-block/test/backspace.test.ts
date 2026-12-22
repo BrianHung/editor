@@ -5,7 +5,7 @@ import { collabPeers, setup } from "@editor-components/test-utils";
 import { history } from "@editor-components/extensions/history";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { codeBlockToParagraph, setCodeCaption } from "../src";
+import { codeBlock, setCodeCaption } from "../src";
 
 const extension = basicSetup();
 
@@ -51,7 +51,7 @@ test("with two peers, text typed in the code meanwhile stays", () => {
     peers: [a, b],
     sync,
   } = collabPeers("<p>x</p><pre><code>a\nb</code></pre>", { a: extension, b: extension });
-  const run = (command: typeof codeBlockToParagraph) => (state: Parameters<typeof codeBlockToParagraph>[0]) => {
+  const run = (command: typeof codeBlock.toParagraph) => (state: Parameters<typeof codeBlock.toParagraph>[0]) => {
     let made: Transaction | undefined;
     command(state, (tr) => void (made = tr));
     if (!made) throw new Error("The command didn't run");
@@ -60,7 +60,7 @@ test("with two peers, text typed in the code meanwhile stays", () => {
   a!.edit(run(setCodeCaption("cap", 3)));
   sync();
   a!.edit((state) => state.tr.setSelection(TextSelection.create(state.doc, 5)));
-  a!.edit(run(codeBlockToParagraph));
+  a!.edit(run(codeBlock.toParagraph));
   b!.edit((state) => state.tr.insertText("!", 6));
   sync();
   expect(a!.state.doc.toString()).toBe(b!.state.doc.toString());

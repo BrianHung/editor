@@ -4,12 +4,12 @@ import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { union } from "@editor-components/core";
-import { leaveCodeBelow, codeBlock } from "../src";
+import { codeBlock } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-// ↓ on the last line of captioned code goes into the caption right below: `leaveCodeBelow` asks
+// ↓ on the last line of captioned code goes into the caption right below: `codeBlock.leaveBelow` asks
 // whether the code block ends the document, not its figure.
 test("↓ on captioned code's last line keeps the caption", () => {
   const { view, doc } = (current = setup(union(basicSetup(), codeBlock.leaveOnArrowDown()), "<p>x</p>"));
@@ -20,6 +20,6 @@ test("↓ on captioned code's last line keeps the caption", () => {
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)));
   expect(view.state.selection.$from.parent.type.name).toBe("code_block");
   // Without the view: jsdom has no layout for `endOfTextblock`, which is true on this one line anyway.
-  expect(leaveCodeBelow(view.state, view.dispatch)).toBe(false);
+  expect(codeBlock.leaveBelow(view.state, view.dispatch)).toBe(false);
   expect(doc()).toBe('doc(paragraph, code_figure(code_block("a"), code_caption("cap")))');
 });

@@ -4,7 +4,7 @@ import { findWrapping } from "prosemirror-transform";
 import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
-import { joinTextblockTo } from "./join";
+import { joinTextblockTo } from "./lift";
 import { sharedAttrs } from "./schema";
 
 /** Whether `node` is a list that holds `list_item`s: bullets, numbers, a toggle list. */

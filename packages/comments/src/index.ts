@@ -1,5 +1,4 @@
 import { plugins, union } from "@editor-components/core";
-import { keptPositions } from "@editor-components/core/internal";
 
 import { type CommentsOptions, commentsListener, commentsPlugin, keptEnds } from "./comments";
 
@@ -25,6 +24,6 @@ export function comments(options?: CommentsOptions) {
   return union(
     plugins.of(() => commentsPlugin()),
     commentsListener(options),
-    keptPositions.of(keptEnds),
+    keptEnds,
   );
 }

@@ -1,4 +1,4 @@
-import { createState, Effect, getHTML, getText, union } from "@editor-components/core";
+import { createState, Effect, htmlOf, textOf, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
@@ -64,13 +64,13 @@ test("resolveLink offers Mention: a chip that fills its title", async () => {
   expect(mention(view)).toMatchObject({ id: URL, kind: "link", label: "", url: URL });
   // The cursor is after it; until the title comes it reads as its address.
   expect(view.state.selection.from).toBe(5);
-  expect(getText(view.state.doc)).toBe(`See${URL}`);
+  expect(textOf(view.state.doc)).toBe(`See${URL}`);
   expect(asked).toEqual([URL]);
 
   answer(URL, { title: "  ProseMirror Reference  ", icon: "https://prosemirror.net/favicon.ico" });
   await settled();
   expect(mention(view)).toMatchObject({ label: "ProseMirror Reference", icon: "https://prosemirror.net/favicon.ico" });
-  expect(getText(view.state.doc)).toBe("SeeProseMirror Reference");
+  expect(textOf(view.state.doc)).toBe("SeeProseMirror Reference");
   // Undo takes the mention back, not its title.
   press("Mod-z");
   expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
@@ -179,10 +179,10 @@ test("link mention HTML round-trips titled or untitled", () => {
   for (const label of ["", "Example", URL]) {
     const node = createState(extension).schema.nodes.mention!.create({ id: URL, kind: "link", label, url: URL });
     const state = createState(extension, { content: { type: "doc", content: [{ type: "paragraph", content: [node.toJSON()] }] } });
-    const html = getHTML(state.doc);
+    const html = htmlOf(state.doc);
     expect(html).toContain(label || URL);
     const back = createState(extension, { content: html });
     expect(back.doc.firstChild!.firstChild!.attrs).toEqual(node.attrs);
-    expect(getText(back.doc)).toBe(getText(state.doc));
+    expect(textOf(back.doc)).toBe(textOf(state.doc));
   }
 });

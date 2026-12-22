@@ -1,10 +1,10 @@
 import { history } from "@editor-components/extensions/history";
-import { type Command, Effect, isEditable } from "@editor-components/core";
+import { type Command, Effect, mode } from "@editor-components/core";
 import { isInCode, randomId, skipHistory, textSlice } from "@editor-components/core/internal";
 
 import { type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { handlersOf } from "./handlers";
+import { handlersOf } from "./view";
 import { attachmentFilesOf } from "./view";
 import {
   type Attaching,
@@ -31,7 +31,7 @@ import {
 
 /**
  * Whether the message can go now: there is something to send, every file has uploaded, nothing is
- * pending, the editor can edit, and none of the `sendRule` holds it back. What a Send button's
+ * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
  * `disabled` reads; `sendMessage` sends.
  */
 export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
@@ -39,7 +39,7 @@ export const canSend = (state: EditorState): boolean => ready(state) && refusalO
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
- * the editor can edit, and none of the `sendRule` holds it back.
+ * the editor can edit, and none of the `composer.sendRule` holds it back.
  */
 export const send: Command = (state, dispatch) => {
   const value = key.getState(state);
@@ -86,7 +86,7 @@ export const editLast: Command = (state, dispatch, view) => {
 const attach =
   (files: readonly Attaching[]): Command =>
   (state, dispatch) => {
-    if (!key.getState(state)?.attachments || !files.length || !isEditable(state)) return false;
+    if (!key.getState(state)?.attachments || !files.length || !mode.isEditable(state)) return false;
     dispatch?.(ui(Effect.add(state.tr, attached.of(files.map((file) => ({ id: randomId(), ...file }))))));
     return true;
   };
@@ -113,7 +113,7 @@ function atEdge(state: EditorState, view: EditorView | undefined, dir: "up" | "d
 /** Where the box's history can be recalled: a box that isn't editing, pending, or holding files. */
 function recallable(state: EditorState) {
   const value = key.getState(state);
-  return value && !configOf(state).editing && !value.pending && !attachmentsOf(state).length && isEditable(state) ? value : null;
+  return value && !configOf(state).editing && !value.pending && !attachmentsOf(state).length && mode.isEditable(state) ? value : null;
 }
 
 /**
@@ -165,7 +165,7 @@ export const convertAttachmentToText =
   (id: string): Command =>
   (state, dispatch, view) => {
     const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;
-    if (text == null || !state.schema.nodes.paragraph || !isEditable(state)) return false;
+    if (text == null || !state.schema.nodes.paragraph || !mode.isEditable(state)) return false;
     if (dispatch) {
       const put = isInCode(state.selection.$from)
         ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))

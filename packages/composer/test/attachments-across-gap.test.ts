@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { addAttachments, attachmentsOf, composer } from "../src";
+import { attachmentsOf, composer } from "../src";
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:x";
@@ -24,7 +24,7 @@ test("a file attached across a listener gap still goes in", async () => {
     dispatchTransaction: (tr) => made.updateState(made.state.apply(tr)),
   });
   view = made;
-  addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(made.state, made.dispatch);
+  composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(made.state, made.dispatch);
   await flush();
   expect(attachmentsOf(made.state).map((a) => a.status)).toEqual(["done"]);
 });

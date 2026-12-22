@@ -1,6 +1,7 @@
 "use client";
 
-import { type Extension, Facet, facetValue, Prec, union, nodeComponents } from "@editor-components/core";
+import { type Extension, Facet, facetValue, Prec, union } from "@editor-components/core";
+import { nodeComponents } from "@editor-components/core/binding";
 import { type MentionAttrs, mentions } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";

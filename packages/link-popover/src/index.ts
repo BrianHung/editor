@@ -1,9 +1,6 @@
 export {
-  closeLinkEditor,
-  closeLinkPopover,
   linkPopover,
   editLink,
-  isLinkEditorOpen,
   type LinkEditorHost,
   linkEditorHost,
   linkEditorOf,
@@ -12,4 +9,4 @@ export {
   linkPopoverOf,
   openLinkEditor,
 } from "./popover";
-export { type LinkPreviewTarget, previewTargetAt } from "./preview";
+export type { LinkPreviewTarget } from "./preview";

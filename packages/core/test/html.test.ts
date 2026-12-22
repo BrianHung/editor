@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { createState, getHTML, markSpecs, nodeSpecs, union } from "../src";
+import { createState, htmlOf, markSpecs, nodeSpecs, union } from "../src";
 
 describe("getHTML without a DOM", () => {
   test("writes escaped HTML from the specs", () => {
@@ -28,6 +28,6 @@ describe("getHTML without a DOM", () => {
         ],
       },
     });
-    expect(getHTML(state.doc)).toBe('<p>a &lt; b &amp; <strong><a href="/x?a=&quot;1&quot;&amp;b">bold</a></strong></p><img src="/i.png">');
+    expect(htmlOf(state.doc)).toBe('<p>a &lt; b &amp; <strong><a href="/x?a=&quot;1&quot;&amp;b">bold</a></strong></p><img src="/i.png">');
   });
 });

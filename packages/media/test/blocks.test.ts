@@ -1,10 +1,10 @@
-import { deleteBackward, enter, getHTML, keymap, Prec, union } from "@editor-components/core";
+import { deleteBackward, enter, htmlOf, keymap, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { file, image, video, insertMedia, toggleMediaCaption } from "../src";
+import { file, image, video, mediaBlock } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(basicSetup(), image(), video(), file()), content));
@@ -40,11 +40,11 @@ test("media round-trip HTML and drop unsafe sources", () => {
   expect(file!.attrs).toMatchObject({ src: "https://cdn.example/r.pdf", name: "r.pdf", size: 4 });
 
   // Its height from its shape, so a page keeps the box before the picture loads.
-  expect(getHTML(view.state.doc)).toContain(
+  expect(htmlOf(view.state.doc)).toContain(
     '<figure data-node="image" data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320" height="180">',
   );
   // Out and back in, and through JSON, nothing changes.
-  const again = page(getHTML(view.state.doc));
+  const again = page(htmlOf(view.state.doc));
   expect(again.view.state.doc.toJSON()).toEqual(view.state.doc.toJSON());
   expect(view.state.schema.nodeFromJSON(view.state.doc.toJSON()).eq(view.state.doc)).toBe(true);
 });
@@ -53,7 +53,7 @@ test("a nameless file reads back nameless", () => {
   const { view } = page("<p></p>");
   const { schema } = view.state;
   const file = schema.node("file", { src: "https://cdn.example/dl", name: "" });
-  const { view: back } = page(getHTML(schema.node("doc", null, [file])));
+  const { view: back } = page(htmlOf(schema.node("doc", null, [file])));
   expect(back.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/dl", name: "" });
 });
 
@@ -76,7 +76,7 @@ test("media block keys for caption and new lines", () => {
   // a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below
   const { view, doc, run, press, type, select } = page("<p></p>");
   select(1);
-  run(insertMedia("image"));
+  run(mediaBlock.insert("image"));
   expect(doc()).toBe("doc(image, paragraph)");
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 
@@ -108,10 +108,10 @@ test("Enter and Backspace around media are core commands", () => {
 });
 
 test("media block keys can be unbound or rebound", () => {
-  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption })), basicSetup(), image()), "<p></p>");
+  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption })), basicSetup(), image()), "<p></p>");
   const { view, run, press, select } = current;
   select(1);
-  run(insertMedia("image"));
+  run(mediaBlock.insert("image"));
   expect(press("Mod-Alt-m")).toBe(false);
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
   expect(press("Mod-Alt-c")).toBe(true);

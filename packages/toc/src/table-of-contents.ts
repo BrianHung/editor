@@ -1,10 +1,10 @@
-import { Effect, nodeSpecs, plugins, union } from "@editor-components/core";
+import { Effect, nodeSpecs, plugins, requestMeasure, union } from "@editor-components/core";
 import { changedMapping, changedRanges, isDOMElement } from "@editor-components/core/internal";
 import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import { Decoration, DecorationSet } from "prosemirror-view";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import {
   type Heading,
   type Outline,
@@ -68,13 +68,20 @@ const TARGET_ATTR = "data-toc-target";
 
 const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** Scroll only the box `el` scrolls in, not the page around it, so `el` sits its `scroll-margin-top` below the box's top. */
-function scrollToTop(el: Element, behavior: ScrollBehavior) {
-  const box = scrollerOf(el, { overflowing: true });
-  const margin = Number.parseFloat(el.ownerDocument.defaultView?.getComputedStyle(el).scrollMarginTop ?? "") || 0;
-  const offset = el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) - margin;
-  (box ?? el.ownerDocument.defaultView)?.scrollBy({ top: offset, behavior });
-}
+/**
+ * In the view's next measure, scroll only the box `el` scrolls in, not the page around it, so `el`
+ * sits its `scroll-margin-top` below the box's top.
+ */
+const scrollToTop = (view: EditorView, el: Element, behavior: ScrollBehavior) =>
+  requestMeasure(view, {
+    key: scrollToTop,
+    read: () => {
+      const box = scrollerOf(el, { overflowing: true });
+      const margin = Number.parseFloat(el.ownerDocument.defaultView?.getComputedStyle(el).scrollMarginTop ?? "") || 0;
+      return { box, offset: el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) - margin };
+    },
+    write: ({ box, offset }) => (box ?? el.ownerDocument.defaultView)?.scrollBy({ top: offset, behavior }),
+  });
 
 const targetPlugin = new Plugin<Target | null>({
   key: targetKey,
@@ -97,7 +104,7 @@ const targetPlugin = new Plugin<Target | null>({
       const target = targetKey.getState(view.state);
       const dom = target && view.nodeDOM(target.pos);
       if (!target || !isDOMElement(dom)) return false;
-      scrollToTop(dom, target.behavior === "smooth" && reducedMotion(dom) ? "auto" : target.behavior);
+      scrollToTop(view, dom, target.behavior === "smooth" && reducedMotion(dom) ? "auto" : target.behavior);
       return true;
     },
   },

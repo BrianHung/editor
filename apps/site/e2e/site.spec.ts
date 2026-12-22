@@ -8,12 +8,7 @@ const meta: string[] = JSON.parse(readFileSync(new URL("../content/meta.json", i
 const pages = meta.filter((item) => !item.startsWith("---") && !item.startsWith("["));
 
 // Pages whose demo throws for a cause outside the site; each one names it. Remove a page once its cause lands.
-const COLOR = 'basicSetup() with color() throws, two values for the "color" mark: the RangeError fixed in core on v3-marijn-2';
-const KNOWN_FAILURES: Record<string, string> = {
-  "docs/color-palette": COLOR,
-  "docs/color-menu": COLOR,
-  "docs/formatting-toolbar": COLOR,
-};
+const KNOWN_FAILURES: Record<string, string> = {};
 
 /** What went wrong while `page` loaded: uncaught errors, console errors, and the error boundary's page. */
 function watchErrors(page: Page): () => Promise<string[]> {

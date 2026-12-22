@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createState, nodeSpecs } from "../src";
-import { editorError, isEditorError, logWarning } from "../src/internal";
+import { editorError, isEditorError, logWarning } from "../src/diagnostic";
 
 // Another package's codes, added as a third party adds its own.
 declare module "../src/diagnostic-codes" {

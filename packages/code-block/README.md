@@ -42,15 +42,15 @@ Commands follow prosemirror-commands: one that takes no arguments is the `Comman
 | Command | What it does |
 |---|---|
 | `setCodeBlock` | Makes the selected blocks code (⌘⌥C) |
-| `exitCodeBlock` | Leaves the code, or its figure from a caption, for a paragraph after it (⌘Enter) |
-| `exitCodeCaption` | Leaves a caption for the end of its code (Escape) |
+| `codeBlock.exit` | Leaves the code, or its figure from a caption, for a paragraph after it (⌘Enter) |
+| `codeBlock.exitCaption` | Leaves a caption for the end of its code (Escape) |
 | `setCodeLanguage(language, pos?)` | Sets the language, normalized |
-| `setCodeWrap(wrap, pos?)`, `toggleCodeWrap`, `toggleCodeWrapAt(pos)` | Long lines wrap or scroll |
+| `setCodeWrap(wrap, pos?)`, `codeBlock.toggleWrap`, `codeBlock.toggleWrapAt(pos)` | Long lines wrap or scroll |
 | `setCodeCaption(caption, pos?)` | Sets the caption's words, `""` for an empty one, or takes it away with `null` |
-| `toggleCodeCaption`, `toggleCodeCaptionAt(pos)` | What ⌘⌥M does |
-| `deleteCodeBlock`, `deleteCodeBlockAt(pos)` | Deletes the block, the cursor going to the block in its place |
-| `openCodeLanguageMenu`, `openCodeLanguageMenuAt(pos)`, `closeCodeLanguageMenu` | Opens or closes the language menu |
-| `indentCode`, `indentCodeWith(unit)`, `indentCodeLines(unit)`, `outdentCode`, `outdentCodeWith(unit)`, `newlineKeepingIndent`, `leaveCodeAfterBlankLines`, `leaveCodeAfterFence`, `leaveCodeBelow`, `codeBlockToParagraph` | What the keys above do |
+| `codeBlock.toggleCaption`, `codeBlock.toggleCaptionAt(pos)` | What ⌘⌥M does |
+| `codeBlock.delete`, `codeBlock.deleteAt(pos)` | Deletes the block, the cursor going to the block in its place |
+| `codeBlock.openLanguageMenu`, `codeBlock.openLanguageMenuAt(pos)`, `codeBlock.closeLanguageMenu` | Opens or closes the language menu |
+| `codeBlock.indent`, `indentCodeWith(unit)`, `indentCodeLines(unit)`, `codeBlock.outdent`, `outdentCodeWith(unit)`, `codeBlock.newlineKeepingIndent`, `codeBlock.leaveAfterBlankLines`, `codeBlock.leaveAfterFence`, `codeBlock.leaveBelow`, `codeBlock.toParagraph` | What the keys above do |
 
 `codeBlock.languages` (each a `CodeLanguage`, `{ id, label }`) lists the languages a menu offers. A language is stored in lower case with its alias resolved (`TS` is `typescript`), and a header shows its label (`useCodeBlock().label`). A header of your own, without React, uses the same two: `codeBlock.normalizeLanguage(text)` stores what someone typed or pasted (`" TS "` is `"typescript"`, `"text"` is `""`), and `codeBlock.languageLabel(id)` names it (`"TypeScript"`, or the id itself for a language not in the list). The node is `code_block` (its spec, `codeBlock.spec`, is exported for a schema of your own), with `attrs.language` and `attrs.wrap` (`data-wrap` in HTML).
 

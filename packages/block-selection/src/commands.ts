@@ -1,4 +1,4 @@
-import { blockRangeAt, blockRangeOf, deletionRange, isFixed } from "@editor-components/extensions/block-actions";
+import { blockRangeAt, blockRangeOf, blockActions } from "@editor-components/extensions/block-actions";
 import { isFolded } from "@editor-components/extensions/toggle-list";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -33,7 +33,7 @@ function sibling(doc: Node, pos: number, dir: -1 | 1): number | null {
   const $pos = doc.resolve(pos);
   const { parent } = $pos;
   const index = $pos.index() + dir;
-  if (index < 0 || index >= parent.childCount || isFixed(parent.child(index), parent)) return null;
+  if (index < 0 || index >= parent.childCount || blockActions.isFixed(parent.child(index), parent)) return null;
   return dir < 0 ? pos - parent.child(index).nodeSize : pos + parent.child(index - 1).nodeSize;
 }
 
@@ -187,7 +187,7 @@ export function withoutFixed(selection: BlockSelection): BlockSelection | null {
   if (!$from.sameParent($to)) return selection;
   const { parent, doc } = $from;
   let from = $from.pos;
-  for (let i = $from.index(); i < $to.index() && isFixed(parent.child(i), parent); i++) from += parent.child(i).nodeSize;
+  for (let i = $from.index(); i < $to.index() && blockActions.isFixed(parent.child(i), parent); i++) from += parent.child(i).nodeSize;
   if (from === $from.pos) return selection;
   if (from === $to.pos) return null;
   return head > anchor ? new BlockSelection(doc.resolve(from), $to) : new BlockSelection($to, doc.resolve(from));
@@ -210,8 +210,8 @@ export const deleteBlockSelection: Command = (state, dispatch) => {
   const { selection } = state;
   if (!isBlockSelection(selection)) return false;
   if (dispatch) {
-    // Blocks that are all a column holds go with the column (`deletionRange`).
-    const whole = deletionRange(state.doc, selection.from, selection.to);
+    // Blocks that are all a column holds go with the column (`blockActions.deletionRange`).
+    const whole = blockActions.deletionRange(state.doc, selection.from, selection.to);
     const tr = whole.from === selection.from ? state.tr.deleteSelection() : state.tr.delete(whole.from, whole.to);
     const pos = Math.min(tr.mapping.map(selection.from), tr.doc.content.size);
     dispatch(tr.setSelection(Selection.near(tr.doc.resolve(pos))).scrollIntoView());

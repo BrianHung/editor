@@ -111,15 +111,15 @@ export const setCodeCaption =
 
 /**
  * ⌘⌥M. With no caption, start one and go to it. An empty caption is taken away. Otherwise go
- * between the code and its caption. Move its key with `toggleCodeCaption.keys(keys)`, or take it off
- * with `toggleCodeCaption.keys([])`.
+ * between the code and its caption. Move its key with `codeBlock.toggleCaption.keys(keys)`, or take it off
+ * with `codeBlock.toggleCaption.keys([])`.
  */
 export const toggleCodeCaption = Command.define({ name: "toggleCodeCaption", keys: ["Mod-Alt-m"], prec: Prec.high });
 
-/** What `toggleCodeCaption` runs, for the selection's block. */
+/** What `codeBlock.toggleCaption` runs, for the selection's block. */
 export const toggleSelectedCodeCaption: Command = toggleCaption();
 
-/** `toggleCodeCaption` for the code block at `pos`. */
+/** `codeBlock.toggleCaption` for the code block at `pos`. */
 export const toggleCodeCaptionAt = (pos: number): Command => toggleCaption(pos);
 
 function toggleCaption(pos?: number): Command {
@@ -179,8 +179,8 @@ export const leaveCaptionToCode: Command = (state, dispatch) => {
 };
 
 /**
- * Leave a caption for the end of its code: Escape. Move its key with `exitCodeCaption.keys(keys)`,
- * or take it off with `exitCodeCaption.keys([])`.
+ * Leave a caption for the end of its code: Escape. Move its key with `codeBlock.exitCaption.keys(keys)`,
+ * or take it off with `codeBlock.exitCaption.keys([])`.
  */
 export const exitCodeCaption = Command.define({ name: "exitCodeCaption", keys: ["Escape"], prec: Prec.high });
 

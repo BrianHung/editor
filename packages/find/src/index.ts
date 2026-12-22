@@ -1,20 +1,18 @@
 import { keymap, plugins, union } from "@editor-components/core";
 import { findNext, findPrev, search } from "prosemirror-search";
-import { closeFind, findPlugin, openFind, revealSelectedMatch } from "./plugin";
-
-export {
+import {
   closeFind,
-  type FindMatch,
-  type FindOptions,
-  type FindState,
-  findOf,
+  findPlugin,
   openFind,
+  revealSelectedMatch,
   openFindWith,
-  replaceAllMatches,
   replaceMatch,
+  replaceAllMatches,
   setFindQuery,
   setFindReplacement,
 } from "./plugin";
+
+export { type FindMatch, type FindOptions, type FindState, findOf } from "./plugin";
 /** Select the next match, wrapping from the last to the first (⌘G), and the previous (⇧⌘G): prosemirror-search's own. */
 export { findNext, findPrev } from "prosemirror-search";
 
@@ -30,3 +28,33 @@ export function find() {
     keymap.of({ "Mod-f": openFind, "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind }),
   );
 }
+
+/**
+ * Open find (⌘F), looking for the selected text, or else the last query, and select the first match
+ * from the selection on. A find bar's field takes focus when find opens.
+ */
+find.open = openFind;
+
+/** Open find looking for `query`, as `find.open` does the selected text. */
+find.openWith = openFindWith;
+
+/** Close find (Escape), leaving the current match selected. The query is kept for next time. */
+find.close = closeFind;
+
+/**
+ * Replace the selected match with find's replacement (`find.setReplacement`), then select the next;
+ * with no match selected, select the next one. prosemirror-search's `replaceNext`.
+ */
+find.replace = replaceMatch;
+
+/** Replace every match with find's replacement, as one change that a single undo takes back. prosemirror-search's `replaceAll`. */
+find.replaceAll = replaceAllMatches;
+
+/** Look for `query`, with `options` changed as given, and select the first match from the selection on. */
+find.setQuery = setFindQuery;
+
+/**
+ * Replace matches with `replacement` from here on: it is the query's replacement, which
+ * prosemirror-search's replace commands read. The selection stays where it is.
+ */
+find.setReplacement = setFindReplacement;

@@ -22,9 +22,9 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The arro
 ## Usage
 
 ```tsx
-import { setToggleHeading } from "@editor-components/extensions/toggle-heading";
+import { collapsibleHeading } from "@editor-components/extensions/toggle-heading";
 
-setToggleHeading({ level: 2 })(view.state, view.dispatch);
+collapsibleHeading.set({ level: 2 })(view.state, view.dispatch);
 ```
 
 The slash menu's basic blocks offer Toggle heading 1, 2 and 3, and the block handle and the formatting toolbar offer them under Turn into.

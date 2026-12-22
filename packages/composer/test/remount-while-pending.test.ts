@@ -3,7 +3,7 @@ import { createState, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { canSend, connectComposer, composer, isSending, sendMessage } from "../src";
+import { composer, sendMessage } from "../src";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -25,20 +25,20 @@ const mount = (state: EditorView["state"]) => {
 test("a box remounted while pending can send once settled", async () => {
   let resolve!: () => void;
   const first = mount(createState(union(composer(), basicSetup())));
-  connectComposer(first, { onSend: () => new Promise<void>((r) => (resolve = r)) });
+  composer.connect(first, { onSend: () => new Promise<void>((r) => (resolve = r)) });
   first.dispatch(first.state.tr.insertText("hello"));
   sendMessage(first.state, first.dispatch, first);
   await flush();
-  expect(isSending(first.state)).toBe(true);
+  expect(composer.isSending(first.state)).toBe(true);
   const state = first.state;
   first.destroy();
   resolve();
   await flush();
 
   const second = mount(state);
-  connectComposer(second, { onSend: () => {} });
+  composer.connect(second, { onSend: () => {} });
   await flush();
   second.dispatch(second.state.tr.insertText("again"));
-  expect(isSending(second.state)).toBe(false);
-  expect(canSend(second.state)).toBe(true);
+  expect(composer.isSending(second.state)).toBe(false);
+  expect(composer.canSend(second.state)).toBe(true);
 });

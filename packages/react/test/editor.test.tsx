@@ -12,7 +12,6 @@ import {
   keymap,
   Prec,
   undo,
-  nodeComponents,
   union,
 } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
@@ -43,6 +42,7 @@ import {
   useKeymap,
   useMode,
 } from "../src";
+import { nodeComponents } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 

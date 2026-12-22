@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core/internal";
-import { closeMath, closeMathTo, type MathExit, mathEditingOf, setMathSource } from "@editor-components/math";
+import { closeMath, closeMathTo, type MathExit, math } from "@editor-components/math";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 import { renderMath } from "./render";
@@ -33,7 +33,7 @@ export interface UseMathEditor {
 export function useMathEditor(): UseMathEditor {
   const view = useEditorView();
   const editing = useEditorState((state) => {
-    const open = mathEditingOf(state);
+    const open = math.editingOf(state);
     return open?.edit === "popover" ? open : null;
   });
   const pos = editing?.pos ?? null;
@@ -53,7 +53,7 @@ export function useMathEditor(): UseMathEditor {
     latex,
     block,
     error,
-    setLatex: useCallback((next: string) => void (view && setMathSource(next)(view.state, view.dispatch)), [view]),
+    setLatex: useCallback((next: string) => void (view && math.setSource(next)(view.state, view.dispatch)), [view]),
     close,
     anchor: useMemo(() => {
       if (!view || pos === null) return null;

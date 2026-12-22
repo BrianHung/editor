@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { codeBlockToParagraph, setCodeCaption, setCodeLanguage } from "@editor-components/code-block";
+import { codeBlock, setCodeCaption, setCodeLanguage } from "@editor-components/code-block";
 import { type Command, createState, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { collabPeers } from "@editor-components/test-utils";
@@ -92,7 +92,7 @@ describe("redrawing code after edits around it", () => {
         if (!node) state = run(state, undo);
         else if (choice === 0) state = run(state, setCodeLanguage(["typescript", "python", "", "nonsense", "json"][random(5)]!, at));
         else if (choice === 1) state = run(state, setCodeCaption(random(2) ? "c" : null, at));
-        else if (choice === 2) state = run(state.apply(state.tr.setSelection(TextSelection.create(state.doc, at + 1))), codeBlockToParagraph);
+        else if (choice === 2) state = run(state.apply(state.tr.setSelection(TextSelection.create(state.doc, at + 1))), codeBlock.toParagraph);
         else if (choice === 3) state = run(state, undo);
         else if (choice === 4) state = run(state, redo);
         else if (choice === 5) state = state.apply(state.tr.insertText(["/*", "*/", "\n", "x", "'"][random(5)]!, at + 1 + random(node.content.size + 1)));

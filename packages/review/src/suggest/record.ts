@@ -40,7 +40,7 @@ export interface ReplacedBlocks {
 
 /**
  * On the transaction that records an edit as its blocks replaced, heard once it is applied:
- * `onEffect(blocksReplaced, (why) => log(why.reason))`.
+ * `onEffect(suggestions.blocksReplaced, (why) => log(why.reason))`.
  */
 export const blocksReplaced = Effect.define<ReplacedBlocks>({ name: "blocksReplaced" });
 
@@ -216,7 +216,7 @@ function unkept(state: EditorState): Transaction {
   return state.tr;
 }
 
-/** `tr` recorded as the blocks it changed replaced, carrying why (`blocksReplaced`). */
+/** `tr` recorded as the blocks it changed replaced, carrying why (`suggestions.blocksReplaced`). */
 function replaced(tr: Transaction, state: EditorState, generateId: () => string, reason: BlocksReplacedReason, error?: Error): Transaction {
   const why: ReplacedBlocks = { reason, message: blocksReplacedReasons[reason], ...(error && { error }) };
   return Effect.add(finished(replacingBlocks(tr, state, generateId), state), blocksReplaced.of(why));

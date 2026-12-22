@@ -2,7 +2,7 @@
 import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, getHTML, nodeSpecs, nodeViews, union } from "@editor-components/core";
+import { createState, htmlOf, nodeSpecs, nodeViews, union } from "@editor-components/core";
 import { blockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
 
 const nodes = nodeSpecs.of({
@@ -28,7 +28,7 @@ test("block width round-trips HTML as layout and data-layout", () => {
   // "full" isn't one of a box's widths: it stays in the column.
   expect(state.doc.child(0).attrs.layout).toBe("wide");
   expect(state.doc.child(1).attrs.layout).toBeNull();
-  expect(getHTML(state.doc)).toContain('<section data-layout="wide">');
+  expect(htmlOf(state.doc)).toContain('<section data-layout="wide">');
 
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   expect(view.dom.children[0]?.getAttribute("data-layout")).toBe("wide");

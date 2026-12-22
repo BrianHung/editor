@@ -50,7 +50,7 @@ export interface TableResize {
 }
 
 /**
- * How many lines `resizeTable` would really add or remove at the end of the table at `tablePos`: no
+ * How many lines `table.resize` would really add or remove at the end of the table at `tablePos`: no
  * more empty ones than there are, and never the first. Null when there is no table there.
  */
 export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: TableResize): { row: number; column: number } | null {

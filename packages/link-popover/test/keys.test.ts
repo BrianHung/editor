@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { closeLinkEditor, closeLinkPopover, linkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
+import { linkPopover, editLink, linkPopoverOf, openLinkEditor } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -30,13 +30,13 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 test("editLink moves with bind, and bind([]) takes ⌘K off", () => {
   const moved = mount(union(basicSetup(), linkPopover(), editLink.keys(["Mod-Shift-k"])), "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-k")).toBe(false);
-  expect(isLinkEditorOpen(moved.state)).toBe(false);
+  expect(linkPopover.isEditorOpen(moved.state)).toBe(false);
   expect(press(moved, "Mod-Shift-k")).toBe(true);
-  expect(isLinkEditorOpen(moved.state)).toBe(true);
+  expect(linkPopover.isEditorOpen(moved.state)).toBe(true);
   moved.destroy();
   const off = mount(union(basicSetup(), linkPopover(), editLink.keys([])), "<p>hello</p>", 1, 6);
   expect(press(off, "Mod-k")).toBe(false);
-  expect(isLinkEditorOpen(off.state)).toBe(false);
+  expect(linkPopover.isEditorOpen(off.state)).toBe(false);
 });
 
 test("open and close in one sequence leave it closed", () => {
@@ -46,11 +46,11 @@ test("open and close in one sequence leave it closed", () => {
   const at = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 12)));
   let current = at;
   const run = (command: Command) => command(current, (tr) => (current = current.apply(tr)));
-  run(closeLinkPopover);
+  run(linkPopover.close);
   expect(linkPopoverOf(current)).toEqual({ editing: false, dismissed: true });
-  run(Command.sequence(openLinkEditor, closeLinkEditor));
+  run(Command.sequence(openLinkEditor, linkPopover.closeEditor));
   expect(linkPopoverOf(current)).toEqual({ editing: false, dismissed: false });
-  run(Command.sequence(closeLinkPopover, openLinkEditor));
+  run(Command.sequence(linkPopover.close, openLinkEditor));
   expect(linkPopoverOf(current)).toEqual({ editing: true, dismissed: false });
 });
 
@@ -61,7 +61,7 @@ test("two editors keep their own link editor", () => {
   const b = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
   a.dispatch(a.state.tr.setSelection(TextSelection.create(a.state.doc, 12)));
   openLinkEditor(a.state, a.dispatch);
-  expect([isLinkEditorOpen(a.state), isLinkEditorOpen(b.state)]).toEqual([true, false]);
+  expect([linkPopover.isEditorOpen(a.state), linkPopover.isEditorOpen(b.state)]).toEqual([true, false]);
   a.destroy();
   b.destroy();
 });

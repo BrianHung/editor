@@ -10,7 +10,7 @@ import {
   useIsomorphicLayoutEffect,
   usePhrase,
 } from "@editor-components/react";
-import { mathEditingOf, mathOpened } from "@editor-components/math";
+import { math } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { sharedEnds } from "#internal";
@@ -33,7 +33,7 @@ function editorCommand(e: KeyboardEvent): Command | null {
 export const Input = forwardRef<HTMLTextAreaElement, useRender.ComponentProps<"textarea">>(function Input(props, ref) {
   // A new field for each opening, which places its cursor as it mounts.
   const [opened, setOpened] = useState(0);
-  useEffectListener(mathOpened, () => setOpened((n) => n + 1));
+  useEffectListener(math.opened, () => setOpened((n) => n + 1));
   return <Field key={opened} {...props} ref={ref} />;
 });
 
@@ -41,7 +41,7 @@ type FieldProps = useRender.ComponentProps<"textarea">;
 
 const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onChange, onKeyDown, placeholder, render, ...props }, forwarded) {
   const view = useEditorView();
-  const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
+  const select = useEditorState((state) => math.editingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
   const ref = useRef<HTMLTextAreaElement | null>(null);
   // Where the cursor lands: the field is made anew for each opening, so this runs as it mounts.
@@ -78,7 +78,7 @@ const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onCha
       e.preventDefault();
       if (view) {
         (editorCommand(e) ?? deleteBackward)(view.state, view.dispatch, view);
-        if (!mathEditingOf(view.state)) view.focus();
+        if (!math.editingOf(view.state)) view.focus();
       }
     } else if (!block && collapsed && plain) {
       if (e.key === "ArrowLeft" && input.selectionStart === 0) {

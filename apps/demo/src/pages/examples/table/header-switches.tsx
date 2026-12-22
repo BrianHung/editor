@@ -1,11 +1,11 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
-import { table, type TableAxis, toggleTableHeader } from "@editor-components/table";
+import { table as tables, type TableAxis } from "@editor-components/table";
 import type { EditorState } from "prosemirror-state";
 import { Button } from "@/components/ui/button";
 
-const extension = union(basicSetup(), table());
+const extension = union(basicSetup(), tables());
 
 const content = `
   <table>
@@ -39,7 +39,7 @@ function tableAtCursor(state: EditorState) {
 function HeaderSwitches() {
   const table = useEditorState(tableAtCursor);
   const run = useCommand();
-  const toggle = (axis: TableAxis) => table && run(toggleTableHeader(table.pos, axis));
+  const toggle = (axis: TableAxis) => table && run(tables.toggleHeader(table.pos, axis));
   return (
     <div className="flex gap-2">
       {(["row", "column"] as const).map((axis) => (

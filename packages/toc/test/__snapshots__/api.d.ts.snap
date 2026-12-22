@@ -1,8 +1,8 @@
 // .
-import * as prosemirror_model from "prosemirror-model";
-import { NodeType } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
+import { NodeType } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 interface Heading {
     readonly id: string | null;

@@ -1,29 +1,14 @@
 import { plugins, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { mentionLocale } from "./locale";
-import { datePickerPlugin, insertToday, dateMentionAttrs } from "./picker";
+import { datePickerPlugin, insertToday, dateMentionAttrs, insertDateMention, closeDatePicker, openDatePickerAt, setMentionDate } from "./picker";
 import { dateFormats, isDateFormat, dateLabel, dayAndTime, formatDateRange, formatLongDate, fromISODate, toISODate } from "./dates";
 import { firstDayOfWeek, dateSuggestions } from "./parse";
 
-export type {
-  DateFormat,
-  DateOptions,
-  DateValue,
-} from "./dates";
+export type { DateFormat, DateOptions, DateValue } from "./dates";
 export type { DateSuggestion, Weekday } from "./parse";
 export { mentionLocaleOf } from "./locale";
-export {
-  closeDatePicker,
-  type DateChange,
-  type DatePicker,
-  datePickerOf,
-  dateValueOf,
-  type InsertDateMentionOptions,
-  insertDateMention,
-  insertToday,
-  openDatePickerAt,
-  setMentionDate,
-} from "./picker";
+export { type DateChange, type DatePicker, datePickerOf, dateValueOf, type InsertDateMentionOptions } from "./picker";
 
 /** Options for `dateMentions`. */
 export interface DateMentionsOptions {
@@ -36,7 +21,7 @@ export interface DateMentionsOptions {
 }
 
 /**
- * Date mentions: a `mention` of `kind: "date"` (`dateMentionAttrs`, `insertDateMention`) holding a day or
+ * Date mentions: a `mention` of `kind: "date"` (`dateMentionAttrs`, `dateMentions.insert`) holding a day or
  * a time, or a range, as ISO 8601, and its picker's state. A click on a date mention, Enter while it
  * is selected, or Alt+↓ beside it opens its picker (`datePickerOf`). Add it beside
  * `mentions()`, which has the node; in React, `dateMentions()` from
@@ -119,3 +104,25 @@ dateMentions.firstDayOfWeek = firstDayOfWeek;
  * English; the labels are the locale's, from `Intl`.
  */
 dateMentions.suggestions = dateSuggestions;
+
+/** Put a mention of today in, with its picker open on it: the `/` menu's "Date". Today when it runs, not when a menu made it. */
+dateMentions.insertToday = insertToday;
+
+/** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `insertMention` does. */
+dateMentions.insert = insertDateMention;
+
+/** Close the date picker. */
+dateMentions.closePicker = closeDatePicker;
+
+/** Open the date picker on the date mention at `pos`, as a click on it does. */
+dateMentions.openPickerAt = openDatePickerAt;
+
+/**
+ * Point the date mention at `pos` (by default the one its picker is open on, or else the selected
+ * one) at another day or time, or range, or change it as its picker does:
+ * an ISO string; a `DateValue`, whose `end`, `timeZone` and `format` are kept when left out; or a
+ * `DateChange`: days picked on the calendar, a time, an end or times added or taken off, a format or
+ * a time zone. Doesn't apply to what isn't a date mention, to a value that isn't a date
+ * (`normalizeDate`) or a change that makes none (a time for a mention of days), or to the date it has.
+ */
+dateMentions.setDate = setMentionDate;

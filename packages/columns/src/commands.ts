@@ -208,7 +208,7 @@ function canPlace(state: EditorState, from: number, to: number, target: number):
   return !columnListDepth($target) && t.column.validContent(Fragment.from(node)) && $target.parent.canReplaceWith(index, index + 1, t.list);
 }
 
-/** What `placeBeside` moves, and where. */
+/** What `columns.placeBeside` moves, and where. */
 export interface PlaceBesideOptions {
   /** The start of the blocks to move. */
   from: number;
@@ -233,7 +233,7 @@ export const placeBeside =
     return true;
   };
 
-/** `placeBeside`'s change, which `canPlace` has said can be made. */
+/** `columns.placeBeside`'s change, which `canPlace` has said can be made. */
 function placeBesideTr(state: EditorState, t: Types, from: number, to: number, target: number, side: ColumnSide): Transaction {
   const content = state.doc.slice(from, to).content;
   // Clear the blocks' old place first: their column goes with them if they were all it held. The

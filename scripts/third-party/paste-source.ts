@@ -1,7 +1,7 @@
 // A paste source of the app's own, added as the clipboard's docs say: merged into `PasteSources`
 // through the published entry, which tsup may have split into a hashed chunk, with parsers typed by
 // its own block.
-import { type PastedBlock, type PastedBlockContext, parsersOf, pastedBlockParsers, pasteSourceReaders } from "@editor-components/extensions/clipboard";
+import { type PastedBlock, type PastedBlockContext, clipboard } from "@editor-components/extensions/clipboard";
 import { union } from "@editor-components/core";
 
 interface WikiBlock extends PastedBlock {
@@ -17,12 +17,12 @@ export const WIKI = "text/x-wiki";
 
 export const wikiPaste = () =>
   union(
-    pastedBlockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
-    pasteSourceReaders.of({
+    clipboard.blockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
+    clipboard.sourceReaders.of({
       source: "wiki",
       type: WIKI,
       toHTML(data, doc, state) {
-        const parser = parsersOf(state, "wiki").blocks.find((each) => each.type === "line");
+        const parser = clipboard.parsersOf(state, "wiki").blocks.find((each) => each.type === "line");
         if (!parser) return null;
         const ctx: PastedBlockContext<WikiBlock> = {
           el(tag, attrs = {}, ...children) {

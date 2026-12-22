@@ -20,7 +20,7 @@ export interface TextAlignOptions {
  * Align the selected textblocks, or put them back to the start with null. Where they are aligned so
  * already it still applies, dispatching nothing, so its keys (⌘⇧R) never reach the browser.
  */
-export const setTextAlign =
+const setTextAlign =
   (align: Alignment | null): Command =>
   (state, dispatch) => {
     const { from, to } = state.selection;
@@ -44,11 +44,11 @@ export const setTextAlign =
   };
 
 /** The alignment of the textblock the selection starts in: null for the start, as text reads. */
-export const textAlignOf = (state: EditorState): Alignment | null => alignmentOf(state.selection.$from.parent);
+const textAlignOf = (state: EditorState): Alignment | null => alignmentOf(state.selection.$from.parent);
 
 /**
  * Left, center, right and justified paragraphs and headings: an `align` attribute, written as
- * `text-align`. ⌘⇧L, ⌘⇧E, ⌘⇧R and ⌘⇧J set it, and `setTextAlign(null)` clears it.
+ * `text-align`. ⌘⇧L, ⌘⇧E, ⌘⇧R and ⌘⇧J set it, and `textAlign.set(null)` clears it.
  */
 export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}) {
   return union(
@@ -67,3 +67,9 @@ export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions
     }),
   );
 }
+
+/** Align the selected textblocks, or put them back to the start with null: `textAlign.set(align)`. */
+textAlign.set = setTextAlign;
+
+/** The alignment of the textblock the selection starts in: null for the start, as text reads. */
+textAlign.alignmentOf = textAlignOf;

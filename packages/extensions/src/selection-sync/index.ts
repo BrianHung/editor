@@ -1,4 +1,4 @@
-import { plugins, Prec } from "@editor-components/core";
+import { plugins, Prec, type Extension } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -31,14 +31,17 @@ function syncSelection(view: EditorView): void {
   view.dispatch(skipHistory(view.state.tr.setSelection(TextSelection.between($anchor, $head))));
 }
 
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * Input the moment after a click acts where you clicked. A key needs nothing: prosemirror-view's
  * keydown flushes the DOM selection first (`domObserver.forceFlush`, as of prosemirror-view 1.44).
  * Its `beforeinput` doesn't, and Android's keyboard types through `beforeinput` with no telling
  * keydown, so this reads the selection there, before every other handler.
  */
-export const selectionSync = () =>
-  Prec.highest(
+export const selectionSync = (): Extension =>
+  (made ??= Prec.highest(
     plugins.of(
       new Plugin({
         props: {
@@ -48,4 +51,4 @@ export const selectionSync = () =>
         },
       }),
     ),
-  );
+  ));

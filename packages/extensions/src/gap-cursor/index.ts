@@ -1,5 +1,8 @@
-import { plugins } from "@editor-components/core";
+import { plugins, type Extension } from "@editor-components/core";
 import { gapCursor as pmGapCursor } from "prosemirror-gapcursor";
+
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
 
 /**
  * ProseMirror's gap cursor: a cursor between two blocks where no text can go, such as before a
@@ -8,4 +11,4 @@ import { gapCursor as pmGapCursor } from "prosemirror-gapcursor";
  * `.ProseMirror-gapcursor`, which `@editor-components/react`'s content styles draw with the
  * `--editor-gap-cursor-*` tokens.
  */
-export const gapCursor = () => plugins.of(pmGapCursor());
+export const gapCursor = (): Extension => (made ??= plugins.of(pmGapCursor()));

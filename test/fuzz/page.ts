@@ -1,5 +1,5 @@
 import { addComment, commentsOf, comments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
-import { Compartment, getHTML, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { Compartment, htmlOf, mode, modeOf, parseContent, setMode, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -8,15 +8,7 @@ import { invisibleCharacters } from "@editor-components/extensions/invisible-cha
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { markdownOf } from "@editor-components/markdown";
 import { suggestions } from "@editor-components/review";
-import {
-  clearTableLine,
-  deleteTableLine,
-  duplicateTableLine,
-  insertTableLine,
-  moveTableLine,
-  type TableAxis,
-  toggleTableHeader,
-} from "@editor-components/table";
+import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine, type TableAxis, table as tables } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, type Node } from "prosemirror-model";
 import { history } from "@editor-components/extensions/history";
@@ -295,7 +287,7 @@ export function checkRoundTrips(state: EditorState) {
   const written = markdown.serialize(asMarkdownKeeps(state.doc));
   const again = markdown.serialize(markdown.parse(written));
   if (again !== written) throw new Error(`Markdown doesn't read back as written:\n${lineDifference(written, again)}`);
-  const html = getHTML(state.doc);
+  const html = htmlOf(state.doc);
   const read = parseContent(state.schema, html);
   if (!read.eq(state.doc) && JSON.stringify(asHTMLKeeps(read.toJSON())) !== JSON.stringify(asHTMLKeeps(state.doc.toJSON())))
     throw new Error(`HTML doesn't read back to the document: ${difference(state.doc, read)}`);
@@ -620,7 +612,7 @@ function tableEdit(editor: Editor, a: number, b: number, c: number, d: number) {
     case 4:
       return run(clearTableLine(tablePos, line));
     case 5:
-      return run(toggleTableHeader(tablePos, axis));
+      return run(tables.toggleHeader(tablePos, axis));
     case 6: {
       // Cells from one to another, merged.
       const cells = map.map.filter((pos, i) => map.map.indexOf(pos) === i);

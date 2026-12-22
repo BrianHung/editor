@@ -68,7 +68,7 @@ The popover has two modes. In `"view"` mode the cursor rests in a link, focus st
 
 The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on Base UI's `useRender`, so each takes `render`, and render no styles. Their words are phrases, translated with core's `phrases` facet: `phrases.of({ "Edit link": "Modifier le lien" })`.
 
-The editor's state is plain ProseMirror: `isLinkEditorOpen(state)`, `openLinkEditor`, `closeLinkEditor` and `closeLinkPopover`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
+The editor's state is plain ProseMirror: `linkPopover.isEditorOpen(state)`, `openLinkEditor`, `linkPopover.closeEditor` and `linkPopover.close`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
 
 One part edits a link at a time. A selection toolbar that turns into the link's field adds `linkEditorHost.of("toolbar")` while it is mounted; `linkEditorOf(state)` then says `"toolbar"` for selected text being linked, and the popover steps aside: `useLinkPopover().open` stays false. A link the cursor rests in is always the popover's.
 
@@ -85,13 +85,13 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 - The card opens after the pointer rests on a link or mention for `delay` (500 ms), or the selection does: a selected mention, or the cursor in a link when the editor has no link popover. It switches at once between targets, and closes `closeDelay` (150 ms) after the pointer leaves. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape or `close()` closes either.
 - Spread `popupProps` on the card, so the pointer can move onto it.
 
-`previewTargetAt(view, element)` reads the target an element draws, without React.
+`linkPopover.previewTargetAt(view, element)` reads the target an element draws, without React.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
+| `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `linkPopover.isEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `linkPopover.closeEditor`, `linkPopover.close`, `editLink`, `linkPopover.previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
 | `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License

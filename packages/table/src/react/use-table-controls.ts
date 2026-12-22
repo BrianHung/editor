@@ -1,5 +1,5 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
-import { appendTableLine, selectTableLine, type TableAxis, type TableLine, toggleTableHeader } from "@editor-components/table";
+import { appendTableLine, selectTableLine, type TableAxis, type TableLine, table as tables } from "@editor-components/table";
 import { hasTableHeader } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
@@ -93,7 +93,7 @@ export interface UseTableControls {
    * Pointer handlers that make a part a drag handle for lines of these axes: dragging out shows the
    * rows (or columns) it adds as it goes, dragging back in hides the empty ones at the end it removes,
    * never one with something in it. Until the release that is a preview in this editor alone
-   * (`previewTableResize`); the release makes it, as one transaction and one undo step. A press that
+   * (`tables.previewResize`); the release makes it, as one transaction and one undo step. A press that
    * doesn't move stays a click.
    */
   getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
@@ -120,7 +120,7 @@ export function useTableControls(): UseTableControls {
   const toggleHeader = useCallback(
     (axis: TableAxis) => {
       const pos = view && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
-      if (view?.editable && pos >= 0) toggleTableHeader(pos, axis)(view.state, view.dispatch);
+      if (view?.editable && pos >= 0) tables.toggleHeader(pos, axis)(view.state, view.dispatch);
     },
     [view, hovered, menuTable],
   );

@@ -31,6 +31,7 @@ function decoded(schema: Schema, node: Node): Mark[] {
     try {
       return [schema.markFromJSON(json)];
     } catch {
+      // `markFromJSON` throws a RangeError for a mark type this schema lacks or attrs it refuses.
       return [];
     }
   });

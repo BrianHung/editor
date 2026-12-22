@@ -1,25 +1,9 @@
 // .
+import { EditorView } from "prosemirror-view";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command, Facet } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
-interface LinkPopoverState {
-    editing: boolean;
-    dismissed: boolean;
-}
-interface LinkPopoverOptions {
-    atCursor?: boolean | undefined;
-}
-declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
-declare const isLinkEditorOpen: (state: EditorState) => boolean;
-type LinkEditorHost = "popover" | "toolbar";
-declare const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost>;
-declare function linkEditorOf(state: EditorState): LinkEditorHost | null;
-declare const openLinkEditor: Command;
-declare const closeLinkEditor: Command;
-declare const closeLinkPopover: Command;
-declare const editLink: Command.Named;
-declare function linkPopover({ atCursor }?: LinkPopoverOptions): _editor_components_core.Extension;
 type LinkPreviewTarget = {
     kind: "link";
     href: string;
@@ -34,7 +18,27 @@ type LinkPreviewTarget = {
     pos: number;
 };
 declare function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null;
-export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, editLink, isLinkEditorOpen, linkEditorHost, linkEditorOf, linkPopover, linkPopoverOf, openLinkEditor, previewTargetAt };
+interface LinkPopoverState {
+    editing: boolean;
+    dismissed: boolean;
+}
+interface LinkPopoverOptions {
+    atCursor?: boolean | undefined;
+}
+declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
+type LinkEditorHost = "popover" | "toolbar";
+declare const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost>;
+declare function linkEditorOf(state: EditorState): LinkEditorHost | null;
+declare const openLinkEditor: Command;
+declare const editLink: Command.Named;
+declare function linkPopover({ atCursor }?: LinkPopoverOptions): _editor_components_core.Extension;
+declare namespace linkPopover {
+    var close: prosemirror_state.Command;
+    var closeEditor: prosemirror_state.Command;
+    var isEditorOpen: (state: EditorState) => boolean;
+    var previewTargetAt: typeof previewTargetAt;
+}
+export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, editLink, linkEditorHost, linkEditorOf, linkPopover, linkPopoverOf, openLinkEditor };
 
 // ./react
 import * as react from "react";

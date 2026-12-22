@@ -3,9 +3,9 @@
 import { openCompletionWith } from "@editor-components/autocomplete";
 import { addComment, comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
-import { parseContent, union } from "@editor-components/core";
-import { resolveExtension } from "@editor-components/core/binding";
-import { notionPaste } from "@editor-components/extensions/clipboard/notion";
+import { createState, union } from "@editor-components/core";
+import { clipboard } from "@editor-components/extensions/clipboard";
+import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 import { history } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
 import { suggestions } from "@editor-components/review";
@@ -64,7 +64,7 @@ const notionPage = page({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(notionPage, comments(), suggestions(), notionPaste());
+const extension = union(notionPage, comments(), suggestions(), clipboard.sourceReaders.of(blockJSON));
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -156,7 +156,7 @@ function Page({
     setThreads((all) => new Map(all).set(id, [...(all.get(id) ?? []), { author: lastEdited().name, message }]));
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
-    const doc = parseContent(resolveExtension(notionPage).schema, CONTENT).toJSON();
+    const doc = createState(notionPage, { content: CONTENT }).doc.toJSON();
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (

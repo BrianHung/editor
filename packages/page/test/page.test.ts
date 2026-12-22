@@ -7,7 +7,7 @@ import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { moveBlockUp } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
-import { pageAttrs, pageTitle, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
+import { pageAttrs, pageTitle, pageAttrsOf, pageTitleOf } from "../src";
 import { DEFAULT_PAGE_ATTRS } from "#internal";
 
 const extension = union(basicSetup(), pageAttrs());
@@ -20,12 +20,12 @@ test("full width is an undoable doc attribute", () => {
   expect(view.dom.hasAttribute("data-page")).toBe(true);
   expect(view.dom.hasAttribute("data-full-width")).toBe(false);
 
-  expect(setPageAttrs({ fullWidth: true })(view.state, view.dispatch)).toBe(true);
+  expect(pageAttrs.set({ fullWidth: true })(view.state, view.dispatch)).toBe(true);
   expect(pageAttrsOf(state).fullWidth).toBe(true);
   expect(state.doc.toJSON().attrs).toEqual({ ...DEFAULT_PAGE_ATTRS, fullWidth: true });
   expect(view.dom.hasAttribute("data-full-width")).toBe(true);
   // Nothing to change: the command fails.
-  expect(setPageAttrs({ fullWidth: true })(state)).toBe(false);
+  expect(pageAttrs.set({ fullWidth: true })(state)).toBe(false);
 
   undo(view.state, view.dispatch);
   expect(pageAttrsOf(state).fullWidth).toBe(false);
@@ -34,7 +34,7 @@ test("full width is an undoable doc attribute", () => {
 
   // Without pageAttrs the command fails and the settings are the defaults.
   const plain = createState(basicSetup(), { content: "<p>One</p>" });
-  expect(setPageAttrs({ fullWidth: true })(plain)).toBe(false);
+  expect(pageAttrs.set({ fullWidth: true })(plain)).toBe(false);
   expect(pageAttrsOf(plain)).toEqual(DEFAULT_PAGE_ATTRS);
 });
 
@@ -42,7 +42,7 @@ test("cover, icon, typeface and size change in one step", () => {
   // cover, icon, typeface and small text change together in one step, and the element says how the text is set
   let state: EditorState = createState(extension, { content: "<p>One</p>" });
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
-  setPageAttrs({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true })(view.state, view.dispatch);
+  pageAttrs.set({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true })(view.state, view.dispatch);
   expect(pageAttrsOf(state)).toMatchObject({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true });
   expect(view.dom.getAttribute("data-font")).toBe("serif");
   expect(view.dom.hasAttribute("data-small-text")).toBe(true);

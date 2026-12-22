@@ -4,7 +4,7 @@ import { type EditorState, TextSelection } from "prosemirror-state";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { baseKeymap } from "../src/base-keymap";
-import { blockquote, leaveQuote } from "../src/blockquote";
+import { blockquote } from "../src/blockquote";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 
@@ -17,7 +17,7 @@ function state(html: string, from: number, to = from): EditorState {
 
 function run(before: EditorState) {
   let after: EditorState | null = null;
-  const ran = leaveQuote(before, (tr) => {
+  const ran = blockquote.leave(before, (tr) => {
     after = before.apply(tr);
   });
   return { ran, after: after as EditorState | null };

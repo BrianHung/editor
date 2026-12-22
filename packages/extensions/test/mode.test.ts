@@ -3,7 +3,7 @@ import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { toggleChecked } from "../src/checklist";
+import { checklist } from "../src/checklist";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { basicSetup } from "@editor-components/basic";
 
@@ -75,7 +75,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(box).not.toBeNull();
     box?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
     select(2);
-    current!.run(toggleChecked);
+    current!.run(checklist.toggleChecked);
     expect(doc()).not.toContain("checked=true");
     // The toggle is the list's item.
     const toggle = view.state.doc.child(0).nodeSize + 1;

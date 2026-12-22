@@ -1,4 +1,4 @@
-import { Command, Effect, plugins, Prec, transactionListener, type TransactionUpdate, union, ViewPlugin } from "@editor-components/core";
+import { Command, Effect, plugins, Prec, requestMeasure, transactionListener, type TransactionUpdate, union, ViewPlugin } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isDOMElement, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
 
@@ -147,8 +147,7 @@ function dragImage(view: EditorView, block: BlockRange): Element | null {
   }
   // Inside the editor's parent, so its tokens and styles apply to the copy.
   (view.dom.parentElement ?? view.dom.ownerDocument.body).append(stack);
-  // Once the browser has taken it as the drag image: the next task of the editor's window.
-  (view.dom.ownerDocument.defaultView ?? globalThis).setTimeout(() => stack.remove());
+  handles.get(view)?.removeLater(stack);
   return stack;
 }
 
@@ -174,7 +173,10 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
 /** The plugin view that follows the pointer to the block under it and ends a block's drag however it ends. */
 class HandleView implements PluginView {
   readonly hover = new Hover();
-  private frame = 0;
+  /** Where the pointer is, for the next measure to find the block under; null when nothing should follow it. */
+  private point: { x: number; y: number } | null = null;
+  /** A drag's picture, put in the page for the browser to take, and the timer that takes it away. */
+  private image: { element: Element; timer: number } | null = null;
   private pressed = false;
   /** The last pointer was a finger, which hovers nothing. */
   private touch = false;
@@ -201,7 +203,8 @@ class HandleView implements PluginView {
   }
 
   destroy() {
-    this.win.cancelAnimationFrame(this.frame);
+    this.point = null;
+    this.dropImage();
     this.hover.set(null);
     this.view.dom.removeEventListener("mousemove", this.move);
     this.win.removeEventListener("pointerdown", this.pointer, true);
@@ -215,12 +218,32 @@ class HandleView implements PluginView {
     return !this.touch && (this.canHover?.matches ?? true);
   }
 
+  /** Remove a drag's picture once the browser has taken it: in the next task of the editor's window. */
+  removeLater(element: Element) {
+    this.dropImage();
+    this.image = { element, timer: this.win.setTimeout(() => this.dropImage()) };
+  }
+
+  private dropImage() {
+    if (!this.image) return;
+    this.win.clearTimeout(this.image.timer);
+    this.image.element.remove();
+    this.image = null;
+  }
+
+  /** In the view's next measure, find the block under the pointer at (`x`, `y`) and hover it. */
   private follow(x: number, y: number) {
-    this.win.cancelAnimationFrame(this.frame);
-    this.frame = this.win.requestAnimationFrame(() => {
-      const { view } = this;
-      if (view.isDestroyed || this.pressed || view.composing || key.getState(view.state)?.dragging !== false) return;
-      this.hover.set(blockAtPoint(view, x, y));
+    this.point = { x, y };
+    requestMeasure(this.view, {
+      key: this,
+      read: (view) => {
+        const { point } = this;
+        if (!point || this.pressed || view.composing || key.getState(view.state)?.dragging !== false) return undefined;
+        return blockAtPoint(view, point.x, point.y);
+      },
+      write: (block) => {
+        if (block !== undefined) this.hover.set(block);
+      },
     });
   }
 
@@ -230,7 +253,7 @@ class HandleView implements PluginView {
 
   private down = () => {
     this.pressed = true;
-    this.win.cancelAnimationFrame(this.frame);
+    this.point = null;
   };
 
   private up = (e: MouseEvent) => {
@@ -239,7 +262,10 @@ class HandleView implements PluginView {
   };
 
   private move = (e: MouseEvent) => {
-    if (e.buttons) return this.win.cancelAnimationFrame(this.frame);
+    if (e.buttons) {
+      this.point = null;
+      return;
+    }
     this.pressed = false;
     if (this.hovers()) this.follow(e.clientX, e.clientY);
   };

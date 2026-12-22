@@ -1,10 +1,14 @@
-import { Command, phrases, plugins, Prec } from "@editor-components/core";
+import { attrsReader, Command, phrases, plugins, Prec } from "@editor-components/core";
 import { ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
-import { DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
-import { blockOfFirstLine } from "./first-line";
+import { type AttributeSpec, DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
+import { blockOfFirstLine } from "./schema";
 import { flatListAttrsOf } from "../flat-list/attrs";
-import { checklistAttrsOf } from "../checklist/attrs";
+
+/** A to-do's attributes. */
+export const checklistAttrs = { checked: { default: false, validate: "boolean" } } as const satisfies Record<string, AttributeSpec>;
+
+export const checklistAttrsOf = attrsReader(checklistAttrs);
 
 /*
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
@@ -106,11 +110,11 @@ const tickAtCursor: Command = (state, dispatch) => {
 
 /**
  * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
- * first line holds the cursor. ⌘Enter; move it with `toggleChecked.keys(keys)`.
+ * first line holds the cursor. ⌘Enter; move it with `checklist.toggleChecked.keys(keys)`.
  */
 export const toggleChecked = Command.define({ name: "toggleChecked", keys: ["Mod-Enter"], prec: Prec.default, fallback: tickAtCursor });
 
-/** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `toggleChecked` is bound to. */
+/** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `checklist.toggleChecked` is bound to. */
 export const todoShortcuts = plugins.of(
   new Plugin({
     props: {

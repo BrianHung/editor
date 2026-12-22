@@ -2,7 +2,7 @@ import { TextSelection } from "prosemirror-state";
 import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { clearFormatting, createState, getHTML, markSpecs, nodeSpecs, union } from "../src";
+import { clearFormatting, createState, htmlOf, markSpecs, nodeSpecs, union } from "../src";
 
 const extension = union(
   nodeSpecs.of({
@@ -34,7 +34,7 @@ test("clearFormatting removes styles and keeps links", () => {
   expect(clearFormatting(view.state)).toBe(false);
   select(from, to);
   expect(clearFormatting(view.state, view.dispatch)).toBe(true);
-  expect(getHTML(view.state.doc)).toBe('<p>bold both <a href="/x">link</a> plain</p>');
+  expect(htmlOf(view.state.doc)).toBe('<p>bold both <a href="/x">link</a> plain</p>');
   // Nothing left to clear.
   expect(clearFormatting(view.state)).toBe(false);
   view.destroy();

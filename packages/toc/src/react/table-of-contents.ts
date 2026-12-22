@@ -1,9 +1,10 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { type Heading, tableOfContents as baseTableOfContents } from "@editor-components/toc";
 import type { ComponentType } from "react";
 import { filteredTableOfContentsView, TableOfContentsView } from "./view";
 import { editorError } from "@editor-components/core/internal";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** Options for `tableOfContents.views`. */
 export interface TableOfContentsViewsOptions {

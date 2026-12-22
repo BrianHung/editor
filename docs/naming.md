@@ -208,7 +208,7 @@ not `openSearchPanel`. Its rule is that a command never reads as an extension.
 *Ours:* `autocompletion()`. `toggleHeading` and `toggleList` are commands, so the collapsible blocks
 become `collapsibleHeading()` and `collapsibleList()`. Their node names (`toggle_heading`) stay,
 because they are stored in documents. `find()` stays: its family is already `Find.Root`, `useFind`
-and `openFind`, and nothing else is named `find`.
+and `find.open`, and nothing else is named `find`.
 
 **R4. A feature exposes its parts as members of a namespace merged with the function.**
 *Because:* `heading.keyBindings`, `heading.createOnHash`, `strong.button` and `history.isolate`
@@ -369,9 +369,9 @@ too (`codeBlock.views(options)`, `math.views`), for an app that adds the root fe
 *Because:* CodeMirror's `emacsStyleKeymap`, `basicSetup` and `minimalSetup`, and Wordgard's
 `fullSchema()`. Neither ships a product's preset.
 *Ours:* `sendOnEnter()`, `sendOnModEnter()`, `newLineOnShiftEnter()`, `leaveCodeOnTripleEnter()`,
-`pasteAsAttachment()`. A product name may name a **format or library we read or write**
-(`yjsSync()`, `automergeSync()`, `notionPaste()` reads Notion's clipboard HTML, `mermaid()`), and
-may appear in demos, registry blocks and their parity tests (`chatGPTMenus()`).
+`pasteAsAttachment()`. A library we bind to may name its binding
+(`yjsSync()`, `automergeSync()`, `mermaid()`). A clipboard format is named for the format, not the
+app that writes it (`blockJSON` reads the block-JSON clipboard format). A product name may appear in demos, registry blocks and their parity tests (`chatGPTMenus()`).
 
 **R18. A bundle is an array of feature calls, named `<scope>Setup`, and takes no options.**
 *Because:* `basicSetup` and `minimalSetup` "do not allow customization". You copy the array. The
@@ -422,7 +422,7 @@ creator.**
 *Because:* `undo`, `selectAll` and `toggleComment` are values in CodeMirror. Wordgard's commands are
 values that take a `param` instead of being creators, but ProseMirror's `Command` has no parameter,
 so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
-*Ours:* `toggleBold` and `setHeading({ level: 2 })`. See api-conventions.md, Commands.
+*Ours:* `toggleBold` and `heading.set({ level: 2 })`. See api-conventions.md, Commands.
 
 **R22. The verbs are `toggleX`, `setX`, `insertX`, `deleteX`, `openX`/`closeX`, `showX`/`hideX`,
 `acceptX`/`rejectX`, `moveX`, `selectX`, and one meaning per verb.**
@@ -432,17 +432,17 @@ so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 `addRow` with `deleteRow`.
 *Ours:*
 
-- `toggleX` flips between on and off: `toggleBold`, `toggleHeading({ level })`.
+- `toggleX` flips between on and off: `toggleBold`, `heading.toggle({ level })`.
 - `setX(value)` sets a value: `setMode("view")`, `setCodeWrap(wrap, pos?)`.
-- `insertX` adds new content: `insertTable({ rows, columns })`.
+- `insertX` adds new content: `table.insert({ rows, columns })`.
 - `deleteX` removes something.
-- `openX` and `closeX` are for UI the editor shows: `openFind`, `closeFind`.
-- `showX` and `hideX` are for a layer over the text: `showReview`, `hideReview`.
+- `openX` and `closeX` are for UI the editor shows: `find.open`, `find.close`.
+- `showX` and `hideX` are for a layer over the text: `review.show`, `review.hide`.
 - `acceptX` and `rejectX` are for a proposed change.
 
 **R23. A command family varies by its last words: subject, then unit, then direction.**
 *Because:* CodeMirror's `cursorCharLeft`, `selectGroupForward` and `deleteLineBoundaryBackward`.
-*Ours:* `moveBlockUp` and `moveBlockDown`, `selectBlockAt(pos)`, `deleteTableLine`.
+*Ours:* `moveBlockUp` and `moveBlockDown`, `blockActions.selectAt(pos)`, `deleteTableLine`.
 
 **R24. "Can it run?" is the command called without `dispatch`. There is no `canX` function and no
 `can()` chain.**
@@ -489,7 +489,7 @@ suffix, because `start` and `close` name commands.
 **R29. An event (an effect that no state keeps, heard by listeners) is a past participle.**
 *Because:* neither source has a separate kind for events. Ours follows DOM and React event naming,
 and the tense keeps an event from being mistaken for a command.
-*Ours:* `cancelled`, `uploaded`, `trayFocusRequested`, `mathOpened`.
+*Ours:* `cancelled`, `uploaded`, `composer.trayFocusRequested`, `math.opened`.
 
 ### Reading state
 
@@ -499,7 +499,7 @@ position is `<thing>At(state, pos)`. There are no `get` prefixes.**
 Wordgard mixes `collab.getClientID` with `undoDepth`. One form is easier to guess. We can't add
 getters to ProseMirror's `EditorState` the way `state.readOnly` is added in Wordgard, so a free
 function stands in for the getter.
-*Ours:* `modeOf(state)`, `isEditable(state)`, `blockIdAt(state, pos)`.
+*Ours:* `modeOf(state)`, `mode.isEditable(state)`, `blockIdAt(state, pos)`.
 
 **R31. An exported plugin key is `<feature>Key`.**
 *Because:* CodeMirror's `historyField` and Wordgard's `history.field` name the slot after its
@@ -686,7 +686,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineNodeComponents` | `nodeComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
 | `defineNodeViews` | `nodeViews.of({...})` | packages/core/src/builtins.ts | R12: plural, keyed by name |
 | `defineNodes` | `nodeSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
-| `defineNotionPaste` | `notionPaste()` | packages/extensions/src/clipboard/notion/index.ts | Reads a clipboard format (R17) |
+| `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/reader.ts | Named for the format it reads (R17) |
 | `definePage` | `page()` | apps/demo/registry/page-extensions.ts |  |
 | `definePageAttrs` | `pageAttrs()` | packages/page/src/index.ts |  |
 | `definePageMarkdown` | folded into `pageAttrs()` and `pageTitle()` | packages/page/src/markdown/index.ts |  |

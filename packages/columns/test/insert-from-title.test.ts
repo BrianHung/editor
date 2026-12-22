@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { createState, nodeSpecs, Prec, union } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { columns, insertColumns } from "../src";
+import { columns } from "../src";
 
 // A page's title, as `pageTitle` makes it: `doc` holds `title block+`.
 const titled = union(
@@ -16,7 +16,7 @@ const titled = union(
 test("insertColumns in a page title puts the row after it", () => {
   let state = createState(titled, { content: { type: "doc", content: [{ type: "title", content: [{ type: "text", text: "Plan" }] }, { type: "paragraph" }] } });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3)));
-  const ran = insertColumns(2)(state, (tr) => (state = state.apply(tr)));
+  const ran = columns.insert(2)(state, (tr) => (state = state.apply(tr)));
   expect(ran).toBe(true);
   expect(state.doc.child(1).type.name).toBe("column_list");
 });

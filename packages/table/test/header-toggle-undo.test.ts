@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { type Builder, setup, tagged } from "@editor-components/test-utils";
 import { undo } from "@editor-components/core";
 import { expect, test } from "vitest";
-import { table, toggleTableHeader } from "../src";
+import { table } from "../src";
 
 const extension = union(basicSetup(), table());
 const {
@@ -20,7 +20,7 @@ test("toggleTableHeader is its own undo step", () => {
   const ed = setup(extension, doc(tableNode(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
   ed.select(4);
   ed.type("x");
-  ed.run(toggleTableHeader(0, "row"));
+  ed.run(table.toggleHeader(0, "row"));
   expect(ed.view.state.doc.firstChild!.firstChild!.firstChild!.type.name).toBe("table_header");
   ed.run(undo);
   // The header is undone; the typed "x" stays.

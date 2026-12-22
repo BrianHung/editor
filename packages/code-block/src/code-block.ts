@@ -12,16 +12,33 @@ import {
   Prec,
   union,
 } from "@editor-components/core";
-import { isInCode, pasteOneLine } from "@editor-components/core/internal";
+import { isInCode, pasteOneLine, sameFor } from "@editor-components/core/internal";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs } from "prosemirror-model";
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { codeBlockToParagraph, exitCodeBlock, indentCodeWith, makeCodeBlock, newlineKeepingIndent, outdentCodeWith, setCodeBlock } from "./commands";
+import {
+  codeBlockToParagraph,
+  deleteCodeBlock,
+  deleteCodeBlockAt,
+  exitCodeBlock,
+  indentCode,
+  indentCodeWith,
+  leaveCodeAfterBlankLines,
+  leaveCodeAfterFence,
+  leaveCodeBelow,
+  makeCodeBlock,
+  newlineKeepingIndent,
+  outdentCode,
+  outdentCodeWith,
+  setCodeBlock,
+  toggleCodeWrap,
+  toggleCodeWrapAt,
+} from "./commands";
 import { normalizeCodeLanguage, codeLanguages, codeLanguageLabel } from "./languages";
-import { languageMenuPlugin } from "./menu";
+import { closeCodeLanguageMenu, languageMenuPlugin, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
 import {
   codeCaptionSpec,
   codeFigureSpec,
@@ -31,12 +48,13 @@ import {
   leaveCaptionToCode,
   leaveCodeCaption,
   toggleCodeCaption,
+  toggleCodeCaptionAt,
   toggleSelectedCodeCaption,
 } from "./caption";
 import { vscodePastePlugin } from "./paste";
 import { codeBlockSpec, codeBlockAttrsOf, targetCodeBlock } from "./schema";
 import { codeBlockMarkdown } from "./markdown";
-import { leaveCodeOnTripleEnter, leaveCodeOnClosingFence, leaveCodeOnArrowDown } from "./keys";
+import { leaveCodeOnTripleEnter, leaveCodeOnClosingFence, leaveCodeOnArrowDown } from "./commands";
 
 /**
  * The fence from `start` to `end` goes, and its line becomes a code block. It stays the same block:
@@ -103,6 +121,11 @@ export interface CodeBlockOptions {
   captions?: boolean | undefined;
 }
 
+// Made once (for each option they take), so the feature added twice adds the same parts.
+const languageMenu = plugins.of(languageMenuPlugin());
+const vscodePaste = sameFor((pasteFromEditor: NonNullable<CodeBlockOptions["pasteFromEditor"]>) => plugins.of(vscodePastePlugin(pasteFromEditor)));
+let madeCaptions: Extension | undefined;
+
 /**
  * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
  * by ```` ``` ````, with indenting keys and code pasted from VS Code and highlighters keeping its
@@ -118,7 +141,7 @@ export function codeBlock({
 }: CodeBlockOptions = {}) {
   const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   // Named, so a union of this one's names and none keeps them.
-  const captionNodes: Extension = captions ? defineCaptions() : union();
+  const captionNodes: Extension = captions ? captionParts() : union();
   return union(
     nodeSpecs.of({ code_block: codeBlockSpec }),
     blockWidth({ type: "code_block" }),
@@ -128,7 +151,7 @@ export function codeBlock({
     deleteBackward.handler(codeBlockToParagraph),
     setCodeBlock.handler(makeCodeBlock),
     exitCodeBlock.handler(exitCode),
-    plugins.of(languageMenuPlugin()),
+    languageMenu,
     fenceOn === "backticks"
       ? inputRule.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
       : enter.handler(fenceOnEnter(language, lineAfterFence)),
@@ -141,7 +164,7 @@ export function codeBlock({
         )
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    Prec.high(plugins.of(vscodePastePlugin(pasteFromEditor))),
+    Prec.high(vscodePaste(pasteFromEditor)),
     blockType.of({
       id: "code",
       title: "Code",
@@ -160,8 +183,8 @@ export function codeBlock({
 }
 
 /** A code block's caption: its nodes, and the keys in and around one. */
-function defineCaptions() {
-  return union(
+function captionParts(): Extension {
+  return (madeCaptions ??= union(
     nodeSpecs.of({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
     plugins.of(
       new Plugin({
@@ -175,7 +198,7 @@ function defineCaptions() {
     Prec.high(exitCodeBlock.handler(exitCodeFigure)),
     toggleCodeCaption.handler(toggleSelectedCodeCaption),
     exitCodeCaption.handler(leaveCaptionToCode),
-  );
+  ));
 }
 
 /**
@@ -204,15 +227,15 @@ codeBlock.captionSpec = codeCaptionSpec;
 codeBlock.figureSpec = codeFigureSpec;
 
 /**
- * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
+ * Enter on a second blank line at the block's end leaves it, dropping them (`codeBlock.leaveAfterBlankLines`).
  * Above the block's own Enter, which would start a third.
  */
 codeBlock.leaveOnTripleEnter = leaveCodeOnTripleEnter;
 
-/** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). */
+/** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`codeBlock.leaveAfterFence`). */
 codeBlock.leaveOnClosingFence = leaveCodeOnClosingFence;
 
-/** ↓ on the last line of a block that ends the document starts a paragraph after it (`leaveCodeBelow`). */
+/** ↓ on the last line of a block that ends the document starts a paragraph after it (`codeBlock.leaveBelow`). */
 codeBlock.leaveOnArrowDown = leaveCodeOnArrowDown;
 
 /** Languages a code block's menu offers. Ids are Shiki's and highlight.js's common ones. */
@@ -232,3 +255,60 @@ codeBlock.normalizeLanguage = normalizeCodeLanguage;
  * `pos` the one the selection is in or has selected, its caption and its figure (`code_figure`) included.
  */
 codeBlock.target = targetCodeBlock;
+
+// The block's commands. A creator that takes `pos` acts on the block there; its plain form, on the
+// selection's (`codeBlock.toggleWrap`, `codeBlock.toggleWrapAt(pos)`).
+
+/** Leave the code for a paragraph after it (after its figure, from a caption): ⌘Enter, a named command. */
+codeBlock.exit = exitCodeBlock;
+
+/** Backspace at the very start of a code block: it turns into a paragraph, keeping its text. */
+codeBlock.toParagraph = codeBlockToParagraph;
+
+/** Delete the selection's code block, with its caption, putting the cursor in the block that takes its place. */
+codeBlock.delete = deleteCodeBlock;
+
+/** Delete the code block at `pos`, as `codeBlock.delete` does the selection's. */
+codeBlock.deleteAt = deleteCodeBlockAt;
+
+/** Tab in code: indents two spaces, at the cursor or at the start of each selected line. */
+codeBlock.indent = indentCode;
+
+/** Shift+Tab in code: takes up to one indent of two spaces off each line it touches. */
+codeBlock.outdent = outdentCode;
+
+/** Enter in code: the next line starts at the same indent as the one it leaves. */
+codeBlock.newlineKeepingIndent = newlineKeepingIndent;
+
+/** Enter on a second blank line at the end of a code block: the blank lines go, and a paragraph starts after it. */
+codeBlock.leaveAfterBlankLines = leaveCodeAfterBlankLines;
+
+/** Enter on a last line of only ```` ``` ````: the fence goes, and a paragraph starts after the block. */
+codeBlock.leaveAfterFence = leaveCodeAfterFence;
+
+/** ↓ on the last line of a code block that ends the document: a paragraph starts after it. */
+codeBlock.leaveBelow = leaveCodeBelow;
+
+/** Wrap the long lines of the selection's code block, or let them scroll again. */
+codeBlock.toggleWrap = toggleCodeWrap;
+
+/** Wrap the long lines of the code block at `pos`, or let them scroll again. */
+codeBlock.toggleWrapAt = toggleCodeWrapAt;
+
+/** Start a caption and go to it, take an empty one away, or go between the code and its caption: ⌘⌥M, a named command. */
+codeBlock.toggleCaption = toggleCodeCaption;
+
+/** `codeBlock.toggleCaption` for the code block at `pos`. */
+codeBlock.toggleCaptionAt = toggleCodeCaptionAt;
+
+/** Leave a caption for the end of its code: Escape, a named command. */
+codeBlock.exitCaption = exitCodeCaption;
+
+/** Open the language menu of the selection's code block. */
+codeBlock.openLanguageMenu = openCodeLanguageMenu;
+
+/** Open the language menu of the code block at `pos`. */
+codeBlock.openLanguageMenuAt = openCodeLanguageMenuAt;
+
+/** Close the language menu. */
+codeBlock.closeLanguageMenu = closeCodeLanguageMenu;
