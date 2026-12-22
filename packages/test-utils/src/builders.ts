@@ -28,14 +28,19 @@ const SHORT = {
 } satisfies Record<string, Attrs>;
 
 /**
+ * The builders `tagged` gives: the document, ProseMirror's short names, the common marks (`strong`,
+ * `em`, `code`, `a` for a link) and `Names`. A name the schema lacks is undefined at run time.
+ */
+export type Builders<Names extends string = never> = Record<"doc" | Exclude<keyof typeof SHORT, "a"> | Names, Builder> &
+  Record<"a" | "strong" | "em" | "code", MarkBuilder> & { schema: Schema };
+
+/**
  * prosemirror-test-builder's builders for an extension's schema: one per node and mark type, by
  * name, and ProseMirror's short names where the type is there (`p`, `h1`, `li`, `pre`). A string
  * child's `<a>`, `<b>` and other tags are positions, read back from the result's `tag`:
  * `const { doc, p } = tagged(extension); doc(p("one<a>"), p("two"))`.
  */
-export function tagged<const Names extends string = never>(
-  extension: Extension,
-): Record<"doc" | Exclude<keyof typeof SHORT, "a"> | Names, Builder> & Record<"a", MarkBuilder> & { schema: Schema } {
+export function tagged<const Names extends string = never>(extension: Extension): Builders<Names> {
   // The names are the ones destructured (`const { doc, p, callout } = tagged<"callout">(ext)`): an extension's type doesn't hold its nodes.
   const { schema } = createState(extension);
   const names: Record<string, Attrs> = {};
@@ -45,7 +50,7 @@ export function tagged<const Names extends string = never>(
     if (schema.nodes[type] || schema.marks[type]) names[name] = attrs;
   }
   // prosemirror-test-builder types every name as either kind; the schema says which each is.
-  return builders(schema, names) as unknown as ReturnType<typeof tagged<Names>>;
+  return builders(schema, names) as unknown as Builders<Names>;
 }
 
 /**

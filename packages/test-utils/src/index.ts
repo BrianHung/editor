@@ -2,14 +2,19 @@ import { type Command, createState, type Extension } from "@editor-components/co
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { stateOf, type Tagged } from "./builders";
+import { type Builders, stateOf, type Tagged, tagged } from "./builders";
 
-/** A plain ProseMirror view of the extension, and a person at its keyboard. `content` is HTML, or a tagged document (`tagged`), selected as its tags say. */
-export function setup(extension: Extension, content?: string | Tagged) {
+/**
+ * A plain ProseMirror view of the extension, and a person at its keyboard. `content` is HTML, a
+ * tagged document (`tagged`), or one built from the extension's own builders
+ * (`({ doc, p }) => doc(p("one<a>"))`), selected as its tags say.
+ */
+export function setup(extension: Extension, content?: string | Tagged | ((nodes: Builders) => Tagged)) {
   const place = document.createElement("div");
   document.body.append(place);
+  const built = typeof content === "function" ? content(tagged(extension)) : content;
   const view: EditorView = new EditorView(place, {
-    state: typeof content === "object" ? stateOf(extension, content) : createState(extension, { content }),
+    state: typeof built === "object" ? stateOf(extension, built) : createState(extension, { content: built }),
     // As Editor.Root dispatches: through the extensions' dispatch filters, recorded for the listeners.
     dispatchTransaction,
   });
@@ -54,4 +59,4 @@ export function setup(extension: Extension, content?: string | Tagged) {
 }
 
 export { type CollabPeersOptions, collabPeers, type Peer } from "./peers";
-export { apply, type Builder, selectionOf, stateOf, type Tagged, tagged } from "./builders";
+export { apply, type Builder, type Builders, selectionOf, stateOf, type Tagged, tagged } from "./builders";
