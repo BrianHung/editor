@@ -81,7 +81,7 @@ function ToggleRow({ label, checked, onCheckedChange }: { label: string; checked
         aria-labelledby={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="cn-date-picker-root flex h-4.5 w-7.5 flex-none rounded-full bg-border p-[2px] outline-none transition-[background] duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 data-checked:bg-primary"
+        className="cn-date-picker-root flex h-4.5 w-7.5 flex-none rounded-full bg-border p-0.5 outline-none transition-[background] duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 data-checked:bg-primary"
       >
         <Switch.Thumb className="cn-date-picker-thumb aspect-square h-full rounded-full bg-background transition-transform duration-200 ease-out data-checked:translate-x-3 motion-reduce:transition-none" />
       </Switch.Root>

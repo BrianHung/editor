@@ -5,6 +5,7 @@ import { RegistryInstall, RegistryNeeds } from "@/components/registry-install";
 import { CssVariables } from "@/components/css-variables";
 import { markdownTable } from "@/components/markdown-table";
 import { PartsData } from "@/components/parts-data";
+import { PhraseTable } from "@/components/phrase-table";
 import { PropsTable } from "@/components/props-table";
 import { TokenTables } from "@/components/token-tables";
 import { REPO, site } from "@/lib/site";
@@ -32,6 +33,7 @@ export function docRoute(id: string, mdx: Mdx) {
           TokenTables,
           CssVariables,
           PartsData,
+          PhraseTable,
           PropsTable,
         }}
       >

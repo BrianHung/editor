@@ -268,7 +268,7 @@ export const composerParts: string[][] = [
   ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
   [
     "`MessageComposer.Attach`",
-    "A plus that opens the system's file picker and puts the files in the tray. Named \"Attach files\" (`ComposerLabels`' `attach`); children replace the icon.",
+    'A plus that opens the system\'s file picker and puts the files in the tray. Named "Attach files", a phrase `phrases.of` translates; children replace the icon.',
   ],
   [
     "`MessageComposer.Send`",

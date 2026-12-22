@@ -32,10 +32,7 @@ interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.At
 }
 
 const FILE_TILE = (
-  <span
-    aria-hidden
-    className="cn-message-composer-attachments-file-tile flex size-9 flex-none items-center justify-center rounded-[calc(var(--radius)-4px)] text-muted-foreground"
-  >
+  <span aria-hidden className="cn-message-composer-attachments-file-tile flex size-9 flex-none items-center justify-center rounded-sm text-muted-foreground">
     <EditorIcons.file className="size-(--editor-icon-size)" />
   </span>
 );
@@ -56,12 +53,12 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
         {icon}
       </ComposerPrimitive.AttachmentPreview>
       <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
-        <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
-        <span className="cn-message-composer-attachments-attachment-card flex gap-1.5 text-muted-foreground text-[12px] leading-4">{meta}</span>
+        <ComposerPrimitive.AttachmentName className="truncate font-medium text-sm leading-4.5" />
+        <span className="cn-message-composer-attachments-attachment-card flex gap-1.5 text-muted-foreground text-xs">{meta}</span>
       </span>
       {action}
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
-      <ComposerPrimitive.AttachmentRetry className="cn-message-composer-attachments-attachment-retry ml-1 font-medium text-destructive text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
+      <ComposerPrimitive.AttachmentRetry className="cn-message-composer-attachments-attachment-retry ml-1 font-medium text-destructive text-xs group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
       <ComposerPrimitive.AttachmentRemove className="cn-message-composer-attachments-attachment-remove absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-(--editor-icon-size-sm)" />
       </ComposerPrimitive.AttachmentRemove>
@@ -122,7 +119,7 @@ export function PastedAttachment({ className, icon, meta, action, ...props }: Pa
         action !== undefined ? (
           action
         ) : (
-          <ComposerPrimitive.AttachmentEdit className="cn-message-composer-attachments-attachment-edit ml-1 rounded-sm font-medium text-muted-foreground text-[12px] opacity-0 outline-none hover:text-foreground focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+          <ComposerPrimitive.AttachmentEdit className="cn-message-composer-attachments-attachment-edit ml-1 rounded-sm font-medium text-muted-foreground text-xs opacity-0 outline-none hover:text-foreground focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
         )
       }
       {...props}

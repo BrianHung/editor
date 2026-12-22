@@ -38,7 +38,7 @@ export const menuMotion = `${menuEnter} data-ending-style:opacity-0 data-ending-
  * highlight it in `--accent`; a style can ring it once an arrow moved it (`:focus-visible` here, `data-keys`/`data-arrowed` on a filtered menu or a list).
  */
 export const menuItem =
-  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-[4px] text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:focus-visible:bg-accent data-highlighted:focus-visible:text-accent-foreground data-highlighted:focus-visible:[box-shadow:none] data-highlighted:data-focus-visible:bg-accent data-highlighted:data-focus-visible:text-accent-foreground data-highlighted:data-focus-visible:[box-shadow:none] in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:none] in-data-keys:data-highlighted:bg-accent in-data-keys:data-highlighted:text-accent-foreground in-data-arrowed:data-highlighted:[box-shadow:none] data-popup-open:bg-accent";
+  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:focus-visible:bg-accent data-highlighted:focus-visible:text-accent-foreground data-highlighted:focus-visible:[box-shadow:none] data-highlighted:data-focus-visible:bg-accent data-highlighted:data-focus-visible:text-accent-foreground data-highlighted:data-focus-visible:[box-shadow:none] in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:none] in-data-keys:data-highlighted:bg-accent in-data-keys:data-highlighted:text-accent-foreground in-data-arrowed:data-highlighted:[box-shadow:none] data-popup-open:bg-accent";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
@@ -196,7 +196,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("p-[6px_0.5rem_4px] font-medium text-xs text-muted-foreground leading-[1.2]", className)}
+      className={cn("px-2 pt-1.5 pb-1 font-medium text-xs text-muted-foreground leading-[1.2]", className)}
       {...props}
     />
   );
@@ -375,7 +375,7 @@ function EditorMenuCheckboxItem({
         <span
           aria-hidden
           data-slot="editor-menu-switch"
-          className="flex h-4.5 w-7.5 flex-none rounded-full bg-border p-[2px] transition-[background] duration-200 group-data-checked/item:bg-primary"
+          className="flex h-4.5 w-7.5 flex-none rounded-full bg-border p-0.5 transition-[background] duration-200 group-data-checked/item:bg-primary"
         >
           <span className="cn-editor-menu-checkbox-item aspect-square h-full rounded-full bg-background transition-transform duration-200 ease-out group-data-checked/item:translate-x-3 motion-reduce:transition-none" />
         </span>
@@ -394,9 +394,7 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return (
-    <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("mx-[calc(0.25rem*-1)] mt-1 mb-1 h-[1px] bg-border", className)} {...props} />
-  );
+  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />;
 }
 
 /**

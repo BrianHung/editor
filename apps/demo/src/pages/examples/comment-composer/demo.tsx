@@ -71,7 +71,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
     <div data-style={styleId} className={`style-${styleId} flex w-full max-w-xl flex-col gap-3 text-foreground`}>
-      <StylePortal style={styleId}>
+      <StylePortal look={styleId}>
         {comments.map((c) =>
           editing === c.id ? (
             <Editor.Root key={c.id} extension={extension} defaultContent={c.doc ?? plain(c.text)}>

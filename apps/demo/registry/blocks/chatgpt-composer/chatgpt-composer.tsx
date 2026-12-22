@@ -163,7 +163,7 @@ export function ChatGPTComposer({
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
 
   return (
-    <StylePortal style="chatgpt">
+    <StylePortal look="chatgpt">
       <Tooltip.Provider>
         <div ref={boxRef} data-slot="chatgpt-composer" data-style="chatgpt" className={cn("style-chatgpt @container w-full", className)} {...props}>
           <Editor.Root extension={extension}>

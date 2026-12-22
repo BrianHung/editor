@@ -56,7 +56,10 @@ export const slashOrder = [
   "table-of-contents",
 ];
 
-/** The heading each group is listed under. Groups show in the order their first block comes. */
+/**
+ * The heading each group is listed under. Groups show in the order their first block comes.
+ * @phrases
+ */
 export const slashGroups: Readonly<Record<string, string>> = {
   text: "Basic blocks",
   list: "Lists",
@@ -66,6 +69,12 @@ export const slashGroups: Readonly<Record<string, string>> = {
   media: "Media",
   layout: "Layout",
 };
+
+/**
+ * What the list shows after `/` while nothing is typed.
+ * @phrases
+ */
+const SEARCH_HINT = "Type to search";
 
 /** A block type as a completion. */
 export interface BlockCompletion extends MenuCompletion {
@@ -107,7 +116,10 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
   };
 }
 
-/** With a query, every row is in one section, best match first, as Notion's are. */
+/**
+ * With a query, every row is in one section, best match first, as Notion's are.
+ * @phrases
+ */
 const FILTERED = { name: "Filtered results" };
 const filtered = (rows: readonly BlockCompletion[]) => rows.map((row) => ({ ...row, section: FILTERED }));
 
@@ -347,7 +359,7 @@ export function useSlashCompletions({
     useMemo(
       () =>
         union(
-          completionSource.of(slashCompletions({ filter, keepEmpty: 2, closeOption: true, placeholder: "Type to search" })),
+          completionSource.of(slashCompletions({ filter, keepEmpty: 2, closeOption: true, placeholder: SEARCH_HINT })),
           actions ? completionSource.of(slashActions({ palette })) : union(),
         ),
       [filter, actions, palette],

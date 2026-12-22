@@ -6,7 +6,9 @@
 // or with the part's own name in kebab case (`MediaToolbarButton`,
 // `media-toolbar-button`), or it is a headless package's slot the part renders on purpose
 // (`code-copy`, `toc-list`). A component that renders no element of its own (a provider, or a set
-// of separate popups) is listed below with why.
+// of separate popups) is listed below with why. A component's classes use Tailwind's scale, as
+// shadcn/ui's own files do: a utility with a pixel value (`gap-[6px]`) fails outside the blocks,
+// which carry a product's measured look. Breakpoints and container queries (`max-[479px]:`) may.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -93,6 +95,12 @@ for (const file of files) {
     const family = items.has(item.replace(/-[a-z]+$/, "")) ? item.replace(/-[a-z]+$/, "") : item;
     if (slot === item || slot.startsWith(`${family}-`) || owner || packageSlots.has(slot)) continue;
     problems.push(`${file}: data-slot="${slot}" isn't named for its item (${item}-…) or its part`);
+  }
+  if (short.startsWith("blocks/")) continue;
+  for (const m of text.matchAll(/(?<![\w-])[\w:[\]=&>*@-]*-\[-?\d+(?:\.\d+)?px\](?!:)/g)) {
+    if (/^(@|max-\[|min-\[)/.test(m[0])) continue;
+    const line = text.slice(0, m.index).split("\n").length;
+    problems.push(`${file}:${line}: \`${m[0]}\` is a pixel value; use Tailwind's scale (6px is \`1.5\`) or an --editor-* token`);
   }
 }
 for (const key of Object.keys(NO_ELEMENT))

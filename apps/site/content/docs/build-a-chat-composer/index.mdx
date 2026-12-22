@@ -18,13 +18,13 @@ A message box for team chat. Enter sends, Shift+Enter starts a new line, and ↑
 
 <TabPanel label="CLI">
 
-<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/formatting-toolbar @editor/mention-menu @editor/autocomplete-menu @editor/emoji-picker @editor/link-dialog @editor/editor-icons @editor/sample-data @editor/style-portal" />
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/formatting-toolbar @editor/mention-menu @editor/autocomplete-menu @editor/emoji-picker @editor/link-dialog @editor/editor-icons @editor/sample-data" />
 
 </TabPanel>
 
 <TabPanel label="Manual">
 
-<RegistryInstall items="message-composer,message,formatting-toolbar,mention-menu,autocomplete-menu,emoji-picker,link-dialog,editor-icons,sample-data,style-portal" />
+<RegistryInstall items="message-composer,message,formatting-toolbar,mention-menu,autocomplete-menu,emoji-picker,link-dialog,editor-icons,sample-data" />
 
 Then copy the code above into `components/chat-composer.tsx`.
 
@@ -36,7 +36,7 @@ Or install the finished composer, with drafts, scheduling and its own `/` list:
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). The finished composer's look is `slack.css`, scoped to `.style-slack`. Without it, the components use the neutral look in your shadcn/ui theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The code above uses the neutral look, in your shadcn/ui theme. The finished composer brings its own look, `slack.css`, scoped to `.style-slack`.
 
 ## What's in it
 

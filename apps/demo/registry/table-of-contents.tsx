@@ -48,7 +48,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
           ))}
         </div>
       ) : (
-        <p data-slot="toc-empty" className="m-0 px-0.5 py-[3px]">
+        <p data-slot="toc-empty" className="m-0 px-0.5 py-0.75">
           {say("Add headings to create a table of contents.")}
         </p>
       )}

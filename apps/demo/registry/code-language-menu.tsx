@@ -154,7 +154,7 @@ export function CodeLanguageMenu({
             aria-label={say("Languages")}
             {...props}
             className={cn(
-              "data-[side=bottom]:mt-[4px] data-[side=top]:mb-[4px]",
+              "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
               "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
               "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
               menuMotion,
@@ -166,7 +166,7 @@ export function CodeLanguageMenu({
               aria-label={say("Search languages")}
               placeholder={say("Search for a language…")}
               data-slot="code-language-menu-search"
-              className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground focus:[box-shadow:none]"
+              className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground"
             />
             <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-muted-foreground empty:hidden">
               {say("No languages")}

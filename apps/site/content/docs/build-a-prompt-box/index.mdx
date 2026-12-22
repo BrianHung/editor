@@ -18,13 +18,13 @@ A box for prompting a model or an agent. Enter sends, Stop ends the reply, and t
 
 <TabPanel label="CLI">
 
-<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/autocomplete-menu @editor/editor-menu @editor/editor-icons @editor/guess-language @editor/sample-data @editor/style-portal" />
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/autocomplete-menu @editor/editor-menu @editor/editor-icons @editor/guess-language @editor/sample-data" />
 
 </TabPanel>
 
 <TabPanel label="Manual">
 
-<RegistryInstall items="message-composer,message,autocomplete-menu,editor-menu,editor-icons,guess-language,sample-data,style-portal" />
+<RegistryInstall items="message-composer,message,autocomplete-menu,editor-menu,editor-icons,guess-language,sample-data" />
 
 Then copy the code above into `components/prompt-box.tsx`.
 
@@ -38,7 +38,7 @@ Or install a finished prompt box, with voice buttons and `@` menus, in either la
 
 <PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). The finished boxes' looks are `claude.css`, scoped to `.style-claude`, and `chatgpt.css`. Without them, the components use the neutral look in your shadcn/ui theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The code above uses the neutral look, in your shadcn/ui theme. The finished boxes bring their own looks: `claude.css`, scoped to `.style-claude`, and `chatgpt.css`.
 
 ## What's in it
 

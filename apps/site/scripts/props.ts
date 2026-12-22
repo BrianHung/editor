@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { DOC_FOR_ITEM } from "../src/docs/items.ts";
+import { phraseRows } from "./phrases.ts";
 import { cssVariables, tokenTables } from "./tokens.ts";
 
 /**
@@ -429,7 +430,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const tokens = `/** The design tokens by family, from tokens.css (scripts/tokens.ts). */\nexport const tokenTables: Record<string, string[][]> = ${JSON.stringify(tokenTables(), null, 2)};
 
 /** The CSS variables each page's parts read, by page and part (scripts/tokens.ts). */
-export const cssVariables: Record<string, Record<string, string[][]>> = ${JSON.stringify(cssVariables(DOC_FOR_ITEM), null, 2)};`;
+export const cssVariables: Record<string, Record<string, string[][]>> = ${JSON.stringify(cssVariables(DOC_FOR_ITEM), null, 2)};
+
+/** Every phrase the packages and components translate, and where each is from (scripts/phrases.ts). */
+export const phraseRows: string[][] = ${JSON.stringify(phraseRows(), null, 2)};`;
   writeFileSync(
     join(site, "src/docs/props.ts"),
     `// Written by scripts/props.ts from the types' doc comments; change those, not this file.\nimport type { PropRow } from "@brianhung/docs-ui";\n\n${body}\n\n${tokens}\n`,

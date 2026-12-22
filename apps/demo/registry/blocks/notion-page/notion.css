@@ -4895,3 +4895,11 @@
 .style-notion [data-slot="color-menu-swatch"][data-tint="red"] {
   box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-red);
 }
+/* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
+@layer utilities {
+  @scope (.style-notion) {
+    *[data-slot="page-outline-link"] {
+      font-size: 13px;
+    }
+  }
+}

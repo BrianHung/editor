@@ -1100,3 +1100,13 @@ names that tests reach now sit in a feature's entry, marked `@internal`: `clipbo
   call `useLayoutEffect` anywhere in it, and `code-block.ts` and `table-of-contents.ts` may probe
   attributes by name. Scoping an exemption to one function would keep the rule as tight as before.
 - **Mermaid's download timer** revokes the object URL a second after the click, and nothing owns it.
+
+### shadcn round 5: neutral guides, a look by id, the selection from the theme
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| registry (`style-portal`) | `StylePortal({ style, palette })`, the demos passing product names | `StylePortal({ look, palette })`: any id a stylesheet of the app's scopes (`.style-<look>`, `[data-style=<look>]`); each recipe block passes its own | The item names no product, and `look` is the glossary's word; `style` read as React's `style` prop. Product ids live only in the recipes and the Gallery. |
+| react (tokens) | `--editor-selected`: `color-mix(in srgb, AccentColor 16%, transparent)`; the drop line and drop cursor `AccentColor` at 45% | `--editor-selected`: `--primary`'s hue at 16%, blue where `--primary` is gray (chroma under 0.03, as the Neutral, Stone and Zinc bases); the drop line and cursor read it at three times its alpha | The selection follows the app's theme, and one token sets both. `AccentColor` was the system's, not the theme's. |
+| autocomplete | the empty query's hint (`placeholder`) shown wherever the query is empty, in English | shown only while nothing but whitespace follows it in the block, and translated by `phrases` | `/` typed before text showed "Type to search" glued to it. |
+| docs | four guides wrapped in product looks (`StylePortal`, `style-notion`, measured `[Npx]` values) | the neutral default, which works when copied into a stock shadcn/ui app; the recipes stay second | Product names appear only in the Gallery and the recipes (`docs/style-guide.md`). |
+| registry (classes) | 92 arbitrary pixel values outside the recipes' blocks, and hooks that set nothing | Tailwind's scale; `check-registry-parts` fails a pixel value outside `registry/blocks/` | The classes read as written for shadcn/ui, not measured. |

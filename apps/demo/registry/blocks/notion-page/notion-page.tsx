@@ -114,7 +114,7 @@ export function NotionPage({ className, ...props }: Omit<ComponentProps<"div">, 
   const [crumbSlot, setCrumbSlot] = useState<HTMLSpanElement | null>(null);
   const [moved, moveTo] = useMoveTo();
   return (
-    <StylePortal style="notion" palette={notionPalette}>
+    <StylePortal look="notion" palette={notionPalette}>
       <EditorTooltipProvider side="bottom" delay={330}>
         <div
           data-slot="notion-page"

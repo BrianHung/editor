@@ -143,7 +143,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           initialFocus={false}
           finalFocus={false}
           className={cn(
-            "cn-link-popover-editor-popover-content data-[side=bottom]:mt-[6px] data-[side=top]:mb-[6px]",
+            "cn-link-popover-editor-popover-content data-[side=bottom]:mt-1.5 data-[side=top]:mb-1.5",
             "cn-link-popover-editor-popover-content-popover-width flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
             "cn-link-popover-editor-popover-content-menu-radius rounded-lg border border-border bg-popover p-1 text-popover-foreground text-sm shadow-md ring-0",
             "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
@@ -222,15 +222,15 @@ function SuggestionRow({
       onMouseMove={onHighlight}
       onClick={onPick}
       data-slot="link-popover-suggestion"
-      className="flex min-h-7 cursor-default items-center gap-[9px] rounded-md py-1 pr-2 pl-[9px] data-highlighted:bg-accent"
+      className="flex min-h-7 cursor-default items-center gap-2.25 rounded-md py-1 pr-2 pl-2.25 data-highlighted:bg-accent"
     >
-      <span aria-hidden className="cn-link-popover-suggestion-row flex size-[18px] flex-none items-center justify-center text-muted-foreground">
+      <span aria-hidden className="cn-link-popover-suggestion-row flex size-4.5 flex-none items-center justify-center text-muted-foreground">
         {"web" in s ? <EditorIcons.open className="size-(--editor-icon-size)" /> : (s.icon ?? <EditorIcons.page className="size-(--editor-icon-size)" />)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[14px] leading-5">{s.title}</span>
+        <span className="truncate text-sm">{s.title}</span>
         {s.description && (
-          <span className="cn-link-popover-suggestion-row-menu-muted truncate text-[12px] text-muted-foreground leading-[17px]">{s.description}</span>
+          <span className="cn-link-popover-suggestion-row-menu-muted truncate text-xs text-muted-foreground leading-4.25">{s.description}</span>
         )}
       </span>
     </div>
@@ -304,7 +304,7 @@ function EditWithSuggestions({
           {!query && (
             <div
               aria-hidden
-              className="cn-link-popover-edit-with-suggestions-label-color mx-2 mt-1.5 mb-2 font-medium text-[12px] leading-[1.2] text-muted-foreground"
+              className="cn-link-popover-edit-with-suggestions-label-color mx-2 mt-1.5 mb-2 font-medium text-xs leading-[1.2] text-muted-foreground"
             >
               {label}
             </div>

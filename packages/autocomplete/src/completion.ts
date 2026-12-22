@@ -65,7 +65,7 @@ export interface CompletionResult<C extends Completion = Completion> {
   validFor?: RegExp | ((query: string, from: number, to: number, state: EditorState) => boolean) | undefined;
   /** False when the source has already filtered and ordered its options for the query (a server search). */
   filter?: boolean | undefined;
-  /** Shown in the query's place while it is empty: "Type to search". */
+  /** Shown in the query's place while it is empty and nothing follows it: "Type to search", a phrase. */
   placeholder?: string | undefined;
   /**
    * Keep the list open when nothing matches the query, for a "No results" row; Enter and Tab then

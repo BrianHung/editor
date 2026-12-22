@@ -2653,3 +2653,21 @@
     }
   }
 }
+/* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
+@layer utilities {
+  @scope (.style-slack) {
+    *[data-slot="autocomplete-row-enter-hint"] {
+      font-size: 13px;
+      line-height: 21px;
+      border-radius: 4px;
+    }
+    *.cn-link-dialog-field,
+    *.cn-link-dialog,
+    *[data-slot="link-dialog-field"] {
+      font-size: 15px;
+    }
+    *[data-slot="link-dialog-header"] > h2 {
+      font-size: 22px;
+    }
+  }
+}

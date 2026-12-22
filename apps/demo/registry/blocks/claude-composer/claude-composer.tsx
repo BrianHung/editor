@@ -265,7 +265,7 @@ export function ClaudeComposer({ placeholder, onSend, streaming, onStop, docked,
 /** The look, and the width the box and the row under it lay out by. */
 function Scope({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <StylePortal style="claude">
+    <StylePortal look="claude">
       <EditorTooltipProvider delay={300}>
         <div
           data-slot="claude-composer"

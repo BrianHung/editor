@@ -18,10 +18,9 @@ interface Draft {
 }
 
 /** A field over your `Input`. */
-const field =
-  "cn-link-dialog-field h-9 rounded-md border-border bg-transparent px-3 py-0 text-[15px] text-foreground focus-visible:ring-0 md:text-[15px] dark:bg-transparent";
+const field = "cn-link-dialog-field h-9 rounded-md border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent";
 /** Cancel and Save over your `Button`. */
-const button = "cn-link-dialog h-9 gap-0 rounded-md px-3 font-bold text-[15px] disabled:opacity-40";
+const button = "cn-link-dialog h-9 gap-0 rounded-md px-3 font-bold disabled:opacity-40";
 const cancel = cn(
   button,
   "cn-link-dialog-cancel border-border bg-transparent hover:bg-transparent dark:border-border dark:bg-transparent dark:hover:bg-transparent",
@@ -32,7 +31,7 @@ const save = cn(button, "border-0");
 function LinkField({ label, ...props }: ComponentProps<typeof Input> & { label: string }) {
   const id = useId();
   return (
-    <label htmlFor={id} data-slot="link-dialog-field" className="flex flex-col gap-2 font-bold text-[15px]">
+    <label htmlFor={id} data-slot="link-dialog-field" className="flex flex-col gap-2 font-bold text-sm">
       {label}
       <Input id={id} className={field} {...props} />
     </label>
@@ -92,7 +91,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
           {...props}
         >
           <div data-slot="link-dialog-header" className="mb-5 flex items-center justify-between gap-3">
-            <DialogPrimitive.Title className="font-bold text-[22px] leading-7">{say("Add link")}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="font-bold text-xl leading-7">{say("Add link")}</DialogPrimitive.Title>
             <DialogPrimitive.Close
               render={<Button variant="ghost" />}
               aria-label={say("Close")}

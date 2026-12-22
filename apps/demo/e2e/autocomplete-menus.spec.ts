@@ -54,6 +54,18 @@ test("a / pick and the block menu log nothing", { tag: "@landing" }, async ({ pa
   expect(logged).toEqual([]);
 });
 
+test("/ before text opens the menu without a hint", { tag: "@landing" }, async ({ page }) => {
+  await page.goto("/examples/page-editor/");
+  const line = page.getByLabel("Page text").first().locator(":scope > p").first();
+  const before = (await line.textContent()) ?? "";
+  await line.click({ position: { x: 1, y: 4 } });
+  await page.keyboard.press("Home");
+  await page.keyboard.type("/");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
+  await expect(line.locator(".autocomplete-placeholder")).toHaveCount(0);
+  await expect(line).toHaveText(`/${before}`);
+});
+
 test("page / menu: Suggested, then Basic blocks with Markdown", async ({ page }) => {
   // Notion's / menu: Suggested, then Basic blocks in Notion's order, each with its Markdown
   await atEnd(page, "Notion");

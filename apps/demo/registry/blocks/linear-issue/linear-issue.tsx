@@ -93,7 +93,7 @@ const COMMENTS: Comment[] = [
  */
 export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
-    <StylePortal style="linear" palette={palette}>
+    <StylePortal look="linear" palette={palette}>
       <EditorTooltipProvider delay={450}>
         <div
           data-slot="linear-issue"

@@ -32,7 +32,17 @@ A token is one of the editor's own CSS variables, `--editor-*`, for what shadcn 
 }
 ```
 
-The [reference](#reference) lists every token's fallback, such as `--editor-selected`, `--primary` at 12%. With Tailwind CSS, `theme.css` adds utilities such as `font-editor`.
+The [reference](#reference) lists every token and its default. With Tailwind CSS, `theme.css` adds utilities such as `font-editor`.
+
+## Selection color
+
+`--editor-selected` tints what is selected whole: blocks, an image, an equation. The line that shows where a drag drops is the same color at three times its alpha. By default it takes `--primary`'s hue, and blue where `--primary` is gray, as under the Neutral base. Set it for another color:
+
+```css
+:root {
+  --editor-selected: oklch(0.62 0.17 255 / 16%);
+}
+```
 
 ## Dark mode
 

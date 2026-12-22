@@ -76,8 +76,7 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
         role="presentation"
         className={cn(
           placed,
-          part === "add" &&
-            (axis === "row" ? "cn-table-controls-editor-popover-content pt-[4px]" : "cn-table-controls-editor-popover-content-add-offset pl-[4px]"),
+          part === "add" && (axis === "row" ? "cn-table-controls-editor-popover-content pt-1" : "cn-table-controls-editor-popover-content-add-offset pl-1"),
         )}
       >
         {children}
@@ -169,7 +168,7 @@ export function TableControls() {
               </>
             }
           >
-            <Parts.Add axis="row" className={`${add} h-[16px] w-(--anchor-width) cursor-row-resize cn-table-controls-add-add-size`}>
+            <Parts.Add axis="row" className={`${add} h-4 w-(--anchor-width) cursor-row-resize cn-table-controls-add-add-size`}>
               <EditorIcons.plus className="size-(--editor-icon-size-sm)" />
             </Parts.Add>
           </EditorTooltip>
@@ -185,7 +184,7 @@ export function TableControls() {
               </>
             }
           >
-            <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-[16px] cursor-col-resize cn-table-controls-add-2`}>
+            <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-4 cursor-col-resize cn-table-controls-add-2`}>
               <EditorIcons.plus className="size-(--editor-icon-size-sm)" />
             </Parts.Add>
           </EditorTooltip>

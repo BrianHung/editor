@@ -77,6 +77,7 @@ const rules: MarkdownRules = {
             `### ${family[0]?.toUpperCase()}${family.slice(1)}\n\n${markdownTable(["Token", "Default (light / dark)", "What it styles"], rows)}`,
         )
         .join("\n\n"),
+    PhraseTable: () => markdownTable(["Phrase", "From"], api.phraseRows),
     PartsData: ({ parts = "" }) =>
       partsData(parts)
         .map(([part, rows]) => `\`${part}\`:\n\n${markdownTable(["Attribute", "Description"], rows)}`)

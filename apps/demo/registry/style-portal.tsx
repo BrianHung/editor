@@ -7,8 +7,11 @@ import { PaletteStyle } from "@/components/ui/color-palette";
 export const lightDark = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
 
 export interface StylePortalProps {
-  /** The look, as its stylesheet scopes it: `.style-<style>` and `[data-style=<style>]`. */
-  style: string;
+  /**
+   * The id of a look your app has, as its stylesheet scopes it: `.style-<look>` and
+   * `[data-style=<look>]`. A registry block passes the id its own stylesheet uses.
+   */
+  look: string;
   /** Its colors for text and backgrounds, for the text and the color menus both. */
   palette?: Palette | undefined;
   children: ReactNode;
@@ -19,19 +22,19 @@ export interface StylePortalProps {
  * class, so its menus get the look's tokens without the box around the editor clipping them. Put
  * the same class on an ancestor of the editor for the text.
  */
-export function StylePortal({ style, palette, children }: StylePortalProps) {
+export function StylePortal({ look, palette, children }: StylePortalProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const el = document.createElement("div");
-    el.className = `style-${style}`;
-    el.dataset.style = style;
+    el.className = `style-${look}`;
+    el.dataset.style = look;
     document.body.append(el);
     setContainer(el);
     return () => el.remove();
-  }, [style]);
+  }, [look]);
   return (
     <PortalContainerProvider container={container}>
-      {palette && <PaletteStyle palette={palette} selector={`.style-${style}`} />}
+      {palette && <PaletteStyle palette={palette} selector={`.style-${look}`} />}
       {children}
     </PortalContainerProvider>
   );

@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/formatting-toolbar";
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { applyMention, MentionMenu } from "@/components/ui/mention-menu";
-import { StylePortal } from "@/components/ui/style-portal";
 
 // What a message holds, in the box and once sent: `*bold*` and `_italic_` as chat apps write them,
 // and `#channel` mentions beside `@person`.
@@ -118,13 +117,13 @@ function Box({ sent, onSend }: { sent: readonly SentMessage[]; onSend: (message:
       }}
       upload={blobUpload}
     >
-      <MessageComposer.Content className="min-h-[38.5px] py-2" />
+      <MessageComposer.Content />
       <MessageComposer.Attachments className="mx-2" />
       <MessageComposer.Footer className="p-1.5">
         <MessageComposer.Start>
           <MessageComposer.Attach aria-label="Attach" />
           <EmojiPickerButton aria-label="Emoji" className={toolbarButton}>
-            <EditorIcons.emoji className="size-[18px]" />
+            <EditorIcons.emoji className="size-(--editor-icon-size-lg)" />
           </EmojiPickerButton>
           <Formatting />
         </MessageComposer.Start>
@@ -144,16 +143,14 @@ function Box({ sent, onSend }: { sent: readonly SentMessage[]; onSend: (message:
 export function ChatComposerDemo() {
   const [sent, setSent] = useState<readonly SentMessage[]>([]);
   return (
-    <StylePortal style="slack">
-      <div data-style="slack" className="style-slack flex w-full max-w-xl flex-col gap-3">
-        {sent.map((m, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-          <Message key={i} extension={VIEW} content={m.doc} />
-        ))}
-        <Editor.Root extension={extension}>
-          <Box sent={sent} onSend={(m, replacesLast) => setSent((all) => [...(replacesLast ? all.slice(0, -1) : all), m])} />
-        </Editor.Root>
-      </div>
-    </StylePortal>
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      {sent.map((m, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
+        <Message key={i} extension={VIEW} content={m.doc} />
+      ))}
+      <Editor.Root extension={extension}>
+        <Box sent={sent} onSend={(m, replacesLast) => setSent((all) => [...(replacesLast ? all.slice(0, -1) : all), m])} />
+      </Editor.Root>
+    </div>
   );
 }
