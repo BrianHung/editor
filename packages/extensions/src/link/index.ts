@@ -1,19 +1,145 @@
-import { attrsReader, type Command, inputRule, markSpecs, plugins, union, ViewPlugin, type Extension } from "@editor-components/core";
+import {
+  attrsReader,
+  type Command,
+  inputRule,
+  markSpecs,
+  plugins,
+  union,
+  ViewPlugin,
+  type Extension,
+  Effect,
+  Facet,
+  facetValue,
+  mode,
+  Prec,
+} from "@editor-components/core";
 import { type AttributeSpec, type MarkType, type Node, Fragment, type Mark, Slice, type MarkSpec } from "prosemirror-model";
-import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
-import { canMark } from "../utils/schema";
-import { isSafeURL } from "./url";
-import { isDOMElement, isInCode, sameFor } from "@editor-components/core/internal";
+import { type EditorState, Plugin, type PluginView, PluginKey, TextSelection } from "prosemirror-state";
+import { canMark, withTyped, markType, canMarkAt } from "../utils/schema";
+import { isDOMElement, isInCode, sameFor, changedMapping, skipHistory } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorView } from "prosemirror-view";
-import { withTyped } from "../utils/rules";
-import { markType } from "../utils/schema";
 import { type MarkSerializerSpec, markdownRules } from "@editor-components/markdown/rules";
 import { inAutolink } from "../utils/markdown";
-import { pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { history } from "@editor-components/extensions/history";
 
-export type { SafeURLOptions } from "./url";
-export type { PasteLinkChoice, PastedLink } from "./paste";
+/** Which URLs `isSafeURL` lets through. */
+export interface SafeURLOptions {
+  /** The schemes a URL may have, lower case and without the colon. Default `["http", "https", "mailto", "tel"]`. */
+  schemes?: readonly string[] | undefined;
+  /**
+   * The `data:` URLs it may be, by media type: prefixes (`["image/"]`), or a test of the type. By
+   * default none: a `data:` URL can hold a page or a script.
+   */
+  data?: readonly string[] | ((type: string) => boolean) | undefined;
+  /** Whether a URL without a scheme (`/docs`, `#top`, `a.png`) may be. Default true. */
+  relative?: boolean | undefined;
+}
+
+const LINK_SCHEMES = ["http", "https", "mailto", "tel"];
+
+function isSafeURL(url: string, { schemes = LINK_SCHEMES, data, relative = true }: SafeURLOptions = {}): boolean {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.
+  const read = url.replace(/[\u0000- \u007f]/g, "");
+  if (!read) return false;
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(read)?.[1]?.toLowerCase();
+  if (scheme === undefined) return relative;
+  if (scheme !== "data") return schemes.includes(scheme);
+  const type = /^data:([^;,]*)/i.exec(read)?.[1]?.toLowerCase() ?? "";
+  return typeof data === "function" ? data(type) : !!data?.some((prefix) => type.startsWith(prefix));
+}
+
+/** A link just pasted as a link, still as it went in: where its text is, and where it goes. */
+export interface PastedLink {
+  from: number;
+  to: number;
+  url: string;
+}
+
+/**
+ * Something a pasted link can become, for the paste menu: a mention of the page, a bookmark, an
+ * embed. `command` turns the link into it, and without `dispatch` says whether it can (a bookmark
+ * needs the link alone on its line).
+ */
+export interface PasteLinkChoice {
+  /** What it is, as the menu names it: `"mention"`, `"bookmark"`, `"embed"`, or a kind of your own. */
+  kind: string;
+  command: (link: PastedLink) => Command;
+}
+
+const key = new PluginKey<PastedLink | null>("pasted-link");
+const pasted = Effect.define<PastedLink>({ name: "pasted" });
+
+/** Whether the text is one web address and nothing else. */
+const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
+
+/**
+ * Keeps the link just pasted over no selection, until anything else here changes the text or the
+ * selection. Another peer's edit moves it, as long as it leaves the link whole. A paste a plugin
+ * before it took (an image's address, an embed put in at once) never comes here.
+ */
+const pastedLinks = new Plugin<PastedLink | null>({
+  key,
+  state: {
+    init: () => null,
+    apply(tr, link, _old, state) {
+      const set = Effect.valuesOf(tr, pasted).at(-1);
+      if (set) return set;
+      if (!link || !(tr.docChanged || tr.selectionSet)) return link;
+      if (!isRemoteTransaction(tr, state)) return null;
+      const mapping = changedMapping(tr);
+      const from = mapping.mapResult(link.from, 1);
+      const to = mapping.mapResult(link.to, -1);
+      return from.deletedAcross || to.deletedAcross || to.pos - from.pos !== link.to - link.from ? null : { ...link, from: from.pos, to: to.pos };
+    },
+  },
+  props: {
+    handlePaste(view, event) {
+      const url = event.clipboardData?.getData("text/plain").trim() ?? "";
+      const { state } = view;
+      const { selection, schema } = state;
+      const type = schema.marks.link;
+      const { $from } = selection;
+      if (!type || !selection.empty || !mode.isEditable(state) || !isLoneURL(url) || isInCode($from)) return false;
+      if (!canMarkAt($from, state.storedMarks ?? $from.marks(), type)) return false;
+      const { from } = selection;
+      const link: PastedLink = { from, to: from + url.length, url };
+      const tr = state.tr.insertText(url, from).addMark(link.from, link.to, type.create({ href: url }));
+      tr.setSelection(TextSelection.create(tr.doc, link.to)).setMeta("uiEvent", "paste").scrollIntoView();
+      view.dispatch(Effect.add(tr, pasted.of(link)));
+      return true;
+    },
+  },
+});
+
+const pasteLinkChoice = Facet.define<PasteLinkChoice>({
+  name: "pasteLinkChoice",
+  // After every other paste handler: an image's address, or an embed put in at once, goes first.
+  enables: Prec.low(plugins.of(pastedLinks)),
+});
+
+const pastedLinkOf = (state: EditorState): PastedLink | null => key.getState(state) ?? null;
+
+function pasteLinkChoicesOf(state: EditorState): string[] {
+  const link = pastedLinkOf(state);
+  if (!link) return [];
+  const kinds = facetValue(state, pasteLinkChoice).flatMap(({ kind, command }) => (command(link)(state) ? [kind] : []));
+  return kinds.length ? [...new Set([...kinds, "link"])] : [];
+}
+
+const pasteLinkAs =
+  (kind: string, link?: PastedLink): Command =>
+  (state, dispatch) => {
+    const target = link ?? pastedLinkOf(state);
+    if (!target) return false;
+    if (kind === "link") {
+      dispatch?.(skipHistory(state.tr.setSelection(TextSelection.create(state.doc, target.to))));
+      return true;
+    }
+    const choice = facetValue(state, pasteLinkChoice).find((c) => c.kind === kind);
+    return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(history.isolate(tr))));
+  };
 
 function normalizeHref(input: string): string | null {
   const text = input.trim();

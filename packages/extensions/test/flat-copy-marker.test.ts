@@ -2,7 +2,7 @@ import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { setup, tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { COPIED_FROM } from "../src/clipboard/copy";
+import { COPIED_FROM } from "../src/clipboard";
 
 // `portable` marks the first element as copied from here, then `flatItemsAsLists` replaces that
 // element (a flat list's item) with a new <ul>/<ol> that doesn't carry the mark. The paste then runs

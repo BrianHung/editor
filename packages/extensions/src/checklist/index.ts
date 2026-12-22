@@ -6,7 +6,7 @@ import { bulletAt } from "../utils/markdown";
 import { isDOMElement } from "@editor-components/core/internal";
 import { splitBlockAs } from "prosemirror-commands";
 import { Plugin } from "prosemirror-state";
-import { textblockRule } from "../utils/rules";
+import { textblockRule, nodeType } from "../utils/schema";
 import {
   checkboxAttrs,
   checkboxImageRule,
@@ -20,8 +20,7 @@ import {
   checklistAttrs,
   checklistAttrsOf,
 } from "../utils/task";
-import { nodeType } from "../utils/schema";
-import { listTypes } from "../utils/list-types";
+import { listTypes } from "../utils/list";
 
 const setChecklist: Command = setBlockTypeKeepingAttrs("checklist_item");
 

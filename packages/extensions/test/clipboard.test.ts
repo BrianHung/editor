@@ -16,7 +16,7 @@ import { bold } from "../src/bold";
 import { callout } from "../src/callout";
 import { checklist } from "../src/checklist";
 import { clickBelow } from "../src/click-below";
-import { clipboard } from "../src/clipboard";
+import { clipboard, clipboardText, normalizePastedHTML } from "../src/clipboard";
 import { code } from "../src/code";
 import { compositionSpan } from "../src/composition-span";
 import { doc } from "../src/doc";
@@ -39,10 +39,7 @@ import { collapsibleHeading } from "../src/toggle-heading";
 import { collapsibleList } from "../src/toggle-list";
 import { underline } from "../src/underline";
 import { flatList } from "../src/flat-list";
-import { clipboardText } from "../src/clipboard/copy";
-import { blockJSON } from "../src/clipboard/block-json";
-import { blockJSONToHTML } from "../src/clipboard/block-json/reader";
-import { normalizePastedHTML } from "../src/clipboard/paste";
+import { blockJSON, blockJSONToHTML } from "../src/clipboard/block-json";
 import { color, type Palette } from "../src/color";
 
 /** Notion's palette, as the demo has it: the colors pasted ones are matched to. */

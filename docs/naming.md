@@ -636,7 +636,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineFlatList` | `flatList()` | packages/extensions/src/flat-list/index.ts |  |
 | `defineFlatListMarkdown` | folded into `flatList()` | packages/extensions/src/markdown/flat-list.ts |  |
 | `defineFocusMode` | `focusMode()` | packages/extensions/src/focus-mode/index.ts |  |
-| `defineFolding` | `folding()` | packages/extensions/src/toggle-list/fold-plugin.ts |  |
+| `defineFolding` | `folding()` | packages/extensions/src/toggle-list/fold.ts |  |
 | `defineGapCursor` | `gapCursor()` | packages/extensions/src/gap-cursor/index.ts | Wraps prosemirror-gapcursor (R20) |
 | `defineHardBreak` | `hardBreak()` | packages/extensions/src/hard-break/index.ts |  |
 | `defineHardBreakMarkdown` | folded into `hardBreak()` | packages/extensions/src/markdown/hard-break.ts |  |
@@ -686,7 +686,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineNodeComponents` | `nodeComponents.of({...})` | packages/react/src/components.tsx | R12: plural, keyed by name |
 | `defineNodeViews` | `nodeViews.of({...})` | packages/core/src/builtins.ts | R12: plural, keyed by name |
 | `defineNodes` | `nodeSpecs.of({...})` | packages/core/src/builtins.ts | R12, R13 |
-| `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/reader.ts | Named for the format it reads (R17) |
+| `defineNotionPaste` | `blockJSON`, a reader for `clipboard.sourceReaders` | packages/extensions/src/clipboard/block-json/index.ts | Named for the format it reads (R17) |
 | `definePage` | `pageSetup()`, named for `basicSetup()` and apart from `@editor-components/page` | apps/demo/registry/page-extensions.ts |  |
 | `definePageAttrs` | `pageAttrs()` | packages/page/src/index.ts |  |
 | `definePageMarkdown` | folded into `pageAttrs()` and `pageTitle()` | packages/page/src/markdown/index.ts |  |

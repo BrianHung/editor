@@ -1,7 +1,6 @@
 import type { MarkSpec } from "prosemirror-model";
 import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
-import { delimiterRules } from "../utils/rules";
-import { markType } from "../utils/schema";
+import { delimiterRules, markType } from "../utils/schema";
 import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
 

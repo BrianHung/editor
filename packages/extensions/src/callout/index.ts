@@ -2,7 +2,7 @@ import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeSp
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
 import { sameFor } from "@editor-components/core/internal";
 import { blockType, turnInto } from "../block-types";
-import { liftAtLineStart } from "../utils/lift";
+import { liftAtLineStart } from "../utils/schema";
 import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 /** Wrap the selected blocks in a callout, or lift them out of the one they are in. */

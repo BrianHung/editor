@@ -2,8 +2,7 @@ import type { AttributeSpec, NodeSpec } from "prosemirror-model";
 import { attrsReader, type Command, type Extension, toggleBlockType, inputRule, isActive, keymap, nodeSpecs, union } from "@editor-components/core";
 import { sameFor } from "@editor-components/core/internal";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
-import { textblockRule } from "../utils/rules";
-import { nodeType } from "../utils/schema";
+import { textblockRule, nodeType } from "../utils/schema";
 import { markdownRules } from "@editor-components/markdown/rules";
 
 const headingAttrs = { level: { default: 1, validate: "number" } } as const satisfies Record<string, AttributeSpec>;
