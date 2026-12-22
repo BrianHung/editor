@@ -66,7 +66,7 @@ const measure = (page: Page) =>
     };
   });
 
-test("content.css's new tokens default to what it drew before", async ({ page }) => {
+test("content.css's new tokens default to what it drew before", { tag: "@landing" }, async ({ page }) => {
   await blocks(page);
   expect(await measure(page)).toEqual({
     // 1.5px, which Chrome computes as a whole pixel; the colors are the page's shadcn --foreground and --border.
@@ -80,7 +80,8 @@ test("content.css's new tokens default to what it drew before", async ({ page })
     wraps: false,
     whiteSpace: "pre",
     link: "3px auto 1",
-    divider: "oklch(0.922 0 0) 12px",
+    // 0.5rem since the default look took Notion's tighter dividers.
+    divider: "oklch(0.922 0 0) 8px",
     code: "1.36px 4.08px 3.4px",
     // The page's tab size: Tailwind's preflight sets 4.
     pre: "16px 4",
