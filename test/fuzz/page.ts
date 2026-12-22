@@ -16,13 +16,13 @@ import { history } from "@editor-components/extensions/history";
 import type { EditorView } from "prosemirror-view";
 import { AllSelection, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { CellSelection, mergeCells, splitCell, TableMap } from "prosemirror-tables";
-import { page } from "@/components/page-editor";
+import { pageSetup } from "@/components/page-editor";
 import { type Action, numbers, pick, random } from "./kit";
 
 /** The Notion demo's page: flat lists, Tab nesting, a title, comments; with suggestions and modes, and a compartment to swap. */
 export const extras = Compartment.define("fuzz-extras");
 export const pageExtension = union(
-  page({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", lists: "flat", blockKeys: { tabNests: true } }),
+  pageSetup({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", lists: "flat", blockKeys: { tabNests: true } }),
   comments(),
   suggestions(),
   mode(),
