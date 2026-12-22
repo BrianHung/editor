@@ -82,6 +82,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 `EditorTooltipProvider` is your `TooltipProvider`, plus the side its hints show on. Notion's page waits 330 ms and shows them below:
 
 ```tsx
+import { PageEditor } from "@/components/page-editor";
 import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 
 <EditorTooltipProvider delay={330} side="bottom">
