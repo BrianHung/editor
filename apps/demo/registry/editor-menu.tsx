@@ -98,10 +98,10 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
   };
 
 /**
- * Kept on screen: flipped to the other side, slid along its row, and with room on neither side
- * (a submenu on a phone), dropped under it.
+ * Beside its trigger, kept on screen: flipped to the other side, slid along its row, and with room on
+ * neither side (a phone), dropped below or above it.
  */
-const AVOID_COLLISIONS = { side: "flip", align: "shift", fallbackAxisSide: "end" } as const;
+const besideFallback = { side: "flip", align: "shift", fallbackAxisSide: "end" } as const;
 
 /**
  * A submenu's first row level with the row that opened it (its last with an `end` one): the popup is
@@ -117,7 +117,7 @@ function EditorMenuContent({
   sideOffset = 4,
   align = "start",
   alignOffset = 0,
-  collisionAvoidance = AVOID_COLLISIONS,
+  collisionAvoidance,
   collisionBoundary,
   collisionPadding = 8,
   sticky,
@@ -140,7 +140,9 @@ function EditorMenuContent({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
-        collisionAvoidance={collisionAvoidance}
+        // Beside its trigger, it drops below or above where neither side has room (a phone), as a
+        // submenu does; Base UI keeps a menu that opens below or above on that axis, scrolled to fit.
+        collisionAvoidance={collisionAvoidance ?? (side === "top" || side === "bottom" ? undefined : besideFallback)}
         collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
         sticky={sticky}

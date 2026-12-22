@@ -35,9 +35,10 @@ test("F6 moves focus between text and the find bar", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
-  // Closed, F6 is not the find bar's.
+  // Closed, F6 is not the find bar's: the browser's own, which in Firefox takes focus out of the text.
   await page.keyboard.press("F6");
   await expect(page.getByRole("search", { name: "Find" })).toHaveCount(0);
+  await text.locator(":scope > p").last().click();
 
   await page.keyboard.press("ControlOrMeta+f");
   await page.keyboard.type("the");
@@ -66,7 +67,9 @@ test("the page find bar sits clear of matches it reveals", async ({ page }) => {
   await page.keyboard.press("End");
   for (let i = 0; i <= 30; i++) {
     await page.keyboard.press("Enter");
-    await page.keyboard.insertText(i % 15 ? `line ${i}` : `kiwi ${i}`);
+    // Typed: Playwright's Firefox inserts text as a composition whose DOM change it reports to the
+    // page only after the composition ends, so the editor never reads it.
+    await page.keyboard.type(i % 15 ? `line ${i}` : `kiwi ${i}`);
   }
   await page.keyboard.press("ControlOrMeta+f");
   await page.keyboard.type("kiwi");

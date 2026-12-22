@@ -54,7 +54,9 @@ export function blockRangeOf(state: EditorState, selection: Selection = state.se
     for (let i = range.startIndex; i < range.endIndex; i++) if (isFixed(range.parent.child(i), range.parent)) return null;
     return range;
   }
-  const nodeRange = $from.blockRange($to);
+  // The range of blocks around the selection, never of inline nodes: in an inline node with content
+  // (an equation being edited), `blockRange` alone would give the nodes of its line.
+  const nodeRange = $from.blockRange($to, (node) => !node.inlineContent);
   if (!nodeRange) return null;
   let depth = nodeRange.depth;
   // Up from a paragraph to the item or container it stands for.

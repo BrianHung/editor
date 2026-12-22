@@ -86,14 +86,3 @@ Each removed test and what covers it now.
 | rebind: openBlockMenu, insertMathInline, toggleHighlight, focusToolbar (4) | rebind: editLink; each package's keys test (block-handle, math, extensions, toolbar) |
 | math: $$ and Space on an empty line make a block equation | math: $$ and Enter, whose first half types `$$ ` |
 | block-selection: an IME starting before keydown types after the blocks | block-selection: an IME over selected blocks types after them; packages/block-selection/test/block-selection.test.ts |
-
-## Known product bugs
-
-- **Firefox: the find bar** (`apps/demo/e2e/find.spec.ts`, which the Firefox project skips until
-  it's fixed; Chromium and WebKit pass it). Run with Firefox, as of fa53dfdb:
-  - *F6 moves focus between text and the find bar*: after ⌘F, typing `the` and clicking back into
-    the text, F6 finds no `searchbox` named "Find" to focus (`expect(find).toBeFocused()`:
-    element not found): the bar isn't there to take the focus.
-  - *the page find bar sits clear of matches it reveals*: the bar opens in its place (16px from the
-    frame's top right), but typing `kiwi` marks no active match: `.ProseMirror-active-search-match`
-    never appears, and the click on it times out.

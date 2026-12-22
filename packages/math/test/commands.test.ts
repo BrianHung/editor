@@ -2,6 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
+import { blockRangeOf } from "@editor-components/extensions/block-actions";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { closeMath, math, insertMathInline } from "../src";
 
@@ -26,6 +27,13 @@ describe("insertMathInline", () => {
     apply(extension, doc(pre("x<a>")), insertMathInline, null);
     apply(extension, doc(p("a<a>b"), p("c<b>d")), insertMathInline, null);
   });
+});
+
+test("inside an equation, the block range is its line", () => {
+  // Escape, the block handle and Turn into act on blockRangeOf; inside an equation's source it once gave the equation itself.
+  const state = stateOf(extension, doc(p("one"), p("a ", mathInline("x<a>^<b>2"), ".")));
+  const range = blockRangeOf(state);
+  expect(range && state.doc.slice(range.from, range.to).content.firstChild?.type.name).toBe("paragraph");
 });
 
 describe("insertMathBlock", () => {

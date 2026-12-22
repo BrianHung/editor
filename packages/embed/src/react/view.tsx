@@ -46,7 +46,6 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
         referrerPolicy={frame.referrerPolicy}
         loading={frame.loading}
         title={frame.title}
-        allowFullScreen={frame.allow.includes("fullscreen") || undefined}
         aria-busy={loading || undefined}
         aria-label={loading ? say("Loading embed") : undefined}
         onLoad={() => onLoad(frame.src)}
