@@ -31,7 +31,7 @@ import {
 
 /**
  * Whether the message can go now: there is something to send, every file has uploaded, nothing is
- * pending, the editor can edit, and none of the `sendRule` holds it back. What a Send button's
+ * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
  * `disabled` reads; `sendMessage` sends.
  */
 export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
@@ -39,7 +39,7 @@ export const canSend = (state: EditorState): boolean => ready(state) && refusalO
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
- * the editor can edit, and none of the `sendRule` holds it back.
+ * the editor can edit, and none of the `composer.sendRule` holds it back.
  */
 export const send: Command = (state, dispatch) => {
   const value = key.getState(state);

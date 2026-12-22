@@ -2,8 +2,8 @@ import { type Extension, onEffect, plugins, Prec, union } from "@editor-componen
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
-import { addAttachments } from "./commands";
-import { handlersOf } from "./handlers";
+import { addAttachments, convertAttachmentToText, removeAttachment, retryAttachment, canSend } from "./commands";
+import { handlersOf, connectComposer } from "./handlers";
 import {
   cancelEdit,
   focusAttachments,
@@ -20,14 +20,24 @@ import {
   editLastOnArrowUp,
   continueListOnSend,
 } from "./keys";
-import { cancelled, composerConfig, configOf, editingLast, refused, rootSettings, stopped } from "./state";
+import {
+  cancelled,
+  composerConfig,
+  configOf,
+  editingLast,
+  refused,
+  rootSettings,
+  stopped,
+  isComposerEmpty,
+  isSending,
+  sendRefusalOf,
+  sendRule,
+  trayFocusRequested,
+} from "./state";
 import type { ComposerOptions } from "./types";
-import { composerListener, composerPlugin } from "./view";
+import { composerListener, composerPlugin, attachmentFilesOf, uploadProgressOf } from "./view";
 import { pasteAsAttachment } from "./paste";
 
-export { addAttachments, convertAttachmentToText, canSend, removeAttachment, retryAttachment } from "./commands";
-export { attachmentFilesOf, uploadProgressOf } from "./view";
-export { connectComposer } from "./handlers";
 export type { PasteAsAttachmentOptions } from "./paste";
 export {
   cancelEdit,
@@ -39,7 +49,7 @@ export {
   sendMessage,
   stopReply,
 } from "./keys";
-export { attachmentsOf, composerConfig, composerOf, isComposerEmpty, isSending, sendRefusalOf, sendRule, trayFocusRequested } from "./state";
+export { attachmentsOf, composerConfig, composerOf } from "./state";
 export type {
   Attachment,
   AttachmentFile,
@@ -64,7 +74,7 @@ function takeFiles(files: File[], view: EditorView): boolean {
 
 /**
  * A message box's behaviour for any schema: its keys, a pending send, an edit mode, a placeholder
- * and a tray of uploading files, calling what `Composer.Root` or `connectComposer` connects.
+ * and a tray of uploading files, calling what `Composer.Root` or `composer.connect` connects.
  * `editing`, `placeholder` and `streaming` are where the box starts; see `composerConfig` to change
  * them while it runs.
  */
@@ -135,3 +145,68 @@ composer.continueListOnSend = continueListOnSend;
  * (`data-pasted`, `AttachmentLines`, `AttachmentEdit`).
  */
 composer.pasteAsAttachment = pasteAsAttachment;
+
+/**
+ * Put files in the tray, after those there: each uploads as it goes in, through the app's `upload`.
+ * Not an edit. Applies with `composer`'s `attachments`, in a box that can edit.
+ */
+composer.addAttachments = addAttachments;
+
+/**
+ * Put a text file from the tray back into the box as text, a paragraph a line (in code, its lines),
+ * over the selection, and take it out of the tray: a pasted text's Edit. Applies to a file whose
+ * text is read. Like the paste that put it in the tray, the move is not undone: undo can't bring
+ * the file back.
+ */
+composer.convertAttachmentToText = convertAttachmentToText;
+
+/** Take a file out of the tray, stopping its upload. */
+composer.removeAttachment = removeAttachment;
+
+/** Upload again a file whose upload failed. */
+composer.retryAttachment = retryAttachment;
+
+/**
+ * Whether the message can go now: there is something to send, every file has uploaded, nothing is
+ * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
+ * `disabled` reads; `sendMessage` sends.
+ */
+composer.canSend = canSend;
+
+/** The files of the tray of the box in `view`, with their previews: a store to subscribe to; null without a composer. */
+composer.attachmentFilesOf = attachmentFilesOf;
+
+/** How far each upload in the tray of the box in `view` has got: a store to subscribe to; null without a composer. */
+composer.uploadProgressOf = uploadProgressOf;
+
+/**
+ * Give the box in `view` what it calls: `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`.
+ * `Composer.Root` does this from its props; call it yourself for a box without React. Each handler is
+ * read when it is needed, so a getter keeps one live. Returns the disconnect.
+ */
+composer.connect = connectComposer;
+
+/** Whether there is nothing to send: no text (a mention counts) and no files attached. */
+composer.isEmpty = isComposerEmpty;
+
+/** Whether a message was sent and its `onSend` hasn't settled. */
+composer.isSending = isSending;
+
+/**
+ * Why the message can't go, from the first of the `composer.sendRule` that says, or null. Null too while
+ * there is nothing to send: a rule is asked only about a message that would otherwise go.
+ */
+composer.refusalOf = sendRefusalOf;
+
+/**
+ * Rules that hold a message back, each giving the reason it can't go or null; the first reason, in
+ * priority order, wins: `sendRules.of((state) => (tooLong(state) ? "Too long" : null))`.
+ */
+composer.sendRule = sendRule;
+
+/**
+ * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
+ * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
+ * with `useEffectListener(composer.trayFocusRequested, …)`.
+ */
+composer.trayFocusRequested = trayFocusRequested;

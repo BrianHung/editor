@@ -132,7 +132,7 @@ The buttons at the end: a model picker, then `Send`.
 
 ### Send
 
-Sends the message, or saves the edit: named Send, or Save while editing ([phrases](/docs/translating/)). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
+Sends the message, or saves the edit: named Send, or Save while editing ([phrases](/docs/translating/)). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `composer.sendRule` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
 
 <PropsTable rows={api.composerSendProps} />
 
@@ -244,7 +244,7 @@ How many lines a pasted text has, for its chip: "400 lines".
 
 ### AttachmentEdit
 
-Puts a pasted text back into the box as text and takes it out of the tray (`convertAttachmentToText`). Drawn only for a file whose text is read; named "Edit" and the file's name.
+Puts a pasted text back into the box as text and takes it out of the tray (`composer.convertAttachmentToText`). Drawn only for a file whose text is read; named "Edit" and the file's name.
 
 <PropsTable rows={api.composerAttachmentEditProps} />
 

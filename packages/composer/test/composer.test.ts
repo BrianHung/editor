@@ -9,33 +9,20 @@ import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
 import {
-  addAttachments,
-  attachmentFilesOf,
   attachmentsOf,
   cancelEdit,
-  canSend,
   type ComposerConfig,
   composerConfig,
   type ComposerHandlers,
   composerOf,
   type ComposerOptions,
-  connectComposer,
-  convertAttachmentToText,
   composer,
   editLastMessage,
   focusAttachments,
-  isComposerEmpty,
-  isSending,
   newLine,
-  removeAttachment,
-  retryAttachment,
   sendMessage,
-  sendRefusalOf,
-  sendRule,
   type SentMessage,
   stopReply,
-  trayFocusRequested,
-  uploadProgressOf,
 } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -77,7 +64,7 @@ const configure = (config: ComposerConfig) => settings.reconfigure(composerConfi
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
   shown = { editing };
   current = setup(union(composer({ attachments }), settings.of(composerConfig.of(shown)), basicSetup(), ...more), editing ? "<p>first draft</p>" : undefined);
-  connectComposer(current.view, handlers);
+  composer.connect(current.view, handlers);
   return current;
 }
 
@@ -100,7 +87,7 @@ test("Enter sends, Shift+Enter breaks, empty Enter does nothing", async () => {
   await settle();
   expect(texts(onSend)).toEqual(["hello\nworld"]);
   expect(onSend.mock.calls[0]?.[0].doc.childCount).toBe(2);
-  expect(isComposerEmpty(view.state)).toBe(true);
+  expect(composer.isEmpty(view.state)).toBe(true);
   expect(view.state.doc.textContent).toBe("");
 });
 
@@ -138,17 +125,17 @@ test("a pending send blocks other sends until it lands", async () => {
   type("first");
   press("Enter");
   await settle();
-  expect(isSending(view.state)).toBe(true);
+  expect(composer.isSending(view.state)).toBe(true);
   // The box is free to type in, but the next message waits.
   type("second");
-  expect(canSend(view.state)).toBe(false);
+  expect(composer.canSend(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(onSend).toHaveBeenCalledTimes(1);
   expect(view.state.doc.textContent).toBe("second");
   land();
   await settle();
-  expect(isSending(view.state)).toBe(false);
+  expect(composer.isSending(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(texts(onSend)).toEqual(["first", "second"]);
@@ -162,7 +149,7 @@ test("a failed send returns to an untouched box", async () => {
   expect(view.state.doc.textContent).toBe("");
   await settle();
   expect(view.state.doc.textContent).toBe("lost");
-  expect(isSending(view.state)).toBe(false);
+  expect(composer.isSending(view.state)).toBe(false);
 
   let fail = () => {};
   onSend.mockImplementation(() => new Promise((_, reject) => (fail = () => reject(new Error("offline")))));
@@ -219,23 +206,23 @@ test("files go in the tray and upload with progress", async () => {
   const { upload, calls } = uploads();
   const { view, run } = box({ attachments: true, upload });
   expect(composerOf(view.state)?.attachments).toEqual([]);
-  expect(run(addAttachments([file("a.txt"), file("b.png", "image/png")]))).toBe(true);
+  expect(run(composer.addAttachments([file("a.txt"), file("b.png", "image/png")]))).toBe(true);
   expect(view.state.doc.textContent).toBe("");
   expect(statuses(view.state)).toEqual(["a.txt uploading", "b.png uploading"]);
   // The state holds what describes each file; the file and an image's preview are the view's.
   const [a, b] = attachmentsOf(view.state);
   expect(b).toMatchObject({ name: "b.png", type: "image/png", size: 5 });
   expect(Object.values(b ?? {}).some((v) => v instanceof File)).toBe(false);
-  expect(attachmentFilesOf(view)?.get(b?.id ?? "")?.preview).toBe("blob:b.png");
-  expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
-  expect(isComposerEmpty(view.state)).toBe(false);
+  expect(composer.attachmentFilesOf(view)?.get(b?.id ?? "")?.preview).toBe("blob:b.png");
+  expect(composer.attachmentFilesOf(view)?.get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
+  expect(composer.isEmpty(view.state)).toBe(false);
   await settle();
   expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
   // Progress is not state: a tick makes no transaction, and the store beside the view has it.
   const before = view.state;
   calls[0]?.progress(42.4);
   expect(view.state).toBe(before);
-  expect(uploadProgressOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
+  expect(composer.uploadProgressOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
   // Nothing of it is in the editor's state: no plugin's state is a store to subscribe to.
   expect(view.state.plugins.some((p) => Object.values(p.getState(view.state) ?? {}).some((v) => typeof v === "object" && v !== null && "subscribe" in v))).toBe(
     false,
@@ -250,10 +237,10 @@ test("send waits for uploads, then carries and clears files", async () => {
   const { upload, calls } = uploads();
   const onSend = sender();
   const { view, run, press } = box({ onSend, attachments: true, upload });
-  run(addAttachments([file("notes.txt")]));
+  run(composer.addAttachments([file("notes.txt")]));
   await settle();
   // A file alone is a message, but not until it is in.
-  expect(canSend(view.state)).toBe(false);
+  expect(composer.canSend(view.state)).toBe(false);
   press("Enter");
   expect(onSend).not.toHaveBeenCalled();
   calls[0]?.land("https://files/notes");
@@ -266,14 +253,14 @@ test("send waits for uploads, then carries and clears files", async () => {
   expect(attachmentsOf(view.state)).toEqual([]);
   // Sent, the file leaves the view: it is the app's now.
   await settle();
-  expect(attachmentFilesOf(view)?.get(message?.attachments[0]?.id ?? "")).toBeNull();
-  expect(isComposerEmpty(view.state)).toBe(true);
+  expect(composer.attachmentFilesOf(view)?.get(message?.attachments[0]?.id ?? "")).toBeNull();
+  expect(composer.isEmpty(view.state)).toBe(true);
 });
 
 test("a send that fails brings its files back with its text", async () => {
   const onSend = sender().mockImplementation(() => Promise.reject(new Error("offline")));
   const { view, run, type, press } = box({ onSend, attachments: true });
-  run(addAttachments([file("a.txt")]));
+  run(composer.addAttachments([file("a.txt")]));
   await settle();
   // With no upload, a file is ready as it goes in.
   expect(statuses(view.state)).toEqual(["a.txt done"]);
@@ -288,31 +275,31 @@ test("a send that fails brings its files back with its text", async () => {
 test("removing a file stops its upload; retry restarts it", async () => {
   const { upload, calls } = uploads();
   const { view, run } = box({ attachments: true, upload });
-  run(addAttachments([file("a.png", "image/png"), file("b.txt")]));
+  run(composer.addAttachments([file("a.png", "image/png"), file("b.txt")]));
   await settle();
   const [a, b] = attachmentsOf(view.state);
-  expect(run(removeAttachment(a?.id ?? ""))).toBe(true);
+  expect(run(composer.removeAttachment(a?.id ?? ""))).toBe(true);
   expect(calls[0]?.signal.aborted).toBe(true);
   expect(revoked).toContain("blob:a.png");
   expect(statuses(view.state)).toEqual(["b.txt uploading"]);
   // Only a failed upload can be retried.
-  expect(retryAttachment(b?.id ?? "")(view.state)).toBe(false);
+  expect(composer.retryAttachment(b?.id ?? "")(view.state)).toBe(false);
   calls[1]?.fail();
   await settle();
   expect(statuses(view.state)).toEqual(["b.txt failed"]);
-  expect(canSend(view.state)).toBe(false);
-  expect(run(retryAttachment(b?.id ?? ""))).toBe(true);
+  expect(composer.canSend(view.state)).toBe(false);
+  expect(run(composer.retryAttachment(b?.id ?? ""))).toBe(true);
   await settle();
   expect(calls.length).toBe(3);
   calls[2]?.land("https://files/b");
   await settle();
   expect(statuses(view.state)).toEqual(["b.txt done"]);
-  expect(removeAttachment("gone")(view.state)).toBe(false);
+  expect(composer.removeAttachment("gone")(view.state)).toBe(false);
 });
 
 test("without a tray, files can't be attached", () => {
   const { view, run } = box();
-  expect(run(addAttachments([file("a.txt")]))).toBe(false);
+  expect(run(composer.addAttachments([file("a.txt")]))).toBe(false);
   expect(attachmentsOf(view.state)).toEqual([]);
 });
 
@@ -477,11 +464,11 @@ test("recallOnArrows yields ↑ to the tray and to editing", async () => {
   type("sent");
   press("Enter");
   await settle();
-  run(addAttachments([file("a.txt")]));
+  run(composer.addAttachments([file("a.txt")]));
   expect(press("ArrowUp")).toBe(true);
   expect(view.state.doc.textContent).toBe("");
   run(configure({ editing: true }));
-  run(removeAttachment(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(composer.removeAttachment(attachmentsOf(view.state)[0]?.id ?? ""));
   expect(press("ArrowUp")).toBe(false);
 });
 
@@ -532,7 +519,7 @@ test("the box reads its callbacks when it needs them", async () => {
   type("one");
   // Connected again before the send lands: the second gets it.
   press("Enter");
-  const disconnect = connectComposer(view, { onSend: second });
+  const disconnect = composer.connect(view, { onSend: second });
   await settle();
   expect(texts(first)).toEqual([]);
   expect(texts(second)).toEqual(["one"]);
@@ -599,16 +586,16 @@ test("sendRules hold back sends and report refusals once", async () => {
   const rule = vi.fn((state: import("prosemirror-state").EditorState) => (state.doc.textContent.length > 5 ? "Too long" : null));
   const { view, type, press, run } = box(
     { onSend, onRefused },
-    sendRule.of(rule),
-    sendRule.of((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
+    composer.sendRule.of(rule),
+    composer.sendRule.of((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
   );
   // Nothing to send: no rule is asked, and nothing is refused.
-  expect(sendRefusalOf(view.state)).toBeNull();
+  expect(composer.refusalOf(view.state)).toBeNull();
   type("far too long");
   // The first rule that gives a reason wins.
-  expect(sendRefusalOf(view.state)).toBe("Too long");
+  expect(composer.refusalOf(view.state)).toBe("Too long");
   // Asked without dispatch, as a Send button asks, nothing sends and nothing is said.
-  expect(canSend(view.state)).toBe(false);
+  expect(composer.canSend(view.state)).toBe(false);
   expect(sendMessage(view.state, undefined, view)).toBe(true);
   await settle();
   expect(onRefused).not.toHaveBeenCalled();
@@ -619,7 +606,7 @@ test("sendRules hold back sends and report refusals once", async () => {
   expect(onSend).not.toHaveBeenCalled();
   expect(view.state.doc.textContent).toBe("far too long");
   view.dispatch(view.state.tr.delete(4, view.state.doc.content.size));
-  expect(sendRefusalOf(view.state)).toBeNull();
+  expect(composer.refusalOf(view.state)).toBeNull();
   press("Enter");
   await settle();
   expect(texts(onSend)).toEqual(["far"]);
@@ -635,7 +622,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   run(configure({ streaming: true }));
   expect(composerOf(view.state)?.streaming).toBe(true);
   type("next");
-  expect(canSend(view.state)).toBe(false);
+  expect(composer.canSend(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(onSend).not.toHaveBeenCalled();
@@ -648,7 +635,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   await settle();
   expect(onStop).toHaveBeenCalledTimes(2);
   run(configure({ streaming: false }));
-  expect(canSend(view.state)).toBe(true);
+  expect(composer.canSend(view.state)).toBe(true);
   expect(press("Escape")).toBe(false);
 });
 
@@ -689,11 +676,11 @@ test("focusAttachments moves focus from text start to the tray", async () => {
   // focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => Effect.valuesOf(tr, trayFocusRequested)).length));
+  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => Effect.valuesOf(tr, composer.trayFocusRequested)).length));
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);
-  run(addAttachments([file("a.txt")]));
+  run(composer.addAttachments([file("a.txt")]));
   await settle();
   expect(press("ArrowLeft")).toBe(true);
   expect(press("ArrowUp")).toBe(true);
@@ -703,7 +690,7 @@ test("focusAttachments moves focus from text start to the tray", async () => {
   expect(press("ArrowLeft")).toBe(false);
   current?.destroy();
   const moved = box({ attachments: true }, Prec.high(focusAttachments.keys(["Mod-ArrowUp"])));
-  moved.run(addAttachments([file("a.txt")]));
+  moved.run(composer.addAttachments([file("a.txt")]));
   await settle();
   expect(moved.press("ArrowLeft")).toBe(false);
   expect(moved.press("Mod-ArrowUp")).toBe(true);
@@ -726,7 +713,7 @@ test("pasted or dropped files go to onFiles or the tray", () => {
   paste([file("a.txt")]);
   expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "a.txt" })]);
   expect(attachmentsOf(view.state)).toEqual([]);
-  connectComposer(view, {});
+  composer.connect(view, {});
   paste([file("b.txt")]);
   // With no upload, a file is ready as it goes in.
   expect(statuses(view.state)).toEqual(["b.txt done"]);
@@ -751,7 +738,7 @@ test("text pasted at the threshold goes to the tray as a file", async () => {
   expect(view.state.doc.textContent).toBe("short");
   const [pasted] = attachmentsOf(view.state);
   expect(pasted).toMatchObject({ name: "Pasted text.txt", type: "text/plain", size: long.length, pasted: true, status: "done" });
-  expect(attachmentFilesOf(view)?.get(pasted?.id ?? "")).toMatchObject({ text: long, preview: null });
+  expect(composer.attachmentFilesOf(view)?.get(pasted?.id ?? "")).toMatchObject({ text: long, preview: null });
   view.dispatch(view.state.tr.insertText("!"));
   run(sendMessage);
   await settle();
@@ -791,7 +778,7 @@ test("a pasted table is measured as its Markdown for the tray", () => {
   pasteHTML(table(4));
   const [pasted] = attachmentsOf(view.state);
   expect(pasted?.pasted).toBe(true);
-  expect(attachmentFilesOf(view)?.get(pasted?.id ?? "")?.text).toBe(["| Ada | 36 |", "| --- | --- |", ...Array(3).fill("| Ada | 36 |")].join("\n"));
+  expect(composer.attachmentFilesOf(view)?.get(pasted?.id ?? "")?.text).toBe(["| Ada | 36 |", "| --- | --- |", ...Array(3).fill("| Ada | 36 |")].join("\n"));
 });
 
 test("a long paste goes to onFiles when the app keeps files", () => {
@@ -808,20 +795,20 @@ test("convertAttachmentToText puts a text file back in the box", async () => {
   type("see ");
   expect(run(attachText("one\ntwo"))).toBe(true);
   const [pasted] = attachmentsOf(view.state);
-  expect(run(convertAttachmentToText(pasted?.id ?? ""))).toBe(true);
+  expect(run(composer.convertAttachmentToText(pasted?.id ?? ""))).toBe(true);
   expect(attachmentsOf(view.state)).toEqual([]);
   expect(view.state.doc.toString()).toBe('doc(paragraph("see one"), paragraph("two"))');
   // An image has no text to put back.
-  run(addAttachments([file("a.png", "image/png")]));
-  expect(run(convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
+  run(composer.addAttachments([file("a.png", "image/png")]));
+  expect(run(composer.convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
 });
 
 test("Edit in code puts the text back as code lines", () => {
   const { view, run } = (current = setup(union(composer({ attachments: true }), basicSetup()), "<pre><code>a</code></pre>"));
-  connectComposer(view, {});
+  composer.connect(view, {});
   run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
-  run(convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(composer.convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
   expect(view.state.doc.toString()).toBe('doc(code_block("aone\\ntwo\\nthree"))');
 });
 
@@ -829,7 +816,7 @@ test("undo after Edit keeps the text", () => {
   const { view, run, type } = box({ attachments: true });
   type("see ");
   run(attachText("one\ntwo"));
-  run(convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(composer.convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
   // Undo takes back what was typed before; the text from the tray stays.
   run(undo);
   expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');
@@ -860,28 +847,28 @@ test("a text file over 1 MB isn't read: its text stays null", async () => {
   const big = new File(["x"], "big.log", { type: "text/plain" });
   Object.defineProperty(big, "size", { value: 2 << 20 });
   const read = vi.spyOn(big, "text");
-  run(addAttachments([big]));
+  run(composer.addAttachments([big]));
   await settle();
   expect(read).not.toHaveBeenCalled();
-  expect(attachmentFilesOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")?.text).toBeNull();
+  expect(composer.attachmentFilesOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")?.text).toBeNull();
 });
 
 test("an attached text file is read into the tray's file", async () => {
   const { view, run } = box({ attachments: true });
-  run(addAttachments([file("notes.txt")]));
+  run(composer.addAttachments([file("notes.txt")]));
   const [a] = attachmentsOf(view.state);
   expect(a?.pasted).toBe(false);
-  await vi.waitFor(() => expect(attachmentFilesOf(view)?.get(a?.id ?? "")?.text).toBe("hello"));
+  await vi.waitFor(() => expect(composer.attachmentFilesOf(view)?.get(a?.id ?? "")?.text).toBe("hello"));
 });
 
 test("tray effects in one transaction apply in order", async () => {
   // a transaction's tray effects apply in order: two attaches add both, attaching then removing leaves none
   const { view, run } = box({ attachments: true });
-  expect(run(Command.sequence(addAttachments([file("a.txt")]), addAttachments([file("b.txt")])))).toBe(true);
+  expect(run(Command.sequence(composer.addAttachments([file("a.txt")]), composer.addAttachments([file("b.txt")])))).toBe(true);
   // With no upload, each is ready as it goes in.
   expect(statuses(view.state)).toEqual(["a.txt done", "b.txt done"]);
   const [a, b] = attachmentsOf(view.state);
-  expect(run(Command.sequence(removeAttachment(a?.id ?? ""), removeAttachment(b?.id ?? "")))).toBe(true);
+  expect(run(Command.sequence(composer.removeAttachment(a?.id ?? ""), composer.removeAttachment(b?.id ?? "")))).toBe(true);
   expect(attachmentsOf(view.state)).toEqual([]);
-  expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toBeNull();
+  expect(composer.attachmentFilesOf(view)?.get(a?.id ?? "")).toBeNull();
 });

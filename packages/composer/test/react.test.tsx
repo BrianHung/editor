@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { addAttachments, composer, type SentMessage, sendMessage, sendRule } from "../src";
+import { composer, type SentMessage, sendMessage } from "../src";
 import { attachText } from "../src/commands";
 import { Composer, useComposer } from "../src/react";
 
@@ -164,7 +164,7 @@ test("a refused Send stays enabled and calls onRefused", async () => {
   // a refused message: Send stays enabled with data-refused, and pressing it calls onRefused, never while the box only asks
   const onSend = vi.fn();
   const onRefused = vi.fn();
-  const tooLong = sendRule.of((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
+  const tooLong = composer.sendRule.of((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
   render(<Box onSend={onSend} onRefused={onRefused} more={tooLong} />);
   await commit();
   type("far too long");
@@ -448,7 +448,7 @@ test("a one-line paste chip shows its first 100 characters", () => {
 test("a file chip has no Edit; a text file's lines show later", async () => {
   vi.useRealTimers();
   render(<Box attachments />);
-  act(() => void addAttachments([new File(["one line"], "notes.txt", { type: "text/plain" })])(view.state, view.dispatch));
+  act(() => void composer.addAttachments([new File(["one line"], "notes.txt", { type: "text/plain" })])(view.state, view.dispatch));
   const chip = screen.getByRole("listitem", { name: "notes.txt" });
   expect(chip.dataset.pasted).toBeUndefined();
   expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
@@ -730,7 +730,7 @@ test("under Editor.Provider the box serves an app-owned view", async () => {
   expect(onSend.mock.calls[1]?.[0].text).toBe("fixed");
   expect(view.state.doc.textContent).toBe("fixed");
   act(() => {
-    addAttachments([file("log.txt")])(view.state, view.dispatch);
+    composer.addAttachments([file("log.txt")])(view.state, view.dispatch);
   });
   await settle();
   expect(screen.getByRole("listitem").getAttribute("aria-label")).toBe("log.txt");

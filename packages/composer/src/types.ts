@@ -7,10 +7,10 @@ import type { Node } from "prosemirror-model";
 /**
  * A file going out with the message: in the box's tray, not in its text. It is the box's state, so
  * it is never an edit, and other peers of a shared draft don't see it. The state holds only what
- * describes the file; the `File` and its preview are the view's (`attachmentFilesOf`).
+ * describes the file; the `File` and its preview are the view's (`composer.attachmentFilesOf`).
  */
 export interface Attachment {
-  /** Its own for as long as it is in the tray: a key, and what `removeAttachment` and `retryAttachment` take. */
+  /** Its own for as long as it is in the tray: a key, and what `composer.removeAttachment` and `composer.retryAttachment` take. */
   id: string;
   /** The file's name, size in bytes and MIME type. */
   name: string;
@@ -19,7 +19,7 @@ export interface Attachment {
   /**
    * `uploading` while the upload runs, `failed` when it rejected, `done` once in (at once, with no
    * `upload`). How far an upload has got is not here: it changes too often to be state
-   * (`uploadProgressOf`).
+   * (`composer.uploadProgressOf`).
    */
   status: "uploading" | "failed" | "done";
   /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
@@ -73,12 +73,12 @@ export interface SentMessage {
 
 /**
  * Options for `composer`: what the box can do, and how it is shown to start with (`ComposerConfig`).
- * What it calls is `connectComposer`'s.
+ * What it calls is `composer.connect`'s.
  */
 export interface ComposerOptions extends ComposerConfig {
   /**
    * A tray of files that go with the message: files pasted or dropped go to it, and
-   * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
+   * `composer.addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
    */
   attachments?: boolean | undefined;
   /**
@@ -91,7 +91,7 @@ export interface ComposerOptions extends ComposerConfig {
 
 /**
  * What the box calls, given by the app that shows it: `Composer.Root`'s props in React, or
- * `connectComposer(view, handlers)` without. Each is read when it is needed, so a handler can change
+ * `composer.connect(view, handlers)` without. Each is read when it is needed, so a handler can change
  * while the box runs.
  */
 export interface ComposerHandlers {
@@ -101,7 +101,7 @@ export interface ComposerHandlers {
    */
   onSend?: ((message: SentMessage) => unknown) | undefined;
   /**
-   * Called with the reason when a send is refused (`sendRule`): the send key, the Send button or
+   * Called with the reason when a send is refused (`composer.sendRule`): the send key, the Send button or
    * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
    * only answers.
    */
@@ -155,5 +155,5 @@ export interface ComposerConfig {
   streaming?: boolean | undefined;
 }
 
-/** A rule in `sendRule`: why the message can't go, or null. */
+/** A rule in `composer.sendRule`: why the message can't go, or null. */
 export type SendRule = (state: EditorState) => string | null;

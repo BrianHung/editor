@@ -72,7 +72,7 @@ export const configOf = (state: EditorState): Filled<ComposerConfig> => facetVal
 /**
  * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
- * with `useEffectListener(trayFocusRequested, …)`.
+ * with `useEffectListener(composer.trayFocusRequested, …)`.
  */
 export const trayFocusRequested = Effect.define<null>({ name: "trayFocusRequested" });
 /** A file going into the tray: with its text when it is text pasted. */
@@ -131,12 +131,12 @@ export function ready(state: EditorState): boolean {
 }
 
 /**
- * Why the message can't go, from the first of the `sendRule` that says, or null. Null too while
+ * Why the message can't go, from the first of the `composer.sendRule` that says, or null. Null too while
  * there is nothing to send: a rule is asked only about a message that would otherwise go.
  */
 export const sendRefusalOf = (state: EditorState): string | null => (ready(state) ? refusalOf(state) : null);
 
-/** What the first of the `sendRule` that says gives, or null. */
+/** What the first of the `composer.sendRule` that says gives, or null. */
 export function refusalOf(state: EditorState): string | null {
   for (const rule of facetValue(state, sendRule)) {
     const reason = rule(state);

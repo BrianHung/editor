@@ -1,15 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
 import { editorError } from "@editor-components/core/internal";
-import {
-  attachmentsOf,
-  type ComposerHandlers,
-  composerOf,
-  connectComposer,
-  isComposerEmpty,
-  isSending,
-  sendRefusalOf,
-  composerConfig,
-} from "@editor-components/composer";
+import { attachmentsOf, type ComposerHandlers, composerOf, composer, composerConfig } from "@editor-components/composer";
 import { rootSettings } from "#internal";
 import {
   defaultAction,
@@ -124,7 +115,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   if (!defined) throw editorError("composer/missing-extension", "Composer.Root: put composer() in the editor's extension.");
   // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
   const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
-  useIsomorphicLayoutEffect(() => (view ? connectComposer(view, latestHandlers(handlers)) : undefined), [view]);
+  useIsomorphicLayoutEffect(() => (view ? composer.connect(view, latestHandlers(handlers)) : undefined), [view]);
   // The props given win over `composer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
   useCompartment(
     rootSettings,
@@ -142,9 +133,9 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
   const multiline = useMultiline(view);
   const focused = useTextFocus();
-  const empty = useEditorState(isComposerEmpty);
-  const pending = useEditorState(isSending);
-  const refused = useEditorState((state) => sendRefusalOf(state) !== null);
+  const empty = useEditorState(composer.isEmpty);
+  const pending = useEditorState(composer.isSending);
+  const refused = useEditorState((state) => composer.refusalOf(state) !== null);
   const disabled = !useEditable();
   const files = useEditorState((state) => attachmentsOf(state).length);
   const [expanded, setExpanded] = useState(false);
@@ -215,7 +206,7 @@ export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(f
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing. It runs
  * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
- * is nothing to send or a send is pending (`data-pending`). A message one of the `sendRule` holds back
+ * is nothing to send or a send is pending (`data-pending`). A message one of the `composer.sendRule` holds back
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
  * Pressing it leaves focus in the text.
  */

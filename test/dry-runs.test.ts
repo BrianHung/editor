@@ -225,7 +225,7 @@ function pageOf(name: string, extension: core.Extension) {
     });
   run(comments.addComment("comment", { from: 1, to: 6 }));
   run(review.suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)));
-  run(composer.addAttachments([new File(["a"], "a.txt")]));
+  run(composer.composer.addAttachments([new File(["a"], "a.txt")]));
   const base = state.apply(state.tr.setSelection(Selection.atStart(state.doc)));
   const first = (type: string) => where(base.doc, (node) => node.type.name === type);
   const link = where(base.doc, (node) => node.type.name === "paragraph" && node.textContent === VIDEO) + 1;
@@ -314,9 +314,9 @@ const creatorsOn = ({
 }: Page): Record<string, () => Command[]> => ({
   acceptChange: () => [review.acceptChange(suggestionId)],
   acceptCompletionAt: () => [autocomplete.acceptCompletionAt(0)],
-  addAttachments: () => [composer.addAttachments([new File(["a"], "a.txt")])],
+  "composer.addAttachments": () => [composer.composer.addAttachments([new File(["a"], "a.txt")])],
   indentCodeLines: () => [codeBlock.indentCodeLines("\t")],
-  convertAttachmentToText: () => [composer.convertAttachmentToText(attachmentId)],
+  "composer.convertAttachmentToText": () => [composer.composer.convertAttachmentToText(attachmentId)],
   "blockActions.add": () => [blockActions.blockActions.add(headingPos), blockActions.blockActions.add(headingPos, { above: true })],
   addComment: () => [comments.addComment(commentId)],
   appendTableLine: () => [table.appendTableLine(tablePos, "row"), table.appendTableLine(tablePos, "column")],
@@ -356,11 +356,11 @@ const creatorsOn = ({
   previewTableResize: () => [table.previewTableResize(tablePos, { row: 1, column: -1 }), table.previewTableResize(tablePos, null)],
   "suggestions.propose": () => [review.suggestions.propose(heading.heading.set({ level: 2 }))],
   rejectChange: () => [review.rejectChange(suggestionId)],
-  removeAttachment: () => [composer.removeAttachment(attachmentId)],
+  "composer.removeAttachment": () => [composer.composer.removeAttachment(attachmentId)],
   removeComment: () => [comments.removeComment(commentId)],
   "mediaBlock.removeAt": () => [media.mediaBlock.removeAt(imagePos)],
   resizeTable: () => [table.resizeTable(tablePos, { row: 1, column: 1 }), table.resizeTable(tablePos, { row: -1, column: -1 })],
-  retryAttachment: () => [composer.retryAttachment(attachmentId)],
+  "composer.retryAttachment": () => [composer.composer.retryAttachment(attachmentId)],
   rememberColor: () => [color.rememberColor({ kind: "background", color: "red" })],
   scrollToHeading: () => [toc.scrollToHeading("Title")],
   "blockActions.selectAt": () => [blockActions.blockActions.selectAt(headingPos)],

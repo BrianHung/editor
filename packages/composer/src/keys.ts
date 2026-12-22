@@ -9,7 +9,7 @@ import { key } from "./state";
  * arrows, below an open menu's.
  */
 
-/** Send the message, or tell `onRefused` why one of the `sendRule` holds it back; the Send button runs it too. */
+/** Send the message, or tell `onRefused` why one of the `composer.sendRule` holds it back; the Send button runs it too. */
 export const sendMessage = Command.define({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],

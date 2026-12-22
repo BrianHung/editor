@@ -2,14 +2,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type { Command } from "@editor-components/core";
 import { directionOf, editorError, isDOMElement } from "@editor-components/core/internal";
 
-import {
-  type Attachment as AttachmentValue,
-  convertAttachmentToText,
-  attachmentsOf,
-  removeAttachment,
-  retryAttachment,
-  trayFocusRequested,
-} from "@editor-components/composer";
+import { type Attachment as AttachmentValue, composer, attachmentsOf } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
 import { defaultAction, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
 import { Selection } from "prosemirror-state";
@@ -44,7 +37,7 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   const tray = useRef<HTMLDivElement | null>(null);
   // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file. Not inside the
   // view's update: focus leaving the text makes the editor dispatch, which can't flush inside one.
-  useEffectListener(trayFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
+  useEffectListener(composer.trayFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
@@ -82,7 +75,7 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
         if (!id) return;
         // The one before takes focus, else the one after, else the text.
         const next = all[at - 1] ?? all[at + 1];
-        removeAttachment(id)(view.state, view.dispatch);
+        composer.removeAttachment(id)(view.state, view.dispatch);
         if (next) next.focus();
         else toText(view);
         break;
@@ -135,7 +128,7 @@ export interface UseAttachment {
   remove(): void;
   /** Upload it again, after a failed upload. */
   retry(): void;
-  /** Put its text back in the box, at the caret, and take it out of the tray (`convertAttachmentToText`). */
+  /** Put its text back in the box, at the caret, and take it out of the tray (`composer.convertAttachmentToText`). */
   edit(): void;
 }
 
@@ -156,12 +149,12 @@ export function useAttachment(): UseAttachment {
       text,
       lines: text === null ? null : text.replace(/\n$/, "").split("\n").length,
       remove: () => {
-        run(removeAttachment);
+        run(composer.removeAttachment);
         view?.focus();
       },
-      retry: () => void run(retryAttachment),
+      retry: () => void run(composer.retryAttachment),
       edit: () => {
-        run(convertAttachmentToText);
+        run(composer.convertAttachmentToText);
         view?.focus();
       },
     };

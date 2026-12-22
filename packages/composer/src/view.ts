@@ -32,7 +32,7 @@ import type { Attachment, AttachmentFiles, ComposerHandlers, SentAttachment, Upl
  * (`heard`), and takes each file from the attachment that holds it.
  */
 class ComposerView {
-  /** What the app connected (`connectComposer`). */
+  /** What the app connected (`composer.connect`). */
   handlers: ComposerHandlers | null = null;
   /** The tray's files, beside the view, never in its state, which holds only plain data. */
   readonly files = new FileStore();
