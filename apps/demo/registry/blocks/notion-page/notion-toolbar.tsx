@@ -120,6 +120,7 @@ function MoreButton() {
   const view = useEditorView();
   const partProps = useBubblePart();
   const focus = useMenuFocus();
+  const placement = usePanelPlacement();
   const schema = useEditorState((state) => state.schema);
   const marks = MORE.filter((m) => schema.marks[m.mark]);
   if (!marks.length) return null;
@@ -132,7 +133,7 @@ function MoreButton() {
           </span>
         </Toolbar.Button>
       </Hint>
-      <EditorMenuContent {...partProps} {...usePanelPlacement()} aria-label="More formatting" initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} {...placement} aria-label="More formatting" initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         {marks.map((m) => (
           <EditorMenuItem key={m.mark} command={m.command} onClick={() => view && m.command(view.state, view.dispatch, view)}>
             {m.name}
@@ -224,6 +225,7 @@ function ColorButton() {
   const { text, background } = useSelectionColors();
   const recent = useEditorState(color.recentOf);
   const focus = useMenuFocus();
+  const placement = usePanelPlacement();
   if (!has) return null;
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
@@ -248,7 +250,7 @@ function ColorButton() {
       </Hint>
       <EditorMenuContent
         {...partProps}
-        {...usePanelPlacement()}
+        {...placement}
         aria-label="Color"
         className="w-[190px] min-w-0 p-0 [--editor-menu-radius:10px]"
         initialFocus={focus.initialFocus}

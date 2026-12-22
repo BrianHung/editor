@@ -65,8 +65,7 @@ const InSubmenu = createContext<{ current: HTMLDivElement | null } | null>(null)
  * too, and so on to the menu's button: a pick that changed nothing, so drew nothing first, left
  * focus on the button.
  */
-const submenuFinalFocus = (row: { current: HTMLDivElement | null }) => () =>
-  row.current?.closest("[role=menu]")?.hasAttribute("data-open") === true;
+const submenuFinalFocus = (row: { current: HTMLDivElement | null }) => () => row.current?.closest("[role=menu]")?.hasAttribute("data-open") === true;
 
 /**
  * The root: your `DropdownMenu`, not modal by default, so the page stays live and the editor keeps
