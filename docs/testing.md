@@ -86,3 +86,21 @@ Each removed test and what covers it now.
 | rebind: blockHandle.openMenu, math.insertInline, color.toggleHighlight, bubbleMenu.focus (4) | rebind: linkPopover.edit; each package's keys test (block-handle, math, extensions, toolbar) |
 | math: $$ and Space on an empty line make a block equation | math: $$ and Enter, whose first half types `$$ ` |
 | block-selection: an IME starting before keydown types after the blocks | block-selection: an IME over selected blocks types after them; packages/block-selection/test/block-selection.test.ts |
+
+## Known product bugs
+
+Bugs seen but not yet understood, with what was tried, so the next person starts from there.
+
+- **WebKit: a `/` pick of Block equation leaves the page for `about:blank`** (bug bash 3, #2). On the
+  docs home (`/`) and `/gallery/`, the bash's deep journey in WebKit 2405 (`ONLY=j1,j2,j3,j4 node
+  deep.mjs out.json https://editor-components.brianhung.me/`, scripts in the bash's folder) types,
+  picks Callout from `/` by keys, then `/h2`, `/bul`, `/quote`, `/code`, `/todo` with Enter (each
+  followed by Enter, Backspace, Tab, Shift+Tab, ⌘Z, ⇧⌘Z), then clicks the fourth `/` option, Block
+  equation (on its "New" badge). The page fires `beforeunload` and `pagehide` and the main frame
+  goes to `about:blank`: 6 of 6 full runs. It never happened from a cold page (load, `/`, click Block
+  equation) in WebKit, nor in Chromium. Instrumented (init script): no exception, unhandled
+  rejection, `navigate` event (the Navigation API is there), `submit`, form, anchor, `window.open`,
+  `document.open`/`write`, `execCommand`, `location.assign`/`replace` or history call precedes it,
+  and Playwright reports no crash: the navigation is the browser's own, not the page's script. Next
+  steps: reproduce against the local demo (`npm run dev`) to bisect the journey's steps, and try
+  Safari itself.
