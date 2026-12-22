@@ -2362,3 +2362,16 @@
     }
   }
 }
+/* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
+@layer utilities {
+  @scope (.style-chatgpt) {
+    *[data-slot="autocomplete-row-badge"] {
+      font-size: 11px;
+      border-radius: 4px;
+    }
+    *[data-slot="model-menu-option-description"] {
+      font-size: 13px;
+      line-height: 17px;
+    }
+  }
+}
