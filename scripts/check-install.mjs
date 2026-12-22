@@ -365,7 +365,7 @@ try {
         const item = json(join(registry, `${name}.json`));
         for (const dep of item.dependencies ?? []) Object.assign(dependencies, Object.fromEntries([spec(dep)]));
         for (const file of item.files) {
-          const folder = file.type === "registry:ui" ? "src/components/ui" : "src/components";
+          const folder = { "registry:ui": "src/components/ui", "registry:lib": "src/lib" }[file.type] ?? "src/components";
           components[`${folder}/${file.path.split("/").at(-1)}`] = file.content;
         }
       }
