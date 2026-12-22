@@ -3,7 +3,8 @@
  * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
  * above the content's in whatever order the files are imported. Put the class on an ancestor of the
  * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
- * `color-scheme`. * Each layer's rules sit in `@scope` of the class, so a browser drops them by its ancestor filter
+ * `color-scheme`.
+ * Each layer's rules sit in `@scope` of the class, so a browser drops them by its ancestor filter
  * outside the look, and a subject never lists alternatives in one `:where()`: each gets its own
  * selector, so it is only tried on elements with that tag, class or attribute.
  */
