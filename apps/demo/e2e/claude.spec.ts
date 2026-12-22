@@ -134,7 +134,7 @@ test("prompt box: under 480px the permission mode is an icon", async ({ page }) 
   await expect(mode).toHaveCSS("width", "30px");
 });
 
-test("prompt box: a long menu fades 28px at each end", async ({ page }) => {
+test("prompt box: a long menu fades 28px at each end", { tag: "@landing" }, async ({ page }) => {
   await claudeBox(page);
   await page.keyboard.type("/");
   const list = page.locator("[data-slot=autocomplete-list]");
@@ -142,11 +142,11 @@ test("prompt box: a long menu fades 28px at each end", async ({ page }) => {
   await list.evaluate((el) => {
     el.style.maxHeight = "120px"; // shorter than its rows
   });
-  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 28px\)/);
+  await expect.poll(() => list.evaluate((el) => getComputedStyle(el).maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 28px\)/);
   await list.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
-  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 28px, rgb\(0, 0, 0\) calc\(100% - 0px\)/);
+  await expect.poll(() => list.evaluate((el) => getComputedStyle(el).maskImage)).toMatch(/rgb\(0, 0, 0\) 28px, rgb\(0, 0, 0\) 100%/);
 });
 
 test.describe("motion", () => {

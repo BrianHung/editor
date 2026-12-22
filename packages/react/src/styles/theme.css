@@ -61,7 +61,9 @@
  * --editor-menu-scroll-fade-* tokens: each fade grows over the first length of scroll from its end
  * (`edge`) or the two trade off along the whole scroll (`progress`), with a `linear` or `ease` ramp.
  * All CSS: a scroll-driven animation sets the two lengths, and a list with nothing to scroll has no
- * timeline, so no mask. Where scroll-driven animations aren't supported the list only scrolls.
+ * timeline, so both stay 0 and the mask hides nothing. The mask is declared on the list, not in the
+ * keyframes: a keyframe's var() is resolved once, so the fade would stay where it started. Where
+ * scroll-driven animations aren't supported the list only scrolls.
  */
 @property --editor-fade-top {
   syntax: "<length>";
@@ -76,26 +78,23 @@
 @keyframes editor-fade-top {
   from {
     --editor-fade-top: 0px;
-    mask-image: var(--editor-fade-y);
   }
   to {
     --editor-fade-top: var(--editor-menu-scroll-fade, 0px);
-    mask-image: var(--editor-fade-y);
   }
 }
 @keyframes editor-fade-bottom {
   from {
     --editor-fade-bottom: var(--editor-menu-scroll-fade, 0px);
-    mask-image: var(--editor-fade-y);
   }
   to {
     --editor-fade-bottom: 0px;
-    mask-image: var(--editor-fade-y);
   }
 }
 @utility editor-menu-scroll-fade {
   @supports (animation-timeline: scroll()) {
     --editor-fade-y: linear-gradient(to bottom, transparent, #000 var(--editor-fade-top), #000 calc(100% - var(--editor-fade-bottom)), transparent);
+    mask-image: var(--editor-fade-y);
     animation:
       editor-fade-top linear both,
       editor-fade-bottom linear both;

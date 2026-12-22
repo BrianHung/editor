@@ -171,11 +171,11 @@ test("chat box: a long menu fades 16px at each end", async ({ page }) => {
   await list.evaluate((el) => {
     el.style.maxHeight = "120px"; // shorter than its rows
   });
-  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 16px\)/);
+  await expect.poll(() => list.evaluate((el) => getComputedStyle(el).maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 16px\)/);
   await list.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
-  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 16px, rgb\(0, 0, 0\) calc\(100% - 0px\)/);
+  await expect.poll(() => list.evaluate((el) => getComputedStyle(el).maskImage)).toMatch(/rgb\(0, 0, 0\) 16px, rgb\(0, 0, 0\) 100%/);
 });
 
 /*
