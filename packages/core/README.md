@@ -43,6 +43,7 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 | `Compartment.define` | A part of the configuration that can change while the editor runs. |
 | `Effect.define`, `Effect.add`, `Effect.valuesOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListener`, `onEffect` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
+| `announce` | An effect whose text screen readers say, from a polite live region the view owns, as CodeMirror's `EditorView.announce`: `Effect.add(tr, announce.of(phrase(state, "3 blocks selected")))`. For what a person sees happen but a screen reader wouldn't say. |
 | `mode`, `setMode`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `Prec` | Precedence: `Prec.high(extension)` puts it ahead of the default. |
 | `Facet.combineConfig` | Merges config facet inputs over defaults; two inputs that set a field differently, with no way given to join them, throw (`core/config-conflict`). |

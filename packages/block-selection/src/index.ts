@@ -4,7 +4,7 @@ import { isRemoteTransaction } from "@editor-components/core/binding";
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { announcer, isBlockSelection, key, setBefore } from "./selection";
+import { announceCount, isBlockSelection, key, setBefore } from "./selection";
 import {
   clearBlockSelection,
   deleteBlockSelection,
@@ -102,13 +102,10 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         },
         view(view) {
           const drag = box ? marquee(view, margin) : null;
-          const status = announce ? announcer(view) : null;
           const input = guardInput(view, typingReplaces);
           return {
-            update: (view) => status?.update(view),
             destroy() {
               drag?.destroy();
-              status?.destroy();
               input();
             },
           };
@@ -125,6 +122,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
     ),
     Prec.high(union(enter.handler.of(editBlockSelection), deleteBackward.handler.of(deleteBlockSelection), deleteForward.handler.of(deleteBlockSelection))),
     keymap.of({ "Mod-a": selectAllBlocks }),
+    announce ? announceCount : union(),
     // Last, so an open menu, find or an equation takes Escape first.
     Prec.low(keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) })),
   );

@@ -2,6 +2,7 @@ import { Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
+  announce,
   Compartment,
   correction,
   createState,
@@ -14,8 +15,7 @@ import {
   type TransactionUpdate,
   union,
 } from "../src";
-import { addTransactionListener, dispatchTransaction, settle } from "../src/binding";
-import { remoteEffect } from "../src/binding";
+import { addTransactionListener, dispatchTransaction, remoteEffect, settle } from "../src/binding";
 
 import { recordTransactions } from "../src/view";
 
@@ -266,4 +266,17 @@ test("a correction joins its edit and skips a peer's", () => {
   // Applied without the view's dispatch, as a test or a server does: corrected all the same.
   const applied = v.state.apply(v.state.tr.insertText("y", 1));
   expect(applied.doc.textContent).toBe("yxhelloo!");
+});
+
+test("announce is said from the view's own live region", () => {
+  // announce is said from a polite live region the view owns: each dispatch's announcements in place of the last, and the region goes with the view
+  const view = mount();
+  const region = () => view.dom.ownerDocument.querySelector("[data-slot=editor-announcer]");
+  expect(region()?.getAttribute("role")).toBe("status");
+  view.dispatch(Effect.add(view.state.tr, announce.of("Folded"), announce.of("3 lines")));
+  expect([...(region()?.children ?? [])].map((line) => line.textContent)).toEqual(["Folded", "3 lines"]);
+  view.dispatch(Effect.add(view.state.tr, announce.of("Folded")));
+  expect(region()?.textContent).toBe("Folded");
+  view.destroy();
+  expect(region()).toBeNull();
 });

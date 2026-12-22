@@ -14,7 +14,7 @@ import {
 import { type Command, EditorState, Plugin, type PluginKey, type Transaction, Selection } from "prosemirror-state";
 import type { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { correctionsAfter, measureCycle, transactionLog } from "./view";
+import { announcements, correctionsAfter, measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./commands";
 import { assertIn, schemaOf } from "./schema";
@@ -403,7 +403,7 @@ export function resolveExtension(
   if (rulesPlugin) pluginList.splice(rulesAt, 0, rulesPlugin.plugin);
   const viewsPlugin = resolveViews(old?.viewsPlugin ?? null, views);
   if (viewsPlugin) pluginList.push(viewsPlugin.plugin);
-  pluginList.push(clickCount, transactionLog, measureCycle);
+  pluginList.push(clickCount, transactionLog, measureCycle, announcements);
   const components = resolveComponents(old?.components, nodeComponentList, markComponentList);
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
   const built = configuration(

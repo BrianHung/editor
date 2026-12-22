@@ -300,7 +300,7 @@ test("grid arrows move rows and options; list arrows move caret", async () => {
 test("an open list is announced and pointed at by the text", async () => {
   // while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on
   const { view, type, press, run } = editor(slash);
-  const region = document.querySelector("[data-slot=autocomplete-announcer]");
+  const region = document.querySelector("[data-slot=editor-announcer]");
   // On the page before any list opens, so a screen reader is listening when one does.
   expect(region?.getAttribute("role")).toBe("status");
   type("/h");
@@ -324,7 +324,9 @@ test("an open list is announced and pointed at by the text", async () => {
     expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-1");
     expect(region?.textContent).toBe("Heading 2, 2 of 2");
     press("Escape");
-    expect(region?.textContent).toBe("");
+    vi.advanceTimersByTime(150);
+    // Closed, the list says nothing more.
+    expect(region?.textContent).toBe("Heading 2, 2 of 2");
     for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) expect(view.dom.hasAttribute(name)).toBe(false);
   } finally {
     vi.useRealTimers();
@@ -339,7 +341,7 @@ test("announcements are said in the editor's phrases", async () => {
   const { type, press, run } = (current = setup(
     union(basicSetup(), autocompletion({ sources: [slash] }), phrases.of({ "$1, $2 results": "$2 in $1", "$1, $2 of $3": "$1 ($2/$3)" })),
   ));
-  const said = () => document.querySelector("[data-slot=autocomplete-announcer]")?.textContent;
+  const said = () => document.querySelector("[data-slot=editor-announcer]")?.textContent;
   type("/h");
   await settle();
   vi.useFakeTimers();

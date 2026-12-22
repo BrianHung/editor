@@ -233,6 +233,52 @@ interface Entry {
   readonly to: Place;
 }
 
+/**
+ * Text for screen readers to say, from a live region the view owns, as CodeMirror's
+ * `EditorView.announce`: for what a person sees happen but a screen reader wouldn't say, such as how
+ * many blocks are selected, or which option a list highlights. Add it to the transaction that does
+ * it, in the editor's words (`phrase`). Said politely, once the view shows the transaction.
+ */
+export const announce = Effect.define<string>({ name: "announce" });
+
+/**
+ * A view's live region: out of sight, on the page from the time the view is made, so a screen reader
+ * is already listening when the first announcement comes. It is outside the editable element, which
+ * holds only the document.
+ */
+class Announcer implements PluginView {
+  private readonly region: HTMLElement;
+
+  constructor(view: EditorView) {
+    const doc = view.dom.ownerDocument;
+    this.region = doc.createElement("div");
+    this.region.setAttribute("role", "status");
+    this.region.setAttribute("data-slot", "editor-announcer");
+    this.region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+    doc.body.append(this.region);
+  }
+
+  /** Say `messages`, in place of what was said before: each a new node, so words said again are heard again. */
+  say(messages: readonly string[]) {
+    if (!messages.length) return;
+    this.region.textContent = "";
+    for (const message of messages) {
+      const line = this.region.ownerDocument.createElement("div");
+      line.textContent = message;
+      this.region.append(line);
+    }
+  }
+
+  destroy() {
+    this.region.remove();
+  }
+}
+
+const announcers = ViewPlugin.define("announcements", (view) => new Announcer(view));
+
+/** The plugin that owns each view's live region for `announce`; `resolveExtension` adds it to every editor. */
+export const announcements = new Plugin({ view: announcers.view });
+
 /** How many dispatches a view keeps for its listeners before it draws: past this, the oldest are a gap. */
 const LOG_LIMIT = 100;
 
@@ -284,7 +330,8 @@ class TransactionLog implements PluginView {
     const updates: TransactionUpdate[] = pending.map(({ transactions, startState, state }) => ({ view, transactions, startState, state, gap: false }));
     if (reached !== since) updates.unshift({ view, transactions: [], startState: last, state: pending[0]?.startState ?? now, gap: true });
     const listeners = [...facetValue(now, transactionListener), ...this.added];
-    for (const update of updates)
+    for (const update of updates) {
+      announcers.get(view)?.say(update.transactions.flatMap((tr) => effectValues(tr, announce)));
       for (const listener of listeners) {
         try {
           listener(update);
@@ -295,6 +342,7 @@ class TransactionLog implements PluginView {
           });
         }
       }
+    }
   }
 }
 

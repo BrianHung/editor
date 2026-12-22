@@ -1,24 +1,13 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
-import { type Command, keymap, Prec, editorError } from "@editor-components/core";
+import { announce, type Command, Effect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
 import { type FindOptions, find as search } from "@editor-components/find";
 import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, useMergedRef, usePhrase } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
 
 import type { EditorView } from "prosemirror-view";
-import {
-  type ChangeEvent,
-  type ComponentProps,
-  createContext,
-  forwardRef,
-  type KeyboardEvent,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type ChangeEvent, type ComponentProps, createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useEffect, useMemo } from "react";
 import { focusField, type UseFind } from "./use-find";
 
 interface FindContextValue {
@@ -66,19 +55,6 @@ export interface RootProps extends useRender.ComponentProps<"div"> {
   children?: ReactNode | undefined;
 }
 
-/** Hidden from the eye, not from a screen reader. */
-const visuallyHidden = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  margin: -1,
-  padding: 0,
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;
-
 /**
  * A find bar: a search landmark holding the replacement text and announcing the count, with
  * `data-open`, `data-empty` and `data-invalid`. F6 moves focus between the text and the open bar,
@@ -111,15 +87,15 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     ),
   );
 
-  // Say the count once typing pauses, rather than after every letter.
-  const count = find.open ? countText(find, say) : "";
-  const [announced, setAnnounced] = useState("");
-  useEffect(() => {
-    const timer = setTimeout(() => setAnnounced(count), 300);
-    return () => clearTimeout(timer);
-  }, [count]);
-
   const view = useEditorView();
+  // The count, said once typing pauses rather than after every letter (`announce`).
+  const count = find.open ? countText(find, say) : "";
+  useEffect(() => {
+    if (!count || !view) return;
+    const timer = setTimeout(() => !view.isDestroyed && view.dispatch(skipHistory(Effect.add(view.state.tr, announce.of(count)))), 300);
+    return () => clearTimeout(timer);
+  }, [count, view]);
+
   const handle = keyHandler({
     Escape: () => find.close(),
     F6: () => view?.focus(),
@@ -139,14 +115,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
       onKeyDown: fieldKeyDown(onKeyDown, (e: KeyboardEvent<HTMLDivElement>) => {
         if (handle(view, e)) e.preventDefault();
       }),
-      children: (
-        <>
-          {children}
-          <span aria-live="polite" style={visuallyHidden}>
-            {announced}
-          </span>
-        </>
-      ),
+      children,
     },
   });
   return <FindContext.Provider value={context}>{element}</FindContext.Provider>;

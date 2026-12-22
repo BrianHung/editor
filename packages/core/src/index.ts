@@ -34,6 +34,9 @@ export {
 export { inputRule } from "./commands";
 export { onEffect, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
 
+// What a screen reader says of what it can't see.
+export { announce } from "./view";
+
 // A state, its content and its mode.
 export { type Content, type CreateStateOptions, createState, parseContent, setContent } from "./config";
 export { type EditorMode, mode, type ModeOptions, modeOf, setMode } from "./mode";

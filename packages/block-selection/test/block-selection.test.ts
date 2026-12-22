@@ -26,7 +26,7 @@ afterEach(() => {
 
 const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) => b.node.textContent) : null);
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
-const status = () => document.querySelector("[data-slot=block-selection-announcer]")?.textContent;
+const status = () => document.querySelector("[data-slot=editor-announcer]")?.textContent;
 
 test("keyboard block selection: select, grow, move, edit, all", () => {
   // from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all
@@ -47,7 +47,8 @@ test("keyboard block selection: select, grow, move, edit, all", () => {
   press("Enter");
   expect(view.state.selection).toBeInstanceOf(TextSelection);
   expect(view.state.selection.$from.parent.textContent).toBe("three");
-  expect(status()).toBe("");
+  // Leaving the blocks says nothing new.
+  expect(status()).toBe("1 block selected");
 
   press("Mod-a");
   expect(view.state.selection).toBeInstanceOf(TextSelection);
