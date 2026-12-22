@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
+import { installs, registryItems } from "./installs.mjs";
 
 // shadcn's build, then each item's packages pinned: ours to this release, the rest to the ranges
 // they are built and tested against. The site serves public/r, the one place the registry is
@@ -60,30 +61,17 @@ function pinned(name) {
 const pin = (dep) => (/(?<=.)@/.test(dep) ? dep : dep in versions ? `${dep}@${versions[dep]}` : exact.has(dep) ? `${dep}@${exact.get(dep)}` : pinned(dep));
 
 // Each item declares what its files import, so `npx shadcn add` installs all of it, and imports
-// each of its items where shadcn puts it: a part (`registry:ui`) in `components/ui`, a block or
-// component in `components`, a library in `lib`, a file at its target. An import of the right item
-// from the wrong folder builds here, where every file sits in `registry/`, and fails in an app.
+// each of its items from where shadcn puts it (installs.mjs).
 const packageOf = (spec) => spec.split("/", spec.startsWith("@") ? 2 : 1).join("/");
-const FOLDERS = { "registry:ui": "components/ui", "registry:component": "components", "registry:block": "components", "registry:lib": "lib", "registry:hook": "hooks" };
-const registryItems = json(join(demo, "registry.json")).items;
-/** `@/components/ui/editor-menu` → `editor-menu`: which of our items puts a file there. */
-const installs = new Map(
-  registryItems.flatMap((item) =>
-    item.files.map((file) => {
-      const at = file.target ? file.target.replace(/^@?components\//, "components/") : `${FOLDERS[file.type]}/${file.path.split("/").pop()}`;
-      return [`@/${at.replace(/\.(tsx?|css)$/, "")}`, item.name];
-    }),
-  ),
-);
 const ours = new Set(registryItems.map((item) => item.name));
 /** The item an `@/` import needs, or why it can't resolve once installed. */
 function itemAt(spec) {
-  const item = installs.get(spec);
+  const item = installs.get(spec)?.item;
   if (item) return { item };
   // shadcn's own items: `@/components/ui/button`, `@/lib/utils`.
   const name = spec.split("/").pop();
   if (/^@\/(components\/ui|lib)\/[^/]+$/.test(spec) && !ours.has(name)) return { item: name };
-  const where = [...installs].find(([, item]) => item === name)?.[0];
+  const where = [...installs].find(([, at]) => at.item === name)?.[0];
   return { wrong: where ? `@editor/${name} installs at ${where}` : "no item installs it" };
 }
 const undeclared = registryItems.flatMap((item) => {

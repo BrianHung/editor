@@ -6,7 +6,7 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import { useEffect, useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
-import { page, PageEditor } from "@/components/ui/page-editor";
+import { page, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
