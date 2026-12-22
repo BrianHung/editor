@@ -625,4 +625,5 @@ parts the CLI writes.
 | react (tokens) | (none) | `--editor-button-hover`, `--editor-button-press`, `--editor-button-icon-size` | The recipes' icon buttons are the user's ghost `Button`; these hold their measured hover, press and icon size. |
 | react | (none) | a floating part's positioner follows its popup's `dir` (`:where([data-side]:has(> [dir]))`) | The popup carries the text's direction now that the positioner is the user's. |
 | registry | `SentFilesLook.className`; `CommentPopoverProps.align`, `.sideOffset`; `LinkPreviewProps.className` | `SentFilesLook.itemClassName`; the popup's own props | A part's `className` is its root's. |
+| site | `@/components/ui/dropdown-menu` and `tooltip` were docs-ui's chrome parts | the demo's shadcn/ui parts, as for `popover` | The registry's demos on the site open against the editor's anchors, which only parts that forward `anchor` do. |
 | docs | item pages: Installation, Usage, Anatomy, then sections | Installation (Command, Manual, Headless), Usage, Composition, Examples, API Reference with every part's props | As shadcn/ui's component pages. |
