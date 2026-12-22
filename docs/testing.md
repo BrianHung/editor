@@ -8,7 +8,7 @@ Two gates, one command each.
 | Lint and repo checks | `npm run check`, `check:registry` | the same |
 | Types | `typecheck:fast`: the packages as one program, then the demo, repo tests and React 18, incremental | `typecheck`: every workspace alone, the docs site's too |
 | Unit tests | every workspace but the docs site, three at a time, each fuzz property at 50 seeds | every workspace, the docs site's sample checks too, fuzz at 1000 seeds |
-| Build | the packages | the packages, the demo and the docs site |
+| Build | the packages, and the docs site, which prerenders every page (about 40 seconds, beside lint) | the packages, the demo and the docs site |
 | Package checks | `check:exports`, `check:pack` | the same |
 | Install | `check:install --quick`: the Components app with npm from the local registry, type-checked | `check:install`: headless, third party, components, `shadcn init` apps (Vite and Next.js) with npm, pnpm and Bun adding every item, every recipe |
 | End to end | the tests tagged `@landing`, Chromium | every test, Chromium, WebKit and Firefox, the measured parity tests among them |
