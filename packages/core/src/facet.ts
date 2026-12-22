@@ -33,6 +33,14 @@ export interface Part {
   readonly value: unknown;
   /** How a computed input is made (`facet.compute`): from the values of `deps`. */
   readonly computed?: Computed | undefined;
+  /** How an input that follows a plugin's state is read (`facet.from`): `get` of the state `key` holds. */
+  readonly field?: Field | undefined;
+}
+
+/** An input read from a plugin's state in each editor state: `source`, what the plugin holds there, and the input made of it. */
+export interface Field {
+  readonly source: (state: EditorState) => unknown;
+  readonly input: (state: EditorState) => unknown;
 }
 
 /** How a computed input is made: `get`, from the values of the facets in `deps`. */
@@ -156,6 +164,17 @@ export class Facet<I, O = readonly I[]> {
   compute(deps: readonly Facet<never, unknown>[], get: (ctx: ComputeContext) => I): Extension {
     if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't be computed.`);
     return this.input({ facet: this, value: get, computed: { deps, get } });
+  }
+
+  /**
+   * An extension that adds an input read from a plugin's state, as CodeMirror's `facet.from(field)`:
+   * `get` of what `key` holds (undefined in a state without the plugin), so the facet's value follows
+   * it from state to state, the same value while the plugin's state is. A computed input
+   * (`compute`) can't read such a facet, and the facets an editor is built from can't take one.
+   */
+  from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension {
+    if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't follow a plugin's state.`);
+    return this.input({ facet: this, value: get, field: { source: (state) => key.getState(state), input: (state) => get(key.getState(state)) } });
   }
 
   private input(part: Part): Extension {
@@ -318,7 +337,30 @@ export const contentsOf = (state: EditorState): ReadonlyMap<Compartment, Extensi
 /** A facet's value in `state`, as CodeMirror's `state.facet(f)`. */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   const values = (swappedIn(state) ?? locate(state))?.values;
-  return values?.has(facet) ? outputOf(facet, values.get(facet)) : facet.default;
+  if (!values?.has(facet)) return facet.default;
+  const value = values.get(facet);
+  return outputOf(facet, value instanceof Following ? value.valueIn(state) : value);
+}
+
+/**
+ * The value of a facet with inputs that follow plugins' states (`facet.from`), in each state: the
+ * same value while those plugins' states are the same.
+ */
+class Following {
+  private last: { sources: readonly unknown[]; value: unknown } | null = null;
+
+  constructor(
+    private readonly facet: Facet<unknown, unknown>,
+    private readonly inputs: readonly (Field | { value: unknown })[],
+  ) {}
+
+  valueIn(state: EditorState): unknown {
+    const sources = this.inputs.flatMap((input) => ("source" in input ? [input.source(state)] : []));
+    if (this.last && sameItems(sources, this.last.sources)) return this.last.value;
+    const value = this.facet.combine(this.inputs.map((input) => ("source" in input ? input.input(state) : input.value)));
+    this.last = { sources, value };
+    return value;
+  }
 }
 
 /** Keys and their commands. A key bound to `null` is taken from every lower keymap. */
@@ -342,6 +384,16 @@ export function facetValues(
     if (values.has(facet)) return values.get(facet);
     if (computing.has(facet)) throw editorError("core/facet-cycle", `${facet.name} is computed from itself.`);
     computing.add(facet);
+    if (list.some((part) => part.field)) {
+      if (made.has(facet)) throw editorError("core/static-facet", `${facet.name} makes the editor: its inputs can't follow a plugin's state.`);
+      const following = new Following(
+        facet,
+        list.map((part) => (part.computed ? { value: computeInput(part.computed, schema, valueIn) } : (part.field ?? { value: part.value }))),
+      );
+      computing.delete(facet);
+      values.set(facet, following);
+      return following;
+    }
     const inputs = list.map((part) => (part.computed && !made.has(facet) ? computeInput(part.computed, schema, valueIn) : part.value));
     const value = facet.combine(inputs);
     computing.delete(facet);
@@ -364,7 +416,9 @@ export function computeContext(deps: readonly Facet<never, unknown>[], schema: S
       const f: Facet<unknown, unknown> = facet;
       if (!deps.some((dep) => dep === facet))
         throw editorError("core/undeclared-facet", `A computed input read ${f.name}, which isn't among its dependencies.`);
-      return outputOf(facet, valueIn(f));
+      const value = valueIn(f);
+      if (value instanceof Following) throw editorError("core/static-facet", `${f.name} follows a plugin's state, which a computed input can't read.`);
+      return outputOf(facet, value);
     },
   };
 }

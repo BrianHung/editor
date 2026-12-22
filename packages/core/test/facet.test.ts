@@ -1,4 +1,4 @@
-import { EditorState, Plugin } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union } from "../src";
 import { resolveExtension, settle } from "../src/binding";
@@ -223,4 +223,34 @@ test("combineConfig merges options and flags conflicts", () => {
   const conflicting: Options[] = [{ limit: 5 }, { limit: 7 }];
   expect(() => Facet.combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
   expect(Facet.combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
+});
+
+test("an input from a plugin's state follows it from state to state", () => {
+  const counter = new PluginKey<number>("counter");
+  const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
+  const counts = Facet.define<number>({ name: "counts" });
+  let state = createState(
+    union(
+      base,
+      plugins.of(count),
+      counts.of(10),
+      counts.from(counter, (n) => n ?? -1),
+    ),
+  );
+  expect(facetValue(state, counts)).toEqual([10, 0]);
+  const before = facetValue(state, counts);
+  state = state.apply(state.tr.setMeta("nothing", true));
+  expect(facetValue(state, counts)).toBe(before);
+  state = state.apply(state.tr.insertText("a", 1));
+  expect(facetValue(state, counts)).toEqual([10, 1]);
+  const doubled = Facet.define<number>({ name: "doubled" });
+  expect(() =>
+    createState(
+      union(
+        base,
+        counts.from(counter, (n) => n ?? 0),
+        doubled.compute([counts], (ctx) => ctx.facet(counts).length),
+      ),
+    ),
+  ).toThrow(/follows a plugin's state/);
 });

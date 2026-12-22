@@ -236,10 +236,11 @@ export interface KeptPosition {
 }
 
 /**
- * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
- * ends, say. A binding that can follow them (`positionFinder`) keeps them before the change comes.
+ * The positions a plugin needs found exactly after another peer's change: a comment's ends, say,
+ * which follow the plugin's state (`keptPositions.from(key, …)`). A binding that can follow them
+ * (`positionFinder`) keeps them before the change comes.
  */
-export const keptPositions = Facet.define<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
+export const keptPositions = Facet.define<readonly KeptPosition[]>({ name: "keptPositions" });
 
 /**
  * A binding's way to find positions again after another peer's change, where `changedMapping`,

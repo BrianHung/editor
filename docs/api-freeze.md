@@ -924,6 +924,19 @@ name in an entry named for the product: product names are for docs and demos.
 | extensions | `NotionBlock`, `NotionBlockContext`, `PasteSources.notion`, `source: "notion"` | `JSONBlock`, `JSONBlockContext`, `PasteSources.blockJSON`, `source: "blockJSON"` | The same format, named the same way. |
 | registry (`notion-page`) | `resolveExtension(notionPage).schema` from `core/binding` | `createState(notionPage, { content }).doc` | A block uses public API; `/binding` is for code that binds a view to a state. |
 
+### Audit rubric 2: a measure cycle, corrections, facets that follow plugins
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | (none) | `requestMeasure(view, { key, read, write })`, `requestMeasure.flush(view)`, `MeasureRequest` | CodeMirror's `view.requestMeasure`: each view batches its layout reads before its writes in one frame, so a plugin's `update` and a transaction listener never read layout as the view draws. Find's reveal, the table of contents' scroll, the marquee's edge scroll, the block handle's hover and invisible characters' screen follow measure through it. |
+| core | (none) | `correction`, a facet of `(tr, state) => void` | Wordgard's `Correction`: an invariant is kept inside the edit that would break it, as the view dispatches it, never by a repair appended after. Columns' rows, newlines in text and empty closed equations left `appendTransaction`. |
+| core | `facet.compute` only | `facet.from(pluginKey, get)` | CodeMirror's `facet.from(field)`: an input that follows a plugin's state from state to state. |
+| core/internal | `keptPositions: Facet<(state) => KeptPosition[]>` | `keptPositions: Facet<readonly KeptPosition[]>`, given with `keptPositions.from(key, …)` | A plugin's state read into a facet by hand is what `from` is for. |
+| core | `ViewPlugin` destroyed a microtask late | destroyed at once, unless a reconfigure keeps it | prosemirror-view gives a reconfigure the new state before it destroys the plugin views; `view.destroy()` keeps the old one. An identity check tells them apart. |
+| columns | `repairRows(state, ranges): Transaction \| null` (internal) | `repairRows(tr, ranges): boolean`, run by `columnsCorrection` | It adds its steps to the edit it corrects. |
+| extensions/flat-list | `outdentList` returned true at the top of its lists | declines (`false`) | Shift-Tab passes to what is bound after it: `blockKeys` keeps focus at the lowest precedence. |
+| extensions/history | every grouping but `nearby` numbered its runs in the `composition` meta | only a grouping that joins (`burst`, or your own) | The meta is borrowed only where prosemirror-history has no other way to join distant edits; `docs/upstream/prosemirror-history-join.md` drafts one. |
+
 ## Kept
 
 | Package | Name | Reason |
