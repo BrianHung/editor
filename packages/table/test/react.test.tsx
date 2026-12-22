@@ -1,8 +1,7 @@
-import { createState, plugins, union } from "@editor-components/core";
+import { createState, plugins, union, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { undo } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -10,8 +9,7 @@ import { table } from "../src";
 import { tableLineLanding } from "../src/move";
 import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
-import { moveTarget } from "../src/react/drag";
-import { measureTable } from "../src/react/measure";
+import { moveTarget, measureTable } from "../src/react/drag";
 
 afterEach(cleanup);
 // jsdom has no layout for a text range: undo scrolls the restored cursor into view.

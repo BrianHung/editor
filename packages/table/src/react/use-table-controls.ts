@@ -1,19 +1,150 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
-import { type TableAxis, type TableLine, table as tables } from "@editor-components/table";
-import { hasTableHeader } from "#internal";
+import { type TableAxis, type TableLine, table as tables, table } from "@editor-components/table";
+import { hasTableHeader, tableLineLanding } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Drag, Move, TableDragProps, TableMove } from "./drag";
-import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
+import {
+  type Drag,
+  type Move,
+  type TableDragProps,
+  type TableMove,
+  type HoveredTable,
+  measureTable,
+  reaches,
+  same,
+  tableAtPoint,
+  tableElement,
+  tablePos,
+  lineCell,
+  lineIndex,
+  moveTarget,
+  usePointerDrag,
+  COLUMN_STEP,
+  dragged,
+  dragLineCount,
+  type Lines,
+  ROW_STEP,
+  rowsOf,
+} from "./drag";
 import { previewViews } from "./preview";
-import { useTableMove } from "./use-table-move";
-import { useTableResize } from "./use-table-resize";
+
+/** What `useTableMove` gives `useTableControls`. */
+interface TableLineMove {
+  /** The row or column on its way, once the pointer has moved it. */
+  moving: TableMove | null;
+  getMoveProps: (axis: TableAxis) => TableDragProps;
+  /** End the move: put the line where it was dropped, or with `commit` false leave it. */
+  finishMove: (commit: boolean) => void;
+}
+
+/**
+ * Dragging a grip to move its row or column: the line goes where it is dropped,
+ * never before a header, as one undo step; Escape drops the move.
+ */
+function useTableMove(view: EditorView | null, hovered: HoveredTable | null, move: RefObject<Move | null>): TableLineMove {
+  const [target, setTarget] = useState<TableMove | null>(null);
+  const follow = useCallback((m: Move, e: { clientX: number; clientY: number }, view: EditorView) => {
+    const pos = tablePos(view, m.table);
+    // The line pressed, wherever another peer's edit has put it since.
+    const from = pos >= 0 ? lineIndex(view, pos, m.axis, m.cell) : null;
+    if (from === null) return;
+    m.from = from;
+    const node = view.state.doc.nodeAt(pos);
+    const landing = (to: number) => (node ? (tableLineLanding(node, m.axis, m.from, to)?.at ?? null) : null);
+    const wanted = moveTarget(m.table, m.axis, m.from, e.clientX, e.clientY, landing);
+    // Where it can't go (before a header row), it stays where it is.
+    const fits = wanted && pos >= 0 && (wanted.to === m.from || table.moveLine(pos, { axis: m.axis, index: m.from }, wanted.to)(view.state));
+    const next = fits ? wanted : moveTarget(m.table, m.axis, m.from, m.x, m.y, landing);
+    const over = next && lineCell(view, pos, m.axis, next.to);
+    if (!next || !over) return;
+    m.to = next.to;
+    m.over = over;
+    setTarget((prev) => (prev?.to === next.to ? prev : next));
+  }, []);
+  const end = useCallback((m: Move, commit: boolean, view: EditorView) => {
+    const pos = tablePos(view, m.table);
+    // Both lines found again: another peer may have added or taken lines since the pointer last moved.
+    const from = pos >= 0 ? lineIndex(view, pos, m.axis, m.cell) : null;
+    const to = pos >= 0 ? lineIndex(view, pos, m.axis, m.over) : null;
+    if (commit && from !== null && to !== null) table.moveLine(pos, { axis: m.axis, index: from }, to)(view.state, view.dispatch);
+    view.focus();
+  }, []);
+  const { active, propsFor, finish } = usePointerDrag(view, move, { follow, end });
+
+  const getMoveProps = useCallback(
+    (axis: TableAxis) =>
+      propsFor((e, view) => {
+        const table = hovered && tableElement(view, hovered.pos);
+        const from = hovered?.[axis].index;
+        const cell = hovered && from !== undefined && lineCell(view, hovered.pos, axis, from);
+        if (!table || from === undefined || !cell) return null;
+        setTarget(null);
+        return { pointerId: e.pointerId, x: e.clientX, y: e.clientY, table, axis, from, cell, to: from, over: cell, moved: false };
+      }),
+    [hovered, propsFor],
+  );
+
+  return { moving: active ? target : null, getMoveProps, finishMove: finish };
+}
+
+/** What `useTableResize` gives `useTableControls`. */
+interface TableResize {
+  /** Which lines the drag is adding or removing, while one is. */
+  dragging: readonly TableAxis[] | null;
+  getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
+  /** End the drag: make what it previewed, or with `commit` false drop it. */
+  finish: (commit: boolean) => void;
+}
+
+/**
+ * Show the drag's table with `target` lines added per axis (negative: removed): a preview in this
+ * editor alone, which changes nothing in the document, so other peers see nothing until the drag ends.
+ */
+function preview(view: EditorView, d: Drag, target: Lines | null) {
+  const pos = tablePos(view, d.table);
+  if (pos >= 0) table.previewResize(pos, target)(view.state, view.dispatch);
+}
+
+/**
+ * Dragging a "+" bar or the corner to add or remove lines: a preview in this editor alone while it
+ * runs, made on release as one transaction and one undo step; Escape drops it.
+ */
+function useTableResize(view: EditorView | null, hovered: HoveredTable | null, drag: RefObject<Drag | null>): TableResize {
+  const [axes, setAxes] = useState<readonly TableAxis[]>([]);
+  const follow = useCallback((d: Drag, e: { clientX: number; clientY: number }, view: EditorView) => {
+    const target = { row: 0, column: 0 };
+    for (const axis of d.axes) target[axis] = dragLineCount(axis === "row" ? e.clientY - d.y : e.clientX - d.x, d.step[axis]);
+    preview(view, d, target);
+  }, []);
+  const end = useCallback((d: Drag, commit: boolean, view: EditorView) => {
+    const at = dragged(view, d);
+    // Making the change ends the preview in the same transaction; with nothing to make, it just ends.
+    if (!(commit && at && table.resize(at.pos, at.added)(view.state, view.dispatch))) preview(view, d, null);
+  }, []);
+  const { active, propsFor, finish } = usePointerDrag(view, drag, { follow, end });
+
+  const getDragProps = useCallback(
+    (axes: readonly TableAxis[]) =>
+      propsFor((e, view) => {
+        if (!hovered || view.state.doc.nodeAt(hovered.pos)?.type.spec.tableRole !== "table") return null;
+        const table = tableElement(view, hovered.pos);
+        if (!table) return null;
+        const rows = rowsOf(table);
+        const rowHeight = rows[rows.length - 1]?.getBoundingClientRect().height;
+        setAxes(axes);
+        return { pointerId: e.pointerId, x: e.clientX, y: e.clientY, table, axes, step: { row: rowHeight || ROW_STEP, column: COLUMN_STEP }, moved: false };
+      }),
+    [hovered, propsFor],
+  );
+
+  return { dragging: active ? axes : null, getDragProps, finish };
+}
 
 export type { TableDragProps, TableMove } from "./drag";
-export { type HoveredTable, type TableAnchor, tableAnchor } from "./measure";
+export { type HoveredTable, type TableAnchor, tableAnchor } from "./drag";
 
 /** The cells selected in the table at `tablePos`, or null when the selection isn't cells of it. */
 function selectedCells(state: EditorState, tablePos: number): Rect | null {

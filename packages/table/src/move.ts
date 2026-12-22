@@ -4,7 +4,7 @@ import type { Node } from "prosemirror-model";
 import type { Command } from "@editor-components/core";
 import { TableMap } from "prosemirror-tables";
 import { hasTableHeader, lineSelection, type TableLine } from "./lines";
-import { type TableAxis, tableNodeAt } from "./resize";
+import { type TableAxis, tableNodeAt } from "./preview";
 
 /** Whether a merged cell crosses the boundary before line `at`: it spans the line before and the line after. */
 function crossed(map: TableMap, axis: TableAxis, at: number): boolean {
