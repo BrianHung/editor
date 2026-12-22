@@ -358,7 +358,7 @@ test("`/` opens an announced, filterable block menu", { tag: "@landing" }, async
   // `/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each
   const text = await atEnd(page);
   // Said by the editor's own live region (one per editor), on the page before the menu opens.
-  const regions = page.locator("[data-slot=autocomplete-announcer]");
+  const regions = page.locator("[data-slot=editor-announcer]");
   await expect(regions.first()).toHaveAttribute("role", "status");
   const said = regions.filter({ hasText: /./ });
   await page.keyboard.type("/");
