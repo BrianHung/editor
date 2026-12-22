@@ -1148,12 +1148,11 @@ the published types' cross-package imports.
 | extensions (block types) | `BlockType.keys`, a string beside the binding | also `BlockType.command`; `blockTypesOf` gives `keys` as the command is bound in that editor | A menu shows a rebinding, not the default. |
 | extensions (history) | `history.join` handed prosemirror-history a transaction whose `getMeta` pretended to be `"appendedTransaction"` | prosemirror-history records its events; a plugin of ours groups them into undo steps, and an undo takes a step's events in one transaction | No upstream meta is faked. `docs/upstream/prosemirror-history-join.md` stays the proposal for doing it upstream. |
 | core | `Facet.Spec` without `compare`; `compute` from facets only | `compare(a, b)`; `compute` takes plugin keys among its deps (`ctx.plugin(key)`), and then follows that plugin's state as `from` does | CodeMirror's `compare` and `compute([field])`. Both additive. |
-| extensions (color) | its commands exported from `color.ts` though reached only as `color` members | not exported | One way to reach each: `color.setColor`. |
 
-Module shape (C7): core and extensions have 28 files, median 206 lines (31 files, 170 before); all
-packages 219 files, median 142 (225, 130). The Text block type and the title helpers live in
-`block-types`; `collapsibleList` and `color` are their entries; `useCompletionList` joins
-`useAutocomplete`, and the emoji hooks join `EmojiPicker`. Core's shared names are `@internal` at
+Module shape (C7): core and extensions have 30 files, median 203 lines (31 files, 170 before); all
+packages 221 files, median 136 (225, 130). The Text block type and the title helpers live in
+`block-types`; `useCompletionList` joins `useAutocomplete`, the emoji hooks join `EmojiPicker`, and
+`table.views` the preview it draws. Core's shared names are `@internal` at
 their declarations as well as on the root's export statements, which the types' bundler needs: 65
 tags in src, 31 before.
 
@@ -1162,6 +1161,8 @@ tags in src, 31 before.
 - **Hooks beside a part namespace** (`use-find.ts` beside `parts.tsx`): `export * as Find from
   "./parts"` takes every export of its module, so a hook merged in would become `Find.useFind`.
 - **`diagnostic-codes.ts`**: `check-diagnostics --write` writes it.
+- **`color/color.ts`, `toggle-list/toggle-list.ts`**: other packages import `resolveColor` and
+  `isFolded` from those entries without the features (`check-markdown-free`).
 - **Block handle's ⌘⌃L** (copy a link to the block): bound by the registry's block menu, not a
   package, so it is the app's keymap.
 
