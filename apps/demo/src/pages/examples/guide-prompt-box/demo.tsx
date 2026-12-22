@@ -31,7 +31,6 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { StylePortal } from "@/components/ui/style-portal";
 
 const TEXT: MessageOptions = {
   blocks: ["list", "quote", "code", "heading"],
@@ -201,44 +200,42 @@ export function PromptBoxDemo() {
   const docked = sent.length > 0;
   const [tool, setTool] = useState<Command | null>(null);
   return (
-    <StylePortal style="claude">
-      <div data-style="claude" className="style-claude flex w-full max-w-xl flex-col gap-2">
-        {sent.map((m, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-          <Message key={i} variant="bubble" extension={VIEW} content={m.doc} />
-        ))}
-        {(reply || streaming) && <Message extension={VIEW} markdown={reply} streaming={streaming} />}
-        <Editor.Root extension={extension}>
-          <MessageComposer
-            placeholder="How can I help you today?"
-            onSend={send}
-            streaming={streaming}
-            onStop={stop}
-            docked={docked}
-            upload={blobUpload}
-            emoji={false}
-          >
-            <MessageComposer.Attachments className="basis-full">
-              {(attachment) => (attachment.pasted ? <MessageComposer.PastedAttachment icon={null} /> : <MessageComposer.Attachment />)}
-            </MessageComposer.Attachments>
-            <MessageComposer.Content />
-            {/* One layout before and after the first send: + stays at the footer's start. */}
-            <MessageComposer.Footer>
-              <MessageComposer.Start>
-                <AddMenu onCommand={setTool} />
-                {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
-              </MessageComposer.Start>
-              <MessageComposer.End>
-                <MessageComposer.Send />
-              </MessageComposer.End>
-            </MessageComposer.Footer>
-            <CommandMenu onCommand={setTool} />
-          </MessageComposer>
-        </Editor.Root>
-        <div className="flex px-1.5">
-          <ModelMenu />
-        </div>
+    <div className="flex w-full max-w-xl flex-col gap-2">
+      {sent.map((m, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
+        <Message key={i} variant="bubble" extension={VIEW} content={m.doc} />
+      ))}
+      {(reply || streaming) && <Message extension={VIEW} markdown={reply} streaming={streaming} />}
+      <Editor.Root extension={extension}>
+        <MessageComposer
+          placeholder="How can I help you today?"
+          onSend={send}
+          streaming={streaming}
+          onStop={stop}
+          docked={docked}
+          upload={blobUpload}
+          emoji={false}
+        >
+          <MessageComposer.Attachments className="basis-full">
+            {(attachment) => (attachment.pasted ? <MessageComposer.PastedAttachment icon={null} /> : <MessageComposer.Attachment />)}
+          </MessageComposer.Attachments>
+          <MessageComposer.Content />
+          {/* One layout before and after the first send: + stays at the footer's start. */}
+          <MessageComposer.Footer>
+            <MessageComposer.Start>
+              <AddMenu onCommand={setTool} />
+              {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
+            </MessageComposer.Start>
+            <MessageComposer.End>
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+          <CommandMenu onCommand={setTool} />
+        </MessageComposer>
+      </Editor.Root>
+      <div className="flex px-1.5">
+        <ModelMenu />
       </div>
-    </StylePortal>
+    </div>
   );
 }

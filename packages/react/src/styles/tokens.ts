@@ -56,8 +56,8 @@ const groups = [
   group("Selection", [
     {
       name: "--editor-selected",
-      value: "color-mix(in srgb, AccentColor 16%, transparent)",
-      doc: "The one tint on what is selected whole: blocks, an image, an equation, text while focus is in a menu. A light tint of the browser's accent (`AccentColor`), blue unless the system says otherwise, so a selection reads as one under a neutral theme too.",
+      value: "oklch(from var(--primary, oklch(0.205 0 0)) 0.62 max(c, 0.17) calc(h + clamp(0, (0.03 - c) * 1000, 1) * (255 - h)) / 16%)",
+      doc: "The one tint on what is selected whole: blocks, an image, an equation, text while focus is in a menu. The drop line draws it at three times its alpha. By default it is --primary's hue at 16%, and blue where --primary is gray (the Neutral, Stone and Zinc bases), so a selection never reads as gray.",
     },
   ]),
   group("Menus and toolbars", [

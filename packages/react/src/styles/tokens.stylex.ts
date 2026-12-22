@@ -13,7 +13,7 @@ export const tokens = stylex.defineVars({
   "--editor-icon-size-sm": "0.875rem",
   "--editor-icon-size": "1rem",
   "--editor-icon-size-lg": "1.25rem",
-  "--editor-selected": "color-mix(in srgb, AccentColor 16%, transparent)",
+  "--editor-selected": "oklch(from var(--primary, oklch(0.205 0 0)) 0.62 max(c, 0.17) calc(h + clamp(0, (0.03 - c) * 1000, 1) * (255 - h)) / 16%)",
   "--editor-menu-width": "20rem",
   "--editor-menu-item-height": "1.75rem",
   "--editor-menu-trigger-gap": "4px",

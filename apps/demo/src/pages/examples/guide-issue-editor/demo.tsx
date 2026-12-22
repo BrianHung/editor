@@ -22,7 +22,6 @@ import { BlockItem, BlockMenu, BubbleToolbar, HighlightButton, LinkButton, MarkB
 import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { StylePortal } from "@/components/ui/style-portal";
 
 const DESCRIPTION =
   "<p>The editor menus should open where the caret is.</p><ul><li><p>Slash menu</p></li><li><p>Mentions, with <code>@</code></p></li></ul><p></p>";
@@ -60,7 +59,7 @@ function Toolbar() {
   return (
     <BubbleToolbar placement="above">
       <ToolbarLinkField placeholder="Enter link URL">
-        <BlockMenu label="Text style" ids={TEXT} looks={TEXT_LOOKS} shortcuts trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
+        <BlockMenu label="Text style" ids={TEXT} looks={TEXT_LOOKS} shortcuts trigger={() => <span className="px-0.5 text-sm">Aa</span>} />
         <MarkButtons marks={["strong", "em", "code"]} />
         <HighlightButton />
         <LinkButton onLink={openLink} />
@@ -98,30 +97,28 @@ const commentBox = union(composer(), composer.sendOnModEnter(), composer.newLine
 export function IssueEditorDemo() {
   const [comments, setComments] = useState<readonly SentMessage[]>([]);
   return (
-    <StylePortal style="linear">
-      <div data-style="linear" className="style-linear w-full max-w-[596px] font-editor text-foreground text-[15px] leading-6">
-        <h1 className="mb-6 font-semibold text-[24px]">Menus open at the caret</h1>
-        <PageEditor.Root defaultContent={DESCRIPTION} setup={setup} extension={description}>
-          <PageEditor.Content aria-label="Issue description" />
-          <SlashMenu />
-          <BlockHandle />
-          <Toolbar />
-          <PageEditor.Controls mediaBreakout={false} />
-          <MentionMenu sections={MENTIONS} />
-          <EmojiMenu limit={12} matchBy="search" rank={EMOJI_RANK} keywords={EMOJI_KEYWORDS} />
-        </PageEditor.Root>
-        {comments.map((comment, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
-          <article key={i} aria-label="Comment" className="mt-4 whitespace-pre-wrap rounded-[8px] border-input border-[0.5px] px-4 py-3">
-            {comment.text}
-          </article>
-        ))}
-        <div className="mt-4">
-          <Editor.Root extension={commentBox}>
-            <CommentComposer placeholder="Leave a comment…" onSend={(comment) => setComments((all) => [...all, comment])} />
-          </Editor.Root>
-        </div>
+    <div className="w-full max-w-xl">
+      <h1 className="mb-6 font-semibold text-2xl">Menus open at the caret</h1>
+      <PageEditor.Root defaultContent={DESCRIPTION} setup={setup} extension={description}>
+        <PageEditor.Content aria-label="Issue description" />
+        <SlashMenu />
+        <BlockHandle />
+        <Toolbar />
+        <PageEditor.Controls mediaBreakout={false} />
+        <MentionMenu sections={MENTIONS} />
+        <EmojiMenu limit={12} matchBy="search" rank={EMOJI_RANK} keywords={EMOJI_KEYWORDS} />
+      </PageEditor.Root>
+      {comments.map((comment, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
+        <article key={i} aria-label="Comment" className="mt-4 whitespace-pre-wrap rounded-lg border px-4 py-3 text-sm">
+          {comment.text}
+        </article>
+      ))}
+      <div className="mt-4">
+        <Editor.Root extension={commentBox}>
+          <CommentComposer placeholder="Leave a comment…" onSend={(comment) => setComments((all) => [...all, comment])} />
+        </Editor.Root>
       </div>
-    </StylePortal>
+    </div>
   );
 }

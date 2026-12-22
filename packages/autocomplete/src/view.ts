@@ -497,6 +497,12 @@ function holdPendingKey(view: EditorView, event: KeyboardEvent, hold: (event: Ke
   return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(event);
 }
 
+/** Whether only whitespace follows `pos` in its textblock; an inline node such as a chip counts as text. */
+function endsBlock(state: EditorState, pos: number): boolean {
+  const $pos = state.doc.resolve(pos);
+  return !$pos.parent.textBetween($pos.parentOffset, $pos.parent.content.size, undefined, "\ufffc").trim();
+}
+
 /** The plugin, reading its sources and options from each state (from facets). */
 export function autocompletePlugin(read: (state: EditorState) => Filled<AutocompleteOptions>): Plugin<PluginState> {
   const completions = ViewPlugin.define("completions", (view) => new CompletionView(view));
@@ -534,18 +540,13 @@ export function autocompletePlugin(read: (state: EditorState) => Filled<Autocomp
         // The trigger is its value, so a style can draw `/` as a chip and leave `@` plain.
         if (pos > open.from)
           decorations.push(Decoration.inline(open.from, pos, { "data-autocomplete-query": state.doc.textBetween(open.from, open.from + 1) }));
-        if (open.placeholder && open.queryFrom === pos)
-          decorations.push(
-            Decoration.widget(
-              pos,
-              (view) => Object.assign(view.dom.ownerDocument.createElement("span"), { textContent: open.placeholder, className: "autocomplete-placeholder" }),
-              {
-                side: 1,
-                key: `placeholder-${open.placeholder}`,
-                ignoreSelection: true,
-              },
-            ),
-          );
+        // Only where nothing follows in the block, or the hint would sit against the text after it.
+        if (open.placeholder && open.queryFrom === pos && endsBlock(state, pos)) {
+          const hint = phrase(state, open.placeholder);
+          const widget = (view: EditorView) =>
+            Object.assign(view.dom.ownerDocument.createElement("span"), { textContent: hint, className: "autocomplete-placeholder" });
+          decorations.push(Decoration.widget(pos, widget, { side: 1, key: `placeholder-${hint}`, ignoreSelection: true }));
+        }
         return DecorationSet.create(state.doc, decorations);
       },
     },

@@ -16,7 +16,6 @@ import { openLink } from "@/components/ui/link-popover";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { StylePortal } from "@/components/ui/style-portal";
 
 const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Try Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>.</p><p></p>`;
 
@@ -46,32 +45,26 @@ export function DocEditorDemo() {
   // Your app stores each thread, by its comment's id.
   const post = (id: string, message: SentMessage) => setThreads((all) => new Map(all).set(id, [...(all.get(id) ?? []), { author: "Ada Lovelace", message }]));
   return (
-    <StylePortal style="notion">
-      <div
-        ref={setScroller}
-        data-style="notion"
-        className="style-notion @container relative h-[28rem] w-full overflow-y-auto [--editor-page-gutter:48px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px]"
-      >
-        <PageEditor.Root defaultContent={CONTENT} setup={setup} extension={extension}>
-          <PageHeader />
-          <PageEditor.Content className="pb-24" />
-          <SlashMenu actions />
-          <BlockHandle onComment={commentOnBlock(comment)} />
-          <BubbleToolbar onLink={openLink} onComment={comment} />
-          <MentionMenu sections={MENTIONS} dates />
-          <EmojiMenu />
-          <CommentPopover
-            open={commenting}
-            onOpenChange={setCommenting}
-            onSend={(view, message) => {
-              const id = `comment-${crypto.randomUUID()}`;
-              if (comments.add(id)(view.state, view.dispatch)) post(id, message);
-            }}
-          />
-          <CommentThreads threads={threads} onReply={post} container={scroller} drafting={commenting} />
-          <PageEditor.Controls />
-        </PageEditor.Root>
-      </div>
-    </StylePortal>
+    <div ref={setScroller} className="@container relative h-112 w-full overflow-y-auto [--editor-page-gutter:3rem]">
+      <PageEditor.Root defaultContent={CONTENT} setup={setup} extension={extension}>
+        <PageHeader />
+        <PageEditor.Content className="pb-24" />
+        <SlashMenu actions />
+        <BlockHandle onComment={commentOnBlock(comment)} />
+        <BubbleToolbar onLink={openLink} onComment={comment} />
+        <MentionMenu sections={MENTIONS} dates />
+        <EmojiMenu />
+        <CommentPopover
+          open={commenting}
+          onOpenChange={setCommenting}
+          onSend={(view, message) => {
+            const id = `comment-${crypto.randomUUID()}`;
+            if (comments.add(id)(view.state, view.dispatch)) post(id, message);
+          }}
+        />
+        <CommentThreads threads={threads} onReply={post} container={scroller} drafting={commenting} />
+        <PageEditor.Controls />
+      </PageEditor.Root>
+    </div>
   );
 }

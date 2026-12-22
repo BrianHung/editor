@@ -50,11 +50,6 @@ function ModelDropdown({ value, onChange }: { value: string; onChange: (model: s
   );
 }
 
-/**
- * The box is a part of an editor: `Editor.Root` holds the text and the key that sends
- * (`composer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
- * opens the `/` menu, the app's own model dropdown, and send.
- */
 /** A button of the app's own that opens the `/` menu, as typing `/` would. */
 function SlashButton() {
   const run = useCommand();
@@ -73,8 +68,8 @@ function SlashButton() {
 
 /**
  * The box is a part of an editor: `Editor.Root` holds the text and the key that sends
- * (`composer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
- * opens the `/` menu, the app's own model dropdown, and send.
+ * (`composer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files,
+ * the text, a button that picks files, one that opens the `/` menu, the app's own model dropdown, and send.
  */
 export function MessageComposerDemo() {
   const [model, setModel] = React.useState("Balanced");

@@ -77,7 +77,7 @@ function GalleryCard({
           <SceneBoundary>
             <MenuPlacement collisionBoundary={preview}>
               {appStyle ? (
-                <StylePortal style={appStyle.id} palette={PALETTES[appStyle.id]}>
+                <StylePortal look={appStyle.id} palette={PALETTES[appStyle.id]}>
                   <StyleEmoji styleId={appStyle.id}>{children}</StyleEmoji>
                 </StylePortal>
               ) : (

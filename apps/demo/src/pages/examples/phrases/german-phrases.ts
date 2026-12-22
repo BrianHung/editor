@@ -59,4 +59,9 @@ export const germanPhrases: Readonly<Record<string, string>> = {
   "Add a comment…": "Kommentar hinzufügen…",
   "Reply…": "Antworten…",
   Send: "Senden",
+  "Basic blocks": "Grundblöcke",
+  Lists: "Listen",
+  "Filtered results": "Gefilterte Ergebnisse",
+  "Type to search": "Tippen zum Suchen",
+  "Close menu": "Menü schließen",
 };

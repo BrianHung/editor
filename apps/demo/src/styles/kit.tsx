@@ -76,7 +76,7 @@ export function SceneFrame({
       )}
       style={{ height: SCENE_HEIGHT, ...style }}
     >
-      <StylePortal style={styleId} palette={PALETTES[styleId]}>
+      <StylePortal look={styleId} palette={PALETTES[styleId]}>
         <StyleEmoji styleId={styleId}>{children}</StyleEmoji>
       </StylePortal>
     </section>

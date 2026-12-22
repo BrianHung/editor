@@ -18,13 +18,13 @@ An issue description written in Markdown, with `/` and `@` menus, and a comment 
 
 <TabPanel label="CLI">
 
-<PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/slash-menu @editor/block-handle @editor/formatting-toolbar @editor/link-popover @editor/mention-menu @editor/emoji-menu @editor/comment-composer @editor/message-composer @editor/sample-data @editor/style-portal" />
+<PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/slash-menu @editor/block-handle @editor/formatting-toolbar @editor/link-popover @editor/mention-menu @editor/emoji-menu @editor/comment-composer @editor/message-composer @editor/sample-data" />
 
 </TabPanel>
 
 <TabPanel label="Manual">
 
-<RegistryInstall items="page-editor,slash-menu,block-handle,formatting-toolbar,link-popover,mention-menu,emoji-menu,comment-composer,message-composer,sample-data,style-portal" />
+<RegistryInstall items="page-editor,slash-menu,block-handle,formatting-toolbar,link-popover,mention-menu,emoji-menu,comment-composer,message-composer,sample-data" />
 
 Then copy the code above into `components/issue-editor.tsx`.
 
@@ -36,7 +36,7 @@ Or install the finished issue page, with a breadcrumb, properties and activity:
 
 <PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). The finished page's look is `linear.css`, scoped to `.style-linear`. Without it, the components use the neutral look in your shadcn/ui theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The code above uses the neutral look, in your shadcn/ui theme. The finished page brings its own look, `linear.css`, scoped to `.style-linear`.
 
 ## What's in it
 

@@ -123,7 +123,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
   // trigger: their left edge 17px left of its glyph.
   return (
-    <StylePortal style="slack">
+    <StylePortal look="slack">
       <EditorTooltipProvider delay={500}>
         <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
           <KeyNames.Provider value={SLACK_KEY_NAMES}>

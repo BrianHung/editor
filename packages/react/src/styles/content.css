@@ -889,7 +889,7 @@
    * Where a drag will drop (`dropIndicator`): a line between blocks for dragged blocks, from
    * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
    * the editor's offset parent; while the line shows, the drop cursor beside it hides. Both are the
-   * browser's accent, as the selected blocks being dragged are (--editor-selected).
+   * selection's tint (--editor-selected) at three times its alpha, so they follow the theme with it.
    */
   :where([data-slot="editor-drop-indicator"]) {
     position: absolute;
@@ -897,12 +897,12 @@
     height: 4px;
     margin-top: calc(4px / -2);
     border-radius: 9999px;
-    background: color-mix(in srgb, AccentColor 45%, transparent);
+    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
     pointer-events: none;
   }
   :where(.editor-drop-cursor) {
     border-radius: 9999px;
-    background: color-mix(in srgb, AccentColor 45%, transparent);
+    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
   }
   :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
     display: none;
