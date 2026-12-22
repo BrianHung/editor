@@ -172,12 +172,12 @@ With shadcn/ui, name the registry in \`components.json\`, \`"registries": { "@ed
 \`\`\`css
 ${installation.after("## Components", "app/globals.css")}\`\`\`
 
-Without shadcn/ui, compose the headless parts:
+Without shadcn/ui, compose the unstyled parts:
 
-\`npm install ${installation.install("## Headless parts")}\`
+\`npm install ${installation.install("## Parts")}\`
 
 \`\`\`tsx
-${installation.after("## Headless parts", "app/page.tsx")}\`\`\`
+${installation.after("## Parts", "app/page.tsx")}\`\`\`
 
 ## Docs
 

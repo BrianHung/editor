@@ -7,8 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const content = join(root, "apps/site/content");
-const banned =
-  /\b(headless|powerful|blazing|seamless(?:ly)?|beautiful(?:ly)?|simply|just|easily|of course|note that|we|our|ours|us)\b|[a-z)]!(?=\s|$)/gi;
+const banned = /\b(headless|powerful|blazing|seamless(?:ly)?|beautiful(?:ly)?|simply|just|easily|of course|note that|we|our|ours|us)\b|[a-z)]!(?=\s|$)/gi;
 // A word a page may keep, as `page: word`, where it names something rather than speaks.
 const allowed = new Set([]);
 
