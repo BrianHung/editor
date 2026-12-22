@@ -1,6 +1,6 @@
-import { EditorState, Plugin } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { combineConfig, Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union } from "../src";
+import { Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union } from "../src";
 import { resolveExtension, settle } from "../src/binding";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
@@ -25,8 +25,8 @@ describe("facets", () => {
     const items = Facet.define<string>({ enables: plugin });
     const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), Prec.high(items.of("c"))));
     expect(made).toBe(1);
-    // That plugin, the click count, the transaction log and the configuration's own.
-    expect(resolved.plugins).toHaveLength(4);
+    // That plugin, the click count, the transaction log, the measure cycle and the configuration's own.
+    expect(resolved.plugins).toHaveLength(5);
   });
 
   test("state.reconfigure gives a new configuration fresh values", () => {
@@ -201,11 +201,11 @@ describe("named commands", () => {
         go.handler(() => false),
       ),
     );
-    // The keymap, the click count, the transaction log and the configuration's own.
-    expect(plugins).toHaveLength(4);
-    // Every editor has the click count, the transaction log (for listeners added while it runs), and
-    // a plugin that marks its configuration, so facets and compartments can find it.
-    expect(resolveExtension(base).plugins).toHaveLength(3);
+    // The keymap, the click count, the transaction log, the measure cycle and the configuration's own.
+    expect(plugins).toHaveLength(5);
+    // Every editor has the click count, the transaction log (for listeners added while it runs), the
+    // measure cycle, and a plugin that marks its configuration, so facets and compartments can find it.
+    expect(resolveExtension(base).plugins).toHaveLength(4);
   });
 });
 
@@ -216,11 +216,50 @@ test("combineConfig merges options and flags conflicts", () => {
     label?: string | null | undefined;
   }
   const inputs: Options[] = [{ limit: undefined }, { label: null }, { limit: 5, label: null }];
-  const combined = combineConfig(inputs, { limit: 10, label: "none" });
+  const combined = Facet.combineConfig(inputs, { limit: 10, label: "none" });
   expect(combined).toEqual({ limit: 5, label: null });
   expectTypeOf(combined).toEqualTypeOf<{ limit: number; label: string | null }>();
-  expect(combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
+  expect(Facet.combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
   const conflicting: Options[] = [{ limit: 5 }, { limit: 7 }];
-  expect(() => combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
-  expect(combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
+  expect(() => Facet.combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
+  expect(Facet.combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
+});
+
+test("an input from a plugin's state follows that state", () => {
+  const counter = new PluginKey<number>("counter");
+  const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
+  const counts = Facet.define<number>({ name: "counts" });
+  let state = createState(
+    union(
+      base,
+      plugins.of(count),
+      counts.of(10),
+      counts.from(counter, (n) => n ?? -1),
+    ),
+  );
+  expect(facetValue(state, counts)).toEqual([10, 0]);
+  const before = facetValue(state, counts);
+  state = state.apply(state.tr.setMeta("nothing", true));
+  expect(facetValue(state, counts)).toBe(before);
+  state = state.apply(state.tr.insertText("a", 1));
+  expect(facetValue(state, counts)).toEqual([10, 1]);
+  const doubled = Facet.define<number>({ name: "doubled" });
+  expect(() =>
+    createState(
+      union(
+        base,
+        counts.from(counter, (n) => n ?? 0),
+        doubled.compute([counts], (ctx) => ctx.facet(counts).length),
+      ),
+    ),
+  ).toThrow(/follows a plugin's state/);
+});
+
+test("one object given twice is one input; a number stays two", () => {
+  const objects = Facet.define<object>({ name: "objects" });
+  const numbers = Facet.define<number>({ name: "numbers" });
+  const one = {};
+  const state = createState(union(base, objects.of(one), objects.of(one), objects.of({}), numbers.of(1), numbers.of(1)));
+  expect(facetValue(state, objects)).toHaveLength(2);
+  expect(facetValue(state, numbers)).toEqual([1, 1]);
 });

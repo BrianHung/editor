@@ -2,10 +2,10 @@
 
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { type CodePreview, codePreviewOf, setCodePreview } from "@editor-components/mermaid";
-import { keepFocus, useEditorView } from "@editor-components/react";
+import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { BlockActionsButton } from "@/components/ui/block-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, codeHeaderButton } from "@/components/ui/code-language-menu";
@@ -24,11 +24,12 @@ function CodePreviewMenu() {
   const view = useEditorView();
   const mode = codePreviewOf(node);
   const current = PREVIEW_MODES.find((m) => m.mode === mode);
+  const say = usePhrase();
   if (!current) return null;
   return (
     <EditorMenu>
-      <EditorTooltip label="Code, preview or both">
-        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={codeHeaderButton} onMouseDown={keepFocus()}>
+      <EditorTooltip label={say("Code, preview or both")}>
+        <EditorMenuTrigger aria-label={say("Show: $1", say(current.label))} className={codeHeaderButton} onMouseDown={keepFocus()}>
           <current.icon aria-hidden className="size-4" />
         </EditorMenuTrigger>
       </EditorTooltip>
@@ -36,7 +37,7 @@ function CodePreviewMenu() {
         <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && setCodePreview(next, getPos())(view.state, view.dispatch)}>
           {PREVIEW_MODES.map((m) => (
             <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-4" />}>
-              {m.label}
+              {say(m.label)}
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -52,6 +53,7 @@ function CodePreviewMenu() {
  */
 export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">, "children">) {
   const { editable, remove, getPos } = useCodeBlock();
+  const say = usePhrase();
   return (
     <span data-slot="page-code-header" className={cn("contents", className)} {...props}>
       <CodeHeaderLanguage />
@@ -65,8 +67,8 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
             <BlockActionsButton getPos={getPos} className={codeHeaderButton} />
             {/* Shown where a style sets --editor-code-delete-display. */}
             <span data-slot="code-delete">
-              <EditorTooltip label="Delete">
-                <button type="button" aria-label="Delete code block" className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>
+              <EditorTooltip label={say("Delete")}>
+                <button type="button" aria-label={say("Delete code block")} className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>
                   <EditorIcons.trash aria-hidden className="size-4" />
                 </button>
               </EditorTooltip>

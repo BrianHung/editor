@@ -230,7 +230,7 @@ export function yjsPositions(): Extension {
     // The same document (the selection moved): only positions new since are made, none found again.
     if (had && kept.get(state.doc) === had) {
       for (const list of facetValue(state, keptPositions))
-        for (const { pos, assoc } of list(state)) {
+        for (const { pos, assoc } of list) {
           const key = keyOf(pos, assoc);
           if (had.positions.has(key)) continue;
           const relative = relativeOf(binding, pos, assoc);
@@ -248,7 +248,7 @@ export function yjsPositions(): Extension {
     }
     const positions = new Map<string, Y.RelativePosition>();
     for (const list of facetValue(state, keptPositions))
-      for (const { pos, assoc } of list(state)) {
+      for (const { pos, assoc } of list) {
         const key = keyOf(pos, assoc);
         if (positions.has(key)) continue;
         const relative = before.get(key) ?? relativeOf(binding, pos, assoc);

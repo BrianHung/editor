@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 import { useEffect, useRef } from "react";
 import { type CustomComponents, type DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A day's button, and the month's arrows: square, as wide as a cell, highlighted under the pointer. */

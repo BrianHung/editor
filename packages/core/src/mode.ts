@@ -86,3 +86,5 @@ export const isEditable = (state: EditorState): boolean => canEditIn(modeOf(stat
 mode.allowDocChange = allowDocChange;
 mode.directEdit = directEdit;
 mode.bookkeeping = bookkeeping;
+/** Whether the person can change the document in `state`'s mode, directly or as suggestions: `mode.isEditable(state)`. */
+mode.isEditable = isEditable;

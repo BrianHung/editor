@@ -1,8 +1,8 @@
-import { type Command, Effect } from "@editor-components/core";
+import { type Command, correction, Effect } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedRanges, skipHistory } from "@editor-components/core/internal";
+import { changedRanges, isUndoRedo, skipHistory } from "@editor-components/core/internal";
 
-import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside, rowAt } from "./commands";
 import { type ColumnDrop, findColumnDrop } from "./drop";
@@ -118,7 +118,19 @@ class DropBeside implements PluginView {
 }
 
 /**
- * Keeps rows whole, and takes a block dropped beside another, marking where it will go with
+ * Keeps rows whole inside the edit that would break them (`correction`): a row of one column gives
+ * way to its blocks, a row in a column is flattened, and widths sum to 1. After another peer's edit
+ * or an undo touched a row, the next edit repairs every row.
+ */
+export const columnsCorrection = correction.of((tr, state) => {
+  if (!tr.docChanged) return;
+  const stale = columnsKey.getState(state)?.stale;
+  repairRows(tr, stale ? null : changedRanges([tr]));
+  if (stale) Effect.add(tr, repaired.of(null));
+});
+
+/**
+ * Takes a block dropped beside another, marking where it will go with
  * `data-column-drop="left|right"` on that block. Draws a resize's shares as it moves.
  */
 export function columnsPlugin() {
@@ -131,8 +143,10 @@ export function columnsPlugin() {
         if (tr.docChanged) {
           drop = null;
           preview = null;
-          // A peer repairs only its own edits, but two edits that meet can leave a row to repair.
-          if (isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
+          // A peer corrects only its own edits, but two edits that meet can leave a row to repair, and
+          // an undo maps through them: the next edit made here repairs every row.
+          if ((isRemoteTransaction(tr, state) || isUndoRedo(tr, state)) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to)))
+            stale = true;
         }
         const dropped = Effect.valuesOf(tr, setDrop).at(-1);
         if (dropped !== undefined) drop = dropped;
@@ -141,14 +155,6 @@ export function columnsPlugin() {
         if (Effect.valuesOf(tr, repaired).length > 0) stale = false;
         return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
-    },
-    appendTransaction(transactions, _old, state) {
-      // Only the peer that made an edit repairs after it.
-      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
-      if (!transactions.some(local)) return null;
-      const stale = columnsKey.getState(state)?.stale;
-      const tr = repairRows(state, stale ? null : changedRanges(transactions, local));
-      return tr || stale ? Effect.add(tr ?? state.tr, repaired.of(null)) : null;
     },
     view: (view) => new DropBeside(view),
     props: {

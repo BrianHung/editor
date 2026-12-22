@@ -6,7 +6,7 @@ import { defineConfig } from "tsup";
 const features = readdirSync("src", { withFileTypes: true })
   .filter((d) => d.isDirectory() && d.name !== "utils")
   .map((d) => d.name);
-// A feature's reader of one editor's format is an entry beside it (`clipboard/notion`), so the
+// A feature's reader of one editor's format is an entry beside it (`clipboard/block-json`), so the
 // feature never loads it.
 const formats = features.flatMap((f) =>
   readdirSync(`src/${f}`, { withFileTypes: true })

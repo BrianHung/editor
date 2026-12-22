@@ -2,7 +2,7 @@ import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plu
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection, insertMathInline } from "./commands";
-import { closeMath, type MathEditMode, mathEditingPlugin } from "./editing";
+import { closeMath, type MathEditMode, mathEditingPlugin, openMathAt, removeClosedEmpty, setMathSource, mathEditingOf, mathOpened } from "./editing";
 import { mathArrow, mathDelete, mathEnter, mathNewline, mathSelectAll, undoMathRule } from "./keys";
 import { mathClipboardPlugin } from "./clipboard";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
@@ -47,6 +47,7 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
     Prec.high(
       union(
         plugins.of(mathEditingPlugin(edit)),
+        removeClosedEmpty(edit),
         keymap.of({
           "Shift-Enter": mathNewline,
           Escape: closeMath,
@@ -126,3 +127,29 @@ math.blockSpec = mathBlockSpec;
 
 /** Math inside a line, its TeX source the node's text: a `code` atom, rendered in HTML as a span holding the source. */
 math.inlineSpec = mathInlineSpec;
+
+/** Open the equation at `pos` for editing, with the cursor on `select` of its source. */
+math.openAt = openMathAt;
+
+/**
+ * Set the open equation's source to `latex`, changing only the characters that differ, so an edit
+ * from a field merges with another person's edit to the same equation. Fails when it is the source
+ * already.
+ */
+math.setSource = setMathSource;
+
+/** The equation open for editing, if any: the same object until it, its source or its place changes. */
+math.editingOf = mathEditingOf;
+
+/**
+ * An equation opened in a popover, at its position: an event, heard with `onEffect` or
+ * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
+ * included.
+ */
+math.opened = mathOpened;
+
+/**
+ * A block equation, open for editing: in place of an empty paragraph, or after the block the
+ * selection ends in. A selected inline equation turns into a block one, keeping its source.
+ */
+math.insertBlock = insertMathBlock;

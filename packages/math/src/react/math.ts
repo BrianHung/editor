@@ -1,6 +1,7 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { math as baseMath, type MathOptions } from "@editor-components/math";
 import { MathBlockView, MathInlineView } from "./views";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** `math()` from the root entry, drawn with React (`math.views`). */
 export function math(options: MathOptions = {}) {

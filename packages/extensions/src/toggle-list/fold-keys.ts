@@ -1,7 +1,7 @@
 import { type Command, Effect } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
-import { joinTextblockTo } from "../utils/join";
+import { joinTextblockTo } from "../utils/lift";
 import { flipFold, isFolded, isToggleNode, summaryAt } from "./fold";
 
 /**

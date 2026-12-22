@@ -1,7 +1,7 @@
 import { type Command, facetValue } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 
-import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
+import { mediaBlock } from "@editor-components/media";
 import { history } from "@editor-components/extensions/history";
 import type { Attrs, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
@@ -22,7 +22,7 @@ export const insertEmbed =
   (url: string): Command =>
   (state, dispatch) => {
     const resolved = resolveIn(state, url);
-    return !!resolved && insertMedia("embed", frameAttrs(resolved))(state, dispatch);
+    return !!resolved && mediaBlock.insert("embed", frameAttrs(resolved))(state, dispatch);
   };
 
 /** A command that inserts a bookmark of `url` and selects it. */
@@ -30,7 +30,7 @@ export const insertBookmark =
   (url: string): Command =>
   (state, dispatch) => {
     const href = parseEmbedURL(url)?.href;
-    return !!href && insertMedia("bookmark", { url: href })(state, dispatch);
+    return !!href && mediaBlock.insert("bookmark", { url: href })(state, dispatch);
   };
 
 /** A command that sets an embed's or bookmark's attributes, other than its `url`. */
@@ -39,7 +39,7 @@ export const setEmbedAttrs =
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const rest = Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url"));
-    return at >= 0 && isCaptioned(state.doc.nodeAt(at)) && setMediaAttrs(rest, { pos: at })(state, dispatch);
+    return at >= 0 && isCaptioned(state.doc.nodeAt(at)) && mediaBlock.setAttrs(rest, { pos: at })(state, dispatch);
   };
 
 /** `tr` with the block at `pos` turned into `type` with `attrs`, its caption kept. */
@@ -47,7 +47,7 @@ function convertBlock(tr: Transaction, pos: number, type: NodeType, attrs: Attrs
   const node = tr.doc.nodeAt(pos);
   if (!node) throw editorError("embed/no-block", `No block at ${pos} to make into ${type.name}`, { kind: RangeError });
   const content = isCaptioned(node) ? node.content : undefined;
-  return placeMedia(tr, pos, pos + node.nodeSize, type.create(attrs, content));
+  return mediaBlock.place(tr, pos, pos + node.nodeSize, type.create(attrs, content));
 }
 
 /** What a pasted link can become here. */

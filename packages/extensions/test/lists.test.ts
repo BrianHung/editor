@@ -4,8 +4,8 @@ import { markdownOf } from "@editor-components/markdown";
 import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { continueList, continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
-import { toggleFoldAt, toggleToggleList } from "../src/toggle-list";
+import { list, toggleBulletList, toggleOrderedList } from "../src/list";
+import { toggleFoldAt, collapsibleList } from "../src/toggle-list";
 import { liftAtLineStart } from "../src/utils/lift";
 import { indentListItem, outdentListItem } from "../src/utils/list";
 
@@ -48,20 +48,20 @@ test("“1. ” in a loose bulleted list keeps it loose", () => {
 describe("toggleOrderedList and toggleToggleList", () => {
   test("number the line", () => apply(extension, doc(p("o<a>ne")), toggleOrderedList, doc(ol(li(p("o<a>ne"))))));
 
-  test("make it a toggle", () => apply(extension, doc(p("o<a>ne")), toggleToggleList, doc(toggles(li(p("o<a>ne"))))));
+  test("make it a toggle", () => apply(extension, doc(p("o<a>ne")), collapsibleList.toggle, doc(toggles(li(p("o<a>ne"))))));
 });
 
 describe("continueList", () => {
-  test("splits the item at the cursor", () => apply(extension, doc(ul(li(p("o<a>ne")))), continueList, doc(ul(li(p("o")), li(p("<a>ne"))))));
+  test("splits the item at the cursor", () => apply(extension, doc(ul(li(p("o<a>ne")))), list.continue, doc(ul(li(p("o")), li(p("<a>ne"))))));
 
-  test("lifts an empty item out of the list", () => apply(extension, doc(ul(li(p("one")), li(p("<a>")))), continueList, doc(ul(li(p("one"))), p("<a>"))));
+  test("lifts an empty item out of the list", () => apply(extension, doc(ul(li(p("one")), li(p("<a>")))), list.continue, doc(ul(li(p("one"))), p("<a>"))));
 
-  test("fails outside a list", () => apply(extension, doc(p("o<a>ne")), continueList, null));
+  test("fails outside a list", () => apply(extension, doc(p("o<a>ne")), list.continue, null));
 });
 
 describe("continueOrLeaveList", () => {
   test("an empty nested item leaves every list it is in", () =>
-    apply(extension, doc(ul(li(p("one"), ul(li(p("<a>")))))), continueOrLeaveList, doc(ul(li(p("one"))), p("<a>"))));
+    apply(extension, doc(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrLeave, doc(ul(li(p("one"))), p("<a>"))));
 });
 
 describe("indentListItem and outdentListItem", () => {

@@ -1,13 +1,14 @@
 "use client";
 
+import { usePhrase } from "@editor-components/react";
 import { insertEmoji } from "@editor-components/emoji";
 import { EmojiPicker } from "@editor-components/emoji/react";
 import { emojiPickerInitialFocus } from "emoji-components";
-import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EditorIcons } from "@/lib/editor-icons";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
@@ -54,6 +55,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
 
 /** The emoji, by category, in a virtualized grid; or what to say while there are none. */
 function EmojiGrid() {
+  const say = usePhrase();
   return (
     <EmojiPicker.Viewport data-slot="emoji-picker-viewport" className="relative min-h-0 flex-1 [scrollbar-width:thin]">
       <EmojiPicker.List
@@ -62,13 +64,13 @@ function EmojiGrid() {
         renderEmptyState={({ status, retry }) => (
           <div data-slot="emoji-picker-empty" className="py-6 text-center text-editor-menu-muted">
             {status === "loading" ? (
-              "Loading…"
+              say("Loading…")
             ) : status === "error" ? (
               <Button variant="link" className="h-auto p-0 font-normal text-[length:inherit] text-inherit underline" onClick={retry}>
-                Couldn't load emoji. Try again
+                {say("Couldn't load emoji. Try again")}
               </Button>
             ) : (
-              "No emoji found"
+              say("No emoji found")
             )}
           </div>
         )}
@@ -142,14 +144,14 @@ export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "chi
 }
 
 /**
- * A toolbar or composer button that opens the picker in your `PopoverContent`; picking an emoji inserts
+ * A toolbar or composer button that opens the picker in `EditorPopoverContent`; picking an emoji inserts
  * it, closes the popover, and returns focus to the text. Put it inside `Editor.Root`.
  */
-export function EmojiPickerButton({ children, className, "aria-label": label = "Emoji", side = "top", align = "start", ...props }: EmojiPickerButtonProps) {
+export function EmojiPickerButton({ children, className, "aria-label": label, side = "top", align = "start", ...props }: EmojiPickerButtonProps) {
+  const say = usePhrase();
   const [open, setOpen] = useState(false);
   const escaped = useRef(false);
   const popup = useRef<HTMLDivElement>(null);
-  const container = usePortalContainer();
   return (
     <Popover
       open={open}
@@ -158,18 +160,17 @@ export function EmojiPickerButton({ children, className, "aria-label": label = "
         setOpen(next);
       }}
     >
-      <PopoverTrigger aria-label={label} className={className}>
+      <PopoverTrigger aria-label={label ?? say("Emoji")} className={className}>
         {children}
       </PopoverTrigger>
-      <PopoverContent
+      <EditorPopoverContent
         data-slot="emoji-picker-popover"
         ref={popup}
         side={side}
         align={align}
         sideOffset={6}
         collisionPadding={8}
-        container={container}
-        aria-label="Emoji picker"
+        aria-label={say("Emoji picker")}
         initialFocus={() => emojiPickerInitialFocus(popup.current)}
         // The picker gives focus back to the text after a pick; Escape gives it back to the button.
         finalFocus={() => escaped.current}
@@ -187,7 +188,7 @@ export function EmojiPickerButton({ children, className, "aria-label": label = "
             else insertEmoji(selection.emoji)(view.state, view.dispatch);
           }}
         />
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }

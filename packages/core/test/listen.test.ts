@@ -1,7 +1,19 @@
 import { Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { Compartment, createState, Effect, type Extension, nodeSpecs, onEffect, plugins, transactionListener, type TransactionUpdate, union } from "../src";
+import {
+  Compartment,
+  correction,
+  createState,
+  Effect,
+  type Extension,
+  nodeSpecs,
+  onEffect,
+  plugins,
+  transactionListener,
+  type TransactionUpdate,
+  union,
+} from "../src";
 import { addTransactionListener, dispatchTransaction, settle } from "../src/binding";
 import { remoteEffect } from "../src/internal";
 
@@ -232,4 +244,23 @@ test("a view releases the states before the one it shows", async () => {
   for (let i = 0; i < 10; i++) v.dispatch(v.state.tr.insertText("!"));
   await collect();
   expect(before.deref()).toBeUndefined();
+});
+
+test("a correction joins its edit and skips a peer's", () => {
+  // Every paragraph ends in "!": the correction adds it inside the edit that typed without it.
+  const exclaim = correction.of((tr) => {
+    if (!tr.docChanged || tr.doc.textContent.endsWith("!")) return;
+    tr.insertText("!", tr.doc.content.size - 1);
+  });
+  const heard: number[] = [];
+  const v = mount(
+    exclaim,
+    transactionListener.of(({ transactions }) => heard.push(transactions.length)),
+  );
+  v.dispatch(v.state.tr.insertText("o", 6));
+  expect(v.state.doc.textContent).toBe("helloo!");
+  v.dispatch(Effect.add(v.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  v.dispatch(Effect.add(v.state.tr.delete(8, 9), remoteEffect.of(true)));
+  expect(v.state.doc.textContent).toBe("xhelloo");
+  expect(heard).toEqual([1, 1, 1]);
 });

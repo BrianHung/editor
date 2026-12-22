@@ -3,7 +3,7 @@ import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosem
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { transactionLog } from "./view";
+import { measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./input-rules";
 import { assertIn, schemaOf } from "./schema";
@@ -41,6 +41,15 @@ export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructo
 
 /** Filters that replace or drop a dispatched transaction before it applies, highest precedence first. */
 export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
+
+/**
+ * Corrections that keep an invariant inside the transaction that would break it, as Wordgard's
+ * `Correction`: each adds to `tr` the steps that restore it. They run on each of the editor's own
+ * transactions as the view dispatches it, after the dispatch filters, so the fix is part of the
+ * edit and undoes with it. A correction that only an edit needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own peer
+ * corrected, nor on an undo or redo, which goes back to a document already corrected.
+ */
+export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
 
 /** Marks, by name, that every node holding blocks allows as node marks. */
 export const blockMarks = Facet.define<readonly string[], readonly string[]>({
@@ -175,8 +184,9 @@ export class Compartment {
 }
 
 /**
- * Every part in an extension tree, highest precedence first, each once, where it is highest. A
- * compartment holds what `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher
+ * Every part in an extension tree, highest precedence first, each once, where it is highest: a
+ * part, or the same object or function given to one facet again (a feature added twice, as `history()` is in
+ * CodeMirror, gives its specs and plugins once). A compartment holds what `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher
  * precedence is left out of its records at lower ones, so `Prec.high(nodeSpecs.of({ doc }))`
  * replaces the `doc` another extension gives; at one precedence, two values for a name throw.
  */
@@ -192,11 +202,22 @@ export function flatten(extension: Extension, contents: ReadonlyMap<Compartment,
   // Prec.default's level.
   walk(extension, 2);
   const seen = new Set<Part>();
+  const objects = new Map<Facet<unknown, unknown>, Set<unknown>>();
+  /** Whether `part` is new: a part not seen, and not an object its facet has been given before. */
+  const isNew = (part: Part) => {
+    if (seen.has(part)) return false;
+    seen.add(part);
+    const { value } = part;
+    if (part.computed || part.field || !((typeof value === "object" && value !== null) || typeof value === "function")) return true;
+    const values = objects.get(part.facet) ?? new Set();
+    objects.set(part.facet, values);
+    return !values.has(value) && !!values.add(value);
+  };
   // Each name of a record facet, with the level it is first given at.
   const names = new Map<Facet<unknown, unknown>, Map<string, number>>();
   return out
     .sort((a, b) => b.level - a.level || a.order - b.order)
-    .filter(({ part }) => !seen.has(part) && !!seen.add(part))
+    .filter(({ part }) => isNew(part))
     .map(({ part, level }) => {
       if (!byNameFacets.has(part.facet)) return part;
       const given = names.get(part.facet) ?? new Map<string, number>();
@@ -372,7 +393,7 @@ export function resolveExtension(
   if (rulesPlugin) pluginList.splice(rulesAt, 0, rulesPlugin.plugin);
   const viewsPlugin = resolveViews(old?.viewsPlugin ?? null, views);
   if (viewsPlugin) pluginList.push(viewsPlugin.plugin);
-  pluginList.push(clickCount, transactionLog);
+  pluginList.push(clickCount, transactionLog, measureCycle);
   const components = resolveComponents(old?.components, nodeComponentList, markComponentList);
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
   const built = configuration(
@@ -500,6 +521,7 @@ const builtinFacets: readonly Facet<never, unknown>[] = [
   nodeAttr,
   blockMarks,
   dispatchFilter,
+  correction,
   plugins,
   keymap,
   inputRule,

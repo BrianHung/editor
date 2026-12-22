@@ -1,4 +1,4 @@
-import { getText, union } from "@editor-components/core";
+import { textOf, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";
@@ -57,7 +57,7 @@ test("mentions round-trip HTML and read as prefix and label", () => {
     timeZone: null,
     format: null,
   });
-  expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
+  expect(textOf(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });
 
 test("an @ completion adds the mention and a space", async () => {

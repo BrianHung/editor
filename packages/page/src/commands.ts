@@ -17,7 +17,7 @@ export const pageAttrsOf = (state: EditorState): PageAttrs => {
 };
 
 /**
- * Change some of the page's settings, in one undoable step: `setPageAttrs({ fullWidth: true })`.
+ * Change some of the page's settings, in one undoable step: `pageAttrs.set({ fullWidth: true })`.
  * Fails, changing nothing, when the editor has no `pageAttrs()`, nothing would change, or a
  * value is one the page can't take.
  */

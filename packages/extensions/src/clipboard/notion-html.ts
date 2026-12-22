@@ -4,7 +4,7 @@ import { checkboxInput } from "../utils/task";
 /**
  * Notion's HTML, which is its Markdown export as HTML: a to-do is an item that starts `[x]`, a
  * callout is the text `<aside>`, and colors and toggles aren't in it. Its blocks, read first when
- * `notionPaste` is there, are `./notion`.
+ * `blockJSON` is registered, are `./block-json`.
  */
 
 /** Whether HTML came from Notion: it ends with a `<!-- notionvc: … -->` comment. */

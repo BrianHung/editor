@@ -3,13 +3,14 @@
 import { linkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
-import { isComposingKey, keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePhrase, usePortalContainer } from "@editor-components/react";
+import { isComposingKey, keepFocus, useEditorState, useExtension, useLatest, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The address field over your `Input`, in the --editor-link-input-* tokens. */
@@ -22,7 +23,6 @@ const button =
 
 const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
-const ALIGNS = ["start", "center", "end"] as const;
 
 /** The link popover's field, for the selection: a toolbar's Link button (`onLink={openLink}`). */
 export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
@@ -36,7 +36,7 @@ export interface LinkSuggestion {
 }
 
 /**
- * The link at the cursor, in your `PopoverContent` under it. With the cursor resting in a link it shows
+ * The link at the cursor, in `EditorPopoverContent` under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
  * the --editor-menu-* and --editor-link-* tokens. Needs link; adds linkPopover while mounted.
@@ -102,7 +102,7 @@ function InlineLinkField({ placeholder, backLabel, className, ...props }: Omit<T
   );
 }
 
-export interface LinkPopoverProps extends Omit<ComponentProps<typeof PopoverContent>, "children"> {
+export interface LinkPopoverProps extends Omit<EditorPopoverContentProps, "children"> {
   /**
    * Whether it shows the link a cursor rests in. Default true; false opens it only to edit (⌘K, or
    * Edit on the card), leaving a link's card to `LinkPreview`, as Notion's page does: a cursor in a
@@ -117,25 +117,9 @@ export interface LinkPopoverProps extends Omit<ComponentProps<typeof PopoverCont
   searchPlaceholder?: string | undefined;
 }
 
-function Popup({
-  className,
-  suggestions,
-  suggestionsLabel = "Recents",
-  searchPlaceholder = "Paste link or search pages",
-  ...props
-}: Omit<LinkPopoverProps, "atCursor">) {
+function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ...props }: Omit<LinkPopoverProps, "atCursor">) {
   const link = useLinkPopover();
-  const container = usePortalContainer();
-  const view = useEditorView();
-  // Where it sits, from the style: under the link's start, or centred under it.
-  const place = useMemo(() => {
-    const read = (token: string) => (view?.dom ? getComputedStyle(view.dom).getPropertyValue(token).trim() : "");
-    const align = read("--editor-link-popover-align");
-    return {
-      align: ALIGNS.find((a) => a === align) ?? "start",
-      offset: Number.parseFloat(read("--editor-link-popover-offset")) || 6,
-    };
-  }, [view]);
+  const say = usePhrase();
   return (
     <Parts.Root value={link}>
       <Popover
@@ -146,19 +130,20 @@ function Popup({
           if (!next && reason === "escape-key") link.close();
         }}
       >
-        <PopoverContent
+        <EditorPopoverContent
           anchor={link.anchor}
           side="bottom"
-          align={place.align}
-          sideOffset={place.offset}
+          // Under the link's start edge, as Notion's; the gap is the popup's margin, --editor-link-popover-offset.
+          align="start"
+          sideOffset={0}
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          container={container}
           {...link.popupProps}
-          aria-label={link.mode === "edit" ? "Edit link" : "Link"}
+          aria-label={say(link.mode === "edit" ? "Edit link" : "Link")}
           initialFocus={false}
           finalFocus={false}
           className={cn(
+            "data-[side=bottom]:mt-(--editor-link-popover-offset) data-[side=top]:mb-(--editor-link-popover-offset)",
             "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
             "rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))] text-editor-menu-foreground text-sm shadow-(--editor-menu-shadow) ring-0",
             "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
@@ -169,7 +154,12 @@ function Popup({
         >
           {link.mode === "edit" ? (
             suggestions ? (
-              <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} placeholder={searchPlaceholder} />
+              <EditWithSuggestions
+                link={link}
+                suggestions={suggestions}
+                label={suggestionsLabel ?? say("Recents")}
+                placeholder={searchPlaceholder ?? say("Paste link or search pages")}
+              />
             ) : (
               <>
                 <Parts.Input render={<Input />} className={field} />
@@ -192,7 +182,7 @@ function Popup({
               </Parts.Remove>
             </>
           )}
-        </PopoverContent>
+        </EditorPopoverContent>
       </Popover>
     </Parts.Root>
   );
@@ -258,15 +248,16 @@ function EditWithSuggestions({
   placeholder: string;
 }) {
   const id = useId();
+  const say = usePhrase();
   const query = link.href.trim().toLowerCase();
   // An address typed in is offered last, as Notion's "Link to web page".
   const typed = link.href.trim();
   const shown = useMemo(
     (): Suggested[] => [
       ...suggestions.filter((s) => !query || s.title.toLowerCase().includes(query)),
-      ...(isAddress(typed) ? [{ title: typed, href: typed, description: "Link to web page", web: true } satisfies Suggested] : []),
+      ...(isAddress(typed) ? [{ title: typed, href: typed, description: say("Link to web page"), web: true } satisfies Suggested] : []),
     ],
-    [suggestions, query, typed],
+    [suggestions, query, typed, say],
   );
   // The row highlighted, with the query it was highlighted under: a new query highlights the first row again.
   const [picked, setPicked] = useState({ query, index: 0 });

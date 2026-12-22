@@ -3,9 +3,9 @@
 import { openCompletionWith } from "@editor-components/autocomplete";
 import { addComment, comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
-import { parseContent, union } from "@editor-components/core";
-import { resolveExtension } from "@editor-components/core/binding";
-import { notionPaste } from "@editor-components/extensions/clipboard/notion";
+import { createState, union } from "@editor-components/core";
+import { clipboard } from "@editor-components/extensions/clipboard";
+import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 import { history } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
 import { suggestions } from "@editor-components/review";
@@ -27,13 +27,14 @@ import { commentOnBlock, page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu-sections";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageAppearanceItems, PageHeader } from "@/components/ui/page-header";
 import { PageOutline } from "@/components/ui/page-outline";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,7 @@ const notionPage = page({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(notionPage, comments(), suggestions(), notionPaste());
+const extension = union(notionPage, comments(), suggestions(), clipboard.sourceReaders.of(blockJSON));
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -113,21 +114,23 @@ export function NotionPage({ className, ...props }: Omit<ComponentProps<"div">, 
   const [moved, moveTo] = useMoveTo();
   return (
     <StylePortal style="notion" palette={notionPalette}>
-      <div
-        data-slot="notion-page"
-        data-style="notion"
-        className={cn(
-          "style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)",
-          className,
-        )}
-        {...props}
-      >
-        <Sidebar moved={moved} />
-        <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
-          <TopBar menuSlot={setMenuSlot} crumbSlot={setCrumbSlot} />
-          <Page column={column} menuSlot={menuSlot} crumbSlot={crumbSlot} moveTo={moveTo} />
+      <EditorTooltipProvider side="bottom" delay={330}>
+        <div
+          data-slot="notion-page"
+          data-style="notion"
+          className={cn(
+            "style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)",
+            className,
+          )}
+          {...props}
+        >
+          <Sidebar moved={moved} />
+          <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
+            <TopBar menuSlot={setMenuSlot} crumbSlot={setCrumbSlot} />
+            <Page column={column} menuSlot={menuSlot} crumbSlot={crumbSlot} moveTo={moveTo} />
+          </div>
         </div>
-      </div>
+      </EditorTooltipProvider>
     </StylePortal>
   );
 }
@@ -153,7 +156,7 @@ function Page({
     setThreads((all) => new Map(all).set(id, [...(all.get(id) ?? []), { author: lastEdited().name, message }]));
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
-    const doc = parseContent(resolveExtension(notionPage).schema, CONTENT).toJSON();
+    const doc = createState(notionPage, { content: CONTENT }).doc.toJSON();
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (

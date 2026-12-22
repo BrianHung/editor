@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
-import { keepFocus, useEditorState } from "@editor-components/react";
+import { keepFocus, useEditorState, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   type BlockMenuKeysOptions,
@@ -36,7 +36,7 @@ import {
   type useMenuFilter,
   type useMenuFocus,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A menu's `finalFocus`: where its last action asked for focus, or else `fallback`. */
@@ -64,10 +64,11 @@ export function BlockMenuContent({
   filter: ReturnType<typeof useMenuFilter>;
 }) {
   const { focusAfter } = useBlockMenu();
+  const say = usePhrase();
   return (
     <EditorMenuContent
       data-slot="block-menu-content"
-      aria-label="Block"
+      aria-label={say("Block")}
       data-menu="block"
       {...props}
       {...filter.popup}
@@ -121,10 +122,11 @@ function Items({
   const { kinds, current } = useBlockKinds(block, open);
   const info = useBlockInfo(block);
   const searching = query.trim() !== "";
+  const say = usePhrase();
   return (
     <>
-      <MenuSearch placeholder="Search actions…" />
-      <Menu.List aria-label="Block" className={cn(blockMenuList, className)} {...props}>
+      <MenuSearch placeholder={say("Search actions…")} />
+      <Menu.List aria-label={say("Block")} className={cn(blockMenuList, className)} {...props}>
         {!searching && current.label && (
           <div data-slot="block-menu-label" className={sectionLabel}>
             {current.label}
@@ -174,6 +176,7 @@ export function BlockActionsButton({
     (a, b) => a?.from === b?.from && a?.to === b?.to,
   );
   const { focus, filter, state } = useBlockMenuState({ block, open });
+  const say = usePhrase();
   return (
     <Menu.FilterProvider {...filter.provider}>
       <EditorMenu
@@ -186,7 +189,7 @@ export function BlockActionsButton({
       >
         <EditorMenuTrigger
           data-slot="block-menu-actions-button"
-          aria-label="Block actions"
+          aria-label={say("Block actions")}
           className={className}
           onMouseDown={keepFocus(onMouseDown)}
           {...props}

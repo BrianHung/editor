@@ -2,7 +2,6 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { openFind } from "@editor-components/find";
 import type { EditorView } from "prosemirror-view";
 import { createRef } from "react";
 import { afterEach, expect, test } from "vitest";
@@ -42,7 +41,7 @@ test("the find bar's keys, options and Escape", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void openFind(view.state, view.dispatch));
+  await act(async () => void find.open(view.state, view.dispatch));
   const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Find" });
   expect(document.activeElement).toBe(input);
   expect(screen.getByRole("search")).toBeTruthy();

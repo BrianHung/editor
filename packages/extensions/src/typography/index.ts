@@ -20,13 +20,13 @@ import type { ResolvedPos } from "prosemirror-model";
  */
 export type TypographyRule = "quotes" | "dashes" | "ellipsis" | "arrows" | "math" | "symbols" | "fractions" | "guillemets" | "multiplication" | "superscripts";
 
-export const defaultTypographyRules: readonly TypographyRule[] = ["quotes", "dashes", "ellipsis", "arrows", "math", "symbols", "fractions"];
+const defaultTypographyRules: readonly TypographyRule[] = ["quotes", "dashes", "ellipsis", "arrows", "math", "symbols", "fractions"];
 
 /** Options for `typography`. */
 export interface TypographyOptions {
   /**
-   * The groups of replacements it makes. Default `defaultTypographyRules`;
-   * `[...defaultTypographyRules, "guillemets"]` adds one, and a filter of them leaves one out.
+   * The groups of replacements it makes. Default `typography.defaultRules`;
+   * `[...typography.defaultRules, "guillemets"]` adds one, and a filter of them leaves one out.
    */
   rules?: readonly TypographyRule[] | undefined;
 }

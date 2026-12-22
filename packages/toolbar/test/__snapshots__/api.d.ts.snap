@@ -1,11 +1,11 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Command, Effect } from "@editor-components/core";
 import { SelectionBookmark, EditorState } from "prosemirror-state";
 interface BubbleMenuState {
     dismissed: SelectionBookmark | null;
 }
-declare const toolbarFocusRequested: _editor_components_core.EffectType<null>;
+declare const toolbarFocusRequested: Effect.Type<null>;
 declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
 declare const closeBubbleMenu: Command;
 declare const focusToolbar: Command.Named;

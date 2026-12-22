@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { Command, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useLatest, useMergedRef, useMode, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, useLatest, useMergedRef, useMode, usePhrase, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
@@ -12,7 +12,7 @@ import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } fro
 import { listTypes } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   ClearFormattingButton,
   CodeBlockButton,
@@ -86,14 +86,15 @@ const formatted = (state: EditorState) => {
 export function FormattingToolbar({ className, children, marks, palette, collapsible = false, ...props }: FormattingToolbarProps) {
   const [open, setOpen] = useState(!collapsible);
   const unfold = useEditorState((state) => collapsible && formatted(state));
+  const say = usePhrase();
   useEffect(() => {
     if (unfold) setOpen(true);
   }, [unfold]);
   const fold = collapsible && (
-    <EditorTooltip label={open ? "Hide formatting" : "Show formatting"}>
+    <EditorTooltip label={say(open ? "Hide formatting" : "Show formatting")}>
       <Toolbar.Button
         render={<Button variant="ghost" />}
-        aria-label={open ? "Hide formatting" : "Show formatting"}
+        aria-label={say(open ? "Hide formatting" : "Show formatting")}
         aria-expanded={open}
         data-slot="formatting-toolbar-toggle"
         className={toolbarButton}
@@ -108,7 +109,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
     // Narrower than its buttons, on a phone, the row scrolls rather than run under what follows it.
     <Toolbar.Root
       data-slot="formatting-toolbar"
-      aria-label="Formatting"
+      aria-label={say("Formatting")}
       className={cn("flex min-w-0 items-center gap-(--editor-toolbar-gap) overflow-x-auto [scrollbar-width:none] *:flex-none", className)}
       {...props}
     >
@@ -159,6 +160,9 @@ export const commentOnSelection = Command.define({ name: "commentOnSelection", k
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
  * the arrows move along it, and Escape goes back. Adds `bubbleMenu` while mounted.
+ *
+ * It is Base UI's positioner rather than `EditorPopoverContent`: it hides while the selection is
+ * scrolled out of its box, by the positioner's `data-anchor-hidden`, which only the positioner has.
  */
 export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
   useExtension(extension);
@@ -185,6 +189,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   const container = usePortalContainer();
   const { ref, hidesWithAnchor, ...position } = useBubblePlacement({ open, anchor, endAnchor }, { placement, offset });
   const popupRef = useMergedRef(popupProps.ref, ref);
+  const say = usePhrase();
   return (
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
@@ -207,7 +212,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
           >
             {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
             <Toolbar.Root
-              aria-label="Formatting"
+              aria-label={say("Formatting")}
               {...props}
               className={cn(
                 "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-[var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline))] text-editor-menu-foreground shadow-editor-toolbar",
@@ -238,11 +243,15 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
  */
 function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<BubbleToolbarProps, "marks" | "onLink" | "onComment" | "actions" | "palette">) {
   const partProps = useBubblePart();
+  const say = usePhrase();
   return (
     <>
-      <BlockMenu label="Turn into" trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>} />
+      <BlockMenu
+        label={say("Turn into")}
+        trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>}
+      />
       <ToolbarSeparator />
-      <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
+      <Toolbar.Group aria-label={say("Text style")} className="flex items-center gap-(--editor-toolbar-gap)">
         <MarkButtons marks={marks} />
         {onLink && <LinkButton onLink={onLink} />}
         <EquationButton />
@@ -250,11 +259,11 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
         <ClearFormattingButton />
       </Toolbar.Group>
       <ToolbarSeparator />
-      <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
+      <Toolbar.Group aria-label={say("Blocks")} className="flex items-center gap-(--editor-toolbar-gap)">
         <QuoteButton />
         <CodeBlockButton />
         <BlockMenu
-          label="List"
+          label={say("List")}
           ids={listTypes}
           trigger={(current) => (current?.icon ? <current.icon className={toolbarIcon} /> : <EditorIcons.bulletList className={toolbarIcon} />)}
         />
@@ -262,7 +271,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
       {(onComment || actions) && (
         <>
           <ToolbarSeparator />
-          <Toolbar.Group aria-label="Actions" className="flex items-center gap-(--editor-toolbar-gap)">
+          <Toolbar.Group aria-label={say("Actions")} className="flex items-center gap-(--editor-toolbar-gap)">
             {onComment && <CommentButton onComment={onComment} />}
             {actions}
           </Toolbar.Group>
@@ -276,11 +285,12 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
 function CommentButton({ onComment }: { onComment: (view: EditorView) => void }) {
   const view = useEditorView();
   const selected = useEditorState((state) => !state.selection.empty);
+  const say = usePhrase();
   return (
-    <EditorTooltip label="Comment" command={commentOnSelection}>
+    <EditorTooltip label={say("Comment")} command={commentOnSelection}>
       <Toolbar.Button
         render={<Button variant="ghost" />}
-        aria-label="Comment"
+        aria-label={say("Comment")}
         className={toolbarButton}
         // The host's callback is what it does, so it isn't judged as an edit the comment mode refuses.
         disabled={!selected}

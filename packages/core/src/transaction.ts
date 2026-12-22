@@ -33,7 +33,7 @@ export class EffectType<T> {
 export class Effect<T> {
   /** @internal */
   constructor(
-    readonly type: EffectType<T>,
+    readonly type: Effect.Type<T>,
     readonly value: T,
   ) {}
 
@@ -45,13 +45,13 @@ export class Effect<T> {
   }
 
   /** Whether this effect is of the given type. */
-  is<U>(type: EffectType<U>): this is Effect<U> {
+  is<U>(type: Effect.Type<U>): this is Effect<U> {
     const own: unknown = this.type;
     return own === type;
   }
 
   /** Define a new effect type: `Effect.define<boolean>({ name: "setOpen" })`. */
-  static define<T = null>(spec: EffectSpec<T>): EffectType<T> {
+  static define<T = null>(spec: Effect.Spec<T>): Effect.Type<T> {
     return new EffectType(spec);
   }
 
@@ -61,9 +61,16 @@ export class Effect<T> {
   }
 
   /** The values of `tr`'s effects of `type`, in order. */
-  static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[] {
+  static valuesOf<T>(tr: Transaction, type: Effect.Type<T>): T[] {
     return effectValues(tr, type);
   }
+}
+
+export declare namespace Effect {
+  /** What `Effect.define` makes an effect type from. */
+  type Spec<T> = EffectSpec<T>;
+  /** A type of state effect, made with `Effect.define`. */
+  type Type<T> = EffectType<T>;
 }
 
 /** `effects`, each mapped through `mapping`, without those it deletes. */
@@ -229,10 +236,11 @@ export interface KeptPosition {
 }
 
 /**
- * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
- * ends, say. A binding that can follow them (`positionFinder`) keeps them before the change comes.
+ * The positions a plugin needs found exactly after another peer's change: a comment's ends, say,
+ * which follow the plugin's state (`keptPositions.from(key, …)`). A binding that can follow them
+ * (`positionFinder`) keeps them before the change comes.
  */
-export const keptPositions = Facet.define<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
+export const keptPositions = Facet.define<readonly KeptPosition[]>({ name: "keptPositions" });
 
 /**
  * A binding's way to find positions again after another peer's change, where `changedMapping`,

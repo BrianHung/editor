@@ -8,10 +8,10 @@ import { code } from "../src/code";
 import { applyLastColor, blockColorOf, colorOf, recentColorsOf, rememberColor, setBackground, setBlockColor, color, setColor } from "../src/color";
 import { doc } from "../src/doc";
 import { heading } from "../src/heading";
-import { continueOrLeaveList, list } from "../src/list";
+import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
-import { textAlign, setTextAlign } from "../src/text-align";
-import { collapsibleHeading, setToggleHeading } from "../src/toggle-heading";
+import { textAlign } from "../src/text-align";
+import { collapsibleHeading } from "../src/toggle-heading";
 
 const extension = union(
   doc(),
@@ -38,16 +38,16 @@ describe("setTextAlign", () => {
     apply(
       extension,
       d(p("o<a>ne"), h1("tw<b>o"), p("three")),
-      setTextAlign("center"),
+      textAlign.set("center"),
       d(p({ align: "center" }, "one"), h1({ align: "center" }, "two"), p("three")),
     ));
 
-  test("puts them back to the start with null", () => apply(extension, d(p({ align: "right" }, "o<a>ne")), setTextAlign(null), d(p("one"))));
+  test("puts them back to the start with null", () => apply(extension, d(p({ align: "right" }, "o<a>ne")), textAlign.set(null), d(p("one"))));
 
   test("runs, dispatching nothing, on blocks already aligned", () =>
-    expect(setTextAlign("center")(stateOf(extension, d(p({ align: "center" }, "o<a>ne"))), () => expect.unreachable())).toBe(true));
+    expect(textAlign.set("center")(stateOf(extension, d(p({ align: "center" }, "o<a>ne"))), () => expect.unreachable())).toBe(true));
 
-  test("fails where no block takes an alignment", () => apply(extension, d(pre("x<a>")), setTextAlign("center"), null));
+  test("fails where no block takes an alignment", () => apply(extension, d(pre("x<a>")), textAlign.set("center"), null));
 });
 
 describe("setBlockColor", () => {
@@ -84,26 +84,27 @@ describe("setBlockColor", () => {
 });
 
 describe("setToggleHeading", () => {
-  test("makes a paragraph a toggle heading", () => apply(extension, d(p("Ti<a>tle")), setToggleHeading({ level: 2 }), d(toggle(h2("Title")))));
+  test("makes a paragraph a toggle heading", () => apply(extension, d(p("Ti<a>tle")), collapsibleHeading.set({ level: 2 }), d(toggle(h2("Title")))));
 
   test("takes a heading's section with it", () =>
-    apply(extension, d(h1("A<a>"), p("body"), h1("B")), setToggleHeading({ level: 1 }), d(toggle(h1("A"), p("body")), h1("B"))));
+    apply(extension, d(h1("A<a>"), p("body"), h1("B")), collapsibleHeading.set({ level: 1 }), d(toggle(h1("A"), p("body")), h1("B"))));
 
   test("sets the level of the toggle heading it is in", () =>
-    apply(extension, d(toggle(h1("A<a>"), p("body"))), setToggleHeading({ level: 2 }), d(toggle(h2("A"), p("body")))));
+    apply(extension, d(toggle(h1("A<a>"), p("body"))), collapsibleHeading.set({ level: 2 }), d(toggle(h2("A"), p("body")))));
 
-  test("fails on a toggle heading of that level", () => apply(extension, d(toggle(h1("A<a>"), p("body"))), setToggleHeading({ level: 1 }), null));
+  test("fails on a toggle heading of that level", () => apply(extension, d(toggle(h1("A<a>"), p("body"))), collapsibleHeading.set({ level: 1 }), null));
 
   test("Backspace at its start leaves a plain heading", () => apply(extension, d(toggle(h1("<a>A"), p("body"))), deleteBackward, d(h1("<a>A"), p("body"))));
 });
 
 describe("continueOrLeaveList", () => {
-  test("Enter in an empty item leaves the list", () => apply(extension, d(ul(li(p("one")), li(p("<a>")))), continueOrLeaveList, d(ul(li(p("one"))), p("<a>"))));
+  test("Enter in an empty item leaves the list", () =>
+    apply(extension, d(ul(li(p("one")), li(p("<a>")))), list.continueOrLeave, d(ul(li(p("one"))), p("<a>"))));
 
   test("Enter in an empty nested item leaves every list", () =>
-    apply(extension, d(ul(li(p("one"), ul(li(p("<a>")))))), continueOrLeaveList, d(ul(li(p("one"))), p("<a>"))));
+    apply(extension, d(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrLeave, d(ul(li(p("one"))), p("<a>"))));
 
-  test("Enter in an item with text splits it", () => apply(extension, d(ul(li(p("one<a>two")))), continueOrLeaveList, d(ul(li(p("one")), li(p("<a>two"))))));
+  test("Enter in an item with text splits it", () => apply(extension, d(ul(li(p("one<a>two")))), list.continueOrLeave, d(ul(li(p("one")), li(p("<a>two"))))));
 });
 
 describe("setColor and setBackground", () => {

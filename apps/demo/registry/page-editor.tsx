@@ -1,7 +1,7 @@
 "use client";
 
 import type { Content as DocContent, EditorMode, Extension } from "@editor-components/core";
-import { Editor } from "@editor-components/react";
+import { Editor, usePhrase } from "@editor-components/react";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
 import type { Node } from "prosemirror-model";
@@ -73,8 +73,9 @@ function Root({ extension = defaultPage, ...props }: PageEditorRootProps) {
 }
 
 /** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
-function Content({ className, "aria-label": label = "Page text", ...props }: ComponentProps<typeof Editor.Content>) {
-  return <Editor.Content aria-label={label} className={cn(findHighlights, className)} {...props} />;
+function Content({ className, "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
+  const say = usePhrase();
+  return <Editor.Content aria-label={label ?? say("Page text")} className={cn(findHighlights, className)} {...props} />;
 }
 
 /** Props for `PageEditor.Controls`. */

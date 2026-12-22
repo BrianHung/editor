@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core/internal";
-import { closeCodeLanguageMenu, type CodeLanguage, setCodeLanguage, codeBlock } from "@editor-components/code-block";
+import { type CodeLanguage, setCodeLanguage, codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
@@ -52,7 +52,7 @@ export function useCodeLanguageMenu({ languages = codeBlock.languages, onPick }:
   const close = useCallback(
     ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
-      closeCodeLanguageMenu(view.state, view.dispatch);
+      codeBlock.closeLanguageMenu(view.state, view.dispatch);
       if (focus) view.focus();
     },
     [view],
@@ -61,7 +61,7 @@ export function useCodeLanguageMenu({ languages = codeBlock.languages, onPick }:
     (id: string) => {
       if (!view || pos === null) return;
       setCodeLanguage(id, pos)(view.state, view.dispatch);
-      closeCodeLanguageMenu(view.state, view.dispatch);
+      codeBlock.closeLanguageMenu(view.state, view.dispatch);
       onPick?.(id);
       view.focus();
     },

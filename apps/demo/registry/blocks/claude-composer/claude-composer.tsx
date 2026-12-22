@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { ClaudeCompletions, claudeCompletions, claudeMentionChips, UploadingAddMenu } from "./claude-menus";
 import { ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./claude-model-menu";
 import { HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, TIP, VoiceGlyph } from "./claude-ui";
-import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { EditorTooltip, EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 import "./claude-composer.css";
 
 /**
@@ -268,14 +268,16 @@ export function ClaudeComposer({ placeholder, onSend, streaming, onStop, docked,
 function Scope({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <StylePortal style="claude">
-      <div
-        data-slot="claude-composer"
-        data-style="claude"
-        className={cn("style-claude @container/claude-box flex w-full flex-col gap-2 [--editor-tooltip-delay:300ms] [--editor-tooltip-offset:4px]", className)}
-        {...props}
-      >
-        {children}
-      </div>
+      <EditorTooltipProvider delay={300}>
+        <div
+          data-slot="claude-composer"
+          data-style="claude"
+          className={cn("style-claude @container/claude-box flex w-full flex-col gap-2 [--editor-tooltip-offset:4px]", className)}
+          {...props}
+        >
+          {children}
+        </div>
+      </EditorTooltipProvider>
     </StylePortal>
   );
 }

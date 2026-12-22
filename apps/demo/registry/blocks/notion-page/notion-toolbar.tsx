@@ -17,7 +17,7 @@ import type { EditorView } from "prosemirror-view";
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, useSelectionColors } from "@/components/ui/color-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   EditorMenu,
   EditorMenuContent,

@@ -209,6 +209,8 @@ class MediaView implements PluginView {
   private unsubscribe: (() => void) | undefined;
   private queued = false;
   private destroyed = false;
+  /** Previews to revoke once their blocks draw from their own sources, by the timer that will. */
+  private readonly revoking = new Map<ReturnType<typeof setTimeout>, string>();
 
   constructor(private readonly view: EditorView) {
     this.uploads = new Uploads(view);
@@ -240,7 +242,7 @@ class MediaView implements PluginView {
         if (now.uploads.some((u) => u.id === upload.id)) continue;
         uploads.stop(upload.id);
         // Kept for redo, it keeps its preview; else the block draws from its own source by now.
-        if (!now.stopped.has(upload.id)) setTimeout(() => URL.revokeObjectURL(upload.preview), 1000);
+        if (!now.stopped.has(upload.id)) this.revokeLater(upload.preview);
       }
       this.start(now);
       uploads.publish();
@@ -251,9 +253,23 @@ class MediaView implements PluginView {
       for (const id of uploads.files.keys()) if (!now.stopped.has(id) && !now.uploads.some((u) => u.id === id)) uploads.files.delete(id);
   }
 
+  /** Revoke a preview a second from now, once the block draws from its own source; at once if the editor goes first. */
+  private revokeLater(preview: string) {
+    const timer = setTimeout(() => {
+      this.revoking.delete(timer);
+      URL.revokeObjectURL(preview);
+    }, 1000);
+    this.revoking.set(timer, preview);
+  }
+
   /** The editor is gone: its uploads stop and leave presence. */
   destroy() {
     this.destroyed = true;
+    for (const [timer, preview] of this.revoking) {
+      clearTimeout(timer);
+      URL.revokeObjectURL(preview);
+    }
+    this.revoking.clear();
     this.measures.abort();
     this.unsubscribe?.();
     const media = mediaKey.getState(this.view.state);

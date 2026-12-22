@@ -1,4 +1,4 @@
-import { getHTML, nodeSpecs, union } from "@editor-components/core";
+import { htmlOf, nodeSpecs, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
@@ -20,7 +20,7 @@ describe("a Mermaid code block", () => {
     expect(codePreviewOf(view.state.doc.child(1))).toBeNull();
     expect(run(setCodePreview("preview", 0))).toBe(true);
     expect(codePreviewOf(view.state.doc.child(0))).toBe("preview");
-    expect(getHTML(view.state.doc)).toContain('data-preview="preview"');
+    expect(htmlOf(view.state.doc)).toContain('data-preview="preview"');
     expect(run(setCodePreview("preview", view.state.doc.child(0).nodeSize))).toBe(false);
     expect(view.state.doc.child(1).attrs.preview).toBeNull();
     // Without a position, the block the cursor is in.

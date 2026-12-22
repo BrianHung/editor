@@ -4,7 +4,7 @@ import { isInCode, mapPos, skipHistory } from "@editor-components/core/internal"
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, Selection } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
-import { blockOfFirstLine } from "../utils/first-line";
+import { blockOfFirstLine } from "../utils/schema";
 import { flatListAttrsOf } from "../flat-list/attrs";
 
 /**

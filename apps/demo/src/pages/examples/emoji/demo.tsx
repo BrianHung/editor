@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { emoji } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 

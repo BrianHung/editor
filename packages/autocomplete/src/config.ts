@@ -1,4 +1,4 @@
-import { combineConfig, Facet, type Filled } from "@editor-components/core";
+import { Facet, type Filled } from "@editor-components/core";
 import type { CompletionSource } from "./types";
 
 /** Options for `autocompletion`. */
@@ -27,7 +27,7 @@ export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>
   name: "autocompleteConfig",
   // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
   combine: (inputs) =>
-    combineConfig(
+    Facet.combineConfig(
       inputs,
       { activateOnTyping: true, closeOnBlur: true, submenuKeys: false },
       { activateOnTyping: first, closeOnBlur: first, submenuKeys: first },

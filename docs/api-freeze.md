@@ -838,6 +838,107 @@ the feature itself, so an entry exports the feature and its commands. 668 export
 | core | `Effect.define<T>()`, `Effect.define({ map })` | `Effect.define<T>({ name })`, `Effect.define({ name, map })` | A name to debug by, as Wordgard's `Effect.define({ name })`; an effect prints as `Effect:<name>`. |
 | core | `ExtensionContext.facet(f)` in any input | `facet.compute(deps, (ctx) => …)`, whose `ctx.facet` reads only `deps` | CodeMirror's `facet.compute`: an input derived from other facets declares them. A facet made `static: true` (node specs, views) refuses one. `enables` takes `(self) => extension` for a facet that computes from itself. |
 
+### Audit rubric 2: commands as members, a 43-name core root
+
+A feature's commands join its parts as members (naming.md R4): `heading.set`, `codeBlock.exit`,
+`mediaBlock.setAlign`. Commands stay verbs, readers stay `…Of`. What the registry calls by name
+stays top-level (`toggleBold`, `setCodeWrap`, the table line commands, `openCompletion`), and so
+does what the Kept table lists. A change command that acts on both kinds of change
+(`acceptChange`, `goToChange`) stays top-level in review. `check-commands` lists a feature's command
+members too, so the dry-run test and the creator-shape rules still reach them.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `getHTML`, `getText`, `GetHTMLOptions` | `htmlOf`, `textOf`, `HTMLOptions` | R30: a reader is `…Of`. |
+| core | `isEditable` | `mode.isEditable` | A member of `mode`, beside `mode.allowDocChange`. |
+| core | `combineConfig` | `Facet.combineConfig` | What a config facet's `combine` calls. |
+| core | `FacetConfig`, `EffectSpec`, `EffectType` | `Facet.Spec`, `Effect.Spec`, `Effect.Type` | Types in the namespace of the class they describe (C6). |
+| core | `ComponentTypes`, `Components`, `NodeComponent`, `MarkComponent`, `nodeComponents`, `markComponents`, `textDirection`, `Direction` (root) | the same, from `@editor-components/core/binding` | For code binding a view layer, not for an app. |
+| core | `textDirectionAt` | `textDirection.at` | Member. |
+| core/internal | `allowDocChange`, `bookkeeping`, `directEdit`, `isAllowedDocChange`, `isEditorError` | not exported | The first three are `mode.*`; nothing outside core read the other two. |
+| extensions | `toggleCallout` | `callout.toggle` | Member. |
+| extensions | `setHeading`, `toggleHeading` | `heading.set`, `heading.toggle` | Members. |
+| extensions | `setParagraph`, `leaveQuote` | `paragraph.set`, `blockquote.leave` | Members. |
+| extensions | `continueList`, `continueOrLeaveList` | `list.continue`, `list.continueOrLeave` | Members. |
+| extensions | `toggleToggleList` | `collapsibleList.toggle` | Member. |
+| extensions | `isToggleHeading`, `setToggleHeading` | `collapsibleHeading.isActive`, `collapsibleHeading.set` | Members. |
+| extensions | `toggleChecked` | `checklist.toggleChecked` | Member. |
+| extensions | `setLink`, `removeLink` | `link.set`, `link.remove` | Members. |
+| extensions | `isFocusMode`, `setFocusMode`, `toggleFocusMode` | `focusMode.isEnabled`, `.set`, `.toggle` | Members. |
+| extensions | `isInvisibleCharacters`, `setInvisibleCharacters`, `toggleInvisibleCharacters` | `invisibleCharacters.isVisible`, `.set`, `.toggle` | Members. |
+| extensions | `setTextAlign`, `textAlignOf` | `textAlign.set`, `textAlign.alignmentOf` | Members. |
+| extensions | `toggleBackground` | `color.toggleBackground` | Member. The rest of color is the registry's. |
+| extensions | `pasteSourceReaders`, `pastedBlockParsers`, `pastedInlineParsers`, `parsersOf` | `clipboard.sourceReaders`, `.blockParsers`, `.inlineParsers`, `.parsersOf` | Members. |
+| extensions | `addBlock`, `selectBlockAt`, `deletionRange`, `isFixed` | `blockActions.add`, `.selectAt`, `.deletionRange`, `.isFixed` | Members. The moves and `blockRangeAt` are the registry's. |
+| extensions | `insertHardBreak`, `defaultTypographyRules` | not exported; `typography.defaultRules` | Nothing outside the package used them. |
+| code-block | `exitCodeBlock`, `codeBlockToParagraph`, `deleteCodeBlock`, `deleteCodeBlockAt`, `indentCode`, `outdentCode`, `newlineKeepingIndent`, `leaveCodeAfterBlankLines`, `leaveCodeAfterFence`, `leaveCodeBelow`, `toggleCodeWrap`, `toggleCodeWrapAt`, `toggleCodeCaption`, `toggleCodeCaptionAt`, `exitCodeCaption`, `openCodeLanguageMenu`, `openCodeLanguageMenuAt`, `closeCodeLanguageMenu` | `codeBlock.exit`, `.toParagraph`, `.delete`, `.deleteAt`, `.indent`, `.outdent`, `.newlineKeepingIndent`, `.leaveAfterBlankLines`, `.leaveAfterFence`, `.leaveBelow`, `.toggleWrap`, `.toggleWrapAt`, `.toggleCaption`, `.toggleCaptionAt`, `.exitCaption`, `.openLanguageMenu`, `.openLanguageMenuAt`, `.closeLanguageMenu` | Members. The setters stay: the registry calls them. |
+| media | `insertMedia`, `placeMedia`, `setMediaAttrs`, `setMediaAlign`, `setMediaLink`, `removeMedia`, `removeMediaAt`, `editMediaCaption`, `editMediaCaptionAt`, `toggleMediaCaption`, `openMediaPicker`, `openMediaPickerAt`, `closeMediaPicker`, `uploadMedia`, `replaceMedia`, `retryMediaUpload`, `pasteMediaURL` | `mediaBlock.insert`, `.place`, `.setAttrs`, `.setAlign`, `.setLink`, `.remove`, `.removeAt`, `.editCaption`, `.editCaptionAt`, `.toggleCaption`, `.openPicker`, `.openPickerAt`, `.closePicker`, `.upload`, `.replace`, `.retryUpload`, `.pasteURL` | Members of the layer every media block shares. |
+| review | `showReview`, `hideReview`, `undoAcceptChange`, `redoAcceptChange` | `review.show`, `.hide`, `.undoAccept`, `.redoAccept` | Members. |
+| review | `proposeEdit`, `blocksReplaced`, `blocksReplacedReasons` | `suggestions.propose`, `.blocksReplaced`, `.blocksReplacedReasons` | Members. |
+| composer | `addAttachments`, `convertAttachmentToText`, `removeAttachment`, `retryAttachment`, `canSend`, `attachmentFilesOf`, `uploadProgressOf`, `connectComposer`, `isComposerEmpty`, `isSending`, `sendRefusalOf`, `sendRule`, `trayFocusRequested` | `composer.addAttachments`, `.convertAttachmentToText`, `.removeAttachment`, `.retryAttachment`, `.canSend`, `.attachmentFilesOf`, `.uploadProgressOf`, `.connect`, `.isEmpty`, `.isSending`, `.refusalOf`, `.sendRule`, `.trayFocusRequested` | Members. The named key commands stay (Kept). |
+| math | `openMathAt`, `setMathSource`, `mathEditingOf`, `mathOpened`, `insertMathBlock` | `math.openAt`, `.setSource`, `.editingOf`, `.opened`, `.insertBlock` | Members. `insertMathInline` is the registry's. |
+| math/react | `MathBlockView`, `MathInlineView` | not exported | Only `math.views` draws with them. |
+| columns | `insertColumns`, `placeBeside`, `setColumnWidths`, `wrapInColumns`, `columnWidthsPreviewOf`, `previewColumnWidths` | `columns.insert`, `.placeBeside`, `.setWidths`, `.wrap`, `.widthsPreviewOf`, `.previewWidths` | Members. |
+| embed | `insertEmbed`, `insertBookmark`, `convertEmbed`, `setEmbedAttrs` | `embed.insert`, `.insertBookmark`, `.convert`, `.setAttrs` | Members. |
+| table | `insertTable`, `exitTable`, `resizeTable`, `toggleTableHeader`, `previewTableResize` | `table.insert`, `.exit`, `.resize`, `.toggleHeader`, `.previewResize` | Members. The line commands are the registry's. |
+| find | `openFind`, `openFindWith`, `closeFind`, `replaceMatch`, `replaceAllMatches`, `setFindQuery`, `setFindReplacement` | `find.open`, `.openWith`, `.close`, `.replace`, `.replaceAll`, `.setQuery`, `.setReplacement` | Members. |
+| autocomplete | `acceptCompletion`, `acceptCompletionAt`, `closeCompletion`, `highlightCompletion`, `setCompletionList` | `autocompletion.accept`, `.acceptAt`, `.close`, `.highlight`, `.setList` | Members. `openCompletion` and `openCompletionWith` are the registry's. |
+| link-popover | `closeLinkPopover`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt` | `linkPopover.close`, `.closeEditor`, `.isEditorOpen`, `.previewTargetAt` | Members. |
+| mentions/dates | `insertDateMention`, `insertToday`, `openDatePickerAt`, `closeDatePicker`, `setMentionDate` | `dateMentions.insert`, `.insertToday`, `.openPickerAt`, `.closePicker`, `.setDate` | Members. |
+| page | `setPageAttrs` | `pageAttrs.set` | Member. |
+
+Modules follow concepts: in extensions, each feature's `commands.ts`, feature file and `index.ts`
+are one `index.ts` (color keeps its feature and its values apart, and color and toggle-list keep the
+entry apart from the feature, so `resolveColor` and `isFolded` bundle alone); code-block's keys and
+options join its commands; media/react's three features are one `views.ts`; composer's handlers and
+progress join its view. No file's length allowance was raised.
+
+| Measure | Before | After |
+|---|---|---|
+| Runtime names / entry exports, all packages | 596 / 612 | 457 / 473 |
+| core (root, binding, internal) | 103 (49, 13, 41) | 95 (43, 16, 36) |
+| extensions | 129 / 135 | 97 / 103 |
+| code-block | 28 / 29 | 10 / 11 |
+| media | 37 / 40 | 20 / 23 |
+| composer | 28 | 15 |
+| review | 18 | 11 |
+| autocomplete | 15 | 10 |
+| link-popover | 13 | 9 |
+| find | 13 | 6 |
+| math | 13 / 14 | 6 / 7 |
+| table | 16 / 17 | 11 / 12 |
+| mentions | 15 / 17 | 10 / 12 |
+| embed | 10 / 11 | 6 / 7 |
+| page | 9 | 8 |
+| columns | 8 | 2 |
+| Median source file (`packages/*/src`, no tests) | 61 lines, 478 files | 74 lines, 419 files |
+
+### Formats, not products
+
+An entry is named for the clipboard format it reads, and `check-api` no longer excuses a product
+name in an entry named for the product: product names are for docs and demos.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions | `notionPaste()` from `/clipboard/notion` | `blockJSON`, a `PasteSourceReader`, from `/clipboard/block-json`: `clipboard.sourceReaders.of(blockJSON)` | A reader of the block-JSON clipboard format, registered through `clipboard.sourceReaders` as any other source's is, and named for the format rather than the app that writes it. |
+| extensions | `NotionBlock`, `NotionBlockContext`, `PasteSources.notion`, `source: "notion"` | `JSONBlock`, `JSONBlockContext`, `PasteSources.blockJSON`, `source: "blockJSON"` | The same format, named the same way. |
+| registry (`notion-page`) | `resolveExtension(notionPage).schema` from `core/binding` | `createState(notionPage, { content }).doc` | A block uses public API; `/binding` is for code that binds a view to a state. |
+
+### Audit rubric 2: a measure cycle, corrections, facets that follow plugins
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | (none) | `requestMeasure(view, { key, read, write })`, `requestMeasure.flush(view)`, `MeasureRequest` | CodeMirror's `view.requestMeasure`: each view batches its layout reads before its writes in one frame, so a plugin's `update` and a transaction listener never read layout as the view draws. Find's reveal, the table of contents' scroll, the marquee's edge scroll, the block handle's hover and invisible characters' screen follow measure through it. |
+| core | (none) | `correction`, a facet of `(tr, state) => void` | Wordgard's `Correction`: an invariant is kept inside the edit that would break it, as the view dispatches it, never by a repair appended after. Columns' rows, newlines in text and empty closed equations left `appendTransaction`. |
+| core | `facet.compute` only | `facet.from(pluginKey, get)` | CodeMirror's `facet.from(field)`: an input that follows a plugin's state from state to state. |
+| core/internal | `keptPositions: Facet<(state) => KeptPosition[]>` | `keptPositions: Facet<readonly KeptPosition[]>`, given with `keptPositions.from(key, …)` | A plugin's state read into a facet by hand is what `from` is for. |
+| core | `ViewPlugin` destroyed a microtask late | destroyed at once, unless a reconfigure keeps it | prosemirror-view gives a reconfigure the new state before it destroys the plugin views; `view.destroy()` keeps the old one. An identity check tells them apart. |
+| columns | `repairRows(state, ranges): Transaction \| null` (internal) | `repairRows(tr, ranges): boolean`, run by `columnsCorrection` | It adds its steps to the edit it corrects. |
+| extensions/flat-list | `outdentList` returned true at the top of its lists | declines (`false`) | Shift-Tab passes to what is bound after it: `blockKeys` keeps focus at the lowest precedence. |
+| core | a part given twice was taken once only when it was the same part | the same object or function given to one facet twice is one input too | CodeMirror's dedupe by identity: `union(basicSetup(), color())` threw `Two different values for "color"`. Every feature now gives the same specs, plugins and keymaps each time it is called with the same options (module-level values, or `sameFor` in `core/internal` where options change them); two different specs under one name still throw. |
+| react | under `Editor.Provider`, `useCompartment` dispatched its swap from a layout effect | it dispatches in a microtask after React commits | An owner's dispatch (react-prosemirror's) renders with `flushSync`, which React refuses mid-commit: /examples/message-composer/ warned twice. |
+| extensions/history | every grouping but `nearby` numbered its runs in the `composition` meta | only a grouping that joins (`burst`, or your own) | The meta is borrowed only where prosemirror-history has no other way to join distant edits; `docs/upstream/prosemirror-history-join.md` drafts one. |
+
 ## Kept
 
 | Package | Name | Reason |
@@ -882,3 +983,20 @@ parts the CLI writes.
 | registry | `SentFilesLook.className`; `CommentPopoverProps.align`, `.sideOffset`; `LinkPreviewProps.className` | `SentFilesLook.itemClassName`; the popup's own props | A part's `className` is its root's. |
 | site | `@/components/ui/dropdown-menu` and `tooltip` were docs-ui's chrome parts | the demo's shadcn/ui parts, as for `popover` | The registry's demos on the site open against the editor's anchors, which only parts that forward `anchor` do. |
 | docs | item pages: Installation, Usage, Anatomy, then sections | Installation (Command, Manual, Headless), Usage, Composition, Examples, API Reference with every part's props | As shadcn/ui's component pages. |
+
+### shadcn round 3: stock parts, one version source
+
+`shadcn add` type-checks and builds against the parts `shadcn init --base base` writes, untouched:
+the floating parts compose Base UI's positioner themselves, as shadcn/ui's Combobox does, instead
+of asking the user's Content parts to forward it. This replaces round 2's "Your shadcn parts" step.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| registry | the floating parts were your `PopoverContent`, `DropdownMenuContent`, `TooltipContent`, which you edited to forward `anchor`, the collision props and `container` | `@editor/editor-popover` (`EditorPopoverContent`, `EditorPlacementProps`): Base UI's `Popover.Portal`, `Positioner` and `Popup` inside your `Popover`; `EditorMenuContent` and `EditorTooltip` compose Menu's and Tooltip's the same way, with their own arrow | A stock shadcn/ui project gave 18 type errors on `add @editor/page-editor`. |
+| registry | `EditorTooltip` read `--editor-tooltip-delay` and `--editor-tooltip-side` with `getComputedStyle` | `EditorTooltipProvider({ side, ...TooltipProvider })`; `EditorTooltip`'s `side` and `delay` props | A delay is behaviour, given as shadcn/ui's `TooltipProvider` gives it, not read from CSS. |
+| registry | menu placement and the link popover read `--editor-menu-*` and `--editor-link-popover-*` offsets in script; the link popover centred under the link | margins on the popup by `data-side` (`menuGap`, `--editor-menu-trigger-gap`, `--editor-menu-trigger-shift`); the link popover aligned to the link's start edge | No token read at run time; Notion aligns it to the start. |
+| react (tokens) | `--editor-tooltip-delay`, `--editor-tooltip-side`, `--editor-link-popover-align` | removed; `--editor-link-popover-offset` defaults to `6px` | Behaviour moved to props. |
+| registry | English labels in items ("Turn into", "Copy link", …) | through `usePhrase()`, so a phrase record translates a page editor | The German e2e opens the block menu and finds no English. |
+| site | the demos' `dropdown-menu` and `tooltip` were the demo's, edited to forward `anchor` | docs-ui's own again | The registry needs no edited parts. |
+| registry build | (none) | fails unless every `@editor-components/*` package has one version, which the items pin | `shadcn add` installs a set built together. |
+| registry | `@editor/editor-icons` a `registry:ui` item at `components/ui/editor-icons.tsx`, with a docs page | a `registry:lib` item at `lib/editor-icons.tsx`, added with the items that draw icons; Styling's Icons section says how to swap the set | shadcn/ui documents no icon module as a component; like `lib/utils`, it is plumbing with one file to edit. |

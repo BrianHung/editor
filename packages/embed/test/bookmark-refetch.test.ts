@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { embed, insertBookmark } from "../src";
+import { embed } from "../src";
 
 test("caption typing doesn't refetch a failed bookmark", async () => {
   // typing in the caption of a bookmark whose lookup failed doesn't look its link up again on every keystroke
@@ -20,7 +20,7 @@ test("caption typing doesn't refetch a failed bookmark", async () => {
     ),
     "<p></p>",
   );
-  insertBookmark("https://example.com/")(view.state, view.dispatch);
+  embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   for (let i = 0; i < 5; i++) await Promise.resolve();
   expect(asked).toHaveLength(1);
   // Type three letters in its caption.

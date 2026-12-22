@@ -1,0 +1,91 @@
+// A local npm registry for the install checks: this release's packages from their tarballs, as
+// `npm publish` would serve them, and every other package from npm's registry through it. An app
+// pointed at it (`npm_config_registry`) installs `@editor-components/*@<this version>` by the same
+// resolution it will use once the version is on npm: no `file:` overrides, no rewritten registry.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import semver from "semver";
+
+const UPSTREAM = "https://registry.npmjs.org";
+
+/** A packument's path, `/@scope/name` or `/@scope%2fname`, as a package name; null for anything else. */
+const packageOf = (path) => {
+  const name = decodeURIComponent(path.slice(1));
+  return /^(@[^/]+\/)?[^/@]+$/.test(name) ? name : null;
+};
+
+/**
+ * Serves `packages` (each `{ manifest, tarball }`: the manifest as published, and the path of its
+ * tarball) on 127.0.0.1, and proxies the rest to npm. `files` serves JSON under a prefix too, each
+ * `prefix: (rest) => body or null`: the shadcn registry, at `/r/`. Resolves to its `url` and `close`.
+ */
+export async function startRegistry(packages, { files = {} } = {}) {
+  const ours = new Map();
+  const server = createServer(async (req, res) => {
+    const { pathname } = new URL(req.url, "http://localhost");
+    try {
+      for (const [prefix, read] of Object.entries(files))
+        if (pathname.startsWith(prefix)) {
+          const body = read(pathname.slice(prefix.length));
+          if (body === null) {
+            res.statusCode = 404;
+            return res.end();
+          }
+          res.setHeader("content-type", "application/json");
+          return res.end(body);
+        }
+      const tarball = /^\/(.+)\/-\/[^/]+\.tgz$/.exec(pathname);
+      const name = tarball ? decodeURIComponent(tarball[1]) : packageOf(pathname);
+      const pkg = name && ours.get(name);
+      if (pkg) {
+        res.setHeader("cache-control", "no-cache");
+        if (tarball) {
+          res.setHeader("content-type", "application/octet-stream");
+          return res.end(pkg.bytes);
+        }
+        res.setHeader("content-type", "application/json");
+        return res.end(JSON.stringify(packument(pkg)));
+      }
+      const upstream = await fetch(UPSTREAM + req.url, { headers: { accept: req.headers.accept ?? "*/*" } });
+      res.statusCode = upstream.status;
+      const type = upstream.headers.get("content-type");
+      if (type) res.setHeader("content-type", type);
+      res.end(Buffer.from(await upstream.arrayBuffer()));
+    } catch (error) {
+      res.statusCode = 502;
+      res.end(String(error));
+    }
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const published = new Date().toISOString();
+  for (const { manifest, tarball } of packages) {
+    const bytes = readFileSync(tarball);
+    ours.set(manifest.name, {
+      manifest,
+      bytes,
+      published,
+      shasum: createHash("sha1").update(bytes).digest("hex"),
+      integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
+    });
+  }
+  function packument({ manifest, shasum, integrity, published }) {
+    const { name, version } = manifest;
+    const file = `${name.split("/").at(-1)}-${version}.tgz`;
+    return {
+      name,
+      // `latest`, and a prerelease's tag (`alpha`), as `changeset publish` tags it.
+      "dist-tags": { latest: version, ...Object.fromEntries((semver.prerelease(version)?.slice(0, 1) ?? []).map((tag) => [tag, version])) },
+      versions: { [version]: { ...manifest, _id: `${name}@${version}`, dist: { tarball: `${url}/${name}/-/${file}`, shasum, integrity } } },
+      time: { created: published, modified: published, [version]: published },
+    };
+  }
+  // Package managers keep connections alive, which would hold `close` open.
+  const close = () =>
+    new Promise((resolve) => {
+      server.close(resolve);
+      server.closeAllConnections();
+    });
+  return { url, close };
+}

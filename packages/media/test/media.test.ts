@@ -4,17 +4,7 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import {
-  mediaBlock,
-  insertMedia,
-  type MediaMeasureOptions,
-  type MediaSize,
-  type MediaUpload,
-  openMediaPickerAt,
-  replaceMedia,
-  setMediaLink,
-  uploadMedia,
-} from "../src";
+import { mediaBlock, type MediaMeasureOptions, type MediaSize, type MediaUpload } from "../src";
 import { mediaPickerOf } from "#internal";
 import { mediaUploadAt } from "../src/upload";
 
@@ -50,7 +40,7 @@ test("a custom media node opens and closes its picker", () => {
   // a node of your own becomes a media block: its picker opens when it goes in, and closes as the selection leaves
   const { view, doc, run, select } = page(async () => ({ src: "https://cdn.example/a.mp3" }));
   select(1);
-  run(insertMedia("audio"));
+  run(mediaBlock.insert("audio"));
   expect(doc()).toBe("doc(audio, paragraph)");
   expect(mediaPickerOf(view.state)).toBe(0);
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
@@ -61,13 +51,13 @@ test("setMediaLink targets whichever picker is open", () => {
   // setMediaLink, made once and run twice, gives the link to the block whose picker is open each time
   const { view, run, select } = page(async () => ({ src: "" }));
   select(1);
-  run(insertMedia("audio"));
-  run(insertMedia("audio"));
-  const link = setMediaLink("https://cdn.example/a.mp3");
-  run(openMediaPickerAt(0));
+  run(mediaBlock.insert("audio"));
+  run(mediaBlock.insert("audio"));
+  const link = mediaBlock.setLink("https://cdn.example/a.mp3");
+  run(mediaBlock.openPickerAt(0));
   run(link);
   const second = view.state.doc.child(0).nodeSize;
-  run(openMediaPickerAt(second));
+  run(mediaBlock.openPickerAt(second));
   run(link);
   expect([view.state.doc.child(0).attrs.src, view.state.doc.child(1).attrs.src]).toEqual(["https://cdn.example/a.mp3", "https://cdn.example/a.mp3"]);
 });
@@ -75,8 +65,8 @@ test("setMediaLink targets whichever picker is open", () => {
 test("a failed replacement leaves the block unchanged", async () => {
   const { view, run, select } = page(() => Promise.reject(new Error("offline")));
   select(1);
-  run(insertMedia("audio", { src: "https://cdn.example/old.mp3" }));
-  const pending = replaceMedia(view, new File(["mp3"], "new.mp3", { type: "audio/mpeg" }), 0);
+  run(mediaBlock.insert("audio", { src: "https://cdn.example/old.mp3" }));
+  const pending = mediaBlock.replace(view, new File(["mp3"], "new.mp3", { type: "audio/mpeg" }), 0);
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   expect(await pending).toBe(false);
   expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
@@ -88,8 +78,8 @@ test("a source without a shape is measured once", async () => {
   const measure = vi.fn(async () => ({ width: 640, height: 360 }));
   const { view, run, select } = page(async () => ({ src: "" }), measure);
   select(1);
-  run(insertMedia("audio"));
-  run(setMediaLink("https://cdn.example/a.mp3"));
+  run(mediaBlock.insert("audio"));
+  run(mediaBlock.setLink("https://cdn.example/a.mp3"));
   await vi.runAllTimersAsync();
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 640 });
   expect(measure).toHaveBeenCalledTimes(1);
@@ -97,7 +87,7 @@ test("a source without a shape is measured once", async () => {
   const [[, options]] = measure.mock.calls as unknown as [[string, MediaMeasureOptions]];
   expect(options.signal.aborted).toBe(false);
   // Another source is measured again; a width of its own stays.
-  run(setMediaLink("https://cdn.example/b.mp3", { attrs: { width: 200 }, pos: 0 }));
+  run(mediaBlock.setLink("https://cdn.example/b.mp3", { attrs: { width: 200 }, pos: 0 }));
   await vi.runAllTimersAsync();
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 });
   expect(measure).toHaveBeenCalledTimes(2);
@@ -108,7 +98,7 @@ test("a failing source is measured only once", async () => {
   const measure = vi.fn(async () => null);
   const { view, run, select, type } = page(async () => ({ src: "" }), measure);
   select(1);
-  run(insertMedia("audio", { src: "https://cdn.example/broken.mp3" }));
+  run(mediaBlock.insert("audio", { src: "https://cdn.example/broken.mp3" }));
   await vi.runAllTimersAsync();
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
   type("abc");
@@ -136,12 +126,12 @@ test("naturalWidth keeps shape and no width", async () => {
     "<p></p>",
   ));
   select(1);
-  run(insertMedia("audio"));
-  run(setMediaLink("https://cdn.example/a.mp3"));
+  run(mediaBlock.insert("audio"));
+  run(mediaBlock.setLink("https://cdn.example/a.mp3"));
   await vi.runAllTimersAsync();
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: null });
   view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
-  expect(await uploadMedia(view, [new File(["mp3"], "a.mp3", { type: "audio/mpeg" })], { pos: 0 })).toBe(true);
+  expect(await mediaBlock.upload(view, [new File(["mp3"], "a.mp3", { type: "audio/mpeg" })], { pos: 0 })).toBe(true);
   await vi.runAllTimersAsync();
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/up.mp3", aspectRatio: 1.7778, width: null });
 });
@@ -158,7 +148,7 @@ test("a link on an empty line becomes a file block", () => {
       mediaBlock({
         name: "card",
         source: "url",
-        pasteLink: (view, url) => insertMedia("card", { url })(view.state, view.dispatch),
+        pasteLink: (view, url) => mediaBlock.insert("card", { url })(view.state, view.dispatch),
       }),
     ),
     "<p></p><p>text</p>",

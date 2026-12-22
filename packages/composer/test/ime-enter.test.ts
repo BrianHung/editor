@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
-import { connectComposer, composer } from "../src";
+import { composer } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -10,7 +10,7 @@ afterEach(() => current?.destroy());
 function box() {
   current = setup(union(composer(), basicSetup()));
   const onSend = vi.fn();
-  connectComposer(current.view, { onSend });
+  composer.connect(current.view, { onSend });
   return { ...current, onSend };
 }
 

@@ -4,11 +4,11 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { diagramZoom, diagramSize, downloadDiagram, zoomDiagram } from "@editor-components/mermaid";
 import { useMermaidDiagram } from "@editor-components/mermaid/react";
-import { keepFocus, useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
+import { keepFocus, useEditorView, useIsomorphicLayoutEffect, usePhrase, usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type MouseEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
@@ -39,14 +39,15 @@ export interface DiagramActionsProps {
 export function DiagramActions({ className }: DiagramActionsProps) {
   const { shown, diagram } = useMermaidDiagram();
   const [open, setOpen] = useState<SVGSVGElement | null>(null);
+  const say = usePhrase();
   if (!shown) return null;
   return (
     <>
-      <EditorTooltip label="Expand">
+      <EditorTooltip label={say("Expand")}>
         <button
           type="button"
           data-slot="diagram-viewer-expand"
-          aria-label="Expand diagram"
+          aria-label={say("Expand diagram")}
           className={className}
           onMouseDown={keepFocus()}
           onClick={() => setOpen(diagram())}
@@ -54,11 +55,11 @@ export function DiagramActions({ className }: DiagramActionsProps) {
           <EditorIcons.expand aria-hidden className="size-4" />
         </button>
       </EditorTooltip>
-      <EditorTooltip label="Download">
+      <EditorTooltip label={say("Download")}>
         <button
           type="button"
           data-slot="diagram-viewer-download"
-          aria-label="Download diagram as JPEG"
+          aria-label={say("Download diagram as JPEG")}
           className={className}
           onMouseDown={keepFocus()}
           onClick={() => {
@@ -88,15 +89,16 @@ const bar =
 
 /** The viewer's bar: zoom out, the zoom (which resets it), zoom in, and close. */
 function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => void }) {
+  const say = usePhrase();
   return (
     <Toolbar.Root
-      aria-label="Zoom"
+      aria-label={say("Zoom")}
       data-slot="diagram-viewer-bar"
       className="-translate-x-1/2 absolute bottom-(--editor-diagram-bar-offset) left-1/2 flex items-center rounded-(--editor-diagram-bar-radius) bg-(--editor-diagram-bar-background) font-editor text-(--editor-diagram-bar-foreground) text-sm"
     >
       <Toolbar.Button
         render={<Button variant="ghost" />}
-        aria-label="Zoom out"
+        aria-label={say("Zoom out")}
         className={bar}
         disabled={zoom <= diagramZoom.min}
         onClick={() => zoomTo(zoomDiagram(zoom, -1))}
@@ -105,7 +107,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
       </Toolbar.Button>
       <Toolbar.Button
         render={<Button variant="ghost" />}
-        aria-label="Reset zoom"
+        aria-label={say("Reset zoom")}
         className={cn(bar, "w-[46px] text-(--editor-diagram-bar-muted) tabular-nums")}
         onClick={() => zoomTo(1)}
       >
@@ -113,7 +115,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
       </Toolbar.Button>
       <Toolbar.Button
         render={<Button variant="ghost" />}
-        aria-label="Zoom in"
+        aria-label={say("Zoom in")}
         className={bar}
         disabled={zoom >= diagramZoom.max}
         onClick={() => zoomTo(zoomDiagram(zoom, 1))}
@@ -124,7 +126,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         render={<Separator orientation="vertical" />}
         className="mx-0.5 h-4 w-px bg-(--editor-diagram-bar-muted) opacity-40 data-vertical:self-center"
       />
-      <DialogPrimitive.Close render={<Toolbar.Button render={<Button variant="ghost" />} aria-label="Close" className={bar} />}>
+      <DialogPrimitive.Close render={<Toolbar.Button render={<Button variant="ghost" />} aria-label={say("Close")} className={bar} />}>
         <EditorIcons.collapse aria-hidden className="size-4" />
       </DialogPrimitive.Close>
     </Toolbar.Root>
@@ -140,6 +142,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
 export function DiagramViewer({ diagram, onClose, className, ...props }: DiagramViewerProps) {
   const container = usePortalContainer();
   const view = useEditorView();
+  const say = usePhrase();
   const [zoom, setZoom] = useState(1);
   const [fit, setFit] = useState(1);
   const scroller = useRef<HTMLDivElement>(null);
@@ -185,7 +188,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
       <DialogPrimitive.Portal container={container}>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-(--editor-diagram-backdrop)" />
         <DialogPrimitive.Popup
-          aria-label="Diagram"
+          aria-label={say("Diagram")}
           data-slot="diagram-viewer"
           initialFocus={scroller}
           finalFocus={() => view?.dom ?? true}
@@ -199,7 +202,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
                 ref={shown}
                 role="img"
                 data-slot="diagram-viewer-diagram"
-                aria-label="Diagram"
+                aria-label={say("Diagram")}
                 className={cn("[&>svg]:size-full [&>svg]:max-w-none!", zoom >= diagramZoom.max ? "cursor-zoom-out" : "cursor-zoom-in")}
                 style={{ width: size.width * fit * zoom, height: size.height * fit * zoom }}
                 onClick={clickZoom}

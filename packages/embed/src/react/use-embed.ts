@@ -1,4 +1,4 @@
-import { convertEmbed, embed } from "@editor-components/embed";
+import { embed } from "@editor-components/embed";
 import { resolveIn } from "#internal";
 import { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import { shallowEqual, useCommand, useEditorState } from "@editor-components/react";
@@ -48,6 +48,6 @@ export function useEmbedToolbar(): UseEmbedToolbar {
     kind,
     url: src,
     sized: kind === "embed" && toolbar.width !== null && toolbar.width !== "100%" && !toolbar.layout,
-    convert: useCallback(() => pos !== null && kind && run(convertEmbed(kind === "embed" ? "bookmark" : "embed", pos)), [run, pos, kind]),
+    convert: useCallback(() => pos !== null && kind && run(embed.convert(kind === "embed" ? "bookmark" : "embed", pos)), [run, pos, kind]),
   };
 }

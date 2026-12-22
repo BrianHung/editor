@@ -78,7 +78,7 @@ import { PageEditor } from "@/components/page-editor";
 <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
 ```
 
-`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML(doc)` from `@editor-components/core`, or as JSON (`doc.toJSON()`).
+`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `htmlOf(doc)` from `@editor-components/core`, or as JSON (`doc.toJSON()`).
 
 `className` sizes and places the page: `min-h-[70vh]` makes the whole box take a click below the last block, which starts a line there. A class wins over the editor's own CSS because `@editor/init` puts the editor's layers before Tailwind's utilities ([Installation](/docs/installation/#components)); set up by hand, add that line too, or the class has no effect.
 
@@ -130,12 +130,12 @@ The page lays its blocks out on a grid with named lines, `[full-start] gutter [w
 }
 ```
 
-The page's own settings are the `doc` node's attributes, so they save with the document and undo like any edit. `setPageAttrs` changes any of them in one step, and the editor's element gets `data-full-width` while it is on:
+The page's own settings are the `doc` node's attributes, so they save with the document and undo like any edit. `pageAttrs.set` changes any of them in one step, and the editor's element gets `data-full-width` while it is on:
 
 ```ts
-import { pageAttrsOf, setPageAttrs } from "@editor-components/page";
+import { pageAttrsOf, pageAttrs } from "@editor-components/page";
 
-setPageAttrs({ fullWidth: true })(view.state, view.dispatch);
+pageAttrs.set({ fullWidth: true })(view.state, view.dispatch);
 pageAttrsOf(view.state).fullWidth; // true
 ```
 

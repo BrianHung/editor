@@ -1,31 +1,28 @@
 "use client";
 
 import { useColumnResize } from "@editor-components/columns/react";
-import { usePortalContainer } from "@editor-components/react";
-import type { ComponentProps } from "react";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-export type ColumnControlsProps = Omit<ComponentProps<typeof PopoverContent>, "children">;
+export type ColumnControlsProps = Omit<EditorPopoverContentProps, "children">;
 
 /**
  * The handle between two columns: a line down the gap while the pointer is in it, which drags to
  * share the row between them. Needs `columns()`. Its style is the --editor-column-resize-*
  * tokens; dropping a block beside another, which makes the columns, needs only a block handle.
- * Your `PopoverContent`, made clear, places it over the gap.
+ * `EditorPopoverContent`, made clear, places it over the gap.
  */
 export function ColumnControls({ className, ...props }: ColumnControlsProps) {
   const resize = useColumnResize();
-  const container = usePortalContainer();
   return (
     <Popover open={resize.open}>
-      <PopoverContent
+      <EditorPopoverContent
         anchor={resize.anchor}
         side="bottom"
         // Over the gap, not under it: as tall as the row and as wide as the gap.
         sideOffset={({ anchor }) => -anchor.height}
         collisionAvoidance={{ side: "none", align: "none" }}
-        container={container}
         {...resize.handleProps}
         initialFocus={false}
         finalFocus={false}
@@ -37,7 +34,7 @@ export function ColumnControls({ className, ...props }: ColumnControlsProps) {
         {...props}
       >
         <span data-slot="column-controls-line" className="h-full w-[var(--editor-column-resize-width,4px)] bg-[var(--editor-column-resize-color)]" />
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }

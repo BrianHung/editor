@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { clearTableLine, table, deleteTableLine, duplicateTableLine, insertTableLine, resizeTable, selectTableLine, toggleTableHeader } from "../src";
+import { clearTableLine, table, deleteTableLine, duplicateTableLine, insertTableLine, selectTableLine } from "../src";
 
 const extension = union(basicSetup(), table());
 const builders = tagged(extension);
@@ -44,22 +44,22 @@ describe("insert, duplicate, clear and delete table lines", () => {
 });
 
 describe("resizeTable", () => {
-  test("adds rows and columns at the end", () => apply(extension, grid(["a"]), resizeTable(0, { row: 1, column: 1 }), grid(["a", ""], ["", ""])));
+  test("adds rows and columns at the end", () => apply(extension, grid(["a"]), table.resize(0, { row: 1, column: 1 }), grid(["a", ""], ["", ""])));
 
-  test("removes only empty lines from the end", () => apply(extension, grid(["a", ""], ["", ""]), resizeTable(0, { row: -5, column: -5 }), grid(["a"])));
+  test("removes only empty lines from the end", () => apply(extension, grid(["a", ""], ["", ""]), table.resize(0, { row: -5, column: -5 }), grid(["a"])));
 
-  test("fails when there is nothing it may remove", () => apply(extension, grid(["a", "b"]), resizeTable(0, { column: -1 }), null));
+  test("fails when there is nothing it may remove", () => apply(extension, grid(["a", "b"]), table.resize(0, { column: -1 }), null));
 });
 
 describe("toggleTableHeader", () => {
   test("makes the first row header cells", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), toggleTableHeader(0, "row"), doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.toggleHeader(0, "row"), doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
 
   test("turning the column off keeps a header row's corner", () =>
     apply(
       extension,
       doc(tableNode(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
-      toggleTableHeader(0, "column"),
+      table.toggleHeader(0, "column"),
       doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p()),
     ));
 });

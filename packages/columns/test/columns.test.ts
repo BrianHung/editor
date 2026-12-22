@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { callout } from "@editor-components/extensions/callout";
 import { afterEach, expect, test } from "vitest";
-import { columnWidthsPreviewOf, columns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
+import { columns } from "../src";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -45,7 +45,7 @@ test("a pasted row flattens; unsized columns get equal shares", () => {
   view.dispatch(view.state.tr.insert(at(view, "A") + 3, nested));
   expect(doc()).toBe('doc(column_list(column(paragraph("A"), paragraph("x"), paragraph("y")), column(paragraph("B"))))');
 
-  setColumnWidths([0.3, 0.7], 0)(view.state, view.dispatch);
+  columns.setWidths([0.3, 0.7], 0)(view.state, view.dispatch);
   const col = view.state.schema.nodes.column!.create(null, view.state.schema.nodes.paragraph!.create());
   view.dispatch(view.state.tr.insert(view.state.doc.firstChild!.nodeSize - 1, col));
   expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.225, 0.525, 0.25]);
@@ -56,14 +56,14 @@ test("/3 columns replaces an empty line; Turn into keeps text", () => {
   const { view, doc, select, type } = page("<p>Intro</p><p></p>");
   select(at(view, "") + 1);
   view.dispatch(view.state.tr);
-  insertColumns(3)(view.state, view.dispatch);
+  columns.insert(3)(view.state, view.dispatch);
   type("One");
   expect(doc()).toBe('doc(paragraph("Intro"), column_list(column(paragraph("One")), column(paragraph), column(paragraph)))');
 
   // Not inside a column: they never nest.
-  expect(wrapInColumns(2)(view.state)).toBe(false);
+  expect(columns.wrap(2)(view.state)).toBe(false);
   select(3);
-  wrapInColumns(2)(view.state, view.dispatch);
+  columns.wrap(2)(view.state, view.dispatch);
   expect(doc()).toBe(
     'doc(column_list(column(paragraph("Intro")), column(paragraph)), column_list(column(paragraph("One")), column(paragraph), column(paragraph)))',
   );
@@ -76,7 +76,7 @@ test("dropping beside a block or column makes or grows a row", () => {
   const move = (text: string, target: number, side: "left" | "right") => {
     const pos = at(view, text);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
-    return placeBeside({ from: pos, to: pos + view.state.doc.nodeAt(pos)!.nodeSize, target, side })(view.state, view.dispatch);
+    return columns.placeBeside({ from: pos, to: pos + view.state.doc.nodeAt(pos)!.nodeSize, target, side })(view.state, view.dispatch);
   };
   expect(move("B", at(view, "A"), "right")).toBe(true);
   expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("B"))), paragraph("C"))');
@@ -100,7 +100,7 @@ test("placeBeside refuses a block that holds the dragged one", () => {
   const { view, doc } = page("<blockquote><p>A</p></blockquote><p>B</p>");
   const quote = 0;
   const a = at(view, "A");
-  const command = placeBeside({ from: a, to: a + view.state.doc.nodeAt(a)!.nodeSize, target: quote, side: "right" });
+  const command = columns.placeBeside({ from: a, to: a + view.state.doc.nodeAt(a)!.nodeSize, target: quote, side: "right" });
   expect(command(view.state)).toBe(false);
   expect(command(view.state, view.dispatch)).toBe(false);
   expect(doc()).toBe('doc(blockquote(paragraph("A")), paragraph("B"))');
@@ -227,19 +227,19 @@ test("a preview draws column shares without changing the doc", () => {
       (c) => c.style.getPropertyValue("--editor-column-preview-width") || c.style.getPropertyValue("--editor-column-width"),
     );
   const before = view.state.doc;
-  expect(previewColumnWidths([0.3], pos)(view.state)).toBe(false);
-  expect(previewColumnWidths([0.3, 0.7], pos + 1)(view.state)).toBe(false);
-  expect(previewColumnWidths([0.3, 0.7], pos)(view.state, view.dispatch)).toBe(true);
+  expect(columns.previewWidths([0.3], pos)(view.state)).toBe(false);
+  expect(columns.previewWidths([0.3, 0.7], pos + 1)(view.state)).toBe(false);
+  expect(columns.previewWidths([0.3, 0.7], pos)(view.state, view.dispatch)).toBe(true);
   expect(width()).toEqual(["0.3", "0.7"]);
   expect(view.state.doc).toBe(before);
-  expect(columnWidthsPreviewOf(view.state)).toEqual({ pos, widths: [0.3, 0.7] });
+  expect(columns.widthsPreviewOf(view.state)).toEqual({ pos, widths: [0.3, 0.7] });
   // Storing widths ends it: the columns draw their own.
-  setColumnWidths([0.6, 0.4], pos)(view.state, view.dispatch);
-  expect(columnWidthsPreviewOf(view.state)).toBeNull();
+  columns.setWidths([0.6, 0.4], pos)(view.state, view.dispatch);
+  expect(columns.widthsPreviewOf(view.state)).toBeNull();
   expect(width()).toEqual(["0.6", "0.4"]);
-  previewColumnWidths([0.2, 0.8], pos)(view.state, view.dispatch);
+  columns.previewWidths([0.2, 0.8], pos)(view.state, view.dispatch);
   expect(width()).toEqual(["0.2", "0.8"]);
-  previewColumnWidths(null, pos)(view.state, view.dispatch);
+  columns.previewWidths(null, pos)(view.state, view.dispatch);
   expect(width()).toEqual(["0.6", "0.4"]);
 });
 
@@ -247,7 +247,7 @@ test("two editors from one extension each draw their own columns", () => {
   const extension = union(basicSetup(), columns());
   const a = setup(extension, row("<p>A</p>", "<p>B</p>"));
   const b = setup(extension, row("<p>A</p>", "<p>B</p>"));
-  setColumnWidths([0.6, 0.4], at(a.view, "A") - 2)(a.view.state, a.view.dispatch);
+  columns.setWidths([0.6, 0.4], at(a.view, "A") - 2)(a.view.state, a.view.dispatch);
   const width = (view: typeof a.view) => view.dom.querySelector<HTMLElement>("[data-node=column]")!.style.getPropertyValue("--editor-column-width");
   expect([width(a.view), width(b.view)]).toEqual(["0.6", ""]);
   a.destroy();

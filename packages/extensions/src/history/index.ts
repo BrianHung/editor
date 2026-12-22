@@ -1,6 +1,6 @@
-import { dispatchFilter, isEditable, plugins, redo, undo, union } from "@editor-components/core";
+import { dispatchFilter, mode, plugins, redo, undo, union, type Extension } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { historyTransactions, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core/internal";
+import { historyTransactions, imeCompositionOf, skipHistory, skipsHistory, sameFor } from "@editor-components/core/internal";
 
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -88,13 +88,18 @@ const lastEdit = new PluginKey<LastEdit>("lastEdit");
  * The IME composition number prosemirror-history reads for edits of run `run`. It has no public way
  * to put an edit in the step before it wherever each is: it joins one to the step before only when
  * it is next to it, or when both carry the same composition number. So a grouping that joins
- * (`"join"`) gives its runs numbers no view gives (the view counts up from 1). This is the one meta
- * of prosemirror-history's that the packages set.
+ * (`"join"`, as `history.grouping.burst` does) gives its runs numbers no view gives (the view counts
+ * up from 1). This is the one meta of prosemirror-history's that the packages set, and only a
+ * grouping that joins sets it; `docs/upstream/prosemirror-history-join.md` proposes `joinHistory`
+ * in its place.
  */
 const runComposition = (run: number) => -2 - run;
 
-/** Where `group` places each recorded edit: a split starts an undo step, a join keeps it in the last. */
-const placeEdits = (group: UndoGrouping, delay: number) =>
+/**
+ * Where `group` places each recorded edit: a split starts an undo step, a join keeps it in the last.
+ * Only a grouping that `joins` numbers its runs, so that a join finds the run before it.
+ */
+const placeEdits = (group: UndoGrouping, delay: number, joins: boolean) =>
   union(
     plugins.of(
       new Plugin<LastEdit>({
@@ -114,9 +119,26 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
       if (!last || !placed(tr, state)) return tr;
       const place = group({ tr, state, previous: last.tr, delay });
       if (place === "nearby") return tr;
-      return place === "join" ? tr.setMeta("composition", runComposition(last.run)) : history.isolate(tr).setMeta("composition", runComposition(last.run + 1));
+      if (place === "join") return tr.setMeta("composition", runComposition(last.run));
+      return joins ? history.isolate(tr).setMeta("composition", runComposition(last.run + 1)) : history.isolate(tr);
     }),
   );
+
+// Made once for each set of options, so the feature added twice adds the same parts.
+const historyParts = sameFor(
+  (
+    depth: Exclude<HistoryOptions["depth"], undefined>,
+    newGroupDelay: Exclude<HistoryOptions["newGroupDelay"], undefined>,
+    group: Exclude<HistoryOptions["group"], undefined>,
+  ): Extension =>
+    union(
+      plugins.of(pmHistory({ depth, newGroupDelay })),
+      historyTransactions.of(isHistoryTransaction),
+      undo.handler((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
+      redo.handler((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
+      group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay, !neverJoins.has(group)),
+    ),
+);
 
 /**
  * Undo and redo: prosemirror-history's, run by core's `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) in a mode
@@ -124,14 +146,8 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
  * Markdown shortcut taking the shortcut back is core's, with the input rules (`inputRule.of`), so
  * it works without a history too.
  */
-export function history({ depth = 200, newGroupDelay = 500, group = history.grouping.nearby }: HistoryOptions = {}) {
-  return union(
-    plugins.of(pmHistory({ depth, newGroupDelay })),
-    historyTransactions.of(isHistoryTransaction),
-    undo.handler((state, dispatch) => isEditable(state) && historyUndo(state, dispatch)),
-    redo.handler((state, dispatch) => isEditable(state) && historyRedo(state, dispatch)),
-    group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay),
-  );
+export function history({ depth = 200, newGroupDelay = 500, group = history.grouping.nearby }: HistoryOptions = {}): Extension {
+  return historyParts(depth, newGroupDelay, group);
 }
 
 /**
@@ -156,6 +172,9 @@ history.undoDepth = (state: EditorState): number => undoDepth(state);
 /** How many redo steps `state` has. */
 history.redoDepth = (state: EditorState): number => redoDepth(state);
 
+/** The groupings `history` comes with that never join distant edits, so never number their runs. */
+const neverJoins = new Set<UndoGrouping>();
+
 /** The undo groupings `history` comes with, for `HistoryOptions.group`. */
 history.grouping = {
   /** Edits in quick succession at the same place, as ProseMirror groups them. */
@@ -173,3 +192,5 @@ history.grouping = {
   /** Typing a word at a time: a space typed after a word starts a step, so the word before it is one of its own. */
   word: ({ tr, state }) => (typesSpaceAfterWord(tr, state) ? "split" : "nearby"),
 } as const satisfies Record<string, UndoGrouping>;
+
+neverJoins.add(history.grouping.typing).add(history.grouping.word);

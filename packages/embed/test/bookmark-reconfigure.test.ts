@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { type BookmarkMetadata, embed, insertBookmark } from "../src";
+import { type BookmarkMetadata, embed } from "../src";
 
 test("a bookmark lookup survives a plugin change", async () => {
   // a bookmark lookup under way survives the editor's plugins changing (a compartment reconfigured), as an upload does
@@ -21,7 +21,7 @@ test("a bookmark lookup survives a plugin change", async () => {
     ),
     "<p></p>",
   );
-  insertBookmark("https://example.com/")(view.state, view.dispatch);
+  embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);
   view.updateState(view.state.reconfigure({ plugins: [...view.state.plugins] }));
   for (let i = 0; i < 5; i++) await Promise.resolve();

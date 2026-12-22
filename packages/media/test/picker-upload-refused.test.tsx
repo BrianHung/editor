@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { openMediaPickerAt } from "../src";
+import { mediaBlock } from "../src";
 import { image, type UseMediaPicker, useMediaPicker } from "../src/react";
 
 afterEach(cleanup);
@@ -30,7 +30,7 @@ test("a refused picker upload changes nothing", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void openMediaPickerAt(0)(view.state, view.dispatch));
+  await act(async () => void mediaBlock.openPickerAt(0)(view.state, view.dispatch));
   const before = view.state.doc;
   // An image block refuses a PDF.
   await act(async () => picker.upload(new File(["%PDF"], "a.pdf", { type: "application/pdf" }), { alt: "Report" }));

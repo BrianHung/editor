@@ -1,4 +1,4 @@
-import { Effect, union, nodeComponents } from "@editor-components/core";
+import { Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
@@ -9,6 +9,7 @@ import { forwardRef } from "react";
 import { afterEach, expect, test } from "vitest";
 import { image } from "../src";
 import { MediaBlock } from "../src/react";
+import { nodeComponents } from "@editor-components/core/binding";
 
 afterEach(cleanup);
 

@@ -21,7 +21,7 @@ export interface PastedBlockContext<Block extends PastedBlock = PastedBlock> {
  * name: each source's block, and what its parsers write with. A source is merged in here by the
  * entry that reads it (`declare module "@editor-components/extensions/clipboard"`), so a parser of
  * one is typed by its own block and the others' stay as they are, and read by a
- * `pasteSourceReaders` entry.
+ * `clipboard.sourceReaders` entry.
  */
 // biome-ignore lint/suspicious/noEmptyInterface: each source's entry merges itself in.
 export interface PasteSources {}
@@ -29,7 +29,7 @@ export interface PasteSources {}
 /** A source in `PasteSources`. */
 export type PasteSource = keyof PasteSources;
 
-/** How one kind of `Source`'s block is pasted: `pastedBlockParsers.of({ source: "wiki", type: "equation", toHTML })`. */
+/** How one kind of `Source`'s block is pasted: `clipboard.blockParsers.of({ source: "wiki", type: "equation", toHTML })`. */
 export interface PastedBlockParser<Source extends PasteSource> {
   /** The clipboard format it reads. */
   source: Source;
@@ -52,19 +52,25 @@ export interface PastedInlineParser<Source extends PasteSource> {
 }
 
 // Each kind of parser by source, so a facet holds any source's, typed by its `source`, and
-// `parsersOf` returns one source's by indexing, which stays open to a source merged in later.
+// `clipboard.parsersOf` returns one source's by indexing, which stays open to a source merged in later.
 type BlockParsers = { [Source in PasteSource]: PastedBlockParser<Source> };
 type InlineParsers = { [Source in PasteSource]: PastedInlineParser<Source> };
+
+// The facets' types, named, so their declarations read `PasteSource` where an app's sources are
+// merged in, not the sources this package's own build saw.
+export interface PastedBlockParsers extends Facet<BlockParsers[PasteSource], readonly BlockParsers[PasteSource][]> {}
+export interface PastedInlineParsers extends Facet<InlineParsers[PasteSource], readonly InlineParsers[PasteSource][]> {}
+export interface PasteSourceReaders extends Facet<PasteSourceReader<PasteSource>, readonly PasteSourceReader<PasteSource>[]> {}
 
 /**
  * How blocks copied from another editor are pasted, by source and kind, highest priority first. Each
  * package parses the kinds its nodes stand for; a kind none parses is its words as a paragraph, then
  * the blocks under it.
  */
-export const pastedBlockParsers: Facet<BlockParsers[PasteSource]> = Facet.define({ name: "pastedBlockParsers" });
+export const pastedBlockParsers: PastedBlockParsers = Facet.define({ name: "pastedBlockParsers" });
 
 /** How another editor's inline placeholders are pasted; one none parses is written as text: an equation's TeX, a date's day. */
-export const pastedInlineParsers: Facet<InlineParsers[PasteSource]> = Facet.define({ name: "pastedInlineParsers" });
+export const pastedInlineParsers: PastedInlineParsers = Facet.define({ name: "pastedInlineParsers" });
 
 /** The parsers of one source, highest priority first, which its reader writes each block through. */
 export interface PasteSourceParsers<Source extends PasteSource> {
@@ -74,7 +80,7 @@ export interface PasteSourceParsers<Source extends PasteSource> {
 
 /**
  * How `clipboard` reads one source's own clipboard format, before the HTML beside it:
- * `pasteSourceReaders.of({ source: "wiki", type: "text/x-wiki", toHTML })`.
+ * `clipboard.sourceReaders.of({ source: "wiki", type: "text/x-wiki", toHTML })`.
  */
 export interface PasteSourceReader<Source extends PasteSource> {
   /** The source, whose parsers `toHTML` is given. */
@@ -83,14 +89,14 @@ export interface PasteSourceReader<Source extends PasteSource> {
   type: string;
   /**
    * The data as HTML in `doc` that this editor's schema parses, each block through the parsers
-   * `parsersOf(state, source)` gives; null when it isn't the source's, which leaves the paste to the
+   * `clipboard.parsersOf(state, source)` gives; null when it isn't the source's, which leaves the paste to the
    * next reader.
    */
   toHTML(data: string, doc: Document, state: EditorState): string | null;
 }
 
 /** The sources a paste is read from before its HTML, highest priority first; the first whose data is on the clipboard and reads wins. */
-export const pasteSourceReaders: Facet<PasteSourceReader<PasteSource>> = Facet.define({ name: "pasteSourceReaders" });
+export const pasteSourceReaders: PasteSourceReaders = Facet.define({ name: "pasteSourceReaders" });
 
 /** The parsers `state` has for `source`, highest priority first. */
 export const parsersOf = <Source extends PasteSource>(state: EditorState, source: Source): PasteSourceParsers<Source> => ({

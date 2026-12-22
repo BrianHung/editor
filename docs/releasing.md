@@ -14,6 +14,11 @@ repository variable `RELEASE_ENABLED` is `true`. CONTRIBUTING.md has the version
   `1.0.0-alpha.1`, with a `CHANGELOG.md`, and the registry in `apps/demo/public/r` pins it. Every
   `@editor-components/*` peer range is `^1.0.0-alpha.1`, so the `1.0.0-alpha.0` on npm, whose API
   differs, can't satisfy one. It publishes under the `alpha` dist-tag.
+- **The registry is ahead of npm.** `apps/demo/public/r` pins `1.0.0-alpha.1`, which npm doesn't
+  have, so until it is published a deployed registry's `npx shadcn add` fails to install. **Publish
+  `1.0.0-alpha.1` before the site deploys the registry.** `npm run deploy -w site` refuses until
+  then: it runs `node scripts/check-registry-versions.mjs`, which fails while npm lacks any version
+  an item pins.
 - **GitHub:** the repository has no `npm` environment, no `NPM_TOKEN` and no `RELEASE_ENABLED`
   variable yet. Releases come from `v3` (`.changeset/config.json`'s `baseBranch`, and the workflow
   refuses any other branch); when v3 becomes `main`, change both.
@@ -62,7 +67,7 @@ npx changeset version                   # versions and changelogs, as the versio
 npm run build:packages
 npm run check:exports
 npm run check:pack                      # what each tarball holds, its size, and publint
-npm run check:install                   # the docs' quickstarts, installed from the tarballs into fresh apps, built; scripts/third-party run against them
+npm run check:install                   # the docs' quickstarts and `shadcn init` apps (npm, pnpm, Bun), installed from a local registry of the tarballs, built
 npm run release:prepare                 # exports resolve to dist, as published
 npm run release:dry-run                 # npm publish --dry-run for each package, under the alpha tag
 ```
@@ -107,8 +112,10 @@ unversioned packages.
 7. **The registry.** The docs site (`apps/site`) serves `/r/*.json` from `apps/demo/public/r`, and
    each item pins the package versions in its `dependencies`. `npm run version-packages` rebuilds
    `apps/demo/public/r`, so the merged version pull request pins the new versions; deploy the site
-   from that commit (`npm run deploy -w site`) once the packages are on npm, so `npx shadcn add`
-   installs versions that exist.
+   from that commit (`npm run deploy -w site`) only once the packages are on npm, so `npx shadcn add`
+   installs versions that exist. The deploy script runs `scripts/check-registry-versions.mjs` first and stops while npm lacks a version the registry pins. The
+   build takes every pin from `packages/*/package.json`, which a release gives one version, so
+   there is nothing to edit by hand.
 
 ## Then: trusted publishing for every package
 

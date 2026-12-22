@@ -1,14 +1,11 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Extension, Command, Facet, Filled } from "@editor-components/core";
 import { MediaUpload } from "@editor-components/media";
+import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import { Node } from "prosemirror-model";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Facet, Filled, Command } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
-interface PasteAsAttachmentOptions {
-    minLength?: number | undefined;
-}
-declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
 interface Attachment {
     id: string;
     name: string;
@@ -64,21 +61,14 @@ interface ComposerConfig {
     streaming?: boolean | undefined;
 }
 type SendRule = (state: EditorState) => string | null;
-declare const canSend: (state: EditorState) => boolean;
-declare const addAttachments: (files: Iterable<File>) => Command;
-declare const convertAttachmentToText: (id: string) => Command;
-declare const removeAttachment: (id: string) => Command;
-declare const retryAttachment: (id: string) => Command;
-declare const sendRule: Facet<SendRule, readonly SendRule[]>;
+interface PasteAsAttachmentOptions {
+    minLength?: number | undefined;
+}
+declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
 declare const composerConfig: Facet<ComposerConfig, Filled<ComposerConfig>>;
-declare const trayFocusRequested: _editor_components_core.EffectType<null>;
 declare function composerOf(state: EditorState): ComposerState | null;
 declare const attachmentsOf: (state: EditorState) => readonly Attachment[];
 declare function isComposerEmpty(state: EditorState): boolean;
-declare const isSending: (state: EditorState) => boolean;
-declare const sendRefusalOf: (state: EditorState) => string | null;
-declare const attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
-declare const uploadProgressOf: (view: EditorView) => UploadProgress | null;
 declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 declare const sendMessage: Command.Named;
 declare const newLine: Command.Named;
@@ -99,8 +89,21 @@ declare namespace composer {
     var editLastOnArrowUp: () => Extension;
     var continueListOnSend: () => Extension;
     var pasteAsAttachment: typeof pasteAsAttachment;
+    var addAttachments: (files: Iterable<File>) => _editor_components_core.Command;
+    var convertAttachmentToText: (id: string) => _editor_components_core.Command;
+    var removeAttachment: (id: string) => _editor_components_core.Command;
+    var retryAttachment: (id: string) => _editor_components_core.Command;
+    var canSend: (state: prosemirror_state.EditorState) => boolean;
+    var attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
+    var uploadProgressOf: (view: EditorView) => UploadProgress | null;
+    var connect: typeof connectComposer;
+    var isEmpty: typeof isComposerEmpty;
+    var isSending: (state: prosemirror_state.EditorState) => boolean;
+    var refusalOf: (state: prosemirror_state.EditorState) => string | null;
+    var sendRule: _editor_components_core.Facet<SendRule, readonly SendRule[]>;
+    var trayFocusRequested: _editor_components_core.Effect.Type<null>;
 }
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentsOf, canSend, cancelEdit, composer, composerConfig, composerOf, connectComposer, convertAttachmentToText, editLastMessage, focusAttachments, isComposerEmpty, isSending, newLine, recallNextMessage, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendRefusalOf, sendRule, stopReply, trayFocusRequested, uploadProgressOf };
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, attachmentsOf, cancelEdit, composer, composerConfig, composerOf, editLastMessage, focusAttachments, newLine, recallNextMessage, recallPreviousMessage, sendMessage, stopReply };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

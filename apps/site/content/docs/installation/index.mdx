@@ -51,62 +51,22 @@ export default function Page() {
 
 ## Your shadcn parts
 
-The editor's menus, popovers and hints are your shadcn/ui `DropdownMenuContent`, `PopoverContent` and `TooltipContent`, restyled by the editor's tokens. They open against what the editor gives them, rather than a trigger: the selection, the caret, a link or a block. shadcn/ui's Content parts pass only `side`, `sideOffset`, `align` and `alignOffset` on to Base UI's positioner, so forward the rest the way shadcn/ui's Combobox forwards `anchor`: `anchor`, `collisionAvoidance`, `collisionBoundary`, `collisionPadding` and `sticky` to the positioner, and `container` to the portal, which the editor sets so its menus keep its tokens. In `popover.tsx`:
+The editor's menus, popovers and hints open against what the editor gives them rather than a trigger: the selection, the caret, a link or a block. shadcn/ui's `PopoverContent`, `DropdownMenuContent` and `TooltipContent` pass only `side` and `align` on to Base UI's positioner, so the editor composes the positioner itself, as shadcn/ui's Combobox does, and leaves your parts as the CLI wrote them. `@editor/editor-popover` is that one piece: `EditorPopoverContent` puts Base UI's `Popover.Popup` in a positioner that takes an `anchor`, collision props and the editor's portal container, inside your `Popover`. `EditorMenuContent` and `EditorTooltip` do the same for menus and hints. They draw nothing of their own; the editor's tokens style them, from your theme's variables.
 
-```tsx title="components/ui/popover.tsx"
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { cn } from "@/lib/utils";
+A block's hints wait as long as the app it recreates has them wait (Notion's 330 ms), through `EditorTooltipProvider`, your `TooltipProvider` with a `side` for its hints. Wrap your own page editor in it to change them:
 
-// …
+```tsx title="app/page.tsx"
+import { PageEditor } from "@/components/page-editor";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 
-function PopoverContent({
-  className,
-  align = "center",
-  alignOffset = 0,
-  side = "bottom",
-  sideOffset = 4,
-  anchor,
-  collisionAvoidance,
-  collisionBoundary,
-  collisionPadding,
-  sticky,
-  container,
-  ...props
-}: PopoverPrimitive.Popup.Props &
-  Pick<
-    PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "anchor" | "collisionAvoidance" | "collisionBoundary" | "collisionPadding" | "sticky"
-  > &
-  Pick<PopoverPrimitive.Portal.Props, "container">) {
+export default function Page() {
   return (
-    <PopoverPrimitive.Portal container={container}>
-      <PopoverPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        anchor={anchor}
-        collisionAvoidance={collisionAvoidance}
-        collisionBoundary={collisionBoundary}
-        collisionPadding={collisionPadding}
-        sticky={sticky}
-        className="isolate z-50"
-      >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          className={cn(
-            "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 flex flex-col gap-2.5 rounded-lg p-2.5 text-sm shadow-md ring-1 duration-100 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 z-50 w-72 origin-(--transform-origin) outline-hidden",
-            className,
-          )}
-          {...props}
-        />
-      </PopoverPrimitive.Positioner>
-    </PopoverPrimitive.Portal>
+    <EditorTooltipProvider delay={500} side="bottom">
+      <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />
+    </EditorTooltipProvider>
   );
 }
 ```
-
-Do the same in `DropdownMenuContent` (`dropdown-menu.tsx`) and `TooltipContent` (`tooltip.tsx`). Nothing else changes: a Content without these props opens against its trigger, as before, and your classes still apply under the editor's.
 
 ## Headless parts
 

@@ -2,7 +2,7 @@
 
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
 import type { ComponentProps, ReactNode } from "react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /**

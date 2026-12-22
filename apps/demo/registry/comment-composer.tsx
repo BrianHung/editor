@@ -2,12 +2,13 @@
 
 import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
-import { type Extension, union } from "@editor-components/core";
-import { Editor, rangeAnchor, useEditorView, usePhrase, usePortalContainer } from "@editor-components/react";
+import { type Extension, facetValue, phrases, union } from "@editor-components/core";
+import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,6 +17,15 @@ import { cn } from "@/lib/utils";
  * message())` for Enter to send) to change its keys or what it takes.
  */
 export const commentComposer = (): Extension => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+
+/**
+ * The editor's phrases, for a box's editor inside it (`union(commentComposer(), useEditorPhrases())`),
+ * so the box speaks the page's language: its own editor reads only its own extension.
+ */
+export function useEditorPhrases(): Extension {
+  const records = useEditorState((state) => facetValue(state, phrases));
+  return useMemo(() => union(...records.map((record) => phrases.of(record))), [records]);
+}
 
 export interface CommentComposerProps extends MessageComposerProps {
   /** Files attached, above the text. */
@@ -98,7 +108,7 @@ export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown
 
 export interface CommentPopoverProps
   extends Pick<CommentComposerProps, "layout" | "leading" | "actions" | "children">,
-    Omit<ComponentProps<typeof PopoverContent>, "children" | "anchor" | "onSend"> {
+    Omit<EditorPopoverContentProps, "children" | "anchor" | "onSend"> {
   /** Open, under the selection. */
   open: boolean;
   /** Asks to close it: after a send, Escape or a click away. */
@@ -114,7 +124,7 @@ export interface CommentPopoverProps
  * typed next is the comment, and the selected text is drawn as commented. Enter sends and
  * Shift+Enter starts a line; a send or Escape closes it and puts focus back in the text, and a click
  * away closes it and leaves focus where the click put it. `layout`, `leading`, `actions` and
- * `children` (its menus) are `CommentComposer`'s; the rest go to your `PopoverContent`, which lines
+ * `children` (its menus) are `CommentComposer`'s; the rest go to `EditorPopoverContent`, which lines
  * up with the selection's start (`align`) 8px under it (`sideOffset`), as wide as
  * --editor-comment-composer-width (24rem unset), at most the room there is.
  */
@@ -122,7 +132,7 @@ export function CommentPopover({
   open,
   onOpenChange,
   onSend,
-  placeholder = "Add a comment…",
+  placeholder,
   align = "start",
   sideOffset = 8,
   className,
@@ -133,8 +143,10 @@ export function CommentPopover({
   ...props
 }: CommentPopoverProps) {
   const view = useEditorView();
-  const container = usePortalContainer();
-  const [extension] = useState(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message()));
+  const say = usePhrase();
+  const words = useEditorPhrases();
+  // In the page's words; the box's editor reads it as it mounts, each time the popover opens.
+  const extension = useMemo(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words), [words]);
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open (--editor-commenting-selection-*).
   useEffect(() => {
@@ -149,10 +161,9 @@ export function CommentPopover({
   };
   return (
     <Popover open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
-      <PopoverContent
+      <EditorPopoverContent
         data-slot="comment-popover"
-        aria-label="Comment"
-        container={container}
+        aria-label={say("Comment")}
         anchor={anchor}
         side="bottom"
         align={align}
@@ -170,7 +181,7 @@ export function CommentPopover({
         <Editor.Root extension={extension}>
           <CommentComposer
             autoFocus
-            placeholder={placeholder}
+            placeholder={placeholder ?? say("Add a comment…")}
             layout={layout}
             leading={leading}
             actions={actions}
@@ -182,7 +193,7 @@ export function CommentPopover({
             {children}
           </CommentComposer>
         </Editor.Root>
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }

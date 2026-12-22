@@ -27,7 +27,7 @@ export interface EditorErrorOptions {
   cause?: unknown;
 }
 
-/** An error with a code, to throw: `throw editorError("core/no-dom", "getHTML needs a DOM.")`. */
+/** An error with a code, to throw: `throw editorError("core/no-dom", "htmlOf needs a DOM.")`. */
 export function editorError(code: DiagnosticCode, message: string, { kind = Error, cause }: EditorErrorOptions = {}): EditorError {
   return Object.assign(new kind(message, cause === undefined ? undefined : { cause }), { code });
 }

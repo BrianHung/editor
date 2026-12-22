@@ -3,7 +3,7 @@ import { DateMentionView } from "@editor-components/mentions/react";
 import { useExtension } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { mentionChips } from "@/components/ui/mention-chip";
-import type { EditorIcon } from "@/components/ui/editor-icons";
+import type { EditorIcon } from "@/lib/editor-icons";
 import {
   type MentionCompletion,
   type Mentionable,

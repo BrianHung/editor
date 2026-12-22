@@ -70,8 +70,6 @@ The package alone is the `embed` and `bookmark` nodes, the provider mechanism (i
 
 </TabPanels>
 
-This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
-
 Set up the stylesheets once, as in [Installation](/docs/installation/); the frame, its handles and the bookmark card are styled by `@editor-components/embed/styles.css` (with `@editor-components/media/styles.css`) and the `--editor-media-*` and `--editor-bookmark-*` tokens.
 
 ## Usage
@@ -171,7 +169,7 @@ embed({ providers: [loom] });
 
 These hold for every provider, whoever wrote it. Only `https:` links reach a provider; `http:`, `javascript:`, `data:` and links with credentials never do, and a `src` a provider returns that isn't `https:` is refused, so the link doesn't embed. Every frame is `sandbox`ed with only its provider's allowances, never `allow-top-navigation`, `allow-modals` or `allow-downloads` whatever it asks for, and `allow` grants each feature to the frame's own origin only. Frames load lazily and send `referrerpolicy="strict-origin-when-cross-origin"`. A frame on the page's own origin never gets `allow-same-origin`.
 
-The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link from `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `getHTML(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Each frame has its provider's sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link. Two editors on one schema each frame with their own providers.
+The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link from `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Each frame has its provider's sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link. Two editors on one schema each frame with their own providers.
 
 ### Bookmarks
 

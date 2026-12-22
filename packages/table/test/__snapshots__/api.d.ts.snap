@@ -1,6 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
 type TableAxis = "row" | "column";
 interface TableResize {
     row?: number | undefined;
@@ -16,15 +17,12 @@ declare const duplicateTableLine: (tablePos: number, line: TableLine) => Command
 declare const clearTableLine: (tablePos: number, line: TableLine) => Command;
 declare const deleteTableLine: (tablePos: number, line: TableLine) => Command;
 declare const appendTableLine: (tablePos: number, axis: TableAxis) => Command;
-declare const resizeTable: (tablePos: number, resize: TableResize) => Command;
-declare const toggleTableHeader: (tablePos: number, axis: TableAxis) => Command;
 declare const moveTableLine: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
 interface TableResizePreview {
     pos: number;
     row: number;
     column: number;
 }
-declare const previewTableResize: (tablePos: number, resize: TableResize | null) => Command;
 type TableCellTag = "td" | "th";
 type TablePreviewPart = {
     cell: TableCellTag;
@@ -36,8 +34,6 @@ interface InsertTableOptions {
     columns: number;
     headerRow?: boolean | undefined;
 }
-declare const insertTable: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
-declare const exitTable: Command;
 interface TableOptions {
     resizable?: boolean | undefined;
     minColumnWidth?: number | undefined;
@@ -46,8 +42,13 @@ interface TableOptions {
 declare function table({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension;
 declare namespace table {
     var markdown: _editor_components_core.Extension;
+    var resize: (tablePos: number, resize: TableResize) => Command;
+    var toggleHeader: (tablePos: number, axis: TableAxis) => Command;
+    var previewResize: (tablePos: number, resize: TableResize | null) => Command;
+    var insert: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
+    var exit: prosemirror_state.Command;
 }
-export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, table, toggleTableHeader };
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine, selectTableLine, table };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

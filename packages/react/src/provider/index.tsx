@@ -29,23 +29,37 @@ const ownerAddsPlugins = () => {
  * `useCompartment` under a view you own: the compartment reconfigured in a transaction
  * (`compartment.reconfigure`) as each part asks, latest last, and given back to the one before when a
  * part lets go, or to what the tree held once none is left. Plugins and keys in it change once the
- * owner's dispatch settles the state (`settle`, from `@editor-components/core/binding`). Run from the parts' effects, after React commits. When the owner sets a
- * state of its own (a new one for an empty box), which holds none of the swaps, `restore` swaps the
- * latest ask in again, and takes what that state holds as the tree's.
+ * owner's dispatch settles the state (`settle`, from `@editor-components/core/binding`). Asked from
+ * the parts' layout effects, it dispatches in a microtask after React commits, as React asks of a
+ * dispatch it can't flush mid-commit: an owner's dispatch (react-prosemirror's) renders the new state
+ * at once with `flushSync`. When the owner sets a state of its own (a new one for an empty box), which
+ * holds none of the swaps, `restore` swaps the latest ask in again, and takes what that state holds
+ * as the tree's.
  */
 function swapper(view: EditorView | null) {
   let asks: Asks = noAsks;
   // What each compartment held before its first ask, given back once none is left.
   const trees = new Map<Compartment, Extension>();
   const live = () => view !== null && !view.isDestroyed;
+  // What each compartment is to hold once React has committed: the last asked wins.
+  const pending = new Map<Compartment, Extension>();
+  const flush = () => {
+    for (const [compartment, extension] of pending) {
+      pending.delete(compartment);
+      if (view && live() && compartment.get(view.state) !== extension) compartment.reconfigure(extension)(view.state, view.dispatch, view);
+    }
+  };
   const show = (compartment: Compartment) => {
     const extension = latestAsk(asks, compartment) ?? trees.get(compartment);
-    if (view && live() && extension !== undefined) compartment.reconfigure(extension)(view.state, view.dispatch, view);
+    if (extension === undefined) return;
+    if (!pending.size) queueMicrotask(flush);
+    pending.set(compartment, extension);
   };
   const reconfigure = (compartment: Compartment, extension: Extension) => {
     if (!view || !live()) return () => {};
     if (!asks.has(compartment)) {
-      const tree = compartment.get(view.state);
+      // A tree given back but not yet shown is still the tree.
+      const tree = pending.get(compartment) ?? compartment.get(view.state);
       if (tree === undefined) return () => {};
       trees.set(compartment, tree);
     }
@@ -65,7 +79,7 @@ function swapper(view: EditorView | null) {
     if (!view || !live()) return;
     for (const compartment of asks.keys()) {
       const holds = compartment.get(view.state);
-      if (holds === undefined || holds === latestAsk(asks, compartment)) continue;
+      if (holds === undefined || pending.has(compartment) || holds === latestAsk(asks, compartment)) continue;
       trees.set(compartment, holds);
       show(compartment);
     }

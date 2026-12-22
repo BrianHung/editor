@@ -75,7 +75,6 @@ const TABLES: Record<string, Spec> = {
   datePickerProps: { from: "@/components/ui/date-picker", type: "Props<typeof $.DatePicker>" },
   diagramActionsProps: { from: "@/components/ui/diagram-viewer", type: "$.DiagramActionsProps" },
   diagramViewerProps: { from: "@/components/ui/diagram-viewer", type: "$.DiagramViewerProps" },
-  editorIconProps: { from: "@/components/ui/editor-icons", type: "$.EditorIconProps" },
   editorMenuContentProps: { from: "@/components/ui/editor-menu", type: "$.EditorMenuContentProps", rest: "Base UI's `Menu.Popup`'s" },
   editorMenuItemProps: { from: "@/components/ui/editor-menu", type: "$.EditorMenuItemProps", rest: "Base UI's `Menu.Item`'s" },
   editorTooltipProps: { from: "@/components/ui/editor-tooltip", type: "$.EditorTooltipProps" },
@@ -271,7 +270,7 @@ const DATA: Record<string, string> = {
   "Composer.data-multiline": "Present while the text runs past one line.",
   "Composer.data-editing": "Present while editing a sent message.",
   "Composer.data-pending": "Present while a send is pending.",
-  "Composer.data-refused": "Present while one of the `sendRule` holds the message back. Also on `Send`.",
+  "Composer.data-refused": "Present while one of the `composer.sendRule` holds the message back. Also on `Send`.",
   "Composer.data-attachments": "Present while the tray has files.",
   "Composer.data-menu-anchor": "What the menus open against: `caret`, `box` or `element`.",
 };

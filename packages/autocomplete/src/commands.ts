@@ -1,4 +1,4 @@
-import { type Command, Effect, isEditable } from "@editor-components/core";
+import { type Command, Effect, mode } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import type { EditorState } from "prosemirror-state";
@@ -24,7 +24,7 @@ export const openCompletion: Command = (state, dispatch) => {
 export const openCompletionWith =
   (trigger: string): Command =>
   (state, dispatch) => {
-    if (!key.getState(state) || !isEditable(state)) return false;
+    if (!key.getState(state) || !mode.isEditable(state)) return false;
     if (dispatch) {
       // An inline node before it (a mention) counts as a word, as its placeholder character does to `trigger`.
       const { $from } = state.selection;
@@ -45,7 +45,7 @@ export const closeCompletion: Command = (state, dispatch) => {
 /**
  * Move the highlight by one option, a row or a page, down (1) or up (-1). By one, it wraps from the
  * last to the first, through the close option where the list has one; a row is one option in a
- * list, and a grid's (`setCompletionList`'s `columns`) stops at its edges, as a page does.
+ * list, and a grid's (`autocompletion.setList`'s `columns`) stops at its edges, as a page does.
  */
 export function moveCompletionHighlight(dir: -1 | 1, by: "option" | "row" | "page" = "option"): Command {
   return (state, dispatch) => {
@@ -134,7 +134,7 @@ export const closeCompletionSubmenu: Command = (state, dispatch) => {
 
 export const completionOptionId = (id: string, list: Pick<AutocompleteState, "path">, index: number) => [id, ...list.path, index].join("-");
 
-/** Options for `setCompletionList`. */
+/** Options for `autocompletion.setList`. */
 export interface CompletionListOptions {
   /**
    * With a null id, the list of this id goes, wherever it is: one mounted after it stays on screen,
@@ -144,7 +144,7 @@ export interface CompletionListOptions {
   /**
    * Whether the list takes ↑ ↓, Page Up and Down, Enter and Tab itself, listening on the editor's
    * DOM as a grid does; it then sets the text's `aria-controls` and `aria-activedescendant` and
-   * picks with `acceptCompletionAt(index)`.
+   * picks with `autocompletion.acceptAt(index)`.
    */
   ownKeys?: boolean | undefined;
   /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */

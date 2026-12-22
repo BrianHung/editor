@@ -58,13 +58,11 @@ import partsDemo from "@/pages/examples/link-popover-parts/demo.tsx?raw";
 
 <PackageManagers install="@editor-components/link-popover" />
 
-`linkPopover()` holds whether the link editor is open, with `openLinkEditor`, `closeLinkEditor` and `isLinkEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.keys(["Mod-Shift-k"])` moves it and `editLink.keys([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
+`linkPopover()` holds whether the link editor is open, with `openLinkEditor`, `linkPopover.closeEditor` and `linkPopover.isEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.keys(["Mod-Shift-k"])` moves it and `editLink.keys([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
 
 </TabPanel>
 
 </TabPanels>
-
-This item expects your Popover to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
 
 Set up the stylesheets once, as in [Installation](/docs/installation/).
 
@@ -143,7 +141,7 @@ import { LinkPreview } from "@/components/ui/link-preview";
 
 The lookup starts as soon as the pointer rests on a link or mention, and the card opens once it has rested half a second and the content is ready: once, at its final size, never empty. A pointer that passes by opens nothing. A lookup slower than that gets up to `maxWait` (a second) more, after which the card opens with `fallback` until it settles. Each link's or mention's content is kept, so the next card opens right after the delay. Moving to another link or mention while a card shows switches as soon as the new content is ready. The card stays while the pointer is on it. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape closes either. Screens without hover get cards only from the selection.
 
-A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, or null for no card. To build your own card, `useLinkPreview()` gives the target, the target the pointer is resting on before the card opens (to start loading), and an anchor; `previewTargetAt(view, element)` reads a target with no React.
+A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, or null for no card. To build your own card, `useLinkPreview()` gives the target, the target the pointer is resting on before the card opens (to start loading), and an anchor; `linkPopover.previewTargetAt(view, element)` reads a target with no React.
 
 #### A page's preview
 

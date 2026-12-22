@@ -1,12 +1,12 @@
 import { Slider } from "@base-ui/react/slider";
-import { usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { efforts } from "./chatgpt-menus";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { ModelList, type ModelOption } from "@/components/ui/model-menu";
 import { HOVER, OPEN, RING } from "./chatgpt-ui";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const MODELS: ModelOption[] = [
@@ -33,7 +33,6 @@ export function ModelPicker({
   side: "top" | "bottom";
   finalFocus: () => HTMLElement | boolean;
 }) {
-  const container = usePortalContainer();
   const [open, onOpenChange] = useState(false);
   const [model, setModel] = useState("gpt-6.2");
   const [list, setList] = useState(false);
@@ -56,12 +55,11 @@ export function ModelPicker({
           {open ? "Thinking effort" : efforts[effort]?.label}
         </PopoverTrigger>
       </EditorTooltip>
-      <PopoverContent
+      <EditorPopoverContent
         side={side}
         align="end"
         sideOffset={8}
         collisionPadding={8}
-        container={container}
         finalFocus={finalFocus}
         aria-label="Thinking effort"
         className="block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-(--chatgpt-panel-background) p-0 font-editor text-(--editor-foreground) text-[length:inherit] shadow-(--chatgpt-panel-shadow) ring-0 outline-none backdrop-blur-xl"
@@ -80,7 +78,7 @@ export function ModelPicker({
         ) : (
           <EffortSlider effort={effort} onEffortChange={onEffortChange} onOpenList={() => setList(true)} />
         )}
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }

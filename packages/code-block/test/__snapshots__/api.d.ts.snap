@@ -1,36 +1,19 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { Command, Extension } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
 import { Node, Attrs } from "prosemirror-model";
-import { EditorState } from "prosemirror-state";
 declare const setCodeCaption: (caption: string | null, pos?: number) => Command;
-declare const toggleCodeCaption: Command.Named;
-declare const toggleCodeCaptionAt: (pos: number) => Command;
-declare const exitCodeCaption: Command.Named;
 declare const setCodeBlock: Command.Named;
-declare const exitCodeBlock: Command.Named;
 declare const setCodeLanguage: (language: string, pos?: number) => Command;
 declare const indentCodeLines: (unit: string) => Command;
-declare const indentCode: Command;
-declare const outdentCode: Command;
-declare const newlineKeepingIndent: Command;
-declare const leaveCodeAfterBlankLines: Command;
-declare const leaveCodeAfterFence: Command;
-declare const leaveCodeBelow: Command;
-declare const codeBlockToParagraph: Command;
-declare const deleteCodeBlock: Command;
-declare const deleteCodeBlockAt: (pos: number) => Command;
+declare const setCodeWrap: (wrap: boolean, pos?: number) => Command;
 interface CodeLanguage {
     id: string;
     label: string;
 }
-declare const openCodeLanguageMenu: Command;
-declare const openCodeLanguageMenuAt: (pos: number) => Command;
-declare const closeCodeLanguageMenu: Command;
-declare const setCodeWrap: (wrap: boolean, pos?: number) => Command;
-declare const toggleCodeWrap: Command;
-declare const toggleCodeWrapAt: (pos: number) => Command;
 declare function targetCodeBlock(state: EditorState, pos?: number): {
     pos: number;
     node: Node;
@@ -45,8 +28,8 @@ interface CodeBlockOptions {
 }
 declare function codeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension;
 declare namespace codeBlock {
-    var markdown: ({ captions }?: Pick<CodeBlockOptions, "captions">) => Extension;
-    var attrsOf: (of: {
+    export var markdown: ({ captions }?: Pick<CodeBlockOptions, "captions">) => Extension;
+    export var attrsOf: (of: {
         readonly attrs: Attrs;
     }) => _editor_components_core.AttrsOf<{
         readonly language: {
@@ -58,18 +41,37 @@ declare namespace codeBlock {
             readonly validate: "boolean";
         };
     }>;
-    var spec: prosemirror_model.NodeSpec;
-    var captionSpec: prosemirror_model.NodeSpec;
-    var figureSpec: prosemirror_model.NodeSpec;
-    var leaveOnTripleEnter: () => Extension;
-    var leaveOnClosingFence: () => Extension;
-    var leaveOnArrowDown: () => Extension;
-    var languages: readonly CodeLanguage[];
-    var languageLabel: (id: string) => string;
-    var normalizeLanguage: (language: string | null | undefined) => string;
-    var target: typeof targetCodeBlock;
+    export var spec: prosemirror_model.NodeSpec;
+    export var captionSpec: prosemirror_model.NodeSpec;
+    export var figureSpec: prosemirror_model.NodeSpec;
+    export var leaveOnTripleEnter: () => Extension;
+    export var leaveOnClosingFence: () => Extension;
+    export var leaveOnArrowDown: () => Extension;
+    export var languages: readonly CodeLanguage[];
+    export var languageLabel: (id: string) => string;
+    export var normalizeLanguage: (language: string | null | undefined) => string;
+    export var target: typeof targetCodeBlock;
+    export var exit: Command.Named;
+    export var toParagraph: prosemirror_state.Command;
+    var _a: prosemirror_state.Command;
+    export var deleteAt: (pos: number) => Command;
+    export var indent: prosemirror_state.Command;
+    export var outdent: prosemirror_state.Command;
+    export var newlineKeepingIndent: prosemirror_state.Command;
+    export var leaveAfterBlankLines: prosemirror_state.Command;
+    export var leaveAfterFence: prosemirror_state.Command;
+    export var leaveBelow: prosemirror_state.Command;
+    export var toggleWrap: prosemirror_state.Command;
+    export var toggleWrapAt: (pos: number) => Command;
+    export var toggleCaption: Command.Named;
+    export var toggleCaptionAt: (pos: number) => Command;
+    export var exitCaption: Command.Named;
+    export var openLanguageMenu: prosemirror_state.Command;
+    export var openLanguageMenuAt: (pos: number) => Command;
+    export var closeLanguageMenu: prosemirror_state.Command;
+    export { _a as delete };
 }
-export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+export { type CodeBlockOptions, type CodeLanguage, codeBlock, indentCodeLines, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap };
 
 // ./react
 import { Node } from "prosemirror-model";

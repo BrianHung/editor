@@ -1,21 +1,7 @@
 import { type Command, type Content, setContent } from "@editor-components/core";
 import { editorError, logWarning } from "@editor-components/core/internal";
 
-import {
-  type Attachment,
-  addAttachments,
-  attachmentsOf,
-  cancelEdit,
-  composerOf,
-  isComposerEmpty,
-  isSending,
-  removeAttachment,
-  canSend as canSendOf,
-  retryAttachment,
-  sendMessage,
-  sendRefusalOf,
-  stopReply,
-} from "@editor-components/composer";
+import { type Attachment, composer, attachmentsOf, cancelEdit, composerOf, sendMessage, stopReply } from "@editor-components/composer";
 import { takesFiles } from "#internal";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
@@ -60,11 +46,11 @@ export interface UseComposer {
    * `useAutocomplete()`.
    */
   menuAnchor: Element | VirtualAnchor | null;
-  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRule` holding it back. */
+  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and none of the `composer.sendRule` holding it back. */
   canSend: boolean;
-  /** Why the message can't go, from one of the `sendRule`, or null: for a hint beside the box ("1 character too long"). */
+  /** Why the message can't go, from one of the `composer.sendRule`, or null: for a hint beside the box ("1 character too long"). */
   refusal: string | null;
-  /** The files in the tray, each with its upload's status; how far each has got is `uploadProgressOf(view)`. */
+  /** The files in the tray, each with its upload's status; how far each has got is `composer.uploadProgressOf(view)`. */
   attachments: readonly Attachment[];
   /** Whether the box takes files: it was made with `composer({ attachments: true })`. Without, `addFiles` takes none. */
   canAttach: boolean;
@@ -76,7 +62,7 @@ export interface UseComposer {
   retry(id: string): boolean;
   /**
    * Send the message, or save the edit, as the send key does: it runs `sendMessage`, so the command's
-   * handlers apply, and a message one of the `sendRule` holds back is refused, for `onRefused` to say
+   * handlers apply, and a message one of the `composer.sendRule` holds back is refused, for `onRefused` to say
    * why. Returns whether it went.
    */
   send(): boolean;
@@ -113,13 +99,13 @@ export function useComposer(): UseComposer {
   const run = useCommand();
   const defined = useEditorState((state) => !!composerOf(state));
   if (!defined) throw editorError("composer/missing-extension", "useComposer: put composer() in the editor's extension.");
-  const empty = useEditorState(isComposerEmpty);
-  const pending = useEditorState(isSending);
+  const empty = useEditorState(composer.isEmpty);
+  const pending = useEditorState(composer.isSending);
   const editing = useEditorState(isEditing);
   const streaming = useEditorState(isStreaming);
   const editable = useEditable();
-  const canSend = useEditorState(canSendOf);
-  const refusal = useEditorState(sendRefusalOf);
+  const canSend = useEditorState(composer.canSend);
+  const refusal = useEditorState(composer.refusalOf);
   const attachments = useEditorState(attachmentsOf);
   const canAttach = useEditorState(takesFiles);
   return useMemo(
@@ -140,17 +126,17 @@ export function useComposer(): UseComposer {
       addFiles: (files: Iterable<File>) => {
         if (!canAttach && process.env.NODE_ENV !== "production")
           logWarning("composer/no-attachments", "useComposer().addFiles: the box takes no files. Make its extension with composer({ attachments: true }).");
-        return run(addAttachments(files));
+        return run(composer.addAttachments(files));
       },
-      removeAttachment: (id: string) => run(removeAttachment(id)),
-      retry: (id: string) => run(retryAttachment(id)),
+      removeAttachment: (id: string) => run(composer.removeAttachment(id)),
+      retry: (id: string) => run(composer.retryAttachment(id)),
       send: () => {
         // Nothing to send: the send key's command still claims its key, so ask first. A refused
         // message goes on to the command, which tells `onRefused`.
-        if (!view || (!canSendOf(view.state) && sendRefusalOf(view.state) === null)) return false;
+        if (!view || (!composer.canSend(view.state) && composer.refusalOf(view.state) === null)) return false;
         run(sendMessage);
         // A message that went is pending until its `onSend` settles, which is never before now.
-        return isSending(view.state);
+        return composer.isSending(view.state);
       },
       cancel: () => run(cancelEdit),
       stop: () => run(stopReply),

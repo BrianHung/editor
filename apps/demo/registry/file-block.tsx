@@ -2,14 +2,15 @@
 
 import { Field } from "@base-ui/react/field";
 import { file, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
-import { type NodeViewComponentProps, usePortalContainer } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { MediaLinkForm, MediaPicker, MediaUploadButton, mediaButton, mediaField, mediaPrimary, mediaSurface } from "@/components/ui/media-controls";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The file's name, in a field under its row: Enter saves, Escape leaves it as it was. */
@@ -24,8 +25,8 @@ function RenamePopover({
   onOpenChange: (open: boolean) => void;
   anchor: () => Element | null;
 }) {
-  const container = usePortalContainer();
   const [name, setName] = useState(file.name);
+  const say = usePhrase();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (name.trim()) file.rename(name.trim());
@@ -39,21 +40,20 @@ function RenamePopover({
         onOpenChange(next);
       }}
     >
-      <PopoverContent
+      <EditorPopoverContent
         anchor={anchor}
         side="bottom"
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        container={container}
         data-slot="file-block-rename"
-        aria-label="Rename file"
+        aria-label={say("Rename file")}
         finalFocus={false}
         className={cn("block w-72 gap-0 p-2 font-editor text-sm", mediaSurface)}
       >
         <form className="flex items-center gap-2" onSubmit={submit}>
           <Field.Root className="flex-1">
-            <Field.Label className="sr-only">Name</Field.Label>
+            <Field.Label className="sr-only">{say("Name")}</Field.Label>
             <Field.Control
               render={<Input />}
               ref={(input: HTMLInputElement | null) => {
@@ -66,10 +66,10 @@ function RenamePopover({
             />
           </Field.Root>
           <Button type="submit" className={mediaPrimary}>
-            Save
+            {say("Save")}
           </Button>
         </form>
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -81,6 +81,7 @@ function RenamePopover({
 function FileMenu({ anchor }: { anchor: () => Element | null }) {
   const file = useFileBlock();
   const [renaming, setRenaming] = useState(false);
+  const say = usePhrase();
   if (file.status !== "ready") return null;
   const external = !!file.href && /^https?:/i.test(file.href);
   return (
@@ -88,7 +89,7 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
       <EditorMenu>
         <EditorMenuTrigger
           render={<Button variant="ghost" />}
-          aria-label={`Actions for ${file.name}`}
+          aria-label={say("Actions for $1", file.name)}
           className={cn(
             mediaButton,
             "me-1 opacity-0 transition-opacity duration-100 focus-visible:opacity-100 data-popup-open:opacity-100 [[data-slot=media-frame]:hover_&]:opacity-100",
@@ -99,20 +100,20 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
         <EditorMenuContent align="end">
           <EditorMenuGroup>
             <EditorMenuItem icon={<EditorIcons.download className="size-4" />} onClick={file.download}>
-              Download
+              {say("Download")}
             </EditorMenuItem>
             {external && (
               <EditorMenuItem icon={<EditorIcons.viewOriginal className="size-4" />} onClick={() => window.open(file.href, "_blank", "noopener,noreferrer")}>
-                View original
+                {say("View original")}
               </EditorMenuItem>
             )}
             {file.editable && (
               <>
                 <EditorMenuItem icon={<EditorIcons.edit className="size-4" />} onClick={() => setRenaming(true)}>
-                  Rename
+                  {say("Rename")}
                 </EditorMenuItem>
                 <EditorMenuItem icon={<EditorIcons.replace className="size-4" />} onClick={file.replace}>
-                  Replace
+                  {say("Replace")}
                 </EditorMenuItem>
               </>
             )}
@@ -121,7 +122,7 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
             <>
               <EditorMenuSeparator />
               <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={file.remove}>
-                Delete
+                {say("Delete")}
               </EditorMenuItem>
             </>
           )}
@@ -155,24 +156,25 @@ export function FileBlock({ nodeProps: _, children: __, ref, ...props }: NodeVie
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
 export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useFilePicker();
+  const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={picker.replacing ? "Replace file" : "Add a file"}
+      label={say(picker.replacing ? "Replace file" : "Add a file")}
       data-slot="file-block-picker"
       className={className}
       {...props}
       tabs={[
-        { value: "upload", label: "Upload", content: <MediaUploadButton accept="" label="Choose a file" onFile={(file) => picker.upload(file)} /> },
+        { value: "upload", label: say("Upload"), content: <MediaUploadButton accept="" label={say("Choose a file")} onFile={(file) => picker.upload(file)} /> },
         {
           value: "link",
-          label: "Link",
+          label: say("Link"),
           content: (
             <MediaLinkForm
-              placeholder="Paste a file link…"
-              submitLabel="Embed link"
-              hint="Works with a link to any file."
-              error="Paste a link that starts with https://."
+              placeholder={say("Paste a file link…")}
+              submitLabel={say("Embed link")}
+              hint={say("Works with a link to any file.")}
+              error={say("Paste a link that starts with https://.")}
               onSubmit={picker.submit}
             />
           ),

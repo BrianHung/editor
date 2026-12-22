@@ -21,10 +21,19 @@ export function writeAppended(drew: (tr: Transaction) => boolean, write: (view: 
         return root !== undefined && drew(root) && (appended || tr.docChanged);
       },
     },
-    view: () => ({
-      update(view) {
-        if (key.getState(view.state)) setTimeout(() => view.isDestroyed || write(view));
-      },
-    }),
+    view: (view) => {
+      const win = view.dom.ownerDocument.defaultView ?? globalThis;
+      let timer: ReturnType<typeof win.setTimeout> | undefined;
+      return {
+        update(view) {
+          if (!key.getState(view.state) || timer !== undefined) return;
+          timer = win.setTimeout(() => {
+            timer = undefined;
+            write(view);
+          });
+        },
+        destroy: () => win.clearTimeout(timer),
+      };
+    },
   });
 }

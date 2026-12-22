@@ -36,7 +36,7 @@ export interface BookmarkAttrs {
 }
 
 declare module "@editor-components/media" {
-  /** Embeds and bookmarks are media blocks: `insertMedia("embed", attrs)` takes an embed's. */
+  /** Embeds and bookmarks are media blocks: `mediaBlock.insert("embed", attrs)` takes an embed's. */
   interface MediaBlockAttrs {
     embed: EmbedAttrs;
     bookmark: BookmarkAttrs;

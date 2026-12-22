@@ -1,10 +1,10 @@
-import { type Command, Effect, Facet, facetValue, isEditable, plugins, Prec } from "@editor-components/core";
+import { type Command, Effect, Facet, facetValue, mode, plugins, Prec } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, isInCode, skipHistory } from "@editor-components/core/internal";
 
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
-import { canMarkAt } from "../utils/marks";
+import { canMarkAt } from "../utils/schema";
 import { isSafeURL } from "./url";
 
 /** A link just pasted as a link, still as it went in: where its text is, and where it goes. */
@@ -58,7 +58,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
       const { selection, schema } = state;
       const type = schema.marks.link;
       const { $from } = selection;
-      if (!type || !selection.empty || !isEditable(state) || !isLoneURL(url) || isInCode($from)) return false;
+      if (!type || !selection.empty || !mode.isEditable(state) || !isLoneURL(url) || isInCode($from)) return false;
       if (!canMarkAt($from, state.storedMarks ?? $from.marks(), type)) return false;
       const { from } = selection;
       const link: PastedLink = { from, to: from + url.length, url };

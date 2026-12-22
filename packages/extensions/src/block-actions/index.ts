@@ -1,11 +1,11 @@
-import { Command, Effect, mode, modeOf, Prec, union } from "@editor-components/core";
+import { Command, Effect, mode, modeOf, Prec, union, type Extension } from "@editor-components/core";
 import { insertParagraph, skipHistory } from "@editor-components/core/internal";
 
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { holdsItems } from "../utils/list";
-import { hasTitle } from "../utils/titled";
+import { hasTitle } from "../utils/schema";
 
 /** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
 export interface BlockRange {
@@ -31,7 +31,7 @@ const rangeAt = ($from: ResolvedPos, $to: ResolvedPos, depth: number): BlockRang
  * has no handle, and blocks don't move past it. Nor is a table's row or cell: they move as lines.
  * The table itself is a block.
  */
-export const isFixed = (node: Node, parent: Node): boolean => {
+const isFixed = (node: Node, parent: Node): boolean => {
   const role = node.type.spec.tableRole;
   return (role != null && role !== "table") || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
 };
@@ -154,7 +154,7 @@ const duplicate: Command = (state, dispatch) => {
  * refilled with an empty paragraph, so the row it leaves is repaired as when its last block moves
  * out. Not a table's cell or row, which line up with the others.
  */
-export function deletionRange(doc: Node, from: number, to: number): { from: number; to: number } {
+function deletionRange(doc: Node, from: number, to: number): { from: number; to: number } {
   for (let $from = doc.resolve(from); $from.depth > 0; $from = doc.resolve(from)) {
     const holder = $from.parent;
     const index = $from.index(-1);
@@ -194,7 +194,7 @@ export const blocksMovedOut = Effect.define<MovedBlocks>({ name: "blocksMovedOut
  * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
  * heard as `blocksMovedOut` once the transaction is applied. Only in the `"edit"` mode: a move
  * can't be a suggestion, as rejecting its deletion would leave the blocks in both places, so it is
- * a `directEdit`, which `proposeEdit` lets through too. Kept out of the undo history for the same
+ * a `directEdit`, which `suggestions.propose` lets through too. Kept out of the undo history for the same
  * reason: undo would copy the blocks back while the host keeps them.
  */
 export const moveBlocksOut =
@@ -233,7 +233,7 @@ function nextOfKind(node: Node, $at: ResolvedPos): Node | null {
  * a paragraph. A list takes the new item inside it, at its end or start, as a list of one item
  * stands for the item.
  */
-export const addBlock =
+const addBlock =
   (pos: number, { above = false }: { above?: boolean | undefined } = {}): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
@@ -251,7 +251,7 @@ export const addBlock =
   };
 
 /** Select the block at `pos` as a node, as a click on its handle does before a drag or a menu. */
-export const selectBlockAt =
+const selectBlockAt =
   (pos: number): Command =>
   (state, dispatch) => {
     const range = blockRangeAt(state, pos);
@@ -285,11 +285,26 @@ export const moveBlockDown = Command.define({
 /** Copy the selected blocks below themselves and select the copy (⌘D). A named command, as `moveBlockUp` is. */
 export const duplicateBlock = Command.define({ name: "duplicateBlock", keys: ["Mod-d"], prec: Prec.default, fallback: duplicate });
 
+// Made once, so the feature added twice adds the same parts, which the configuration takes once.
+let made: Extension | undefined;
+
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
  * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
  * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.keys(["Mod-Shift-d"])`.
  */
-export function blockActions() {
-  return union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap);
+export function blockActions(): Extension {
+  return (made ??= union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap));
 }
+
+/** Add an empty block beside the block at `pos`, below it or with `above` above it, as a handle's add button does. */
+blockActions.add = addBlock;
+
+/** Select the block at `pos` as a node, as a click on its handle does. */
+blockActions.selectAt = selectBlockAt;
+
+/** What deleting the blocks from `from` to `to` deletes: them, with the node holding them when they are all it holds. */
+blockActions.deletionRange = deletionRange;
+
+/** Whether a node is no block a handle moves: a page's title, or a table's row or cell. */
+blockActions.isFixed = isFixed;

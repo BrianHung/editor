@@ -5,11 +5,12 @@ import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-m
 import { Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, selectionCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
-import { previewPlugin } from "./preview";
+import { previewPlugin, previewTableResize } from "./preview";
 import { selectionEdges } from "./selection";
 import { TableView } from "./view";
 import { tableMarkdown } from "./markdown";
 import { insertTable, tableEnd, exitTable } from "./commands";
+import { resizeTable, toggleTableHeader } from "./lines";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
 const BLOCKS = "address, article, aside, blockquote, dd, div, dl, dt, figure, footer, h1, h2, h3, h4, h5, h6, header, li, ol, p, pre, section, ul";
@@ -115,6 +116,15 @@ function intoCellOnDrop(view: EditorView, event: DragEvent, slice: Slice, moved:
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
+// One object for every call, so adding the feature twice adds one spec. A cell is a textblock, so a
+// gap cursor would take the line between two cells for a place to start one: rows allow none.
+const tableSpecs = {
+  table: nodes.table,
+  table_row: { ...nodes.table_row, allowGapCursor: false },
+  table_cell: nodes.table_cell,
+  table_header: nodes.table_header,
+};
+
 for (const name of ["table_cell", "table_header"] as const) {
   const rules = nodes[name].parseDOM;
   if (rules) nodes[name].parseDOM = rules.map((rule) => ({ ...rule, contentElement: cellContent }));
@@ -188,11 +198,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
     }
   }
   return union(
-    nodeSpecs.of({ table: nodes.table }),
-    // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
-    // start one: rows allow none.
-    nodeSpecs.of({ table_row: { ...nodes.table_row, allowGapCursor: false } }),
-    nodeSpecs.of({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
+    nodeSpecs.of(tableSpecs),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
     resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
@@ -231,3 +237,38 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
  * whose first row isn't a header (it becomes one), and columns' alignment.
  */
 table.markdown = tableMarkdown;
+
+/**
+ * Add rows under the table at `tablePos` and columns at its right, or remove empty ones from its
+ * end, in one undo step: what dragging its "+" bars does. A line with anything in it is never
+ * removed, nor the first. False when nothing would change.
+ */
+table.resize = resizeTable;
+
+/**
+ * Turn the header row (or column) of the table at `tablePos` on or off: the first line's cells
+ * become prosemirror-tables' `table_header` cells, or `table_cell` again. The corner, in both lines,
+ * stays a header while the other line is one.
+ */
+table.toggleHeader = toggleTableHeader;
+
+/**
+ * Show what `table.resize(tablePos, resize)` would do without doing it: rows and columns it adds are
+ * drawn as decorations, and empty ones it removes are hidden, while the document stays as it is. What
+ * the "+" bars show while they are dragged. It is this editor's own state, so other peers see nothing
+ * until `table.resize` makes the change, which also ends the preview. `null` ends it without a change.
+ */
+table.previewResize = previewTableResize;
+
+/**
+ * Insert a table of `rows` and `columns` in place of the empty line the cursor is on, or after the line
+ * or block the selection ends in, with the cursor in its first cell. Inside a list item or a column
+ * it goes there, beside the line.
+ */
+table.insert = insertTable;
+
+/**
+ * Leave the table the cursor is in for the block after it, or, when nothing follows it, a new
+ * paragraph after it.
+ */
+table.exit = exitTable;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import {
   EditorMenuTrigger,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip, KeyNames, keyLabels } from "@/components/ui/editor-tooltip";
 import { toolbarButton, toolbarIcon, toolbarMenu, useMarks } from "@/components/ui/toolbar-buttons";
 import { cn } from "@/lib/utils";
@@ -156,7 +156,7 @@ function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; curr
  * `MarkItem`s and `BlockItem`s. A pick runs, and focus goes back to the text.
  */
 export function ToolbarMenu({
-  label = "More",
+  label,
   trigger,
   className,
   children,
@@ -169,13 +169,15 @@ export function ToolbarMenu({
 }) {
   const partProps = useContext(BubblePart);
   const focus = useMenuFocus({ escapeTo: "text" });
+  const say = usePhrase();
+  const name = label ?? say("More");
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
-      <EditorTooltip label={label}>
+      <EditorTooltip label={name}>
         <Toolbar.Button
           data-slot="toolbar-menus-menu"
           render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
-          aria-label={label}
+          aria-label={name}
           className={cn(toolbarButton, className)}
           {...props}
         >
@@ -185,7 +187,7 @@ export function ToolbarMenu({
       <EditorMenuContent
         {...partProps}
         data-menu="toolbar"
-        aria-label={label}
+        aria-label={name}
         className={toolbarMenu}
         sideOffset={6}
         initialFocus={focus.initialFocus}
@@ -209,6 +211,7 @@ export function MarkItem({
 }) {
   const view = useEditorView();
   const [type] = useMarks([mark]);
+  const say = usePhrase();
   if (!type) return null;
   return (
     <EditorMenuItem
@@ -223,7 +226,7 @@ export function MarkItem({
       }}
       {...props}
     >
-      {props.children ?? type.label}
+      {props.children ?? say(type.label)}
     </EditorMenuItem>
   );
 }

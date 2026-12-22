@@ -1,6 +1,6 @@
 "use client";
 
-import { useEditorView } from "@editor-components/react";
+import { useEditorView, usePhrase } from "@editor-components/react";
 import { type Heading, scrollToHeading } from "@editor-components/toc";
 import { useActiveHeading, useHeadings } from "@editor-components/toc/react";
 import type { ComponentProps, MouseEvent } from "react";
@@ -28,8 +28,9 @@ const at = (scale: string[], depth: number) => scale[Math.min(depth, scale.lengt
  * order whether open or not. It sits at the top right of its positioned box, or of `container`.
  * Needs `tableOfContents`. Styled by the --editor-outline-* tokens.
  */
-export function PageOutline({ className, label = "Outline", minHeadings = 2, container, ...props }: PageOutlineProps) {
+export function PageOutline({ className, label, minHeadings = 2, container, ...props }: PageOutlineProps) {
   const view = useEditorView();
+  const say = usePhrase();
   const list = useHeadings();
   const active = useActiveHeading({ headings: list });
   if (list.length < minHeadings) return null;
@@ -57,7 +58,7 @@ export function PageOutline({ className, label = "Outline", minHeadings = 2, con
       </div>
       <nav
         data-slot="page-outline-nav"
-        aria-label={label}
+        aria-label={label ?? say("Outline")}
         className={cn(
           "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto rounded-[var(--editor-outline-radius,var(--editor-menu-radius))] bg-[var(--editor-outline-background,var(--editor-menu-background))] px-3 pt-3 pb-3 opacity-0 shadow-[var(--editor-outline-shadow,var(--editor-menu-shadow))]",
           "transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none",

@@ -62,8 +62,6 @@ Add `emoji-picker` (the picker) the same way.
 
 </TabPanels>
 
-This item expects your Popover, Dropdown Menu and Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
-
 Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
@@ -75,7 +73,7 @@ import { basicSetup } from "@editor-components/basic";
 import { emoji } from "@editor-components/emoji";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 
 const extension = union(basicSetup(), emoji());
 ```

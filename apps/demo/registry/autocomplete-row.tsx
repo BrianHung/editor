@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhrase } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { Autocomplete } from "@editor-components/autocomplete/react";
 import type { ComponentProps, ReactNode } from "react";
@@ -88,7 +89,8 @@ export function Match({
 }
 
 /** "Enter", on the highlighted row only, where a style shows it (--editor-menu-enter-display). */
-export function EnterHint({ className, children = "Enter", ...props }: ComponentProps<"kbd">) {
+export function EnterHint({ className, children, ...props }: ComponentProps<"kbd">) {
+  const say = usePhrase();
   return (
     <kbd
       aria-hidden
@@ -99,7 +101,7 @@ export function EnterHint({ className, children = "Enter", ...props }: Component
       )}
       {...props}
     >
-      {children}
+      {children ?? say("Enter")}
     </kbd>
   );
 }

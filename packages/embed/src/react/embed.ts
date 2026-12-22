@@ -1,8 +1,9 @@
-import { nodeComponents, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { embed as baseEmbed, type EmbedOptions } from "@editor-components/embed";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import type { ComponentType } from "react";
 import { BookmarkView, EmbedView } from "./view";
+import { nodeComponents } from "@editor-components/core/binding";
 
 /** Options for `embed.views`. */
 export interface EmbedViewsOptions {

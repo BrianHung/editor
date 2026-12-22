@@ -1,4 +1,4 @@
-import { type Command, Effect, plugins } from "@editor-components/core";
+import { type Command, Effect, plugins, requestMeasure } from "@editor-components/core";
 import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
 
 import type { Node } from "prosemirror-model";
@@ -42,10 +42,10 @@ const FIRST = 10_000;
 const MARGIN = 2_000;
 
 /** Whether invisible characters show. */
-export const isInvisibleCharacters = (state: EditorState): boolean => !!key.getState(state)?.visible;
+const isInvisibleCharacters = (state: EditorState): boolean => !!key.getState(state)?.visible;
 
 /** Show invisible characters, or hide them. */
-export const setInvisibleCharacters =
+const setInvisibleCharacters =
   (visible: boolean): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
@@ -54,7 +54,7 @@ export const setInvisibleCharacters =
   };
 
 /** Show invisible characters when they are hidden, and hide them when they show. */
-export const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
+const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
 
 /** Options for `invisibleCharacters`. */
 export interface InvisibleCharactersOptions {
@@ -156,27 +156,26 @@ function onScreen(view: EditorView): Range | null | undefined {
  */
 function followScreen(view: EditorView) {
   const win = view.dom.ownerDocument.defaultView;
-  let frame = 0;
-  const measure = () => {
-    frame = 0;
-    const state = key.getState(view.state);
-    if (view.isDestroyed || !state?.visible) return;
-    const seen = onScreen(view);
-    if (seen === undefined) return;
-    const { range } = state;
-    const size = view.state.doc.content.size;
-    const draw = (range: Range | null) => view.dispatch(skipHistory(Effect.add(view.state.tr, setRange.of(range))));
-    // A short document, or one with no layout to go by, is drawn whole.
-    if (seen === null || size <= FIRST) {
-      if (range !== null) draw(null);
-    } else if (!range || seen.from < range.from || seen.to > range.to) {
-      const margin = Math.max(seen.to - seen.from, MARGIN);
-      draw({ from: Math.max(0, seen.from - margin), to: Math.min(size, seen.to + margin) });
-    }
-  };
-  const schedule = () => {
-    if (win && !frame) frame = win.requestAnimationFrame(measure);
-  };
+  const schedule = () =>
+    requestMeasure(view, {
+      key: followScreen,
+      read: (view) => {
+        const state = key.getState(view.state);
+        if (!state?.visible) return undefined;
+        const seen = onScreen(view);
+        if (seen === undefined) return undefined;
+        const { range } = state;
+        const size = view.state.doc.content.size;
+        // A short document, or one with no layout to go by, is drawn whole.
+        if (seen === null || size <= FIRST) return range === null ? undefined : null;
+        if (range && seen.from >= range.from && seen.to <= range.to) return undefined;
+        const margin = Math.max(seen.to - seen.from, MARGIN);
+        return { from: Math.max(0, seen.from - margin), to: Math.min(size, seen.to + margin) };
+      },
+      write: (range, view) => {
+        if (range !== undefined) view.dispatch(skipHistory(Effect.add(view.state.tr, setRange.of(range))));
+      },
+    });
   win?.addEventListener("scroll", schedule, { capture: true, passive: true });
   win?.addEventListener("resize", schedule, { passive: true });
   schedule();
@@ -185,7 +184,6 @@ function followScreen(view: EditorView) {
       if (view.state.doc !== prev.doc || isInvisibleCharacters(view.state) !== isInvisibleCharacters(prev)) schedule();
     },
     destroy() {
-      if (frame) win?.cancelAnimationFrame(frame);
       win?.removeEventListener("scroll", schedule, { capture: true });
       win?.removeEventListener("resize", schedule);
     },
@@ -222,3 +220,12 @@ export function invisibleCharacters({ visible = true }: InvisibleCharactersOptio
     }),
   );
 }
+
+/** Whether the invisible characters are shown. */
+invisibleCharacters.isVisible = isInvisibleCharacters;
+
+/** Show or hide the invisible characters: `invisibleCharacters.set(visible)`. */
+invisibleCharacters.set = setInvisibleCharacters;
+
+/** Show the invisible characters when they are hidden, and hide them when they are shown. */
+invisibleCharacters.toggle = toggleInvisibleCharacters;

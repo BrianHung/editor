@@ -1,10 +1,10 @@
-import { type Command, deleteBackward, indent, keymap, outdent, Prec, union } from "@editor-components/core";
-import { skipHistory } from "@editor-components/core/internal";
+import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, type Extension } from "@editor-components/core";
+import { skipHistory, sameFor } from "@editor-components/core/internal";
 
 import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
-import { hasTitle } from "../utils/titled";
+import { hasTitle } from "../utils/schema";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */
 const keepFocus: Command = () => true;
@@ -107,12 +107,18 @@ export interface BlockKeysOptions {
   tabNests?: boolean | undefined;
 }
 
+// Made once for each set of options, so the feature added twice adds the same parts.
+const blockKeysParts = sameFor(
+  (keepFirstHeading: Exclude<BlockKeysOptions["keepFirstHeading"], undefined>, tabNests: Exclude<BlockKeysOptions["tabNests"], undefined>): Extension =>
+    union(
+      deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
+      tabNests ? Prec.low(indent.handler(nestInBlockAbove)) : union(),
+      keymap.of({ "Mod-a": selectBlockThenAll }),
+      Prec.lowest(union(indent.handler(keepFocus), outdent.handler(keepFocus))),
+    ),
+);
+
 /** Keys for a page of blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */
-export function blockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}) {
-  return union(
-    deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
-    tabNests ? Prec.low(indent.handler(nestInBlockAbove)) : union(),
-    keymap.of({ "Mod-a": selectBlockThenAll }),
-    Prec.lowest(union(indent.handler(keepFocus), outdent.handler(keepFocus))),
-  );
+export function blockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}): Extension {
+  return blockKeysParts(keepFirstHeading, tabNests);
 }

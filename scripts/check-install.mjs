@@ -1,40 +1,53 @@
-// Installs the documented quickstarts into a fresh Vite app from the packages' tarballs, as npm would
-// publish them, then type-checks and builds it; fails on any error. Run after `npm run build:packages`.
+// Installs the documented quickstarts into fresh apps as a user would, once this release is on npm,
+// then type-checks and builds each; fails on any error. Run after `npm run build:packages`.
+//
+// The packages are this release's tarballs, served by a local npm registry (scripts/local-registry.mjs)
+// that proxies everything else to npm, so every install resolves `@editor-components/*@<version>`
+// the way it will once the version is published: no `file:` overrides, and the shadcn registry
+// served as the site serves it, unchanged. First, every version the registry's items name must
+// resolve there (scripts/check-registry-versions.mjs).
+//
 // - Headless: the Installation page's "Headless parts" sample, with the packages it names.
 // - Third party: scripts/third-party, each extension point a package of its own uses (a media block
 //   in `MediaBlockAttrs`, a framework in `ComponentTypes`, a completion source, an embed provider, a
 //   paste source), type-checked against the published types, then run once in jsdom.
 // - Components: the page editor as its Manual tab adds it: every registry item it needs, copied where
 //   shadcn puts them, the packages the registry pins, and the Installation page's CSS and page.
-// - Registry: with npm, pnpm and Bun, each that is installed, the shadcn CLI adds from the registry
-//   served on localhost as the `@editor` namespace the page editor, then the message composer, then
-//   the Code Block page's packages, one after another as an app would, then every other item. Then
-//   the app is installed afresh from its package.json alone, without the lockfile. Any install that
-//   fails to resolve fails the check, as does prosemirror-view or react-prosemirror saved at another
-//   version than the registry's, a second prosemirror-view installed, or the built CSS putting
-//   Tailwind's utilities under the editor's.
+// - Registry: with npm, pnpm and Bun, each that is installed, a Vite app and a Next.js app made by
+//   `shadcn init --base base`, untouched but for the `@editor` namespace in components.json. The
+//   shadcn CLI adds the Installation page's item (the page editor), the Message Composer's and the
+//   Link Popover's, and the Recipes page's block, then a page renders the page editor, the message
+//   composer and the block, and the app's own `build` type-checks and builds it. No file the CLI
+//   wrote is edited. The Vite app with npm then adds every other item, so each one's imports
+//   type-check against what the rest installed. Each Vite app is then installed afresh from its
+//   package.json alone, without the lockfile. Any install that fails to resolve fails the check, as
+//   does prosemirror-view or react-prosemirror saved at another version than the registry's, a
+//   second prosemirror-view installed, or the built CSS putting Tailwind's utilities under the editor's.
 // - Recipes: each app recreation (`notion-page`, `slack-composer`, …) added alone to a fresh app with
 //   npm, as its docs page says, then a page that renders it type-checked and built.
-// The @editor-components packages come from the tarballs (npm `overrides`); everything else from npm.
-// `--keep` leaves the apps in place and prints where; `--only <app>` checks one of them.
+// `--keep` leaves the apps in place and prints where; `--only <check>` runs one of them, and `--pm` and
+// `--template` (`npm,pnpm`, `vite`) narrow the registry's apps. The apps go
+// under the system's temporary folder (`TMPDIR`), and each goes once it has built.
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
+import { unresolvable } from "./check-registry-versions.mjs";
+import { startRegistry } from "./local-registry.mjs";
 import { publicPackages, publishedManifest, root } from "./manifest.mjs";
 
 const keep = process.argv.includes("--keep");
-const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
+const only = option("--only");
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
+const shadcnBin = join(root, "node_modules/.bin/shadcn");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const write = (file, text) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
 };
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: "inherit" });
 
 /** The ```lang block after `heading` on an MDX page whose fence line contains `title`. */
 function sample(page, heading, title) {
@@ -54,37 +67,24 @@ function installArgs(page, heading) {
   return m[1].split(/\s+/).filter((arg) => arg !== "-E");
 }
 
-/** The `shadcn add` arguments of the first PackageManagers on `page` that runs it. */
-function dlxArgs(page) {
+/** The item names of the first `shadcn add` on `page`. */
+function addArgs(page) {
   const text = readFileSync(join(site, "content/docs", page, "index.mdx"), "utf8");
-  const m = /<PackageManagers dlx="shadcn@latest (add [^"]+)" \/>/.exec(text);
+  const m = /<PackageManagers dlx="shadcn@latest add ([^"]+)" \/>/.exec(text);
   if (!m) throw new Error(`${page}: no shadcn add`);
-  return m[1];
-}
-
-/** Runs `cmd`, echoing it; fails if it fails, or if npm couldn't resolve the tree (the CLI may carry on). */
-async function cli(cmd, args, cwd) {
-  const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, maxBuffer: 1 << 26 }).catch((error) => {
-    console.error(error.stdout, error.stderr);
-    throw error;
-  });
-  process.stdout.write(stdout + stderr);
-  if (/ERESOLVE|Could not resolve dependency|Failed to install/i.test(stdout + stderr))
-    throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
+  return m[1].split(/\s+/);
 }
 
 /** The package managers the registry is installed with, each if it is on this machine. */
-const PACKAGE_MANAGERS = ["npm", "pnpm", "bun"];
-const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "bun.lock", "bun.lockb"];
-
-const installed = (pm) => {
+const PACKAGE_MANAGERS = (option("--pm") ?? "npm,pnpm,bun").split(",").filter((pm) => {
   try {
     execFileSync(pm, ["--version"], { stdio: "ignore" });
     return true;
   } catch {
     return false;
   }
-};
+});
+const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "bun.lock", "bun.lockb"];
 
 /** Each recipe, and a page that renders its component as its docs page does. */
 const page = (block, component, props = "") =>
@@ -113,43 +113,83 @@ function copiesOf(modules, name) {
   return versions;
 }
 
-/** Fails unless the built CSS puts the editor's layers between Tailwind's base and its utilities, so a class wins over the editor. */
+/** The built page's stylesheets in the order it links them: Vite's `dist/index.html`, Next.js's prerendered `/`. */
+function stylesheets(dir) {
+  const pages = [
+    [join(dir, "dist/index.html"), (href) => join(dir, "dist", href)],
+    [join(dir, ".next/server/app/index.html"), (href) => join(dir, ".next", href.replace(/^\/_next\//, ""))],
+  ];
+  const [html, file] = pages.find(([page]) => existsSync(page)) ?? [];
+  if (!html) throw new Error(`${dir}: no built page to read the stylesheets of`);
+  return [...readFileSync(html, "utf8").matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => readFileSync(file(m[1]), "utf8"));
+}
+
+/** Fails unless the built CSS, as the page loads it, puts the editor's layers between Tailwind's base and its utilities. */
 function layered(dir) {
-  const assets = join(dir, "dist/assets");
-  const css = readdirSync(assets)
-    .filter((file) => file.endsWith(".css"))
-    .map((file) => readFileSync(join(assets, file), "utf8"))
-    .join("\n");
+  const css = stylesheets(dir).join("\n");
   // Layers stack in the order they are first named, in a statement or a block.
   const order = [...new Set([...css.matchAll(/@layer\s+([^;{]+)[;{]/g)].flatMap((m) => m[1].split(",").map((name) => name.trim().split(".")[0])))];
   const at = (layer) => order.indexOf(layer);
-  if (!(at("base") < at("editor-components") && at("editor-components") < at("utilities")))
+  if (!(at("base") >= 0 && at("base") < at("editor-components") && at("editor-components") < at("utilities")))
     throw new Error(`${dir}: the CSS's layers are ${order.join(", ")}; the editor's must be after base and before utilities`);
 }
 
 const work = mkdtempSync(join(tmpdir(), "editor-install-"));
+const tidy = (dir) => keep || rmSync(dir, { recursive: true, force: true });
+let server;
 try {
-  // The tarballs, each with the manifest it is published with.
-  const tarballs = {};
+  // The tarballs, each packed with the manifest it is published with.
   const packs = join(work, "packs");
-  for (const { dir, manifest } of publicPackages()) {
+  const packages = publicPackages().map(({ dir, manifest }) => {
     const out = join(packs, manifest.name.split("/")[1]);
     mkdirSync(out, { recursive: true });
     const [packed] = JSON.parse(execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", out], { cwd: dir, encoding: "utf8" }));
-    run("tar", ["-xzf", join(out, packed.filename), "-C", out]);
-    writeFileSync(join(out, "package/package.json"), `${JSON.stringify(publishedManifest(manifest), null, 2)}\n`);
-    // Packed again with the published manifest; a tarball, as a folder would be linked rather than installed.
-    const [published] = JSON.parse(
+    execFileSync("tar", ["-xzf", join(out, packed.filename), "-C", out]);
+    const published = publishedManifest(manifest);
+    writeFileSync(join(out, "package/package.json"), `${JSON.stringify(published, null, 2)}\n`);
+    const [repacked] = JSON.parse(
       execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", packs], { cwd: join(out, "package"), encoding: "utf8" }),
     );
-    tarballs[manifest.name] = `file:${join(packs, published.filename)}`;
-  }
-  // A documented `@alpha` or exact pin of ours is this release's tarball, as it is in `overrides`.
-  const spec = (arg) => {
-    const at = arg.lastIndexOf("@");
-    const name = at > 0 ? arg.slice(0, at) : arg;
-    return [name, tarballs[name] ?? (at > 0 ? arg.slice(at + 1) : "latest")];
+    return { manifest: published, tarball: join(packs, repacked.filename) };
+  });
+  const version = packages[0].manifest.version;
+  // The registry's JSON as the site serves it, at `/r/`.
+  const served = (rest) => {
+    const file = join(registry, rest);
+    return /^[\w-]+\.json$/.test(rest) && existsSync(file) ? readFileSync(file) : null;
   };
+  server = await startRegistry(packages, { files: { "/r/": served } });
+  const npmRegistry = `${server.url}/`;
+
+  const missing = await unresolvable(server.url);
+  if (missing.length) throw new Error(`The registry's items depend on versions this release doesn't have:\n  ${missing.join("\n  ")}`);
+
+  /** The environment every install runs in: the local registry, and the package manager that runs the CLI, as `pnpm dlx` would say. */
+  const env = (pm = "npm") => ({
+    ...process.env,
+    npm_config_registry: npmRegistry,
+    NPM_CONFIG_REGISTRY: npmRegistry,
+    // pnpm 12 ignores npm_config_registry and reads only its own prefix.
+    pnpm_config_registry: npmRegistry,
+    BUN_CONFIG_REGISTRY: npmRegistry,
+    npm_config_user_agent: `${pm}/${execFileSync(pm, ["--version"], { encoding: "utf8" }).trim()} node/${process.version}`,
+    npm_config_audit: "false",
+    npm_config_fund: "false",
+    npm_config_update_notifier: "false",
+  });
+  /** Runs `cmd`, echoing it; fails if it fails, or if the tree didn't resolve (the CLI may carry on). */
+  async function run(cmd, args, cwd, pm = "npm") {
+    console.log(`\n$ ${[cmd.split("/").at(-1), ...args].join(" ")}`);
+    const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: env(pm), maxBuffer: 1 << 26 }).catch((error) => {
+      console.error(error.stdout, error.stderr);
+      throw error;
+    });
+    process.stdout.write(stdout + stderr);
+    if (/ERESOLVE|Could not resolve dependency|Failed to install|ERR_PNPM|error: .*failed to resolve/i.test(stdout + stderr))
+      throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
+  }
+  const install = (dir, pm = "npm") => run(pm, ["install"], dir, pm);
+  const runScript = (dir, pm, script) => run(pm, ["run", script], dir, pm);
 
   const VITE_TAILWIND =
     'import tailwindcss from "@tailwindcss/vite";\nimport react from "@vitejs/plugin-react";\nimport { fileURLToPath } from "node:url";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({\n  plugins: [react(), tailwindcss()],\n  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },\n});\n';
@@ -157,9 +197,15 @@ try {
     'import { type ClassValue, clsx } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs));\n}\n';
   const main = (css) =>
     `import { createRoot } from "react-dom/client";\n${css ? `import "./${css}";\n` : ""}import Page from "./page";\n\ncreateRoot(document.getElementById("root")!).render(<Page />);\n`;
+  const installed = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
+  // A documented name of ours installs this release, as `latest` will be once it is published.
+  const spec = (arg) => {
+    const at = arg.lastIndexOf("@");
+    return at > 0 ? [arg.slice(0, at), arg.slice(at + 1)] : [arg, "latest"];
+  };
 
   /** A Vite app in `work/name` with `dependencies` and `files`, not yet installed. */
-  function scaffold(name, dependencies, files, overrides = tarballs) {
+  function scaffold(name, dependencies, files) {
     const dir = join(work, name);
     write(
       join(dir, "package.json"),
@@ -170,7 +216,6 @@ try {
           type: "module",
           dependencies: { react: "^19.2.0", "react-dom": "^19.2.0", ...dependencies },
           devDependencies: { vite: "^7.0.0", "@vitejs/plugin-react": "^5.0.0", typescript: "^5.9.3", "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0" },
-          overrides,
         },
         null,
         2,
@@ -199,60 +244,26 @@ try {
     for (const [file, text] of Object.entries(files)) write(join(dir, file), text);
     return dir;
   }
-  const install = (name, dir, pm = "npm") => {
-    console.log(`\n${name}: installing with ${pm}`);
-    run(pm, pm === "npm" ? ["install", "--no-audit", "--no-fund", "--loglevel=error"] : ["install"], dir);
+  const build = async (dir) => {
+    await run("npx", ["tsc", "-p", "."], dir);
+    await run("npx", ["vite", "build", "--logLevel", "error"], dir);
   };
-  const build = (name, dir) => {
-    console.log(`${name}: type-checking and building`);
-    run("npx", ["tsc", "-p", "."], dir);
-    run("npx", ["vite", "build", "--logLevel", "error"], dir);
-  };
-  /**
-   * The registry as the site serves it, on localhost, with our packages as this release's tarballs,
-   * named from an app (each is a folder of `work`) as the package managers save them, so the CLI's
-   * installs match the app's overrides.
-   */
-  async function serveRegistry() {
-    const tarball = Object.fromEntries(
-      Object.entries(tarballs).map(([name, file]) => [name, `file:${relative(join(work, "app"), file.slice("file:".length))}`]),
+
+  /** components.json's `registries`, as the Installation page names them, at the local registry's `/r/`. */
+  const registries = () =>
+    Object.fromEntries(
+      Object.keys(JSON.parse(sample("installation", "## Components", "components.json")).registries).map((ns) => [ns, `${server.url}/r/{name}.json`]),
     );
-    const localDep = (dep) => {
-      const [name, version] = spec(dep);
-      return `${name}@${tarball[name] ?? version}`;
-    };
-    const served = join(work, "served");
-    mkdirSync(served, { recursive: true });
-    for (const file of readdirSync(registry)) {
-      const item = json(join(registry, file));
-      const local = (i) => ({ ...i, ...(i.dependencies && { dependencies: i.dependencies.map(localDep) }) });
-      writeFileSync(join(served, file), JSON.stringify(file === "registry.json" ? { ...item, items: item.items.map(local) } : local(item)));
-    }
-    const server = createServer((req, res) => {
-      try {
-        res.end(readFileSync(join(served, new URL(req.url, "http://localhost").pathname.replace(/^\/r\//, ""))));
-      } catch {
-        res.statusCode = 404;
-        res.end();
-      }
-    });
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    return { port: server.address().port, tarball, localDep, close: () => server.close() };
-  }
 
-  const pinned = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
-
-  /** A shadcn app in `work/name`, not yet installed: Tailwind, components.json naming the served registry, and `page`. */
-  function shadcnApp(name, { port, tarball, pm, page, overrides = tarball, dependencies = {} }) {
-    const config = JSON.parse(sample("installation", "## Components", "components.json"));
+  /** A shadcn app in `work/name` by hand, not yet installed: Tailwind, components.json naming the registry, and `page`. */
+  function shadcnApp(name, page) {
     return scaffold(
       name,
       // What `shadcn init --base base` installs, which shadcn's own parts import.
       {
         tailwindcss: "^4.0.0",
         "@tailwindcss/vite": "^4.0.0",
-        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, pinned(name)])),
-        ...dependencies,
+        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, installed(name)])),
       },
       {
         "vite.config.ts": VITE_TAILWIND,
@@ -267,128 +278,70 @@ try {
             tailwind: { config: "", css: "src/index.css", baseColor: "neutral", cssVariables: true, prefix: "" },
             aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" },
             iconLibrary: "lucide",
-            registries: Object.fromEntries(Object.keys(config.registries).map((ns) => [ns, `http://127.0.0.1:${port}/r/{name}.json`])),
+            registries: registries(),
           },
           null,
           2,
         ),
-        // pnpm reads its overrides here, and runs only the build scripts it is allowed to.
-        ...(pm === "pnpm" && {
-          "pnpm-workspace.yaml": `allowBuilds:\n  esbuild: true\noverrides:\n${Object.entries(tarball)
-            .map(([n, t]) => `  "${n}": "${t}"\n`)
-            .join("")}`,
-        }),
         "src/page.tsx": page,
         "src/main.tsx": main("index.css"),
       },
-      overrides,
     );
   }
-  /** The packages a registry item and the items it needs list in their `dependencies`; shadcn/ui's own (a bare name) bring none of ours. */
-  function itemPackages(name, seen = new Set()) {
-    if (seen.has(name)) return [];
-    seen.add(name);
-    const item = json(join(registry, `${name}.json`));
-    return [
-      ...(item.dependencies ?? []).map((dep) => spec(dep)[0]),
-      ...(item.registryDependencies ?? []).filter((dep) => dep.startsWith("@editor/")).flatMap((dep) => itemPackages(dep.slice("@editor/".length), seen)),
-    ];
-  }
 
   /**
-   * Ours that installing `names` installs, with each one's dependencies and peers. An optional peer
-   * counts too: unpublished, npm asks the registry for it and fails, where a release would find it.
+   * An app as `shadcn init` makes it with `pm`, from `template` (`vite`, `next`), with the registry
+   * named in its components.json: the one change the Installation page asks for.
    */
-  function ourPackages(names) {
-    const manifests = new Map(publicPackages().map(({ manifest }) => [manifest.name, publishedManifest(manifest)]));
-    const found = new Set();
-    const visit = (name) => {
-      const manifest = manifests.get(name);
-      if (!manifest || found.has(name)) return;
-      found.add(name);
-      for (const dep of [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {})]) visit(dep);
-    };
-    for (const name of names) visit(name);
-    return found;
+  async function initApp(name, template, pm) {
+    await run(shadcnBin, ["init", "--template", template, "--base", "base", "--preset", "nova", "--name", name, "--no-monorepo", "--yes"], work, pm);
+    const dir = join(work, name);
+    const config = json(join(dir, "components.json"));
+    writeFileSync(join(dir, "components.json"), `${JSON.stringify({ ...config, registries: registries() }, null, 2)}\n`);
+    // pnpm runs only the build scripts it is allowed to; Next.js's and Tailwind's need theirs.
+    if (pm === "pnpm")
+      writeFileSync(join(dir, "pnpm-workspace.yaml"), "allowBuilds:\n  esbuild: true\n  sharp: true\n  '@tailwindcss/oxide': true\n  unrs-resolver: true\n");
+    return dir;
   }
-
-  /**
-   * The Installation page's "Your shadcn parts": each Content part the editor anchors forwards
-   * `anchor`, the collision props and `sticky` to its positioner and `container` to its portal, as
-   * shadcn's Combobox forwards `anchor`. Applied to the files as shadcn/ui installs them; fails if
-   * their shape changed, so the page's instructions are checked against what the CLI writes.
-   */
-  function forwardAnchors(dir) {
-    const doc = sample("installation", "## Your shadcn parts", "components/ui/popover.tsx");
-    const demo = readFileSync(join(root, "apps/demo/src/components/ui/popover.tsx"), "utf8");
-    const content = doc.slice(doc.indexOf("function PopoverContent")).trim();
-    if (!demo.includes(content)) throw new Error("installation: the PopoverContent sample differs from apps/demo's popover.tsx");
-    const forwarded = ["anchor", "collisionAvoidance", "collisionBoundary", "collisionPadding", "sticky"];
-    for (const [file, primitive] of [
-      ["popover", "PopoverPrimitive"],
-      ["dropdown-menu", "MenuPrimitive"],
-      ["tooltip", "TooltipPrimitive"],
-    ]) {
-      const path = join(dir, "src/components/ui", `${file}.tsx`);
-      if (!existsSync(path)) continue;
-      let text = readFileSync(path, "utf8");
-      if (text.includes("collisionBoundary")) continue;
-      const replace = (pattern, to) => {
-        const next = text.replace(pattern, to);
-        if (next === text) throw new Error(`${file}.tsx: no ${pattern} to forward the anchor through`);
-        text = next;
-      };
-      replace(/"sideOffset"(\s*)>\)/, `"sideOffset" | ${forwarded.map((p) => `"${p}"`).join(" | ")}$1> &\n  Pick<${primitive}.Portal.Props, "container">)`);
-      replace(/(\n(\s*)sideOffset = [^,\n]+,)/, `$1${[...forwarded, "container"].map((p) => `\n$2${p},`).join("")}`);
-      replace(`<${primitive}.Portal>`, `<${primitive}.Portal container={container}>`);
-      replace("sideOffset={sideOffset}", `sideOffset={sideOffset} ${forwarded.map((p) => `${p}={${p}}`).join(" ")}`);
-      writeFileSync(path, text);
-    }
-  }
-  /** `shadcn add`, then the forwarding the Installation page asks of the shadcn parts it (re)wrote. */
-  const shadcnIn = async (dir, args) => {
-    await cli(join(root, "node_modules/.bin/shadcn"), args, dir);
-    forwardAnchors(dir);
-  };
 
   const checks = {
     // Headless parts
-    headless() {
+    async headless() {
       const dir = scaffold("headless", Object.fromEntries(installArgs("installation", "## Headless parts").map(spec)), {
         "vite.config.ts":
           'import react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [react()] });\n',
         "src/page.tsx": sample("installation", "## Headless parts", "app/page.tsx"),
         "src/main.tsx": main(),
       });
-      install("headless", dir);
-      build("headless", dir);
+      await install(dir);
+      await build(dir);
+      tidy(dir);
     },
 
     // Third party: scripts/third-party, a package's own block, framework, completion source, embed
     // provider and paste source, type-checked against the published types, then run in jsdom.
-    thirdParty() {
+    async thirdParty() {
       const fixture = join(root, "scripts/third-party");
       const names = ["core", "basic", "extensions", "media", "embed", "autocomplete"].map((name) => `@editor-components/${name}`);
-      const used = Object.fromEntries(Object.entries(tarballs).filter(([pkg]) => ourPackages(names).has(pkg)));
       const dir = scaffold(
         "third-party",
         {
-          ...Object.fromEntries(names.map(spec)),
-          ...Object.fromEntries(["prosemirror-model", "prosemirror-state", "prosemirror-view", "jsdom"].map((name) => [name, pinned(name)])),
+          ...Object.fromEntries(names.map((name) => [name, version])),
+          ...Object.fromEntries(["prosemirror-model", "prosemirror-state", "prosemirror-view", "jsdom"].map((name) => [name, installed(name)])),
         },
         {
           "vite.config.ts": 'import { defineConfig } from "vite";\n\nexport default defineConfig({ build: { ssr: "src/run.mjs", target: "node20" } });\n',
           ...Object.fromEntries(readdirSync(fixture).map((file) => [`src/${file}`, readFileSync(join(fixture, file), "utf8")])),
         },
-        used,
       );
-      install("third-party", dir);
-      build("third-party", dir);
-      run("node", ["dist/run.js"], dir);
+      await install(dir);
+      await build(dir);
+      await run("node", ["dist/run.js"], dir);
+      tidy(dir);
     },
 
     // Components: the page editor and every item it needs, as `shadcn add` would lay them out
-    components() {
+    async components() {
       const items = new Map(json(join(registry, "registry.json")).items.map((item) => [item.name, item]));
       const needed = new Set();
       // shadcn/ui's own components (a bare name) come as the demo has them, which are shadcn's base-nova.
@@ -411,13 +364,13 @@ try {
         "tailwind-merge": "^3.0.0",
         tailwindcss: "^4.0.0",
         "@tailwindcss/vite": "^4.0.0",
-        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, pinned(name)])),
+        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, installed(name)])),
       };
       for (const name of needed) {
         const item = json(join(registry, `${name}.json`));
         for (const dep of item.dependencies ?? []) Object.assign(dependencies, Object.fromEntries([spec(dep)]));
         for (const file of item.files) {
-          const folder = file.type === "registry:ui" ? "src/components/ui" : "src/components";
+          const folder = { "registry:ui": "src/components/ui", "registry:lib": "src/lib" }[file.type] ?? "src/components";
           components[`${folder}/${file.path.split("/").at(-1)}`] = file.content;
         }
       }
@@ -429,35 +382,45 @@ try {
         "src/page.tsx": sample("installation", "## Components", "app/page.tsx"),
         "src/main.tsx": main("globals.css"),
       });
-      install("components", dir);
-      build("components", dir);
+      await install(dir);
+      await build(dir);
       layered(dir);
+      tidy(dir);
     },
 
-    // Registry: the shadcn CLI adding item after item from the `@editor` namespace
+    // Registry: `shadcn init` apps, then the CLI adding item after item from the `@editor` namespace
     async registry() {
-      const { port, tarball, localDep, close } = await serveRegistry();
       const all = json(join(registry, "registry.json")).items.map((item) => `@editor/${item.name}`);
       // react-prosemirror's one prosemirror-view, which every copy in the app must be.
       const reactPm = json(join(root, "node_modules/@handlewithcare/react-prosemirror/package.json"));
       const view = reactPm.peerDependencies["prosemirror-view"];
-      try {
-        for (const pm of PACKAGE_MANAGERS.filter(installed)) {
-          const name = `registry-${pm}`;
-          const dir = shadcnApp(name, { port, tarball, pm, page: sample("installation", "## Components", "app/page.tsx") });
-          // A lockfile of the package manager's own, which is how the CLI picks it.
-          install(name, dir, pm);
-          const shadcn = (args) => shadcnIn(dir, args);
-          for (const page of ["installation", "message-composer"]) {
-            const [, ...names] = dlxArgs(page).split(/\s+/);
-            console.log(`\n${name}: shadcn add ${names.join(" ")}`);
-            await shadcn(["add", ...names, "--yes", "--overwrite"]);
+      const block = addArgs("recipes")[0].slice("@editor/".length);
+      const Block = { "notion-page": "NotionPage", "linear-issue": "LinearIssue", "slack-composer": "SlackComposer" }[block];
+      if (!Block) throw new Error(`registry: no page for the Recipes page's block ${block}`);
+      // The Installation page's page, and beside it the Message Composer page's box and the block.
+      const pageEditor = sample("installation", "## Components", "app/page.tsx").replace("export default function Page", "function PageEditorPage");
+      const messageBox = `<Editor.Root extension={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
+      const app = (clientOnly) =>
+        `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { union } from "@editor-components/core";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = union(composer(), message());\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
+      for (const pm of PACKAGE_MANAGERS)
+        for (const template of (option("--template") ?? "vite,next").split(",")) {
+          const name = `${template}-${pm}`;
+          const dir = await initApp(name, template, pm);
+          const shadcn = (items) => run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
+          for (const docs of ["installation", "message-composer", "link-popover"]) await shadcn(addArgs(docs));
+          await shadcn(addArgs("recipes"));
+          write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), app(template === "next"));
+          const built = async () => {
+            await runScript(dir, pm, "build");
+            // Next.js's build type-checks only what its routes import.
+            if (template === "next") await run("npx", ["tsc", "--noEmit"], dir);
+            layered(dir);
+          };
+          await built();
+          if (template === "vite" && pm === "npm") {
+            await shadcn(all);
+            await built();
           }
-          console.log(`\n${name}: the Code Block page's packages`);
-          await cli(pm, [pm === "npm" ? "install" : "add", ...installArgs("code-block", '<TabPanel label="Headless">').map(localDep)], dir);
-          // Then every other item, so each one's imports type-check against what the rest installed.
-          console.log(`\n${name}: shadcn add every item`);
-          await shadcn(["add", ...all, "--yes", "--overwrite"]);
           const saved = json(join(dir, "package.json")).dependencies;
           // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
           for (const [dep, version] of [
@@ -465,18 +428,20 @@ try {
             [reactPm.name, reactPm.version],
           ])
             if (saved[dep] !== (pm === "npm" ? `^${version}` : version)) throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${version}`);
-          // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
-          console.log(`\n${name}: installing afresh, without the lockfile`);
-          for (const file of ["node_modules", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
-          install(name, dir, pm);
-          const views = copiesOf(join(dir, "node_modules"), "prosemirror-view");
-          if (views.size !== 1 || !views.has(view)) throw new Error(`${name}: prosemirror-view ${[...views].join(", ")}; react-prosemirror needs only ${view}`);
-          build(name, dir);
-          layered(dir);
+          if (template === "vite") {
+            // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
+            console.log(`\n${name}: installing afresh, without the lockfile`);
+            for (const file of ["node_modules", "dist", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
+            await install(dir, pm);
+            const views = copiesOf(join(dir, "node_modules"), "prosemirror-view");
+            if (views.size !== 1 || !views.has(view))
+              throw new Error(`${name}: prosemirror-view ${[...views].join(", ")}; react-prosemirror needs only ${view}`);
+            await runScript(dir, pm, "build");
+            layered(dir);
+          }
+          // Six apps' node_modules at once would fill the disk; each goes once it has built.
+          tidy(dir);
         }
-      } finally {
-        close();
-      }
     },
 
     // Recipes: each app recreation alone, in an app of its own
@@ -486,31 +451,21 @@ try {
         .map((item) => item.name);
       const unlisted = blocks.filter((block) => !(block in RECIPES)).concat(Object.keys(RECIPES).filter((block) => !blocks.includes(block)));
       if (unlisted.length) throw new Error(`recipes: RECIPES and the registry's blocks differ on ${unlisted.join(", ")}`);
-      const { port, tarball, close } = await serveRegistry();
-      try {
-        for (const [block, recipePage] of Object.entries(RECIPES)) {
-          const name = `recipe-${block}`;
-          // npm refuses an override of an optional peer nothing installs: the app holds what the block's
-          // packages reach, and only those are overridden.
-          const used = Object.fromEntries(Object.entries(tarball).filter(([pkg]) => ourPackages(itemPackages(block)).has(pkg)));
-          const dir = shadcnApp(name, { port, tarball, pm: "npm", page: recipePage, overrides: used, dependencies: used });
-          install(name, dir);
-          console.log(`\n${name}: shadcn add @editor/${block}`);
-          await shadcnIn(dir, ["add", `@editor/${block}`, "--yes"]);
-          build(name, dir);
-          layered(dir);
-          // Five apps' node_modules at once would fill the disk; each goes once it has built.
-          if (!keep) rmSync(dir, { recursive: true, force: true });
-        }
-      } finally {
-        close();
+      for (const [block, recipePage] of Object.entries(RECIPES)) {
+        const dir = shadcnApp(`recipe-${block}`, recipePage);
+        await install(dir);
+        await run(shadcnBin, ["add", `@editor/${block}`, "--yes"], dir);
+        await build(dir);
+        layered(dir);
+        tidy(dir);
       }
     },
   };
   if (only && !(only in checks)) throw new Error(`--only: no check ${only}; one of ${Object.keys(checks).join(", ")}`);
   for (const [name, check] of Object.entries(checks)) if (!only || only === name) await check();
-  console.log("\nThe documented quickstarts install, type-check and build.");
+  console.log(`\nThe documented quickstarts install from a registry of ${version}, type-check and build, with ${PACKAGE_MANAGERS.join(", ")}.`);
 } finally {
+  await server?.close();
   if (keep) console.log(`Left in ${work}`);
   else rmSync(work, { recursive: true, force: true });
 }

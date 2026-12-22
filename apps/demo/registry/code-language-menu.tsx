@@ -1,12 +1,12 @@
 "use client";
 
-import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { usePhrase, usePortalContainer } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { CodeLanguage } from "@editor-components/code-block";
 import { CodeBlock, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import type { ComponentProps } from "react";
-import { EditorIcons } from "@/components/ui/editor-icons";
-import { menuMotion, tokenPx } from "@/components/ui/editor-menu";
+import { EditorIcons } from "@/lib/editor-icons";
+import { menuMotion } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +27,9 @@ export function CodeHeaderLanguage({ className, ...props }: Omit<ComponentProps<
 /** Copy, an icon that turns to a check once copied, with a tooltip. */
 export function CodeHeaderCopy({ className, ...props }: Omit<ComponentProps<typeof CodeBlock.CopyButton>, "children">) {
   const { copied } = useCodeBlock();
+  const say = usePhrase();
   return (
-    <EditorTooltip label={copied ? "Copied" : "Copy code"}>
+    <EditorTooltip label={say(copied ? "Copied" : "Copy code")}>
       <CodeBlock.CopyButton data-slot="code-copy" className={cn(codeHeaderButton, className)} {...props}>
         {copied ? <EditorIcons.check aria-hidden className="size-4" /> : <EditorIcons.copy aria-hidden className="size-4" />}
       </CodeBlock.CopyButton>
@@ -39,9 +40,10 @@ export function CodeHeaderCopy({ className, ...props }: Omit<ComponentProps<type
 /** Wrap long lines, pressed while they do, with a tooltip; none in a read-only editor. */
 export function CodeHeaderWrap({ className, ...props }: Omit<ComponentProps<typeof CodeBlock.WrapButton>, "children">) {
   const { editable } = useCodeBlock();
+  const say = usePhrase();
   if (!editable) return null;
   return (
-    <EditorTooltip label="Wrap code">
+    <EditorTooltip label={say("Wrap code")}>
       <CodeBlock.WrapButton data-slot="code-wrap" className={cn(codeHeaderButton, className)} {...props}>
         <EditorIcons.wrap aria-hidden className="size-4" />
       </CodeBlock.WrapButton>
@@ -98,6 +100,10 @@ export function rememberCodeLanguage(language: string) {
  * you type. Needs `codeBlock.views()`. Styled as the other menus, by the --editor-menu-* tokens
  * (surface, rows, highlight, motion), and its own --editor-language-* ones: its width, height and
  * gap from the button, the search field, rows and check.
+ *
+ * It is Base UI's combobox rather than your shadcn/ui `combobox`: its field is in the popup, not
+ * the trigger, which shadcn/ui's `ComboboxContent` and `ComboboxInput` don't compose, and the popup
+ * portals into the editor's container, which `ComboboxContent` doesn't pass on.
  */
 export function CodeLanguageMenu({
   languages,
@@ -112,7 +118,7 @@ export function CodeLanguageMenu({
 }) {
   const menu = useCodeLanguageMenu({ languages, onPick });
   const container = usePortalContainer();
-  const view = useEditorView();
+  const say = usePhrase();
   const value = menu.languages.find((l) => l.id === menu.language) ?? null;
   return (
     <Combobox.Root
@@ -134,16 +140,18 @@ export function CodeLanguageMenu({
           anchor={menu.anchor}
           side="bottom"
           align="start"
-          sideOffset={() => tokenPx(view?.dom, "--editor-language-menu-offset", 4)}
+          // The gap is the popup's margin, --editor-language-menu-offset.
+          sideOffset={0}
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
           <Combobox.Popup
             data-slot="code-language-menu"
-            aria-label="Languages"
+            aria-label={say("Languages")}
             {...props}
             className={cn(
+              "data-[side=bottom]:mt-(--editor-language-menu-offset) data-[side=top]:mb-(--editor-language-menu-offset)",
               "flex max-h-[min(var(--available-height),var(--editor-language-menu-max-height,15rem))] w-[min(var(--editor-language-menu-width),var(--available-width))] flex-col overflow-hidden font-editor outline-none",
               "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
               menuMotion,
@@ -152,13 +160,13 @@ export function CodeLanguageMenu({
           >
             <Combobox.Input
               autoFocus
-              aria-label="Search languages"
-              placeholder="Search for a language…"
+              aria-label={say("Search languages")}
+              placeholder={say("Search for a language…")}
               data-slot="code-language-menu-search"
               className="m-[var(--editor-language-search-margin,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)_0)] h-(--editor-language-search-height) flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] outline-none placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:[box-shadow:var(--editor-language-search-focus-shadow)]"
             />
             <Combobox.Empty className="flex min-h-[var(--editor-language-item-height)] items-center px-[calc(var(--editor-menu-padding-inline)+var(--editor-language-item-padding-x))] text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden">
-              No languages
+              {say("No languages")}
             </Combobox.Empty>
             <Combobox.List className="flex min-h-0 flex-1 flex-col gap-(--editor-menu-item-spacing) overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:hidden">
               {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}

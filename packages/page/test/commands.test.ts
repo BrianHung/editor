@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { deleteBackward, deleteForward, undo, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { pageAttrs, pageTitle, setPageAttrs } from "../src";
+import { pageAttrs, pageTitle } from "../src";
 
 const extension = union(basicSetup(), pageAttrs(), pageTitle());
 const builders = tagged<"strong">(extension);
@@ -15,19 +15,19 @@ describe("setPageAttrs", () => {
     apply(
       extension,
       doc(title("Notes"), p("One")),
-      setPageAttrs({ fullWidth: true, font: "serif" }),
+      pageAttrs.set({ fullWidth: true, font: "serif" }),
       doc({ fullWidth: true, font: "serif" }, title("Notes"), p("One")),
     ));
 
-  test("fails when nothing would change", () => apply(extension, doc(title("Notes"), p("One")), setPageAttrs({ fullWidth: false }), null));
+  test("fails when nothing would change", () => apply(extension, doc(title("Notes"), p("One")), pageAttrs.set({ fullWidth: false }), null));
 
   test("fails, dry run and all, on a value the page can't take", () =>
-    apply(extension, doc(title("Notes"), p("One")), setPageAttrs({ fullWidth: true, coverPosition: 150 }), null));
+    apply(extension, doc(title("Notes"), p("One")), pageAttrs.set({ fullWidth: true, coverPosition: 150 }), null));
 
   test("fails in an editor without pageAttrs", () => {
     const plain = basicSetup();
     const { doc, p } = tagged(plain);
-    apply(plain, doc(p("One")), setPageAttrs({ fullWidth: true }), null);
+    apply(plain, doc(p("One")), pageAttrs.set({ fullWidth: true }), null);
   });
 });
 
