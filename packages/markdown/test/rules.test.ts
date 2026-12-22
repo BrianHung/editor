@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { createState, facetValue, nodeSpecs, union } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { codeBlock } from "@editor-components/code-block";
@@ -77,7 +78,7 @@ describe("rules through the facet", () => {
   test("one Markdown per configuration", () => {
     // one Markdown per configuration, and one of your own from the same rules writes alike
     const extension = basicSetup();
-    const state = createState(extension, { content: "<h2>Hi</h2><p>there</p>" });
+    const state = stateOf(extension, ({ doc, h2, p }) => doc(h2("Hi"), p("there")));
     const markdown = markdownOf(state);
     expect(markdownOf(state.apply(state.tr.insertText("!")))).toBe(markdown);
     // Another editor with the same schema and rules, and one built by hand, write the same.

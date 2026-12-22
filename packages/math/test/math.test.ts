@@ -3,7 +3,7 @@ import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { collabPeers, setup, tagged, type Tagged } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
@@ -14,7 +14,7 @@ import { codeBlock } from "@editor-components/code-block";
 const docs = tagged<"code">(union(basicSetup(), math()));
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged, edit: MathEditMode = "popover") =>
+const page = (content?: Parameters<typeof setup>[1], edit: MathEditMode = "popover") =>
   (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), math({ edit })), content));
 afterEach(() => current?.destroy());
 
@@ -215,12 +215,12 @@ test("exported equations paste as inline and block", () => {
 });
 
 describe("block equations only", () => {
-  const blocksOnly = (content?: string | Tagged) =>
+  const blocksOnly = (content?: Parameters<typeof setup>[1]) =>
     (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), math({ inline: false })), content));
 
   test("pasted inline math is TeX; displayed math a block", () => {
     // pasted inline math is its TeX in the line; displayed math is still a block equation
-    const { view, doc } = blocksOnly("<p></p>");
+    const { view, doc } = blocksOnly(({ doc, p }) => doc(p()));
     const annotation = (s: string) => `<semantics><mrow></mrow><annotation encoding="application/x-tex">${s}</annotation></semantics>`;
     const html = [
       `<p>Energy <span class="katex"><span class="katex-mathml"><math>${annotation("E=mc^2")}</math></span><span class="katex-html">E=mc2</span></span> ok, `,
@@ -234,7 +234,7 @@ describe("block equations only", () => {
 
   test("without the inline node, dollars stay text", () => {
     // there is no inline node: dollars in a line stay text, ⌘⌥E passes, and the block type is the only one
-    const { view, type, press, doc } = blocksOnly("<p></p>");
+    const { view, type, press, doc } = blocksOnly(({ doc, p }) => doc(p()));
     expect(view.state.schema.nodes.math_inline).toBeUndefined();
     type("a $x$ and $$y$$");
     expect(doc()).toBe('doc(paragraph("a $x$ and $$y$$"))');
@@ -247,7 +247,7 @@ describe("block equations only", () => {
   });
 
   test("block equations still open and close", () => {
-    const { view, type, press, run, doc } = blocksOnly("<p></p>");
+    const { view, type, press, run, doc } = blocksOnly(({ doc, p }) => doc(p()));
     type("$$");
     press("Enter");
     expect(math.editingOf(view.state)).toMatchObject({ pos: 0, block: true });

@@ -47,7 +47,7 @@ function controlled() {
 const pdf = () => new File(["%PDF"], "report.pdf", { type: "application/pdf" });
 const png = (name = "chart.png") => new File(["png"], name, { type: "image/png" });
 const kinds = (upload: MediaUpload) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
-const page = (upload: MediaUpload, content = "<p></p>", extra?: Extension) => {
+const page = (upload: MediaUpload, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
   const editor = setup(extra ? union(kinds(upload), extra) : kinds(upload), content);
   current = editor;
   return editor;
@@ -124,7 +124,7 @@ function twoEditors(upload: MediaUpload, room = presenceRoom()) {
 test("pasted files go in at once in order with progress", async () => {
   // pasted files go in at once, in order, as the block that takes each; each shows its file and progress, then takes its address
   const { upload, calls } = controlled();
-  const { view, doc, select } = page(upload, "<p>Above</p><p></p>");
+  const { view, doc, select } = page(upload, ({ doc, p }) => doc(p("Above"), p()));
   select(8);
   const clipboardData = { files: [png(), pdf(), new File(["mp4"], "clip.mp4", { type: "video/mp4" })], getData: () => "" };
   expect(view.someProp("handlePaste", (f) => f(view, { clipboardData } as unknown as ClipboardEvent, Slice.empty))).toBe(true);
@@ -147,7 +147,7 @@ test("pasted files go in at once in order with progress", async () => {
 test("an upload on an empty line takes the line's place", () => {
   // a file uploaded on an empty line with text below goes in place of the line, as insertMedia's block does
   const { upload } = controlled();
-  const { view, doc, select } = page(upload, "<p></p><p>Next</p>");
+  const { view, doc, select } = page(upload, ({ doc, p }) => doc(p(), p("Next")));
   select(1);
   void mediaBlock.upload(view, [png(), pdf()]);
   expect(doc()).toBe('doc(image, file, paragraph("Next"))');
@@ -388,7 +388,7 @@ test("upload presence spans before and briefly after", async () => {
   const ada = room.peer("ada");
   const { view, select } = page(
     upload,
-    "<p></p>",
+    ({ doc, p }) => doc(p()),
     uploadPresence.of({ ...ada, publish: (uploads) => (sent.push(view.state.doc.toString()), ada.publish(uploads)) }),
   );
   select(1);
@@ -598,7 +598,7 @@ test("a file pasted on a selected block goes after it", async () => {
   void mediaBlock.upload(view, [png()]);
   expect(doc()).toBe('doc(paragraph("x"), image, image, paragraph("y"))');
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/1.png");
-  const end = page(upload, "<p>text</p>");
+  const end = page(upload, ({ doc, p }) => doc(p("text")));
   end.select(5);
   void mediaBlock.upload(end.view, [png()]);
   expect(end.doc()).toBe('doc(paragraph("text"), image, paragraph)');

@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { blockIds } from "@editor-components/block-ids";
 import { createState, nodeSpecs, requestMeasure, undo, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
@@ -167,7 +168,7 @@ test("tableOfContents.scrollTo moves the cursor, marks the heading", () => {
 
 test("inserting replaces an empty line and keeps its color", () => {
   // inserting takes the empty line's place or goes after a selected block, leaves the cursor on the next line, and keeps its color through HTML
-  let state = createState(extension, { content: "<h1>Plan</h1><p></p>" });
+  let state = stateOf(extension, ({ doc, h1, p }) => doc(h1("Plan"), p()));
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 7)));
   tableOfContents.insert(state, (tr) => (state = state.apply(tr)));
   tableOfContents.setColor("blue", 6)(state, (tr) => (state = state.apply(tr)));

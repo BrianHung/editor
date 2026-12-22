@@ -1,5 +1,5 @@
-import { createState, type EditorMode, mode, modeOf, setMode, union } from "@editor-components/core";
-import { collabPeers, setup, tagged, type Tagged } from "@editor-components/test-utils";
+import { type EditorMode, mode, modeOf, setMode, union } from "@editor-components/core";
+import { collabPeers, setup, tagged, stateOf } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -23,7 +23,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (editorMode: EditorMode, content: string | Tagged) => (current = setup(union(basicSetup(), mode({ mode: editorMode })), content));
+const page = (editorMode: EditorMode, content: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), mode({ mode: editorMode })), content));
 
 describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
@@ -115,7 +115,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
 describe("the mode", () => {
   test("defaults to edit; setMode keeps plugin state", () => {
-    const state = createState(union(basicSetup(), mode()), { content: "<p>Hi</p>" });
+    const state = stateOf(union(basicSetup(), mode()), ({ doc, p }) => doc(p("Hi")));
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
     const viewing = inMode(typed, "view");

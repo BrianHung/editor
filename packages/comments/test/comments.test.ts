@@ -1,8 +1,8 @@
-import { Command, createState, mode, union } from "@editor-components/core";
+import { Command, mode, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { TextSelection } from "prosemirror-state";
 import { basicSetup } from "@editor-components/basic";
-import { collabPeers } from "@editor-components/test-utils";
+import { collabPeers, stateOf } from "@editor-components/test-utils";
 import { redo, undo } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -14,7 +14,7 @@ afterEach(() => view?.destroy());
 // "<p>hello world</p>": h is at 1, the space at 6, w at 7.
 function setup(onChange?: (comments: readonly CommentRange[]) => void) {
   const extension = union(basicSetup(), comments({ onChange }));
-  view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello world</p>" }), dispatchTransaction });
+  view = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("hello world"))), dispatchTransaction });
   return (command: ReturnType<typeof comments.add>) => command(view.state, view.dispatch);
 }
 

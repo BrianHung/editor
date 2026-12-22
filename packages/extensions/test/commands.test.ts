@@ -152,7 +152,7 @@ test("a pasted <mark> is color's highlight", () => {
 
 test("recent colors are per editor; ⌘⇧H applies the latest", () => {
   // recent colors are each editor's own, and ⌘⇧H's last-color command applies the latest
-  const [one, two] = [0, 1].map(() => createState(extension, { content: "<p>hi</p>" }));
+  const [one, two] = [0, 1].map(() => stateOf(extension, ({ doc, p }) => doc(p("hi"))));
   if (!one || !two) throw new Error("No states");
   let state = one;
   const run = (command: Command) => command(state, (tr) => (state = state.apply(tr)));

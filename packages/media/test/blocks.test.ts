@@ -1,7 +1,7 @@
 import { deleteBackward, enter, keymap, Prec, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
-import { setup, tagged, type Tagged } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -10,7 +10,7 @@ import { file, image, video, mediaBlock } from "../src";
 const docs = tagged(union(basicSetup(), image(), video(), file()));
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged) => (current = setup(union(basicSetup(), image(), video(), file()), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), image(), video(), file()), content));
 afterEach(() => current?.destroy());
 
 test("media round-trip HTML and drop unsafe sources", () => {

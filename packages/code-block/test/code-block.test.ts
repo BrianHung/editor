@@ -16,7 +16,7 @@ Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
-const page = (content?: string) => (current = setup(basicSetup(), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(basicSetup(), content));
 afterEach(() => current?.destroy());
 
 test("``` makes a code block at once, in the default language", () => {
@@ -63,7 +63,7 @@ test("leaveCodeOnTripleEnter leaves on a second blank line", () => {
 });
 
 /** Paragraphs and code blocks, with `options`. */
-const plain = (options?: Parameters<typeof codeBlock>[0], content?: string, ...ways: Extension[]) =>
+const plain = (options?: Parameters<typeof codeBlock>[0], content?: Parameters<typeof setup>[1], ...ways: Extension[]) =>
   (current = setup(union(doc(), paragraph(), codeBlock(options), ...ways), content));
 
 test("leaveCodeOnClosingFence leaves on a last-line fence", () => {
@@ -142,7 +142,7 @@ test("lineAfterFence adds an empty line after a final block", () => {
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
   // Not before a block that follows, and not without the option.
-  const middle = plain({ lineAfterFence: true }, "<p></p><p>x</p>");
+  const middle = plain({ lineAfterFence: true }, ({ doc, p }) => doc(p(), p("x")));
   middle.type("```");
   expect(middle.doc()).toBe('doc(code_block, paragraph("x"))');
   const off = plain({ fenceOn: "space" });

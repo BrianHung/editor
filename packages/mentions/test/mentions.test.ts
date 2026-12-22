@@ -27,7 +27,7 @@ const mentionSource: CompletionSource = (ctx) => {
     })),
   };
 };
-const page = (content?: string, backspace?: "delete" | "text") =>
+const page = (content?: Parameters<typeof setup>[1], backspace?: "delete" | "text") =>
   (current = setup(
     union(
       basicSetup(),

@@ -26,7 +26,7 @@ globalThis.ResizeObserver ??= class {
 const page = (): Extension => union(pageTitle(), basicSetup());
 
 /** An editor on `html` with "two" selected in its last paragraph. */
-function selectingTwo(extension: Extension, html: string) {
+function selectingTwo(extension: Extension, html: Parameters<typeof setup>[1]) {
   const editor = setup(extension, html);
   const { doc } = editor.view.state;
   let from = 0;
@@ -46,7 +46,7 @@ test("Ask AI's Replace keeps the surrounding paragraph", () => {
 });
 
 test("Ask AI leaves the selection when the reply is empty", () => {
-  const { view, doc, destroy } = selectingTwo(basicSetup(), "<p>one two three</p>");
+  const { view, doc, destroy } = selectingTwo(basicSetup(), ({ doc, p }) => doc(p("one two three")));
   insertMarkdown(view, "", "replace");
   insertMarkdown(view, "  \n", "below");
   expect(doc()).toBe('doc(paragraph("one two three"))');

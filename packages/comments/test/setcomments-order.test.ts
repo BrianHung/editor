@@ -1,5 +1,6 @@
+import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { type Command, createState, union } from "@editor-components/core";
+import { type Command, union } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
 import { undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
@@ -29,7 +30,7 @@ function failures(loading: boolean) {
   };
   const out: string[] = [];
   for (let round = 0; round < 400; round++) {
-    let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
+    let state = stateOf(extension, ({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij")));
     const textAt = () => {
       const at: number[] = [];
       state.doc.descendants((node, pos) => {

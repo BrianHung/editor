@@ -4,7 +4,7 @@ import { htmlOf, textOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { TextSelection } from "prosemirror-state";
@@ -204,7 +204,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content: string | Tagged = docs.doc(docs.p("Due"))) =>
+const page = (content: Parameters<typeof setup>[1] = docs.doc(docs.p("Due"))) =>
   (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), mentions(), dateMentions()), content));
 
 test("exported dates paste as date mentions with ranges", () => {

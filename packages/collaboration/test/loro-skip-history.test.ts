@@ -1,4 +1,5 @@
-import { createState, plugin, union, skipHistory } from "@editor-components/core";
+import { stateOf } from "@editor-components/test-utils";
+import { plugin, union, skipHistory } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -14,9 +15,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 function editor() {
   const doc: LoroDocType = new LoroDoc();
-  const state = createState(union(basicSetup(), loroSync({ doc }), plugin.of(LoroUndoPlugin({ doc }))), {
-    content: "<p>Keep</p><p>Move me</p><p>Tail</p>",
-  });
+  const state = stateOf(union(basicSetup(), loroSync({ doc }), plugin.of(LoroUndoPlugin({ doc }))), ({ doc, p }) => doc(p("Keep"), p("Move me"), p("Tail")));
   // The page as loaded: in the document before the editor binds to it.
   updateLoroToPmState(doc, new Map(), state);
   view = new EditorView(document.createElement("div"), { state, dispatchTransaction });

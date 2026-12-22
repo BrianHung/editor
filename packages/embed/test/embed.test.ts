@@ -11,7 +11,7 @@ import { image, video, mediaBlock } from "@editor-components/media";
 import { type BookmarkMetadata, embed, type EmbedOptions, type EmbedProvider, embedProvider } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
 
-import { setup, tagged, type Tagged } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 
 const b = tagged(union(basicSetup(), video(), embed()));
 
@@ -29,7 +29,8 @@ const player: EmbedProvider = {
 const VIDEO = "https://video.example/v/abc";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged, options?: EmbedOptions) => (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
+const page = (content?: Parameters<typeof setup>[1], options?: EmbedOptions) =>
+  (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
 afterEach(() => current?.destroy());
 
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */

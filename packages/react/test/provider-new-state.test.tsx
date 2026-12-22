@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { Compartment, createState, Facet, facetValue, union } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
@@ -26,7 +27,7 @@ let reset: () => void;
 
 /** An owner that starts afresh after a send, as a chat box does: a new state for an empty box. */
 function Owner() {
-  const [initial] = useState(() => createState(extension, { content: "<p>hi</p>" }));
+  const [initial] = useState(() => stateOf(extension, ({ doc, p }) => doc(p("hi"))));
   const [state, setState] = useState<EditorState>(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);

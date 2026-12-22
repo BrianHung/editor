@@ -7,7 +7,8 @@ import { type Collaborator, collaboratorsOf, collaborationCursors, setCollaborat
 import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
-const editor = (content: string, idleAfter?: number) => (current = setup(union(basicSetup(), collaborationCursors({ idleAfter })), content));
+const editor = (content: Parameters<typeof setup>[1], idleAfter?: number) =>
+  (current = setup(union(basicSetup(), collaborationCursors({ idleAfter })), content));
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   current?.destroy();
@@ -28,7 +29,7 @@ const carets = (dom: HTMLElement) =>
 
 test("each person gets a named caret and selection highlight", () => {
   // a caret with a name and color for each person, and their selection highlighted; the document is untouched
-  const { view, run } = editor("<p>Hello world</p>");
+  const { view, run } = editor(({ doc, p }) => doc(p("Hello world")));
   const before = view.state.doc;
   run(
     setCollaborators([
@@ -55,7 +56,7 @@ test("each person gets a named caret and selection highlight", () => {
 });
 
 test("cursors move with an edit made before them", () => {
-  const { view, run, select, type } = editor("<p>Hello world</p>");
+  const { view, run, select, type } = editor(({ doc, p }) => doc(p("Hello world")));
   run(setCollaborators([{ ...ada, anchor: 7, head: 12 }]));
 
   select(1);
@@ -67,7 +68,7 @@ test("cursors move with an edit made before them", () => {
 
 test("whole-document replacement moves cursors only where changed", () => {
   // a binding that replaces the whole document on a remote keystroke (y-prosemirror) moves cursors only where it changed
-  const { view, run } = editor("<p>Hello world</p><p>again</p>");
+  const { view, run } = editor(({ doc, p }) => doc(p("Hello world"), p("again")));
   run(
     setCollaborators([
       { ...ada, anchor: 7, head: 12 },
@@ -86,7 +87,7 @@ test("whole-document replacement moves cursors only where changed", () => {
 });
 
 test("a name hides when its person rests and shows when they move", () => {
-  const { view, run } = editor("<p>Hello world</p>", 1000);
+  const { view, run } = editor(({ doc, p }) => doc(p("Hello world")), 1000);
   run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
   expect(carets(view.dom)[0]!.idle).toBe(false);
 
@@ -106,7 +107,7 @@ test("a name hides when its person rests and shows when they move", () => {
 
 test("drawing a caret reads idleness without searching", () => {
   // drawing a caret only reads who is idle: the timers start where the plugin hears of a move, and marking searches nothing
-  const { view, run, type, select } = editor("<p>Hello world</p>", 1000);
+  const { view, run, type, select } = editor(({ doc, p }) => doc(p("Hello world")), 1000);
   run(setCollaborators([{ ...ada, anchor: 7, head: 7 }]));
   expect(vi.getTimerCount()).toBe(1);
   // Typing before the caret draws it again, as a new widget: no timer, no move.
@@ -134,7 +135,7 @@ test("two editors keep their own idle timers", () => {
 });
 
 test("past-end positions clamp; a leaving person takes their caret", () => {
-  const { view, run } = editor("<p>Hi</p>");
+  const { view, run } = editor(({ doc, p }) => doc(p("Hi")));
   run(
     setCollaborators([
       { ...ada, anchor: 1, head: 99 },
@@ -154,7 +155,7 @@ test("setCollaborators needs the extension", () => {
 
 test("a cursor moved by an edit doesn't show its name", () => {
   // an edit that moves a cursor along doesn't show the name: only a cursor its person moves does
-  const { view, run, select, type } = editor("<p>Hello world</p>", 1000);
+  const { view, run, select, type } = editor(({ doc, p }) => doc(p("Hello world")), 1000);
   run(setCollaborators([{ ...ada, anchor: 7, head: 7 }]));
   vi.advanceTimersByTime(1000);
   expect(carets(view.dom)[0]!.idle).toBe(true);

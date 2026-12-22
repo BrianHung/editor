@@ -1,8 +1,9 @@
+import { stateOf } from "@editor-components/test-utils";
 import { closeHistory, history, undoDepth } from "prosemirror-history";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { Command, createState, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union } from "../src";
+import { Command, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union } from "../src";
 import { dispatchTransaction } from "../src/binding";
 
 const nodes = nodeSpecs.of({
@@ -17,7 +18,7 @@ afterEach(() => view?.destroy());
 
 test("insertNode selects a block atom it inserts", () => {
   // insertNode selects a block atom it inserts (doc: 'selecting it when it is an atom')
-  const state = createState(nodes, { content: "<p>abc</p>" });
+  const state = stateOf(nodes, ({ doc, p }) => doc(p("abc")));
   // The cursor in the text: ab|c.
   let next = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3)));
   insertNode("horizontal_rule")(next, (tr) => {
@@ -28,7 +29,7 @@ test("insertNode selects a block atom it inserts", () => {
 });
 
 test("setContent replaces the document and its attributes", () => {
-  let state = createState(nodes, { content: "<p>a</p>" });
+  let state = stateOf(nodes, ({ doc, p }) => doc(p("a")));
   const json = { type: "doc", attrs: { theme: "dark" }, content: [{ type: "paragraph", content: [{ type: "text", text: "b" }] }] };
   setContent(json)(state, (tr) => {
     state = state.apply(tr);
@@ -40,9 +41,7 @@ test("setContent replaces the document and its attributes", () => {
 test("Mod- unbinding uses the platform's name for the key", () => {
   // a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)
   const lower = vi.fn<Command>(() => true);
-  const state = createState(union(nodes, keymap.of({ "Ctrl-b": lower }), Prec.high(keymap.of({ "Mod-b": null }))), {
-    content: "<p>a</p>",
-  });
+  const state = stateOf(union(nodes, keymap.of({ "Ctrl-b": lower }), Prec.high(keymap.of({ "Mod-b": null }))), ({ doc, p }) => doc(p("a")));
   view = new EditorView(document.createElement("div"), { state, dispatchTransaction });
   const event = new KeyboardEvent("keydown", { key: "b", ctrlKey: true, bubbles: true, cancelable: true });
   view.someProp("handleKeyDown", (f) => f(view as EditorView, event));
@@ -53,15 +52,15 @@ test("an unrecorded state is heard as a gap, never silence", () => {
   // listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence
   const heard = vi.fn();
   const ext = union(nodes, transactionListener.of(heard));
-  view = new EditorView(document.createElement("div"), { state: createState(ext, { content: "<p>a</p>" }), dispatchTransaction });
-  view.updateState(createState(ext, { content: "<p>replaced</p>" }));
+  view = new EditorView(document.createElement("div"), { state: stateOf(ext, ({ doc, p }) => doc(p("a"))), dispatchTransaction });
+  view.updateState(stateOf(ext, ({ doc, p }) => doc(p("replaced"))));
   expect(heard).toHaveBeenCalledTimes(1);
   expect(heard.mock.calls[0]?.[0].gap).toBe(true);
 });
 
 test("sequence keeps a command's closeHistory", () => {
   const ext = union(nodes, plugin.of(history()));
-  let state = createState(ext, { content: "<p>a</p>" });
+  let state = stateOf(ext, ({ doc, p }) => doc(p("a")));
   const type =
     (text: string): Command =>
     (s, d) => (d?.(s.tr.insertText(text, s.selection.from)), true);
@@ -86,7 +85,7 @@ test("sequence keeps edits in history beside skipped steps", () => {
   const type: Command = (s, d) => (d?.(s.tr.insertText("x", 1)), true);
   const typeOutOfHistory: Command = (s, d) => (d?.(s.tr.insertText("x", 1).setMeta("addToHistory", false)), true);
   const depthAfter = (command: Command) => {
-    let state = createState(ext, { content: "<p>a</p>" });
+    let state = stateOf(ext, ({ doc, p }) => doc(p("a")));
     command(state, (tr) => (state = state.apply(tr)));
     return undoDepth(state);
   };

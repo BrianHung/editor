@@ -1,7 +1,7 @@
+import { stateOf } from "@editor-components/test-utils";
 import {
   Command,
   Compartment,
-  createState,
   dispatchFilter,
   type EditorMode,
   Effect,
@@ -344,7 +344,7 @@ test("useCompartment swaps and restores a compartment", async () => {
 });
 
 function Owned({ show, value }: { show: boolean; value: string }) {
-  const [initial] = useState(() => createState(union(extension, mode.of(label.of("tree"))), { content: "<p>hi</p>" }));
+  const [initial] = useState(() => stateOf(union(extension, mode.of(label.of("tree"))), ({ doc, p }) => doc(p("hi"))));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);

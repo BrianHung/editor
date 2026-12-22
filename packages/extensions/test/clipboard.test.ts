@@ -110,7 +110,7 @@ const extension = union(
   table(),
   image,
 );
-const editor = (content = "<p></p>") => (current = setup(extension, content));
+const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup(extension, content));
 
 /** Paste clipboard data, as a paste event carries it. */
 function paste(view: ReturnType<typeof setup>["view"], data: Record<string, string | undefined>) {

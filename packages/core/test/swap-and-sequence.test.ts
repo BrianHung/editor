@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { history, undoDepth } from "prosemirror-history";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
@@ -58,7 +59,7 @@ describe("sequence", () => {
         },
       }),
     );
-    const state = createState(union(nodes, normalizer, plugin.of(history())), { content: "<p>a</p>" });
+    const state = stateOf(union(nodes, normalizer, plugin.of(history())), ({ doc, p }) => doc(p("a")));
     const type: Parameters<typeof Command.sequence>[0] = (s, dispatch) => {
       dispatch?.(s.tr.insertText("b", 2));
       return true;

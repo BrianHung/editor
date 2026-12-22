@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { history, undo } from "prosemirror-history";
@@ -55,7 +56,7 @@ describe("adding an extension to a running editor", () => {
   test("is state.reconfigure; history and selection survive", () => {
     // is state.reconfigure with the union's plugins; the undo history and selection survive
     const extension = base();
-    const view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello</p>" }) });
+    const view = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("hello"))) });
     view.dispatch(view.state.tr.insertText("!", 6));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     const seen: string[] = [];
@@ -75,7 +76,7 @@ describe("adding an extension to a running editor", () => {
 describe("helpers: sequence, isActive, content in and out", () => {
   const make = () => {
     const view = new EditorView(document.createElement("div"), {
-      state: createState(union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())), { content: "<p>hello world</p>" }),
+      state: stateOf(union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())), ({ doc, p }) => doc(p("hello world"))),
     });
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
     return view;
@@ -95,7 +96,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("sequence makes every step in a mode that judges edits", () => {
     // in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches
-    const state = createState(union(nodeSpecs.of(nodes), markSpecs.of(marks), mode({ mode: "suggest" })), { content: "<p>ab</p>" });
+    const state = stateOf(union(nodeSpecs.of(nodes), markSpecs.of(marks), mode({ mode: "suggest" })), ({ doc, p }) => doc(p("ab")));
     const type =
       (text: string): Command =>
       (state, dispatch) => (dispatch?.(state.tr.insertText(text, 2)), true);
@@ -145,15 +146,13 @@ describe("helpers: sequence, isActive, content in and out", () => {
     const ping = Effect.define<string>({ name: "ping" });
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
-      state: createState(
+      state: stateOf(
         union(
           nodeSpecs.of(nodes),
           markSpecs.of(marks),
           onEffect(ping, (value) => pinged.at(-1)?.push(value)),
         ),
-        {
-          content: "<p>hello world</p>",
-        },
+        ({ doc, p }) => doc(p("hello world")),
       ),
       dispatchTransaction,
     });

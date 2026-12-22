@@ -16,7 +16,7 @@ const replacing = union(basicSetup(), blockSelection({ marquee: false, typingRep
 const { doc, p, ul, li } = tagged(extension);
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content: string | Tagged, ext = extension) => (current = setup(ext, content));
+const page = (content: Parameters<typeof setup>[1], ext = extension) => (current = setup(ext, content));
 /** The blocks from the one at `<a>` to the one at `<b>`. */
 const blocksTagged = (doc: Tagged) => BlockSelection.create(doc, doc.tag.a ?? 0, doc.tag.b);
 afterEach(() => {
@@ -70,7 +70,7 @@ test("a second Escape clears the selected blocks", () => {
 
 test("BlockSelection.create round-trips JSON and maps", () => {
   // an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it
-  const { view } = page("<p>one</p><p>two</p><p>three</p>");
+  const { view } = page(({ doc, p }) => doc(p("one"), p("two"), p("three")));
   const { doc } = view.state;
   // Up from "three" (at 10) to "two" (at 5): the anchor after "three", the head before "two".
   const selection = BlockSelection.create(doc, 10, 5);
@@ -94,7 +94,7 @@ test("BlockSelection.create round-trips JSON and maps", () => {
 });
 
 test("BlockSelection refuses positions that don't bound blocks", () => {
-  const { doc } = page("<p>one</p><p>two</p>").view.state;
+  const { doc } = page(({ doc, p }) => doc(p("one"), p("two"))).view.state;
   expect(() => BlockSelection.create(doc, 2)).toThrow(RangeError);
   expect(() => Selection.fromJSON(doc, { type: "block", anchor: 0, head: 0 })).toThrow(RangeError);
   expect(() => Selection.fromJSON(doc, { type: "block", anchor: "0" })).toThrow(RangeError);
@@ -103,7 +103,7 @@ test("BlockSelection refuses positions that don't bound blocks", () => {
 test("BlockSelection.between selects the blocks at positions", () => {
   // BlockSelection.between takes positions anywhere and selects the blocks they are in, keeping the direction
   // one: 0–5, the list: 5–22 (its items 6–13 and 13–21), three: 22–29.
-  const { doc } = page("<p>one</p><ul><li><p>two</p></li><li><p>four</p></li></ul><p>three</p>").view.state;
+  const { doc } = page(({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("four"))), p("three"))).view.state;
   const between = (anchor: number, head: number) => {
     const sel = BlockSelection.between(doc.resolve(anchor), doc.resolve(head));
     return sel && [sel.anchor, sel.head, texts(sel)];

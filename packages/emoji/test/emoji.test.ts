@@ -18,7 +18,7 @@ beforeEach(() => {
   store = emojiStore();
 });
 afterEach(() => current?.destroy());
-const editor = (content?: string) => (current = setup(union(basicSetup(), emojiCompletions({ limit: 3 }), emoji({ store })), content));
+const editor = (content?: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), emojiCompletions({ limit: 3 }), emoji({ store })), content));
 
 /** What `findEmoji` finds now: a store whose search engine answers at once. */
 const searchEmoji = (s: typeof store, query: string, options: Parameters<typeof findEmoji>[2] = {}) => {
@@ -185,14 +185,14 @@ test(":smile: converts on its colon; Backspace reverts it", async () => {
 
 test(":smile: converts after a hard break", () => {
   // :smile: becomes 😄 at the start of a line after a hard break, as at a block's start
-  const { type, doc, select, view } = editor("<p>hi<br></p>");
+  const { type, doc, select, view } = editor(({ br, doc, p }) => doc(p("hi", br())));
   select(view.state.doc.content.size - 1);
   type(":smile:");
   expect(doc()).toBe('doc(paragraph("hi", hard_break, "😄"))');
 });
 
 test("unknown shortcodes, times and code stay as text", () => {
-  const { type, doc, select } = editor("<p><code>x</code></p>");
+  const { type, doc, select } = editor(({ code, doc, p }) => doc(p(code("x"))));
   select(2);
   type(" :nope: at 10:30:00");
   expect(doc()).toBe('doc(paragraph(code("x :nope: at 10:30:00")))');

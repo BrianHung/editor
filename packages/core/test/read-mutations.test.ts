@@ -1,14 +1,15 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { createState, nodeSpecs } from "../src";
+import { nodeSpecs } from "../src";
 import { readMutations } from "../src/binding";
 
 const extension = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
 /** A view whose own observer is off, as one whose DOM a binding draws, and an edit to its text it didn't see. */
 function edited() {
-  const view = new EditorView(document.body.appendChild(document.createElement("div")), { state: createState(extension, { content: "<p>hello</p>" }) });
+  const view = new EditorView(document.body.appendChild(document.createElement("div")), { state: stateOf(extension, ({ doc, p }) => doc(p("hello"))) });
   const dispatched: unknown[] = [];
   view.setProps({ dispatchTransaction: (tr) => void dispatched.push(tr) });
   const observer = new MutationObserver(() => {});

@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
@@ -14,7 +15,7 @@ const extension = union(basicSetup(), pageAttrs());
 
 test("full width is an undoable doc attribute", () => {
   // full width is the doc's attribute: set in one undoable step, kept in JSON, and written on the editor's element
-  let state: EditorState = createState(extension, { content: "<p>One</p>" });
+  let state: EditorState = stateOf(extension, ({ doc, p }) => doc(p("One")));
   expect(pageAttrsOf(state)).toEqual(DEFAULT_PAGE_ATTRS);
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   expect(view.dom.hasAttribute("data-page")).toBe(true);
@@ -33,14 +34,14 @@ test("full width is an undoable doc attribute", () => {
   view.destroy();
 
   // Without pageAttrs the command fails and the settings are the defaults.
-  const plain = createState(basicSetup(), { content: "<p>One</p>" });
+  const plain = stateOf(basicSetup(), ({ doc, p }) => doc(p("One")));
   expect(pageAttrs.set({ fullWidth: true })(plain)).toBe(false);
   expect(pageAttrsOf(plain)).toEqual(DEFAULT_PAGE_ATTRS);
 });
 
 test("cover, icon, typeface and size change in one step", () => {
   // cover, icon, typeface and small text change together in one step, and the element says how the text is set
-  let state: EditorState = createState(extension, { content: "<p>One</p>" });
+  let state: EditorState = stateOf(extension, ({ doc, p }) => doc(p("One")));
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   pageAttrs.set({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true })(view.state, view.dispatch);
   expect(pageAttrsOf(state)).toMatchObject({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true });

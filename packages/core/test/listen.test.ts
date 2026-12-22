@@ -1,3 +1,4 @@
+import { stateOf } from "@editor-components/test-utils";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -5,7 +6,6 @@ import {
   announce,
   Compartment,
   correction,
-  createState,
   Effect,
   type Extension,
   nodeSpecs,
@@ -31,7 +31,7 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 function mount(...extensions: Extension[]) {
-  view = new EditorView(document.createElement("div"), { state: createState(union(nodes, ...extensions), { content: "<p>hello</p>" }), dispatchTransaction });
+  view = new EditorView(document.createElement("div"), { state: stateOf(union(nodes, ...extensions), ({ doc, p }) => doc(p("hello"))), dispatchTransaction });
   return view;
 }
 
@@ -224,7 +224,7 @@ test("a controller listens to every view through its extension", () => {
 test("without a view a state keeps no history of states", async () => {
   // without a view, a state holds neither the states before it nor their transactions
   // A server or an agent: states made one after another, none of them shown.
-  let state = createState(nodes, { content: "<p>hello</p>" });
+  let state = stateOf(nodes, ({ doc, p }) => doc(p("hello")));
   const first = new WeakRef(state);
   const firstTr = new WeakRef(state.tr.insertText("!"));
   state = state.apply(firstTr.deref() ?? state.tr);

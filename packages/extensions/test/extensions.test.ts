@@ -4,7 +4,7 @@ import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { type Builder, collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { baseKeymap } from "../src/base-keymap";
 import { blockKeys } from "../src/block-keys";
 import { blockquote } from "../src/blockquote";
@@ -24,7 +24,7 @@ import { typography } from "../src/typography";
 import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged) => (current = setup(basicSetup(), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(basicSetup(), content));
 const { doc: d, p, ul, li } = tagged(basicSetup());
 afterEach(() => current?.destroy());
 
@@ -91,7 +91,7 @@ describe("Markdown as you type", () => {
   });
 
   test("**…** over a line break or an existing mark keeps both", () => {
-    const { view, type, doc } = page("<p>**a<br>b <em>c</em>*</p>");
+    const { view, type, doc } = page(({ br, doc, em, p }) => doc(p("**a", br(), "b ", em("c"), "*")));
     view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
     type("*");
     expect(doc()).toBe('doc(paragraph(strong("a"), strong(hard_break), strong("b "), strong(em("c"))))');
@@ -252,7 +252,7 @@ describe("keys", () => {
   });
 
   test("Backspace at a heading's start joins at once", () => {
-    const { press, doc, select } = page("<p>above</p><h2>Title</h2>");
+    const { press, doc, select } = page(({ doc, h2, p }) => doc(p("above"), h2("Title")));
     select(8);
     press("Backspace");
     expect(doc()).toBe('doc(paragraph("aboveTitle"))');
@@ -411,14 +411,14 @@ describe("links", () => {
     expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://www.example.com/a");
     press("Backspace");
     expect(doc()).toBe('doc(paragraph("see www.example.com/a. "))');
-    const code = page("<p><code>x</code></p>");
+    const code = page(({ code, doc, p }) => doc(p(code("x"))));
     code.select(2);
     code.type(" https://e.com ");
     expect(code.doc()).toBe('doc(paragraph(code("x https://e.com ")))');
   });
 
   test("a URL pasted over text links it, not in code", () => {
-    const { view, run, select, doc } = page("<p>abc <code>def</code></p>");
+    const { view, run, select, doc } = page(({ code, doc, p }) => doc(p("abc ", code("def"))));
     const paste = () => {
       const event = new Event("paste") as ClipboardEvent;
       Object.defineProperty(event, "clipboardData", { value: { getData: () => "https://example.com" } });
@@ -524,7 +524,7 @@ describe("hardening", () => {
 
   test("a toggle heading takes its section; Backspace releases", () => {
     // a heading turned into a toggle heading takes its section in; Backspace at its start lets it out
-    const { run, select, press, doc } = page("<h2>A</h2><p>a</p><h3>B</h3><h2>C</h2>");
+    const { run, select, press, doc } = page(({ doc, h2, h3, p }) => doc(h2("A"), p("a"), h3("B"), h2("C")));
     select(1);
     expect(run(collapsibleHeading.set({ level: 2 }))).toBe(true);
     expect(doc()).toBe('doc(toggle_heading(heading("A"), paragraph("a"), heading("B")), heading("C"))');
@@ -583,14 +583,14 @@ describe("lists and quotes", () => {
   });
 
   test("the numbered-list command turns a bulleted list into one", () => {
-    const { run, select, doc } = page("<ul><li><p>a</p></li></ul>");
+    const { run, select, doc } = page(({ doc, li, p, ul }) => doc(ul(li(p("a")))));
     select(3);
     expect(run(list.toggleOrdered)).toBe(true);
     expect(doc()).toBe('doc(ordered_list(list_item(paragraph("a"))))');
   });
 
   test("toggling a quote off around a list removes the quote", () => {
-    const { run, select, doc } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
+    const { run, select, doc } = page(({ doc, li, p, quote, ul }) => doc(quote(ul(li(p("a"))))));
     select(4);
     run(blockquote.toggle);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))))');
@@ -712,7 +712,7 @@ describe("keys at a block's start", () => {
 
   test("Shift+Enter or ⌘Enter on a selected divider does nothing", () => {
     // Shift+Enter or ⌘Enter over a selected divider does nothing, as other stray keys don't
-    const { view, press, doc } = page("<p>a</p><hr><p>b</p>");
+    const { view, press, doc } = page(({ doc, hr, p }) => doc(p("a"), hr(), p("b")));
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
     expect(press("Shift-Enter")).toBe(false);
     expect(press("Mod-Enter")).toBe(false);
@@ -768,7 +768,7 @@ describe("keys at a block's start", () => {
   });
 
   test("`---` before text on a line stays text", () => {
-    const { select, type, doc } = page("<p>xyz</p>");
+    const { select, type, doc } = page(({ doc, p }) => doc(p("xyz")));
     select(1);
     type("---");
     expect(doc()).toBe('doc(paragraph("---xyz"))');

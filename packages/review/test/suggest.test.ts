@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 let id = 0;
-const suggesting = (content: string) =>
+const suggesting = (content: Parameters<typeof setup>[1]) =>
   (current = setup(union(basicSetup(), suggestions({ generateId: () => `s${++id}` }), mode({ mode: "suggest" })), content));
 const kinds = (state: Parameters<typeof review.changesOf>[0]) => review.changesOf(state).map((s) => s.kind);
 
@@ -50,7 +50,7 @@ function paste(view: EditorView, html: string, text = "") {
 
 test("typing inserts and Backspace deletes, marked", () => {
   // typing is an insertion and Backspace a deletion: the text stays, marked, until accepted or rejected
-  const { view, type, press, select } = suggesting("<p>Hello world</p>");
+  const { view, type, press, select } = suggesting(({ doc, p }) => doc(p("Hello world")));
   select(6);
   type(" there");
   expect(view.state.doc.textContent).toBe("Hello there world");
@@ -89,7 +89,7 @@ test("a suggestion's kind names what it does", () => {
 });
 
 test("Enter and Tab are suggested too, not made", () => {
-  const { view, press, select } = suggesting("<ul><li><p>One</p></li><li><p>Two</p></li></ul>");
+  const { view, press, select } = suggesting(({ doc, li, p, ul }) => doc(ul(li(p("One")), li(p("Two")))));
   const before = view.state.doc.textContent;
   select(4);
   press("Enter");
@@ -103,7 +103,7 @@ test("Enter and Tab are suggested too, not made", () => {
 
 test("accepting and rejecting give the made or unmade document", () => {
   // an editor accepts one and rejects another; the document is then as if each was made or never was
-  const { view, type, select, run } = suggesting("<p>Hello world</p>");
+  const { view, type, select, run } = suggesting(({ doc, p }) => doc(p("Hello world")));
   select(6);
   type(" there");
   view.dispatch(view.state.tr.delete(17, 18));
@@ -117,7 +117,7 @@ test("accepting and rejecting give the made or unmade document", () => {
 });
 
 test("accept all and reject all", () => {
-  const { view, type, select, run } = suggesting("<p>Hello</p>");
+  const { view, type, select, run } = suggesting(({ doc, p }) => doc(p("Hello")));
   select(6);
   type("!");
   setMode("edit")(view.state, view.dispatch);
@@ -134,7 +134,7 @@ test("accept all and reject all", () => {
 
 test("settling one suggestion leaves the others", () => {
   // accepting or rejecting one suggestion settles that one alone, of any kind: a Turn into, a level, typed text
-  const { view, run } = suggesting("<p>one</p><p>two</p><p>three</p>");
+  const { view, run } = suggesting(({ doc, p }) => doc(p("one"), p("two"), p("three")));
   const { heading } = view.state.schema.nodes;
   view.dispatch(view.state.tr.setBlockType(6, 9, heading!, { level: 1 }));
   view.dispatch(view.state.tr.insertText("X", 2));
@@ -259,7 +259,7 @@ test("random suggestions settled one by one converge", () => {
 });
 
 test("suggest mode refuses accepts; undo removes suggestions", () => {
-  const { view, type, select, run } = suggesting("<p>Hello</p>");
+  const { view, type, select, run } = suggesting(({ doc, p }) => doc(p("Hello")));
   select(6);
   type("!");
   expect(run(review.acceptAll)).toBe(false);
@@ -296,7 +296,7 @@ test("suggestions and peer edits reach each other as made", () => {
 });
 
 test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
-  const { view } = suggesting("<p>Hello world</p>");
+  const { view } = suggesting(({ doc, p }) => doc(p("Hello world")));
   view.dispatch(mode.bookkeeping(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
   expect(review.changesOf(view.state)).toEqual([]);
@@ -304,7 +304,7 @@ test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
 
 test("allowDocChange edits are still suggestions", () => {
   // an edit only let past the mode (allowDocChange) is still recorded as a suggestion
-  const { view } = suggesting("<p>Hello world</p>");
+  const { view } = suggesting(({ doc, p }) => doc(p("Hello world")));
   view.dispatch(mode.allowDocChange(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
   expect(review.changesOf(view.state)).toHaveLength(1);
@@ -541,7 +541,7 @@ test("Turn into any type suggests, rejects and accepts", () => {
 
 test("an edit inside a struck block is refused", () => {
   // an edit inside a block struck out is refused, the block selected to show why; accepting and rejecting are as before it
-  const { view, type, select, run } = suggesting("<p>hello world</p><p>next</p>");
+  const { view, type, select, run } = suggesting(({ doc, p }) => doc(p("hello world"), p("next")));
   select(6);
   paste(view, "<p>one</p><p>two</p>");
   const struck = view.state.doc.firstChild!;
@@ -565,7 +565,7 @@ test("an edit inside a struck block is refused", () => {
 });
 
 test("a mark over pasted blocks is recorded once in each", () => {
-  const { view, select, press, run } = suggesting("<p>one</p><p>two</p>");
+  const { view, select, press, run } = suggesting(({ doc, p }) => doc(p("one"), p("two")));
   select(9);
   paste(view, Array.from({ length: 8 }, (_, i) => `<p>line ${i}</p>`).join(""));
   const pasted = view.state.doc;
@@ -586,7 +586,7 @@ test("a mark over pasted blocks is recorded once in each", () => {
 
 test("a paragraph after a struck one can't become a heading", () => {
   // a list item's paragraph after a struck one can't be turned into a heading, as the item, settled, couldn't start with one
-  const { view, select } = suggesting("<ul><li><p>gone</p></li></ul>");
+  const { view, select } = suggesting(({ doc, li, p, ul }) => doc(ul(li(p("gone")))));
   const { schema } = view.state;
   const [deleted, inserted] = [schema.marks.deletion!.create({ id: "a" }), schema.marks.insertion!.create({ id: "a" })];
   const item = schema.nodes.list_item!.create(null, [
@@ -602,7 +602,7 @@ test("a paragraph after a struck one can't become a heading", () => {
 
 test("a paste over a split line takes both halves", () => {
   // a paste over the second half of a line Return parted, with a block suggested between the halves, takes both halves along
-  const { view, select, run } = suggesting("<p>x</p>");
+  const { view, select, run } = suggesting(({ doc, p }) => doc(p("x")));
   const { schema } = view.state;
   const inserted = (id: string) => [schema.marks.insertion!.create({ id })];
   const paragraph = (...content: Node[]) => schema.nodes.paragraph!.create(null, content);
@@ -632,7 +632,7 @@ test("an edit reaching into a struck block is refused", () => {
   ];
   for (const [name, edit] of edits) {
     current?.destroy();
-    const editor = suggesting("<p>one</p><p>two</p><p>three</p>");
+    const editor = suggesting(({ doc, p }) => doc(p("one"), p("two"), p("three")));
     const { view, select, run } = editor;
     select(7);
     paste(view, "<p>X</p><p>Y</p>");
@@ -673,7 +673,7 @@ test("a range edit over a struck block keeps the block", () => {
     const expected = made.view.state.doc.toString();
     made.destroy();
     current?.destroy();
-    const editor = suggesting("<p>one</p><p>two</p><p>three</p>");
+    const editor = suggesting(({ doc, p }) => doc(p("one"), p("two"), p("three")));
     const { view, run } = editor;
     view.dispatch(view.state.tr.delete(5, 10));
     const struck = view.state;
@@ -729,7 +729,7 @@ test("joins into code leave struck text out", () => {
 
 test("an edit inside a list with a suggested type settles", () => {
   // an edit beside a list whose type change is suggested, inside it, records without throwing and settles exactly
-  const { view, select, type, press, run } = suggesting("<hr><ul><li><p>alpha</p></li><li><p>alpha one gamma</p></li></ul>");
+  const { view, select, type, press, run } = suggesting(({ doc, hr, li, p, ul }) => doc(hr(), ul(li(p("alpha")), li(p("alpha one gamma")))));
   const before = view.state.doc;
   select(13);
   type("> ");

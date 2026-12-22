@@ -1,6 +1,6 @@
 import { type Command, redo, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { collabPeers, type Peer, setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { collabPeers, type Peer, setup, tagged } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { codeBlock } from "../src";
@@ -9,7 +9,7 @@ const b = tagged(basicSetup());
 
 const extension = basicSetup();
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string | Tagged) => (current = setup(extension, content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(extension, content));
 afterEach(() => current?.destroy());
 
 test("adding and removing a caption undo and redo", () => {
