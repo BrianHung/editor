@@ -56,15 +56,21 @@ export interface PastedInlineParser<Source extends PasteSource> {
 type BlockParsers = { [Source in PasteSource]: PastedBlockParser<Source> };
 type InlineParsers = { [Source in PasteSource]: PastedInlineParser<Source> };
 
+// The facets' types, named, so their declarations read `PasteSource` where an app's sources are
+// merged in, not the sources this package's own build saw.
+export interface PastedBlockParsers extends Facet<BlockParsers[PasteSource], readonly BlockParsers[PasteSource][]> {}
+export interface PastedInlineParsers extends Facet<InlineParsers[PasteSource], readonly InlineParsers[PasteSource][]> {}
+export interface PasteSourceReaders extends Facet<PasteSourceReader<PasteSource>, readonly PasteSourceReader<PasteSource>[]> {}
+
 /**
  * How blocks copied from another editor are pasted, by source and kind, highest priority first. Each
  * package parses the kinds its nodes stand for; a kind none parses is its words as a paragraph, then
  * the blocks under it.
  */
-export const pastedBlockParsers: Facet<BlockParsers[PasteSource]> = Facet.define({ name: "pastedBlockParsers" });
+export const pastedBlockParsers: PastedBlockParsers = Facet.define({ name: "pastedBlockParsers" });
 
 /** How another editor's inline placeholders are pasted; one none parses is written as text: an equation's TeX, a date's day. */
-export const pastedInlineParsers: Facet<InlineParsers[PasteSource]> = Facet.define({ name: "pastedInlineParsers" });
+export const pastedInlineParsers: PastedInlineParsers = Facet.define({ name: "pastedInlineParsers" });
 
 /** The parsers of one source, highest priority first, which its reader writes each block through. */
 export interface PasteSourceParsers<Source extends PasteSource> {
@@ -90,7 +96,7 @@ export interface PasteSourceReader<Source extends PasteSource> {
 }
 
 /** The sources a paste is read from before its HTML, highest priority first; the first whose data is on the clipboard and reads wins. */
-export const pasteSourceReaders: Facet<PasteSourceReader<PasteSource>> = Facet.define({ name: "pasteSourceReaders" });
+export const pasteSourceReaders: PasteSourceReaders = Facet.define({ name: "pasteSourceReaders" });
 
 /** The parsers `state` has for `source`, highest priority first. */
 export const parsersOf = <Source extends PasteSource>(state: EditorState, source: Source): PasteSourceParsers<Source> => ({

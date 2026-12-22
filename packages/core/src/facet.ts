@@ -120,6 +120,11 @@ let facetCount = 0;
 
 /** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facetValue`. */
 export class Facet<I, O = readonly I[]> {
+  /**
+   * The type of the facet's value, never set: its declaration keeps `O` in the published types, so a
+   * type that extends a facet still gives `facetValue` its value's type.
+   */
+  declare readonly valueType?: O;
   private fallback: { value: O } | undefined;
   private enabled: Extension | undefined;
 

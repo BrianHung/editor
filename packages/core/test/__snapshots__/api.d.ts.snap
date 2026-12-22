@@ -29,6 +29,7 @@ interface FacetConfig<I, O> {
     static?: boolean | undefined;
 }
 declare class Facet<I, O = readonly I[]> {
+    readonly valueType?: O;
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
@@ -357,6 +358,7 @@ interface FacetConfig<I, O> {
     static?: boolean | undefined;
 }
 declare class Facet<I, O = readonly I[]> {
+    readonly valueType?: O;
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
@@ -427,6 +429,7 @@ interface FacetConfig<I, O> {
     static?: boolean | undefined;
 }
 declare class Facet<I, O = readonly I[]> {
+    readonly valueType?: O;
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
