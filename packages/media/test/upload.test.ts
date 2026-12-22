@@ -95,7 +95,7 @@ function presenceRoom() {
 /** Peers Ada and Ben, each with an editor on their state, as a binding keeps them, and presence between them. */
 function twoEditors(upload: MediaUpload, room = presenceRoom()) {
   const extension = (name: string) => union(kinds(upload), uploadPresence.of(room.peer(name)));
-  const { peers, sync } = collabPeers("<p></p>", { ada: extension("ada"), ben: extension("ben") });
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p()), { ada: extension("ada"), ben: extension("ben") });
   const views = (peers as [Peer, Peer]).map((peer) => {
     const view: EditorView = new EditorView(document.createElement("div"), {
       state: peer.state,

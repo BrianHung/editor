@@ -346,7 +346,7 @@ describe("date mentions", () => {
   test("the picker follows its mention through a replace", () => {
     // the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does
     const extension = union(basicSetup(), mentions(), dateMentions());
-    const { peers, sync } = collabPeers("<p>Due</p><p>Later</p>", { ada: extension, bob: extension }, { wholeDocument: true });
+    const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Due"), p("Later")), { ada: extension, bob: extension }, { wholeDocument: true });
     const [ada, bob] = peers;
     if (!ada || !bob) throw new Error("No peers.");
     const run = (command: Command) => command(ada.state, (tr) => ada.edit(() => tr));

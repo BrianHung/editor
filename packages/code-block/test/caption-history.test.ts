@@ -53,7 +53,7 @@ test("peer typing meets caption add, undo, redo and removal", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<pre><code>abc</code></pre>", { a: extension, b: extension });
+  } = collabPeers(({ doc, pre }) => doc(pre("abc")), { a: extension, b: extension });
   const same = () => expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
   /** B types `ch` after the code's "a", wherever the code is now. */
   const typeInCode = (ch: string) =>

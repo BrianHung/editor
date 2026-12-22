@@ -275,7 +275,7 @@ test("suggest mode refuses accepts; undo removes suggestions", () => {
 test("suggestions and peer edits reach each other as made", () => {
   // a suggestion reaches the other peer as it is, and another peer's edit reaches the suggester as made
   const extension = (editorMode: "edit" | "suggest") => union(basicSetup(), suggestions(), mode({ mode: editorMode }));
-  const { peers, sync } = collabPeers("<p>Hello</p>", { ada: extension("edit"), bo: extension("suggest") });
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Hello")), { ada: extension("edit"), bo: extension("suggest") });
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   bo.edit((s) => s.tr.insertText("!", 6));
   ada.edit((s) => s.tr.insertText("Oh, ", 1));

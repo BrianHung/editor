@@ -34,7 +34,7 @@ function Controls() {
 // while the menu is open leaves "Delete" on the row the menu opened for.
 test("the open menu's line follows a row a peer adds above it", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p, table, td, tr }) => doc(table(tr(td(p("a"))), tr(td(p("b"))))))}>
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")))))}>
       <Probe />
       <Editor.Content />
       <Controls />

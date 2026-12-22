@@ -183,7 +183,10 @@ describe("moveTableLine", () => {
       const {
         peers: [a, b],
         sync,
-      } = collabPeers("<table><tr><td>alpha</td><td>beta</td></tr><tr><td>gamma</td><td>delta</td></tr></table><p></p>", { a: extension, b: extension });
+      } = collabPeers(({ doc, p, table, td, tr }) => doc(table(tr(td("alpha"), td("beta")), tr(td("gamma"), td("delta"))), p()), {
+        a: extension,
+        b: extension,
+      });
       a!.edit((state) => {
         let made: Transaction | undefined;
         table.moveLine(0, { axis, index: from }, to)(state, (tr) => void (made = tr));

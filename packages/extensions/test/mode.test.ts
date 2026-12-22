@@ -93,7 +93,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   });
 
   test("peer edits still arrive and stay in step", () => {
-    const { peers, sync } = collabPeers("<p>Hello</p>", {
+    const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Hello")), {
       ada: union(basicSetup(), mode({ mode: "edit" })),
       bo: union(basicSetup(), mode({ mode: editorMode })),
     });

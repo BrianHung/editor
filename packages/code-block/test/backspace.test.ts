@@ -52,7 +52,7 @@ test("with two peers, text typed in the code meanwhile stays", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>x</p><pre><code>a\nb</code></pre>", { a: extension, b: extension });
+  } = collabPeers(({ doc, p, pre }) => doc(p("x"), pre("a\nb")), { a: extension, b: extension });
   const run = (command: typeof codeBlock.toParagraph) => (state: Parameters<typeof codeBlock.toParagraph>[0]) => {
     let made: Transaction | undefined;
     command(state, (tr) => void (made = tr));

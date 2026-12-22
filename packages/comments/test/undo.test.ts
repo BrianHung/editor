@@ -144,7 +144,7 @@ test("the undoing peer has the comment back whole", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>0123456789abc</p>", { a: extension, b: extension });
+  } = collabPeers(({ doc, p }) => doc(p("0123456789abc")), { a: extension, b: extension });
   const command = (make: Command) => (state: EditorState) => {
     let made: Transaction | undefined;
     make(state, (tr) => void (made = tr));

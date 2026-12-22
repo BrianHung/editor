@@ -202,7 +202,7 @@ test("a text action is its own transaction, meta kept", () => {
 
 test("peer edits keep the same blocks selected", () => {
   // another peer's edits, a block before them and text inside one, keep the same blocks selected
-  const { peers, sync } = collabPeers("<p>one</p><p>two</p><p>three</p>", { ada: extension, bob: extension });
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("one"), p("two"), p("three")), { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
   ada.edit((state) => state.tr.setSelection(BlockSelection.create(state.doc, 5, 10)));
   bob.edit((state) => state.tr.insert(0, state.schema.nodes.paragraph!.create(null, state.schema.text("zero"))).insertText("!", 15));

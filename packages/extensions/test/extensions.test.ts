@@ -556,7 +556,7 @@ describe("the trailing paragraph", () => {
 
   test("only the peer whose edit needs it adds it, once", () => {
     // two peers: only the one whose edit needs it adds it, and editing the end at once adds one, not two
-    const { peers, sync } = collabPeers("<p>a</p><pre><code>x</code></pre>", { ada: trailing(), bo: trailing() });
+    const { peers, sync } = collabPeers(({ doc, p, pre }) => doc(p("a"), pre("x")), { ada: trailing(), bo: trailing() });
     const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
     // The end of the last block's text.
     const end = (state: EditorState) => state.doc.content.size - 1;

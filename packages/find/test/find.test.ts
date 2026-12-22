@@ -95,7 +95,7 @@ test("matches follow edits, and replacing selects the next", () => {
 
 test("peer edits move matches and keep the current one", () => {
   // another peer's edit moves the matches with the text, and the current match stays current
-  const { peers, sync } = collabPeers("<p>one fish, two fish</p>", {
+  const { peers, sync } = collabPeers(({ doc, p }) => doc(p("one fish, two fish")), {
     ada: union(basicSetup(), find()),
     bob: union(basicSetup(), find()),
   });

@@ -229,7 +229,7 @@ test("with collab, accepting sends nothing", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>Hello brave world</p><p>Other</p>", { a: extension, b: basicSetup() });
+  } = collabPeers(({ doc, p }) => doc(p("Hello brave world"), p("Other")), { a: extension, b: basicSetup() });
   on(a!, review.show("<p>Hello world</p><p>Other</p>"));
   on(a!, review.accept("changed:0:0"));
   expect(sendableSteps(a!.state)).toBeNull();
@@ -288,7 +288,7 @@ test("a dropped local edit can't let an accept jump ahead", () => {
   const {
     peers: [b, a],
     sync,
-  } = collabPeers("<p>Hello brave world</p><p>Other</p><p>Third</p>", { b: extension, a: extension });
+  } = collabPeers(({ doc, p }) => doc(p("Hello brave world"), p("Other"), p("Third")), { b: extension, a: extension });
   on(a!, review.show("<p>Hello world</p><p>Other</p><p>Third</p>"));
   const endOf = (index: number) => (s: { doc: Peer["state"]["doc"] }) => {
     let pos = 0;
