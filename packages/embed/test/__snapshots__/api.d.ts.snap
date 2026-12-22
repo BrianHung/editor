@@ -1,9 +1,9 @@
 // .
-import { MediaAttrs, MediaWidth } from "@editor-components/media";
 import * as prosemirror_model from "prosemirror-model";
 import { DOMSerializer } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
-import { Facet } from "@editor-components/core";
+import { Facet, Command } from "@editor-components/core";
+import { MediaAttrs, MediaWidth } from "@editor-components/media";
 interface EmbedMatch {
     src: string;
     aspectRatio?: number | undefined;
@@ -53,20 +53,25 @@ declare namespace embed {
     var bookmarkSpec: prosemirror_model.NodeSpec;
     var serializer: typeof embedSerializer;
     var genericProvider: EmbedProvider;
-    var convert: (to: "embed" | "bookmark", pos?: number) => _editor_components_core.Command;
-    var insertBookmark: (url: string) => _editor_components_core.Command;
-    var insert: (url: string) => _editor_components_core.Command;
-    var setAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => _editor_components_core.Command;
+    var convert: (to: "embed" | "bookmark", pos?: number) => Command;
+    var insertBookmark: (url: string) => Command;
+    var insert: (url: string) => Command;
+    var setAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
 }
 export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, embed, embedProvider };
 
 // ./react
-import { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
 import * as react from "react";
 import { ComponentType } from "react";
+import { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
 import { NodeViewComponentProps } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
 import { EmbedOptions } from "@editor-components/embed";
+type Props = NodeViewComponentProps & {
+    "data-placeholder"?: string | undefined;
+};
+declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
+declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
 type UseEmbedPicker = UseMediaPicker;
 declare const useEmbedPicker: () => UseEmbedPicker;
 interface UseEmbedToolbar extends UseMediaToolbar {
@@ -78,11 +83,6 @@ interface UseEmbedToolbar extends UseMediaToolbar {
     canConvert: boolean;
 }
 declare function useEmbedToolbar(): UseEmbedToolbar;
-type Props = NodeViewComponentProps & {
-    "data-placeholder"?: string | undefined;
-};
-declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
-declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
 interface EmbedViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
     bookmark?: ComponentType<NodeViewComponentProps> | undefined;
