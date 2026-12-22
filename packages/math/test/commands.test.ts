@@ -29,7 +29,7 @@ describe("insertMathInline", () => {
   });
 });
 
-test("the block around an equation being edited is its line, not the equation", () => {
+test("inside an equation, the block range is its line", () => {
   // Escape, the block handle and Turn into act on blockRangeOf; inside an equation's source it once gave the equation itself.
   const state = stateOf(extension, doc(p("one"), p("a ", mathInline("x<a>^<b>2"), ".")));
   const range = blockRangeOf(state);
