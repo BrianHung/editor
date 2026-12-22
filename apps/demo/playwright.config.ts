@@ -24,7 +24,7 @@ export default defineConfig({
       use: { ...devices["Desktop Safari"] },
       testMatch: ["block-selection.spec.ts", "editing.spec.ts", "find.spec.ts", "ime.spec.ts", "inline.spec.ts", "link.spec.ts"],
     },
-    // Not find.spec.ts yet: in Firefox, F6 doesn't move focus to the find bar, and the bar's placement test fails.
+    // Not find.spec.ts until its Firefox bugs are fixed (docs/testing.md, "Known product bugs").
     { name: "firefox", use: { ...devices["Desktop Firefox"] }, testMatch: ["editing.spec.ts", "inline.spec.ts", "link.spec.ts"] },
   ],
   // A server already on the port is only reused when asked (E2E_REUSE=1, for a dev server you
