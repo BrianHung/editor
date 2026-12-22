@@ -7,7 +7,12 @@
   {
     "file": "packages/core/src/content.ts",
     "name": "document",
-    "why": "`parseContent` and `getHTML` take no view: they parse and write HTML in the page's own document, or without one on a server."
+    "why": "`parseContent` takes no view: it parses HTML in the page's own document, or without one on a server."
+  },
+  {
+    "file": "packages/core/src/serialize.ts",
+    "name": "document",
+    "why": "`htmlOf` takes no view: it writes HTML in the page's own document, or without one on a server."
   },
   {
     "file": "packages/collaboration/src/yjs.ts",
