@@ -15,7 +15,7 @@
     "why": "`combineConfig`: options gathered by name from `Object.entries`, whose keys TypeScript types as strings, are each the option of that name."
   },
   {
-    "file": "packages/core/src/content.ts",
+    "file": "packages/core/src/serialize.ts",
     "code": "stringDocument as unknown as Document",
     "why": "`htmlDocument`: a stand-in with only the four methods DOMSerializer calls, for rendering HTML without a DOM."
   },
