@@ -8,7 +8,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import { math, type MathEditMode } from "../src";
-import { mathClipboardText } from "../src/clipboard";
+import { mathClipboardText } from "../src/editing";
 import { codeBlock } from "@editor-components/code-block";
 
 const docs = tagged<"code">(union(basicSetup(), math()));
