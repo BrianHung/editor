@@ -23,8 +23,13 @@ const out = join(root, "public");
 rmSync(out, { recursive: true, force: true });
 cpSync(join(demo, "public"), out, { recursive: true });
 
-/** Pages that moved: each parts page is now its component's "Built on" section. Cloudflare reads `_redirects` from the assets. */
+/** Pages that moved: the guides named for apps, and each parts page, now its component's "Built on" section. Cloudflare reads `_redirects` from the assets. */
 const REDIRECTS: [from: string, to: string][] = [
+  ["/docs/build-a-notion-page/", "/docs/build-a-doc-editor/"],
+  ["/docs/build-a-linear-issue-editor/", "/docs/build-an-issue-editor/"],
+  ["/docs/build-a-slack-message-box/", "/docs/build-a-chat-composer/"],
+  ["/docs/build-a-chatgpt-prompt-box/", "/docs/build-a-prompt-box/"],
+  ["/docs/build-a-claude-prompt-box/", "/docs/build-a-prompt-box/"],
   ["/docs/autocomplete-parts/", "/docs/autocomplete-menu/#built-on-useautocomplete"],
   ["/docs/block-handle-parts/", "/docs/block-handle/#built-on-useblockhandle"],
   ["/docs/composer-parts/", "/docs/message-composer/#built-on-usecomposer"],
