@@ -210,6 +210,9 @@ try {
     // pnpm 12 ignores npm_config_registry and reads only its own prefix.
     pnpm_config_registry: npmRegistry,
     BUN_CONFIG_REGISTRY: npmRegistry,
+    // Bun caches a tarball by its name and version, and ours keep their version while their contents
+    // change, so the full check gives Bun a cache of its own run, as a new machine would have.
+    ...(quick ? {} : { BUN_INSTALL_CACHE_DIR: join(work, "bun-cache") }),
     npm_config_user_agent: `${pm}/${execFileSync(pm, ["--version"], { encoding: "utf8" }).trim()} node/${process.version}`,
     npm_config_audit: "false",
     npm_config_fund: "false",
@@ -351,10 +354,10 @@ try {
   const checks = {
     // Headless parts
     async headless() {
-      const dir = scaffold("headless", Object.fromEntries(installArgs("installation", "## Headless parts").map(spec)), {
+      const dir = scaffold("headless", Object.fromEntries(installArgs("installation", "## Parts").map(spec)), {
         "vite.config.ts":
           'import react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [react()] });\n',
-        "src/page.tsx": sample("installation", "## Headless parts", "app/page.tsx"),
+        "src/page.tsx": sample("installation", "## Parts", "app/page.tsx"),
         "src/main.tsx": main(),
       });
       await install(dir);
