@@ -202,7 +202,7 @@ export const openFind: Command = (state, dispatch) => {
   return true;
 };
 
-/** Open find looking for `query`, as `find.open` does the selected text. */
+/** Open find looking for `query`, as `openFind` does the selected text. */
 export const openFindWith =
   (query: string): Command =>
   (state, dispatch) => {
@@ -241,7 +241,7 @@ export const setFindReplacement =
   };
 
 /**
- * Replace the selected match with find's replacement (`find.setReplacement`), then select the next;
+ * Replace the selected match with find's replacement (`setFindReplacement`), then select the next;
  * with no match selected, select the next one. prosemirror-search's `replaceNext`.
  */
 export const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.open && mode.isEditable(state) && replaceNext(state, dispatch, view);
