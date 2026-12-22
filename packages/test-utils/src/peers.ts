@@ -1,4 +1,4 @@
-import { createState, Effect, type Extension, plugins, union } from "@editor-components/core";
+import { createState, Effect, type Extension, plugin, union } from "@editor-components/core";
 import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
 import { changedMapping, positionFinder, remoteEffect, skipHistory } from "@editor-components/core/internal";
 
@@ -40,7 +40,7 @@ export interface CollabPeersOptions {
    */
   wholeDocument?: boolean | undefined;
   /**
-   * With `wholeDocument`, find kept positions (`keptPositions`) through the steps the change stands
+   * With `wholeDocument`, find kept positions (`keptPosition`) through the steps the change stands
    * for, as a binding that follows them does (y-prosemirror through relative positions). Default
    * true; false leaves them to `changedMapping`'s diff.
    */
@@ -67,7 +67,7 @@ export function collabPeers(
           : extension
         : union(
             extension,
-            plugins.of(() => collab({ clientID: name })),
+            plugin.of(() => collab({ clientID: name })),
           ),
       { content },
     );

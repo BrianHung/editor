@@ -4,7 +4,7 @@ import {
   changedMapping,
   effectsIn,
   isUndoRedo,
-  keptPositions,
+  keptPosition,
   skipHistory,
   editorError,
   skipsHistory,
@@ -366,7 +366,7 @@ function wroteAtInnerEdge(tr: Transaction, comments: readonly CommentRange[]): b
 }
 
 /** Each comment's ends, for a binding to find exactly after another peer's change. */
-export const keptEnds = keptPositions.from(key, (comments) =>
+export const keptEnds = keptPosition.from(key, (comments) =>
   (comments?.comments ?? []).flatMap((c) => [
     { pos: c.from, assoc: 1 as const },
     { pos: c.to, assoc: -1 as const },

@@ -19,7 +19,7 @@ import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
-const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugins.of(history()));
+const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()));
 const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view.state, "strong");
@@ -27,7 +27,7 @@ isActive(view.state, "strong");
 
 Give a plain view core's `dispatchTransaction`, from `@editor-components/core/binding`, as above. It runs the extensions' dispatch filters and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
 
-An extension is an opaque value made of facet inputs. A facet is a named slot that extensions add values to ([Facets](#facets)). Each built-in facet has an `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugins.of(plugin)`, `keymap.of({ "Mod-b": bold.toggle })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)` and `dispatchFilter.of(fn)`. An extension such as `heading()` or `bold()` is a function that returns a union of these inputs. `Facet.define()` makes a new facet.
+An extension is an opaque value made of facet inputs. A facet is a named slot that extensions add values to ([Facets](#facets)). Each built-in facet has an `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugin.of(plugin)`, `keymap.of({ "Mod-b": bold.toggle })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)` and `dispatchFilter.of(fn)`. An extension such as `heading()` or `bold()` is a function that returns a union of these inputs. `Facet.define()` makes a new facet.
 
 All input rules share one prosemirror-inputrules plugin. Backspace right after a rule fires takes it back, with or without an undo history.
 
@@ -50,7 +50,7 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 | `filterDispatch`, `addTransactionListener`, `settle` (from `@editor-components/core/binding`) | The transaction a view dispatches in place of another, through `dispatchFilter`, or `null` when a filter drops it (see [Dispatch filters](#dispatch-filters)); a listener added to a running view; a state with its reconfigured compartments' plugins made (see [Compartments](#compartments)). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `readMutations` (from `@editor-components/core/binding`) | `readMutations(view, mutations)`: the transactions prosemirror-view's own observer makes of DOM mutations, held rather than dispatched, for a binding that draws the DOM itself and must read an edit the browser made without `beforeinput` (`Editor.Root` does). It uses the view's `readDOMChange` where prosemirror-view has one ([proposed upstream](../../docs/upstream/prosemirror-view-read-dom-change.md)), and otherwise its private reader, checked first: null where a release keeps it otherwise. |
-| `Command.define`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `undo`, `redo`, `Command.keysOf` | Commands that extensions add handlers to, with `command.handlers.of(fn)` (or `command.keyHandlers.of(fn)`, for its keys alone), rebound with `command.keys(keys)`; `Command.keysOf` reads the keys one is bound to (`ariaKeyShortcuts(keys)` in `@editor-components/react` writes them for `aria-keyshortcuts`). |
+| `Command.define`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `undo`, `redo`, `Command.keysOf` | Commands that extensions add handlers to, with `command.handler.of(fn)` (or `command.keyHandler.of(fn)`, for its keys alone), rebound with `command.keys(keys)`; `Command.keysOf` reads the keys one is bound to (`ariaKeyShortcuts(keys)` in `@editor-components/react` writes them for `aria-keyshortcuts`). |
 | `createState`, `parseContent`, `resolveExtension` (from `@editor-components/core/binding`) | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType` | prosemirror-commands' own, for a mark or node type, or its name. |
 | `toggleBlockType`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -155,7 +155,7 @@ A facet is a named slot that any package can define and extensions add inputs to
 import { Facet, plugins, facetValue, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
-export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", enables: plugins.of(toolbarPlugin) });
+export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", enables: plugin.of(toolbarPlugin) });
 
 // In another package, or an app:
 const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
@@ -169,7 +169,7 @@ const buttons = facetValue(view.state, toolbarButtons);
 An input can be computed from other facets. It names the facets it reads, and is recomputed when a compartment changes one of them:
 
 ```ts fragment
-const help = plugins.compute([toolbarButtons], (ctx) => helpPlugin(ctx.facet(toolbarButtons)));
+const help = plugin.compute([toolbarButtons], (ctx) => helpPlugin(ctx.facet(toolbarButtons)));
 ```
 
 `state.reconfigure` with a different configuration computes the values again.
@@ -226,14 +226,14 @@ import { list } from "@editor-components/extensions/list";
 import { enter, Prec } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
-const quoteKeys = enter.handlers.of(blockquote.leave);
+const quoteKeys = enter.handler.of(blockquote.leave);
 // A higher precedence runs first.
-const listKeys = Prec.high(enter.handlers.of(list.continue));
+const listKeys = Prec.high(enter.handler.of(list.continue));
 ```
 
 `command.keys(keys)` replaces a command's default keys; the highest `keys` wins. `command.keys([])` removes them. Every package's keys are named commands, so this rebinds any of them: `union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]))`. `Command.keysOf(state, command)` reads a command's keys for a hint or `aria-keyshortcuts`; `ariaKeyShortcuts(keys)` from `@editor-components/react` formats them.
 
-`command.keyHandlers.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandlers.of(list.continue)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
+`command.keyHandler.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandler.of(list.continue)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap. A plugin's `handleKeyDown`, and a keymap above low precedence, run before any handler, so an open menu takes Enter first.
 
@@ -273,7 +273,7 @@ import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedRanges } from "@editor-components/core/internal";
 import { Plugin } from "prosemirror-state";
 
-const ids = plugins.of(
+const ids = plugin.of(
   new Plugin({
     appendTransaction(transactions, _old, state) {
       // Only what this peer's own transactions wrote; a remote one's ranges still move them.

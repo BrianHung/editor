@@ -8,7 +8,7 @@ import { NodeSelection, TextSelection, type Transaction } from "prosemirror-stat
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import { Command, createState, Effect, isActive, keymap, markSpecs, mode, nodeSpecs, onEffect, plugins, setContent, toggleMark, union } from "../src";
+import { Command, createState, Effect, isActive, keymap, markSpecs, mode, nodeSpecs, onEffect, plugin, setContent, toggleMark, union } from "../src";
 import { htmlOf, textOf } from "../src/serialize";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { isAllowedDocChange } from "../src/transaction";
@@ -21,7 +21,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
         nodeSpecs.of(nodes),
         nodeSpecs.of(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         markSpecs.of(marks),
-        plugins.of([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
+        plugin.of([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
       ),
       { content: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>" },
     );
@@ -49,7 +49,7 @@ test("createState uses a given schema and its document", () => {
 });
 
 describe("adding an extension to a running editor", () => {
-  const base = () => union(nodeSpecs.of(nodes), markSpecs.of(marks), plugins.of(history()), keymap.of({ "Mod-z": undo }));
+  const base = () => union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()), keymap.of({ "Mod-z": undo }));
   const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
 
   test("is state.reconfigure; history and selection survive", () => {
@@ -75,7 +75,7 @@ describe("adding an extension to a running editor", () => {
 describe("helpers: sequence, isActive, content in and out", () => {
   const make = () => {
     const view = new EditorView(document.createElement("div"), {
-      state: createState(union(nodeSpecs.of(nodes), markSpecs.of(marks), plugins.of(history())), { content: "<p>hello world</p>" }),
+      state: createState(union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())), { content: "<p>hello world</p>" }),
     });
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
     return view;

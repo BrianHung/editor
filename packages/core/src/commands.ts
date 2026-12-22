@@ -222,10 +222,10 @@ export declare namespace Command {
   export interface Named extends PMCommand {
     /** Its name, for debugging. */
     readonly name: string;
-    /** The handlers, highest precedence first: `command.handlers.of(handler)` adds one, a command that acts only when given `dispatch`. */
-    readonly handlers: Facet<PMCommand>;
+    /** The handlers, highest precedence first: `command.handler.of(handler)` adds one, a command that acts only when given `dispatch`. */
+    readonly handler: Facet<PMCommand>;
     /** The handlers asked only when one of the command's keys is pressed, highest precedence first. */
-    readonly keyHandlers: Facet<PMCommand>;
+    readonly keyHandler: Facet<PMCommand>;
     /** The extension binding the command's keys at its precedence. A handler adds it when the command has default keys. */
     readonly keymap: Extension;
     /** An extension binding the command to `keys` in place of its defaults. The highest `keys` wins. */
@@ -268,12 +268,12 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Options)
     const kept = locate(state)?.made.commandKeys.get(pressed);
     return facetValue(state, bound).filter((key) => kept?.has(key));
   });
-  const handlers = Facet.define<PMCommand>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
-  const keyHandlers = Facet.define<PMCommand>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
+  const handlers = Facet.define<PMCommand>({ name: `${name} handler`, enables: keys.length ? keymap : undefined });
+  const keyHandlers = Facet.define<PMCommand>({ name: `${name} keyHandler`, enables: keys.length ? keymap : undefined });
   Object.defineProperty(command, "name", { value: name });
   return Object.assign(command, {
-    handlers,
-    keyHandlers,
+    handler: handlers,
+    keyHandler: keyHandlers,
     keymap,
     keys: (to: readonly string[]) => union(bound.of(to), keymap),
   });
@@ -314,5 +314,5 @@ export const outdent = define({ name: "outdent", keys: ["Shift-Tab"] });
 /** Input rules, gathered into the editor's one input-rules plugin. Backspace right after a rule undoes it. */
 export const inputRule = Facet.define<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({
   name: "inputRule",
-  enables: Prec.high(deleteBackward.handlers.of(undoInputRule)),
+  enables: Prec.high(deleteBackward.handler.of(undoInputRule)),
 });

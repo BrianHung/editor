@@ -1,6 +1,6 @@
 // Warns about state one editor could leak into another made from the same extension:
 // - a module's `let`, its `Map` or `Set`, or an array or object it changes, read inside a plugin:
-//   an argument of `plugins.of(…)` or of `new Plugin(…)`.
+//   an argument of `plugin.of(…)` or of `new Plugin(…)`.
 // - a map or set keyed by an `EditorView`, in a module or a closure: an editor's own state is its
 //   plugin view's (core's `ViewPlugin`, reached with `plugin.get(view)`). One keyed by a state (a cache
 //   of what a state works out) or a window (what a page shares) is allowed.
@@ -104,11 +104,11 @@ function isReference(node) {
   return true;
 }
 
-/** Whether `callee` is `plugins.of`. */
+/** Whether `callee` is `plugin.of`. */
 const isPluginsOf = (callee) =>
   ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === "plugins" && callee.name.text === "of";
 
-/** Whether `node` is in what a plugin runs: `plugins.of(…)`'s or `new Plugin(…)`'s arguments. */
+/** Whether `node` is in what a plugin runs: `plugin.of(…)`'s or `new Plugin(…)`'s arguments. */
 function inPlugin(node) {
   for (let at = node.parent; at; at = at.parent) {
     if (ts.isCallExpression(at) && isPluginsOf(at.expression)) return true;

@@ -65,7 +65,7 @@ const notionPage = pageSetup({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(comments(), suggestions(), clipboard.sourceReaders.of(blockJSON));
+const extension = union(comments(), suggestions(), clipboard.sourceReader.of(blockJSON));
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 

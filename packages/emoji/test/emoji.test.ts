@@ -3,7 +3,7 @@ import { union, Effect } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { emoji, emojiCompletions } from "../src";
-import { completionOptions, emojiStoreOf, findEmoji, listOptions } from "#internal";
+import { emojiCompletionConfig, emojiStoreOf, findEmoji, listOptions } from "#internal";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
@@ -152,14 +152,14 @@ test("swapped options override the source's option by option", async () => {
   // options swapped in say how the : list offers emoji over the source's own, option by option
   const { type, view, press } = editor();
   const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
-  const two = completionOptions.of({ limit: 2 });
+  const two = emojiCompletionConfig.of({ limit: 2 });
   view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(two)));
   type("hi :smi");
   await settle();
   expect(labels()).toHaveLength(2);
   press("Escape");
   // Left out, an option is the source's own again: three, from `emojiCompletions({ limit: 3 })`.
-  view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(completionOptions.of({ minQuery: 1 }))));
+  view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(emojiCompletionConfig.of({ minQuery: 1 }))));
   type(" :s");
   await settle();
   expect(labels()).toHaveLength(3);

@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { createState, markSpecs, nodeSpecs, plugins, transactionListener, union } from "@editor-components/core";
+import { createState, markSpecs, nodeSpecs, plugin, transactionListener, union } from "@editor-components/core";
 import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
 import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -58,7 +58,7 @@ test("an edit dispatched during a remote change is local", () => {
         nodeSpecs.of(nodes.toObject()),
         markSpecs.of(marks.toObject()),
         automergeSync({ handle, path, adapter: basicSchemaAdapter }),
-        plugins.of(answering),
+        plugin.of(answering),
         transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions) if (tr.docChanged) seen.push({ text: tr.doc.textContent, remote: isRemoteTransaction(tr, state) });
         }),

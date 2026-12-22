@@ -205,7 +205,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content: string | Tagged = docs.doc(docs.p("Due"))) =>
-  (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), mentions(), dateMentions()), content));
+  (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), mentions(), dateMentions()), content));
 
 test("exported dates paste as date mentions with ranges", () => {
   const { view } = page(docs.doc(docs.p()));

@@ -9,7 +9,7 @@ import automerge from "@/pages/examples/collaboration/automerge.tsx?raw";
 import loro from "@/pages/examples/collaboration/loro.tsx?raw";
 import peers from "@/pages/examples/collaboration/shared/peers.tsx?raw";
 
-Collaboration lets several people edit one document. Each CRDT library has a ProseMirror binding: plugins that `plugins.of` adds to an editor. `@editor-components/collaboration` adds other people's cursors, with names, colors and selections, and a list of who is present.
+Collaboration lets several people edit one document. Each CRDT library has a ProseMirror binding: plugins that `plugin.of` adds to an editor. `@editor-components/collaboration` adds other people's cursors, with names, colors and selections, and a list of who is present.
 
 Each example runs two editors joined by an in-memory network; in an app, that is your provider. Type in one to see your caret in the other. Turn one offline, edit both, then reconnect to merge.
 
@@ -43,7 +43,7 @@ const awareness = new Awareness(ydoc);
 const extension = union(
   basicSetup(),
   yjsSync(fragment),
-  plugins.of(yUndoPlugin()),
+  plugin.of(yUndoPlugin()),
   yjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
   Prec.high(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand })),
 );
@@ -102,7 +102,7 @@ const store = new CursorEphemeralStore(doc.peerIdStr);
 const extension = union(
   basicSetup(),
   loroSync({ doc }),
-  plugins.of(LoroUndoPlugin({ doc })),
+  plugin.of(LoroUndoPlugin({ doc })),
   loroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```

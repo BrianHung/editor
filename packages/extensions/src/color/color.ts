@@ -1,4 +1,4 @@
-import { Command, type Extension, Prec, markSpecs, nodeAttr, plugins, union } from "@editor-components/core";
+import { Command, type Extension, Prec, markSpecs, nodeAttr, plugin, union } from "@editor-components/core";
 import type { Mark, MarkSpec, MarkType, Node, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/schema";
@@ -275,8 +275,8 @@ const colorParts = sameFor(
   (resolve: ColorResolver, paste: PastedColor, highlight: string): Extension =>
     union(
       markSpecs.of({ color: colorSpec(resolve, paste, highlight) }),
-      toggleHighlight.handlers.of(toggleBackground(highlight)),
-      plugins.of(recentColors),
+      toggleHighlight.handler.of(toggleBackground(highlight)),
+      plugin.of(recentColors),
       color.markdown({ highlight }),
     ),
 );

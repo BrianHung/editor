@@ -1,4 +1,4 @@
-import { dispatchFilter, mode, plugins, redo, undo, union, type Extension } from "@editor-components/core";
+import { dispatchFilter, mode, plugin, redo, undo, union, type Extension } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { historyTransaction, imeCompositionOf, skipHistory, skipsHistory, sameFor } from "@editor-components/core/internal";
 
@@ -101,7 +101,7 @@ const runComposition = (run: number) => -2 - run;
  */
 const placeEdits = (group: UndoGrouping, delay: number, joins: boolean) =>
   union(
-    plugins.of(
+    plugin.of(
       new Plugin<LastEdit>({
         key: lastEdit,
         state: {
@@ -132,10 +132,10 @@ const historyParts = sameFor(
     group: Exclude<HistoryOptions["group"], undefined>,
   ): Extension =>
     union(
-      plugins.of(pmHistory({ depth, newGroupDelay })),
+      plugin.of(pmHistory({ depth, newGroupDelay })),
       historyTransaction.of(isHistoryTransaction),
-      undo.handlers.of((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
-      redo.handlers.of((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
+      undo.handler.of((state, dispatch) => mode.isEditable(state) && historyUndo(state, dispatch)),
+      redo.handler.of((state, dispatch) => mode.isEditable(state) && historyRedo(state, dispatch)),
       group === history.grouping.nearby ? union() : placeEdits(group, newGroupDelay, !neverJoins.has(group)),
     ),
 );

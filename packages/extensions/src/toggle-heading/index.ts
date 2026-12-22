@@ -145,7 +145,7 @@ export function collapsibleHeading(): Extension {
   return (made ??= union(
     nodeSpecs.of(toggleHeadingSpecs),
     folding,
-    deleteBackward.handlers.of(backspaceToHeading),
+    deleteBackward.handler.of(backspaceToHeading),
     inputRule.of(
       () =>
         new InputRule(/^>\s$/, (state, _match, start, end) => {

@@ -20,7 +20,7 @@ import {
   nodeSpecs,
   outdent,
   parseContent,
-  plugins,
+  plugin,
   redo,
   setMode,
   toggleMark,
@@ -129,7 +129,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugins.of(yUndoPlugin()), yjsPositions()), start);
+      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsPositions()), start);
       return {
         view,
         undo: undoCommand,
@@ -168,7 +168,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
       const stop = doc.subscribeLocalUpdates((update) => void out.push(update));
       // No block ids: the ids a Loro undo's append gives back stay in the editor (loro-prosemirror
       // writes nothing while it undoes, and a later write would be a new undo step, ending the redo).
-      const { view, destroy } = viewOf(union(extension(), loroSync({ doc }), plugins.of(LoroUndoPlugin({ doc }))), start);
+      const { view, destroy } = viewOf(union(extension(), loroSync({ doc }), plugin.of(LoroUndoPlugin({ doc }))), start);
       return {
         view,
         undo: (state, dispatch) => loroUndo(state, dispatch ?? (() => {})),

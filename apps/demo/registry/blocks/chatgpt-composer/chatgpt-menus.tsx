@@ -1,6 +1,6 @@
 import type { SFIconProps } from "sf-symbols-lib/monochrome";
 import { autocompletion } from "@editor-components/autocomplete";
-import { plugins } from "@editor-components/core";
+import { plugin } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { mentions } from "@editor-components/mentions";
@@ -192,7 +192,7 @@ export function chatGPTMenus({
  * kind `"link"` with no label, so it reads as the address when sent. Pasted into code, it stays text.
  */
 export const pasteLinkAsChip = () =>
-  plugins.of(
+  plugin.of(
     ({ schema }) =>
       new Plugin({
         props: {

@@ -1,4 +1,4 @@
-import { Effect, plugins, type Extension } from "@editor-components/core";
+import { Effect, plugin, type Extension } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
@@ -31,7 +31,7 @@ let made: Extension | undefined;
  * `@editor-components/extensions/styles.css` shades with `--editor-selected`.
  */
 export function inactiveSelection(): Extension {
-  return (made ??= plugins.of(
+  return (made ??= plugin.of(
     new Plugin<boolean>({
       key,
       state: {

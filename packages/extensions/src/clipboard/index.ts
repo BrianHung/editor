@@ -1,9 +1,9 @@
-import { type Extension, facetValue, plugins, Prec, union } from "@editor-components/core";
+import { type Extension, facetValue, plugin, Prec, union } from "@editor-components/core";
 import { isInCode, sameFor, leafText } from "@editor-components/core/internal";
 import { Fragment, type Schema, Slice, DOMSerializer, type Node, type ResolvedPos } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
-import { parsersOf, pastedBlockParsers, pastedInlineParsers, pasteSourceReaders } from "./pasted-blocks";
+import { parsersOf, pastedBlockParser, pastedInlineParser, pasteSourceReader } from "./pasted-blocks";
 import { colorSerializer } from "../color/values";
 import { checkboxInput, checklistAttrsOf, isTaskItem } from "../utils/task";
 import { flatListAttrsOf } from "../flat-list/attrs";
@@ -455,13 +455,13 @@ export interface ClipboardOptions {
 const textOut = sameFor(
   (plainText: PlainText): Extension =>
     Prec.lowest(
-      plugins.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
+      plugin.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
     ),
 );
 /** Pasted HTML read as blocks, and copied blocks written as HTML. */
 const htmlIn = sameFor(
   (colors: ClipboardOptions["colors"], tableText: TableText): Extension =>
-    plugins.of(
+    plugin.of(
       ({ schema }) =>
         new Plugin({
           props: {
@@ -483,7 +483,7 @@ const htmlIn = sameFor(
 );
 /** Plain pastes marked, last of the paste's transforms, so the slice marked is the one `handlePaste` is given. */
 const plain = Prec.lowest(
-  plugins.of(
+  plugin.of(
     new Plugin({
       props: {
         transformPasted(slice, _view, plain) {
@@ -499,7 +499,7 @@ const plain = Prec.lowest(
  * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
  * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
  * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
- * read first by a `clipboard.sourceReaders` entry, the block-JSON format by `blockJSON` from `./clipboard/block-json`.
+ * read first by a `clipboard.sourceReader` entry, the block-JSON format by `blockJSON` from `./clipboard/block-json`.
  */
 export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   return union(htmlIn(colors, tableText), textOut(plainText), plain);
@@ -507,7 +507,7 @@ export function clipboard({ colors, plainText = "blocks", tableText = "markdown"
 
 /** The clipboard's blocks as HTML, read by the first source whose data is on it and reads. */
 function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): string | null {
-  for (const reader of facetValue(state, pasteSourceReaders)) {
+  for (const reader of facetValue(state, pasteSourceReader)) {
     const text = data.getData(reader.type);
     const html = text ? reader.toHTML(text, doc, state) : null;
     if (html) return html;
@@ -516,13 +516,13 @@ function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): stri
 }
 
 /** The readers of other editors' own clipboard formats for blocks, each its source's: `blockJSON` reads the block-JSON format. */
-clipboard.sourceReaders = pasteSourceReaders;
+clipboard.sourceReader = pasteSourceReader;
 
 /** Parsers of a source's blocks, each of one kind, ahead of the source's own. */
-clipboard.blockParsers = pastedBlockParsers;
+clipboard.blockParser = pastedBlockParser;
 
 /** Parsers of a source's inline content, each of one kind, ahead of the source's own. */
-clipboard.inlineParsers = pastedInlineParsers;
+clipboard.inlineParser = pastedInlineParser;
 
-/** A source's parsers in `state`: those given to `clipboard.blockParsers` and `inlineParsers`, then its own. */
+/** A source's parsers in `state`: those given to `clipboard.blockParser` and `inlineParser`, then its own. */
 clipboard.parsersOf = parsersOf;

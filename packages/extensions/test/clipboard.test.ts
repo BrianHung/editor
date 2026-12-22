@@ -105,7 +105,7 @@ const extension = union(
   dropIndicator(),
   clickBelow(),
   baseKeymap(),
-  clipboard.sourceReaders.of(blockJSON),
+  clipboard.sourceReader.of(blockJSON),
   callout(),
   table(),
   image,

@@ -7,7 +7,7 @@ import {
   enter,
   type Extension,
   mode,
-  plugins,
+  plugin,
   setBlockType,
   toggleMark,
   undo,
@@ -50,7 +50,7 @@ const suggesting = (clientID: string): Extension =>
     basicSetup(),
     suggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
     mode({ mode: "suggest" }),
-    plugins.of(() => collab({ clientID })),
+    plugin.of(() => collab({ clientID })),
   );
 
 /** `doc` with every suggestion accepted, or rejected. */
@@ -93,7 +93,7 @@ async function execute(actions: Action[]) {
     union(
       basicSetup(),
       suggestions(),
-      plugins.of(() => collab({ clientID: "b" })),
+      plugin.of(() => collab({ clientID: "b" })),
     ),
     { content },
   );

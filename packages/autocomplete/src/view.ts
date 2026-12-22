@@ -23,7 +23,7 @@ import {
   startEffect,
   submenuEffect,
   type AutocompleteOptions,
-  config,
+  autocompleteConfig,
 } from "./state";
 
 /** The list an announcement is about: its name, and what it shows. */
@@ -440,7 +440,7 @@ const inGrid =
 const withSubmenuKeys =
   (command: Command): Command =>
   (state, dispatch, view) =>
-    !!openList(state) && !ownsKeys(state) && facetValue(state, config).submenuKeys && command(state, dispatch, view);
+    !!openList(state) && !ownsKeys(state) && facetValue(state, autocompleteConfig).submenuKeys && command(state, dispatch, view);
 
 /**
  * ← or → over an open list: in a grid, the option on that side; with submenu keys, into the
@@ -479,7 +479,7 @@ export const completionKeys = {
     "closeCompletion",
     ["Escape"],
     (state, dispatch, view) =>
-      (facetValue(state, config).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
+      (facetValue(state, autocompleteConfig).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
   ),
   keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
 } satisfies Record<string, Command.Named>;

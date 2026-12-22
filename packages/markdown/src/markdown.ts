@@ -1,6 +1,6 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { facetValue, plugins } from "@editor-components/core";
+import { facetValue, plugin } from "@editor-components/core";
 import { editorError, isInCode } from "@editor-components/core/internal";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
@@ -387,7 +387,7 @@ export function contentRead(doc: Node): Fragment {
 export class Markdown {
   /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
   readonly serializer: MarkdownSerializer;
-  /** Reads documents, by the rules' `tokens`, over markdown-it with the rules' `plugins`. */
+  /** Reads documents, by the rules' `tokens`, over markdown-it with the rules' `plugin`. */
   readonly parser: MarkdownParser;
   private readonly frontMatter: readonly FrontMatterRule[];
   /** The document with whitespace out of the marks the writer would move it out of: what it writes, and reads. */
@@ -489,7 +489,7 @@ const passOn = undefined as unknown as Slice;
 
 /** Pasted plain text that reads as Markdown, read into blocks by the editor's Markdown. */
 export function markdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions = {}) {
-  return plugins.of(
+  return plugin.of(
     new Plugin({
       props: {
         clipboardTextParser(text, $context, plain, view) {
@@ -520,7 +520,7 @@ function partOfOne(slice: Slice): Node | null {
  * block's syntax (`## `, a fence).
  */
 export function markdownCopy() {
-  return plugins.of(
+  return plugin.of(
     new Plugin({
       props: {
         clipboardTextSerializer(slice, view) {

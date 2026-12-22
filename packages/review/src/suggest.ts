@@ -1,6 +1,6 @@
-import { type Command, dispatchFilter, type Extension, markSpecs, mode, modeOf, onEffect, plugins, union } from "@editor-components/core";
+import { type Command, dispatchFilter, type Extension, markSpecs, mode, modeOf, onEffect, plugin, union } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { blockMarks, isDirectEdit, isUndoRedo, imeCompositionOf, skipHistory } from "@editor-components/core/internal";
+import { blockMark, isDirectEdit, isUndoRedo, imeCompositionOf, skipHistory } from "@editor-components/core/internal";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { EditorState, type Transaction, Plugin, PluginKey, Selection } from "prosemirror-state";
 import { storedId, suggestionsIn, suggestionsPlugin, first, KINDS, modificationSpec } from "./suggest/marks";
@@ -181,10 +181,10 @@ const suggestionSpecs = { insertion: first(insertion), deletion: first(deletion)
 export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension {
   return union(
     markSpecs.of(suggestionSpecs),
-    blockMarks.of(KINDS),
-    plugins.of(suggestChanges()),
-    plugins.of(suggestionsPlugin()),
-    plugins.of(compositionPlugin()),
+    blockMark.of(KINDS),
+    plugin.of(suggestChanges()),
+    plugin.of(suggestionsPlugin()),
+    plugin.of(compositionPlugin()),
     dispatchFilter.of(suggest),
     generateId ? suggestionId.of(generateId) : union(),
     onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),

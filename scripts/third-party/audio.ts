@@ -1,4 +1,4 @@
-// A media block of a package's own: its node, its spec in `mediaBlocks`, and its attributes merged
+// A media block of a package's own: its node, its spec in `mediaBlockFacet`, and its attributes merged
 // into `MediaBlockAttrs`, so `mediaBlock.insert("audio", …)` is typed by them.
 import { nodeSpecs, union } from "@editor-components/core";
 import { mediaBlock } from "@editor-components/media";

@@ -2,4 +2,4 @@
 // as `#internal` (package.json `imports`). It isn't an export, so it isn't API.
 export { emojiCompletionsEnabled, emojiCompletionSource } from "./completions";
 export { findEmoji } from "./search";
-export { completionOptions, emojiConfig, emojiStoreOf, listOptions, suppliedStore } from "./completions";
+export { emojiCompletionConfig, emojiConfig, emojiStoreOf, listOptions, suppliedStore } from "./completions";

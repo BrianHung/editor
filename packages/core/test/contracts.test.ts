@@ -2,7 +2,7 @@ import { closeHistory, history, undoDepth } from "prosemirror-history";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { Command, createState, insertNode, keymap, nodeSpecs, plugins, Prec, setContent, transactionListener, union } from "../src";
+import { Command, createState, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union } from "../src";
 import { dispatchTransaction } from "../src/binding";
 
 const nodes = nodeSpecs.of({
@@ -60,7 +60,7 @@ test("an unrecorded state is heard as a gap, never silence", () => {
 });
 
 test("sequence keeps a command's closeHistory", () => {
-  const ext = union(nodes, plugins.of(history()));
+  const ext = union(nodes, plugin.of(history()));
   let state = createState(ext, { content: "<p>a</p>" });
   const type =
     (text: string): Command =>
@@ -81,7 +81,7 @@ test("sequence keeps a command's closeHistory", () => {
 
 test("sequence keeps edits in history beside skipped steps", () => {
   // sequence keeps its edits in the history beside a step out of it (a selection, a fold), and leaves them out when every edit is
-  const ext = union(nodes, plugins.of(history()));
+  const ext = union(nodes, plugin.of(history()));
   const outOfHistory: Command = (s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 1)).setMeta("addToHistory", false)), true);
   const type: Command = (s, d) => (d?.(s.tr.insertText("x", 1)), true);
   const typeOutOfHistory: Command = (s, d) => (d?.(s.tr.insertText("x", 1).setMeta("addToHistory", false)), true);

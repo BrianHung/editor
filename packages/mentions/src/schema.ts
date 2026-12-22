@@ -1,4 +1,4 @@
-import { attrsReader, type Filled, type Command, type Extension, mode, plugins, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { attrsReader, type Filled, type Command, type Extension, mode, plugin, transactionListener, union, ViewPlugin } from "@editor-components/core";
 import { isInCode, changedRanges } from "@editor-components/core/internal";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
@@ -353,7 +353,7 @@ class Lookups implements PluginView {
 export function linkLookups(resolveLink: ResolveLink): Extension {
   const lookups = ViewPlugin.define("linkLookups", (view) => new Lookups(view, resolveLink));
   return union(
-    plugins.of(new Plugin({ view: lookups.view })),
+    plugin.of(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
     transactionListener.of(({ view, transactions, state, gap }) => {

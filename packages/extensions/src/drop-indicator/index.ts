@@ -1,4 +1,4 @@
-import { plugins, ViewPlugin, type Extension } from "@editor-components/core";
+import { plugin, ViewPlugin, type Extension } from "@editor-components/core";
 import type { Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
@@ -80,7 +80,7 @@ let made: Extension | undefined;
  * and ProseMirror's drop cursor for text and files.
  */
 export function dropIndicator(): Extension {
-  return (made ??= plugins.of([
+  return (made ??= plugin.of([
     new Plugin({
       view: indicators.view,
       props: {

@@ -96,7 +96,7 @@ facets are what ProseMirror's own props look like (`nodeViews: { table: ... }`).
 - **Events and listeners.** A function that only hears is a `*Listener` (`updateListener`,
   `transactionListener`) or `*Observer` (`domEventObservers`). A function that can consume, by
   returning `true`, is a `*Handler` (`domEventHandlers`, `inputHandler`, `scrollHandler`,
-  `pasteHandler`, `dropHandler`, `command.handlers`). A sink is a `*Sink` (`exceptionSink`).
+  `pasteHandler`, `dropHandler`, `command.handler`). A sink is a `*Sink` (`exceptionSink`).
   CodeMirror's docs spell out the difference between `domEventHandlers` and `domEventObservers`.
 - **Predicates.** Exported predicates are noun phrases (`searchPanelOpen(state)`) or use `has`
   (`hasNextSnippetField`, `collab.hasUnsentUpdate`). The `is` form shows up on transactions and
@@ -279,8 +279,9 @@ packages.
 *Because:* a named command is a function, so a `bind` property hides JavaScript's own
 `Function.prototype.bind`. Wordgard's `Command.bind(cmd, param)` also means something else (binding
 a parameter). Reading keys is already `keysOf(state, command)`.
-*Ours:* `composer.send.keys(["Mod-Enter"])` and `linkPopover.edit.keys([])`. `.handlers.of(fn)` and
-`.keyHandlers.of(fn)` stay, because they are nouns for the extension they return, like `facet.of`.
+*Ours:* `composer.send.keys(["Mod-Enter"])` and `linkPopover.edit.keys([])`. `.handler.of(fn)` and
+`.keyHandler.of(fn)` stay, because they are nouns for the extension they return, like `facet.of`.
+They are singular facets, one handler per input, where Wordgard's `Command.handlers` is plural.
 
 **R11. Every `define` takes a `name` for debugging, used in `toString` and error messages.**
 *Because:* `Facet.Spec.name`, `Field.Spec.name`, `Effect.define({ name })` and
@@ -307,9 +308,9 @@ of attributes) and ProseMirror's `nodeViews` prop (a record keyed by node name) 
 | `keymap` | one keymap (a record of keys) | `keymap.of({ "Mod-b": bold.toggle })` |
 | `inputRule` | one rule (or the rules one call makes) | `inputRule.of(rule)` |
 | `nodeAttr` | one attribute on some node types | `nodeAttr.of({ type: "*", attr: "id", ... })` |
-| `plugins` | one ProseMirror plugin source, which can make several | `plugins.of((ctx) => [a, b])` |
+| `plugin` | one ProseMirror plugin source, which can make several, as Wordgard's `editorPlugin` | `plugin.of((ctx) => [a, b])` |
 | `transactionListener` | one listener | `transactionListener.of(fn)` |
-| `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `dispatchFilter`, `positionFinder`, `sendRule`, `link.pasteChoice` | one of each | `completionSource.of(people)` |
+| `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `dispatchFilter`, `positionFinder`, `sendRule`, `link.pasteChoice`, `clipboard.sourceReader`, `clipboard.blockParser`, `clipboard.inlineParser`, `keptPosition`, `blockMark`, a command's `handler` | one of each | `completionSource.of(people)` |
 
 The record facets (`nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents`) are keyed by name
 across inputs, and precedence settles a name given twice: a name given at a higher precedence
@@ -695,7 +696,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineParagraphMarkdown` | folded into `paragraph()` | packages/extensions/src/markdown/paragraph.ts |  |
 | `definePasteAsAttachment` | `pasteAsAttachment()` | packages/composer/src/view.ts | A behaviour preset (R17) |
 | `definePlaceholder` | `placeholder()` | packages/extensions/src/placeholder/index.ts |  |
-| `definePlugin` | `plugins.of(source)` | packages/core/src/builtins.ts | R12: one input can make several plugins |
+| `definePlugin` | `plugin.of(source)` | packages/core/src/builtins.ts | R12: one input can make several plugins |
 | `defineReview` | `review()` | packages/review/src/review.ts |  |
 | `defineSelectionSync` | `selectionSync()` | packages/extensions/src/selection-sync/index.ts |  |
 | `defineStrike` | `strike()` | packages/extensions/src/strike/index.ts |  |
@@ -738,6 +739,9 @@ Facets renamed by R12, beside the table above: `facets.nodes` becomes `nodeSpecs
 becomes `completionSource`, `blockTypes` becomes `blockType`, `embedProviders` becomes
 `embedProvider`, `positionFinders` becomes `positionFinder`, `sendRules` becomes `sendRule`,
 `pasteLinkChoices` becomes `link.pasteChoice`, and `filePasteHandlers` and `fileDropHandlers`
-become `filePasteHandler` and `fileDropHandler`. `facets.plugins`, `nodeViews`, `nodeComponents`,
-`markComponents`, `markdownRules` and `keptPositions` stay plural, because one input holds several
-things.
+become `filePasteHandler` and `fileDropHandler`. `nodeViews`, `nodeComponents`, `markComponents`
+and `markdownRules` stay plural, because one input holds several things keyed by name. `facets.plugins`
+becomes `plugin` and `keptPositions` becomes `keptPosition`: one input is one plugin source and one
+list of positions, as one input to `keymap` is one keymap. `scripts/check-api.mjs` fails a facet whose
+`name` isn't its binding, or is plural where one input isn't a record (`RECORD_FACETS` in
+`scripts/rules.ts`).

@@ -1,6 +1,6 @@
 import { Switch } from "@base-ui/react/switch";
 import { useCollaborators } from "@editor-components/collaboration/react";
-import { Compartment, type Content, type Extension, plugins, union } from "@editor-components/core";
+import { Compartment, type Content, type Extension, plugin, union } from "@editor-components/core";
 import { Editor, useCompartment } from "@editor-components/react";
 import { type Command, Plugin } from "prosemirror-state";
 import { useMemo, useState } from "react";
@@ -41,7 +41,7 @@ export const SEED = "<p>Two editors, one document: type in either. Turn one offl
 export const connection =
   <R,>(join: (replica: R) => () => void, replica: R) =>
   () =>
-    plugins.of(
+    plugin.of(
       new Plugin({
         view() {
           let leave: (() => void) | undefined;

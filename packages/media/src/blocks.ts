@@ -1,4 +1,4 @@
-import { type Command, deleteBackward, enter, type Extension, keymap, plugins, Prec, union } from "@editor-components/core";
+import { type Command, deleteBackward, enter, type Extension, keymap, plugin, Prec, union } from "@editor-components/core";
 import { pasteOneLine, insertParagraph } from "@editor-components/core/internal";
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { link } from "@editor-components/extensions/link";
@@ -7,7 +7,7 @@ import { isCopiedImage, pasteMediaURL, measureMedia, mediaPlugin, uploadMedia, r
 import {
   isMedia,
   type MediaBlockSpec,
-  mediaBlocks,
+  mediaBlockFacet,
   specFor,
   mediaAttrs,
   mediaAttrsOf,
@@ -99,18 +99,18 @@ const mediaBase: Extension =
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   Prec.high(
     union(
-      plugins.of(() => mediaPlugin()),
+      plugin.of(() => mediaPlugin()),
       measureMedia,
-      keymap.compute([mediaBlocks], (ctx) => {
-        const names = new Set(ctx.facet(mediaBlocks).map((spec) => spec.name));
+      keymap.compute([mediaBlockFacet], (ctx) => {
+        const names = new Set(ctx.facet(mediaBlockFacet).map((spec) => spec.name));
         return mediaKeys((node) => names.has(node.type.name)).keys;
       }),
       mediaFiles,
-      plugins.of(
+      plugin.of(
         new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } }),
       ),
-      enter.handlers.of((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
-      deleteBackward.handlers.of((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
+      enter.handler.of((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
+      deleteBackward.handler.of((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
     ),
   );
 
@@ -118,7 +118,7 @@ const mediaBase: Extension =
  * Make `name` a media block. Added once per node type; the shared plugin and keys come once, with
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
  */
-export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlocks.of(spec), mediaBase);
+export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlockFacet.of(spec), mediaBase);
 
 /** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
 mediaBlock.attrs = mediaAttrs;

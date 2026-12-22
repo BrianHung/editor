@@ -2,12 +2,12 @@
 import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { createState, nodeSpecs, plugins, union } from "../src";
+import { createState, nodeSpecs, plugin, union } from "../src";
 
 const extension = union(
   nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} }),
   // jsdom has no layout to scroll by.
-  plugins.of(new Plugin({ props: { handleScrollToSelection: () => true } })),
+  plugin.of(new Plugin({ props: { handleScrollToSelection: () => true } })),
 );
 
 const press = (view: EditorView, detail: number) => {

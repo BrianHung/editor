@@ -139,7 +139,7 @@ markdownRules.of({
 | `nodes`, `marks` | How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }` |
 | `containers` | The nodes `nodes` writes with `writeContainer`, by name: `true`, or a function saying whether this one is. A container around them takes a longer fence |
 | `tokens` | How each markdown-it token is read: prosemirror-markdown's `ParseSpec` |
-| `plugins` | markdown-it plugins the tokens need. A core rule can read the schema from `state.env.schema` |
+| `plugin` | markdown-it plugins the tokens need. A core rule can read the schema from `state.env.schema` |
 | `escape` | Characters to escape in text, so they aren't read back as syntax: `/\$/` |
 | `escapeAfter` | A first character of text written as a reference right after a node, by node name: `{ math_inline: /\d/ }`, as an equation's closing `$` doesn't close before a digit |
 | `frontMatter` | `write(doc)` returns keys for the front matter; `read(doc, data)` applies them, `data` being its top-level `key: value` lines |

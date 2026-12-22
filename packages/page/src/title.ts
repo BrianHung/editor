@@ -1,5 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugins, Prec, union } from "@editor-components/core";
+import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugin, Prec, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -36,8 +36,8 @@ export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
     // Above doc(): the first definition of a name wins.
     Prec.high(nodeSpecs.of(titledDocSpecs)),
     nodeSpecs.of(titleSpecs),
-    Prec.high(union(deleteBackward.handlers.of(joinTitle(-1)), deleteForward.handlers.of(joinTitle(1)))),
-    plugins.of(
+    Prec.high(union(deleteBackward.handler.of(joinTitle(-1)), deleteForward.handler.of(joinTitle(1)))),
+    plugin.of(
       new Plugin({
         props: {
           decorations: (state) => {

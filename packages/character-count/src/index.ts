@@ -1,4 +1,4 @@
-import { type Extension, Facet, facetValue, plugins } from "@editor-components/core";
+import { type Extension, Facet, facetValue, plugin } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { imeCompositionOf, isUndoRedo, leafText } from "@editor-components/core/internal";
 
@@ -91,10 +91,10 @@ const lowest = (values: (number | undefined)[]) => {
 };
 
 /** The limits from every `characterCount`: the lowest of each holds. */
-const limitsFacet: Facet<CharacterCountOptions, Limits> = Facet.define<CharacterCountOptions, Limits>({
+const characterCountFacet: Facet<CharacterCountOptions, Limits> = Facet.define<CharacterCountOptions, Limits>({
   name: "characterCount",
   combine: (options) => ({ maxCharacters: lowest(options.map((o) => o.maxCharacters)), maxWords: lowest(options.map((o) => o.maxWords)) }),
-  enables: (self) => plugins.compute([self], (ctx) => limitPlugin(ctx.facet(self))),
+  enables: (self) => plugin.compute([self], (ctx) => limitPlugin(ctx.facet(self))),
 });
 
 /** Whether `count` is within `limits`. */
@@ -150,7 +150,7 @@ export interface CharacterCountState extends CharacterCount {
 /** The count of an editor's document and selection, and its limits. */
 export function characterCountOf(state: EditorState): CharacterCountState {
   const { characters, words } = countText(state.doc);
-  const { maxCharacters, maxWords } = facetValue(state, limitsFacet);
+  const { maxCharacters, maxWords } = facetValue(state, characterCountFacet);
   return { characters, words, selection: state.selection.empty ? null : selectionCountOf(state), maxCharacters, maxWords };
 }
 
@@ -160,7 +160,7 @@ export function characterCountOf(state: EditorState): CharacterCountState {
  * `characterCount.countText(state.doc)`.
  */
 export function characterCount(options: CharacterCountOptions = {}): Extension {
-  return limitsFacet.of(options);
+  return characterCountFacet.of(options);
 }
 
 /**

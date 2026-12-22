@@ -1,4 +1,4 @@
-import { nodeAttr, plugins, union, ViewPlugin, type Command } from "@editor-components/core";
+import { nodeAttr, plugin, union, ViewPlugin, type Command } from "@editor-components/core";
 import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -128,8 +128,8 @@ export function pageAttrs() {
         },
       }),
     ),
-    plugins.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
-    plugins.of(pressKeepsPageStill),
+    plugin.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    plugin.of(pressKeepsPageStill),
     pageAttrs.markdown,
   );
 }

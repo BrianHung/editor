@@ -1,4 +1,4 @@
-import { plugins, Prec, type Extension } from "@editor-components/core";
+import { plugin, Prec, type Extension } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -43,7 +43,7 @@ let made: Extension | undefined;
  */
 export const selectionSync = (): Extension =>
   (made ??= Prec.highest(
-    plugins.of(
+    plugin.of(
       new Plugin({
         props: {
           handleDOMEvents: {

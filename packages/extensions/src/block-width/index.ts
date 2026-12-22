@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { type Command, type Extension, Facet, facetValue, nodeAttr, plugins, union } from "@editor-components/core";
+import { type Command, type Extension, Facet, facetValue, nodeAttr, plugin, union } from "@editor-components/core";
 import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
 
 /**
@@ -22,10 +22,10 @@ const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidt
 
 /** The node types that take a width, and which widths each takes. */
 type WidthInput = { type: string; widths: readonly BlockWidth[] };
-const widthTypes: Facet<WidthInput> = Facet.define<WidthInput>({
-  name: "blockWidths",
+const blockWidthFacet: Facet<WidthInput> = Facet.define<WidthInput>({
+  name: "blockWidth",
   enables: (self) =>
-    plugins.compute([self], (ctx) => {
+    plugin.compute([self], (ctx) => {
       const types = new Set(ctx.facet(self).map((w) => w.type));
       // The attribute goes on the node view's own element too, whatever draws it: a decoration.
       const decoration = (node: Node, pos: number) => {
@@ -40,7 +40,7 @@ const widthTypes: Facet<WidthInput> = Facet.define<WidthInput>({
         });
         return DecorationSet.create(doc, decorations);
       };
-      const key = new PluginKey<DecorationSet>("blockWidths");
+      const key = new PluginKey<DecorationSet>("blockWidth");
       return new Plugin<DecorationSet>({
         key,
         state: {
@@ -86,7 +86,7 @@ export interface BlockWidthOptions {
  */
 export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
   return union(
-    widthTypes.of({ type, widths }),
+    blockWidthFacet.of({ type, widths }),
     nodeAttr.of({
       type,
       attr: "layout",
@@ -106,7 +106,7 @@ export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Ext
 
 /** Whether `node` can take `width`: null always, and a width its type's `blockWidth` lists. */
 const takesWidth = (state: EditorState, node: Node, width: BlockWidth | null) =>
-  width === null || facetValue(state, widthTypes).some((input) => input.type === node.type.name && input.widths.includes(width));
+  width === null || facetValue(state, blockWidthFacet).some((input) => input.type === node.type.name && input.widths.includes(width));
 
 /** The top-level block the selection is in, or that it selects. */
 function selectedBlock({ selection }: EditorState): number | null {

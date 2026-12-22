@@ -1,4 +1,4 @@
-import { createState, parseContent, plugins, transactionListener, union } from "@editor-components/core";
+import { createState, parseContent, plugin, transactionListener, union } from "@editor-components/core";
 import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
 import { isUndoRedo } from "@editor-components/core/internal";
 
@@ -37,7 +37,7 @@ test("Yjs undo of own delete is local and reported", async () => {
         basicSetup(),
         comments({ onChange: (c) => void reported.push(c) }),
         yjsSync(doc.getXmlFragment("pm")),
-        plugins.of(yUndoPlugin()),
+        plugin.of(yUndoPlugin()),
         yjsPositions(),
         transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions)
@@ -73,7 +73,7 @@ test("Yjs undo of own delete is local and reported", async () => {
 test("what plugins append to Yjs's undo reaches the fragment", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
-  const extension = union(basicSetup(), blockIds(), yjsSync(fragment), plugins.of(yUndoPlugin()), yjsPositions());
+  const extension = union(basicSetup(), blockIds(), yjsSync(fragment), plugin.of(yUndoPlugin()), yjsPositions());
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);

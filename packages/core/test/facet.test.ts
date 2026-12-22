@@ -1,6 +1,6 @@
 import { EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugins, Prec, union, Effect } from "../src";
+import { Command, Compartment, createState, Facet, facetValue, keymap, nodeSpecs, plugin, Prec, union, Effect } from "../src";
 import { resolveExtension, settle } from "../src/binding";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
@@ -18,11 +18,11 @@ describe("facets", () => {
 
   test("enables adds its extension once", () => {
     let made = 0;
-    const plugin = plugins.of(() => {
+    const counting = plugin.of(() => {
       made++;
       return new Plugin({});
     });
-    const items = Facet.define<string>({ name: "items", enables: plugin });
+    const items = Facet.define<string>({ name: "items", enables: counting });
     const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), Prec.high(items.of("c"))));
     expect(made).toBe(1);
     // That plugin, the click count, the transaction log, the measure cycle and the configuration's own.
@@ -47,7 +47,7 @@ describe("facets", () => {
 describe("computed inputs", () => {
   test("a plugin computed from a facet reads its value", () => {
     let bound: string[] = [];
-    const help = plugins.compute([keymap], (ctx) => {
+    const help = plugin.compute([keymap], (ctx) => {
       bound = ctx.facet(keymap).flatMap((k) => Object.keys(k));
       return [];
     });
@@ -118,7 +118,7 @@ describe("compartments", () => {
     // a plugin's state reads the reconfigured value in the transaction that reconfigures it
     const mode = Compartment.define();
     const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
-    const reader = plugins.of(
+    const reader = plugin.of(
       new Plugin({ state: { init: (_, state) => facetValue(state, label), apply: (_tr, _value, _old, state) => facetValue(state, label) } }),
     );
     const state = run(createState(union(base, reader, mode.of(label.of("edit")))), mode.reconfigure(label.of("view")));
@@ -158,7 +158,7 @@ describe("compartments", () => {
     const names = Facet.define<string>({ name: "names" });
     const slot = Compartment.define();
     const seen: (readonly string[])[] = [];
-    const reader = plugins.compute([names], (ctx) => {
+    const reader = plugin.compute([names], (ctx) => {
       seen.push(ctx.facet(names));
       return [];
     });
@@ -178,13 +178,11 @@ describe("named commands", () => {
         return applies;
       };
     const go = Command.define({ name: "go", fallback: step("fallback", true) });
-    const state = createState(
-      union(base, go.handlers.of(step("default")), Prec.high(go.handlers.of(step("high"))), Prec.lowest(go.handlers.of(step("lowest")))),
-    );
+    const state = createState(union(base, go.handler.of(step("default")), Prec.high(go.handler.of(step("high"))), Prec.lowest(go.handler.of(step("lowest")))));
     expect(go(state)).toBe(true);
     expect(seen).toEqual(["high", "default", "lowest", "fallback"]);
     seen.length = 0;
-    const stops = createState(union(base, go.handlers.of(step("first", true)), go.handlers.of(step("second"))));
+    const stops = createState(union(base, go.handler.of(step("first", true)), go.handler.of(step("second"))));
     expect(go(stops)).toBe(true);
     expect(seen).toEqual(["first"]);
   });
@@ -194,8 +192,8 @@ describe("named commands", () => {
     const { plugins } = resolveExtension(
       union(
         base,
-        go.handlers.of(() => true),
-        go.handlers.of(() => false),
+        go.handler.of(() => true),
+        go.handler.of(() => false),
       ),
     );
     // The keymap, the click count, the transaction log, the measure cycle and the configuration's own.
@@ -229,7 +227,7 @@ test("an input from a plugin's state follows that state", () => {
   let state = createState(
     union(
       base,
-      plugins.of(count),
+      plugin.of(count),
       counts.of(10),
       counts.from(counter, (n) => n ?? -1),
     ),

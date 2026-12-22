@@ -26,7 +26,7 @@ export {
   nodeAttr,
   nodeSpecs,
   nodeViews,
-  plugins,
+  plugin,
   type PluginSource,
   type ResolvedExtension,
   type ResolveExtensionOptions,

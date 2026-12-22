@@ -9,7 +9,7 @@ import {
   type Extension,
   nodeSpecs,
   onEffect,
-  plugins,
+  plugin,
   transactionListener,
   type TransactionUpdate,
   union,
@@ -139,7 +139,7 @@ test("an appended transaction is heard after its root", () => {
       trs.some((tr) => tr.docChanged && !tr.getMeta("appended")) ? state.tr.insertText("?").setMeta("appended", true) : null,
   });
   const v = mount(
-    plugins.of(appender),
+    plugin.of(appender),
     transactionListener.of(({ transactions }) => order.push(...transactions.map((tr) => (tr.getMeta("appended") ? "appended" : "typed")))),
   );
   v.dispatch(v.state.tr.insertText("!"));
@@ -154,7 +154,7 @@ test("a reconfigured view hears each transaction once", () => {
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  v.updateState(settle(applyLogged(v, pingedState, Effect.add(pingedState.tr, slot.reconfigure(plugins.of(new Plugin({})))))));
+  v.updateState(settle(applyLogged(v, pingedState, Effect.add(pingedState.tr, slot.reconfigure(plugin.of(new Plugin({})))))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });

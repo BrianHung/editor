@@ -21,7 +21,7 @@ import {
   nodeAttr,
   nodeSpecs,
   nodeViews,
-  plugins,
+  plugin,
   Prec,
   setBlockType,
   toggleMark,
@@ -261,7 +261,7 @@ test("rebaseTransaction moves steps and effects, keeps meta", () => {
   // rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused
   const extension = union(
     basics(),
-    plugins.of(() => history()),
+    plugin.of(() => history()),
   );
   const state = createState(extension, { content: "<p>hello world</p>" });
   const at = Effect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
@@ -323,7 +323,7 @@ describe("input rules", () => {
   test("Backspace takes back the last rule, bound once", () => {
     // Backspace takes back the rule that just fired, bound once however many extensions add rules
     const view = mount(union(basics(), inputRule.of(new InputRule(/->$/, "→")), inputRule.of(new InputRule(/<-$/, "←"))));
-    expect(facetValue(view.state, deleteBackward.handlers).filter((handler) => handler === undoInputRule)).toHaveLength(1);
+    expect(facetValue(view.state, deleteBackward.handler).filter((handler) => handler === undoInputRule)).toHaveLength(1);
     type(view, "a<-");
     expect(deleteBackward(view.state, view.dispatch)).toBe(true);
     expect(view.state.doc.textContent).toBe("a<-");
@@ -360,7 +360,7 @@ describe("resolving again", () => {
   test("returns a state's plugins and adopts other editors", () => {
     // hands back a state's plugins, the input rules' and node views' included, and makes another editor its own
     const each: Plugin[] = [];
-    const made = plugins.of(() => each[each.push(new Plugin({})) - 1] ?? []);
+    const made = plugin.of(() => each[each.push(new Plugin({})) - 1] ?? []);
     const ext = union(basics(), made, rule(), nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) }));
     const state = createState(ext);
     const again = resolveExtension(ext, { schema: state.schema, state }).plugins;
@@ -376,7 +376,7 @@ describe("resolving again", () => {
     const key = new PluginKey("one");
     const a = new Plugin({ key });
     const b = new Plugin({ key });
-    const resolved = resolveExtension(union(basics(), plugins.of(a), plugins.of(b), plugins.of(new Plugin({ key: new PluginKey("one") }))));
+    const resolved = resolveExtension(union(basics(), plugin.of(a), plugin.of(b), plugin.of(new Plugin({ key: new PluginKey("one") }))));
     expect(resolved.plugins).toContain(a);
     expect(resolved.plugins).not.toContain(b);
     // A key made apart is another key, however it is named. The others are the transaction log's

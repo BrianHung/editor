@@ -3,7 +3,7 @@ import {
   type Command,
   inputRule,
   markSpecs,
-  plugins,
+  plugin,
   union,
   ViewPlugin,
   type Extension,
@@ -116,7 +116,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
 const pasteLinkChoice = Facet.define<PasteLinkChoice>({
   name: "pasteLinkChoice",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
-  enables: Prec.low(plugins.of(pastedLinks)),
+  enables: Prec.low(plugin.of(pastedLinks)),
 });
 
 const pastedLinkOf = (state: EditorState): PastedLink | null => key.getState(state) ?? null;
@@ -358,7 +358,7 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
 }
 
 /** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
-const linkPastedText = plugins.of(
+const linkPastedText = plugin.of(
   ({ schema }) =>
     new Plugin({
       props: {
@@ -400,8 +400,8 @@ const linkParts = sameFor(
   (autolink: Exclude<LinkOptions["autolink"], undefined>): Extension =>
     union(
       markSpecs.of(linkSpecs),
-      plugins.of(pasteOverSelection),
-      plugins.of(openOnClick),
+      plugin.of(pasteOverSelection),
+      plugin.of(openOnClick),
       autolink
         ? union(
             inputRule.of(({ schema }) => autolinkRule(markType(schema, "link"))),

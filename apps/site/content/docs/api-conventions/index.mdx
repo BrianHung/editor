@@ -61,7 +61,7 @@ Without `dispatch`, a command only reports whether it applies, and builds no sta
 
 `Command.sequence(a, b)` runs commands as one transaction and one undo step. Each runs on the state the previous one left, and if one fails, none apply. A check without `dispatch` tests each command against the current state, so it can differ from the run. A step that may have nothing left to do returns true either way.
 
-Named commands are `Command` values that other extensions add handlers to with `command.handlers.of(fn)`. Core has `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`. `Command.define({ name, keys, fallback })` creates others, such as `linkPopover.edit` and `composer.send`.
+Named commands are `Command` values that other extensions add handlers to with `command.handler.of(fn)`. Core has `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`. `Command.define({ name, keys, fallback })` creates others, such as `linkPopover.edit` and `composer.send`.
 
 Paired commands share one verb pair, such as `review.accept(id)` and `review.rejectAll`.
 
@@ -90,7 +90,7 @@ Positions in an effect refer to the document its transaction produces. A kind th
 
 ## Per-editor state
 
-A plugin given as an object is shared by every editor made from the extension. A plugin from a factory, `plugins.of(() => …)`, belongs to one editor. `resolveExtension(extension, { schema, state })` in `@editor-components/core/binding` returns an editor's plugins when it is reconfigured.
+A plugin given as an object is shared by every editor made from the extension. A plugin from a factory, `plugin.of(() => …)`, belongs to one editor. `resolveExtension(extension, { schema, state })` in `@editor-components/core/binding` returns an editor's plugins when it is reconfigured.
 
 No package keeps per-editor data in module variables:
 

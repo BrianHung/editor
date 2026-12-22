@@ -1,4 +1,4 @@
-import { type Extension, onEffect, plugins, Prec, union } from "@editor-components/core";
+import { type Extension, onEffect, plugin, Prec, union } from "@editor-components/core";
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
@@ -91,7 +91,7 @@ export function composer({
     // What `Composer.Root` swaps in from its props, ahead of the options here.
     rootSettings.of(union()),
     composerConfig.of({ editing, placeholder: placeholderText, streaming }),
-    plugins.of(composerPlugin(attachments)),
+    plugin.of(composerPlugin(attachments)),
     composerListener,
     // `composer.cancelEdit`, `composer.editLast`, a refused send and `composer.stopReply` are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
@@ -136,7 +136,7 @@ composer.editLastOnArrowUp = editLastOnArrowUp;
 /**
  * In a list, the keys that send and start a line both start the next item, and on an empty item
  * leave the whole list; out of a list, they send and start a line as ever. The Send button still
- * sends: it is the send key's only (`composer.send.keyHandlers`).
+ * sends: it is the send key's only (`composer.send.keyHandler`).
  */
 composer.continueListOnSend = continueListOnSend;
 /**

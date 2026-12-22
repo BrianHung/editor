@@ -1,4 +1,4 @@
-import { nodeSpecs, plugins, Prec, union, type Command, facetValue, Effect, mode, ViewPlugin } from "@editor-components/core";
+import { nodeSpecs, plugin, Prec, union, type Command, facetValue, Effect, mode, ViewPlugin } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { link, type PastedLink } from "@editor-components/extensions/link";
@@ -358,7 +358,7 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       : []),
     // Last of all: any link the others don't take.
     ...(generic ? [Prec.lowest(embedProvider.of(genericProvider))] : []),
-    Prec.high(plugins.of(() => embedPlugins({ fetchBookmark }))),
+    Prec.high(plugin.of(() => embedPlugins({ fetchBookmark }))),
     blockType.of({
       id: "embed",
       title: "Embed",

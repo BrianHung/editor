@@ -1,4 +1,4 @@
-import { Effect, type Extension, nodeAttr, plugins, union } from "@editor-components/core";
+import { Effect, type Extension, nodeAttr, plugin, union } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, changedRanges, randomId } from "@editor-components/core/internal";
 
@@ -52,7 +52,7 @@ export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {})
       default: null,
       toDOM: "data-block-id",
     }),
-    plugins.of(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
+    plugin.of(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
   );
 }
 

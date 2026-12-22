@@ -1,4 +1,4 @@
-import { plugins } from "@editor-components/core";
+import { plugin } from "@editor-components/core";
 import { isInCode } from "@editor-components/core/internal";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
@@ -30,7 +30,7 @@ function emptyDocLabel(state: EditorState, text: PlaceholderOptions["text"]): st
  * has it as `aria-placeholder` too, for screen readers; with `decoration: false`, that is all it has.
  */
 export function placeholder({ text, strategy = "block", decoration = true }: PlaceholderOptions) {
-  return plugins.of(
+  return plugin.of(
     new Plugin({
       props: {
         attributes(state): Record<string, string> {

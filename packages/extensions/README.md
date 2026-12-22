@@ -238,32 +238,32 @@ On a page, a block can be wider than the text column. `blockWidth({ type, widths
 
 ### Pasting from another editor
 
-`clipboard` reads another editor's own block format before its HTML, through a reader in `clipboard.sourceReaders`. Notion's block JSON is `clipboard.sourceReaders.of(blockJSON)` from `/clipboard/block-json`:
+`clipboard` reads another editor's own block format before its HTML, through a reader in `clipboard.sourceReader`. Notion's block JSON is `clipboard.sourceReader.of(blockJSON)` from `/clipboard/block-json`:
 
 ```ts
 import { union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 
-const pasting = union(clipboard(), clipboard.sourceReaders.of(blockJSON));
+const pasting = union(clipboard(), clipboard.sourceReader.of(blockJSON));
 ```
 
-Each Notion block becomes the matching node. A block whose node the schema lacks becomes its text, such as an equation's TeX. Parsers are typed by `JSONBlock` and `JSONBlockContext`. To read a block type your own way, ahead of the source's parser, use `clipboard.blockParsers` and `clipboard.inlineParsers` from `/clipboard`.
+Each Notion block becomes the matching node. A block whose node the schema lacks becomes its text, such as an equation's TeX. Parsers are typed by `JSONBlock` and `JSONBlockContext`. To read a block type your own way, ahead of the source's parser, use `clipboard.blockParser` and `clipboard.inlineParser` from `/clipboard`.
 
 ```ts
 import { clipboard } from "@editor-components/extensions/clipboard";
 import "@editor-components/extensions/clipboard/block-json";
 
-const quotes = clipboard.blockParsers.of({
+const quotes = clipboard.blockParser.of({
   source: "blockJSON",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
 ```
 
-`clipboard.inlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder, such as Notion's `"d"` for a date or `"e"` for an equation. The highest-precedence parser for a type is used.
+`clipboard.inlineParser.of({ source, annotation, toHTML })` parses an inline placeholder, such as Notion's `"d"` for a date or `"e"` for an equation. The highest-precedence parser for a type is used.
 
-To add a source, extend `PasteSources` and add a reader to `clipboard.sourceReaders`. A reader has the clipboard type its data uses and `toHTML(data, doc, state)`. `toHTML` writes each block through `clipboard.parsersOf(state, source)`, and returns null when the data isn't its own. On paste, the first reader by precedence that finds its type and reads the data wins.
+To add a source, extend `PasteSources` and add a reader to `clipboard.sourceReader`. A reader has the clipboard type its data uses and `toHTML(data, doc, state)`. `toHTML` writes each block through `clipboard.parsersOf(state, source)`, and returns null when the data isn't its own. On paste, the first reader by precedence that finds its type and reads the data wins.
 
 ```ts
 import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
@@ -278,7 +278,7 @@ declare module "@editor-components/extensions/clipboard" {
   }
 }
 
-const wiki = clipboard.sourceReaders.of({
+const wiki = clipboard.sourceReader.of({
   source: "wiki",
   type: "text/x-wiki-blocks",
   toHTML: (data, doc, state) => writeWiki(JSON.parse(data), doc, clipboard.parsersOf(state, "wiki")),

@@ -1,4 +1,4 @@
-import { keymap, plugins, union, type Command, Effect, mode, requestMeasure, transactionListener } from "@editor-components/core";
+import { keymap, plugin, union, type Command, Effect, mode, requestMeasure, transactionListener } from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { skipHistory } from "@editor-components/core/internal";
@@ -270,7 +270,7 @@ const closeFind: Command = (state, dispatch) => {
  */
 export function find() {
   return union(
-    plugins.of(() => [findPlugin(), search()]),
+    plugin.of(() => [findPlugin(), search()]),
     revealSelectedMatch,
     keymap.of({ "Mod-f": openFind, "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind }),
   );

@@ -1,4 +1,4 @@
-import { deleteBackward, deleteForward, Effect, enter, keymap, plugins, Prec, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, Effect, enter, keymap, plugin, Prec, union } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping } from "@editor-components/core/internal";
 
@@ -50,7 +50,7 @@ export interface BlockSelectionOptions {
  */
 export function blockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = true }: BlockSelectionOptions = {}) {
   return union(
-    plugins.of(
+    plugin.of(
       new Plugin<SelectionBookmark | null>({
         key,
         state: {
@@ -124,7 +124,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         "Shift-ArrowDown": extendBlockSelection(1),
       }),
     ),
-    Prec.high(union(enter.handlers.of(editBlockSelection), deleteBackward.handlers.of(deleteBlockSelection), deleteForward.handlers.of(deleteBlockSelection))),
+    Prec.high(union(enter.handler.of(editBlockSelection), deleteBackward.handler.of(deleteBlockSelection), deleteForward.handler.of(deleteBlockSelection))),
     keymap.of({ "Mod-a": selectAllBlocks }),
     // Last, so an open menu, find or an equation takes Escape first.
     Prec.low(keymap.of({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) })),

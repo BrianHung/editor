@@ -1,4 +1,4 @@
-import { type Command, type Content, Effect, type Extension, parseContent, plugins, Prec, redo, undo, union } from "@editor-components/core";
+import { type Command, type Content, Effect, type Extension, parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isUndoRedo, skipsHistory, changedRanges } from "@editor-components/core/internal";
 import { history } from "@editor-components/extensions/history";
@@ -446,7 +446,7 @@ const redoKey: Command = (state, dispatch, view) => {
  */
 export function review(): Extension {
   return union(
-    plugins.of(
+    plugin.of(
       new Plugin<Shown | null>({
         key,
         state: { init: () => null, apply: (tr, prev, _old, state) => shownAfter(prev, tr, state) },
@@ -454,7 +454,7 @@ export function review(): Extension {
       }),
     ),
     // Asked before the history's own handler.
-    Prec.high(union(undo.handlers.of(undoKey), redo.handlers.of(redoKey))),
+    Prec.high(union(undo.handler.of(undoKey), redo.handler.of(redoKey))),
   );
 }
 

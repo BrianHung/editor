@@ -1,6 +1,6 @@
-import { type Extension, facetValue, plugins, union } from "@editor-components/core";
+import { type Extension, facetValue, plugin, union } from "@editor-components/core";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
-import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
+import { keptPosition, positionFinder, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import {
@@ -99,9 +99,9 @@ const nodeSelectionGuard = new Plugin({
 export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
   return union(
     nodeMarksAsAttrs(),
-    plugins.of([nodeSelectionGuard, ySyncPlugin(fragment, options)]),
+    plugin.of([nodeSelectionGuard, ySyncPlugin(fragment, options)]),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
-    plugins.of(
+    plugin.of(
       writeAppended(
         (tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true,
         (view) => view.dispatch(skipHistory(view.state.tr)),
@@ -216,7 +216,7 @@ export function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: 
 
   return union(
     cursorsWith(() => activity),
-    plugins.of([cursors, presence]),
+    plugin.of([cursors, presence]),
   );
 }
 
@@ -246,7 +246,7 @@ function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePos
 }
 
 /**
- * Positions other plugins keep (`keptPositions`: a comment's ends) found again after another
+ * Positions other plugins keep (`keptPosition`: a comment's ends) found again after another
  * peer's change, and Yjs's own undo, through Yjs relative positions, as y-prosemirror keeps the
  * selection: exactly, where a diff of the document can only guess (beside a repeated character),
  * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
@@ -262,7 +262,7 @@ export function yjsPositions(): Extension {
     const had = last.get(binding);
     // The same document (the selection moved): only positions new since are made, none found again.
     if (had && kept.get(state.doc) === had) {
-      for (const list of facetValue(state, keptPositions))
+      for (const list of facetValue(state, keptPosition))
         for (const { pos, assoc } of list) {
           const key = keyOf(pos, assoc);
           if (had.positions.has(key)) continue;
@@ -280,7 +280,7 @@ export function yjsPositions(): Extension {
       if (pos !== null && !before.has(at)) before.set(at, relative);
     }
     const positions = new Map<string, Y.RelativePosition>();
-    for (const list of facetValue(state, keptPositions))
+    for (const list of facetValue(state, keptPosition))
       for (const { pos, assoc } of list) {
         const key = keyOf(pos, assoc);
         if (positions.has(key)) continue;
@@ -293,7 +293,7 @@ export function yjsPositions(): Extension {
   };
   return union(
     // After the binding's own view, which has written the document to Yjs by then.
-    plugins.of(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
+    plugin.of(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
     positionFinder.of((tr) => {
       const record = kept.get(tr.before);
       if (!record || tr.getMeta(ySyncPluginKey)?.isChangeOrigin !== true) return null;

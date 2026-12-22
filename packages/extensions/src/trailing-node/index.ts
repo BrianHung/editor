@@ -1,4 +1,4 @@
-import { plugins } from "@editor-components/core";
+import { plugin } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping } from "@editor-components/core/internal";
 
@@ -18,7 +18,7 @@ const key = new PluginKey("trailing-node");
  * block something else.
  */
 export function trailingNode({ node = "paragraph" }: TrailingNodeOptions = {}) {
-  return plugins.of(
+  return plugin.of(
     ({ schema }) =>
       new Plugin({
         key,

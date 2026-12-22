@@ -1,4 +1,4 @@
-import { createState, plugins, Prec, union } from "@editor-components/core";
+import { createState, plugin, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -93,7 +93,7 @@ test("typing a trigger under Editor.Root opens the list", async () => {
   // note when its view is updating; a transaction dispatched meanwhile came from its update.
   let updating = false;
   const inUpdate: Transaction[] = [];
-  const mark = (on: boolean) => Prec.highest(plugins.of(new Plugin({ view: () => ({ update: () => void (updating = on) }) })));
+  const mark = (on: boolean) => Prec.highest(plugin.of(new Plugin({ view: () => ({ update: () => void (updating = on) }) })));
   const errors: string[] = [];
   const spy = vi.spyOn(console, "error").mockImplementation((...args) => void errors.push(args.map(String).join(" ")));
   render(

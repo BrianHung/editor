@@ -1,4 +1,4 @@
-import { createState, parseContent, plugins, union } from "@editor-components/core";
+import { createState, parseContent, plugin, union } from "@editor-components/core";
 import { filterDispatch } from "@editor-components/core/binding";
 import { remoteTransaction } from "@editor-components/core/internal";
 
@@ -27,7 +27,7 @@ async function peers(content: string) {
     union(
       basicSetup(),
       blockSelection({ marquee: false }),
-      plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+      plugin.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       collaborationCursors(),
     );

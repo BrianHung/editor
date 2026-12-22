@@ -69,7 +69,7 @@ export const extensionParts: [string, string][] = [
     "Node and mark specs by name, merged into one schema. A name at a higher precedence replaces the one below.",
   ],
   ["nodeAttr.of({ type, attr, ...spec })", "An attribute added to nodes another extension defines."],
-  ["plugins.of(source)", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
+  ["plugin.of(source)", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
   ["keymap.of(bindings)", "Key bindings; higher precedences run first."],
   ["inputRule.of(rule)", "Input rules, such as Markdown shortcuts."],
   ["nodeViews.of({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
@@ -83,7 +83,7 @@ export const extensionPoints: [string, string][] = [
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   [
     "Command.define({ name, keys, prec, fallback })",
-    "A ProseMirror `Command` whose handlers extensions add with `command.handlers.of(fn)`; they run by precedence. `command.keyHandlers.of(fn)` runs only from its keys, never from a button that runs the command.",
+    "A ProseMirror `Command` whose handlers extensions add with `command.handler.of(fn)`; they run by precedence. `command.keyHandler.of(fn)` runs only from its keys, never from a button that runs the command.",
   ],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   [
@@ -345,7 +345,7 @@ export const composerCommands: string[][] = [
   ],
   [
     "`sendMessage`",
-    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandlers.of(fn)`.",
+    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandler.of(fn)`.",
   ],
   [
     "`composer.sendRule.of(rule)`",

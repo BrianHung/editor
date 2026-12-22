@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createState, Effect, plugins, union } from "@editor-components/core";
+import { createState, Effect, plugin, union } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
@@ -144,7 +144,7 @@ test("a destroyed view frees only its own state's tokenizers", async () => {
   await tick();
   expect([edited(), count.disposed]).toEqual([1, 0]);
   // Another state, with its own tokenizers and other plugins: the first one's is freed, the new one's kept.
-  view.updateState(createState(union(extension, plugins.of(new Plugin({}))), { content }));
+  view.updateState(createState(union(extension, plugin.of(new Plugin({}))), { content }));
   await tick();
   expect([count.made, count.disposed]).toEqual([2, 1]);
   expect(edited()).toBe(2);

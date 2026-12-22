@@ -1,4 +1,4 @@
-import { Command, Effect, plugins, Prec, requestMeasure, transactionListener, type TransactionUpdate, union, ViewPlugin } from "@editor-components/core";
+import { Command, Effect, plugin, Prec, requestMeasure, transactionListener, type TransactionUpdate, union, ViewPlugin } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, effectsIn, isDOMElement, isDOMNode, mapPos, skipHistory } from "@editor-components/core/internal";
 
@@ -323,7 +323,7 @@ class HandleView implements PluginView {
 // The view's window, or the page's for a document with none, as CodeMirror's `view.win`.
 const handles = ViewPlugin.define("blockHandles", (view) => new HandleView(view, view.dom.ownerDocument.defaultView ?? globalThis.window));
 
-const plugin = new Plugin<BlockHandleState>({
+const handlePlugin = new Plugin<BlockHandleState>({
   key,
   state: {
     init: () => ({ menu: null, dragging: false }),
@@ -341,7 +341,7 @@ const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.fol
  * `blockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function blockHandle() {
-  return union(plugins.of(plugin), transactionListener.of(followEdits), openBlockMenu.keymap);
+  return union(plugin.of(handlePlugin), transactionListener.of(followEdits), openBlockMenu.keymap);
 }
 
 /** Close the block's menu. */

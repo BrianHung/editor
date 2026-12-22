@@ -15,7 +15,7 @@ const docs = tagged<"code">(union(basicSetup(), math()));
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string | Tagged, edit: MathEditMode = "popover") =>
-  (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ edit })), content));
+  (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), math({ edit })), content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {
@@ -216,7 +216,7 @@ test("exported equations paste as inline and block", () => {
 
 describe("block equations only", () => {
   const blocksOnly = (content?: string | Tagged) =>
-    (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ inline: false })), content));
+    (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), math({ inline: false })), content));
 
   test("pasted inline math is TeX; displayed math a block", () => {
     // pasted inline math is its TeX in the line; displayed math is still a block equation

@@ -1,5 +1,5 @@
-import { type Extension, Facet, facetValue, plugins, Prec, union } from "@editor-components/core";
-import { type AutocompleteOptions, config } from "./state";
+import { type Extension, Facet, facetValue, plugin, Prec, union } from "@editor-components/core";
+import { type AutocompleteOptions, autocompleteConfig } from "./state";
 import {
   completionKeys,
   autocompletePlugin,
@@ -26,9 +26,9 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
-const plugin: Extension = Prec.highest(
+const completing: Extension = Prec.highest(
   union(
-    plugins.of(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSource), ...facetValue(state, config) }))),
+    plugin.of(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSource), ...facetValue(state, autocompleteConfig) }))),
     ...Object.values(completionKeys).map((command) => command.keymap),
   ),
 );
@@ -38,7 +38,7 @@ const plugin: Extension = Prec.highest(
  * on, so a menu can bring its own. Sources are asked highest priority first; every answer is shown,
  * grouped by section.
  */
-export const completionSource = Facet.define<CompletionSource>({ name: "completionSource", enables: plugin });
+export const completionSource = Facet.define<CompletionSource>({ name: "completionSource", enables: completing });
 
 /**
  * Completions as you type, from sources that answer now or later: a `/` menu of blocks, `@` people
@@ -48,7 +48,7 @@ export const completionSource = Facet.define<CompletionSource>({ name: "completi
  * and ⌃Space asks for completions where the cursor is: `completionKeys`, named commands to rebind.
  */
 export function autocompletion({ sources = [], ...options }: AutocompleteOptions = {}): Extension {
-  return union(config.of(options), plugin, ...sources.map((source) => completionSource.of(source)));
+  return union(autocompleteConfig.of(options), completing, ...sources.map((source) => completionSource.of(source)));
 }
 
 /**

@@ -11,7 +11,7 @@ export interface JSONBlock extends PastedBlock {
 
 /** What a parser of JSON blocks writes with: rich-text properties too. */
 export interface JSONBlockContext extends PastedBlockContext<JSONBlock> {
-  /** A rich-text property (`"title"`, `"caption"`) as inline nodes: marks, links, colors and what `clipboard.inlineParsers` reads. */
+  /** A rich-text property (`"title"`, `"caption"`) as inline nodes: marks, links, colors and what `clipboard.inlineParser` reads. */
   rich(block: JSONBlock, key: string): Node[];
   /** A rich-text property as plain text: a code block's language, an image's source. */
   text(block: JSONBlock, key: string): string;
@@ -46,7 +46,7 @@ const item =
   (attrs: Record<string, string> = {}): PastedBlockParser<"blockJSON">["toHTML"] =>
   (b, ctx) => [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
 
-/** The kinds Notion's paste reads, after any `clipboard.blockParsers` of an app's own. */
+/** The kinds Notion's paste reads, after any `clipboard.blockParser` of an app's own. */
 const blockKinds: readonly PastedBlockParser<"blockJSON">[] = [
   ...(["header", "sub_header", "sub_sub_header"] as const).map(
     (type, level): PastedBlockParser<"blockJSON"> => ({
@@ -336,8 +336,8 @@ function parseBlockJSON(json: string): { all: Map<string, JSONBlock>; top: strin
 }
 
 /**
- * @internal Blocks of the block-JSON format as HTML in this editor's own markup, each kind through its parser (`clipboard.blockParsers`,
- * `clipboard.inlineParsers`), so each becomes ours as far as the schema has it.
+ * @internal Blocks of the block-JSON format as HTML in this editor's own markup, each kind through its parser (`clipboard.blockParser`,
+ * `clipboard.inlineParser`), so each becomes ours as far as the schema has it.
  */
 export function blockJSONToHTML(
   json: string,
@@ -353,8 +353,8 @@ export function blockJSONToHTML(
 /**
  * The block-JSON clipboard format: blocks keyed by id, each with its `properties`, `format` and
  * `content`, beside the HTML. A paste reads it before the HTML when it is registered:
- * `clipboard.sourceReaders.of(blockJSON)`. A kind is read another way with
- * `clipboard.blockParsers.of({ source: "blockJSON", … })`.
+ * `clipboard.sourceReader.of(blockJSON)`. A kind is read another way with
+ * `clipboard.blockParser.of({ source: "blockJSON", … })`.
  */
 export const blockJSON: PasteSourceReader<"blockJSON"> = {
   source: "blockJSON",

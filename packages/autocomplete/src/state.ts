@@ -395,7 +395,7 @@ type Config = Filled<Omit<AutocompleteOptions, "sources">>;
 const first = <T>(higher: T): T => higher;
 
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
-export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
+export const autocompleteConfig = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
   name: "autocompleteConfig",
   // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
   combine: (inputs) =>

@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, type EditorMode, Effect, mode, plugins, setMode, undo, union } from "@editor-components/core";
+import { Compartment, type EditorMode, Effect, mode, plugin, setMode, undo, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { setup } from "@editor-components/test-utils";
@@ -72,7 +72,7 @@ async function execute(actions: Action[]) {
       calls.push(call);
     });
   let locked = false;
-  const lock = plugins.of(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
+  const lock = plugin.of(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
   const ed = setup(union(basicSetup(), image({ upload }), file({ upload }), mode({ mode: "edit" }), lock), PAGE);
   const { view } = ed;
   const errors: string[] = [];

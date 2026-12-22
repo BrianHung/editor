@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
-import { dispatchFilter, Effect, type Extension, plugins, Prec, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { dispatchFilter, Effect, type Extension, plugin, Prec, transactionListener, union, ViewPlugin } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { editorError, keepsBlockMarks, remoteEffect, skipsHistory } from "@editor-components/core/internal";
 
@@ -213,7 +213,7 @@ export function automergeCursors({ handle, path, adapter, presence, user, idleAf
 
   return union(
     cursorsWith(() => activity),
-    plugins.of([listen, publish]),
+    plugin.of([listen, publish]),
     published,
   );
 }
@@ -318,7 +318,7 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
   let made: { schema: Schema; adapter: SchemaAdapter; plugin: ReturnType<typeof syncPlugin> } | null = null;
   return union(
     keepsBlockMarks.of(false),
-    plugins.of(({ schema }) => {
+    plugin.of(({ schema }) => {
       if (made?.schema !== schema) {
         const mapped = withSchema(adapter, schema);
         made = { schema, adapter: mapped, plugin: syncPlugin({ adapter: mapped, handle: noting, path }) };

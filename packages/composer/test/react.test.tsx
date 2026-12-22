@@ -189,7 +189,7 @@ test("Send runs composer.send, honouring its handlers", async () => {
   const onSend = vi.fn();
   // A length limit, as an app adds one: over it, the send key and the button both keep the text.
   const overLimit = vi.fn((state: import("prosemirror-state").EditorState, dispatch?: unknown) => !!dispatch && state.doc.textContent.length > 5);
-  render(<Box onSend={onSend} more={composer.send.handlers.of(overLimit)} />);
+  render(<Box onSend={onSend} more={composer.send.handler.of(overLimit)} />);
   type("far too long");
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();

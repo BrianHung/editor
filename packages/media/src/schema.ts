@@ -204,11 +204,11 @@ export interface MediaBlockSpec {
 export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 
 /** The media blocks an editor has: `mediaBlock` adds to it. */
-export const mediaBlocks: Facet<MediaBlockSpec> = Facet.define<MediaBlockSpec>({ name: "mediaBlocks" });
+export const mediaBlockFacet: Facet<MediaBlockSpec> = Facet.define<MediaBlockSpec>({ name: "mediaBlock" });
 
 /** The spec of a media block's node type, or undefined when it isn't one. */
 export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | undefined {
-  return facetValue(state, mediaBlocks).find((spec) => spec.name === name);
+  return facetValue(state, mediaBlockFacet).find((spec) => spec.name === name);
 }
 
 /** Whether a node is one of the editor's media blocks. */
@@ -218,7 +218,7 @@ export const isMedia = (state: EditorState, node: Node | null | undefined): node
 export const mediaSourceOf = (state: EditorState, node: Node): string => textAttr(node, mediaSpec(state, node.type.name)?.source ?? "src");
 
 /** The first media block that takes a file. */
-export const specFor = (state: EditorState, file: File): MediaBlockSpec | undefined => facetValue(state, mediaBlocks).find((spec) => spec.accept?.(file));
+export const specFor = (state: EditorState, file: File): MediaBlockSpec | undefined => facetValue(state, mediaBlockFacet).find((spec) => spec.accept?.(file));
 
 /** How long a source may take to say its size before it is given up on. */
 const TIMEOUT = 10_000;

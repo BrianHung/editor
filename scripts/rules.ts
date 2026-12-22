@@ -224,3 +224,38 @@ export function strayTokens(
   }
   return problems;
 }
+
+/**
+ * Facets whose one input holds several things keyed by name, so their names are plural (docs/naming.md,
+ * R12): a record of node specs, of node views, of phrases.
+ */
+export const RECORD_FACETS = new Set(["nodeSpecs", "markSpecs", "nodeViews", "nodeComponents", "markComponents", "markdownRules", "phrases"]);
+
+/**
+ * Each `Facet.define` whose `name` isn't its binding (a private `…Facet` binding names the facet
+ * without the suffix), or whose name is plural when one input isn't a record keyed by name: a facet
+ * is named for one input, as `keymap` and `updateListener` are. A predicate (`keepsBlockMarks`) reads
+ * as a verb, and a name made at run time (a command's `${name} handler`) is the command's.
+ */
+export function facetNameProblems(file: string, text: string): Found[] {
+  const source = parse(file, text);
+  const found: Found[] = [];
+  walk(source, (node) => {
+    if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name) || !node.initializer || !ts.isCallExpression(node.initializer)) return;
+    const call = node.initializer;
+    const callee = call.expression;
+    if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== "define" || !ts.isIdentifier(callee.expression) || callee.expression.text !== "Facet")
+      return;
+    const spec = call.arguments[0];
+    if (!spec || !ts.isObjectLiteralExpression(spec)) return;
+    const nameProp = spec.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "name");
+    if (!nameProp || !ts.isStringLiteral(nameProp.initializer)) return;
+    const name = nameProp.initializer.text;
+    const binding = node.name.text.replace(/Facet$/, "");
+    const code = `${node.name.text}: "${name}"`;
+    if (name !== binding) found.push({ line: lineOf(source, node), code: `${code} (the name isn't the binding)` });
+    else if (/s$/.test(name) && !RECORD_FACETS.has(name) && !/^(keeps|is|has)[A-Z]/.test(name))
+      found.push({ line: lineOf(source, node), code: `${code} (plural, but one input isn't a record keyed by name)` });
+  });
+  return found;
+}
