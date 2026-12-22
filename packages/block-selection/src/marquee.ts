@@ -4,9 +4,8 @@ import { scrollerOf } from "@editor-components/extensions/scroller";
 import { Selection, TextSelection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
-import { BlockSelection, isBlockSelection } from "./selection";
+import { BlockSelection, isBlockSelection, key, setBefore } from "./selection";
 import { withoutFixed } from "./commands";
-import { key, setBefore } from "./state";
 
 /* Selecting blocks with the pointer: a box dragged from the margin, Shift-click, and a drag or Shift-click across blocks. */
 

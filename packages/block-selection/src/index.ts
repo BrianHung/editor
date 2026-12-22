@@ -5,7 +5,7 @@ import { changedMapping } from "@editor-components/core/internal";
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { announcer } from "./announce";
+import { announcer, isBlockSelection, key, setBefore } from "./selection";
 import {
   clearBlockSelection,
   deleteBlockSelection,
@@ -14,11 +14,10 @@ import {
   moveBlockSelection,
   selectAllBlocks,
   selectBlockAtCursor,
+  cursorForInput,
+  guardInput,
 } from "./commands";
-import { cursorForInput, guardInput } from "./input";
 import { marquee, selectAcrossBlocks, shiftClick } from "./marquee";
-import { isBlockSelection } from "./selection";
-import { key, setBefore } from "./state";
 
 export { keepBlockSelection } from "./commands";
 export { BlockSelection, isBlockSelection } from "./selection";
