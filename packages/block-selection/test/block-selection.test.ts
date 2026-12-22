@@ -1,4 +1,4 @@
-import { createState, Effect, union } from "@editor-components/core";
+import { createState, Effect, requestMeasure, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { setColor } from "@editor-components/extensions/color";
@@ -508,7 +508,7 @@ test("Turn into on a selected item keeps its children", () => {
   }
 });
 
-test("a press selecting text across blocks selects the blocks", async () => {
+test("a press selecting text across blocks selects the blocks", () => {
   // a press that leaves text selected across blocks selects the blocks; within one block it stays text
   const { view } = page(doc(p("one"), ul(li(p("two")), li(p("three"))), p("four")));
   const press = (from: number, to: number) => {
@@ -517,15 +517,15 @@ test("a press selecting text across blocks selects the blocks", async () => {
     view.someProp("handleDOMEvents", (handlers) => handlers.mousedown?.(view, down));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
     document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
-    return new Promise((resolve) => setTimeout(resolve));
+    requestMeasure.flush(view);
   };
-  await press(2, 3);
+  press(2, 3);
   expect(view.state.selection).toBeInstanceOf(TextSelection);
   // From "one" into "three": the paragraph and the list.
-  await press(2, 16);
+  press(2, 16);
   expect(texts(view.state.selection)).toEqual(["one", "twothree"]);
   // Two items of one list: the items.
-  await press(8, 16);
+  press(8, 16);
   expect(texts(view.state.selection)).toEqual(["two", "three"]);
 });
 

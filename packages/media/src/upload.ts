@@ -305,7 +305,8 @@ export class Uploads {
   private waiting = new Map<string, ((uploaded: boolean) => void)[]>();
   private said = nothingSaid();
   private urgent = false;
-  private frame = false;
+  /** The frame progress waits for, or 0 for the task after this one where there are no frames; null while none waits. */
+  private frame: number | null = null;
   /** This peer's uploads as presence last had them, those over here still listed a while, and what went out. */
   private current = new Map<string, UploadPresenceStatus>();
   private leaving = new Map<string, { status: UploadPresenceStatus; timer: ReturnType<typeof setTimeout> }>();
@@ -360,16 +361,19 @@ export class Uploads {
     if (urgent && !this.urgent) {
       this.urgent = true;
       queueMicrotask(() => this.flush());
-    } else if (!urgent && !this.frame) {
-      this.frame = true;
+    } else if (!urgent && this.frame === null) {
       const win = this.view.dom.ownerDocument.defaultView;
-      if (win) win.requestAnimationFrame(() => this.flush());
-      else queueMicrotask(() => this.flush());
+      if (win) this.frame = win.requestAnimationFrame(() => this.flush());
+      else {
+        this.frame = 0;
+        queueMicrotask(() => this.flush());
+      }
     }
   }
 
   private flush() {
-    this.urgent = this.frame = false;
+    this.urgent = false;
+    this.frame = null;
     const said = this.said;
     this.said = nothingSaid();
     const { view } = this;
@@ -476,6 +480,8 @@ export class Uploads {
     for (const id of [...this.waiting.keys()]) this.answer(id, false);
     for (const { timer } of this.leaving.values()) clearTimeout(timer);
     this.leaving.clear();
+    if (this.frame) this.view.dom.ownerDocument.defaultView?.cancelAnimationFrame(this.frame);
+    this.frame = null;
     this.current.clear();
     if (this.sent !== "[]") presence?.publish([]);
     this.sent = "[]";

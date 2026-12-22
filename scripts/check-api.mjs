@@ -52,9 +52,7 @@ if (bundles.length)
   );
 if (camel.length) console.error(`String values in camelCase; write them in kebab-case, as data-* attributes take them:\n  ${camel.join("\n  ")}`);
 if (products.length)
-  console.error(
-    `Product names in an entry's API; name the behaviour, or the format (\`./clipboard/block-json\`):\n  ${products.join("\n  ")}`,
-  );
+  console.error(`Product names in an entry's API; name the behaviour, or the format (\`./clipboard/block-json\`):\n  ${products.join("\n  ")}`);
 if (missing.length || wide.length || bundles.length || camel.length || products.length) process.exit(1);
 console.log(
   "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, and names no product.",

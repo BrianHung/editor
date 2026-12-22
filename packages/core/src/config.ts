@@ -3,7 +3,7 @@ import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosem
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { transactionLog } from "./view";
+import { measureCycle, transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./input-rules";
 import { assertIn, schemaOf } from "./schema";
@@ -372,7 +372,7 @@ export function resolveExtension(
   if (rulesPlugin) pluginList.splice(rulesAt, 0, rulesPlugin.plugin);
   const viewsPlugin = resolveViews(old?.viewsPlugin ?? null, views);
   if (viewsPlugin) pluginList.push(viewsPlugin.plugin);
-  pluginList.push(clickCount, transactionLog);
+  pluginList.push(clickCount, transactionLog, measureCycle);
   const components = resolveComponents(old?.components, nodeComponentList, markComponentList);
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
   const built = configuration(

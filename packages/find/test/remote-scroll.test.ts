@@ -1,4 +1,4 @@
-import { Effect, union } from "@editor-components/core";
+import { Effect, requestMeasure, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
@@ -16,6 +16,7 @@ test("peer typing doesn't scroll back to the current match", () => {
   const { view, run, press } = (current = setup(union(basicSetup(), find()), "<p>intro</p><p>a cat</p>"));
   press("Mod-f");
   run(find.setQuery("cat"));
+  requestMeasure.flush(view);
   // The match is far below; the person scrolled away from it on purpose, focus in the find bar.
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     return (this as HTMLElement).classList?.contains("ProseMirror-active-search-match")
@@ -26,5 +27,6 @@ test("peer typing doesn't scroll back to the current match", () => {
   Element.prototype.scrollIntoView = scroll;
   // A peer types in the first paragraph, which maps the selection (the match) along.
   view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  requestMeasure.flush(view);
   expect(scroll).not.toHaveBeenCalled();
 });

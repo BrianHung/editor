@@ -1,4 +1,4 @@
-import { mode, undo, union } from "@editor-components/core";
+import { mode, requestMeasure, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { suggestions } from "@editor-components/review";
 import { collabPeers, setup } from "@editor-components/test-utils";
@@ -118,6 +118,7 @@ test("a match scrolls clear of the scroller's padding", () => {
   try {
     // Unscrolled, everything sits at 0 in jsdom, inside a window of no height: in view.
     run(find.openWith("cat"));
+    requestMeasure.flush(view);
     expect(scrolled).toEqual([]);
     run(find.close);
     // In a scroller whose padding a find bar keeps, the same match is under the bar.
@@ -125,6 +126,8 @@ test("a match scrolls clear of the scroller's padding", () => {
     scroller.style.scrollPaddingTop = "40px";
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
     run(find.openWith("cat"));
+    expect(scrolled).toEqual([]);
+    requestMeasure.flush(view);
     expect(scrolled.map((el) => el.textContent)).toEqual(["cat"]);
   } finally {
     Element.prototype.scrollIntoView = before;

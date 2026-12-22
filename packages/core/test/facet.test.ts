@@ -25,8 +25,8 @@ describe("facets", () => {
     const items = Facet.define<string>({ enables: plugin });
     const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), Prec.high(items.of("c"))));
     expect(made).toBe(1);
-    // That plugin, the click count, the transaction log and the configuration's own.
-    expect(resolved.plugins).toHaveLength(4);
+    // That plugin, the click count, the transaction log, the measure cycle and the configuration's own.
+    expect(resolved.plugins).toHaveLength(5);
   });
 
   test("state.reconfigure gives a new configuration fresh values", () => {
@@ -201,11 +201,11 @@ describe("named commands", () => {
         go.handler(() => false),
       ),
     );
-    // The keymap, the click count, the transaction log and the configuration's own.
-    expect(plugins).toHaveLength(4);
-    // Every editor has the click count, the transaction log (for listeners added while it runs), and
-    // a plugin that marks its configuration, so facets and compartments can find it.
-    expect(resolveExtension(base).plugins).toHaveLength(3);
+    // The keymap, the click count, the transaction log, the measure cycle and the configuration's own.
+    expect(plugins).toHaveLength(5);
+    // Every editor has the click count, the transaction log (for listeners added while it runs), the
+    // measure cycle, and a plugin that marks its configuration, so facets and compartments can find it.
+    expect(resolveExtension(base).plugins).toHaveLength(4);
   });
 });
 

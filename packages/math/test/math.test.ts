@@ -12,7 +12,8 @@ import { mathClipboardText } from "../src/clipboard";
 import { codeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ edit })), content));
+const page = (content?: string, edit: MathEditMode = "popover") =>
+  (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ edit })), content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {

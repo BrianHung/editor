@@ -161,6 +161,15 @@ declare class ViewPlugin<V extends PluginView> {
     readonly view: (view: EditorView) => PluginView;
     get(view: EditorView): V | null;
 }
+interface MeasureRequest<T> {
+    readonly key?: unknown;
+    read(view: EditorView): T;
+    write?(measure: T, view: EditorView): void;
+}
+declare function requestMeasure<T>(view: EditorView, request: MeasureRequest<T>): void;
+declare namespace requestMeasure {
+    var flush: (view: EditorView) => void;
+}
 interface TransactionUpdate {
     readonly view: EditorView;
     readonly transactions: readonly Transaction[];
@@ -292,7 +301,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type HTMLOptions, type KeyBindings, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, htmlOf, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugins, redo, setBlockType, setContent, setMode, textOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type HTMLOptions, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type ResolveExtensionOptions, type ResolvedExtension, type TransactionListener, type TransactionUpdate, ViewPlugin, attrsReader, clearFormatting, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, htmlOf, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugins, redo, requestMeasure, setBlockType, setContent, setMode, textOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { EditorState, Command, Plugin, Transaction, Selection } from "prosemirror-state";

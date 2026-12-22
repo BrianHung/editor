@@ -1,11 +1,11 @@
-import { type Command, Effect, mode, transactionListener } from "@editor-components/core";
+import { type Command, Effect, mode, requestMeasure, transactionListener } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { skipHistory } from "@editor-components/core/internal";
 
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
-import type { DecorationSet } from "prosemirror-view";
+import type { DecorationSet, EditorView } from "prosemirror-view";
 
 /** How a query is matched. */
 export interface FindOptions {
@@ -111,23 +111,31 @@ const searchQuery = ({ query, options, replacement }: PluginState) =>
   });
 
 /**
- * Scroll an element into the middle of what scrolls it, unless all of it is already in view there:
- * inside the window, and inside its scroller less that scroller's scroll padding, where a find bar
- * over the text keeps its space.
+ * Whether `element` is out of view: outside the window, or outside its scroller less that
+ * scroller's scroll padding, where a find bar over the text keeps its space. A layout read.
  */
-function reveal(element: Element | null) {
-  if (!element) return;
+function outOfView(element: Element): boolean {
   const box = element.getBoundingClientRect();
   const doc = element.ownerDocument.documentElement;
   const scroller = scrollerOf(element);
   const port = (scroller ?? doc).getBoundingClientRect();
   const padding = element.ownerDocument.defaultView?.getComputedStyle(scroller ?? doc);
-  if (!padding) return;
+  if (!padding) return false;
   const top = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);
   const bottom = Math.min(scroller ? port.bottom : doc.clientHeight, doc.clientHeight) - (Number.parseFloat(padding.scrollPaddingBottom) || 0);
-  if (box.top >= top && box.bottom <= bottom && box.left >= 0 && box.right <= doc.clientWidth) return;
-  element.scrollIntoView?.({ block: "center", inline: "nearest" });
+  return box.top < top || box.bottom > bottom || box.left < 0 || box.right > doc.clientWidth;
 }
+
+/** In the view's next measure, scroll the selected match into the middle of what scrolls it, unless it is in view there already. */
+const reveal = (view: EditorView) =>
+  requestMeasure(view, {
+    key: reveal,
+    read: (view) => {
+      const match = view.dom.querySelector(".ProseMirror-active-search-match");
+      return match && outOfView(match) ? match : null;
+    },
+    write: (match) => match?.scrollIntoView?.({ block: "center", inline: "nearest" }),
+  });
 
 /**
  * Whether find is open, and its query and options. The matching, the marks and the replacing are
@@ -142,9 +150,8 @@ export function findPlugin(): Plugin<PluginState> {
     state: { init: () => initial, apply: (tr, prev) => Effect.valuesOf(tr, setFind).at(-1) ?? prev },
     props: {
       handleScrollToSelection(view) {
-        const match = key.getState(view.state)?.open ? view.dom.querySelector(".ProseMirror-active-search-match") : null;
-        if (!match) return false;
-        reveal(match);
+        if (!key.getState(view.state)?.open || !view.dom.querySelector(".ProseMirror-active-search-match")) return false;
+        reveal(view);
         return true;
       },
     },
@@ -154,7 +161,7 @@ export function findPlugin(): Plugin<PluginState> {
 /** While the find bar has focus, bring a match this editor selected into view. A peer's edit only maps the selection. */
 export const revealSelectedMatch = transactionListener.of(({ view, transactions, startState, state }) => {
   if (!key.getState(state)?.open || view.hasFocus() || state.selection.eq(startState.selection)) return;
-  if (transactions.some((tr) => tr.selectionSet && !isRemoteTransaction(tr, startState))) reveal(view.dom.querySelector(".ProseMirror-active-search-match"));
+  if (transactions.some((tr) => tr.selectionSet && !isRemoteTransaction(tr, startState))) reveal(view);
 });
 
 const matchCache = new WeakMap<DecorationSet, readonly FindMatch[]>();

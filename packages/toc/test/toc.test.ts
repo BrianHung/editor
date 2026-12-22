@@ -1,5 +1,5 @@
 import { blockIds } from "@editor-components/block-ids";
-import { createState, htmlOf, nodeSpecs, undo, union } from "@editor-components/core";
+import { createState, htmlOf, nodeSpecs, requestMeasure, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -155,6 +155,7 @@ test("scrollToHeading moves the cursor and marks the heading", () => {
   view.focus();
   expect(scrollToHeading(headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.from).toBe(14);
+  requestMeasure.flush(view);
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
   expect(view.dom.querySelector("[data-toc-target]")?.textContent).toBe("Goals");
 
