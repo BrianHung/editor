@@ -110,7 +110,7 @@ test("a token is used where a part names it", () => {
   expect(families).toEqual(["--editor-swatch-ring-", "--editor-code-"]);
 });
 
-test("a facet named for what it collects, or not for its binding, fails", () => {
+test("a facet named for what it collects fails", () => {
   const source = `
 export const keymap = Facet.define<readonly KeyBinding[]>({ name: "keymap" });
 export const nodeSpecs = Facet.define<Record<string, NodeSpec>>({ name: "nodeSpecs" });
