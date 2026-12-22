@@ -100,7 +100,7 @@ test("channel box guide: send, format, mentions, link, edit", { tag: "@landing" 
   await expect(sent.last()).toContainText("docs!");
 });
 
-test("channel box guide: a heading and a divider send as they were written", { tag: "@landing" }, async ({ page }) => {
+test("channel box guide: headings and dividers send as written", { tag: "@landing" }, async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const box = await lastStep(page, "chat-composer", "Message #general");

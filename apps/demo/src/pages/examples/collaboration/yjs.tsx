@@ -1,15 +1,14 @@
-import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
-import { parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
+import { yjsCursors, yjsSync, yjsUndo } from "@editor-components/collaboration/yjs";
+import { parseContent, plugin, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, mediaUpload, uploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
-import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
-import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
+import { prosemirrorToYXmlFragment } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { fileBlock } from "@/components/ui/file-block";
-import { connection, only, type Person, Peers, people, SEED } from "./shared/peers";
+import { connection, type Person, Peers, people, SEED } from "./shared/peers";
 import { upload } from "./shared/upload";
 
 /**
@@ -98,13 +97,12 @@ function awarenessUploads(r: Replica): UploadPresence {
 
 /**
  * y-prosemirror in an editor: the document is the replica's, cursors come from its awareness
- * (`yjsCursors`), and undo takes back only this person's changes. The plugins are made once,
- * so turning the connection off and on keeps their state. `seed` is HTML for a replica that starts
- * with the document. Images and files paste in and upload, and the other editor follows the upload
- * through the awareness (`awarenessUploads`).
+ * (`yjsCursors`), and undo takes back only this person's changes (`yjsUndo`), through turning the
+ * connection off and on. `seed` is HTML for a replica that starts with the document. Images and
+ * files paste in and upload, and the other editor follows the upload through the awareness
+ * (`awarenessUploads`).
  */
 function yjs(r: Replica, seed?: string) {
-  let undoPlugin: Plugin | undefined;
   return union(
     basicSetup(),
     image(),
@@ -116,13 +114,10 @@ function yjs(r: Replica, seed?: string) {
     yjsSync(r.fragment),
     plugin.of(({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
-      undoPlugin ??= yUndoPlugin();
-      return undoPlugin;
+      return [];
     }),
+    yjsUndo(),
     yjsCursors({ awareness: r.awareness, user: r.person }),
-    // ⌘Z and the undo command are Yjs's, the only history: ahead of the one `basicSetup` brings, and
-    // with nothing left to undo they stop rather than reach it.
-    Prec.highest(union(undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand)))),
   );
 }
 

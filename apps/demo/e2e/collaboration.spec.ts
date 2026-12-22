@@ -70,3 +70,33 @@ for (const binding of ["Yjs", "Loro", "Automerge"]) {
     await expect(caretOf(ada, "Grace")).toHaveCount(0);
   });
 }
+
+for (const binding of ["Yjs", "Loro", "Automerge"]) {
+  // Turning the connection off and on reconfigures the editor, which draws its plugin views anew.
+  test(`${binding}: undo works offline and after going back online`, { tag: binding === "Yjs" ? "@landing" : [] }, async ({ page }) => {
+    await page.goto("/examples/collaboration/");
+    const { ada, grace } = demo(page, binding);
+    const adaOnline = page.getByRole("region", { name: binding }).getByRole("switch").first();
+    await expect(ada).toContainText("Two editors", { timeout: 15_000 });
+    const undoAll = async () => {
+      for (let i = 0; i < 3; i++) await page.keyboard.press("ControlOrMeta+z");
+    };
+
+    await adaOnline.click();
+    await ada.locator("p").last().click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" NEWA");
+    await expect(ada).toContainText("NEWA");
+    await undoAll();
+    await expect(ada).not.toContainText("NEWA");
+
+    await adaOnline.click();
+    await ada.locator("p").last().click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" MORE");
+    await expect(grace).toContainText("MORE");
+    await undoAll();
+    await expect(ada).not.toContainText("MORE");
+    await expect(grace).not.toContainText("MORE");
+  });
+}
