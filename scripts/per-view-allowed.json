@@ -25,7 +25,7 @@
     "why": "loro-prosemirror calls `createCursor` with no view, so the caret is made in the page's document; the view adopts it into its own as it draws the widget."
   },
   {
-    "file": "packages/mentions/src/react/use-today.ts",
+    "file": "packages/mentions/src/react/use-date-picker.ts",
     "name": "document",
     "why": "Today is the same in every editor: one store for the page, which looks again when the page is shown."
   },

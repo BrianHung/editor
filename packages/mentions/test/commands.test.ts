@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { mentions } from "../src";
-import { deleteMentionBefore, selectMentionBefore } from "../src/commands";
+import { deleteMentionBefore, selectMentionBefore } from "../src/schema";
 
 const extension = union(basicSetup(), mentions());
 const builders = tagged<"mention">(extension);

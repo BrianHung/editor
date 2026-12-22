@@ -615,7 +615,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineCompartment` | `Compartment.define(name?)` | packages/core/src/compartment.ts | R7 |
 | `defineComposer` | `composer()` | packages/composer/src/index.ts |  |
 | `defineCompositionSpan` | `compositionSpan()` | packages/extensions/src/composition-span/index.ts |  |
-| `defineDateMentionViews` | folded into `dateMentions()` from `mentions/react` | packages/mentions/src/react/date-view.tsx |  |
+| `defineDateMentionViews` | folded into `dateMentions()` from `mentions/react` | packages/mentions/src/react/view.tsx |  |
 | `defineDateMentions` | `dateMentions()` | packages/mentions/src/dates/index.ts |  |
 | `defineDoc` | `doc()` | packages/extensions/src/doc/index.ts | Brings the `text` node (R20) |
 | `defineDropIndicator` | `dropIndicator()` | packages/extensions/src/drop-indicator/index.ts |  |
@@ -655,7 +655,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineKeymap` | `keymap.of(keys)` | packages/core/src/builtins.ts | R12, R20 |
 | `defineLastColorKey` | `lastColorKey()` | apps/demo/registry/color-menu.tsx |  |
 | `defineLink` | `link()` | packages/extensions/src/link/index.ts | Collision noted (R20) |
-| `defineLinkLookups` | `linkLookups()` | packages/mentions/src/links.ts |  |
+| `defineLinkLookups` | `linkLookups()` | packages/mentions/src/schema.ts |  |
 | `defineLinkMarkdown` | folded into `link()` | packages/extensions/src/markdown/link.ts |  |
 | `defineLinkPopover` | `linkPopover()` | packages/link-popover/src/popover.ts |  |
 | `defineList` | `list()` | packages/extensions/src/list/index.ts | Collision noted (R20) |

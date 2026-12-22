@@ -1,11 +1,52 @@
 import { deleteBackward, type Extension, inputRule, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
-import { deleteMentionBefore, unmentionBackward, selectMentionBefore, insertMention } from "./commands";
-import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
-import { pageLinkRule, type ResolvePage } from "./rules";
+import {
+  deleteMentionBefore,
+  unmentionBackward,
+  selectMentionBefore,
+  insertMention,
+  linkLookups,
+  linkMentionChoice,
+  openLinkMentions,
+  type ResolveLink,
+  pageLinkRule,
+  type ResolvePage,
+  defaultMentionKinds,
+  type MentionKind,
+  mentionSpec,
+  mentionAttrsOf,
+  dataAttr,
+  OPTIONAL,
+  mentionText,
+} from "./schema";
 import { sameFor } from "@editor-components/core/internal";
-import { defaultMentionKinds, type MentionKind, mentionSpec, mentionAttrsOf } from "./schema";
-import { mentionsMarkdown } from "./markdown";
+import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
+
+const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });
+
+const mentionsMarkdown = ({ kinds = defaultMentionKinds }: Pick<MentionsOptions, "kinds"> = {}) =>
+  markdownRules.of({
+    nodes: {
+      mention: (state, node) => {
+        const attrs = mentionAttrsOf(node);
+        const data = Object.fromEntries(OPTIONAL.map((name) => [dataAttr(name), attrs[name]]));
+        const open = htmlTag("span", { "data-node": "mention", "data-id": attrs.id, "data-kind": attrs.kind, "data-label": attrs.label, ...data });
+        state.text(`${open}${state.esc(mentionText(attrs, kinds))}</span>`, false);
+      },
+    },
+    tokens: {
+      html_mention: {
+        node: "mention",
+        getAttrs: (token) => ({
+          id: token.attrGet("data-id") ?? "",
+          kind: token.attrGet("data-kind") ?? "person",
+          label: token.attrGet("data-label") ?? token.content,
+          ...Object.fromEntries(OPTIONAL.map((name) => [name, token.attrGet(dataAttr(name))])),
+        }),
+      },
+    },
+    plugins: [element],
+  });
 
 /** The mention node's spec, one for each set of options, so adding the feature twice adds one spec. */
 const mentionSpecs = sameFor((kinds: Record<string, MentionKind>, selectable: boolean) => ({ mention: mentionSpec({ kinds, selectable }) }));

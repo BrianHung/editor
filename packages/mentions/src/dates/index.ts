@@ -1,6 +1,19 @@
 import { plugins, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
-import { mentionLocale, mentionLocaleOf } from "./locale";
+import {
+  mentionLocale,
+  mentionLocaleOf,
+  dateFormats,
+  isDateFormat,
+  dateLabel,
+  dayAndTime,
+  formatDateRange,
+  formatLongDate,
+  fromISODate,
+  toISODate,
+  firstDayOfWeek,
+  dateSuggestions,
+} from "./dates";
 import {
   datePickerPlugin,
   insertToday,
@@ -12,11 +25,9 @@ import {
   datePickerOf,
   dateValueOf,
 } from "./picker";
-import { dateFormats, isDateFormat, dateLabel, dayAndTime, formatDateRange, formatLongDate, fromISODate, toISODate } from "./dates";
-import { firstDayOfWeek, dateSuggestions } from "./parse";
 
 export type { DateFormat, DateOptions, DateValue } from "./dates";
-export type { DateSuggestion, Weekday } from "./parse";
+export type { DateSuggestion, Weekday } from "./dates";
 export type { DateChange, DatePicker, InsertDateMentionOptions } from "./picker";
 
 /** Options for `dateMentions`. */

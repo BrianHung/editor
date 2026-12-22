@@ -1,8 +1,18 @@
-import { attrsReader, type Filled } from "@editor-components/core";
-import { isInCode } from "@editor-components/core/internal";
+import { attrsReader, type Filled, type Command, type Extension, mode, plugins, transactionListener, union, ViewPlugin } from "@editor-components/core";
+import { isInCode, changedRanges } from "@editor-components/core/internal";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
-import type { EditorState } from "prosemirror-state";
-import { dataAttr, OPTIONAL } from "./attrs";
+import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
+import { InputRule } from "prosemirror-inputrules";
+import { isRemoteTransaction } from "@editor-components/core/binding";
+import { changedNodes } from "@editor-components/extensions/changes";
+import { link, type PasteLinkChoice } from "@editor-components/extensions/link";
+import type { EditorView } from "prosemirror-view";
+
+/** A mention's optional attributes, each written to HTML as `data-<name>` when set. */
+export const OPTIONAL = ["icon", "identifier", "status", "url", "date", "end", "timeZone", "format"] as const;
+
+/** The `data-*` attribute an optional attribute is written as: `timeZone` is `data-time-zone`. */
+export const dataAttr = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 /**
  * The mention node type, when a mention can take the place of `from`–`to`: both in one textblock
@@ -148,3 +158,220 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
     leafText: (node) => text(mentionAttrsOf(node)),
   };
 }
+
+export const insertMention =
+  (attrs: MentionAttrs, range?: { from: number; to: number }): Command =>
+  (state, dispatch) => {
+    const { from, to } = range ?? state.selection;
+    const type = mentionTypeFor(state, from, to);
+    if (!type) return false;
+    if (!dispatch) return true;
+    const tr = state.tr.replaceWith(from, to, type.create(attrs));
+    const after = tr.mapping.map(to);
+    // One space after it, unless the text already has one.
+    if (!tr.doc.resolve(after).nodeAfter?.text?.startsWith(" ")) tr.insertText(" ", after);
+    tr.setSelection(TextSelection.create(tr.doc, after + 1));
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+
+/** The mention just before the cursor, if there is one. */
+const mentionBefore = (state: EditorState) => {
+  const { selection } = state;
+  const before = selection.empty ? selection.$from.nodeBefore : null;
+  return before?.type.name === "mention" ? before : null;
+};
+
+/** Backspace just after a mention selects it, so the next Backspace deletes it. */
+export const selectMentionBefore: Command = (state, dispatch) => {
+  const before = mentionBefore(state);
+  if (!before) return false;
+  const { selection } = state;
+  if (dispatch) dispatch(state.tr.setSelection(NodeSelection.create(state.doc, selection.from - before.nodeSize)));
+  return true;
+};
+
+/** Backspace just after a mention deletes it whole, in one press. */
+export const deleteMentionBefore: Command = (state, dispatch) => {
+  const before = mentionBefore(state);
+  if (!before) return false;
+  const { selection } = state;
+  if (dispatch) dispatch(state.tr.delete(selection.from - before.nodeSize, selection.from).scrollIntoView());
+  return true;
+};
+
+export const unmentionBackward: Command = (state, dispatch) => {
+  const before = mentionBefore(state);
+  if (!before) return false;
+  const { selection } = state;
+  if (dispatch) {
+    const from = selection.from - before.nodeSize;
+    // Less a character, not a UTF-16 unit: an emoji's two halves go together.
+    const text = [...(before.type.spec.leafText?.(before) ?? mentionAttrsOf(before).label)].slice(0, -1).join("");
+    const tr = state.tr.delete(from, selection.from);
+    // With the mention's marks, so a bold one stays bold rather than taking the text before it's.
+    if (text) tr.insert(from, state.schema.text(text, before.marks));
+    dispatch(tr.scrollIntoView());
+  }
+  return true;
+};
+
+/** Find the page a typed title names, or `null` to leave the text as it is. */
+export type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
+
+/** `[[Title]]` becomes a mention of the page `resolve` finds for it, outside code. */
+export const pageLinkRule = (resolve: ResolvePage) =>
+  new InputRule(
+    /\[\[([^[\]\n]+)\]\]$/,
+    (state, match, start, end) => {
+      const type = mentionTypeFor(state, start, end);
+      const title = match[1]?.trim();
+      if (!type || !title) return null;
+      const page = resolve(title);
+      // The rule fires on the last `]`, which isn't in the document yet; `end` is where it would go.
+      return page ? state.tr.replaceWith(start, end, type.create({ ...page, kind: "page" })) : null;
+    },
+    { inCodeMark: false },
+  );
+
+/** What a page says about itself, for a mention of it: its title, and its site's icon. */
+export interface LinkMetadata {
+  title: string;
+  /** The site's icon (its favicon), as an `https:` address. */
+  icon?: string | null | undefined;
+}
+
+/**
+ * Looks up a page's title and icon for a mention of it: your server reading its `<title>` and
+ * `<link rel="icon">`, or a service. Null, an empty title or a failure leaves the mention showing its
+ * address. The editor never fetches anything itself.
+ */
+export type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
+
+/** Whether a node is a mention of a web page. */
+const isLinkMention = (node: Node | null | undefined): node is Node => node?.type.name === "mention" && mentionAttrsOf(node).kind === "link";
+
+/**
+ * A mention of a web page: `kind: "link"`, the address as its `url` and id, and no label until
+ * `resolveLink` gives it the page's title. Until then it shows the address's host, and reads as the
+ * address in plain text. Null for an address that isn't a web one.
+ */
+export const linkMention = (url: string): MentionAttrs | null =>
+  /^https?:\/\//i.test(url) && link.isSafeURL(url) ? { id: url, kind: "link", label: "", url } : null;
+
+/** The paste menu's "Mention": the pasted link becomes a mention of its page, the cursor after it. */
+export const linkMentionChoice: PasteLinkChoice = {
+  kind: "mention",
+  command: (link) => (state, dispatch) => {
+    const type = mentionTypeFor(state, link.from, link.to);
+    const attrs = linkMention(link.url);
+    if (!type || !attrs) return false;
+    if (dispatch) {
+      const tr = state.tr.replaceWith(link.from, link.to, type.create(attrs));
+      dispatch(tr.setSelection(TextSelection.create(tr.doc, link.from + 1)).scrollIntoView());
+    }
+    return true;
+  },
+};
+
+/** The host a link mention shows until its title comes: `prosemirror.net`. */
+export function linkHost(url: string): string {
+  try {
+    return new URL(url).host || url;
+  } catch {
+    return url;
+  }
+}
+
+/** Every mention of a page in the ranges still without a title, once each. */
+function waiting(doc: Node, ranges: { from: number; to: number }[]): string[] {
+  const urls = new Set<string>();
+  for (const { node } of changedNodes(doc, ranges, isLinkMention)) {
+    const { label, url } = mentionAttrsOf(node);
+    if (!label && url) urls.add(url);
+  }
+  return [...urls];
+}
+
+/** An icon kept only as an `https:` address. */
+const iconOf = (icon: unknown) => (typeof icon === "string" && /^https:\/\//i.test(icon.trim()) && link.isSafeURL(icon.trim()) ? icon.trim() : null);
+
+/**
+ * Every mention of `url` still without a title gets the page's, or its address when there is none,
+ * outside the undo history, so undo takes the mention back rather than its title.
+ */
+function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
+  const tr = view.state.tr;
+  const title = typeof meta?.title === "string" ? meta.title.trim() : "";
+  view.state.doc.descendants((node, pos) => {
+    if (isLinkMention(node) && mentionAttrsOf(node).url === url && !mentionAttrsOf(node).label) {
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: title || url, icon: title ? iconOf(meta?.icon) : null });
+    }
+  });
+  // The page's title isn't the reader's edit, as a bookmark's card isn't.
+  if (tr.docChanged) view.dispatch(mode.bookkeeping(tr));
+}
+
+/** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */
+class Lookups implements PluginView {
+  private readonly asked = new Map<string, Promise<LinkMetadata | null>>();
+  private readonly controller = new AbortController();
+
+  constructor(
+    private readonly view: EditorView,
+    private readonly resolveLink: ResolveLink,
+  ) {
+    // A document saved before a title came: those it opens with.
+    this.look(waiting(view.state.doc, [{ from: 0, to: view.state.doc.content.size }]));
+  }
+
+  /** Fill in the mentions of `urls`, each asked about once. */
+  look(urls: Iterable<string>) {
+    const { view, asked, controller } = this;
+    for (const url of urls) {
+      let answer = asked.get(url);
+      if (!answer) {
+        answer = (async () => this.resolveLink(url, controller.signal))().catch(() => null);
+        asked.set(url, answer);
+      }
+      answer.then((meta) => !view.isDestroyed && !controller.signal.aborted && fill(view, url, meta));
+    }
+  }
+
+  destroy() {
+    this.controller.abort();
+  }
+}
+
+/**
+ * Gives mentions of pages put in here their title and icon, asking `resolveLink` once per address
+ * (again for one put back by undo, from what it said before), and for those the document opens
+ * with. Only the peer that put a mention in looks it up; the others get its title with the edit.
+ * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
+ * counted or dropped however many mentions a paste brings.
+ */
+export function linkLookups(resolveLink: ResolveLink): Extension {
+  const lookups = ViewPlugin.define("linkLookups", (view) => new Lookups(view, resolveLink));
+  return union(
+    plugins.of(new Plugin({ view: lookups.view })),
+    // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
+    // are unknown, every mention still without a title.
+    transactionListener.of(({ view, transactions, state, gap }) => {
+      const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
+      if (ranges.length) lookups.get(view)?.look(waiting(state.doc, ranges));
+    }),
+  );
+}
+
+/** Where the text can't be edited, a click on a mention of a page opens it in a new tab, as a link does. */
+export const openLinkMentions = () =>
+  new Plugin({
+    props: {
+      handleClickOn(view, _pos, node, _nodePos, event, direct) {
+        const url = isLinkMention(node) ? mentionAttrsOf(node).url : null;
+        if (view.editable || !direct || event.button !== 0 || !url || !link.isSafeURL(url)) return false;
+        view.dom.ownerDocument.defaultView?.open(url, "_blank", "noopener,noreferrer");
+        return true;
+      },
+    },
+  });
