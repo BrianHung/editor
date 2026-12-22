@@ -1,11 +1,11 @@
 // Each extension point a package outside this repo uses, through the published entries only: typed by
 // declaration merging (each `@ts-expect-error` fails the type-check if the merge didn't reach the
 // type), then dispatched once in an editor, failing unless it took effect.
-import { autocompleteOf, closeCompletion, type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
+import { autocompleteOf, autocompletion, type CompletionSource, completionSource, openCompletion } from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension, nodeComponents } from "@editor-components/core/binding";
-import { embed, type EmbedProvider, embedProvider, insertEmbed } from "@editor-components/embed";
+import { embed, type EmbedProvider, embedProvider } from "@editor-components/embed";
 import { mediaBlock } from "@editor-components/media";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -51,7 +51,7 @@ check(run(mediaBlock.insert("audio", { src: "https://example.com/a.mp3", loop: t
 check(selected()?.type.name === "audio" && selected()?.attrs.loop === true, "the audio block isn't in, selected, with its attributes");
 
 // Embed providers
-check(run(insertEmbed("https://clips.example/42")), "the provider didn't take its link");
+check(run(embed.insert("https://clips.example/42")), "the provider didn't take its link");
 check(selected()?.attrs.url === "https://clips.example/42", "the embed isn't in");
 
 // Completion sources
@@ -64,7 +64,7 @@ const labels = autocompleteOf(view.state)?.options.map((option) => option.comple
 check(labels?.join() === "Ada,Grace", `the source's options aren't listed: ${labels}`);
 
 // Paste sources
-run(closeCompletion);
+run(autocompletion.close);
 view.dispatch(view.state.tr.delete(end, end + 1));
 const before = view.state.doc.textContent;
 const paste = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {

@@ -10,7 +10,7 @@ import { comments } from "@editor-components/comments";
 import { union } from "@editor-components/core";
 import { embed } from "@editor-components/embed";
 import { emoji } from "@editor-components/emoji";
-import { find, openFindWith } from "@editor-components/find";
+import { find } from "@editor-components/find";
 import { linkPopover } from "@editor-components/link-popover";
 import { math } from "@editor-components/math";
 import { mentions } from "@editor-components/mentions";
@@ -71,7 +71,7 @@ test("one editor's actions don't show in a sibling editor", () => {
   a.press("Enter");
   a.type("- item ");
   a.press("Mod-b");
-  openFindWith("one")(a.view.state, a.view.dispatch);
+  find.openWith("one")(a.view.state, a.view.dispatch);
   a.select(1, 6);
   expect(a.doc()).toContain("xxxx");
   expect(b.view.dom.innerHTML).toBe(drawn);

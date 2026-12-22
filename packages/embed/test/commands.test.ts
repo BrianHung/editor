@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { convertEmbed, embed, type EmbedProvider, setEmbedAttrs } from "../src";
+import { embed, type EmbedProvider } from "../src";
 import { pasteAs } from "../src/commands";
 
 const player: EmbedProvider = {
@@ -43,16 +43,16 @@ describe("pasteAs", () => {
 
 describe("convertEmbed", () => {
   test("turns an embed into a bookmark, keeping its caption", () =>
-    apply(extension, doc(embedNode(framed, "Caption")), convertEmbed("bookmark", 0), doc(bookmark({ url: VIDEO }, "Caption"), p())));
+    apply(extension, doc(embedNode(framed, "Caption")), embed.convert("bookmark", 0), doc(bookmark({ url: VIDEO }, "Caption"), p())));
 
   test("turns a bookmark into an embed its provider frames", () =>
-    apply(extension, doc(bookmark({ url: VIDEO })), convertEmbed("embed", 0), doc(embedNode(framed), p())));
+    apply(extension, doc(bookmark({ url: VIDEO })), embed.convert("embed", 0), doc(embedNode(framed), p())));
 
   test("fails for an unframed link or a same-kind block", () => {
-    apply(extension, doc(bookmark({ url: "https://other.example/" })), convertEmbed("embed", 0), null);
-    apply(extension, doc(embedNode(framed)), convertEmbed("embed", 0), null);
+    apply(extension, doc(bookmark({ url: "https://other.example/" })), embed.convert("embed", 0), null);
+    apply(extension, doc(embedNode(framed)), embed.convert("embed", 0), null);
     // Without a position, the selected block; with none selected, nothing.
-    apply(extension, doc(p("<a>")), convertEmbed("embed"), null);
+    apply(extension, doc(p("<a>")), embed.convert("embed"), null);
   });
 });
 
@@ -61,9 +61,9 @@ describe("setEmbedAttrs", () => {
     apply(
       extension,
       doc("<a>", embedNode(framed)),
-      setEmbedAttrs({ align: "start", url: "https://elsewhere.example/" } as never),
+      embed.setAttrs({ align: "start", url: "https://elsewhere.example/" } as never),
       doc(embedNode({ ...framed, align: "start" })),
     ));
 
-  test("fails outside an embed or a bookmark", () => apply(extension, doc(p("<a>x")), setEmbedAttrs({ align: "start" }), null));
+  test("fails outside an embed or a bookmark", () => apply(extension, doc(p("<a>x")), embed.setAttrs({ align: "start" }), null));
 });

@@ -14,7 +14,7 @@ import type { CompletionResult, CompletionSource } from "./types";
  * transaction moves them on. Pure: asking the sources is the view's (`./view`).
  */
 
-/** The list on screen, as `setCompletionList` names it. */
+/** The list on screen, as `autocompletion.setList` names it. */
 export interface List {
   /** The listbox's id, which the text's `aria-controls` names. */
   id: string;

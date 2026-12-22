@@ -1,9 +1,9 @@
 import { deleteBackward, keymap, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
-import { insertColumns, wrapInColumns } from "./commands";
+import { insertColumns, wrapInColumns, placeBeside, setColumnWidths } from "./commands";
 import { columnBackspace, columnKeys } from "./keymap";
-import { columnsPlugin } from "./plugin";
+import { columnsPlugin, columnWidthsPreviewOf, previewColumnWidths } from "./plugin";
 import { column, columnList } from "./schema";
 import { columnsMarkdown } from "./markdown";
 
@@ -40,3 +40,39 @@ export function columns() {
  * A renderer without containers shows the columns' blocks one after another.
  */
 columns.markdown = columnsMarkdown;
+
+/**
+ * A row of `count` empty columns, in place of an empty line or after the block the cursor is in,
+ * with the cursor in the first: the `/` menu's "2 columns".
+ */
+columns.insert = insertColumns;
+
+/**
+ * Move the blocks from `from` to `to` beside the block at `target`, on its `side`: the two become
+ * a row of columns. When `target` is a column, the blocks become a new column beside it. A column
+ * the blocks leave empty goes, and a row left with one column is unwrapped.
+ */
+columns.placeBeside = placeBeside;
+
+/**
+ * Set the shares of the columns of the row at `pos`, the selection's by default, in order; they are
+ * scaled to sum to 1. Fails when they are those already, or when one isn't a positive number that
+ * scales to at least `MIN_COLUMN_WIDTH`.
+ */
+columns.setWidths = setColumnWidths;
+
+/**
+ * The blocks the selection is in, as the first of `count` columns, the others empty: "Turn into
+ * 2 columns". Not inside columns.
+ */
+columns.wrap = wrapInColumns;
+
+/** The shares drawn on a row in place of its own, if any. */
+columns.widthsPreviewOf = columnWidthsPreviewOf;
+
+/**
+ * Draw `widths` on the columns of the row at `pos`, the selection's by default, without changing the
+ * document, as a resize does while it moves; null draws the row's own again. The next change to the
+ * document ends it. Asking for what is already drawn dispatches nothing.
+ */
+columns.previewWidths = previewColumnWidths;

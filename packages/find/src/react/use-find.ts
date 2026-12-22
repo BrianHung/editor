@@ -1,16 +1,4 @@
-import {
-  closeFind,
-  type FindOptions,
-  type FindState,
-  findNext,
-  findOf,
-  findPrev,
-  openFindWith,
-  replaceAllMatches,
-  replaceMatch,
-  setFindQuery,
-  setFindReplacement,
-} from "@editor-components/find";
+import { find as search, type FindOptions, type FindState, findNext, findOf, findPrev } from "@editor-components/find";
 import { type CloseOptions, elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, mode } from "@editor-components/core";
 
@@ -67,18 +55,18 @@ export function useFind(): UseFind {
       anchor,
       total: find.matches.length,
       canReplace: editable && find.matches.length > 0,
-      setQuery: (next: string) => void run(setFindQuery(next)),
-      setOption: (option: keyof FindOptions, on: boolean) => void run(setFindQuery(query, { [option]: on })),
+      setQuery: (next: string) => void run(search.setQuery(next)),
+      setOption: (option: keyof FindOptions, on: boolean) => void run(search.setQuery(query, { [option]: on })),
       show: () => {
-        if (run(openFindWith(query))) focusField(inputRef.current);
+        if (run(search.openWith(query))) focusField(inputRef.current);
       },
       next: () => void run(findNext),
       previous: () => void run(findPrev),
-      setReplacement: (replacement: string) => void run(setFindReplacement(replacement)),
-      replace: () => void run(replaceMatch),
-      replaceAll: () => void run(replaceAllMatches),
+      setReplacement: (replacement: string) => void run(search.setReplacement(replacement)),
+      replace: () => void run(search.replace),
+      replaceAll: () => void run(search.replaceAll),
       close: ({ focus = true }: CloseOptions = {}) => {
-        if (run(closeFind) && focus) view?.focus();
+        if (run(search.close) && focus) view?.focus();
       },
       inputRef,
     }),

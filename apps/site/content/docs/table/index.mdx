@@ -76,7 +76,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { table, insertTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 import { TableControls } from "@/components/ui/table-controls";
 
 const extension = union(basicSetup(), table());
@@ -92,10 +92,10 @@ const extension = union(basicSetup(), table());
 Insert a table with a command, from a button or a slash menu item:
 
 ```ts
-insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
+table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column: a line shows where it will land, and letting go moves it in one undo step (`moveTableLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, and `resizeTable` makes it.
+Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column: a line shows where it will land, and letting go moves it in one undo step (`moveTableLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `table.previewResize(tablePos, { row, column })` shows such a preview from your own controls, and `table.resize` makes it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
@@ -129,7 +129,7 @@ export function MyTableControls() {
 
 ### Headers
 
-A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `toggleTableHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
+A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `table.toggleHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
 
 A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `table({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
 
@@ -152,7 +152,7 @@ On a [page](/docs/page-editor/), a table can reach the page's edges and keep its
 
 ### Header switches of your own
 
-App buttons can read the table at the cursor with `useEditorState` and run `toggleTableHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then turn the first row or column into headers:
+App buttons can read the table at the cursor with `useEditorState` and run `table.toggleHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then turn the first row or column into headers:
 
 <ComponentPreview code={headerSwitchesDemo}>
   <TableHeaderSwitches />

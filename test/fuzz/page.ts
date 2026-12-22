@@ -8,15 +8,7 @@ import { invisibleCharacters } from "@editor-components/extensions/invisible-cha
 import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { markdownOf } from "@editor-components/markdown";
 import { suggestions } from "@editor-components/review";
-import {
-  clearTableLine,
-  deleteTableLine,
-  duplicateTableLine,
-  insertTableLine,
-  moveTableLine,
-  type TableAxis,
-  toggleTableHeader,
-} from "@editor-components/table";
+import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine, type TableAxis, table as tables } from "@editor-components/table";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, type Node } from "prosemirror-model";
 import { history } from "@editor-components/extensions/history";
@@ -620,7 +612,7 @@ function tableEdit(editor: Editor, a: number, b: number, c: number, d: number) {
     case 4:
       return run(clearTableLine(tablePos, line));
     case 5:
-      return run(toggleTableHeader(tablePos, axis));
+      return run(tables.toggleHeader(tablePos, axis));
     case 6: {
       // Cells from one to another, merged.
       const cells = map.map.filter((pos, i) => map.map.indexOf(pos) === i);

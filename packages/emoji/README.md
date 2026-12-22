@@ -114,7 +114,7 @@ function ComposerEmojiMenu() {
 </Editor.Provider>;
 ```
 
-A menu that navigates itself, such as emoji-components' picker grid with `keyboardTarget`, passes `ownKeys: true`: the autocomplete leaves it the arrows, Enter and Tab (see `setCompletionList` in `@editor-components/autocomplete`), keeps Escape, and the grid picks with `insert`. For a Notion-style grid that finds emoji by name, give the view `emojiCompletions({ matchBy: "search", limit: 200 })`:
+A menu that navigates itself, such as emoji-components' picker grid with `keyboardTarget`, passes `ownKeys: true`: the autocomplete leaves it the arrows, Enter and Tab (see `autocompletion.setList` in `@editor-components/autocomplete`), keeps Escape, and the grid picks with `insert`. For a Notion-style grid that finds emoji by name, give the view `emojiCompletions({ matchBy: "search", limit: 200 })`:
 
 ```tsx fragment
 function ComposerEmojiGrid() {

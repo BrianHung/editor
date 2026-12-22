@@ -5,7 +5,7 @@ import type { CompletionOption } from "./types";
 
 /** The list an announcement is about: its name, and what it shows. */
 interface AnnouncedList {
-  /** The listbox's `aria-label` ("Blocks"), or a submenu's option label, as `setCompletionList` was given it. */
+  /** The listbox's `aria-label` ("Blocks"), or a submenu's option label, as `autocompletion.setList` was given it. */
   label: string | undefined;
   state: AutocompleteState;
 }

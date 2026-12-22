@@ -3,7 +3,7 @@ import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoice } from "@editor-components/extensions/link";
 import { mediaBlock } from "@editor-components/media";
-import { frameAttrs, pasteAs, resolveIn } from "./commands";
+import { frameAttrs, pasteAs, resolveIn, convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProvider, genericProvider } from "./providers";
 import { bookmarkSpec, embedSpec, embedSerializer } from "./schema";
@@ -97,3 +97,15 @@ embed.serializer = embedSerializer;
 
 /** A provider that frames any `https:` page, with scripts, its own storage and popups only. */
 embed.genericProvider = genericProvider;
+
+/** A command that turns the embed or bookmark at `pos`, the selected one by default, into the other kind. */
+embed.convert = convertEmbed;
+
+/** A command that inserts a bookmark of `url` and selects it. */
+embed.insertBookmark = insertBookmark;
+
+/** A command that inserts an embed of `url`, if a provider takes it, and selects it. */
+embed.insert = insertEmbed;
+
+/** A command that sets an embed's or bookmark's attributes, other than its `url`. */
+embed.setAttrs = setEmbedAttrs;

@@ -2,7 +2,7 @@ import type { Command } from "@editor-components/core";
 import { insertParagraph } from "@editor-components/core/internal";
 import { type EditorState, Selection, TextSelection } from "prosemirror-state";
 
-/** Options for `insertTable`. */
+/** Options for `table.insert`. */
 export interface InsertTableOptions {
   rows: number;
   columns: number;

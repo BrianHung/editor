@@ -4,7 +4,7 @@ import { remoteEffect } from "@editor-components/core/internal";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
-import { find, setFindQuery } from "../src";
+import { find } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -15,7 +15,7 @@ afterEach(() => {
 test("peer typing doesn't scroll back to the current match", () => {
   const { view, run, press } = (current = setup(union(basicSetup(), find()), "<p>intro</p><p>a cat</p>"));
   press("Mod-f");
-  run(setFindQuery("cat"));
+  run(find.setQuery("cat"));
   // The match is far below; the person scrolled away from it on purpose, focus in the find bar.
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     return (this as HTMLElement).classList?.contains("ProseMirror-active-search-match")

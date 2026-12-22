@@ -5,19 +5,7 @@ import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { TableMap } from "prosemirror-tables";
-import {
-  type TableLine,
-  clearTableLine,
-  table,
-  deleteTableLine,
-  duplicateTableLine,
-  exitTable,
-  insertTable,
-  insertTableLine,
-  moveTableLine,
-  resizeTable,
-  toggleTableHeader,
-} from "../src";
+import { type TableLine, clearTableLine, table, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => {
@@ -106,13 +94,13 @@ test("Tab in the last cell adds a row in one undo step", () => {
 test("insertTable replaces an empty line, never above a title", () => {
   // insertTable takes an empty line's place, goes beside a line in a list item, and never before a page's title
   const { view, doc } = page("<p></p>");
-  insertTable({ rows: 1, columns: 2, headerRow: true })(view.state, view.dispatch);
+  table.insert({ rows: 1, columns: 2, headerRow: true })(view.state, view.dispatch);
   expect(doc()).toBe("doc(table(table_row(table_header, table_header)))");
   view.destroy();
 
   const list = page("<ul><li><p>a</p></li></ul>");
   list.view.dispatch(list.view.state.tr.setSelection(TextSelection.create(list.view.state.doc, 4)));
-  insertTable({ rows: 1, columns: 1 })(list.view.state, list.view.dispatch);
+  table.insert({ rows: 1, columns: 1 })(list.view.state, list.view.dispatch);
   expect(list.doc()).toBe('doc(bullet_list(list_item(paragraph("a"), table(table_row(table_cell)))))');
   list.view.destroy();
 
@@ -125,7 +113,7 @@ test("insertTable replaces an empty line, never above a title", () => {
     ),
   );
   titled.view.dispatch(titled.view.state.tr.setSelection(TextSelection.create(titled.view.state.doc, 1)));
-  expect(insertTable({ rows: 3, columns: 3 })(titled.view.state, titled.view.dispatch)).toBe(true);
+  expect(table.insert({ rows: 3, columns: 3 })(titled.view.state, titled.view.dispatch)).toBe(true);
   expect(titled.view.state.doc.child(1).type.name).toBe("table");
 });
 
@@ -137,15 +125,15 @@ test("headers are table_header cells written as <th>", () => {
       ["c", "d"],
     ]),
   );
-  toggleTableHeader(0, "column")(view.state, view.dispatch);
-  toggleTableHeader(0, "row")(view.state, view.dispatch);
+  table.toggleHeader(0, "column")(view.state, view.dispatch);
+  table.toggleHeader(0, "row")(view.state, view.dispatch);
   expect(cells(view)).toEqual([
     ["#a", "#b"],
     ["#c", "d"],
   ]);
   const html = new XMLSerializer().serializeToString(view.dom);
   expect(html).toContain("<th>");
-  toggleTableHeader(0, "row")(view.state, view.dispatch);
+  table.toggleHeader(0, "row")(view.state, view.dispatch);
   expect(cells(view)).toEqual([
     ["#a", "b"],
     ["#c", "d"],
@@ -252,13 +240,13 @@ test("resizeTable grows in one step, shrinks only empty lines", () => {
     ]),
   );
   view.dispatch(history.isolate(view.state.tr));
-  expect(resizeTable(0, { row: 1, column: 2 })(view.state, view.dispatch)).toBe(true);
+  expect(table.resize(0, { row: 1, column: 2 })(view.state, view.dispatch)).toBe(true);
   expect(cells(view).map((r) => r.length)).toEqual([4, 4, 4, 4]);
   press("Mod-z");
   expect(cells(view).length).toBe(3);
-  resizeTable(0, { row: -5, column: -5 })(view.state, view.dispatch);
+  table.resize(0, { row: -5, column: -5 })(view.state, view.dispatch);
   expect(cells(view)).toEqual([["a"], ["b"]]);
-  expect(resizeTable(0, { column: -1 })(view.state)).toBe(false);
+  expect(table.resize(0, { column: -1 })(view.state)).toBe(false);
 });
 
 test("→ at a final table's end adds a paragraph after it", () => {
@@ -270,7 +258,7 @@ test("→ at a final table's end adds a paragraph after it", () => {
   type("after");
   expect(doc()).toBe('doc(table(table_row(table_cell("a"), table_cell("b"))), paragraph("after"))');
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-  expect(exitTable(view.state, view.dispatch)).toBe(true);
+  expect(table.exit(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$head.parent.textContent).toBe("after");
 });
 
@@ -292,9 +280,9 @@ test("a sticky header re-added before a frame still sticks", () => {
   expect(tableElement().getAttribute("style")).toContain("--editor-table-header-offset: 50px");
   // Off and on again in one task, with a measure already asked for.
   window.dispatchEvent(new Event("scroll"));
-  toggleTableHeader(0, "row")(v.state, v.dispatch);
+  table.toggleHeader(0, "row")(v.state, v.dispatch);
   expect(tableElement().hasAttribute("data-stuck")).toBe(false);
-  toggleTableHeader(0, "row")(v.state, v.dispatch);
+  table.toggleHeader(0, "row")(v.state, v.dispatch);
   frame();
   expect(tableElement().hasAttribute("data-stuck")).toBe(true);
   rects.mockRestore();

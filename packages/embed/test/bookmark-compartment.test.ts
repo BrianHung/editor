@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { Compartment, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { type BookmarkMetadata, embed, type FetchBookmark, insertBookmark } from "../src";
+import { type BookmarkMetadata, embed, type FetchBookmark } from "../src";
 
 const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -18,7 +18,7 @@ test("a bookmark lookup survives embed reconfiguration", async () => {
     });
   const slot = Compartment.define();
   const { view, destroy } = setup(union(basicSetup(), slot.of(embed({ fetchBookmark }))), "<p></p>");
-  insertBookmark("https://example.com/")(view.state, view.dispatch);
+  embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
   expect(lookups).toHaveLength(1);
   // A host re-rendering with `embed({ fetchBookmark })` again (say, a `paste` option changed).
   slot.reconfigure(embed({ fetchBookmark, paste: "link" }))(view.state, view.dispatch);

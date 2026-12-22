@@ -1,7 +1,7 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
 export { findNext, findPrev } from "prosemirror-search";
 interface FindOptions {
     caseSensitive: boolean;
@@ -22,15 +22,17 @@ interface FindState {
     replacement: string;
 }
 declare function findOf(state: EditorState): FindState;
-declare const openFind: Command;
-declare const openFindWith: (query: string) => Command;
-declare const setFindQuery: (query: string, options?: Partial<FindOptions>) => Command;
-declare const setFindReplacement: (replacement: string) => Command;
-declare const replaceMatch: Command;
-declare const replaceAllMatches: Command;
-declare const closeFind: Command;
 declare function find(): _editor_components_core.Extension;
-export { type FindMatch, type FindOptions, type FindState, closeFind, find, findOf, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement };
+declare namespace find {
+    var open: prosemirror_state.Command;
+    var openWith: (query: string) => _editor_components_core.Command;
+    var close: prosemirror_state.Command;
+    var replace: prosemirror_state.Command;
+    var replaceAll: prosemirror_state.Command;
+    var setQuery: (query: string, options?: Partial<FindOptions>) => _editor_components_core.Command;
+    var setReplacement: (replacement: string) => _editor_components_core.Command;
+}
+export { type FindMatch, type FindOptions, type FindState, find, findOf };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";

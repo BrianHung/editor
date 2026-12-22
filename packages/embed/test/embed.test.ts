@@ -7,7 +7,7 @@ import { type EditorState, NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { image, video, mediaBlock } from "@editor-components/media";
-import { type BookmarkMetadata, embed, type EmbedOptions, type EmbedProvider, embedProvider, insertBookmark, insertEmbed, setEmbedAttrs } from "../src";
+import { type BookmarkMetadata, embed, type EmbedOptions, type EmbedProvider, embedProvider } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
 
 import { setup } from "@editor-components/test-utils";
@@ -50,7 +50,7 @@ test("with no providers, links become bookmarks or links", () => {
   // with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link
   const { view, doc, run } = (current = setup(union(basicSetup(), embed()), "<p></p>"));
   expect(resolveEmbed(VIDEO, [])).toBeNull();
-  expect(run(insertEmbed(VIDEO))).toBe(false);
+  expect(run(embed.insert(VIDEO))).toBe(false);
   pasteText(view, VIDEO);
   expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
   expect(doc()).toBe(`doc(paragraph(link("${VIDEO}")))`);
@@ -64,7 +64,7 @@ test("with no providers, links become bookmarks or links", () => {
 test("an app's provider embeds links that round-trip HTML", () => {
   // an app's provider embeds its links, and its frame round-trips through HTML, from the link
   const { view, run } = page("<p></p>");
-  expect(run(insertEmbed(VIDEO))).toBe(true);
+  expect(run(embed.insert(VIDEO))).toBe(true);
   const html = savedHTML(view.state);
   expect(html).toContain('data-provider="player"');
   expect(html).toContain('<iframe src="https://player.example/abc" sandbox="allow-scripts allow-popups"');
@@ -119,15 +119,15 @@ test("unsafe frames are refused; sandbox and allow are cut", () => {
 
 test("the generic provider is opt-in and never offered", () => {
   // the generic provider stays opt-in, after the app's, and the paste menu never offers it
-  expect(page("<p></p>").run(insertEmbed("https://example.com/page"))).toBe(false);
+  expect(page("<p></p>").run(embed.insert("https://example.com/page"))).toBe(false);
   const { view, run } = page("<p></p>", { generic: true });
-  expect(run(insertEmbed("https://example.com/page"))).toBe(true);
+  expect(run(embed.insert("https://example.com/page"))).toBe(true);
   expect(savedHTML(view.state)).toContain('data-provider="iframe"');
   const choices = page("<p></p>", { generic: true });
   pasteText(choices.view, "https://example.com/page");
   expect(pasteLinkChoicesOf(choices.view.state)).toEqual(["bookmark", "link"]);
   // The app's provider still takes its links first.
-  run(insertEmbed(VIDEO));
+  run(embed.insert(VIDEO));
   expect(savedHTML(view.state)).toContain('data-provider="player"');
 });
 
@@ -212,7 +212,7 @@ test("video pickers and embeds swap by link kind", () => {
   expect(doc()).toBe('doc(embed("Demo"), paragraph)');
   // At its provider's shape; its size changes, never its link.
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", aspectRatio: 16 / 9 });
-  expect(run(setEmbedAttrs({ height: 240, url: "https://example.com" }, 0))).toBe(true);
+  expect(run(embed.setAttrs({ height: 240, url: "https://example.com" }, 0))).toBe(true);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", height: 240 });
 
   expect(run(mediaBlock.setLink("https://cdn.example/clip.mp4", { pos: 0 }))).toBe(true);
@@ -231,11 +231,11 @@ test("a bookmark is pending only during fetchBookmark", async () => {
     },
   });
   const url = "https://example.com/";
-  insertBookmark(url)(view.state, view.dispatch);
+  embed.insertBookmark(url)(view.state, view.dispatch);
   expect(isBookmarkPending(view.state, url)).toBe(true);
   expect(asked).toEqual([url]);
   // Put in again while it is looked up, it isn't asked about twice.
-  insertBookmark(url)(view.state, view.dispatch);
+  embed.insertBookmark(url)(view.state, view.dispatch);
   expect(asked).toEqual([url]);
   answers[0]!(null);
   await Promise.resolve();
@@ -252,7 +252,7 @@ test("relative bookmark pictures resolve; unsafe ones drop", async () => {
   // a looked-up picture given as a path is resolved against the bookmark's page, as its Markdown reads one; an unsafe one is dropped
   let answer!: (meta: BookmarkMetadata | null) => void;
   const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
-  insertBookmark("https://example.com/post/1")(view.state, view.dispatch);
+  embed.insertBookmark("https://example.com/post/1")(view.state, view.dispatch);
   answer({ title: "Post", image: "/og.png", icon: "javascript:alert(1)" });
   await Promise.resolve();
   await Promise.resolve();
@@ -275,7 +275,7 @@ test("a later bookmark of a known link gets its card", async () => {
   // Each on a line of its own below the others, not in place of the one selected.
   const insert = (url: string) => {
     view.dispatch(view.state.tr.setSelection(Selection.atEnd(view.state.doc)));
-    insertBookmark(url)(view.state, view.dispatch);
+    embed.insertBookmark(url)(view.state, view.dispatch);
   };
   const titles = () => view.state.doc.children.filter((n) => n.type.name === "bookmark").map((n) => n.attrs.title);
   const url = "https://example.com/";
@@ -306,7 +306,7 @@ test("a found title fills the card outside undo history", async () => {
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
   const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
   const url = "https://example.com/";
-  insertBookmark(url)(view.state, view.dispatch);
+  embed.insertBookmark(url)(view.state, view.dispatch);
   expect(isBookmarkPending(view.state, url)).toBe(true);
   answer({ title: " Example ", description: "A page." });
   await Promise.resolve();
@@ -322,7 +322,7 @@ test("a lookup fills the card in every mode", async () => {
   current = setup(union(basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })), "<p></p>");
   const { view } = current;
   const url = "https://example.com/";
-  insertBookmark(url)(view.state, view.dispatch);
+  embed.insertBookmark(url)(view.state, view.dispatch);
   setMode("view")(view.state, view.dispatch);
   answer({ title: "Example" });
   await Promise.resolve();

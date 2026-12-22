@@ -15,11 +15,11 @@ The `/react` entry also needs `@base-ui/react`, a peer, so an app that already u
 ```ts
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { table, insertTable } from "@editor-components/table";
+import { table } from "@editor-components/table";
 
 const extension = union(basicSetup(), table());
 
-insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
+table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
 The nodes are prosemirror-tables' own: `table`, `table_row`, `table_cell` and `table_header`, written as `<table>`, `<tr>`, `<td>` and `<th>`. Cells hold text. Its commands work as they are: `addRowAfter`, `deleteColumn`, `mergeCells`, `splitCell`, `toggleHeaderRow`, `toggleHeaderColumn`, `toggleHeaderCell` and the rest, and its `CellSelection` selects cells.
@@ -35,7 +35,7 @@ A cell holds inline content. Blocks pasted into one (paragraphs, a heading, a li
 
 ## Headers
 
-A header row is a first row of `table_header` cells, and a header column a first column of them. `toggleTableHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
+A header row is a first row of `table_header` cells, and a header column a first column of them. `table.toggleHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
 
 A header row stays first. `insertTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
@@ -53,10 +53,10 @@ These act on a table by its position, as a table's controls do:
 | `clearTableLine(tablePos, line)`, `deleteTableLine(tablePos, line)` | Empties the line's cells, or deletes it (never the only row or column), as one undo step |
 | `appendTableLine(tablePos, axis)` | Adds a row at the bottom or a column at the right |
 | `moveTableLine(tablePos, line, to)` | Moves a row or column so it is at `to`, selected, as one undo step. A line a merged cell spans moves with the lines it spans, and goes past the lines merged with the one at `to`. The lines are deleted and inserted again, so another peer typing in the table keeps the typing, except in the moved lines. A row or column another peer adds at the same moment isn't lined up with the moved lines: the table stays valid and the same for both, its new cells where the peer put them, as with prosemirror-tables' own `addColumn`. A comment on the moved lines is orphaned |
-| `resizeTable(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |
-| `previewTableResize(tablePos, { row, column } \| null)` | Shows what `resizeTable` would do, in this editor only, without changing the document; `null` stops |
-| `toggleTableHeader(tablePos, axis)` | Turns the header row or column on or off |
-| `exitTable` | Leaves the table the cursor is in |
+| `table.resize(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |
+| `table.previewResize(tablePos, { row, column } \| null)` | Shows what `table.resize` would do, in this editor only, without changing the document; `null` stops |
+| `table.toggleHeader(tablePos, axis)` | Turns the header row or column on or off |
+| `table.exit` | Leaves the table the cursor is in |
 
 The preview counts only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
 

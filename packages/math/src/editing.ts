@@ -118,7 +118,7 @@ export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, ed
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
 }
 
-/** How `openMathAt` opens an equation. */
+/** How `math.openAt` opens an equation. */
 export interface OpenMathOptions {
   /** What of its source the cursor lands on: all of it by default. */
   select?: MathSelect | undefined;

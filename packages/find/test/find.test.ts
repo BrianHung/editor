@@ -4,7 +4,7 @@ import { suggestions } from "@editor-components/review";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, find, findNext, findOf, findPrev, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery, setFindReplacement } from "../src";
+import { find, findNext, findOf, findPrev } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(basicSetup(), find()), content));
@@ -20,7 +20,7 @@ const found = (state: Parameters<typeof findOf>[0]) => {
 test("matches are marked; next and previous wrap", () => {
   const { view, run, press } = editor("<p>one cat, two Cats</p><p>a catalog</p>");
   expect(press("Mod-f")).toBe(true);
-  run(setFindQuery("cat"));
+  run(find.setQuery("cat"));
   expect(found(view.state)).toEqual({ all: ["cat", "Cat", "cat"], current: "cat" });
   expect(view.dom.querySelectorAll(".ProseMirror-search-match, .ProseMirror-active-search-match")).toHaveLength(3);
   expect(view.dom.querySelector(".ProseMirror-active-search-match")?.textContent).toBe("cat");
@@ -40,27 +40,27 @@ test("matches are marked; next and previous wrap", () => {
 
 test("case, whole word and regular expression options", () => {
   const { view, run } = editor("<p>Cat cat catalog c4t</p>");
-  run(openFindWith("cat"));
+  run(find.openWith("cat"));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat"]);
-  run(setFindQuery("cat", { caseSensitive: true }));
+  run(find.setQuery("cat", { caseSensitive: true }));
   expect(found(view.state).all).toEqual(["cat", "cat"]);
-  run(setFindQuery("cat", { wholeWord: true }));
+  run(find.setQuery("cat", { wholeWord: true }));
   expect(found(view.state).all).toEqual(["cat"]);
-  run(setFindQuery("c\\wt", { caseSensitive: false, wholeWord: false, regex: true }));
+  run(find.setQuery("c\\wt", { caseSensitive: false, wholeWord: false, regex: true }));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat", "c4t"]);
-  run(setFindQuery("c(", {}));
+  run(find.setQuery("c(", {}));
   expect(findOf(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
 });
 
 test("replace all is one undoable change with groups", () => {
   const { view, run, doc } = editor("<p>2024-01-05 and 2025-12-31</p>");
-  run(openFind);
-  run(setFindQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
+  run(find.open);
+  run(find.setQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
   expect(findOf(view.state).matches).toHaveLength(2);
-  run(setFindReplacement("$3/$2/$1"));
+  run(find.setReplacement("$3/$2/$1"));
   // Choosing the replacement moves nothing.
   expect(findOf(view.state)).toMatchObject({ replacement: "$3/$2/$1", current: 0 });
-  run(replaceAllMatches);
+  run(find.replaceAll);
   expect(view.state.doc.textContent).toBe("05/01/2024 and 31/12/2025");
   expect(findOf(view.state).matches).toHaveLength(0);
   run(undo);
@@ -69,7 +69,7 @@ test("replace all is one undoable change with groups", () => {
 
 test("matches follow edits, and replacing selects the next", () => {
   const { view, run, select } = editor("<p>red fish</p><p>blue fish</p><p>old fish</p>");
-  run(openFindWith("fish"));
+  run(find.openWith("fish"));
   run(findNext);
   expect(findOf(view.state).current).toBe(1);
 
@@ -82,13 +82,13 @@ test("matches follow edits, and replacing selects the next", () => {
   expect(found(view.state).all).toEqual(["fish", "fish", "fish"]);
 
   // With no match selected, Replace selects the next; then it replaces it and selects the one after.
-  run(setFindReplacement("cod"));
-  run(replaceMatch);
+  run(find.setReplacement("cod"));
+  run(find.replace);
   expect(findOf(view.state).current).toBe(1);
-  run(replaceMatch);
+  run(find.replace);
   expect(view.state.doc.textContent).toBe("fish red codblue fishold fi-sh");
   expect(found(view.state).current).toBe("fish");
-  run(closeFind);
+  run(find.close);
 });
 
 test("peer edits move matches and keep the current one", () => {
@@ -98,7 +98,7 @@ test("peer edits move matches and keep the current one", () => {
     bob: union(basicSetup(), find()),
   });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
-  for (const command of [openFindWith("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
+  for (const command of [find.openWith("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
   bob.edit((state) => state.tr.insertText("red fish, ", 1));
   sync();
   expect(found(ada.state)).toEqual({ all: ["fish", "fish", "fish"], current: "fish" });
@@ -117,14 +117,14 @@ test("a match scrolls clear of the scroller's padding", () => {
   };
   try {
     // Unscrolled, everything sits at 0 in jsdom, inside a window of no height: in view.
-    run(openFindWith("cat"));
+    run(find.openWith("cat"));
     expect(scrolled).toEqual([]);
-    run(closeFind);
+    run(find.close);
     // In a scroller whose padding a find bar keeps, the same match is under the bar.
     scroller.style.overflowY = "auto";
     scroller.style.scrollPaddingTop = "40px";
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
-    run(openFindWith("cat"));
+    run(find.openWith("cat"));
     expect(scrolled.map((el) => el.textContent)).toEqual(["cat"]);
   } finally {
     Element.prototype.scrollIntoView = before;
@@ -135,12 +135,12 @@ test("in suggest mode a replaced match is struck and skipped", () => {
   // in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on
   current = setup(union(basicSetup(), find(), suggestions(), mode({ mode: "suggest" })), "<p>cat cat</p>");
   const { run, view } = current;
-  run(openFindWith("cat"));
-  run(setFindReplacement("dog"));
-  run(replaceMatch);
+  run(find.openWith("cat"));
+  run(find.setReplacement("dog"));
+  run(find.replace);
   expect(found(view.state).all).toEqual(["cat"]);
-  run(replaceMatch);
+  run(find.replace);
   expect(found(view.state).all).toEqual([]);
-  expect(run(replaceMatch)).toBe(false);
+  expect(run(find.replace)).toBe(false);
   expect(view.state.doc.textContent).toBe("catdog catdog");
 });

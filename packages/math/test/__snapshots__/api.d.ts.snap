@@ -1,9 +1,8 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, Effect } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
+import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
 import * as prosemirror_model from "prosemirror-model";
-declare const insertMathBlock: Command;
 declare const insertMathInline: Command.Named;
 type MathEditMode = "popover" | "in-place";
 type MathSelect = "start" | "end" | "all";
@@ -15,15 +14,11 @@ interface MathEditing {
     edit: MathEditMode;
     select: MathSelect;
 }
-declare const mathOpened: Effect.Type<number>;
-declare const mathEditingOf: (state: EditorState) => MathEditing | null;
 interface OpenMathOptions {
     select?: MathSelect | undefined;
 }
-declare const openMathAt: (pos: number, { select }?: OpenMathOptions) => Command;
 declare const closeMath: Command;
 declare const closeMathTo: (exit: MathExit) => Command;
-declare const setMathSource: (latex: string) => Command;
 interface MathOptions {
     edit?: MathEditMode | undefined;
     inline?: boolean | undefined;
@@ -33,8 +28,13 @@ declare namespace math {
     var markdown: _editor_components_core.Extension;
     var blockSpec: prosemirror_model.NodeSpec;
     var inlineSpec: prosemirror_model.NodeSpec;
+    var openAt: (pos: number, { select }?: OpenMathOptions) => _editor_components_core.Command;
+    var setSource: (latex: string) => _editor_components_core.Command;
+    var editingOf: (state: prosemirror_state.EditorState) => MathEditing | null;
+    var opened: _editor_components_core.Effect.Type<number>;
+    var insertBlock: prosemirror_state.Command;
 }
-export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathBlock, insertMathInline, math, mathEditingOf, mathOpened, openMathAt, setMathSource };
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, insertMathInline, math };
 
 // ./react
 import * as react from "react";

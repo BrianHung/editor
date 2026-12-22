@@ -136,12 +136,12 @@ acceptChange(id);
   So:
   - a command for the selection's block is a value, and the same for another block is `…At(pos)`:
     `codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
-    `acceptCompletion` and `acceptCompletionAt(index)`;
+    `autocompletion.accept` and `autocompletion.acceptAt(index)`;
   - a command with a configured form is a value, and the configured form a creator named for what
-    it adds: `openFind` and `openFindWith(query)`, `openCompletion` and `openCompletionWith("/")`,
+    it adds: `find.open` and `find.openWith(query)`, `openCompletion` and `openCompletionWith("/")`,
     `closeMath` and `closeMathTo("before")`, `toggleHighlight` and `color.toggleBackground(color)`;
   - a creator whose argument has no natural default needs it: `heading.set({ level: 2 })`,
-    `insertTable({ rows: 3, columns: 3 })`, `insertColumns(2)`.
+    `table.insert({ rows: 3, columns: 3 })`, `columns.insert(2)`.
 
   One with none at all is never wrapped in a function: `toggleBold`, not `toggleBold()`. `npm run
   check` fails on an exported creator that can be called with no arguments
@@ -151,10 +151,10 @@ acceptChange(id);
   command puts it in one of two places:
   - **first and required, in an `…At` creator**, beside a value for the selection's block:
     `toggleFold` and `toggleFoldAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
-    `openMathAt(pos, { select })`, `blockActions.selectAt(pos)`;
+    `math.openAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
-    `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `setColumnWidths(widths, pos?)` and
-    `previewColumnWidths(widths, pos?)`, `convertEmbed(to, pos?)`, `setMentionDate(value, pos?)`.
+    `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `columns.setWidths(widths, pos?)` and
+    `columns.previewWidths(widths, pos?)`, `embed.convert(to, pos?)`, `setMentionDate(value, pos?)`.
     What else narrows the block goes in one options object with it, never as a positional optional
     after another: `mediaBlock.setAttrs(attrs, { pos, name: "image" })`, `mediaBlock.setLink(url, { attrs, pos })`.
     `scripts/check-commands.mjs` fails on a creator with two optional parameters in a row, but
@@ -163,7 +163,7 @@ acceptChange(id);
   A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
   apart (`insertParagraph(pos)`, `blockActions.add(pos, { above })`). Table's commands are the one family
   that names its subject rather than a block: they take the table's position first
-  (`toggleTableHeader(tablePos, "row")`, `moveTableLine(tablePos, …)`), as the table is what they
+  (`table.toggleHeader(tablePos, "row")`, `moveTableLine(tablePos, …)`), as the table is what they
   change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button. It answers from the state it is given, building no state of its
@@ -197,7 +197,7 @@ acceptChange(id);
 - **One verb pair per meaning.** What takes a proposed change in is `accept`, and what drops it is
   `reject`, wherever the change came from: `acceptChange(id)`, `rejectChange(id)`,
   `acceptAllChanges`, `rejectAllChanges`. Opening and closing something the editor shows is
-  `open`/`close` (`openFind`, `closeFind`); showing and hiding a layer over the text is `show`/`hide`
+  `open`/`close` (`find.open`, `find.close`); showing and hiding a layer over the text is `show`/`hide`
   (`review.show`, `review.hide`).
 
 ## Keys

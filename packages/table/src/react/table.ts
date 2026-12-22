@@ -7,5 +7,5 @@ export function table(options: TableOptions = {}) {
   return union(baseTable(options), table.views);
 }
 
-/** A table's resize preview (`previewTableResize`) drawn by React. `useTableControls` adds it too. */
+/** A table's resize preview (`table.previewResize`) drawn by React. `useTableControls` adds it too. */
 table.views = previewViews;

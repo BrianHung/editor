@@ -38,7 +38,7 @@ A feature that draws itself in React is the same-named feature in its package's 
 
 ## Commands
 
-Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`.
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`codeBlock.toggleWrap` and `codeBlock.toggleWrapAt(pos)`), and `…With` or `…To` one for a configured form (`find.open` and `find.openWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`.
 
 ```ts
 import { toggleBold } from "@editor-components/extensions/bold";
@@ -54,7 +54,7 @@ Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteFo
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `replaceMatch`, `suggestions.propose`, `insertTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `find.replace`, `suggestions.propose`, `insertTableLine`.
 
 ## Keys
 
@@ -160,7 +160,7 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 What an app changes while the editor runs (a placeholder, a limit) is a facet value in a compartment, never a "configure" command: `compartment.reconfigure(extension)` is a command that changes it in a transaction, as CodeMirror's `compartment.reconfigure` effect does, and `useCompartment` runs it from a component. An exported node spec is named `<node>Spec` (`codeBlock.spec`).
 
-Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `composer.sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+Options are objects, never positional booleans: `table.insert({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `composer.sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
 
 ## Diagnostics
 

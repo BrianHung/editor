@@ -40,7 +40,7 @@ Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `
 
 The paste menu is `pasteLinkChoice` from `@editor-components/extensions/link`: `embed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `embed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
 
-Commands: `insertEmbed(url)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)` and `convertEmbed(to, pos?)`; the paste menu's choices are `pasteLinkAs("bookmark")` and `pasteLinkAs("embed")`. To set a link, open the picker or remove a block, use the media commands (`mediaBlock.setLink`, `mediaBlock.openPicker`, `mediaBlock.remove`), which work on any media block.
+Commands: `embed.insert(url)`, `embed.insertBookmark(url)`, `embed.setAttrs(attrs, pos?)` and `embed.convert(to, pos?)`; the paste menu's choices are `pasteLinkAs("bookmark")` and `pasteLinkAs("embed")`. To set a link, open the picker or remove a block, use the media commands (`mediaBlock.setLink`, `mediaBlock.openPicker`, `mediaBlock.remove`), which work on any media block.
 
 ## Nodes
 

@@ -1,4 +1,4 @@
-export { insertMathBlock, insertMathInline } from "./commands";
+export { insertMathInline } from "./commands";
 export {
   closeMath,
   closeMathTo,
@@ -6,10 +6,6 @@ export {
   type MathEditMode,
   type MathExit,
   type MathSelect,
-  mathEditingOf,
-  mathOpened,
   type OpenMathOptions,
-  openMathAt,
-  setMathSource,
 } from "./editing";
 export { type MathOptions, math } from "./math";
