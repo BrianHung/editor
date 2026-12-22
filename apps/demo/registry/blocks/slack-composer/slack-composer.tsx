@@ -13,7 +13,7 @@ import { unmentionBackward, mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import type { BlockLooks } from "@/components/ui/block-types";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   EditorMenu,
   EditorMenuContent,
@@ -23,7 +23,7 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { EditorTooltip, KeyNames } from "@/components/ui/editor-tooltip";
+import { EditorTooltip, KeyNames, EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import {
   BlockMenu,
@@ -123,44 +123,46 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
   // trigger: their left edge 17px left of its glyph.
   return (
     <StylePortal style="slack">
-      <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
-        <KeyNames.Provider value={SLACK_KEY_NAMES}>
-          {/* The hint under the box shows while it has focus; the room under the box is its. */}
-          <div data-slot="slack-composer" data-style="slack" className={cn("style-slack group/slack-input relative pb-5", className)} {...props}>
-            <Editor.Root extension={extension}>
-              <MessageComposer placeholder={placeholder} onSend={onSend} onEditLast={onEditLast} upload={blobUpload}>
-                <div className="flex items-start">
-                  <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
-                  <MessageComposer.Expand aria-label="Expand composer" className="m-1.5 group-data-empty/composer:invisible" />
-                </div>
-                {/* Files pasted, dropped or attached sit under the text, as Slack's do. */}
-                <MessageComposer.Attachments className="mx-2" />
-                <MessageComposer.Footer className="p-1.5">
-                  <MessageComposer.Start>
-                    <MessageComposer.Attach aria-label="Attach" />
-                    <EmojiPickerButton aria-label="Emoji" className={toolbarButton}>
-                      <EditorIcons.emoji className="size-[18px]" />
-                    </EmojiPickerButton>
-                    <Drafts />
-                    <span aria-hidden className="mx-1 h-5 w-px flex-none bg-editor-toolbar-border" />
-                    <Formatting />
-                  </MessageComposer.Start>
-                  <MessageComposer.End className="gap-1">
-                    <Schedule />
-                    <EditorTooltip label="Send now" command={sendMessage}>
-                      <MessageComposer.Send aria-label="Send now" />
-                    </EditorTooltip>
-                  </MessageComposer.End>
-                </MessageComposer.Footer>
-                <SlackMenus />
-                <LinkDialog />
-                <NewLineHint />
-                {children}
-              </MessageComposer>
-            </Editor.Root>
-          </div>
-        </KeyNames.Provider>
-      </MenuPlacement>
+      <EditorTooltipProvider delay={500}>
+        <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
+          <KeyNames.Provider value={SLACK_KEY_NAMES}>
+            {/* The hint under the box shows while it has focus; the room under the box is its. */}
+            <div data-slot="slack-composer" data-style="slack" className={cn("style-slack group/slack-input relative pb-5", className)} {...props}>
+              <Editor.Root extension={extension}>
+                <MessageComposer placeholder={placeholder} onSend={onSend} onEditLast={onEditLast} upload={blobUpload}>
+                  <div className="flex items-start">
+                    <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
+                    <MessageComposer.Expand aria-label="Expand composer" className="m-1.5 group-data-empty/composer:invisible" />
+                  </div>
+                  {/* Files pasted, dropped or attached sit under the text, as Slack's do. */}
+                  <MessageComposer.Attachments className="mx-2" />
+                  <MessageComposer.Footer className="p-1.5">
+                    <MessageComposer.Start>
+                      <MessageComposer.Attach aria-label="Attach" />
+                      <EmojiPickerButton aria-label="Emoji" className={toolbarButton}>
+                        <EditorIcons.emoji className="size-[18px]" />
+                      </EmojiPickerButton>
+                      <Drafts />
+                      <span aria-hidden className="mx-1 h-5 w-px flex-none bg-editor-toolbar-border" />
+                      <Formatting />
+                    </MessageComposer.Start>
+                    <MessageComposer.End className="gap-1">
+                      <Schedule />
+                      <EditorTooltip label="Send now" command={sendMessage}>
+                        <MessageComposer.Send aria-label="Send now" />
+                      </EditorTooltip>
+                    </MessageComposer.End>
+                  </MessageComposer.Footer>
+                  <SlackMenus />
+                  <LinkDialog />
+                  <NewLineHint />
+                  {children}
+                </MessageComposer>
+              </Editor.Root>
+            </div>
+          </KeyNames.Provider>
+        </MenuPlacement>
+      </EditorTooltipProvider>
     </StylePortal>
   );
 }

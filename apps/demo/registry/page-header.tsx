@@ -1,9 +1,9 @@
 "use client";
 
+import { usePhrase } from "@editor-components/react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { type PageFont, pageAttrs } from "@editor-components/page";
 import { PageHeader as Header, isImageIcon, type UsePageHeader, usePageAttrs, usePageHeader } from "@editor-components/page/react";
-import { usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,10 +15,11 @@ import {
   EditorMenuRadioGroup,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EmojiPickerPanel } from "@/components/ui/emoji-picker";
 import { MediaLinkForm, MediaPickerTabs, mediaSurface } from "@/components/ui/media-controls";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** A cover the gallery offers: its name, and the image's URL. */
@@ -54,7 +55,7 @@ const quietButton =
 const removeButton = cn(quietButton, "h-7 rounded-[6px] px-2 text-sm");
 
 /** Props for a header picker: its popup's, but its content. */
-type PickerProps = Omit<ComponentProps<typeof PopoverContent>, "children">;
+type PickerProps = Omit<EditorPopoverContentProps, "children">;
 
 function HeaderPopover({
   trigger,
@@ -64,23 +65,21 @@ function HeaderPopover({
   ...props
 }: PickerProps & { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
-  const container = usePortalContainer();
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {trigger}
-      <PopoverContent
+      <EditorPopoverContent
         side="bottom"
         align="start"
         sideOffset={6}
         collisionPadding={8}
-        container={container}
         data-slot="page-header-popover"
         aria-label={label}
         className={cn("block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 font-editor text-sm", mediaSurface, className)}
         {...props}
       >
         {open && children(() => setOpen(false))}
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -98,8 +97,9 @@ export function CoverPicker({
   trigger: ReactNode;
 }) {
   const page = usePageAttrs();
+  const say = usePhrase();
   return (
-    <HeaderPopover data-slot="page-header-cover-picker" label="Cover" trigger={trigger} className={className} {...props}>
+    <HeaderPopover data-slot="page-header-cover-picker" label={say("Cover")} trigger={trigger} className={className} {...props}>
       {(close) => (
         <div className="w-[min(var(--available-width),540px)]">
           <MediaPickerTabs
@@ -112,13 +112,13 @@ export function CoverPicker({
                   close();
                 }}
               >
-                Remove
+                {say("Remove")}
               </Button>
             }
             tabs={[
               {
                 value: "gallery",
-                label: "Gallery",
+                label: say("Gallery"),
                 content: (
                   <div className="grid grid-cols-4 gap-2">
                     {covers.map((cover) => (
@@ -126,7 +126,7 @@ export function CoverPicker({
                         key={cover.url}
                         data-slot="page-header-cover-option"
                         type="button"
-                        aria-label={cover.label}
+                        aria-label={say(cover.label)}
                         aria-pressed={page.cover === cover.url}
                         className="h-16 overflow-hidden rounded-[4px] outline-none ring-editor-accent hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
                         onClick={() => {
@@ -142,13 +142,13 @@ export function CoverPicker({
               },
               {
                 value: "link",
-                label: "Link",
+                label: say("Link"),
                 content: (
                   <MediaLinkForm
-                    placeholder="Paste an image link…"
-                    submitLabel="Submit"
-                    hint="Works with any image from the web."
-                    error="That isn't an image link."
+                    placeholder={say("Paste an image link…")}
+                    submitLabel={say("Submit")}
+                    hint={say("Works with any image from the web.")}
+                    error={say("That isn't an image link.")}
                     onSubmit={(url) => {
                       if (!isImageURL(url)) return false;
                       page.set({ cover: url.trim(), coverPosition: 50 });
@@ -176,8 +176,9 @@ export function IconPicker({
   trigger: ReactNode;
 }) {
   const page = usePageAttrs();
+  const say = usePhrase();
   return (
-    <HeaderPopover data-slot="page-header-icon-picker" label="Icon" trigger={trigger} className={className} {...props}>
+    <HeaderPopover data-slot="page-header-icon-picker" label={say("Icon")} trigger={trigger} className={className} {...props}>
       {(close) => (
         <div className="w-[min(var(--available-width),20rem)]">
           <MediaPickerTabs
@@ -190,13 +191,13 @@ export function IconPicker({
                   close();
                 }}
               >
-                Remove
+                {say("Remove")}
               </Button>
             }
             tabs={[
               {
                 value: "emoji",
-                label: "Emoji",
+                label: say("Emoji"),
                 content: (
                   <EmojiPickerPanel
                     className="-m-(--editor-media-picker-padding) w-auto"
@@ -209,12 +210,12 @@ export function IconPicker({
               },
               {
                 value: "link",
-                label: "Link",
+                label: say("Link"),
                 content: (
                   <MediaLinkForm
-                    placeholder="Paste an image link…"
-                    submitLabel="Submit"
-                    error="That isn't an image link."
+                    placeholder={say("Paste an image link…")}
+                    submitLabel={say("Submit")}
+                    error={say("That isn't an image link.")}
                     onSubmit={(url) => {
                       if (!isImageURL(url)) return false;
                       page.set({ icon: url.trim() });
@@ -244,6 +245,7 @@ const coverButton = cn(quietButton, "h-6 rounded-[4px] px-1.5 font-editor text-[
 
 /** The cover across the page, with Change cover and Reposition while the pointer is on it. */
 function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
+  const say = usePhrase();
   if (!page.cover) return null;
   return (
     <div data-layout="full" data-slot="page-header-cover" className="group/cover relative h-(--editor-page-cover-height) overflow-hidden">
@@ -253,7 +255,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
       />
       {page.repositioning && (
         <span className="-translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-[4px] bg-black/40 px-3 py-1 font-editor text-[14px] text-white">
-          Drag image to reposition
+          {say("Drag image to reposition")}
         </span>
       )}
       {page.editable && (
@@ -268,10 +270,10 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
           {page.repositioning ? (
             <>
               <Button variant="ghost" className={coverButton} onClick={page.savePosition}>
-                Save position
+                {say("Save position")}
               </Button>
               <Button variant="ghost" className={coverButton} onClick={page.cancelReposition}>
-                Cancel
+                {say("Cancel")}
               </Button>
             </>
           ) : (
@@ -279,13 +281,13 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
               <CoverPicker
                 covers={covers}
                 trigger={
-                  <PopoverTrigger render={<Button variant="ghost" />} aria-label="Change cover" className={coverButton}>
-                    Change
+                  <PopoverTrigger render={<Button variant="ghost" />} aria-label={say("Change cover")} className={coverButton}>
+                    {say("Change")}
                   </PopoverTrigger>
                 }
               />
               <Button variant="ghost" className={coverButton} onClick={page.reposition}>
-                Reposition
+                {say("Reposition")}
               </Button>
             </>
           )}
@@ -321,6 +323,7 @@ export function PageHeader({ covers = pageCovers, className, ...props }: PageHea
 
 function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
   const icon = page.icon;
+  const say = usePhrase();
   return (
     <div
       className={cn(
@@ -341,7 +344,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
               trigger={
                 <PopoverTrigger
                   data-slot="page-header-icon-trigger"
-                  aria-label="Change icon"
+                  aria-label={say("Change icon")}
                   className="flex size-(--editor-page-icon-size) items-center justify-center rounded-[4px] outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover"
                 >
                   <PageIconGlyph icon={icon} />
@@ -367,13 +370,13 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
         {page.editable && !icon && (
           <Button variant="ghost" className={headerButton} onClick={() => page.set({ icon: pick(ICONS) ?? null })}>
             <EditorIcons.emoji aria-hidden className="size-4" />
-            Add icon
+            {say("Add icon")}
           </Button>
         )}
         {page.editable && !page.cover && (
           <Button variant="ghost" className={headerButton} onClick={() => page.set({ cover: pick(covers)?.url ?? null, coverPosition: 50 })}>
             <EditorIcons.image aria-hidden className="size-4" />
-            Add cover
+            {say("Add cover")}
           </Button>
         )}
       </div>
@@ -406,10 +409,11 @@ const FONT_FAMILIES: Record<PageFont, string> = {
  */
 export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps<typeof EditorMenuGroup>, "children">) {
   const page = usePageAttrs();
+  const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="page-header-appearance-items" className={cn("contents", className)} {...props}>
       <EditorMenuGroup>
-        <EditorMenuLabel>Style</EditorMenuLabel>
+        <EditorMenuLabel>{say("Style")}</EditorMenuLabel>
         <EditorMenuRadioGroup value={page.font} onValueChange={(font: PageFont) => page.set({ font })} className="grid grid-cols-3 gap-1 px-1 pb-1">
           {pageAttrs.fonts.map((font) => (
             <MenuPrimitive.RadioItem
@@ -422,7 +426,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
               <span aria-hidden className={cn("text-[22px] leading-none", FONT_FAMILIES[font])}>
                 Ag
               </span>
-              <span className="mt-1 text-[12px]">{FONT_LABELS[font]}</span>
+              <span className="mt-1 text-[12px]">{say(FONT_LABELS[font])}</span>
             </MenuPrimitive.RadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -434,7 +438,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
           checked={page.smallText}
           onCheckedChange={(smallText) => page.set({ smallText })}
         >
-          Small text
+          {say("Small text")}
         </EditorMenuCheckboxItem>
         <EditorMenuCheckboxItem
           indicator="switch"
@@ -442,7 +446,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
           checked={page.fullWidth}
           onCheckedChange={(fullWidth) => page.set({ fullWidth })}
         >
-          Full width
+          {say("Full width")}
         </EditorMenuCheckboxItem>
       </EditorMenuGroup>
     </EditorMenuGroup>
@@ -451,12 +455,13 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
 
 /** A ⋯ button with the page's appearance settings in a menu. Put it inside `Editor.Root`. */
 export function PageSettingsMenu({ className, ...props }: Omit<ComponentProps<typeof EditorMenuTrigger>, "children">) {
+  const say = usePhrase();
   return (
     <EditorMenu>
       <EditorMenuTrigger
         data-slot="page-header-settings-menu"
         render={<Button variant="ghost" size="icon-sm" />}
-        aria-label="Page settings"
+        aria-label={say("Page settings")}
         className={cn(
           "rounded-[6px] border-0 text-editor-muted hover:bg-editor-menu-hover hover:text-editor-muted dark:hover:bg-editor-menu-hover aria-expanded:bg-editor-menu-hover aria-expanded:text-editor-muted",
           className,

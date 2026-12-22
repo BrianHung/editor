@@ -1,4 +1,5 @@
-import { Popover } from "@base-ui/react/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import type { Completion, CompletionOption, CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
@@ -176,20 +177,21 @@ function SideNote({ text }: { text?: string | undefined }) {
     return () => observer.disconnect();
   }, [highlighted, container]);
   return (
-    <Popover.Root open={!!option && !!text}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner anchor={option} side="right" align="start" sideOffset={2} alignOffset={1} collisionPadding={8} className="pointer-events-none z-50">
-          <Popover.Popup
-            initialFocus={false}
-            finalFocus={false}
-            aria-hidden
-            className="max-w-60 rounded-[6px] bg-(--claude-note-background) px-2 py-[3px] font-editor text-(--claude-note-foreground) text-[13px] leading-[18px] shadow-(--claude-note-shadow) outline-none [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
-          >
-            {text && <Match text={text} query={list.query} />}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+    <Popover open={!!option && !!text}>
+      <EditorPopoverContent
+        anchor={option}
+        side="right"
+        align="start"
+        sideOffset={2}
+        alignOffset={1}
+        initialFocus={false}
+        finalFocus={false}
+        aria-hidden
+        className="pointer-events-none max-w-60 rounded-[6px] bg-(--claude-note-background) px-2 py-[3px] font-editor text-(--claude-note-foreground) text-[13px] leading-[18px] shadow-(--claude-note-shadow) [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
+      >
+        {text && <Match text={text} query={list.query} />}
+      </EditorPopoverContent>
+    </Popover>
   );
 }
 

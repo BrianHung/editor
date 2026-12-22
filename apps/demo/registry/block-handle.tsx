@@ -4,14 +4,14 @@ import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { useEditorState, useExtension, usePortalContainer, useTextDirection } from "@editor-components/react";
+import { useEditorState, useExtension, usePortalContainer, useTextDirection, usePhrase } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
 import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState } from "@/components/ui/block-menu-state";
 import { useMoveTo } from "@/components/ui/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 const extension = blockHandle();
@@ -57,6 +57,10 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
  * once by default); moving to another block it fades out where it was, then shows at the new block
  * at once. The gap to the text (--editor-handle-offset) is its own padding, so the pointer crossing
  * it stays on the handle. `data-slot="block-handle"`.
+ *
+ * It is Base UI's positioner rather than `EditorPopoverContent`: the handle is not a popup but part
+ * of the page's margin, so its layer is under every menu and popover (`z-30`), which only the
+ * positioner sets.
  */
 function Positioner({ className, children, ...props }: ComponentProps<typeof Popover.Popup>) {
   const handle = useHandle("Positioner");
@@ -114,23 +118,30 @@ function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement |
   const shownFrom = useRef(from);
   useEffect(() => {
     const el = popup.current;
-    const style = el ? getComputedStyle(el) : null;
-    const fade = style && style.transitionProperty !== "none" ? Number.parseFloat(style.transitionDuration) * 1000 : 0;
     const moved = shownFrom.current !== null && from !== null && shownFrom.current !== from;
-    if (!moved || !open || menuOpen || !(fade > 0)) {
+    const settle = () => {
       shownFrom.current = from;
       setShown(anchor);
       setLeaving(false);
-      return;
+    };
+    if (!el || !moved || !open || menuOpen) return settle();
+    // Leaving, the handle runs the style's fade out, if it has one: the browser says whether it does.
+    el.setAttribute("data-leaving", "");
+    const fades = el.getAnimations?.() ?? [];
+    if (!fades.length) {
+      el.removeAttribute("data-leaving");
+      return settle();
     }
     setLeaving(true);
-    const timer = setTimeout(() => {
-      shownFrom.current = from;
-      setShown(anchor);
-      setLeaving(false);
+    let current = true;
+    Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
+      if (!current) return;
+      settle();
       setArrived(true);
-    }, fade);
-    return () => clearTimeout(timer);
+    });
+    return () => {
+      current = false;
+    };
   }, [anchor, from, open, menuOpen, popup]);
   useEffect(() => {
     if (!arrived) return;
@@ -152,12 +163,14 @@ function Add({
   /** Whether the new block starts with `/`, opening a slash menu. Default true. */
   slash?: boolean | undefined;
 }) {
+  const say = usePhrase();
   return (
     <EditorTooltip
       label={
         <>
-          <b>Click</b> to add below{"\n"}
-          <b>Option-click</b> to add above
+          <b>{say("Click")}</b> {say("to add below")}
+          {"\n"}
+          <b>{say("Option-click")}</b> {say("to add above")}
         </>
       }
     >
@@ -214,12 +227,14 @@ const MenuParts = createContext<Pick<ReturnType<typeof useBlockMenuState>, "focu
 
 /** ⋮⋮ with its tooltip: drags the block, and is the trigger of `Menu`. */
 function Drag({ className, ...props }: Omit<ComponentProps<typeof Headless.Drag>, "render">) {
+  const say = usePhrase();
   return (
     <EditorTooltip
       label={
         <>
-          <b>Drag</b> to move{"\n"}
-          <b>Click</b> or ⌘/ to open menu
+          <b>{say("Drag")}</b> {say("to move")}
+          {"\n"}
+          <b>{say("Click")}</b> {say("or ⌘/ to open menu")}
         </>
       }
     >

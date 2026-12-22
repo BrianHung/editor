@@ -428,11 +428,14 @@ The registry's items are written as shadcn/ui writes its parts, on the user's ow
 - Its element has `data-slot="<item>-<part>"`, kebab case from the part's name (`MediaToolbarButton`,
   `media-toolbar-button`); the item's main part is `data-slot="<item>"`. A part drawn by a headless
   package's part keeps that part's slot (`code-copy`), which the package's CSS selects.
-- A floating part the editor anchors (to the selection, a link, a block) is one of the user's
-  `DropdownMenuContent`, `PopoverContent` or `TooltipContent`, given `anchor`, the collision props and the
-  editor's portal `container`, which the Installation page asks those parts to forward. The editor's
-  look overrides the part's through `cn`, so its classes are ones tailwind-merge resolves against
-  shadcn/ui's (`rounded-(--editor-menu-radius)`, not a theme name; `animate-none!` over tw-animate's).
+- A floating part the editor anchors (to the selection, a link, a block) sits in the user's `Popover`,
+  `DropdownMenu` or `Tooltip` root, and composes Base UI's positioner and popup itself
+  (`EditorPopoverContent`, `EditorMenuContent`, `EditorTooltip`), as shadcn/ui's Combobox does: the
+  user's Content parts pass on only `side` and `align`, and the editor's need `anchor`, the collision
+  props and its portal `container`. These draw nothing of their own, so the editor's tokens are its
+  only look, and the user's parts stay as the CLI wrote them.
+- No part reads a token in script (`getComputedStyle`): a gap or an offset is a margin on the popup
+  by its `data-side`, a delay or a default side is a prop (`EditorTooltipProvider`).
 
 `npm run check` fails on a part that takes no props or a slot named otherwise.
 

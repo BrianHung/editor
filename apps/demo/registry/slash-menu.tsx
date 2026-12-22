@@ -15,7 +15,7 @@ import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row
 import { blockIcon, inOrder } from "@/components/ui/block-types";
 import { ColorSwatch, colorName } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { keyLabels } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
@@ -295,35 +295,44 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
     { kind: "color", id: "text", swatch: (color: string) => ({ color }), set: setColor },
     { kind: "background", id: "background", swatch: (background: string) => ({ background }), set: setBackground },
   ] as const;
-  const rows: BlockCompletion[] = filtered([
-    ...kinds.flatMap(({ kind, id, swatch, set }) =>
-      Object.keys(palette).map((color) => ({
-        id: `${id}-${color}`,
-        label: colorName({ kind, color }, palette),
-        icon: <ColorSwatch {...swatch(color)} />,
-        apply: runBlock((state, dispatch) => {
-          const { $from } = state.selection;
-          return set(color, $from.start() < $from.end() ? { from: $from.start(), to: $from.end() } : undefined)(state, dispatch);
-        }),
-      })),
-    ),
-    {
-      id: "duplicate",
-      label: "Duplicate",
-      icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
-      shortcut: keyLabels("Mod-d"),
-      apply: runBlock(duplicateBlock),
-    },
-    {
-      id: "delete",
-      label: "Delete",
-      icon: <EditorIcons.trash className="size-(--editor-menu-icon-glyph-size)" />,
-      apply: runBlock(deleteBlock),
-    },
-  ]);
+  // In the editor's words, made again for a new translation, which gives new block types (`blockTypesOf`).
+  const actionRows = (state: EditorState): BlockCompletion[] =>
+    filtered([
+      ...kinds.flatMap(({ kind, id, swatch, set }) =>
+        Object.keys(palette).map((color) => ({
+          id: `${id}-${color}`,
+          label: colorName({ kind, color }, palette, (english, ...insert) => phrase(state, english, ...insert)),
+          icon: <ColorSwatch {...swatch(color)} />,
+          apply: runBlock((state, dispatch) => {
+            const { $from } = state.selection;
+            return set(color, $from.start() < $from.end() ? { from: $from.start(), to: $from.end() } : undefined)(state, dispatch);
+          }),
+        })),
+      ),
+      {
+        id: "duplicate",
+        label: phrase(state, "Duplicate"),
+        icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
+        shortcut: keyLabels("Mod-d"),
+        apply: runBlock(duplicateBlock),
+      },
+      {
+        id: "delete",
+        label: phrase(state, "Delete"),
+        icon: <EditorIcons.trash className="size-(--editor-menu-icon-glyph-size)" />,
+        apply: runBlock(deleteBlock),
+      },
+    ]);
+  const made = new WeakMap<readonly BlockType[], BlockCompletion[]>();
+  const rowsFor = (state: EditorState) => {
+    const types = blockTypesOf(state);
+    const rows = made.get(types) ?? actionRows(state);
+    made.set(types, rows);
+    return rows;
+  };
   return (ctx) => {
     const at = ctx.trigger("/", { spaced: true });
-    return at?.query ? { from: at.from, queryFrom: at.queryFrom, options: rows, validFor: /^(?:\S+ )*\S+$/ } : null;
+    return at?.query ? { from: at.from, queryFrom: at.queryFrom, options: rowsFor(ctx.state), validFor: /^(?:\S+ )*\S+$/ } : null;
   };
 }
 

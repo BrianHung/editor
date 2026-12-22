@@ -5,7 +5,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import { Toolbar } from "@base-ui/react/toolbar";
 import type { MediaAlign } from "@editor-components/media";
 import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
-import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useExtension, usePhrase } from "@editor-components/react";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import { type ComponentProps, type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
@@ -21,10 +21,11 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /*
@@ -42,7 +43,7 @@ const extension = bubbleMenu();
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
- * Escape goes back. A Base UI toolbar in your `PopoverContent`, styled by the --editor-toolbar-* tokens. Adds
+ * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, styled by the --editor-toolbar-* tokens. Adds
  * `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
@@ -62,17 +63,15 @@ export interface MediaToolbarProps extends Omit<Toolbar.Root.Props, "children"> 
 
 function MediaToolbarPopup({ toolbar, label, children, className, ...props }: MediaToolbarProps) {
   const { open, popupProps } = useBubbleMenu({ shouldShow: () => toolbar.selected });
-  const container = usePortalContainer();
   return (
     <Popover open={toolbar.open && (toolbar.hovered || open)}>
-      <PopoverContent
+      <EditorPopoverContent
         anchor={toolbar.anchor}
         side="top"
         align="end"
         sideOffset={({ positioner }) => -positioner.height - 4}
         alignOffset={4}
         collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
-        container={container}
         {...popupProps}
         {...toolbar.popupProps}
         initialFocus={false}
@@ -92,7 +91,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         >
           {children}
         </Toolbar.Root>
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -182,7 +181,8 @@ export function MediaAlignMenu({
   const aligns = breakout ? [...ALIGNS, ...BREAKOUTS] : ALIGNS;
   const value = placementOf(toolbar);
   const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.value === value) ?? CENTER;
-  const label = sizes ? "Alignment and size" : "Alignment";
+  const say = usePhrase();
+  const label = say(sizes ? "Alignment and size" : "Alignment");
   return (
     <EditorMenu>
       <EditorTooltip label={label}>
@@ -204,10 +204,10 @@ export function MediaAlignMenu({
             if (option) place(toolbar, option.value);
           }}
         >
-          <EditorMenuLabel>Align</EditorMenuLabel>
+          <EditorMenuLabel>{say("Align")}</EditorMenuLabel>
           {aligns.map((a) => (
             <EditorMenuRadioItem key={a.value} value={a.value} icon={a.icon}>
-              {a.label}
+              {say(a.label)}
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -215,10 +215,10 @@ export function MediaAlignMenu({
           <>
             <EditorMenuSeparator />
             <EditorMenuGroup>
-              <EditorMenuLabel>Size</EditorMenuLabel>
+              <EditorMenuLabel>{say("Size")}</EditorMenuLabel>
               {SIZES.map((s) => (
                 <EditorMenuItem key={s.label} onClick={() => toolbar.setSize(s.share)}>
-                  {s.label}
+                  {say(s.label)}
                 </EditorMenuItem>
               ))}
             </EditorMenuGroup>
@@ -237,10 +237,11 @@ export function MediaCaptionButton({
   /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
   toolbar: UseMediaToolbar;
 }) {
+  const say = usePhrase();
   return (
     <MediaToolbarButton
       data-slot="media-caption-button"
-      label="Caption"
+      label={say("Caption")}
       keys={["⌘", "⌥", "M"]}
       pressed={toolbar.caption}
       onClick={toolbar.toggleCaption}
@@ -254,7 +255,7 @@ export function MediaCaptionButton({
 /** The source, opened in a new tab. Only `http(s)` sources: a `data:` URL has nowhere to go. */
 export function MediaViewOriginal({
   href,
-  label = "View original",
+  label,
   className,
   ...props
 }: Toolbar.Link.Props & {
@@ -263,13 +264,15 @@ export function MediaViewOriginal({
   /** The link's accessible name and tooltip. Default "View original". */
   label?: string | undefined;
 }) {
+  const say = usePhrase();
+  const name = label ?? say("View original");
   if (!/^https?:\/\//i.test(href)) return null;
   return (
-    <EditorTooltip label={label}>
+    <EditorTooltip label={name}>
       <Toolbar.Link
         data-slot="media-view-original"
         render={<Button variant="ghost" nativeButton={false} render={<a href={href} target="_blank" rel="noopener noreferrer" />} />}
-        aria-label={label}
+        aria-label={name}
         className={cn(mediaButton, className)}
         {...props}
       >
@@ -287,8 +290,9 @@ export function MediaReplaceButton({
   /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
   toolbar: UseMediaToolbar;
 }) {
+  const say = usePhrase();
   return (
-    <MediaToolbarButton data-slot="media-replace-button" label="Replace" onClick={toolbar.replace} {...props}>
+    <MediaToolbarButton data-slot="media-replace-button" label={say("Replace")} onClick={toolbar.replace} {...props}>
       <EditorIcons.replace className="size-3.5" />
     </MediaToolbarButton>
   );
@@ -302,14 +306,15 @@ export function MediaDeleteButton({
   /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
   toolbar: UseMediaToolbar;
 }) {
+  const say = usePhrase();
   return (
-    <MediaToolbarButton data-slot="media-delete-button" label="Delete" onClick={toolbar.remove} {...props}>
+    <MediaToolbarButton data-slot="media-delete-button" label={say("Delete")} onClick={toolbar.remove} {...props}>
       <EditorIcons.trash className="size-3.5" />
     </MediaToolbarButton>
   );
 }
 
-/** A media popover's surface, over your `PopoverContent`'s own look, which it replaces. */
+/** A media popover's surface. */
 export const mediaSurface =
   "animate-none! rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, drawn by the --editor-media-field-* tokens. */
@@ -333,16 +338,20 @@ export interface MediaPickerTab {
  * Opening, the picker's tab takes focus without a ring, as from a click (the browser draws one when
  * focus comes from the text); an arrow or Tab press shows it. A panel with a link field opens on it.
  */
+/**
+ * Where focus goes as a picker opens: its selected tab, unless focus is in the picker already, as a
+ * link field opening with it puts it, or a click on a tab that came first. The focus is given here,
+ * never left to Base UI to give later, so it can't land after that click.
+ */
 const focusTab = (popup: HTMLElement | null) => {
-  // A panel opening on a link field leaves it to take focus itself.
-  if (!popup || popup.querySelector("[role=tabpanel] input[type=url]")) return true;
-  popup.querySelector<HTMLElement>("[role=tab][aria-selected=true]")?.focus({ focusVisible: false } as FocusOptions);
+  if (popup && !popup.contains(popup.ownerDocument.activeElement))
+    popup.querySelector<HTMLElement>("[role=tab][aria-selected=true]")?.focus({ focusVisible: false } as FocusOptions);
   return false;
 };
 
 /**
  * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
- * their panels, in your `PopoverContent`, which flips above the block or shifts along it when there is no
+ * their panels, in `EditorPopoverContent`, which flips above the block or shifts along it when there is no
  * room. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300 otherwise.
  * Drawn by the --editor-media-picker-*, -tab(s)-* and the menus' tokens.
  */
@@ -354,7 +363,7 @@ export function MediaPicker({
   className,
   style,
   ...props
-}: Omit<ComponentProps<typeof PopoverContent>, "children"> & {
+}: Omit<EditorPopoverContentProps, "children"> & {
   /** The picker's state: `useMediaPicker()` from `@editor-components/media/react`. */
   picker: UseMediaPicker;
   /** The popup's accessible name. */
@@ -364,7 +373,6 @@ export function MediaPicker({
   /** Its width in pixels: 540 for images, 300 otherwise. Default `300`. */
   width?: number | undefined;
 }) {
-  const container = usePortalContainer();
   const popup = useRef<HTMLDivElement>(null);
   return (
     <Popover
@@ -373,14 +381,13 @@ export function MediaPicker({
         if (!next) picker.close({ focus: reason === "escape-key" });
       }}
     >
-      <PopoverContent
+      <EditorPopoverContent
         data-slot="media-picker"
         anchor={picker.anchor}
         side="bottom"
         align="center"
         sideOffset={0}
         collisionPadding={8}
-        container={container}
         aria-label={label}
         ref={popup}
         initialFocus={() => focusTab(popup.current)}
@@ -391,7 +398,7 @@ export function MediaPicker({
       >
         {/* Remount per block, so a field never carries over to the next one. */}
         {picker.open && <MediaPickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -472,6 +479,7 @@ export function MediaLinkForm({
 }) {
   const [url, setUrl] = useState(initial);
   const [invalid, setInvalid] = useState(false);
+  const say = usePhrase();
   const hintId = useId();
   // A stable ref, so it doesn't take the focus back on each keystroke.
   const focusOnMount = useCallback((input: HTMLInputElement | null) => {
@@ -486,7 +494,7 @@ export function MediaLinkForm({
     // The blocks say what goes in, not the browser: a bare `youtu.be/…` is fine.
     <form noValidate data-slot="media-link-form" className={cn("flex flex-col gap-(--editor-media-picker-gap)", className)} onSubmit={submit} {...props}>
       <Field.Root invalid={invalid} className="flex flex-col gap-1.5">
-        <Field.Label className="sr-only">Link</Field.Label>
+        <Field.Label className="sr-only">{say("Link")}</Field.Label>
         <Field.Control
           render={<Input />}
           ref={focusOnMount}

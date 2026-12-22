@@ -49,6 +49,21 @@ const extension = union(
     "Turn into": "Umwandeln in",
     "Add a block below": "Block darunter hinzufügen",
     "Block options": "Blockoptionen",
+    // The toolbar over a selection, the @ menu and the comment box.
+    Formatting: "Formatierung",
+    Bold: "Fett",
+    Italic: "Kursiv",
+    Underline: "Unterstrichen",
+    Strikethrough: "Durchgestrichen",
+    Link: "Link",
+    Comment: "Kommentieren",
+    Mentions: "Erwähnungen",
+    People: "Personen",
+    Date: "Datum",
+    "Add a comment…": "Kommentar hinzufügen…",
+    Comments: "Kommentare",
+    "Reply…": "Antworten…",
+    Send: "Senden",
   }),
 );
 

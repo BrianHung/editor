@@ -27,13 +27,14 @@ import { commentOnBlock, page, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
 import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu-sections";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageAppearanceItems, PageHeader } from "@/components/ui/page-header";
 import { PageOutline } from "@/components/ui/page-outline";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -113,21 +114,23 @@ export function NotionPage({ className, ...props }: Omit<ComponentProps<"div">, 
   const [moved, moveTo] = useMoveTo();
   return (
     <StylePortal style="notion" palette={notionPalette}>
-      <div
-        data-slot="notion-page"
-        data-style="notion"
-        className={cn(
-          "style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)",
-          className,
-        )}
-        {...props}
-      >
-        <Sidebar moved={moved} />
-        <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
-          <TopBar menuSlot={setMenuSlot} crumbSlot={setCrumbSlot} />
-          <Page column={column} menuSlot={menuSlot} crumbSlot={crumbSlot} moveTo={moveTo} />
+      <EditorTooltipProvider side="bottom" delay={330}>
+        <div
+          data-slot="notion-page"
+          data-style="notion"
+          className={cn(
+            "style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)",
+            className,
+          )}
+          {...props}
+        >
+          <Sidebar moved={moved} />
+          <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
+            <TopBar menuSlot={setMenuSlot} crumbSlot={setCrumbSlot} />
+            <Page column={column} menuSlot={menuSlot} crumbSlot={crumbSlot} moveTo={moveTo} />
+          </div>
         </div>
-      </div>
+      </EditorTooltipProvider>
     </StylePortal>
   );
 }

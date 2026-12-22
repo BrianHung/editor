@@ -1,8 +1,8 @@
 "use client";
 
+import { usePhrase } from "@editor-components/react";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/media/react";
-import { usePortalContainer } from "@editor-components/react";
 import { type ComponentProps, useId, useState } from "react";
 import {
   MediaAlignMenu,
@@ -23,29 +23,31 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The text alternative: a field, or "decorative" for an image that adds nothing to the words around it. */
 function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt: string | null) => void }) {
   const id = useId();
+  const say = usePhrase();
   const decorative = alt === "";
   return (
     <div data-slot="image-controls-alt-field" className="flex flex-col gap-1.5">
       <label htmlFor={`${id}-alt`} className="font-medium text-xs">
-        Alt text
+        {say("Alt text")}
       </label>
       <Input
         id={`${id}-alt`}
         className={mediaField}
         value={alt ?? ""}
         disabled={decorative}
-        placeholder={decorative ? "Decorative image" : "Describe the image"}
+        placeholder={say(decorative ? "Decorative image" : "Describe the image")}
         aria-describedby={`${id}-hint`}
         onChange={(e) => onAltChange(e.target.value || null)}
       />
       <p id={`${id}-hint`} className="text-editor-menu-muted text-xs leading-snug">
-        What the image shows, for people who can't see it.
+        {say("What the image shows, for people who can't see it.")}
       </p>
       {/* biome-ignore lint/a11y/noLabelWithoutControl: your Checkbox renders the input this labels. */}
       <label className="flex items-center gap-2 text-xs">
@@ -54,7 +56,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
           onCheckedChange={(checked) => onAltChange(checked ? "" : null)}
           className="border-editor-menu-border dark:bg-transparent"
         />
-        Decorative: screen readers skip it
+        {say("Decorative: screen readers skip it")}
       </label>
     </div>
   );
@@ -66,10 +68,11 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
  */
 export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useImagePicker();
+  const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={picker.replacing ? "Replace image" : "Add an image"}
+      label={say(picker.replacing ? "Replace image" : "Add an image")}
       width={540}
       data-slot="image-controls-picker"
       className={className}
@@ -77,18 +80,18 @@ export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof 
       tabs={[
         {
           value: "upload",
-          label: "Upload",
-          content: <MediaUploadButton accept="image/*" label="Upload file" onFile={(file) => picker.upload(file, { alt: picker.alt })} />,
+          label: say("Upload"),
+          content: <MediaUploadButton accept="image/*" label={say("Upload file")} onFile={(file) => picker.upload(file, { alt: picker.alt })} />,
         },
         {
           value: "link",
-          label: "Link",
+          label: say("Link"),
           content: (
             <MediaLinkForm
-              placeholder="Paste the image link…"
-              submitLabel="Embed image"
-              hint="Works with any image from the web"
-              error="Paste a link that starts with https://."
+              placeholder={say("Paste the image link…")}
+              submitLabel={say("Embed image")}
+              hint={say("Works with any image from the web")}
+              error={say("Paste a link that starts with https://.")}
               onSubmit={(url) => picker.submit(url, { alt: picker.alt })}
             />
           ),
@@ -100,10 +103,10 @@ export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof 
 
 /** Edits the selected image's alt text, in a popover from the toolbar. */
 function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
-  const container = usePortalContainer();
   const [open, setOpen] = useState(false);
   const [alt, setAlt] = useState<string | null>(toolbar.alt);
   const missing = toolbar.alt === null;
+  const say = usePhrase();
   return (
     <Popover
       open={open}
@@ -112,24 +115,23 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
         if (next) setAlt(toolbar.alt);
       }}
     >
-      <EditorTooltip label={missing ? "Add alt text" : "Alt text"}>
+      <EditorTooltip label={say(missing ? "Add alt text" : "Alt text")}>
         <Toolbar.Button
           render={<PopoverTrigger render={<Button variant="ghost" />} />}
-          aria-label={missing ? "Add alt text" : "Alt text"}
+          aria-label={say(missing ? "Add alt text" : "Alt text")}
           className={cn(mediaButton, "font-semibold text-[11px] tracking-wide")}
         >
           ALT
           {missing && <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />}
         </Toolbar.Button>
       </EditorTooltip>
-      <PopoverContent
+      <EditorPopoverContent
         side="bottom"
         align="end"
         sideOffset={6}
         collisionPadding={8}
-        container={container}
         data-slot="image-controls-alt-text"
-        aria-label="Alt text"
+        aria-label={say("Alt text")}
         className={cn("block w-72 gap-0 p-3 text-sm", mediaSurface)}
       >
         <form
@@ -143,10 +145,10 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
         >
           <AltField alt={alt} onAltChange={setAlt} />
           <Button type="submit" aria-disabled={alt === null ? true : undefined} className={cn(mediaPrimary, "self-end")}>
-            Save
+            {say("Save")}
           </Button>
         </form>
-      </PopoverContent>
+      </EditorPopoverContent>
     </Popover>
   );
 }
@@ -166,8 +168,9 @@ export function ImageToolbar({
   breakout?: boolean | undefined;
 }) {
   const toolbar = useImageToolbar();
+  const say = usePhrase();
   return (
-    <MediaToolbar toolbar={toolbar} label="Image" className={className} data-slot="image-controls-toolbar" {...props}>
+    <MediaToolbar toolbar={toolbar} label={say("Image")} className={className} data-slot="image-controls-toolbar" {...props}>
       <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />
       <MediaCaptionButton toolbar={toolbar} />
       <AltTextButton toolbar={toolbar} />

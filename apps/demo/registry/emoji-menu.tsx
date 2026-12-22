@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhrase } from "@editor-components/react";
 import type { CompletionOption } from "@editor-components/autocomplete";
 import type { EmojiCompletion } from "@editor-components/emoji";
 import { type UseEmojiCompletionsOptions, useEmojiCompletions } from "@editor-components/emoji/react";
@@ -27,6 +28,7 @@ export interface EmojiMenuProps extends UseEmojiCompletionsOptions, Omit<Compone
  */
 export function EmojiMenu({ columns = 1, className, limit, minQuery, matchBy, rank, keywords, ...props }: EmojiMenuProps) {
   useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords });
+  const say = usePhrase();
   return (
     <AutocompleteMenu.Root trigger=":">
       <AutocompleteMenu.Content>
@@ -39,7 +41,7 @@ export function EmojiMenu({ columns = 1, className, limit, minQuery, matchBy, ra
           )}
           {...props}
         >
-          <AutocompleteMenu.List<EmojiCompletion> aria-label="Emoji" columns={columns}>
+          <AutocompleteMenu.List<EmojiCompletion> aria-label={say("Emoji")} columns={columns}>
             {(option) => (columns > 1 ? <EmojiMenuCell option={option} /> : <EmojiMenuRow option={option} />)}
           </AutocompleteMenu.List>
         </AutocompleteMenu.Popup>

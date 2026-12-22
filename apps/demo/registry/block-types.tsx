@@ -1,11 +1,11 @@
 "use client";
 
 import { type BlockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
-import { useEditorState } from "@editor-components/react";
+import { useEditorState, usePhrase } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
 import { type ReactNode, useMemo } from "react";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 
 /*
  * The kinds of block the editor offers come from its extensions (`blockType` in
@@ -89,11 +89,12 @@ export function blockChoices(types: readonly BlockType[], { ids, looks = {} }: B
   return offered.map((type) => ({ type, label: type.title, icon: blockIcon(type), ...looks[type.id] }));
 }
 
-/** `blockChoices` for the editor's block types, kept while they stay the same. */
+/** `blockChoices` for the editor's block types, each label in the editor's words, kept while they stay the same. */
 export function useBlockChoices(options: BlockChoicesOptions = {}): BlockChoice[] {
   const types = useBlockTypes();
   const { ids, looks } = options;
-  return useMemo(() => blockChoices(types, { ids, looks }), [types, ids, looks]);
+  const say = usePhrase();
+  return useMemo(() => blockChoices(types, { ids, looks }).map((choice) => ({ ...choice, label: say(choice.label) })), [types, ids, looks, say]);
 }
 
 /** The choice the selection is in (`blockTypeOf`): a list says more than the paragraph in it. */

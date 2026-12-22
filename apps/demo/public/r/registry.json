@@ -29,9 +29,9 @@
     },
     {
       "name": "editor-icons",
-      "type": "registry:ui",
+      "type": "registry:lib",
       "title": "Editor Icons",
-      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
+      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib, in lib/editor-icons.tsx. Installed with the items that draw icons; the one file to edit to use lucide-react or your own set.",
       "dependencies": [
         "sf-symbols-lib@^2.0.1"
       ],
@@ -42,7 +42,7 @@
       "files": [
         {
           "path": "registry/editor-icons.tsx",
-          "type": "registry:ui"
+          "type": "registry:lib"
         }
       ]
     },
@@ -69,6 +69,26 @@
       ]
     },
     {
+      "name": "editor-popover",
+      "type": "registry:ui",
+      "title": "Editor Popover",
+      "description": "The popup for your shadcn Popover that the editor's popovers open in: Base UI's positioner and popup, placed against an anchor of the editor's (the selection, a link, a block) with its collision props, and portalled into the editor's container, which shadcn's PopoverContent doesn't pass on. No look of its own.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@editor-components/react@1.0.0-alpha.1"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/editor-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
@@ -83,7 +103,8 @@
         "utils",
         "dropdown-menu",
         "@editor/editor-icons",
-        "@editor/editor-tooltip"
+        "@editor/editor-tooltip",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -121,7 +142,8 @@
       "title": "Autocomplete Row",
       "description": "A completion's row in an Autocomplete Menu: its icon, label with the match marked, detail, badge and shortcut (MenuRow and its parts), Match for text that isn't a label, EnterHint, and MenuSkeleton rows while a source searches.",
       "dependencies": [
-        "@editor-components/autocomplete@1.0.0-alpha.1"
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -190,7 +212,8 @@
         "@editor/autocomplete-menu-state",
         "@editor/autocomplete-row",
         "@editor/editor-menu",
-        "@editor/menu-placement"
+        "@editor/menu-placement",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -264,6 +287,7 @@
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.1",
         "@editor-components/emoji@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
         "emoji-components@1.0.0-alpha.4"
       ],
       "registryDependencies": [
@@ -295,7 +319,8 @@
         "utils",
         "@editor/editor-icons",
         "button",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -566,7 +591,8 @@
         "@editor/editor-icons",
         "button",
         "popover",
-        "textarea"
+        "textarea",
+        "@editor/editor-popover"
       ],
       "css": {
         "@import \"@editor-components/math/katex.css\"": {}
@@ -614,7 +640,8 @@
         "utils",
         "popover",
         "@editor/editor-calendar",
-        "@editor/editor-icons"
+        "@editor/editor-icons",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -642,7 +669,8 @@
         "@editor/editor-icons",
         "button",
         "input",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -670,7 +698,8 @@
         "button",
         "checkbox",
         "input",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -685,7 +714,8 @@
       "title": "Video Controls",
       "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video from @editor-components/media/react.",
       "dependencies": [
-        "@editor-components/media@1.0.0-alpha.1"
+        "@editor-components/media@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -716,7 +746,8 @@
         "@editor/editor-menu",
         "button",
         "input",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -924,6 +955,7 @@
       "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (mentions with resolveLink, embed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1"
       ],
@@ -959,7 +991,8 @@
         "@editor/editor-icons",
         "button",
         "input-group",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1008,7 +1041,8 @@
         "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1079,7 +1113,8 @@
         "@editor/editor-icons",
         "button",
         "input",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1132,7 +1167,8 @@
         "@editor/emoji-picker",
         "@editor/media-controls",
         "button",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1285,7 +1321,8 @@
         "utils",
         "@editor/editor-menu",
         "@editor/message-composer",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1430,7 +1467,8 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1663,7 +1701,8 @@
         "@editor/message",
         "@editor/message-composer",
         "@editor/user-avatar",
-        "popover"
+        "popover",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1788,7 +1827,8 @@
         "@editor/slash-menu",
         "@editor/style-portal",
         "@editor/user-avatar",
-        "@editor/mention-chip"
+        "@editor/mention-chip",
+        "@editor/editor-tooltip"
       ],
       "css": {
         "@import \"@editor-components/react/styles/linear.css\"": {}
@@ -1903,7 +1943,8 @@
         "@editor/editor-tooltip",
         "@editor/mention-chip",
         "@editor/model-menu",
-        "@editor/autocomplete-row"
+        "@editor/autocomplete-row",
+        "@editor/editor-popover"
       ],
       "css": {
         "@import \"@editor-components/react/styles/chatgpt.css\"": {}
@@ -1963,7 +2004,9 @@
         "@editor/editor-tooltip",
         "@editor/mention-chip",
         "@editor/model-menu",
-        "@editor/autocomplete-row"
+        "@editor/autocomplete-row",
+        "@editor/editor-popover",
+        "popover"
       ],
       "css": {
         "@import \"@editor-components/react/styles/claude.css\"": {}

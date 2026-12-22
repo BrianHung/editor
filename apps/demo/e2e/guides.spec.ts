@@ -30,7 +30,7 @@ test("page guide: Markdown, /, toolbar, @, comments, words", { tag: "@landing" }
 
   // `@` mentions a person, one unit in the text.
   await page.keyboard.type(" with @grace");
-  await expect(page.getByRole("listbox", { name: "Mentions" })).toBeVisible();
+  await expect(page.getByRole("listbox", { name: "Erwähnungen" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(text.locator("[data-node=callout] [data-node=mention]")).toHaveText("@Grace Hopper");
 
@@ -38,15 +38,15 @@ test("page guide: Markdown, /, toolbar, @, comments, words", { tag: "@landing" }
   // and a click on the text opens its thread.
   await text.locator("[data-node=callout] p").click({ position: { x: 2, y: 8 } });
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowRight");
-  const toolbar = page.getByRole("toolbar", { name: "Formatting" });
-  await toolbar.getByRole("button", { name: "Bold" }).click();
+  const toolbar = page.getByRole("toolbar", { name: "Formatierung" });
+  await toolbar.getByRole("button", { name: "Fett" }).click();
   await expect(text.locator("[data-node=callout] strong")).toHaveText("Ship");
-  await toolbar.getByRole("button", { name: "Comment" }).click();
+  await toolbar.getByRole("button", { name: "Kommentieren" }).click();
   await page.keyboard.type("Which Friday?");
   await page.keyboard.press("Enter");
   await expect(text.locator("[data-comment]")).toHaveText("Ship");
   await text.locator("[data-comment]").click();
-  await expect(page.getByRole("dialog", { name: "Comments" }).getByRole("article")).toHaveText([/Which Friday\?/]);
+  await expect(page.getByRole("dialog", { name: "Kommentare" }).getByRole("article")).toHaveText([/Which Friday\?/]);
 });
 
 test("channel box guide: send, format, mentions, link, edit", { tag: "@landing" }, async ({ page }) => {

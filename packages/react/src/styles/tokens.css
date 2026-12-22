@@ -976,8 +976,8 @@
     --editor-link-input-background: transparent;
     --editor-link-input-focus-shadow: none;
     /* --editor-link-input-radius (unset; falls back to --editor-toolbar-button-radius). */
-    /* --editor-link-popover-align (unset): start, center or end. Without it, start. */
-    /* --editor-link-popover-offset (unset): Its gap to the link. Without it, 6px. */
+    /* Its gap to the link. */
+    --editor-link-popover-offset: 6px;
     /* --editor-link-popover-padding (unset; falls back to --editor-toolbar-padding). */
     /* --editor-link-suggestion-icon (unset; falls back to --editor-menu-muted): A suggested page's
        icon in the field. */
@@ -1013,7 +1013,6 @@
     /* --editor-handle-offset (unset): Its gap to the text. Without it, 4px. */
 
     /* # A hint over an editor button, after the pointer rests on it */
-    --editor-tooltip-delay: 600ms;
     /* Its fade in, after the delay; 0ms is at once. It goes at once. */
     --editor-tooltip-duration: 150ms;
     --editor-tooltip-easing: ease-out;
@@ -1030,7 +1029,6 @@
     --editor-tooltip-font-weight: 400;
     --editor-tooltip-line-height: 16px;
     --editor-tooltip-gap: 6px;
-    /* --editor-tooltip-side (unset): Where a style puts them: top or bottom. */
     /* --editor-tooltip-muted (unset; falls back to --editor-tooltip-foreground): The text beside a
        <b>. */
 

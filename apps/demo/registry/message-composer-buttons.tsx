@@ -4,7 +4,7 @@ import { Composer as ComposerPrimitive, useComposer } from "@editor-components/c
 import { keepFocus, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type ReactElement, type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 export interface MessageComposerSendProps extends ComponentProps<typeof ComposerPrimitive.Send> {

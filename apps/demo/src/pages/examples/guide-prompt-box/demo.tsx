@@ -20,7 +20,7 @@ import { blobUpload } from "@/components/sample-data";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   EditorMenu,
   EditorMenuCheckboxItem,

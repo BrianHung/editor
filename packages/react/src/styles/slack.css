@@ -144,7 +144,6 @@
     /* Slack's menus (¶, schedule): 28px rows, highlighted in its blue. */
     --editor-focus-ring: light-dark(#1264a3, #1d9bd1);
     /* Tooltips: the button's name in bold over its keys, each key in a chip, the key words spelled out (Shift, Option, Return). */
-    --editor-tooltip-delay: 500ms;
     --editor-tooltip-offset: 15px;
     --editor-tooltip-direction: column;
     --editor-tooltip-gap: 4px;

@@ -19,6 +19,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 import { palette } from "@/components/ui/color-palette";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar as Avatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
@@ -96,24 +97,26 @@ const COMMENTS: Comment[] = [
 export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
     <StylePortal style="linear" palette={palette}>
-      <div
-        data-slot="linear-issue"
-        data-style="linear"
-        className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground) bg-(--linear-panel)", className)}
-        {...props}
-      >
-        <Breadcrumb />
-        <div className="flex min-h-0 flex-1">
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">
-            <div className="mx-auto max-w-[596px] pt-10 @min-[640px]:pt-[59.8px]">
-              <h1 className={`font-semibold text-[24px] leading-[38.4px] tracking-[-0.1px] ${TITLE}`}>Menus open at the caret</h1>
-              <Description />
-              <Activity />
+      <EditorTooltipProvider delay={450}>
+        <div
+          data-slot="linear-issue"
+          data-style="linear"
+          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-editor text-(--editor-foreground) bg-(--linear-panel)", className)}
+          {...props}
+        >
+          <Breadcrumb />
+          <div className="flex min-h-0 flex-1">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">
+              <div className="mx-auto max-w-[596px] pt-10 @min-[640px]:pt-[59.8px]">
+                <h1 className={`font-semibold text-[24px] leading-[38.4px] tracking-[-0.1px] ${TITLE}`}>Menus open at the caret</h1>
+                <Description />
+                <Activity />
+              </div>
             </div>
+            <Properties />
           </div>
-          <Properties />
         </div>
-      </div>
+      </EditorTooltipProvider>
     </StylePortal>
   );
 }

@@ -12,7 +12,7 @@ import demo from "@/pages/examples/editor-tooltip/demo.tsx?raw";
   <EditorTooltipDemo />
 </ComponentPreview>
 
-Shows after the pointer rests on a button, or the keys move focus to it: your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip) with its keys in [Kbd](https://ui.shadcn.com/docs/components/kbd), its delay, side, gap and look set by the `--editor-tooltip-*` tokens, so each style can match its app's. The toolbars, the [Block Handle](/docs/block-handle/), the [Editor Menu](/docs/editor-menu/)'s triggers and the media controls use it. The button keeps its own `aria-label`; `keys` become its `aria-keyshortcuts`.
+Shows after the pointer rests on a button, or the keys move focus to it: Base UI's tooltip inside your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip), with its keys in [Kbd](https://ui.shadcn.com/docs/components/kbd). Its gap and look are the `--editor-tooltip-*` tokens; its delay and side are props, for one hint or, through `EditorTooltipProvider`, for every hint inside it, so each recipe waits as long as its app. The toolbars, the [Block Handle](/docs/block-handle/), the [Editor Menu](/docs/editor-menu/)'s triggers and the media controls use it. The button keeps its own `aria-label`; `keys` become its `aria-keyshortcuts`.
 
 ## Installation
 
@@ -54,12 +54,10 @@ Adds `components/ui/editor-tooltip.tsx` and installs the packages and items it u
 
 </TabPanels>
 
-This item expects your Tooltip to forward `anchor` — see [Installation](/docs/installation/#your-shadcn-parts).
-
 ## Usage
 
 ```tsx
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 <EditorTooltip label="Bold" keys={["⌘", "B"]}>
@@ -79,6 +77,17 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 <EditorTooltip label={<><b>Drag</b> to move</>}>
   <button type="button" aria-label="Drag" />
 </EditorTooltip>;
+```
+
+`EditorTooltipProvider` is your `TooltipProvider`, plus the side its hints show on. Notion's page waits 330 ms and shows them below:
+
+```tsx
+import { PageEditor } from "@/components/page-editor";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
+
+<EditorTooltipProvider delay={330} side="bottom">
+  <PageEditor />
+</EditorTooltipProvider>;
 ```
 
 A host's own buttons can have hints of their own look beside the editor's: give `className` a class that sets `--editor-tooltip-*` tokens, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.

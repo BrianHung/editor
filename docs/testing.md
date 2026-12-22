@@ -10,7 +10,7 @@ Two gates, one command each.
 | Unit tests | every workspace but the docs site, three at a time, each fuzz property at 50 seeds | every workspace, the docs site's sample checks too, fuzz at 1000 seeds |
 | Build | the packages | the packages, the demo and the docs site |
 | Package checks | `check:exports`, `check:pack` | the same |
-| Install | `check:install --quick`: the Components app with npm, type-checked | `check:install`: headless, third party, components, the registry with npm, pnpm and Bun, every recipe |
+| Install | `check:install --quick`: the Components app with npm from the local registry, type-checked | `check:install`: headless, third party, components, `shadcn init` apps (Vite and Next.js) with npm, pnpm and Bun adding every item, every recipe |
 | End to end | the tests tagged `@landing`, Chromium | every test, Chromium, WebKit and Firefox, the measured parity tests among them |
 
 `scripts/verify.mjs` runs either: two lanes at a time, cheapest and likeliest to fail first, stopping
@@ -56,8 +56,8 @@ The landing gate's journeys, one test each (`{ tag: "@landing" }`):
 | The four guides | guides: page, channel box, issue and prompt box guides |
 | Every page loads | pages: every page loads with no error (one test, six tabs at a time) |
 | RTL | rtl: the block handle and slash menu sit on the right |
+| Translated phrases | phrases: a German phrases record translates a page editor |
 
-Translated phrases (German) are tagged `@landing` where their test lands.
 
 Everything else runs in the release tier. To add a journey to the landing gate, tag its test and
 keep the gate near 30 tests and five minutes.

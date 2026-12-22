@@ -162,8 +162,6 @@
     --editor-menu-shortcut-size: 11px;
     --editor-menu-shortcut-weight: 500;
     /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
-    --editor-tooltip-delay: 450ms;
-    --editor-tooltip-side: top;
     --editor-tooltip-offset: 8px;
     --editor-tooltip-background: var(--editor-menu-background);
     --editor-tooltip-foreground: light-dark(lch(20 1 282), lch(91.178 1.425 272));

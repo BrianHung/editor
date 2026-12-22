@@ -53,7 +53,11 @@ export class Directory {
   private loading: Promise<void> | null = null;
   private loaded = false;
 
-  constructor(private readonly ms = 120) {}
+  private readonly ms: number;
+
+  constructor(ms = 120) {
+    this.ms = ms;
+  }
 
   load(): Promise<void> {
     this.loading ??= new Promise((resolve) =>

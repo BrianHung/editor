@@ -983,3 +983,20 @@ parts the CLI writes.
 | registry | `SentFilesLook.className`; `CommentPopoverProps.align`, `.sideOffset`; `LinkPreviewProps.className` | `SentFilesLook.itemClassName`; the popup's own props | A part's `className` is its root's. |
 | site | `@/components/ui/dropdown-menu` and `tooltip` were docs-ui's chrome parts | the demo's shadcn/ui parts, as for `popover` | The registry's demos on the site open against the editor's anchors, which only parts that forward `anchor` do. |
 | docs | item pages: Installation, Usage, Anatomy, then sections | Installation (Command, Manual, Headless), Usage, Composition, Examples, API Reference with every part's props | As shadcn/ui's component pages. |
+
+### shadcn round 3: stock parts, one version source
+
+`shadcn add` type-checks and builds against the parts `shadcn init --base base` writes, untouched:
+the floating parts compose Base UI's positioner themselves, as shadcn/ui's Combobox does, instead
+of asking the user's Content parts to forward it. This replaces round 2's "Your shadcn parts" step.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| registry | the floating parts were your `PopoverContent`, `DropdownMenuContent`, `TooltipContent`, which you edited to forward `anchor`, the collision props and `container` | `@editor/editor-popover` (`EditorPopoverContent`, `EditorPlacementProps`): Base UI's `Popover.Portal`, `Positioner` and `Popup` inside your `Popover`; `EditorMenuContent` and `EditorTooltip` compose Menu's and Tooltip's the same way, with their own arrow | A stock shadcn/ui project gave 18 type errors on `add @editor/page-editor`. |
+| registry | `EditorTooltip` read `--editor-tooltip-delay` and `--editor-tooltip-side` with `getComputedStyle` | `EditorTooltipProvider({ side, ...TooltipProvider })`; `EditorTooltip`'s `side` and `delay` props | A delay is behaviour, given as shadcn/ui's `TooltipProvider` gives it, not read from CSS. |
+| registry | menu placement and the link popover read `--editor-menu-*` and `--editor-link-popover-*` offsets in script; the link popover centred under the link | margins on the popup by `data-side` (`menuGap`, `--editor-menu-trigger-gap`, `--editor-menu-trigger-shift`); the link popover aligned to the link's start edge | No token read at run time; Notion aligns it to the start. |
+| react (tokens) | `--editor-tooltip-delay`, `--editor-tooltip-side`, `--editor-link-popover-align` | removed; `--editor-link-popover-offset` defaults to `6px` | Behaviour moved to props. |
+| registry | English labels in items ("Turn into", "Copy link", …) | through `usePhrase()`, so a phrase record translates a page editor | The German e2e opens the block menu and finds no English. |
+| site | the demos' `dropdown-menu` and `tooltip` were the demo's, edited to forward `anchor` | docs-ui's own again | The registry needs no edited parts. |
+| registry build | (none) | fails unless every `@editor-components/*` package has one version, which the items pin | `shadcn add` installs a set built together. |
+| registry | `@editor/editor-icons` a `registry:ui` item at `components/ui/editor-icons.tsx`, with a docs page | a `registry:lib` item at `lib/editor-icons.tsx`, added with the items that draw icons; Styling's Icons section says how to swap the set | shadcn/ui documents no icon module as a component; like `lib/utils`, it is plumbing with one file to edit. |

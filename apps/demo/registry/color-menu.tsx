@@ -13,7 +13,7 @@ import {
   resolveColor,
   paletteLabel,
 } from "@editor-components/extensions/color";
-import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
+import { type Say, shallowEqual, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { ComponentProps } from "react";
 
@@ -30,7 +30,7 @@ import {
   useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { Button } from "@/components/ui/button";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
 
@@ -85,9 +85,12 @@ export function ColorSwatch({
 /** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last; before any, `color`'s background. */
 export const lastColorKey = () => Prec.high(toggleHighlight.handler(applyLastColor));
 
-/** A picked color's name: "Red text", "Default background". */
-export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>
-  `${color ? labelOf(palette, color) : "Default"} ${kind === "color" ? "text" : "background"}`;
+/** English, with `$1` in it filled in: what `say` is outside an editor's words. */
+const english: Say = (text, ...insert) => text.replace("$1", String(insert[0] ?? ""));
+
+/** A picked color's name, in `say`'s words (`usePhrase()`, or `phrase` bound to a state): "Red text", "Default background". */
+export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette, say: Say = english) =>
+  color ? say(kind === "color" ? "$1 text" : "$1 background", say(labelOf(palette, color))) : say(kind === "color" ? "Default text" : "Default background");
 
 export interface ColorItemsProps extends Omit<ComponentProps<typeof EditorMenuGroup>, "children"> {
   /** The colors to offer, in order. Default `palette` from color-palette. */
@@ -113,12 +116,13 @@ const DEFAULT = "default";
  */
 export function ColorItems({ palette = defaultPalette, text, background, onText, onBackground, recent, className, ...props }: ColorItemsProps) {
   const names = Object.keys(palette);
+  const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="color-menu-items" className={cn("contents", className)} {...props}>
       {!!recent?.length && (
         <>
           <EditorMenuGroup>
-            <EditorMenuLabel>Last used</EditorMenuLabel>
+            <EditorMenuLabel>{say("Last used")}</EditorMenuLabel>
             {recent.slice(0, 1).map((picked) => (
               <EditorMenuItem
                 key={`${picked.kind}-${picked.color}`}
@@ -127,7 +131,7 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
                 icon={picked.kind === "color" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
                 onClick={() => (picked.kind === "color" ? onText : onBackground)(picked.color)}
               >
-                {colorName(picked, palette)}
+                {colorName(picked, palette, say)}
               </EditorMenuItem>
             ))}
           </EditorMenuGroup>
@@ -135,28 +139,28 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
         </>
       )}
       <EditorMenuGroup>
-        <EditorMenuLabel>Text color</EditorMenuLabel>
+        <EditorMenuLabel>{say("Text color")}</EditorMenuLabel>
         <EditorMenuRadioGroup value={text ?? DEFAULT} onValueChange={(value: string) => onText(value === DEFAULT ? null : value)}>
           <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
-            Default text
+            {colorName({ kind: "color", color: null }, palette, say)}
           </EditorMenuRadioItem>
           {names.map((color) => (
             <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch color={color} />}>
-              {paletteLabel(palette, color)} text
+              {colorName({ kind: "color", color }, palette, say)}
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
       </EditorMenuGroup>
       <EditorMenuSeparator />
       <EditorMenuGroup>
-        <EditorMenuLabel>Background color</EditorMenuLabel>
+        <EditorMenuLabel>{say("Background color")}</EditorMenuLabel>
         <EditorMenuRadioGroup value={background ?? DEFAULT} onValueChange={(value: string) => onBackground(value === DEFAULT ? null : value)}>
           <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch background={null} />}>
-            Default background
+            {colorName({ kind: "background", color: null }, palette, say)}
           </EditorMenuRadioItem>
           {names.map((color) => (
             <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch background={color} />}>
-              {paletteLabel(palette, color)} background
+              {colorName({ kind: "background", color }, palette, say)}
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -188,17 +192,20 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
   const focus = useMenuFocus();
+  const say = usePhrase();
   if (!has) return null;
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
   };
-  const current = [text && labelOf(palette, text), background && `${labelOf(palette, background)} background`].filter(Boolean).join(", ");
+  const current = [text && say(labelOf(palette, text)), background && colorName({ kind: "background", color: background }, palette, say)]
+    .filter(Boolean)
+    .join(", ");
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       <Toolbar.Button
         render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
-        aria-label={current ? `Color: ${current}` : "Color"}
-        title="Color"
+        aria-label={current ? say("Color: $1", current) : say("Color")}
+        title={say("Color")}
         data-slot="color-menu"
         className={cn(className)}
         {...props}
@@ -206,7 +213,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
         <ColorSwatch color={text} background={background} letter />
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
       </Toolbar.Button>
-      <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} aria-label={say("Color")} sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />
       </EditorMenuContent>
     </EditorMenu>

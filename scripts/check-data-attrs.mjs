@@ -26,6 +26,7 @@ const STATES = new Set(
     "icon",
     "idle",
     "image",
+    "leaving",
     "line-numbers",
     "list-checked",
     "list-collapsed",

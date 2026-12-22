@@ -4,8 +4,8 @@ import type { ComponentProps } from "react";
 import { facetValue } from "@editor-components/core";
 import { embedProvider, embed } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
-import { shallowEqual, useEditorState } from "@editor-components/react";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { shallowEqual, useEditorState, usePhrase } from "@editor-components/react";
+import { EditorIcons } from "@/lib/editor-icons";
 import {
   MediaAlignMenu,
   MediaCaptionButton,
@@ -32,24 +32,27 @@ export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof 
   const sites = useEditorState((state) => facetValue(state, embedProvider).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
   const named = sites.filter((site) => site !== "*");
   const any = named.length < sites.length;
+  const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={picker.replacing ? "Replace embed" : "Embed a link"}
+      label={say(picker.replacing ? "Replace embed" : "Embed a link")}
       data-slot="embed-controls-picker"
       className={className}
       {...props}
       tabs={[
         {
           value: "link",
-          label: "Link",
+          label: say("Link"),
           content: (
             <MediaLinkForm
               initial={picker.src}
-              placeholder="Paste in https://…"
-              submitLabel={picker.replacing ? "Replace link" : "Embed link"}
-              hint={any ? "Works with most sites that allow it." : named.length ? `Works with ${listed(named)}.` : undefined}
-              error={named.length && !any ? `This link can't be embedded. Try one from ${listed(named, "or")}.` : "This link can't be embedded."}
+              placeholder={say("Paste in https://…")}
+              submitLabel={say(picker.replacing ? "Replace link" : "Embed link")}
+              hint={any ? say("Works with most sites that allow it.") : named.length ? say("Works with $1.", listed(named, say("and"))) : undefined}
+              error={
+                named.length && !any ? say("This link can't be embedded. Try one from $1.", listed(named, say("or"))) : say("This link can't be embedded.")
+              }
               onSubmit={picker.submit}
             />
           ),
@@ -74,11 +77,12 @@ export function EmbedToolbar({
   breakout?: boolean | undefined;
 }) {
   const toolbar = useEmbedToolbar();
-  const original = toolbar.provider ? `View on ${toolbar.provider}` : "View original";
+  const say = usePhrase();
+  const original = toolbar.provider ? say("View on $1", toolbar.provider) : say("View original");
   return (
     <MediaToolbar
       toolbar={toolbar}
-      label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}
+      label={say(toolbar.kind === "bookmark" ? "Bookmark" : "Embed")}
       className={className}
       data-slot="embed-controls-toolbar"
       {...props}
@@ -87,7 +91,7 @@ export function EmbedToolbar({
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.url} label={original} />
       {toolbar.canConvert && (
-        <MediaToolbarButton label={toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed"} onClick={toolbar.convert}>
+        <MediaToolbarButton label={say(toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed")} onClick={toolbar.convert}>
           {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
         </MediaToolbarButton>
       )}

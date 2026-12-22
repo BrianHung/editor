@@ -2,10 +2,10 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useMergedRef } from "@editor-components/react";
+import { useMergedRef, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EditorMenuRadioGroup, EditorMenuRadioItem } from "@/components/ui/editor-menu";
-import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** A model, or any one of a few choices like it: a mode, an effort. */
@@ -81,6 +81,7 @@ export function ModelList({
 }: Omit<ComponentProps<typeof RadioGroup>, "value" | "onValueChange" | "children"> & ModelChoicesProps) {
   const list = useRef<HTMLDivElement>(null);
   const listRef = useMergedRef(list, ref);
+  const say = usePhrase();
   useEffect(() => {
     list.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
   }, []);
@@ -88,7 +89,7 @@ export function ModelList({
     <RadioGroup
       ref={listRef}
       data-slot="model-menu-list"
-      aria-label="Model"
+      aria-label={say("Model")}
       value={value}
       onValueChange={(id) => onValueChange(String(id))}
       className={cn("flex flex-col", className)}
