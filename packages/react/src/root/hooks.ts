@@ -7,7 +7,7 @@ import { EditorState, type Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { createEditorStore } from "../context";
-import { useIsomorphicLayoutEffect, useLatest } from "../hooks";
+import { useIsomorphicLayoutEffect, useLatest } from "../layout-effect";
 import { type Asks, latestAsk, noAsks, withAsk, withoutAsk } from "./asks";
 
 type Store = ReturnType<typeof createEditorStore>;

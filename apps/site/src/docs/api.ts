@@ -40,7 +40,10 @@ export const entryPoints: string[][] = [
   ],
   ["`@editor-components/toolbar`", "`bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
-  ["`@editor-components/link-popover`", "`linkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`"],
+  [
+    "`@editor-components/link-popover`",
+    "`linkPopover`, `openLinkEditor`, `linkPopover.closeEditor`, `linkPopover.isEditorOpen`, `linkPopover.previewTargetAt`",
+  ],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
   [
     "`@editor-components/block-handle`",
@@ -267,7 +270,7 @@ export const composerParts: string[][] = [
   ],
   [
     "`MessageComposer.Send`",
-    "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while one of the `sendRule` holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
+    "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while one of the `composer.sendRule` holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
   ],
   [
     "`MessageComposer.Stop`",
@@ -296,7 +299,7 @@ export const composerAttrs: string[][] = [
   ["`data-disabled`", "The editor isn't editable (`mode` other than `edit`)."],
   ["`data-editing`", "`editing` is set."],
   ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
-  ["`data-refused`", "One of the `sendRule` holds the message back. Also on `Send`."],
+  ["`data-refused`", "One of the `composer.sendRule` holds the message back. Also on `Send`."],
   ["`data-attachments`", "How many files are in the tray."],
   ["`data-expanded`", "`Expand` is pressed."],
   ["`data-streaming`", "`streaming` is set: a reply is coming in, and the box doesn't send."],
@@ -329,7 +332,7 @@ export const useComposerFields: string[][] = [
 export const attachmentHooks: string[][] = [
   [
     "`useAttachment()`",
-    "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `attachmentFilesOf(view)` gives each file and preview by id (null without a composer).",
+    "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `composer.attachmentFilesOf(view)` gives each file and preview by id (null without a composer).",
   ],
 ];
 
@@ -340,18 +343,18 @@ export const composerCommands: string[][] = [
   ],
   [
     "`sendMessage`",
-    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
+    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
   ],
   [
-    "`sendRule.of(rule)`",
-    "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `sendRefusalOf(state)` reads the reason.",
+    "`composer.sendRule.of(rule)`",
+    "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `composer.refusalOf(state)` reads the reason.",
   ],
   [
-    "`canSend(state)`",
-    "Whether the box would send now: something to send, nothing pending, and none of the `sendRule` holding it back. `sendMessage` is the one command that sends.",
+    "`composer.canSend(state)`",
+    "Whether the box would send now: something to send, nothing pending, and none of the `composer.sendRule` holding it back. `sendMessage` is the one command that sends.",
   ],
   [
-    "`connectComposer(view, handlers)`",
+    "`composer.connect(view, handlers)`",
     "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect.",
   ],
   [
@@ -362,7 +365,7 @@ export const composerCommands: string[][] = [
     "`pasteAsAttachment({ minLength })`",
     "A paste of `minLength` characters or more (5,000 by default) goes to the tray as `Pasted text.txt`, not into the text. Needs `attachments`.",
   ],
-  ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
+  ["`composer.addAttachments(files)`, `composer.removeAttachment(id)`, `composer.retryAttachment(id)`", "The tray, without React."],
 ];
 
 export const composerNamedCommands: string[][] = [
@@ -469,8 +472,8 @@ export const autocompleteMenuParts: string[][] = [
 export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
 
 export const tableCommands: [string, string][] = [
-  ["insertTable({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
-  ["toggleTableHeader(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
+  ["table.insert({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
+  ["table.toggleHeader(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
   [
     "selectTableLine(tablePos, line), insertTableLine(tablePos, line, side), duplicateTableLine(tablePos, line), clearTableLine(tablePos, line), deleteTableLine(tablePos, line)",
     "Selects a whole row or column, or inserts one before or after it, duplicates, clears or deletes it, as one undo step.",
@@ -480,14 +483,14 @@ export const tableCommands: [string, string][] = [
     "moveTableLine(tablePos, line, to)",
     "Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn`. A header row or column stays first. What dropping a dragged grip does.",
   ],
-  ["exitTable", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
+  ["table.exit", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
-    "resizeTable(tablePos, { row, column })",
+    "table.resize(tablePos, { row, column })",
     "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
   ],
   [
-    "previewTableResize(tablePos, { row, column } | null)",
-    "Shows what `resizeTable` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
+    "table.previewResize(tablePos, { row, column } | null)",
+    "Shows what `table.resize` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
   ],
 ];
 
@@ -558,14 +561,14 @@ export const tableKeys: string[][] = [
 ];
 
 export const mathCommands: [string, string][] = [
-  ["insertMathInline, insertMathBlock", "Inserts an equation and opens it."],
-  ["openMathAt(pos, { select })", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
-  ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
+  ["insertMathInline, math.insertBlock", "Inserts an equation and opens it."],
+  ["math.openAt(pos, { select })", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
+  ["math.setSource(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
   [
     "closeMath, closeMathTo(exit)",
     'Closes it as Escape does (after an inline equation, a block selected), or with the cursor `"before"` or `"after"` it, or the equation `"select"`ed.',
   ],
-  ["mathEditingOf(state)", "The open equation: its position, TeX and edit mode."],
+  ["math.editingOf(state)", "The open equation: its position, TeX and edit mode."],
 ];
 
 export const embed: string[][] = [
@@ -589,37 +592,40 @@ export const embedProvider: string[][] = [
 ];
 
 export const embedCommands: [string, string][] = [
-  ["insertEmbed(url)", 'Inserts an embed of a link. `insertMedia("embed")` inserts an empty one with its picker open, as `/embed` does.'],
-  ["insertBookmark(url)", "Inserts a bookmark card."],
-  ["setEmbedAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
+  ["embed.insert(url)", 'Inserts an embed of a link. `mediaBlock.insert("embed")` inserts an empty one with its picker open, as `/embed` does.'],
+  ["embed.insertBookmark(url)", "Inserts a bookmark card."],
+  ["embed.setAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
   [
     'pasteLinkAs("embed"), pasteLinkAs("bookmark")',
     "From `@editor-components/extensions/link`: turns a link pasted alone on its line into an embed or a bookmark, as the paste menu's Embed and Bookmark do.",
   ],
-  ["convertEmbed(to, pos?)", "Shows an embed as a bookmark, or a bookmark as an embed: the selected one by default."],
+  ["embed.convert(to, pos?)", "Shows an embed as a bookmark, or a bookmark as an embed: the selected one by default."],
 ];
 
 /** The commands every media block shares, from `@editor-components/media`. */
 export const mediaCommands: [string, string][] = [
   [
-    "setMediaLink(url, { attrs, pos }?)",
+    "mediaBlock.setLink(url, { attrs, pos }?)",
     "Gives a block a link from its picker, with other attributes; a link another kind claims (a YouTube link to a video) turns it into that kind.",
   ],
   [
-    "setMediaAttrs(attrs, { pos, name }?), setMediaAlign(align, pos?)",
+    "mediaBlock.setAttrs(attrs, { pos, name }?), mediaBlock.setAlign(align, pos?)",
     'Changes a block\'s width (pixels, or `"100%"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth("wide" | "full" | null, pos?)` from `@editor-components/extensions/block-width` sets its `layout` past the text column.',
   ],
-  ["openMediaPicker, openMediaPickerAt(pos), closeMediaPicker", "Opens the selected block's picker, or the one at `pos`, selecting it; closes it."],
   [
-    "editMediaCaption, editMediaCaptionAt(pos), toggleMediaCaption",
+    "mediaBlock.openPicker, mediaBlock.openPickerAt(pos), mediaBlock.closePicker",
+    "Opens the selected block's picker, or the one at `pos`, selecting it; closes it.",
+  ],
+  [
+    "mediaBlock.editCaption, mediaBlock.editCaptionAt(pos), mediaBlock.toggleCaption",
     "Goes to the selected block's caption, or that of the block at `pos`; ⌘⌥M, to it and back.",
   ],
-  ["removeMedia, removeMediaAt(pos)", "Removes the selected block, or the one at `pos`."],
+  ["mediaBlock.remove, mediaBlock.removeAt(pos)", "Removes the selected block, or the one at `pos`."],
   [
-    "uploadMedia(view, files, options?), replaceMedia(view, file, pos?)",
+    "mediaBlock.upload(view, files, options?), mediaBlock.replace(view, file, pos?)",
     "Uploads files as the blocks that take them, each in at once, or as a block's new source in one undo step.",
   ],
-  ["retryMediaUpload(view, pos?)", "Uploads a failed block's file again."],
+  ["mediaBlock.retryUpload(view, pos?)", "Uploads a failed block's file again."],
 ];
 
 export const videoInput: string[][] = [
@@ -671,27 +677,27 @@ export const columnsKeys: string[][] = [
 ];
 
 export const columnsCommands: [string, string][] = [
-  ["insertColumns(count)", "Inserts a row of `count` empty columns, with the cursor in the first."],
-  ["wrapInColumns(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
+  ["columns.insert(count)", "Inserts a row of `count` empty columns, with the cursor in the first."],
+  ["columns.wrap(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
   [
-    "placeBeside({ from, to, target, side })",
+    "columns.placeBeside({ from, to, target, side })",
     "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`. Fails where the target's parent can't hold a row in its place, such as a captioned code block's figure.",
   ],
   [
-    "setColumnWidths(widths, pos?)",
+    "columns.setWidths(widths, pos?)",
     "Sets the shares of the columns of the row at `pos`, the selection's by default, scaled to sum to 1; fails when they are those already.",
   ],
   [
-    "previewColumnWidths(widths | null, pos?)",
-    "Shows the row at `pos` (the selection's by default) at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columnWidthsPreviewOf(state)` reads it.",
+    "columns.previewWidths(widths | null, pos?)",
+    "Shows the row at `pos` (the selection's by default) at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columns.widthsPreviewOf(state)` reads it.",
   ],
 ];
 
 export const imageCommands: [string, string][] = [
-  ['insertMedia("image", attrs?)', "Inserts an image block, selected; with no `src`, its picker opens. The same command inserts a `video` or a `file`."],
+  ['mediaBlock.insert("image", attrs?)', "Inserts an image block, selected; with no `src`, its picker opens. The same command inserts a `video` or a `file`."],
   ["insertImageInline({ src, alt })", "Inserts an image in the line."],
   [
-    "setMediaAttrs(attrs, { pos, name }?)",
+    "mediaBlock.setAttrs(attrs, { pos, name }?)",
     "Changes some of a media block's attributes (`src`, `alt`, `width`, `align`), the selected one by default; `name` (`\"image\"`) limits it to one kind and types `attrs` as that kind's.",
   ],
 ];
@@ -713,15 +719,15 @@ export const codeCommands: [string, string][] = [
     "setCodeBlock, setCodeLanguage(language, pos?)",
     "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's. Fails on the language the block has.",
   ],
-  ["indentCode, outdentCode, newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
-  ["codeBlockToParagraph", "Turns the block back into paragraphs."],
-  ["deleteCodeBlock, deleteCodeBlockAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
+  ["codeBlock.indent, codeBlock.outdent, codeBlock.newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
+  ["codeBlock.toParagraph", "Turns the block back into paragraphs."],
+  ["codeBlock.delete, codeBlock.deleteAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
   [
-    "openCodeLanguageMenu, openCodeLanguageMenuAt(pos), closeCodeLanguageMenu",
+    "codeBlock.openLanguageMenu, codeBlock.openLanguageMenuAt(pos), codeBlock.closeLanguageMenu",
     "Opens the cursor's block's language menu, or that of the block at `pos`, or closes it.",
   ],
   [
-    "setCodeCaption(caption, pos?), toggleCodeCaption, toggleCodeCaptionAt(pos)",
+    "setCodeCaption(caption, pos?), codeBlock.toggleCaption, codeBlock.toggleCaptionAt(pos)",
     'Sets a block\'s caption (`""` for an empty one, `null` to take it away), or does what ⌘⌥M does. `codeBlock({ captions: false })` leaves captions out, for a schema without their nodes. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. It fails when the caption is already that, or there is none to take away.',
   ],
   ["codeLanguages", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
@@ -769,12 +775,12 @@ export const findKeys: string[][] = [
 ];
 
 export const findCommands: [string, string][] = [
-  ["openFind, openFindWith(query)", "Opens find, or find for `query`; a find bar's field takes focus."],
-  ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
+  ["find.open, find.openWith(query)", "Opens find, or find for `query`; a find bar's field takes focus."],
+  ["find.setQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
   ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
-  ["setFindReplacement(text)", "Sets what a match is replaced with, kept in find's state."],
-  ["replaceMatch, replaceAllMatches", "Replace the selected match with it and select the next, or replace every match in one undo step."],
-  ["closeFind", "Closes find, leaving the current match selected. The query is kept for next time."],
+  ["find.setReplacement(text)", "Sets what a match is replaced with, kept in find's state."],
+  ["find.replace, find.replaceAll", "Replace the selected match with it and select the next, or replace every match in one undo step."],
+  ["find.close", "Closes find, leaving the current match selected. The query is kept for next time."],
   ["findOf(state)", "`{ open, query, replacement, options, matches, current, error }`."],
 ];
 
@@ -912,8 +918,8 @@ export const fileInput: string[][] = [
 ];
 
 export const fileCommands: [string, string][] = [
-  ['insertMedia("file", attrs?)', "An empty file block, selected, with its picker open; with `attrs`, that file."],
-  ['setMediaAttrs(attrs, { pos, name: "file" })', "Changes a file block's attributes: `{ name }` renames it."],
+  ['mediaBlock.insert("file", attrs?)', "An empty file block, selected, with its picker open; with `attrs`, that file."],
+  ['mediaBlock.setAttrs(attrs, { pos, name: "file" })', "Changes a file block's attributes: `{ name }` renames it."],
   ["formatFileSize(bytes)", "From `@editor-components/extensions/files`: a size as people read it, `18 B`, `24.5 KB`."],
 ];
 
@@ -1008,13 +1014,13 @@ export const modeApi: string[][] = [
   ["`setMode(mode)`", "The command that switches to another mode."],
   ["`modeOf(state)`, `mode.isEditable(state)`", "The mode, and whether the person can change the document in it."],
   ["`mode.allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
-  ["`mode.directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as it is."],
+  ["`mode.directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `suggestions.propose` let it in as it is."],
   ["`mode.bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
   ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`; from `@editor-components/core/binding`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`ModeLabels`", "Each mode's `aria-description`: a context taking any of the modes' words, English for the rest."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
-  ["`proposeEdit(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
+  ["`suggestions.propose(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
   ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],
   ["`acceptChange(id)`, `rejectChange(id)`, `selectChange(id)`", "Commands on one change, from either source."],
   ["`goToChange(direction)`", "Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around."],

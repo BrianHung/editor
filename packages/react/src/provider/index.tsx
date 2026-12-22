@@ -5,7 +5,7 @@ import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useState } from "react";
 import { createEditorStore, EditorContext } from "../context";
-import { useIsomorphicLayoutEffect } from "../hooks";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { type Asks, latestAsk, noAsks, withAsk, withoutAsk } from "../root/asks";
 
 /** Props for `Editor.Provider`. */

@@ -26,7 +26,7 @@ export { type CloseOptions, defaultAction, keepFocus } from "./keep-focus";
 export { type FieldKeyEvent, fieldKeyDown } from "./field-keys";
 // What a part of the app's own needs from core to agree with the library's: a key the IME has, and keys as `aria-keyshortcuts` writes them.
 export { ariaKeyShortcuts, isComposingKey } from "@editor-components/core/internal";
-export { useIsomorphicLayoutEffect, useLatest } from "./hooks";
+export { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
 export { type SetRef, useMergedRef } from "./hooks";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { type Say, usePhrase } from "./phrase";
