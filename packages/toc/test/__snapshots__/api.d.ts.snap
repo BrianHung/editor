@@ -1,17 +1,15 @@
 // .
-import * as prosemirror_model from "prosemirror-model";
-import { NodeType } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as prosemirror_model from "prosemirror-model";
+import { NodeSpec, NodeType } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
+import { Command } from "@editor-components/core";
 interface Heading {
     readonly id: string | null;
     readonly level: number;
     readonly text: string;
 }
-declare function isHeading(type: NodeType): boolean;
-declare function headingsOf(state: EditorState): readonly Heading[];
-declare function headingPosOf(state: EditorState, heading: Heading): number | null;
 interface ScrollToHeadingOptions {
     behavior?: ScrollBehavior | undefined;
 }
@@ -29,27 +27,22 @@ declare namespace tableOfContents {
             readonly validate: "string|null";
         };
     }>;
-    var spec: prosemirror_model.NodeSpec;
-    var headingPosOf: typeof headingPosOf;
-    var headingsOf: typeof headingsOf;
+    var spec: NodeSpec;
+    var headingPosOf: (state: EditorState, heading: Heading) => number | null;
+    var headingsOf: (state: EditorState) => readonly Heading[];
     var insert: prosemirror_state.Command;
-    var isHeading: typeof isHeading;
-    var scrollTo: (target: Heading | string, { behavior }?: ScrollToHeadingOptions) => _editor_components_core.Command;
-    var setColor: (color: string | null, pos?: number) => _editor_components_core.Command;
+    var isHeading: (type: NodeType) => boolean;
+    var scrollTo: (target: Heading | string, { behavior }?: ScrollToHeadingOptions) => Command;
+    var setColor: (color: string | null, pos?: number) => Command;
 }
 export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, tableOfContents };
 
 // ./react
-import { Heading, ScrollToHeadingOptions } from "@editor-components/toc";
 import * as react from "react";
 import { CSSProperties, MouseEvent, ComponentType } from "react";
 import { NodeViewComponentProps } from "@editor-components/react";
+import { ScrollToHeadingOptions, Heading } from "@editor-components/toc";
 import * as _editor_components_core from "@editor-components/core";
-interface UseActiveHeadingOptions {
-    headings: readonly Heading[];
-    line?: number | undefined;
-}
-declare function useActiveHeading({ headings: list, line }: UseActiveHeadingOptions): Heading | null;
 declare function useHeadings(): readonly Heading[];
 interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
     filter?: ((heading: Heading) => boolean) | undefined;
@@ -71,6 +64,11 @@ interface TableOfContentsViewProps extends NodeViewComponentProps {
     options?: UseTableOfContentsOptions | undefined;
 }
 declare const TableOfContentsView: react.ForwardRefExoticComponent<Omit<TableOfContentsViewProps, "ref"> & react.RefAttributes<HTMLElement>>;
+interface UseActiveHeadingOptions {
+    headings: readonly Heading[];
+    line?: number | undefined;
+}
+declare function useActiveHeading({ headings: list, line }: UseActiveHeadingOptions): Heading | null;
 interface TableOfContentsViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
     filter?: ((heading: Heading) => boolean) | undefined;
