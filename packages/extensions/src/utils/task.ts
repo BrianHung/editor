@@ -1,7 +1,7 @@
 import { attrsReader, Command, phrases, plugin, Prec, ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import { type AttributeSpec, DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
-import { blockOfFirstLine } from "./schema";
+import { blockOfFirstLine } from "../block-types/turn-into";
 import { flatListAttrsOf } from "../flat-list/attrs";
 
 /** A to-do's attributes. */

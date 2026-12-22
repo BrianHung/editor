@@ -10,7 +10,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { emoji, emojiCompletions } from "../src";
 import { useEmojiCompletions } from "../src/react";
-import { useEditorEmojiStore } from "../src/react/use-emoji-menu";
+import { useEditorEmojiStore } from "../src/react/picker";
 
 afterEach(cleanup);
 HTMLCanvasElement.prototype.getContext = () => null;

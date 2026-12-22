@@ -3,7 +3,7 @@ import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, typ
 import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
-import { hasTitle } from "../utils/schema";
+import { hasTitle } from "../block-types/turn-into";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */
 const keepFocus: Command = () => true;

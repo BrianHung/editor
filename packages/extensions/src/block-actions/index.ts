@@ -4,7 +4,7 @@ import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "p
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { holdsItems } from "../utils/list";
-import { hasTitle } from "../utils/schema";
+import { hasTitle } from "../block-types/turn-into";
 
 /** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
 export interface BlockRange {

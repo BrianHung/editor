@@ -1,5 +1,5 @@
 export * as TableControls from "./controls";
-export { table } from "./table";
+export { table } from "./preview";
 export {
   type HoveredTable,
   type OpenTableMenu,

@@ -56,23 +56,6 @@ export const canMarkAt = ($cursor: ResolvedPos, marks: readonly Mark[], type: Ma
   $cursor.parent.inlineContent && $cursor.parent.type.allowsMarkType(type) && marksAllow(marks, type);
 
 /**
- * Whether a wrapper's first block is its title, with what follows as its children: a list item
- * (a paragraph, then anything), a flat list's item (in prosemirror-flat-list's `flatList` group) or
- * a toggle heading. A quote or callout takes any block first.
- */
-export function hasTitle(wrapper: Node) {
-  if (wrapper.type.isInGroup("flatList")) return true;
-  const start = wrapper.type.contentMatch;
-  const after = wrapper.firstChild && start.matchType(wrapper.firstChild.type);
-  if (!after) return false;
-  for (let i = 0; i < after.edgeCount; i++) if (!start.matchType(after.edge(i).type)) return true;
-  return false;
-}
-
-/** The block whose first line `$pos` is in (a list item, a to-do, a toggle): the textblock's parent when it is that parent's first child, else null. */
-export const blockOfFirstLine = ($pos: ResolvedPos): Node | null => ($pos.depth >= 2 && $pos.index(-1) === 0 ? $pos.node(-1) : null);
-
-/**
  * `# ` and the like: the line becomes that kind of block, as prosemirror-inputrules'
  * textblockTypeInputRule does, but it stays the same block: attributes both types have (a block id,
  * say) are kept, so changing its type never makes a new block.

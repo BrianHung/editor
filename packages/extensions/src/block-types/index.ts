@@ -1,11 +1,9 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { Command, Facet, facetValue, keymap, phrase, type Phrases, phrases } from "@editor-components/core";
-import { textBlockType } from "../utils/text-block";
-import { hasTitle } from "../utils/schema";
+import { Command, Facet, facetValue, keymap, phrase, type Phrases, phrases, isActive } from "@editor-components/core";
+import { hasTitle, setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
-export { setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
-export { hasTitle } from "../utils/schema";
+export { hasTitle, setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a
@@ -144,3 +142,21 @@ export function blockTypeOf(state: EditorState, types: readonly BlockType[] = bl
   }
   return nearest ?? own;
 }
+
+/**
+ * Text, the plain paragraph: what `blockTypesOf` reports for a schema with a `paragraph` node that no
+ * extension gave a block type (one a CRDT binding brings), so "Turn into" can always go back to it.
+ * `paragraph` adds it with its command.
+ * @internal
+ */
+export const textBlockType: BlockType = {
+  id: "text",
+  title: "Text",
+  description: "Just start writing with plain text.",
+  group: "text",
+  keywords: ["paragraph"],
+  icon: "text",
+  node: "paragraph",
+  turnInto: turnInto(setBlockTypeKeepingAttrs("paragraph")),
+  active: (state) => isActive(state, "paragraph"),
+};

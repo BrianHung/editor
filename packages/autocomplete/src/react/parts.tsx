@@ -4,7 +4,7 @@ import { defaultAction, keepFocus, useIsomorphicLayoutEffect } from "@editor-com
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
-import { useCompletionList } from "./use-completion-list";
+import { useCompletionList } from "./use-autocomplete";
 import { editorError } from "@editor-components/core";
 
 interface Value {

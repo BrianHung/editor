@@ -1,11 +1,27 @@
 import { type Node, NodeRange, type NodeType, type ResolvedPos, Fragment, Slice, type Attrs } from "prosemirror-model";
 import { holdsItems, setItemsListType } from "../utils/list";
-import { hasTitle } from "../utils/schema";
 import { TextSelection, type Transaction, AllSelection, type EditorState, NodeSelection } from "prosemirror-state";
 import { canJoin, liftTarget, ReplaceAroundStep, findWrapping, Mapping } from "prosemirror-transform";
 import { sharedAttrs } from "../utils/schema";
 import { Command } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
+
+/**
+ * Whether a wrapper's first block is its title, with what follows as its children: a list item
+ * (a paragraph, then anything), a flat list's item (in prosemirror-flat-list's `flatList` group) or
+ * a toggle heading. A quote or callout takes any block first.
+ */
+export function hasTitle(wrapper: Node) {
+  if (wrapper.type.isInGroup("flatList")) return true;
+  const start = wrapper.type.contentMatch;
+  const after = wrapper.firstChild && start.matchType(wrapper.firstChild.type);
+  if (!after) return false;
+  for (let i = 0; i < after.edgeCount; i++) if (!start.matchType(after.edge(i).type)) return true;
+  return false;
+}
+
+/** The block whose first line `$pos` is in (a list item, a to-do, a toggle): the textblock's parent when it is that parent's first child, else null. */
+export const blockOfFirstLine = ($pos: ResolvedPos): Node | null => ($pos.depth >= 2 && $pos.index(-1) === 0 ? $pos.node(-1) : null);
 
 /** A span of text positions, from the start of one textblock to the end of another. */
 export interface Span {

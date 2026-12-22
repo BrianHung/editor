@@ -23,7 +23,7 @@ import { InputRule } from "prosemirror-inputrules";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { folding, isFolded } from "../toggle-list/fold";
 import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, todoShortcuts, toggleChecked } from "../utils/task";
-import { blockOfFirstLine } from "../utils/schema";
+import { blockOfFirstLine } from "../block-types/turn-into";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
 import {
   markdownRule,

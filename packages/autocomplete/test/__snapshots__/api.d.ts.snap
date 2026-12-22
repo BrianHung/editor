@@ -169,6 +169,13 @@ interface CompletionPreview<T> {
     top: number | null;
 }
 declare function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T>;
+interface UseCompletionListOptions {
+    id: string;
+    label?: string | undefined;
+    ownKeys?: boolean | undefined;
+    columns?: number | undefined;
+}
+declare function useCompletionList({ id, label, ownKeys, columns }: UseCompletionListOptions): void;
 interface RootProps<C extends Completion = Completion> {
     value: UseAutocomplete<C>;
     children?: ReactNode | undefined;
@@ -219,11 +226,4 @@ type parts_StatusProps = StatusProps;
 declare namespace parts {
     export { parts_CloseItem as CloseItem, parts_Group as Group, parts_GroupLabel as GroupLabel, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Row as Row, type parts_RowProps as RowProps, parts_Status as Status, type parts_StatusProps as StatusProps };
 }
-interface UseCompletionListOptions {
-    id: string;
-    label?: string | undefined;
-    ownKeys?: boolean | undefined;
-    columns?: number | undefined;
-}
-declare function useCompletionList({ id, label, ownKeys, columns }: UseCompletionListOptions): void;
 export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };

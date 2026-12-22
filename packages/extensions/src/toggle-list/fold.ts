@@ -19,7 +19,8 @@ import {
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, Selection, NodeSelection, TextSelection, type Transaction, Plugin } from "prosemirror-state";
 import { DecorationSet, Decoration, type EditorView } from "prosemirror-view";
-import { blockOfFirstLine, joinTextblockTo } from "../utils/schema";
+import { blockOfFirstLine } from "../block-types/turn-into";
+import { joinTextblockTo } from "../utils/schema";
 import { flatListAttrsOf } from "../flat-list/attrs";
 import { chainCommands } from "prosemirror-commands";
 
