@@ -20,9 +20,10 @@ import { keyLabels } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /**
- * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle
- * lists, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an
- * embed, columns and a table of contents. Block types the editor has that it doesn't name come last.
+ * The `/` menu's order, as Notion's: text and headings, the lists (to-dos and toggle lists among
+ * them), quote, code, callout, divider and equations, then toggle headings, a date, a table, an
+ * image, a video, a file, an embed, columns and a table of contents. Block types the editor has
+ * that it doesn't name come last.
  */
 export const slashOrder = [
   "text",
@@ -30,9 +31,6 @@ export const slashOrder = [
   "heading-2",
   "heading-3",
   "heading-4",
-  "toggle-heading-1",
-  "toggle-heading-2",
-  "toggle-heading-3",
   "bulleted-list",
   "numbered-list",
   "to-do-list",
@@ -43,6 +41,10 @@ export const slashOrder = [
   "divider",
   "math-block",
   "math-inline",
+  "toggle-heading-1",
+  "toggle-heading-2",
+  "toggle-heading-3",
+  "toggle-heading-4",
   "date",
   "table",
   "image",
@@ -65,10 +67,14 @@ export const slashGroups: Readonly<Record<string, string>> = {
   list: "Lists",
   block: "Blocks",
   math: "Math",
+  advanced: "Advanced blocks",
   inline: "Inline",
   media: "Media",
   layout: "Layout",
 };
+
+/** The group of a block type the list shows apart from its own: toggle headings after the blocks and equations, as Notion's. */
+const slashGroupOf = (type: BlockType) => (type.id.startsWith("toggle-heading-") ? "advanced" : type.group);
 
 /**
  * What the list shows after `/` while nothing is typed.
@@ -106,7 +112,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     id: type.id,
     label: type.title,
     keywords: type.keywords && [...type.keywords],
-    section: slashGroups[type.group] ?? type.group,
+    section: slashGroups[slashGroupOf(type)] ?? type.group,
     icon: Icon && <Icon className="cn-slash-menu-icon size-(--editor-icon-size)" />,
     shortcut: type.keys && keyLabels(type.keys),
     description: type.description,

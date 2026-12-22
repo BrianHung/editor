@@ -15,7 +15,7 @@ import ts from "typescript";
 
 /** `file:Component` → why it takes no props of an element. */
 const NO_ELEMENT = {
-  "autocomplete-menu-state.tsx:AutocompleteMenuRoot": "a provider: the menu's state for the parts inside",
+  "autocomplete-menu.tsx:Root": "a provider: the menu's state for the parts inside",
   "autocomplete-menu.tsx:Collection": "the list's rows from its options; renders no element",
   "block-handle.tsx:Root": "a provider: the handle's state for the parts inside",
   "blocks/claude-composer/claude-model-menu.tsx:ModelChoiceProvider": "a provider: the chosen model for the box",
@@ -25,7 +25,7 @@ const NO_ELEMENT = {
   "image-controls.tsx:ImageControls": "the toolbar and the picker, two popups",
   "video-controls.tsx:VideoControls": "the toolbar and the picker, two popups",
   "page-editor.tsx:Controls": "the page's floating parts, each its own popup",
-  "style-portal.tsx:StylePortal": "a provider: where the editor's popups portal to",
+  "color-palette.tsx:StylePortal": "a provider: where the editor's popups portal to",
   "table-controls.tsx:TableControls": "the grips, bars and drop line, each its own popup",
   "diagram-viewer.tsx:DiagramActions": "two buttons for a header the host lays out; `className` styles each",
 };

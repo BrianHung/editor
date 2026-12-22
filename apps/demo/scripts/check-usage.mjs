@@ -5,6 +5,9 @@
 //   a registry file imported from the wrong folder fails here;
 // - the prose names an export from a package ("`textDirection` from `@editor-components/core`") that
 //   the package doesn't export, checked the same way;
+// - a page or the API tables (apps/site/src/docs/api.ts) name, in backticks, a `PascalCase` or
+//   `camelCase` name no package, registry item or shown demo exports or declares, nor a library they
+//   build on: a removed name (`ModeLabels`) or a misspelt one;
 // - a registry item a reader installs has no page (`docs/<name>/`) and no section of its own (a heading
 //   with the id `[#<name>]` on a page that says `shadcn add @editor/<name>`); plumbing that only other
 //   items install, like shadcn's `lib/utils`, is listed in PLUMBING;
@@ -123,6 +126,96 @@ const shown = [
   ),
 ];
 
+// Names in backticks: `Name`, `name()`, `Name.member`. Each must be exported by a package, a registry
+// item or a demo the docs show; a member, prop or option (`onSend`, `blockHandle.dragBlock`) must at
+// least be declared in their code; anything else must be a library's they build on (its types) or the
+// platform's (TypeScript's lib).
+const sourceFiles = (dir) =>
+  readdirSync(dir).flatMap((name) => {
+    if (name === "node_modules" || name === "test" || name === "dist") return [];
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? sourceFiles(path) : /\.(tsx?|mts|d\.ts)$/.test(name) ? [path] : [];
+  });
+const words = (text, into) => {
+  for (const [word] of text.matchAll(/[A-Za-z_$][\w$]*/g)) into.add(word);
+};
+const ours = [
+  ...readdirSync(join(root, "packages")).flatMap((pkg) => {
+    const src = join(root, "packages", pkg, "src");
+    return statSync(join(root, "packages", pkg)).isDirectory() && readdirSync(join(root, "packages", pkg)).includes("src") ? sourceFiles(src) : [];
+  }),
+  ...sourceFiles(join(demo, "registry")),
+].map((file) => readFileSync(file, "utf8"));
+const exported = new Set();
+const declared = new Set();
+// A demo the docs show is the reader's code: what it declares is theirs to name.
+for (const file of shown) {
+  const text = readFileSync(file, "utf8");
+  words(text, declared);
+  for (const [, name] of text.matchAll(/(?:function|const|let|class|interface|type)\s+([\w$]+)/g)) exported.add(name);
+}
+for (const text of ours) {
+  words(text, declared);
+  for (const m of text.matchAll(
+    /export\s+(?:declare\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:const|let|var|function\*?|class|interface|type|enum|namespace)\s+([\w$]+)|export\s+\*\s+as\s+([\w$]+)/g,
+  ))
+    exported.add(m[1] ?? m[2]);
+  for (const [, list] of text.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g))
+    for (const part of list.split(",")) {
+      const name = part
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/)
+        .pop();
+      if (name) exported.add(name);
+    }
+}
+// The libraries the packages and the demos build on, and the platform: every name in their types.
+const libraries = new Set();
+const typesOf = (dir, depth = 0) =>
+  depth > 4 || !statSync(dir, { throwIfNoEntry: false })?.isDirectory()
+    ? []
+    : readdirSync(dir).flatMap((name) => {
+        if (name === "node_modules") return [];
+        const path = join(dir, name);
+        return statSync(path).isDirectory() ? typesOf(path, depth + 1) : /\.d\.(c|m)?ts$/.test(name) ? [path] : [];
+      });
+const manifests = [...readdirSync(join(root, "packages")).map((pkg) => join(root, "packages", pkg, "package.json")), join(demo, "package.json")];
+const dependencies = new Set(
+  manifests.flatMap((file) => {
+    const manifest = statSync(file, { throwIfNoEntry: false }) ? JSON.parse(readFileSync(file, "utf8")) : {};
+    return Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter((name) => !name.startsWith("@editor-components/"));
+  }),
+);
+for (const name of dependencies)
+  for (const dir of [join(root, "node_modules", name), join(root, "node_modules/@types", name.replace(/^@(.*)\//, "$1__"))])
+    for (const file of typesOf(dir)) words(readFileSync(file, "utf8"), libraries);
+const lib = join(root, "node_modules/typescript/lib");
+for (const file of readdirSync(lib)) if (/^lib\..*\.d\.ts$/.test(file)) words(readFileSync(join(lib, file), "utf8"), libraries);
+// Names the docs compare against, from libraries none of the packages installs.
+const ELSEWHERE = new Set(["StateEffect", "StateField", "EditorSelection", "ViewPlugin"]);
+const apiTables = join(root, "apps/site/src/docs/api.ts");
+// A table's first cell is often a name without backticks (`["usePageHeader()", …]`); read it as one.
+const firstCells = (text) =>
+  [...text.matchAll(/^\s*\["([^"`]+)",/gm)]
+    .flatMap(([, cell]) => cell.split(", "))
+    .filter((part) => /^[A-Za-z_$][\w$.]*(<[^>]*>)?(\(.*\))?$/.test(part))
+    .map((part) => `\`${part}\``)
+    .join("\n");
+for (const { file, text } of [...pages, { file: apiTables, text: `${readFileSync(apiTables, "utf8")}\n${firstCells(readFileSync(apiTables, "utf8"))}` }]) {
+  const prose = text.replace(/^```[\s\S]*?^```/gm, "");
+  const unknown = new Set();
+  for (const [, name, members] of prose.matchAll(/`([A-Za-z_$][\w$]*)((?:\.[A-Za-z_$][\w$]*)*)(?:<[^`]*>)?(?:\([^`]*\))?`/g)) {
+    const pascal = /^[A-Z][a-z0-9]+[A-Z]/.test(name) || (/^[A-Z][a-z]/.test(name) && members !== "");
+    const camel = /^[a-z][a-z0-9]*[A-Z]/.test(name);
+    if (!pascal && !camel) continue;
+    const known = pascal || name.startsWith("use") ? exported.has(name) : declared.has(name);
+    if (!known && !libraries.has(name) && !ELSEWHERE.has(name)) unknown.add(name);
+  }
+  for (const name of unknown)
+    problems.push(`${relative(root, file)}: names \`${name}\`, which no package, registry item or shown demo exports, nor a library they build on`);
+}
+
 // An app's `@/` paths: the registry's files where they install, shadcn's parts and its `cn`.
 const paths = Object.fromEntries([...installs].map(([at, { source }]) => [at, [source]]));
 for (const file of readdirSync(join(demo, "src/components/ui")))
@@ -154,5 +247,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every installable item has a page or a section, every docs link goes to a page and section that exist, and each page's frontmatter reads as written`,
+  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every API name in backticks exists, every installable item has a page or a section, every docs link goes to a page and section that exist, and each page's frontmatter reads as written`,
 );

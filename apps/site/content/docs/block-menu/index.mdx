@@ -5,7 +5,6 @@ description: A block's actions, such as Turn into, Color, Copy link, Duplicate, 
 
 import * as api from "@/docs/api";
 import source from "@/registry/block-menu.tsx?raw";
-import blockMenuStateSource from "@/registry/block-menu-state.tsx?raw";
 import blockMenuSectionsSource from "@/registry/block-menu-sections.tsx?raw";
 import { BlockMenuDemo } from "@/pages/examples/block-menu/demo";
 import demo from "@/pages/examples/block-menu/demo.tsx?raw";
@@ -44,7 +43,6 @@ Adds `components/ui/block-menu.tsx` with its state and rows, and installs the pa
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={source} />
-  <Code title="components/ui/block-menu-state.tsx" label="block-menu-state.tsx" code={blockMenuStateSource} />
   <Code title="components/ui/block-menu-sections.tsx" label="block-menu-sections.tsx" code={blockMenuSectionsSource} />
 </CodeTabs>
 
@@ -83,7 +81,7 @@ It needs `blockActions` and `color`, which `basicSetup` includes; Copy link need
 ```tsx
 import { EditorMenuItem } from "@/components/ui/editor-menu";
 import { BlockActionsButton, BlockMenuItems } from "@/components/ui/block-menu";
-import { useBlockMenu } from "@/components/ui/block-menu-state";
+import { useBlockMenu } from "@/components/ui/block-menu-sections";
 
 function AskAI() {
   const { block } = useBlockMenu();

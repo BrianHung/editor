@@ -15,11 +15,11 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { message, MessageComposer } from "@/components/message-composer";
-import { MenuPlacement } from "@/components/ui/menu-placement";
+import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { openLink } from "@/components/ui/link-popover";
 import { pageSetup, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
-import { StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/color-palette";
 import {
   type BlockFile,
   blockFiles,

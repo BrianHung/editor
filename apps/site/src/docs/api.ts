@@ -104,8 +104,8 @@ export const extensionPoints: [string, string][] = [
     "From `@editor-components/core/binding`, a plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
-    "Effect.define<T>({ map, set })",
-    "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `Effect.define({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads.",
+    "Effect.define<T>({ name, map })",
+    "A kind of effect; `name` is for debugging, and `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`.",
   ],
 ];
 
@@ -199,7 +199,10 @@ export const registry: [string, string][] = [
   ["table-of-contents", "The table of contents block: a link to each heading, indented by its level, that scrolls to it."],
   ["page-outline", "A line for each heading at the page's right edge; pointing or tabbing opens the list of headings."],
   ["color-menu", "A palette's text colors and backgrounds, for a toolbar or a menu of your own."],
-  ["color-palette", "Nine named colors for text and backgrounds, light and dark, and `PaletteStyle`, which writes them as CSS variables."],
+  [
+    "color-palette",
+    "Nine named colors for text and backgrounds, light and dark; `PaletteStyle`, which writes them as CSS variables; and `StylePortal`, which opens a look's menus and popovers in its class and palette.",
+  ],
   [
     "editor-popover",
     "Your Popover's popup placed against what the editor gives it (a selection, a link, a block), as shadcn/ui's Combobox places its own; the floating items open in it.",
@@ -207,7 +210,6 @@ export const registry: [string, string][] = [
   ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
   ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
   ["editor-tooltip", "A hint over an editor button, with its keys."],
-  ["style-portal", "A look's class around a block, so its menus and popovers open in the same look, with its palette's colors."],
   ["user-avatar", "A person's initials on a colored tile or circle."],
   ["link-dialog", "A modal for a link's text and address, over the selection or the link at the cursor."],
   ["sample-data", "Stand-ins to replace: people to mention, `simulateSearch()` in place of an API, and an upload that keeps files as `blob:` URLs."],
@@ -457,7 +459,7 @@ export const autocompleteMenuParts: string[][] = [
     "`AutocompleteMenu.Content`",
     "A Base UI popover under the query's chip: `side`, `anchor`, `sideOffset`, `alignOffset`, `followChip`, `clearance` and `collisionBoundary`, or a `MenuPlacement` around it. Focus stays in the text.",
   ],
-  ["`AutocompleteMenu.Popup`", "The card, in shadcn's popover colours, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],
+  ["`AutocompleteMenu.Popup`", "The card, in shadcn's popover colors, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],
   ["`AutocompleteMenu.List`", "The listbox. Its children are each option's `Item`, `(option) => …`, or a `Collection` and what follows it in the scroll."],
   ["`AutocompleteMenu.Collection`", "The options under their sections' headings, a line between sections, and a slow source's `Pending` rows in its section."],
   [
@@ -536,7 +538,6 @@ export const pageHeaderParts: [string, string][] = [
   ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
   ["usePageHeader()", "The header's state, for `PageHeader.Root`: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
   ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
-  ["PageHeaderLabels", "The cover slider's name and value text for another language: a context taking any of its words, English for the rest."],
   ["pageTitleOf(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
 ];
 
@@ -799,7 +800,7 @@ export const packageStyleSheets: string[][] = [
   ["`@editor-components/mentions/styles.css`", "Mentions"],
   ["`@editor-components/columns/styles.css`", "Rows of columns"],
   ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
-  ["`@editor-components/toc/styles.css`", "The table of contents block, in shadcn's muted colours, and the heading it scrolls to"],
+  ["`@editor-components/toc/styles.css`", "The table of contents block, in shadcn's muted colors, and the heading it scrolls to"],
   ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
   ["`@editor-components/message/styles.css`", "A message's text and the caret while it streams"],
   ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
@@ -813,7 +814,6 @@ export const styleLayers: string[][] = [
   ["`editor-components.tokens`", "`tokens.css`"],
   ["`editor-components.base`", "`base.css`"],
   ["`editor-components.<package>`", "That package's `styles.css`: `editor-components.table`, `editor-components.media`, `editor-components.extensions`, …"],
-  ["`editor-components.styles`", "The looks: `@editor-components/react/styles/<name>.css`"],
 ];
 
 export const toggleHeadingKeys: string[][] = [
@@ -985,7 +985,6 @@ export const modeApi: string[][] = [
   ["`mode.bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
   ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`; from `@editor-components/core/binding`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
-  ["`ModeLabels`", "Each mode's `aria-description`: a context taking any of the modes' words, English for the rest."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`suggestions.propose(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
   ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],

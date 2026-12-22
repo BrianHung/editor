@@ -110,49 +110,12 @@
       ]
     },
     {
-      "name": "menu-placement",
-      "type": "registry:ui",
-      "title": "Menu Placement",
-      "description": "Where an Autocomplete Menu opens: below or above the query's chip, against an element of the app's, clear of a box or inside a region. MenuPlacement sets it for every menu inside; useMenuPlacement gives Base UI's positioner its props.",
-      "dependencies": ["@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/editor-menu"],
-      "files": [
-        {
-          "path": "registry/menu-placement.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "autocomplete-menu-state",
-      "type": "registry:ui",
-      "title": "Autocomplete Menu State",
-      "description": "An Autocomplete Menu without its look: AutocompleteMenuRoot, which shows its trigger's list (open when empty or while a source answers, if asked), keeps the list it closed on while it fades, and knows whether the keys or the pointer highlight; useAutocompleteMenu for a popover of your own, and useAutocompleteMenuState for a part of your own.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/autocomplete-row"],
-      "files": [
-        {
-          "path": "registry/autocomplete-menu-state.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "autocomplete-menu",
       "type": "registry:ui",
       "title": "Autocomplete Menu",
-      "description": "The list a trigger opens (/, @, :) in a Base UI popover under its query, ready-made or from its parts (Root, Positioner, Popup, List, Item, Empty, Pending, Footer, CloseItem, Preview): sections, a preview beside the highlighted row, placeholder rows while a source searches, and a footer, in your own popover too. On @editor-components/autocomplete.",
+      "description": "The list a trigger opens (/, @, :) in a Base UI popover under its query, ready-made or from its parts (Root, Positioner, Popup, List, Item, Empty, Pending, Footer, CloseItem, Preview): sections, a preview beside the highlighted row, placeholder rows while a source searches, and a footer, in your own popover too. On @editor-components/autocomplete. useAutocompleteMenu and useAutocompleteMenuState give your own popover or part the menu's state, and MenuPlacement sets where every menu inside it opens.",
       "dependencies": ["@base-ui/react", "@editor-components/autocomplete", "@editor-components/react"],
-      "registryDependencies": [
-        "@editor/init",
-        "utils",
-        "popover",
-        "@editor/autocomplete-menu-state",
-        "@editor/autocomplete-row",
-        "@editor/editor-menu",
-        "@editor/menu-placement",
-        "@editor/editor-popover"
-      ],
+      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/autocomplete-row", "@editor/editor-menu", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/autocomplete-menu.tsx",
@@ -243,8 +206,8 @@
       "name": "color-palette",
       "type": "registry:ui",
       "title": "Color Palette",
-      "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables color's names resolve to. Edit it, or bring your own.",
-      "dependencies": ["@editor-components/extensions"],
+      "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables color's names resolve to. Edit it, or bring your own. StylePortal gives a look's menus and popovers somewhere to open, with the look's class and palette.",
+      "dependencies": ["@editor-components/extensions", "@editor-components/react"],
       "files": [
         {
           "path": "registry/color-palette.tsx",
@@ -288,7 +251,6 @@
         "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
-        "@editor/block-menu-state",
         "@editor/block-menu-sections"
       ],
       "files": [
@@ -299,34 +261,10 @@
       ]
     },
     {
-      "name": "block-menu-state",
-      "type": "registry:ui",
-      "title": "Block Menu State",
-      "description": "A block's menu without its look: what it acts on (useBlockMenu, useBlockMenuState, BlockMenuProvider), onBlock to run a command for the selection on a whole block, the menu's keys without the menu (useBlockMenuKeys: copy a link, comment, suggest, open at #id), and what it reads of a block (useBlockInfo, useBlockKinds).",
-      "dependencies": [
-        "@editor-components/block-ids",
-        "@editor-components/block-selection",
-        "@editor-components/code-block",
-        "@editor-components/core",
-        "@editor-components/extensions",
-        "@editor-components/react",
-        "prosemirror-model",
-        "prosemirror-state",
-        "prosemirror-view"
-      ],
-      "registryDependencies": ["@editor/init", "@editor/block-types", "@editor/editor-menu"],
-      "files": [
-        {
-          "path": "registry/block-menu-state.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "block-menu-sections",
       "type": "registry:ui",
       "title": "Block Menu Sections",
-      "description": "The rows of a block's menu, each for the block useBlockMenu gives: Turn into and Color submenus (rows of their own while searching), a code block's Caption, Copy code, Wrap code and Language, Copy link, Duplicate, Move and Delete, the host's Comment and Suggest edits, the footer with who last edited it, and the menu's search field (MenuSearch).",
+      "description": "The rows of a block's menu, each for the block useBlockMenu gives: Turn into and Color submenus (rows of their own while searching), a code block's Caption, Copy code, Wrap code and Language, Copy link, Duplicate, Move and Delete, the host's Comment and Suggest edits, the footer with who last edited it, and the menu's search field (MenuSearch). Also the menu's state without its look: useBlockMenu, useBlockMenuState and BlockMenuProvider, onBlock, the menu's keys without the menu (useBlockMenuKeys), and what it reads of a block (useBlockInfo, useBlockKinds).",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/code-block",
@@ -334,12 +272,14 @@
         "@editor-components/extensions",
         "@editor-components/react",
         "prosemirror-state",
-        "prosemirror-model"
+        "prosemirror-model",
+        "@editor-components/block-ids",
+        "@editor-components/block-selection",
+        "prosemirror-view"
       ],
       "registryDependencies": [
         "@editor/init",
         "utils",
-        "@editor/block-menu-state",
         "@editor/block-types",
         "@editor/code-language-menu",
         "@editor/color-menu",
@@ -359,14 +299,7 @@
       "title": "Block Menu",
       "description": "A block's actions: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, the host's comment and own actions, and who last edited it. In the block handle's menu or a ⋯ button (BlockActionsButton), with their keys.",
       "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/react"],
-      "registryDependencies": [
-        "@editor/init",
-        "utils",
-        "@editor/block-menu-sections",
-        "@editor/block-menu-state",
-        "@editor/editor-menu",
-        "@editor/editor-icons"
-      ],
+      "registryDependencies": ["@editor/init", "utils", "@editor/block-menu-sections", "@editor/editor-menu", "@editor/editor-icons"],
       "files": [
         {
           "path": "registry/block-menu.tsx",
@@ -1000,8 +933,7 @@
         "@editor/emoji-menu",
         "@editor/link-popover",
         "@editor/editor-icons",
-        "button",
-        "@editor/menu-placement"
+        "button"
       ],
       "files": [
         {
@@ -1168,20 +1100,6 @@
       "files": [
         {
           "path": "registry/page-outline.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "style-portal",
-      "type": "registry:ui",
-      "title": "Style Portal",
-      "description": "Gives a style's menus and popovers somewhere to open: a portal root with the style's class, and its palette written as CSS variables. lightDark() picks a color by the color scheme.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "@editor/color-palette"],
-      "files": [
-        {
-          "path": "registry/style-portal.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1359,7 +1277,7 @@
         "@editor/page-outline",
         "@editor/sample-data",
         "@editor/slash-menu",
-        "@editor/style-portal",
+        "@editor/color-palette",
         "@editor/user-avatar",
         "@editor/block-menu",
         "@editor/autocomplete-row",
@@ -1429,7 +1347,6 @@
         "@editor/page-editor",
         "@editor/sample-data",
         "@editor/slash-menu",
-        "@editor/style-portal",
         "@editor/user-avatar",
         "@editor/mention-chip",
         "@editor/editor-tooltip"
@@ -1491,9 +1408,8 @@
         "@editor/mention-menu",
         "@editor/message-composer",
         "@editor/sample-data",
-        "@editor/style-portal",
-        "@editor/autocomplete-row",
-        "@editor/menu-placement"
+        "@editor/color-palette",
+        "@editor/autocomplete-row"
       ],
       "files": [
         {
@@ -1547,7 +1463,7 @@
         "@editor/guess-language",
         "@editor/message-composer",
         "@editor/sample-data",
-        "@editor/style-portal",
+        "@editor/color-palette",
         "@editor/editor-tooltip",
         "@editor/mention-chip",
         "@editor/model-menu",
@@ -1610,7 +1526,7 @@
         "@editor/editor-menu",
         "@editor/message-composer",
         "@editor/sample-data",
-        "@editor/style-portal",
+        "@editor/color-palette",
         "@editor/editor-tooltip",
         "@editor/mention-chip",
         "@editor/model-menu",

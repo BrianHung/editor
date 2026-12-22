@@ -163,10 +163,10 @@ export function MenuSkeleton({
           className="cn-autocomplete-row-menu-skeleton flex h-[calc(var(--editor-menu-item-height)+6px)] items-center gap-2 px-2"
         >
           <span className="cn-autocomplete-row-menu-skeleton-icon-size flex w-(--editor-icon-size) flex-none justify-center">
-            <span className="cn-autocomplete-row-menu-skeleton-menu-skeleton h-4.5 w-4 rounded-sm bg-[light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055))]" />
+            <span className="cn-autocomplete-row-menu-skeleton-menu-skeleton h-4.5 w-4 rounded-sm bg-muted" />
           </span>
           <span
-            className="cn-autocomplete-row-menu-skeleton-2 h-3.5 rounded-sm bg-[light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055))]"
+            className="cn-autocomplete-row-menu-skeleton-2 h-3.5 rounded-sm bg-muted"
             style={{ width: `${width * 100}%`, maxWidth: "calc(100% - 2.5rem)" }}
           />
         </div>

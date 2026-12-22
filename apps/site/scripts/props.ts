@@ -56,7 +56,7 @@ const TABLES: Record<string, Spec> = {
   useCharacterCountResult: { from: "@editor-components/character-count", type: "$.CharacterCountState", returned: true },
   // The registry items' own pages
   autocompleteMenuProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuProps" },
-  autocompleteMenuRootProps: { from: "@/components/ui/autocomplete-menu-state", type: "$.AutocompleteMenuRootProps" },
+  autocompleteMenuRootProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuRootProps" },
   autocompleteMenuContentProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuContentProps" },
   autocompleteMenuPopupProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuPopupProps", rest: "a `div`'s" },
   autocompleteMenuListProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuListProps", rest: "`Autocomplete.List`'s" },
@@ -103,7 +103,7 @@ const TABLES: Record<string, Spec> = {
   menuBadgeProps: { from: "@/components/ui/autocomplete-row", type: "Props<typeof $.MenuBadge>", rest: "its root's" },
   menuRowProps: { from: "@/components/ui/autocomplete-row", type: "Props<typeof $.MenuRow>", rest: "its root's" },
   menuSkeletonProps: { from: "@/components/ui/autocomplete-row", type: "Props<typeof $.MenuSkeleton>", rest: "its root's" },
-  menuPlacementProps: { from: "@/components/ui/menu-placement", type: "Props<typeof $.MenuPlacement>", rest: "its root's" },
+  menuPlacementProps: { from: "@/components/ui/autocomplete-menu", type: "Props<typeof $.MenuPlacement>", rest: "its root's" },
   autocompleteMenuCollectionProps: { from: "@/components/ui/autocomplete-menu", type: "Props<typeof $.AutocompleteMenu.Collection>", rest: "its root's" },
   autocompleteMenuItemProps: { from: "@/components/ui/autocomplete-menu", type: "Props<typeof $.AutocompleteMenu.Item>", rest: "its root's" },
   autocompleteMenuEmptyProps: { from: "@/components/ui/autocomplete-menu", type: "Props<typeof $.AutocompleteMenu.Empty>", rest: "its root's" },
@@ -427,7 +427,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const body = Object.entries(tables)
     .map(([name, rows]) => `export const ${name}: ${Array.isArray(rows[0]) ? "string[][]" : "PropRow[]"} = ${JSON.stringify(rows, null, 2)};`)
     .join("\n\n");
-  const tokens = `/** The design tokens by family, from tokens.css (scripts/tokens.ts). */\nexport const tokenTables: Record<string, string[][]> = ${JSON.stringify(tokenTables(), null, 2)};
+  const tokens = `/** The design tokens by group, from the token table (scripts/tokens.ts). */\nexport const tokenTables: Record<string, string[][]> = ${JSON.stringify(tokenTables(), null, 2)};
 
 /** The CSS variables each page's parts read, by page and part (scripts/tokens.ts). */
 export const cssVariables: Record<string, Record<string, string[][]>> = ${JSON.stringify(cssVariables(DOC_FOR_ITEM), null, 2)};

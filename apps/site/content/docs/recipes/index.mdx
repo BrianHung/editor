@@ -117,7 +117,7 @@ export function Chat() {
 
 Each block has a main file named after it, plus files for its menus, toolbar and data. Blocks share these registry items:
 
-- `style-portal`: puts a look's class on the portal root, so menus and popovers open in the same look. `look` takes the id any stylesheet of yours scopes to (`.style-<look>`), and each block passes its own: `<StylePortal look="notion">`.
+- `StylePortal`, in `color-palette`: puts a look's class on the portal root, so menus and popovers open in the same look. `look` takes the id any stylesheet of yours scopes to (`.style-<look>`), and each block passes its own: `<StylePortal look="notion">`.
 - `sample-data`: stand-ins to replace. `people` to mention, `simulateSearch()` in place of your search API, and `blobUpload` in place of your storage.
 - `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads`, `guess-language`, `mention-chip`, `model-menu` and `editor-tooltip`: components several apps use. Each app passes its own data or tokens rather than copying them.
 

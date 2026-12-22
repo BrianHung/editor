@@ -427,7 +427,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
       <EditorMenuGroup>
         <EditorMenuCheckboxItem
           indicator="switch"
-          icon={<EditorIcons.text className="size-(--editor-icon-size)" />}
+          icon={<EditorIcons.textFormat className="size-(--editor-icon-size)" />}
           checked={page.smallText}
           onCheckedChange={(smallText) => page.set({ smallText })}
         >

@@ -43,7 +43,7 @@ const extension = bubbleMenu();
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
- * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, in shadcn's popover colours. Adds
+ * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, in shadcn's popover colors. Adds
  * `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
@@ -350,7 +350,7 @@ const focusTab = (popup: HTMLElement | null) => {
  * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
  * their panels, in `EditorPopoverContent`, which flips above the block or shifts along it when there is no
  * room. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300 otherwise.
- * In shadcn's popover colours, its tabs underlined in `--foreground`.
+ * In shadcn's popover colors, its tabs underlined in `--foreground`.
  */
 export function MediaPicker({
   picker,

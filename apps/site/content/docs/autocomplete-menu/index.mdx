@@ -5,9 +5,7 @@ description: The list a trigger character opens under its query, ready-made or f
 
 import * as api from "@/docs/api";
 import source from "@/registry/autocomplete-menu.tsx?raw";
-import autocompleteMenuStateSource from "@/registry/autocomplete-menu-state.tsx?raw";
 import autocompleteRowSource from "@/registry/autocomplete-row.tsx?raw";
-import menuPlacementSource from "@/registry/menu-placement.tsx?raw";
 import { AutocompleteMenuDemo } from "@/pages/examples/autocomplete-menu/demo";
 import demo from "@/pages/examples/autocomplete-menu/demo.tsx?raw";
 import { AutocompletePartsDemo } from "@/pages/examples/autocomplete-parts/demo";
@@ -47,9 +45,7 @@ Adds `components/ui/autocomplete-menu.tsx` with its state, row and placement fil
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/autocomplete-menu.tsx" label="autocomplete-menu.tsx" code={source} />
-  <Code title="components/ui/autocomplete-menu-state.tsx" label="autocomplete-menu-state.tsx" code={autocompleteMenuStateSource} />
   <Code title="components/ui/autocomplete-row.tsx" label="autocomplete-row.tsx" code={autocompleteRowSource} />
-  <Code title="components/ui/menu-placement.tsx" label="menu-placement.tsx" code={menuPlacementSource} />
 </CodeTabs>
 
 <RegistryNeeds items="autocomplete-menu" />

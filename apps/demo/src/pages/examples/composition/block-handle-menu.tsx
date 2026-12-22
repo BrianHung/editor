@@ -6,7 +6,7 @@ import { blockActions } from "@editor-components/extensions/block-actions";
 import { Editor, useEditorView } from "@editor-components/react";
 
 import { BlockHandle } from "@/components/ui/block-handle";
-import { onBlock, useBlockMenu } from "@/components/ui/block-menu-state";
+import { onBlock, useBlockMenu } from "@/components/ui/block-menu-sections";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 

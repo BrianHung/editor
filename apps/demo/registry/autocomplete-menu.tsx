@@ -1,16 +1,252 @@
 "use client";
 
-import type { CompletionOption, CompletionSection } from "@editor-components/autocomplete";
-import { Autocomplete, type CompletionGroup, useCompletionPreview } from "@editor-components/autocomplete/react";
-import { useIsomorphicLayoutEffect, useMergedRef, usePhrase } from "@editor-components/react";
-import { type ComponentProps, createContext, Fragment, type ReactNode, useContext } from "react";
-import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
+import { type CompletionOption, type CompletionSection, autocompleteOf } from "@editor-components/autocomplete";
+import { Autocomplete, type CompletionGroup, useCompletionPreview, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+import {
+  useIsomorphicLayoutEffect,
+  useMergedRef,
+  usePhrase,
+  useTextDirection,
+  type VirtualAnchor,
+  useEditorState,
+  useEditorView,
+} from "@editor-components/react";
+import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, type CSSProperties, useMemo, useRef, useState, useEffect } from "react";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuItem } from "@/components/ui/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
-import { menuGap, type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+/** Where a menu opens: `AutocompleteMenu.Content`'s props, and what `MenuPlacement` sets for every one inside it. */
+export interface MenuPlacementProps {
+  /**
+   * Which side of the line it opens on: below (`bottom`, the default) or above (`top`). A message box
+   * at the bottom of its window opens its menus above. Either flips when there's no room.
+   */
+  side?: "top" | "bottom" | undefined;
+  /** What it opens against, instead of the query's chip: the whole message box, or an element or anchor of the app's. */
+  anchor?: Element | VirtualAnchor | null | undefined;
+  /** The gap between the menu and what it opens against (negative overlaps it); --editor-menu-trigger-gap by default. */
+  sideOffset?: number | undefined;
+  /** How far it moves along the line from its start (negative, back); --editor-menu-trigger-shift by default. */
+  alignOffset?: number | undefined;
+  /** With `anchor`, only the side comes from it: along the line the menu stays at the chip. */
+  followChip?: boolean | undefined;
+  /**
+   * A box it opens clear of: still at the query's chip along the line, but past the box's top or
+   * bottom edge rather than over it. A menu above a message box's text sits above the whole box.
+   */
+  clearance?: Element | null | undefined;
+  /** The region it stays inside, flipping and shrinking to fit it: a panel, a card. The viewport when unset. */
+  collisionBoundary?: Element | null | undefined;
+}
+
+const Placement = createContext<MenuPlacementProps>({});
+
+/**
+ * Where every `AutocompleteMenu.Content` inside opens, unless it says otherwise, over an outer
+ * `MenuPlacement`'s, prop by prop (a prop given as `undefined` clears the outer one's). `MessageComposer`
+ * opens its menus above the box with it; a card keeps them inside itself with `collisionBoundary`.
+ */
+export function MenuPlacement({
+  children,
+  ...placement
+}: MenuPlacementProps & {
+  /** The menus it places, and anything around them. */
+  children?: ReactNode | undefined;
+}) {
+  const outer = useContext(Placement);
+  const { side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary } = { ...outer, ...placement };
+  const value = useMemo(
+    () => ({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }),
+    [side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary],
+  );
+  return <Placement.Provider value={value}>{children}</Placement.Provider>;
+}
+
+/** The chip's left and width, with `box`'s top and height: a menu on it opens at the chip, clear of the box. */
+function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnchor {
+  return {
+    contextElement: chip.contextElement ?? (box instanceof Element ? box : box.contextElement),
+    getBoundingClientRect() {
+      const c = chip.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      return new DOMRect(c.x, b.y, c.width, b.height);
+    },
+  };
+}
+
+/**
+ * The gap to what a menu opens against, and its shift along the line: the popup's margins, so a
+ * style sets them in CSS (--editor-menu-trigger-gap, --editor-menu-trigger-shift) and a prop over it.
+ */
+export const menuGap = "data-[side=bottom]:mt-(--editor-menu-trigger-gap) data-[side=top]:mb-(--editor-menu-trigger-gap) ms-(--editor-menu-trigger-shift)";
+
+/**
+ * Where a menu at the query's `chip` opens, by its own `props` over the nearest `MenuPlacement`'s:
+ * props for `EditorPopoverContent`, with the editor's `dir`, a `ref` for it, and the `style` that
+ * sets a `sideOffset` or `alignOffset` given as a prop over the style's (`menuGap`). A `submenu` shows in the list's place: on the side the
+ * list took, flipped or not, rather than flipping back to the preferred side because it is shorter.
+ */
+export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: { chip: VirtualAnchor | null; submenu: boolean }) {
+  const placed = useContext(Placement);
+  const element = props.anchor ?? placed.anchor ?? null;
+  // An anchor of its own opens the menu against it; the placement's may follow the chip along the line.
+  const followChip = props.anchor ? props.followChip : (props.followChip ?? placed.followChip);
+  const clearance = props.clearance ?? placed.clearance ?? null;
+  const sideOffset = props.sideOffset ?? placed.sideOffset;
+  const alignOffset = props.alignOffset ?? placed.alignOffset;
+  // The text's direction, so the menu starts where the line does: at the chip's right edge in right-to-left text.
+  const dir = useTextDirection();
+  const anchor = useMemo(() => {
+    if (element) return followChip && chip ? clearOf(chip, element) : element;
+    return clearance && chip ? clearOf(chip, clearance) : chip;
+  }, [element, followChip, clearance, chip]);
+
+  const ref = useRef<HTMLDivElement>(null);
+  const [kept, setKept] = useState<"top" | "bottom" | null>(null);
+  // As the submenu commits, before the popup is placed again: where the list was placed.
+  useIsomorphicLayoutEffect(() => {
+    const placed = ref.current?.getAttribute("data-side");
+    setKept(submenu && (placed === "top" || placed === "bottom") ? placed : null);
+  }, [submenu]);
+
+  const style: CSSProperties & { "--editor-menu-trigger-gap"?: string; "--editor-menu-trigger-shift"?: string } = {};
+  if (sideOffset !== undefined) style["--editor-menu-trigger-gap"] = `${sideOffset}px`;
+  if (alignOffset !== undefined) style["--editor-menu-trigger-shift"] = `${alignOffset}px`;
+
+  return {
+    ref,
+    dir,
+    anchor,
+    side: (submenu && kept) || (props.side ?? placed.side ?? "bottom"),
+    align: "start",
+    sideOffset: 0,
+    alignOffset: 0,
+    style,
+    collisionPadding: 8,
+    collisionBoundary: props.collisionBoundary ?? placed.collisionBoundary ?? "clipping-ancestors",
+    collisionAvoidance: { side: submenu && kept ? "none" : "flip", align: "shift", fallbackAxisSide: "none" },
+  } as const;
+}
+
+/** Rows a slow source's section shows while it searches, from `AutocompleteMenu.Pending` with a `section`. */
+export interface PendingRows {
+  section: CompletionSection;
+  rows: ReactNode;
+}
+
+/** The state an `AutocompleteMenu.Root` gives the parts inside. */
+export interface AutocompleteMenuState {
+  list: UseAutocomplete<MenuCompletion>;
+  /** Whether the menu shows: its trigger's list is open, with something to show. */
+  open: boolean;
+  /** Nothing to list, and nothing to say so: only a close row, if anything, shows. */
+  bare: boolean;
+  /** Whether the pointer, rather than the keys, highlights rows: it moved in the list since the last key. */
+  pointer: boolean;
+  setPointer: (pointer: boolean) => void;
+  /** Whether an arrow key has moved the highlight since the list opened: the keys' row is ringed only then. */
+  arrowed: boolean;
+  pending: PendingRows | null;
+  setPending: (pending: PendingRows | null) => void;
+  /** The menu's card, which a preview lines up with. */
+  card: HTMLElement | null;
+  setCard: (card: HTMLElement | null) => void;
+}
+
+const MenuContext = createContext<AutocompleteMenuState | null>(null);
+
+/** The nearest `AutocompleteMenu.Root`'s state, for a part of your own: `part` names it in the error outside one. */
+export function useAutocompleteMenuState(part: string): AutocompleteMenuState {
+  const value = useContext(MenuContext);
+  if (!value) throw new Error(`<AutocompleteMenu.${part}> must be inside <AutocompleteMenu.Root>.`);
+  return value;
+}
+
+/**
+ * The menu from the nearest `AutocompleteMenu.Root`, for a popover of your own: `open` is whether it
+ * shows (its trigger's list is open and has something to show), and the rest is `useAutocomplete()`'s:
+ * `anchor` at the query, `popupProps` for the popup, `close()` for `onOpenChange`.
+ */
+export function useAutocompleteMenu<C extends MenuCompletion = MenuCompletion>(): UseAutocomplete<C> {
+  const { list, open } = useAutocompleteMenuState("Root");
+  // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
+  return useMemo(() => ({ ...(list as UseAutocomplete<C>), open }), [list, open]);
+}
+
+/** Props for `AutocompleteMenu.Root`. */
+export interface AutocompleteMenuRootProps {
+  /**
+   * The characters the list's query starts with (`/`, `@`, or several): this menu shows only those
+   * lists, so one editor can have a menu per trigger. Without it, it shows whatever list is open.
+   */
+  trigger?: string | readonly string[] | undefined;
+  /** Stay open when nothing matches, to show `AutocompleteMenu.Empty`. Closed by default. */
+  openWhenEmpty?: boolean | undefined;
+  /** Stay open while a source answers with nothing listed yet, to show `AutocompleteMenu.Pending`. Closed by default. */
+  openWhilePending?: boolean | undefined;
+  /** The menu's parts: a `Content`, or a popover of your own that reads `useAutocompleteMenu()`. */
+  children?: ReactNode | undefined;
+}
+
+/**
+ * The menu's state, for the parts inside: whether its trigger's list is open and has something to
+ * show, which row the keys or the pointer highlight, and the completion list's ARIA (`Autocomplete.Root`).
+ * It renders nothing: put `AutocompleteMenu.Content` in it, or a popover of your own that reads
+ * `useAutocompleteMenu()`.
+ */
+function Root({ trigger, openWhenEmpty = false, openWhilePending = false, children }: AutocompleteMenuRootProps) {
+  const list = useAutocomplete<MenuCompletion>();
+  const view = useEditorView();
+  // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
+  const [pointer, setPointer] = useState(false);
+  const [arrowed, setArrowed] = useState(false);
+  const dom = view?.dom;
+  useEffect(() => {
+    if (!dom) return;
+    const keys = (event: KeyboardEvent) => {
+      setPointer(false);
+      if (event.key.startsWith("Arrow")) setArrowed(true);
+    };
+    dom.addEventListener("keydown", keys);
+    return () => dom.removeEventListener("keydown", keys);
+  }, [dom]);
+  // Each list starts afresh, whatever the keys did while none was open.
+  const [wasOpen, setWasOpen] = useState(list.open);
+  if (wasOpen !== list.open) {
+    setWasOpen(list.open);
+    setPointer(false);
+    setArrowed(false);
+  }
+  // Which trigger the open list's range starts with.
+  const mine = useEditorState((state) => {
+    if (!trigger) return true;
+    const from = autocompleteOf(state)?.from;
+    if (from == null) return false;
+    const text = state.doc.textBetween(from, Math.min(from + 4, state.doc.content.size));
+    return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));
+  });
+  const [pending, setPending] = useState<PendingRows | null>(null);
+  const [card, setCard] = useState<HTMLElement | null>(null);
+  // Nothing to list: with a close row, that row is all that shows.
+  const bare = !list.options.length && !(list.pending ? openWhilePending : openWhenEmpty);
+  const open = list.open && mine && !(bare && !list.closeOption);
+  // While the popup fades out, it draws the list it closed on, not the emptied one ("No results").
+  const shown = useRef(list);
+  if (open) shown.current = list;
+  const drawn = open ? list : shown.current;
+  const value = useMemo(
+    (): AutocompleteMenuState => ({ list: drawn, open, bare, pointer, setPointer, arrowed, pending, setPending, card, setCard }),
+    [drawn, open, bare, pointer, arrowed, pending, card],
+  );
+  return (
+    <MenuContext.Provider value={value}>
+      <Autocomplete.Root value={drawn}>{children}</Autocomplete.Root>
+    </MenuContext.Provider>
+  );
+}
 
 /** The part of a menu that scrolls: its list. */
 /**
@@ -91,7 +327,7 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
 }
 
 /**
- * The menu's card, in shadcn's popover colours: as tall as its rows up to 24rem,
+ * The menu's card, in shadcn's popover colors: as tall as its rows up to 24rem,
  * its list scrolling with faded edges where a style fades them. Put it in `Content`, or in a
  * popover of your own. `data-slot="autocomplete-menu"`.
  */

@@ -262,6 +262,15 @@ function Heading({ level, toggle = false, className, "aria-hidden": hidden = tru
     </svg>
   );
 }
+/** Text as Notion draws it, a plain T in the headings' strokes. */
+function Text({ className, "aria-hidden": hidden = true }: EditorIconProps) {
+  return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+      <path d="M-6.5 -7 H6.5 M0 -7 V7" strokeWidth={1.9} strokeLinecap="round" />
+    </svg>
+  );
+}
 const Heading1 = (props: EditorIconProps) => <Heading level={1} {...props} />;
 const Heading2 = (props: EditorIconProps) => <Heading level={2} {...props} />;
 const Heading3 = (props: EditorIconProps) => <Heading level={3} {...props} />;
@@ -287,8 +296,9 @@ export const EditorIcons = {
   link: sf(SFLink),
   unlink: sf(SFTrash),
   clearFormatting: sf(SFEraser),
+  textFormat: sf(SFTextformat),
   // Blocks
-  text: sf(SFTextformat),
+  text: Text,
   heading1: Heading1,
   heading2: Heading2,
   heading3: Heading3,
