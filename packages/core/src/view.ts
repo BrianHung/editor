@@ -1,4 +1,5 @@
-import { type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+import { Mapping } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
@@ -371,7 +372,8 @@ export const correctionsAfter = new Plugin({
     if (!facetValue(oldState, correctionFacet).length) return null;
     const again = oldState.tr;
     for (const step of tr.steps) again.step(step);
-    if (tr.selectionSet) again.setSelection(Selection.fromJSON(again.doc, tr.selection.toJSON()));
+    // The same selection in the document built again: any selection class maps, where only registered ones read back from JSON.
+    if (tr.selectionSet) again.setSelection(tr.selection.map(again.doc, new Mapping()));
     const effects = effectsIn(tr);
     if (effects.length) Effect.add(again, ...effects);
     if (isRemoteTransaction(tr, oldState) || isUndoRedo(tr, oldState)) return null;
