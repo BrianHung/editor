@@ -1,6 +1,5 @@
 import { type Command, correction, Effect } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedMapping, editorError, isDOMNode, isUndoRedo, mapPos } from "@editor-components/core/internal";
+import { changedMapping, editorError, isDOMNode, mapPos } from "@editor-components/core/internal";
 
 import type { Node as PMNode } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";

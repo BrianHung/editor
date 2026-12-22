@@ -225,7 +225,7 @@ test("combineConfig merges options and flags conflicts", () => {
   expect(Facet.combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
 });
 
-test("an input from a plugin's state follows it from state to state", () => {
+test("an input from a plugin's state follows that state", () => {
   const counter = new PluginKey<number>("counter");
   const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
   const counts = Facet.define<number>({ name: "counts" });

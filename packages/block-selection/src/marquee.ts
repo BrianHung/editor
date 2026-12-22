@@ -173,6 +173,69 @@ function clickBeside(view: EditorView, e: MouseEvent) {
   view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(end), -1)));
 }
 
+/** Where a box drag is: its press in the scroller's content, the pointer, the band drawn, and what scrolls. */
+interface BoxDrag {
+  start: { x: number; y: number } | null;
+  band: HTMLElement | null;
+  pointer: { x: number; y: number };
+  scroller: ReturnType<typeof pageScroller>;
+}
+
+/** How a box drag reads the layout, draws, and scrolls toward an edge the pointer is held near. */
+function boxDrawing(view: EditorView, drag: () => BoxDrag) {
+  // The scroller's offset the last frame scrolled from: a frame that finds it there again has hit the end.
+  let scrolledFrom: number | null = null;
+
+  /** The box from the press to the pointer, and the selection it makes. A layout read. */
+  const measure = () => {
+    const { start, band, pointer, scroller } = drag();
+    if (!start || !band || view.isDestroyed) return null;
+    const x = start.x - scroller.left();
+    const y = start.y - scroller.top();
+    const box = { left: Math.min(x, pointer.x), right: Math.max(x, pointer.x), top: Math.min(y, pointer.y), bottom: Math.max(y, pointer.y) };
+    return { box, selection: selectionInBox(view, box) };
+  };
+
+  /** Draw the box, and select what it crosses. */
+  const draw = (measured: ReturnType<typeof measure>) => {
+    const { band } = drag();
+    if (!measured || !band) return;
+    placeBand(band, measured.box);
+    const { selection } = measured;
+    if (selection && !selection.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(selection));
+  };
+
+  /**
+   * Each frame the pointer is held near an edge, in the view's measure: read how far to scroll and
+   * what the box crosses, then draw it and scroll toward the edge, faster the nearer. It stops once
+   * the pointer leaves the edge or the scroller can't move.
+   */
+  const frame: MeasureRequest<{ step: number; top: number; measured: ReturnType<typeof measure> } | null> = {
+    key: boxDrawing,
+    read: () => {
+      const measured = measure();
+      if (!measured) return null;
+      const { pointer, scroller } = drag();
+      const top = scroller.top();
+      return { step: top === scrolledFrom ? 0 : edgeStep(pointer.y, scroller.viewport()), top, measured };
+    },
+    write: (next) => {
+      if (!next) return;
+      draw(next.measured);
+      if (!next.step) return;
+      scrolledFrom = next.top;
+      drag().scroller.by(next.step);
+      requestMeasure(view, frame);
+    },
+  };
+
+  const edgeScroll = () => {
+    scrolledFrom = null;
+    requestMeasure(view, frame);
+  };
+  return { measure, draw, edgeScroll };
+}
+
 /**
  * Drag a box from the margin to select the blocks it crosses; a click there puts the cursor in the
  * nearest block. Held near the top or bottom of the visible page, the box scrolls it, faster the
@@ -188,48 +251,8 @@ export function marquee(view: EditorView, margin: number) {
   let pointer = { x: 0, y: 0 };
   let band: HTMLElement | null = null;
   let scroller = pageScroller(win, null);
-  // The scroller's offset the last frame scrolled from: a frame that finds it there again has hit the end.
-  let scrolledFrom: number | null = null;
 
-  /** The box from the press to the pointer, and the selection it makes. A layout read. */
-  const measure = () => {
-    if (!start || !band || view.isDestroyed) return null;
-    const x = start.x - scroller.left();
-    const y = start.y - scroller.top();
-    const box = { left: Math.min(x, pointer.x), right: Math.max(x, pointer.x), top: Math.min(y, pointer.y), bottom: Math.max(y, pointer.y) };
-    return { box, selection: selectionInBox(view, box) };
-  };
-
-  /** Draw the box, and select what it crosses. */
-  const draw = (measured: ReturnType<typeof measure>) => {
-    if (!measured || !band) return;
-    placeBand(band, measured.box);
-    const { selection } = measured;
-    if (selection && !selection.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(selection));
-  };
-
-  /**
-   * Each frame the pointer is held near an edge, in the view's measure: read how far to scroll and
-   * what the box crosses, then draw it and scroll toward the edge, faster the nearer. It stops once
-   * the pointer leaves the edge or the scroller can't move.
-   */
-  const edgeScroll: MeasureRequest<{ step: number; top: number; measured: ReturnType<typeof measure> } | null> = {
-    key: marquee,
-    read: () => {
-      const measured = measure();
-      if (!measured) return null;
-      const top = scroller.top();
-      return { step: top === scrolledFrom ? 0 : edgeStep(pointer.y, scroller.viewport()), top, measured };
-    },
-    write: (frame) => {
-      if (!frame) return;
-      draw(frame.measured);
-      if (!frame.step) return;
-      scrolledFrom = frame.top;
-      scroller.by(frame.step);
-      requestMeasure(view, edgeScroll);
-    },
-  };
+  const { draw, measure, edgeScroll } = boxDrawing(view, () => ({ start, band, pointer, scroller }));
 
   const move = (e: MouseEvent) => {
     if (!start || view.isDestroyed) return;
@@ -239,8 +262,7 @@ export function marquee(view: EditorView, margin: number) {
       band = drawBand(view);
     }
     draw(measure());
-    scrolledFrom = null;
-    requestMeasure(view, edgeScroll);
+    edgeScroll();
   };
 
   /** End the drag; `forget` the selection from before it, unless the editor is going. */

@@ -246,7 +246,7 @@ test("a view releases the states before the one it shows", async () => {
   expect(before.deref()).toBeUndefined();
 });
 
-test("a correction joins the edit it corrects, and skips another peer's", () => {
+test("a correction joins its edit and skips a peer's", () => {
   // Every paragraph ends in "!": the correction adds it inside the edit that typed without it.
   const exclaim = correction.of((tr) => {
     if (!tr.docChanged || tr.doc.textContent.endsWith("!")) return;
