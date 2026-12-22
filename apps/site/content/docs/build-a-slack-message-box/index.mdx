@@ -1,0 +1,147 @@
+---
+title: Build a Slack message box
+description: A chat box where Enter sends, with formatting, @ and # mentions, emoji, a link dialog, files, and ↑ to edit your last message, from an empty shadcn/ui app in seven steps and about 1 hour 40 minutes.
+---
+
+import { SlackComposerStep1 } from "@/pages/examples/guide-slack-composer/step-1";
+import step1 from "@/pages/examples/guide-slack-composer/step-1.tsx?raw";
+import { SlackComposerStep2 } from "@/pages/examples/guide-slack-composer/step-2";
+import step2 from "@/pages/examples/guide-slack-composer/step-2.tsx?raw";
+import { SlackComposerStep3 } from "@/pages/examples/guide-slack-composer/step-3";
+import step3 from "@/pages/examples/guide-slack-composer/step-3.tsx?raw";
+import { SlackComposerStep4 } from "@/pages/examples/guide-slack-composer/step-4";
+import step4 from "@/pages/examples/guide-slack-composer/step-4.tsx?raw";
+import { SlackComposerStep5 } from "@/pages/examples/guide-slack-composer/step-5";
+import step5 from "@/pages/examples/guide-slack-composer/step-5.tsx?raw";
+import { SlackComposerStep6 } from "@/pages/examples/guide-slack-composer/step-6";
+import step6 from "@/pages/examples/guide-slack-composer/step-6.tsx?raw";
+import { SlackComposerStep7 } from "@/pages/examples/guide-slack-composer/step-7";
+import step7 from "@/pages/examples/guide-slack-composer/step-7.tsx?raw";
+
+<PreRelease />
+
+This guide builds a Slack-style message box one interaction at a time, in the order people notice them. Each step adds a few lines to one file, says which part of the API they use, and runs below as it stands; send a message to see it above the box. The last step does what the [`slack-composer`](/docs/recipes/#slack-composer) block does, without its drafts and schedule buttons. Or install the finished one:
+
+<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
+
+| Step | What people notice | What it teaches | Time |
+| --- | --- | --- | --- |
+| Set up | | The registry and a look | 10 min |
+| 1 | Enter sends, Shift+Enter starts a line | Key behaviours as features | 10 min |
+| 2 | Formatting behind `Aa`, and its keys | Moving a command's keys | 15 min |
+| 3 | `@` people and `#` channels | Completion sources, a facet | 20 min |
+| 4 | `:` emoji and the picker | A source's options | 10 min |
+| 5 | `⌘⇧U` opens a link dialog | One command, your UI | 10 min |
+| 6 | Files wait under the text | The app's storage | 10 min |
+| 7 | Backspace undoes a mention, ↑ edits the last message | Precedence | 15 min |
+| | | **Total** | **About 1 hour 40 minutes** |
+
+## Set up
+
+Start from an empty shadcn/ui app on Base UI, and name this registry in `components.json`, as [Installation](/docs/installation/) shows:
+
+```bash
+npx shadcn@latest init --base base
+```
+
+```json title="components.json"
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+Add the parts the first step uses:
+
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/style-portal" />
+
+The CLI adds the editor's stylesheets to your CSS. Add the look after them; its tokens apply under `.style-slack`:
+
+```css title="app/globals.css"
+@import "@editor-components/react/styles/slack.css";
+```
+
+## 1. Send on Enter
+
+<Code title="components/slack-composer.tsx" code={step1} />
+
+`composer()` is what makes the editor a message box: it sends, empties, and keeps a send pending while `onSend` runs. Which key sends is its own extension, a member of the feature: `composer.sendOnEnter()`, `composer.newLineOnShiftEnter()`, `composer.continueListOnSend()` (Enter in a list starts the next item). Swap one for `composer.sendOnModEnter()` and the box sends on `⌘Enter`. `message(TEXT)` is the message's schema, and `messageView(TEXT)` draws a sent one with the same options, so `inlineSyntax: "chat"` makes `*bold*` and `_italic_` in both.
+
+<ComponentPreview code={step1}>
+  <SlackComposerStep1 />
+</ComponentPreview>
+
+## 2. Formatting
+
+<PackageManagers dlx="shadcn@latest add @editor/formatting-toolbar" />
+
+<StepDiff title="components/slack-composer.tsx" before={step1} after={step2} />
+
+`FormattingToolbar collapsible` folds the buttons behind `Aa` until they are asked for or the text is formatted. Each button runs a named command, such as `toggleStrike`, and named commands carry their keys: `toggleStrike.keys(["Mod-Shift-x"])` moves strikethrough to `⌘⇧X`, as chat apps have it, and the button's tooltip shows the new keys. `heading()` and `horizontalRule()` add the blocks a message can hold beyond `message()`'s lists, quotes and code.
+
+<ComponentPreview code={step2}>
+  <SlackComposerStep2 />
+</ComponentPreview>
+
+## 3. Mentions and channels
+
+<PackageManagers dlx="shadcn@latest add @editor/mention-menu @editor/autocomplete-menu @editor/sample-data" />
+
+<StepDiff title="components/slack-composer.tsx" before={step2} after={step3} />
+
+A menu shows what the editor's completion sources answer, and `completionSource` is a facet: any extension can add one. `channels` answers `#`, and `completionSource.of(channels)` adds it, beside the source `MentionMenu` adds for `@`. Each option's `apply` puts a mention in, and `mentions.defaultKinds` plus `channel: { prefix: "#" }` teaches the schema that kind, so a channel draws as `#design` in the box and once sent.
+
+<ComponentPreview code={step3}>
+  <SlackComposerStep3 />
+</ComponentPreview>
+
+## 4. Emoji
+
+<PackageManagers dlx="shadcn@latest add @editor/emoji-picker" />
+
+<StepDiff title="components/slack-composer.tsx" before={step3} after={step4} />
+
+`MessageComposer` opens the `:` menu by itself, and its rows come from a completion source too. `emojiCompletions({ rank: "shortest" })` ranks them as Slack does, shortest shortcode first, so `:smi` offers smile before smiley. `EmojiPickerButton` is the picker beside the text; a pick goes in at the caret.
+
+<ComponentPreview code={step4}>
+  <SlackComposerStep4 />
+</ComponentPreview>
+
+## 5. The link dialog
+
+<PackageManagers dlx="shadcn@latest add @editor/link-dialog" />
+
+<StepDiff title="components/slack-composer.tsx" before={step4} after={step5} />
+
+`editLink` is the command behind `⌘K`, the toolbar's Link and the link popover. A command's UI is whatever handles it: `LinkDialog` answers it with Slack's "Add link" dialog, the text and the address filled in. `editLink.keys(["Mod-Shift-u"])` moves it to `⌘⇧U`, and `LinkButton` runs it from the toolbar.
+
+<ComponentPreview code={step5}>
+  <SlackComposerStep5 />
+</ComponentPreview>
+
+## 6. Attachments
+
+<StepDiff title="components/slack-composer.tsx" before={step5} after={step6} />
+
+`composer({ attachments: true })` keeps files pasted, dropped or picked with Attach in a tray under the text, and sends them with the message. `upload` is where they go: `blobUpload`, from `sample-data`, keeps each one in the page, and yours sends it to your storage and returns its address.
+
+<ComponentPreview code={step6}>
+  <SlackComposerStep6 />
+</ComponentPreview>
+
+## 7. Mentions and the last message
+
+<StepDiff title="components/slack-composer.tsx" before={step6} after={step7} />
+
+After a mention, Backspace should turn it back into text and open its list on it, but the editor already deletes a mention on Backspace. `Prec.high` puts this binding first: when `unmentionBackward` applies it runs and reopens the list, and when it doesn't it returns false and the next binding runs. `composer.editLastOnArrowUp()` calls `onEditLast` on ↑ in the empty box; here `setContent` puts the last message back, and `editing` turns Send into Save, with Cancel and Escape to leave it.
+
+<ComponentPreview code={step7}>
+  <SlackComposerStep7 />
+</ComponentPreview>
+
+## Next
+
+- The finished [`slack-composer`](/docs/recipes/#slack-composer) block adds Slack's own `@`, `#` and `/` lists, drafts, schedule, and the hint under the box.
+- [Message Composer](/docs/message-composer/) lists every part, and [Keymap](/docs/keymap/) the key behaviours.
+- [Theming](/docs/theming/) changes the look through its tokens.
