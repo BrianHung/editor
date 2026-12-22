@@ -71,7 +71,7 @@ const groups = [
   group("Icons: one scale every part's icons take", [
     { name: "--editor-icon-size-sm", value: "0.875rem", doc: "Chevrons, checks, and icons beside small text." },
     { name: "--editor-icon-size", value: "1rem", doc: "Menu rows, toolbar buttons, handles." },
-    { name: "--editor-icon-size-lg", value: "1.25rem", doc: "A `/` menu option's tile, a file's icon." },
+    { name: "--editor-icon-size-lg", value: "1.25rem", doc: "A `/` menu option's tile, a file's icon, a message box's buttons." },
   ]),
   group("Borders and corners", [
     { name: "--editor-border", value: "var(--border, light-dark(#e5e5e5, #2e2e2e))", doc: "Lines: a table's rules, a divider, a switch's track." },

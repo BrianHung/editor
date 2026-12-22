@@ -2,8 +2,8 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
-import { useEditorView, useMergedRef, usePortalContainer, useTextDirection } from "@editor-components/react";
-import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEditorView, usePortalContainer, useTextDirection } from "@editor-components/react";
+import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import type { EditorPlacementProps } from "@/components/ui/editor-popover";
@@ -105,10 +105,10 @@ const AVOID_COLLISIONS = { side: "flip", align: "shift", fallbackAxisSide: "end"
 
 /**
  * A submenu's first row level with the row that opened it (its last with an `end` one): the popup is
- * pulled past its own padding and border.
+ * pulled past its own padding and border, beside its row only, not where it dropped under it.
  */
 const submenuAlign =
-  "data-[align=start]:-mt-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[align=end]:-mb-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))]";
+  "data-[side=left]:data-[align=start]:-mt-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[side=right]:data-[align=start]:-mt-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[side=left]:data-[align=end]:-mb-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[side=right]:data-[align=end]:-mb-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))]";
 
 /** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
 function EditorMenuContent({
@@ -446,7 +446,10 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-(--editor-icon-size-sm) flex-none text-editor-menu-muted rtl:-scale-x-100", highlightedMuted)} />
+      <EditorIcons.chevronRight
+        aria-hidden
+        className={cn("size-(--editor-icon-size-sm) flex-none text-editor-menu-muted rtl:-scale-x-100", highlightedMuted)}
+      />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

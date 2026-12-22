@@ -379,6 +379,6 @@ export const tokens = stylex.defineVars({
   "--editor-mention-icon-size": "1.1em",
   "--editor-mention-icon-gap": "0.2em",
   "--editor-avatar-background": "var(--muted, light-dark(#f5f5f5, #262626))",
-  "--editor-avatar-foreground": "var(--foreground, light-dark(#171717, #fafafa))",
-  "--editor-avatar-radius": "max(0px, calc(var(--radius, 10px) - 6px))",
+  "--editor-avatar-foreground": "var(--muted-foreground, light-dark(#737373, #a3a3a3))",
+  "--editor-avatar-radius": "9999px",
 });

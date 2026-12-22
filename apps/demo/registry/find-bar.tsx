@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
  * accent; the current one a stronger tint and an outline.
  */
 export const findHighlights = cn(
-  "[&_.ProseMirror-search-match]:rounded-[2px] [&_.ProseMirror-search-match]:bg-editor-accent/20",
-  "[&_.ProseMirror-active-search-match]:rounded-[2px] [&_.ProseMirror-active-search-match]:bg-editor-accent/40",
-  "[&_.ProseMirror-active-search-match]:outline-2 [&_.ProseMirror-active-search-match]:outline-editor-accent",
+  "[&_.ProseMirror-search-match]:rounded-[2px] [&_.ProseMirror-search-match]:bg-editor-accent/15",
+  "[&_.ProseMirror-active-search-match]:rounded-[2px] [&_.ProseMirror-active-search-match]:bg-editor-accent/25",
+  "[&_.ProseMirror-active-search-match]:outline-1 [&_.ProseMirror-active-search-match]:outline-editor-accent/60",
 );
 
 const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string; icon: EditorIcon }[] = [

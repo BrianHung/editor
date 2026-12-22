@@ -921,6 +921,7 @@
         "utils",
         "@editor/block-handle",
         "@editor/block-menu",
+        "@editor/block-menu-sections",
         "@editor/comment-composer",
         "@editor/code-language-menu",
         "@editor/emoji-menu",

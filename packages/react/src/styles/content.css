@@ -1683,6 +1683,15 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  /* A chip never runs past its line: one longer than the text is wide is cut short, with an ellipsis.
+     The box keeps its line (bottom), as an inline-block's clipped baseline would lift it. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
     opacity: var(--editor-mention-prefix-opacity);
   }
@@ -2263,8 +2272,8 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
     content: "";
     flex: none;
-    width: 25px;
-    height: 25px;
+    width: var(--editor-icon-size-lg);
+    height: var(--editor-icon-size-lg);
     margin-inline-end: 12px;
     background: var(--editor-media-placeholder-icon, currentColor);
     mask:

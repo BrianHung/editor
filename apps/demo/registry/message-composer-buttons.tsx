@@ -19,7 +19,8 @@ const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 const SEND = `${OWN_ICON_SIZE} h-(--editor-send-size) min-w-(--editor-send-size) flex-none rounded-(--editor-send-radius) border-0 bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out hover:bg-editor-send-background active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
-const QUIET = "text-(--editor-muted) hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))] hover:text-(--editor-foreground) dark:hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))]";
+const QUIET =
+  "text-(--editor-muted) hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))] hover:text-(--editor-foreground) dark:hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))]";
 
 /**
  * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
@@ -127,7 +128,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
           if (!event.defaultPrevented) pick();
         }}
       >
-        {children ?? <EditorIcons.plus className="size-(--editor-icon-size)" />}
+        {children ?? <EditorIcons.plus className="size-(--editor-icon-size-lg)" />}
       </Button>
       {input}
     </>

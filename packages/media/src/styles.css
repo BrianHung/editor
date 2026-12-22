@@ -314,8 +314,8 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
     content: "";
     flex: none;
-    width: 25px;
-    height: 25px;
+    width: var(--editor-icon-size-lg);
+    height: var(--editor-icon-size-lg);
     margin-inline-end: 12px;
     background: var(--editor-media-placeholder-icon, currentColor);
     mask:

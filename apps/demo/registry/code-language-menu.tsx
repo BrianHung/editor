@@ -31,7 +31,11 @@ export function CodeHeaderCopy({ className, ...props }: Omit<ComponentProps<type
   return (
     <EditorTooltip label={say(copied ? "Copied" : "Copy code")}>
       <CodeBlock.CopyButton data-slot="code-copy" className={cn(codeHeaderButton, className)} {...props}>
-        {copied ? <EditorIcons.check aria-hidden className="size-(--editor-icon-size)" /> : <EditorIcons.copy aria-hidden className="size-(--editor-icon-size)" />}
+        {copied ? (
+          <EditorIcons.check aria-hidden className="size-(--editor-icon-size)" />
+        ) : (
+          <EditorIcons.copy aria-hidden className="size-(--editor-icon-size)" />
+        )}
       </CodeBlock.CopyButton>
     </EditorTooltip>
   );

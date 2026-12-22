@@ -26,7 +26,7 @@ import {
   onBlock,
   selectBlocks,
   toggleSuggesting,
-  type useBlockInfo,
+  useBlockInfo,
   type useBlockKinds,
   useBlockMenu,
 } from "@/components/ui/block-menu-state";
@@ -535,4 +535,53 @@ function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockC
       {choice.label}
     </EditorMenuRadioItem>
   ));
+}
+
+/**
+ * A code block's own ⋯ menu, short as Notion's: Caption, Copy link to block (for a block with an id),
+ * Duplicate and Delete, with no search. Its language, Copy and Wrap are the header's own buttons, and
+ * the block's whole menu stays on its handle. For `BlockActionsButton` in a code block's header.
+ */
+export function CodeBlockMenuItems({ className, ...props }: CodeBlockMenuItemsProps) {
+  const { block } = useBlockMenu();
+  return block && <CodeItems data-slot="code-block-menu-items" block={block} className={className} {...props} />;
+}
+
+/** The link a copied block link goes to, and the list's own props. */
+export interface CodeBlockMenuItemsProps extends Pick<BlockMenuKeysOptions, "linkTo">, Omit<ComponentProps<typeof MenuPrimitive.List>, "children"> {}
+
+function CodeItems({ block, linkTo, className, ...props }: CodeBlockMenuItemsProps & { block: BlockRange }) {
+  const { focusAfter } = useBlockMenu();
+  const view = useEditorView();
+  const info = useBlockInfo(block);
+  const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
+  const run = useRun();
+  const say = usePhrase();
+  return (
+    <MenuPrimitive.List aria-label={say("Code block")} className={cn(blockMenuList, className)} {...props}>
+      {figures && (
+        <EditorMenuItem
+          icon={<EditorIcons.caption className={rowIcon} />}
+          onClick={() => {
+            // A new caption takes the cursor, so the text takes focus back.
+            if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
+            run(setCodeCaption(info.captioned ? null : "", block.from));
+          }}
+        >
+          {say("Caption")}
+        </EditorMenuItem>
+      )}
+      {info.id && (
+        <EditorMenuItem icon={<EditorIcons.link className={rowIcon} />} onClick={() => view && copyLink(view.state, block, linkTo)}>
+          {say("Copy link to block")}
+        </EditorMenuItem>
+      )}
+      <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} onClick={() => run(onBlock(block, duplicateBlock))}>
+        {say("Duplicate")}
+      </EditorMenuItem>
+      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} onClick={() => run(onBlock(block, deleteBlock))}>
+        {say("Delete")}
+      </EditorMenuItem>
+    </MenuPrimitive.List>
+  );
 }

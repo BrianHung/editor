@@ -55,7 +55,11 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
         onClick={() => void navigator.clipboard?.writeText(href).then(() => setCopied(true))}
         className={button}
       >
-        {copied ? <EditorIcons.check aria-hidden className="size-(--editor-icon-size-sm)" /> : <EditorIcons.copy aria-hidden className="size-(--editor-icon-size-sm)" />}
+        {copied ? (
+          <EditorIcons.check aria-hidden className="size-(--editor-icon-size-sm)" />
+        ) : (
+          <EditorIcons.copy aria-hidden className="size-(--editor-icon-size-sm)" />
+        )}
       </Button>
       <Button variant="ghost" aria-label={say("Edit link")} onMouseDown={keepFocus()} onClick={edit} className={cn(button, "text-editor-menu-foreground")}>
         {say("Edit")}

@@ -243,7 +243,10 @@ function Drag({ className, ...props }: Omit<ComponentProps<typeof Headless.Drag>
         render={<EditorMenuTrigger className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab", className)} />}
         {...props}
       >
-        <EditorIcons.gripVertical aria-hidden className="size-[var(--editor-handle-drag-icon-size,var(--editor-handle-icon-size,var(--editor-icon-size)))] flex-none" />
+        <EditorIcons.gripVertical
+          aria-hidden
+          className="size-[var(--editor-handle-drag-icon-size,var(--editor-handle-icon-size,var(--editor-icon-size)))] flex-none"
+        />
       </Headless.Drag>
     </EditorTooltip>
   );

@@ -54,7 +54,7 @@
     --editor-icon-size-sm: 0.875rem;
     /* Menu rows, toolbar buttons, handles. */
     --editor-icon-size: 1rem;
-    /* A `/` menu option's tile, a file's icon. */
+    /* A `/` menu option's tile, a file's icon, a message box's buttons. */
     --editor-icon-size-lg: 1.25rem;
 
     /* # Borders and corners */
@@ -794,7 +794,7 @@
     --editor-menu-item-radius: max(0px, calc(var(--radius, 10px) - 2px));
     /* Between rows. */
     --editor-menu-item-spacing: 0px;
-    /* Between an item's label and its description, after a space. */
+    /* Between an item's label and a description beside it. */
     --editor-menu-description-gap: 0.25rem;
     /* Whether an item shows its description. */
     --editor-menu-description-display: block;
@@ -1211,8 +1211,8 @@
 
     /* # People's pictures, in a mention and in the `@` menu */
     --editor-avatar-background: var(--muted, light-dark(#f5f5f5, #262626));
-    --editor-avatar-foreground: var(--foreground, light-dark(#171717, #fafafa));
-    --editor-avatar-radius: max(0px, calc(var(--radius, 10px) - 6px));
+    --editor-avatar-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    --editor-avatar-radius: 9999px;
 
     /* # A mention of a page */
     /* --editor-page-mention-foreground (unset; falls back to --editor-mention-foreground). */

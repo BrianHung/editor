@@ -14,15 +14,18 @@ function PinItem({ onPin }: { onPin: (text: string) => void }) {
   const view = useEditorView();
   if (!block || !view) return null;
   return (
-    <EditorMenuItem icon={<EditorIcons.moveUp className="size-4" />} onClick={() => onPin(view.state.doc.textBetween(block.from, block.to, " "))}>
+    <EditorMenuItem
+      icon={<EditorIcons.moveUp className="size-(--editor-icon-size)" />}
+      onClick={() => onPin(view.state.doc.textBetween(block.from, block.to, " "))}
+    >
       Pin to the top
     </EditorMenuItem>
   );
 }
 
 const PLACES: MoveDestination[] = [
-  { id: "roadmap", label: "Roadmap", icon: <EditorIcons.page className="size-4" /> },
-  { id: "archive", label: "Archive", icon: <EditorIcons.page className="size-4" /> },
+  { id: "roadmap", label: "Roadmap", icon: <EditorIcons.page className="size-(--editor-icon-size)" /> },
+  { id: "archive", label: "Archive", icon: <EditorIcons.page className="size-(--editor-icon-size)" /> },
 ];
 
 export function BlockHandleAppActions() {

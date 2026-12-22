@@ -35,7 +35,7 @@ function SlashButton() {
       onClick={() => run(openCompletionWith("/"))}
       className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
     >
-      <EditorIcons.shortcuts className="size-4" />
+      <EditorIcons.shortcuts className="size-(--editor-icon-size)" />
     </button>
   );
 }

@@ -17,12 +17,12 @@ function Buttons() {
     <div className="flex gap-1">
       <EditorTooltip label="Bold" keys={["⌘", "B"]}>
         <button type="button" aria-label="Bold" className={button} onMouseDown={keepFocus()} onClick={() => run(toggleBold)}>
-          <EditorIcons.bold className="size-4" />
+          <EditorIcons.bold className="size-(--editor-icon-size)" />
         </button>
       </EditorTooltip>
       <EditorTooltip label="Italic" keys={["⌘", "I"]}>
         <button type="button" aria-label="Italic" className={button} onMouseDown={keepFocus()} onClick={() => run(toggleItalic)}>
-          <EditorIcons.italic className="size-4" />
+          <EditorIcons.italic className="size-(--editor-icon-size)" />
         </button>
       </EditorTooltip>
     </div>

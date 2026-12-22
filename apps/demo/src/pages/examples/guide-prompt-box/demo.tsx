@@ -151,7 +151,11 @@ function ModelMenu() {
   const [thinking, setThinking] = useState(false);
   return (
     <EditorMenu>
-      <EditorMenuTrigger render={<Button variant="ghost" />} aria-label={`Model: ${model}`} className="ml-auto h-7 rounded-editor-menu-item px-2.5 text-(--editor-muted)">
+      <EditorMenuTrigger
+        render={<Button variant="ghost" />}
+        aria-label={`Model: ${model}`}
+        className="ml-auto h-7 rounded-editor-menu-item px-2.5 text-(--editor-muted)"
+      >
         {thinking ? `${model} · Thinking` : model}
       </EditorMenuTrigger>
       <EditorMenuContent side="bottom" align="end" className="w-52">

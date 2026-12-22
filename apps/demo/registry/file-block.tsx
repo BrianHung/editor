@@ -103,7 +103,10 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
               {say("Download")}
             </EditorMenuItem>
             {external && (
-              <EditorMenuItem icon={<EditorIcons.viewOriginal className="size-(--editor-icon-size)" />} onClick={() => window.open(file.href, "_blank", "noopener,noreferrer")}>
+              <EditorMenuItem
+                icon={<EditorIcons.viewOriginal className="size-(--editor-icon-size)" />}
+                onClick={() => window.open(file.href, "_blank", "noopener,noreferrer")}
+              >
                 {say("View original")}
               </EditorMenuItem>
             )}
