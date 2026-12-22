@@ -66,7 +66,7 @@ export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState)
  */
 export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
 
-/** Marks, by name, that every node holding blocks allows as node marks. */
+/** @internal Marks, by name, that every node holding blocks allows as node marks. */
 export const blockMark = Facet.define<readonly string[], readonly string[]>({
   combine: (lists) => [...new Set(lists.flat())],
   name: "blockMark",
@@ -589,19 +589,19 @@ export function settle(state: EditorState): EditorState {
 }
 
 /**
- * 12 random hex characters, from `getRandomValues`, which works on plain-http pages too, where
+ * @internal 12 random hex characters, from `getRandomValues`, which works on plain-http pages too, where
  * `randomUUID` doesn't: an id for a block, a suggestion or an upload.
  */
 export const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-/** A leaf's text for `Node.textBetween`: its `leafText`, or a newline for the schema's line break. */
+/** @internal A leaf's text for `Node.textBetween`: its `leafText`, or a newline for the schema's line break. */
 export const leafText = (leaf: Node): string => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : "");
 
-/** Whether `$pos` is in a code textblock (`spec.code`), whose text is plain: no marks, input rules or rich paste. */
+/** @internal Whether `$pos` is in a code textblock (`spec.code`), whose text is plain: no marks, input rules or rich paste. */
 export const isInCode = ($pos: ResolvedPos): boolean => !!$pos.parent.type.spec.code;
 
 /**
- * `text` as a slice of paragraphs, a line each, blank lines kept: ProseMirror's plain-text paste
+ * @internal `text` as a slice of paragraphs, a line each, blank lines kept: ProseMirror's plain-text paste
  * merges them. Open at both ends, so its first and last lines join the text around them. Empty in a
  * schema without paragraphs.
  */
@@ -613,7 +613,7 @@ export function textSlice(schema: Schema, text: string): Slice {
 }
 
 /**
- * Paste `slice` as one line of its text, for a one-line textblock such as a caption (in its
+ * @internal Paste `slice` as one line of its text, for a one-line textblock such as a caption (in its
  * `handlePaste`): blocks pasted in it would carry its tail out as paragraphs. False when the slice
  * is inline already, which pastes as it is.
  */
@@ -733,7 +733,7 @@ export const phrases = Facet.define<Phrases>({ name: "phrases" });
 
 const has = Object.prototype.hasOwnProperty;
 
-/** `english` in the first of `records` that translates it, with `insert` in place of `$1`, `$2`…. */
+/** @internal `english` in the first of `records` that translates it, with `insert` in place of `$1`, `$2`…. */
 export function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string {
   let text = english;
   for (const record of records) {

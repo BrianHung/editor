@@ -65,7 +65,8 @@ export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic
 export type { DiagnosticCodes } from "./diagnostic-codes";
 
 // What the other @editor-components packages share. Left out of the published types
-// (`stripInternal`): not API, and it may change in any release.
+// (`stripInternal`): not API, and it may change in any release. Each is `@internal` where it is
+// declared; the statements say so too, or the types' bundler keeps a re-export of a stripped name.
 /** @internal */
 export {
   changedMapping,

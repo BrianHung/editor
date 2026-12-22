@@ -19,7 +19,7 @@ export interface EditorDiagnostic {
  */
 export type EditorError = Error & EditorDiagnostic;
 
-/** Options for {@link editorError}. */
+/** @internal Options for {@link editorError}. */
 export interface EditorErrorOptions {
   /** The error's class: `RangeError` for a position or value out of range, `TypeError` for a value of the wrong kind. `Error` by default. */
   kind?: ErrorConstructor | RangeErrorConstructor | TypeErrorConstructor;
@@ -27,7 +27,7 @@ export interface EditorErrorOptions {
   cause?: unknown;
 }
 
-/** An error with a code, to throw: `throw editorError("core/no-dom", "htmlOf needs a DOM.")`. */
+/** @internal An error with a code, to throw: `throw editorError("core/no-dom", "htmlOf needs a DOM.")`. */
 export function editorError(code: DiagnosticCode, message: string, { kind = Error, cause }: EditorErrorOptions = {}): EditorError {
   return Object.assign(new kind(message, cause === undefined ? undefined : { cause }), { code });
 }
@@ -38,7 +38,7 @@ export function isEditorError(error: unknown, code?: DiagnosticCode): error is E
   return code === undefined ? error.code.includes("/") : error.code === code;
 }
 
-/** Warns of a mistake that doesn't stop the editor, with its code after the words, as a log can find it. */
+/** @internal Warns of a mistake that doesn't stop the editor, with its code after the words, as a log can find it. */
 export function logWarning(code: DiagnosticCode, message: string) {
   console.warn(`${message} [${code}]`);
 }

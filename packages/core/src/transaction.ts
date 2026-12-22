@@ -76,7 +76,7 @@ function diffRun(a: Fragment, b: Fragment, pos: number, ranges: number[]) {
 
 const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>();
 
-/** `tr.mapping`, with each step that replaces the whole document narrowed to where it differs. */
+/** @internal `tr.mapping`, with each step that replaces the whole document narrowed to where it differs. */
 export function changedMapping(tr: Transaction): Mapping {
   const known = narrowed.get(tr);
   if (known?.steps === tr.steps.length) return known.mapping;
@@ -96,7 +96,7 @@ export function changedMapping(tr: Transaction): Mapping {
 }
 
 /**
- * Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
+ * @internal Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
  * kept across edits (an open menu's block, an effect's target) follows the node it points at.
  * Pass it as `Effect.define`'s `map`.
  */
@@ -105,7 +105,7 @@ export function mapPos(pos: number, mapping: Mappable): number | undefined {
   return moved.deletedAfter ? undefined : moved.pos;
 }
 
-/** `mapPos` for a position that may be null (nothing open), which stays null. */
+/** @internal `mapPos` for a position that may be null (nothing open), which stays null. */
 export const mapPosOrNull = (pos: number | null, mapping: Mappable): number | null | undefined => (pos === null ? null : mapPos(pos, mapping));
 
 /** Whether a step map moves or replaces anything. */
@@ -116,7 +116,7 @@ function maps(map: StepMap): boolean {
 }
 
 /**
- * The ranges of the last document that `transactions` wrote. With `include`, only the transactions
+ * @internal The ranges of the last document that `transactions` wrote. With `include`, only the transactions
  * it passes write; the rest still move the ranges.
  *
  * What a step wrote is its step map, as prosemirror-changeset reads it. A step that changes content
@@ -218,7 +218,7 @@ export function mapEffects(effects: readonly Effect<unknown>[], mapping: Mappabl
 
 const effectsKey = new PluginKey("effects");
 
-/** The effects `tr` carries, in the order they were added. */
+/** @internal The effects `tr` carries, in the order they were added. */
 export function effectsIn(tr: Transaction): readonly Effect<unknown>[] {
   return tr.getMeta(effectsKey) ?? [];
 }
@@ -385,7 +385,7 @@ export const positionFinder = Facet.define<(tr: Transaction, state: EditorState)
   name: "positionFinder",
 });
 
-/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
+/** @internal How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
 export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
   for (const find of facetValue(state, positionFinder)) {
     const found = find(tr, state);
@@ -413,17 +413,17 @@ export function isUndoRedo(tr: Transaction, state: EditorState): boolean {
 }
 
 /**
- * Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
+ * @internal Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
  * y-prosemirror's and the bindings' `addToHistory: false`): a selection, a view's bookkeeping, or a
  * change undo should step over. Returns the transaction.
  */
 export const skipHistory = (tr: Transaction): Transaction => tr.setMeta("addToHistory", false);
 
-/** Whether `tr` is kept out of the undo history (`skipHistory`). */
+/** @internal Whether `tr` is kept out of the undo history (`skipHistory`). */
 export const skipsHistory = (tr: Transaction): boolean => tr.getMeta("addToHistory") === false;
 
 /**
- * The IME composition `tr` types text for, by the number the view gives it, or null when an IME
+ * @internal The IME composition `tr` types text for, by the number the view gives it, or null when an IME
  * didn't make it. A limit or a review lets such text through until the composition ends.
  */
 export function imeCompositionOf(tr: Transaction): number | null {
@@ -458,7 +458,7 @@ export function directEdit(tr: Transaction): Transaction {
   return addEffects(tr, direct.of(true));
 }
 
-/** Whether `tr` is marked with `directEdit`. */
+/** @internal Whether `tr` is marked with `directEdit`. */
 export const isDirectEdit = (tr: Transaction): boolean => effectValues(tr, direct).length > 0;
 
 /**

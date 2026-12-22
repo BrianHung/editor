@@ -17,11 +17,11 @@ export const safari = !!nav && /Apple Computer/.test(nav.vendor);
  * element of another window, such as an editor's in an iframe.
  */
 
-/** Whether `value` is a DOM node, of any window. */
+/** @internal Whether `value` is a DOM node, of any window. */
 export const isDOMNode = (value: unknown): value is Node =>
   typeof value === "object" && value !== null && "nodeType" in value && typeof value.nodeType === "number";
 
-/** Whether `value` is an element, of any window. */
+/** @internal Whether `value` is an element, of any window. */
 export const isDOMElement = (value: unknown): value is Element => isDOMNode(value) && value.nodeType === 1;
 
 /** Whether the IME has the key: while composing, and keyCode 229, which browsers send for the keys an IME takes. */
@@ -32,7 +32,7 @@ const commits = new WeakSet<Event>();
 const watched = new WeakSet<Document>();
 
 /**
- * Watch `doc` for the key Safari sends first, within 500ms, after `compositionend`. That key, an
+ * @internal Watch `doc` for the key Safari sends first, within 500ms, after `compositionend`. That key, an
  * Enter more often than not, commits the composed text, so it is the IME's, as prosemirror-view
  * decides for the editor's own text. The mark is made in the capture phase, before any handler
  * asks, so every handler that asks of the same event gets the same answer. A field that takes
@@ -54,7 +54,7 @@ export function watchCompositions(doc: Document): void {
 }
 
 /**
- * Whether a key belongs to an IME composition, from the event alone: what a text field of its own
+ * @internal Whether a key belongs to an IME composition, from the event alone: what a text field of its own
  * (a link's, an equation's) asks before it acts on Enter. Yes while composing, for keyCode 229, and
  * for Safari's committing key in a document `watchCompositions` watches. The answer depends on the
  * event only, so the app's handler and the part's agree.
@@ -62,7 +62,7 @@ export function watchCompositions(doc: Document): void {
 export const isComposingKey = (event: KeyboardEvent): boolean => imeKey(event) || commits.has(event);
 
 /**
- * Whether a key in the editor's text belongs to an IME composition: while the view composes, and
+ * @internal Whether a key in the editor's text belongs to an IME composition: while the view composes, and
  * for the keys the IME has. Enter then is the IME's, never a split, a send or a pick. The key after
  * `compositionend` never reaches a handler: prosemirror-view keeps it.
  */
@@ -166,7 +166,7 @@ export const clickCount = new Plugin({
 /** Which way text runs: left to right, or right to left. */
 export type Direction = "ltr" | "rtl";
 
-/** The direction `element` lays out in, as CSS computes it. */
+/** @internal The direction `element` lays out in, as CSS computes it. */
 export function directionOf(element: Element): Direction {
   const win = element.ownerDocument.defaultView;
   return win?.getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr";
@@ -187,11 +187,11 @@ function textDirectionAt(view: EditorView, pos: number): Direction {
   return element ? directionOf(element) : textDirection(view);
 }
 
-/** An arrow key, by the side it points to. */
+/** @internal An arrow key, by the side it points to. */
 export type ArrowDirection = "left" | "right" | "up" | "down";
 
 /**
- * Whether an arrow moves forward in the document at `pos`: down, and right in left-to-right text or
+ * @internal Whether an arrow moves forward in the document at `pos`: down, and right in left-to-right text or
  * left in right-to-left text, as CodeMirror's `cursorCharLeft` moves backward in left-to-right text.
  * Without a view, right is forward.
  */

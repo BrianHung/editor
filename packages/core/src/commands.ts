@@ -85,7 +85,7 @@ export const insertNode =
     return true;
   };
 
-/** Options for `insertParagraph`. */
+/** @internal Options for `insertParagraph`. */
 export interface InsertParagraphOptions {
   /** The textblock to insert. Defaults to the schema's plain block. */
   type?: NodeType | string | undefined;
@@ -93,7 +93,7 @@ export interface InsertParagraphOptions {
   content?: Fragment | undefined;
 }
 
-/** A command that inserts a textblock between blocks at `pos` and puts the cursor in it. */
+/** @internal A command that inserts a textblock between blocks at `pos` and puts the cursor in it. */
 export const insertParagraph =
   (pos: number, { type, content }: InsertParagraphOptions = {}): PMCommand =>
   (state, dispatch) => {
@@ -195,7 +195,7 @@ export function isActive(state: EditorState, type: NodeType | MarkType | string,
 const ARIA_MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
 
 /**
- * Keys as ProseMirror names them (`Alt-F10`, `Mod-Shift-b`), as `aria-keyshortcuts` writes them
+ * @internal Keys as ProseMirror names them (`Alt-F10`, `Mod-Shift-b`), as `aria-keyshortcuts` writes them
  * (`Alt+F10 Meta+Shift+B`): what tells people the keys `Command.keysOf` reads.
  */
 export function ariaKeyShortcuts(keys: readonly string[]): string {
