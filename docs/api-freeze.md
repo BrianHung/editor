@@ -936,6 +936,7 @@ name in an entry named for the product: product names are for docs and demos.
 | columns | `repairRows(state, ranges): Transaction \| null` (internal) | `repairRows(tr, ranges): boolean`, run by `columnsCorrection` | It adds its steps to the edit it corrects. |
 | extensions/flat-list | `outdentList` returned true at the top of its lists | declines (`false`) | Shift-Tab passes to what is bound after it: `blockKeys` keeps focus at the lowest precedence. |
 | core | a part given twice was taken once only when it was the same part | the same object or function given to one facet twice is one input too | CodeMirror's dedupe by identity: `union(basicSetup(), color())` threw `Two different values for "color"`. Every feature now gives the same specs, plugins and keymaps each time it is called with the same options (module-level values, or `sameFor` in `core/internal` where options change them); two different specs under one name still throw. |
+| react | under `Editor.Provider`, `useCompartment` dispatched its swap from a layout effect | it dispatches in a microtask after React commits | An owner's dispatch (react-prosemirror's) renders with `flushSync`, which React refuses mid-commit: /examples/message-composer/ warned twice. |
 | extensions/history | every grouping but `nearby` numbered its runs in the `composition` meta | only a grouping that joins (`burst`, or your own) | The meta is borrowed only where prosemirror-history has no other way to join distant edits; `docs/upstream/prosemirror-history-join.md` drafts one. |
 
 ## Kept
