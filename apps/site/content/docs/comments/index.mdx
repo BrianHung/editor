@@ -117,3 +117,5 @@ The styles color both with tokens, so a [theme](/docs/theming/) can change them:
 | `commentsAt(state, pos)` | The comments whose text covers `pos`. |
 
 `useComments()` returns `comments`, each with an `anchor` for a popover or a margin (`anchor?.getBoundingClientRect().top`), `active`, `setActive(id | null)` and `remove(id)`. It re-renders only when an anchor moves or the active comment changes.
+
+The registry's `CommentThreads` (`@editor/comment-threads`) is built on it: a count beside each commented block in the page's right margin, and the thread of the comment clicked under its text. Its `container` is the page's scroller, which needs `@container`: the counts show once it is at least 640px wide, as Notion's do, and on a narrower page a click on the commented text still opens its thread. The width is a container query's breakpoint (`@min-[640px]` on `[data-slot=comment-threads-margin]`), which can't read a CSS variable, so it is a class to change in your copy rather than a token.

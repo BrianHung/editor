@@ -2,10 +2,10 @@
 
 import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
-import { type Extension, union } from "@editor-components/core";
-import { Editor, rangeAnchor, useEditorView, usePhrase } from "@editor-components/react";
+import { type Extension, facetValue, phrases, union } from "@editor-components/core";
+import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
@@ -17,6 +17,15 @@ import { cn } from "@/lib/utils";
  * message())` for Enter to send) to change its keys or what it takes.
  */
 export const commentComposer = (): Extension => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+
+/**
+ * The editor's phrases, for a box's editor inside it (`union(commentComposer(), useEditorPhrases())`),
+ * so the box speaks the page's language: its own editor reads only its own extension.
+ */
+export function useEditorPhrases(): Extension {
+  const records = useEditorState((state) => facetValue(state, phrases));
+  return useMemo(() => union(...records.map((record) => phrases.of(record))), [records]);
+}
 
 export interface CommentComposerProps extends MessageComposerProps {
   /** Files attached, above the text. */
@@ -135,7 +144,9 @@ export function CommentPopover({
 }: CommentPopoverProps) {
   const view = useEditorView();
   const say = usePhrase();
-  const [extension] = useState(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message()));
+  const words = useEditorPhrases();
+  // In the page's words; the box's editor reads it as it mounts, each time the popover opens.
+  const extension = useMemo(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words), [words]);
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open (--editor-commenting-selection-*).
   useEffect(() => {

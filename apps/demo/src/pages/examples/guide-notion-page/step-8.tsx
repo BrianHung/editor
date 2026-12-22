@@ -49,12 +49,27 @@ const extension = union(
     "Turn into": "Umwandeln in",
     "Add a block below": "Block darunter hinzufügen",
     "Block options": "Blockoptionen",
+    // The toolbar over a selection, the @ menu and the comment box.
+    Formatting: "Formatierung",
+    Bold: "Fett",
+    Italic: "Kursiv",
+    Underline: "Unterstrichen",
+    Strikethrough: "Durchgestrichen",
+    Link: "Link",
+    Comment: "Kommentieren",
+    Mentions: "Erwähnungen",
+    People: "Personen",
+    Date: "Datum",
+    "Add a comment…": "Kommentar hinzufügen…",
+    Comments: "Kommentare",
+    "Reply…": "Antworten…",
+    Send: "Senden",
   }),
 );
 
 const MENTIONS = [{ name: "People", items: people }];
 
-/** Step 8: the page's blocks, its `/` menu and its handle in German. */
+/** Step 8: the page's blocks, its `/` and `@` menus, its handle, toolbar and comments in German. */
 export function NotionPageStep8() {
   const [commenting, setCommenting] = useState(false);
   const [threads, setThreads] = useState<Threads>(() => new Map());

@@ -3,9 +3,9 @@ import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Editor, useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { CommentComposer } from "@/components/comment-composer";
+import { CommentComposer, useEditorPhrases } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { messageView, Message } from "@/components/message";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
@@ -29,7 +29,12 @@ const VIEW = messageView();
 export interface CommentThreadsProps extends Omit<EditorPopoverContentProps, "children" | "container"> {
   threads: Threads;
   onReply: (id: string, message: SentMessage) => void;
-  /** The page's scroller, where the counts go, so they scroll with their blocks. */
+  /**
+   * The page's scroller, where the counts go, so they scroll with their blocks. Give it (or a parent)
+   * `@container`: the counts show once it is 640px wide, as Notion's margin does, and below that a
+   * click on the commented text opens its thread. A breakpoint, not a token: a container query can't
+   * read a CSS variable. For another width, change `@min-[640px]` on `comment-threads-margin`.
+   */
   container: HTMLElement | null;
   /** A comment on the selection is being written: its block counts one more. */
   drafting?: boolean | undefined;
@@ -64,7 +69,8 @@ function ActiveThread({
 }: Omit<CommentThreadsProps, "container" | "drafting" | "avatar"> & { avatar: (author: string) => ReactNode }) {
   const { comments, active, setActive } = useComments();
   const say = usePhrase();
-  const [reply] = useState(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message()));
+  const words = useEditorPhrases();
+  const reply = useMemo(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words), [words]);
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   return (
