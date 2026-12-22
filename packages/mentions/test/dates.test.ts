@@ -4,7 +4,7 @@ import { remoteEffect } from "@editor-components/core/internal";
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { collabPeers, setup } from "@editor-components/test-utils";
+import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { TextSelection } from "prosemirror-state";
@@ -21,6 +21,8 @@ function formatDate(...args: Parameters<typeof dateMentions.formatRange>): strin
 import { hasDatePicker } from "#internal";
 import { openDatePickerAt } from "../src/dates/picker";
 import { mentions } from "../src";
+
+const docs = tagged(union(basicSetup(), mentions(), dateMentions()));
 
 // A Wednesday.
 const today = "2026-12-09";
@@ -202,10 +204,11 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p>Due</p>") => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), mentions(), dateMentions()), content));
+const page = (content: string | Tagged = docs.doc(docs.p("Due"))) =>
+  (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), mentions(), dateMentions()), content));
 
 test("exported dates paste as date mentions with ranges", () => {
-  const { view } = page("<p></p>");
+  const { view } = page(docs.doc(docs.p()));
   pasteNotion(view, [
     ["Due "],
     ["‣", [["d", { type: "date", start_date: "2026-12-16" }]]],
@@ -224,7 +227,7 @@ test("exported dates paste as date mentions with ranges", () => {
 
 describe("date mentions", () => {
   test("without dateMentions a date goes in as text", () => {
-    const { view, run, select } = (current = setup(union(basicSetup(), mentions()), "<p>Due</p>"));
+    const { view, run, select } = (current = setup(union(basicSetup(), mentions()), docs.doc(docs.p("Due"))));
     expect(hasDatePicker(view.state)).toBe(false);
     select(4);
     run(dateMentions.insert("2026-12-25", { open: true }));
@@ -319,7 +322,7 @@ describe("date mentions", () => {
 
   test("the picker survives a peer's whole-document edit", () => {
     // the picker stays on its mention through another peer's edit written over the whole document, and closes when the edit spans it
-    const { view, run, select } = page("<p>Due</p><p>Later</p>");
+    const { view, run, select } = page(docs.doc(docs.p("Due"), docs.p("Later")));
     select(4);
     run(dateMentions.insert("2026-12-09"));
     run(openDatePickerAt(4));
@@ -363,7 +366,7 @@ describe("date mentions", () => {
   test("Alt+ArrowDown beside a date opens its picker", () => {
     for (const selectable of [true, false]) {
       current?.destroy();
-      const { view, run, select, press } = (current = setup(union(basicSetup(), mentions({ selectable }), dateMentions()), "<p>Due</p>"));
+      const { view, run, select, press } = (current = setup(union(basicSetup(), mentions({ selectable }), dateMentions()), docs.doc(docs.p("Due"))));
       select(4);
       run(dateMentions.insert("2026-12-09"));
       // The cursor is after it, past its space.

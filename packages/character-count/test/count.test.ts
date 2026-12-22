@@ -3,10 +3,12 @@ import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { characterCountOf, characterCount } from "../src";
+
+const b = tagged(basicSetup());
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -26,7 +28,7 @@ test("counts characters and words as people read them", () => {
 });
 
 test("a limit stops typing past it but allows shortening", () => {
-  const { view } = (current = setup(union(basicSetup(), characterCount({ maxCharacters: 5 })), "<p>abcd</p>"));
+  const { view } = (current = setup(union(basicSetup(), characterCount({ maxCharacters: 5 })), b.doc(b.p("abcd"))));
   view.dispatch(view.state.tr.insertText("e", 5));
   expect(view.state.doc.textContent).toBe("abcde");
   view.dispatch(view.state.tr.insertText("f", 6));
@@ -41,7 +43,7 @@ test("a limit stops typing past it but allows shortening", () => {
 
 test("a word limit counts words; the lowest limit holds", () => {
   const extension = union(basicSetup(), characterCount({ maxWords: 3 }), characterCount({ maxWords: 2, maxCharacters: 100 }));
-  const { view } = (current = setup(extension, "<p>one</p>"));
+  const { view } = (current = setup(extension, b.doc(b.p("one"))));
   view.dispatch(view.state.tr.insertText(" two", 4));
   view.dispatch(view.state.tr.insertText(" three", 8));
   expect(view.state.doc.textContent).toBe("one two");
@@ -49,7 +51,7 @@ test("a word limit counts words; the lowest limit holds", () => {
 });
 
 test("an edit counts only the block it changed again", () => {
-  const { view } = (current = setup(basicSetup(), `<p>one two</p><ul><li><p>three</p></li></ul><p>four</p>`));
+  const { view } = (current = setup(basicSetup(), b.doc(b.p("one two"), b.ul(b.li(b.p("three"))), b.p("four"))));
   expect(characterCount.countText(view.state.doc)).toEqual({ characters: 16, words: 4 });
   const segment = Intl.Segmenter.prototype.segment;
   const segmented: string[] = [];

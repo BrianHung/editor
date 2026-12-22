@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { codeBlock } from "../src";
 
+const b = tagged(basicSetup());
+
 // `pasteOneLine` reads the slice's text with `textBetween` and no leaf text, so a hard break
 // (Shift+Enter in a paragraph) reads as nothing and its words run together.
 test("a hard break pasted in a caption keeps words apart", () => {
-  const { view, destroy } = setup(basicSetup(), "<pre><code>x</code></pre><p>one<br>two</p>");
+  const { view, destroy } = setup(basicSetup(), b.doc(b.pre("x"), b.p("one", b.br(), "two")));
   codeBlock.setCaption("", 0)(view.state, view.dispatch);
   const figure = view.state.doc.firstChild!;
   const para = view.state.doc.child(1);

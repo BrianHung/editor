@@ -1,12 +1,14 @@
 import { Command, createState, mode, nodeAttr, parseContent, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { collabPeers, setup } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { Decoration, type DecorationSet } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { review, suggestions } from "../src";
 import { diffBlocks, reviewBaseOf } from "#internal";
+
+const docs = tagged(union(basicSetup(), review(), suggestions()));
 
 const extension = union(basicSetup(), review());
 const schema = createState(extension).schema;
@@ -43,7 +45,7 @@ test("diffBlocks matches by id, else by content", () => {
 
 test("the review draws changed blocks and words in place", () => {
   // the review is drawn in place: changed blocks and words marked, removed ones as read-only widgets
-  current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
+  current = setup(extension, docs.doc(docs.p("Hello brave world"), docs.p("Added")));
   current.run(review.show("<p>Hello world</p><p>Removed</p>"));
   const dom = current.view.dom;
   expect(dom.querySelector('[data-review="changed"] [data-review-text="inserted"]')!.textContent).toBe("brave ");
@@ -55,7 +57,7 @@ test("the review draws changed blocks and words in place", () => {
 
 test("rejecting restores in one step; accepting updates base", () => {
   // rejecting puts the old block back in one undoable step; accepting takes the change into the base
-  current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
+  current = setup(extension, docs.doc(docs.p("Hello brave world"), docs.p("Added")));
   const { run, view } = current;
   run(review.show("<p>Hello world</p><p>Removed</p>"));
   const ids = () => review.changesOf(view.state).map((c) => c.id);
@@ -77,7 +79,7 @@ test("rejecting restores in one step; accepting updates base", () => {
 
 test("a reject right after typing is its own undo step", () => {
   // rejecting right after typing is its own undo step: undo takes back the reject and leaves the typing
-  current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
+  current = setup(extension, docs.doc(docs.p("Hello brave world"), docs.p("Added")));
   const { run, view } = current;
   run(review.show("<p>Hello world</p><p>Removed</p>"));
   // Typed in the changed block itself, so prosemirror-history would take the reject into its event.
@@ -97,7 +99,7 @@ test("random typing then reject: undo takes only the reject", () => {
   };
   for (let round = 0; round < 100; round++) {
     current?.destroy();
-    current = setup(extension, "<p>one two three</p><p>four</p><p>five six</p>");
+    current = setup(extension, docs.doc(docs.p("one two three"), docs.p("four"), docs.p("five six")));
     const { run, view } = current;
     run(review.show("<p>one three</p><p>seven</p><p>five six eight</p>"));
     const texts: number[] = [];
@@ -130,7 +132,7 @@ test("review.select and review.goTo survive peer edits", () => {
 
 test("an edit redraws only the change it touched", () => {
   // an edit while a review is open draws again only the change it touched, and the drawing matches one made fresh
-  const { view } = (current = setup(extension, "<p>One fish</p><p>Two fish</p><p>Red fish</p><p>Blue fish</p>"));
+  const { view } = (current = setup(extension, docs.doc(docs.p("One fish"), docs.p("Two fish"), docs.p("Red fish"), docs.p("Blue fish"))));
   view.dispatch(view.state.tr.insertText("!", 9));
   review.show("<p>One fish</p><p>Two</p><p>Red fish</p><p>Blue fish</p><h2>Gone</h2>")(view.state, view.dispatch);
   const drawn = () =>
@@ -151,7 +153,7 @@ test("an edit redraws only the change it touched", () => {
 
 test("suggestions and review changes form one list", () => {
   // one model: suggestions and a review's changes are listed, stepped through and accepted together
-  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), "<p>One</p><p>Two!</p>");
+  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), docs.doc(docs.p("One"), docs.p("Two!")));
   const { run, view } = current;
   run(review.show("<p>One</p><p>Two</p>"));
   run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("?", 4)), true)));
@@ -184,7 +186,7 @@ const rebuilt = (node: Node) => node.type.schema.nodeFromJSON(node.toJSON());
 test("an edit re-diffs only the blocks it wrote", () => {
   // an edit diffs again only the blocks it wrote, and the changes are those a fresh diff finds
   const base = "<p>one</p><p>two</p><p>three</p><p>four</p><p>five</p><p>six</p>";
-  const { view, run } = (current = setup(extension, "<p>one</p><p>two!</p><p>three</p><p>four</p><p>five?</p><p>six</p>"));
+  const { view, run } = (current = setup(extension, docs.doc(docs.p("one"), docs.p("two!"), docs.p("three"), docs.p("four"), docs.p("five?"), docs.p("six"))));
   run(review.show(base));
   const check = () => expect(reviewed(view.state)).toEqual(fresh(view.state));
   check();
@@ -211,7 +213,7 @@ test("an edit re-diffs only the blocks it wrote", () => {
 test("edits beside removed blocks match a fresh diff", () => {
   // edits beside removed and added blocks: the base's lead past them and the widening to a removed neighbour match a fresh diff
   const base = "<p>a</p><p>a long block, removed</p><p>b</p><p>c</p><p>d</p><p>another removed one</p><p>e</p>";
-  const { view } = (current = setup(extension, "<p>a</p><p>b</p><p>new</p><p>c</p><p>d</p><p>e</p>"));
+  const { view } = (current = setup(extension, docs.doc(docs.p("a"), docs.p("b"), docs.p("new"), docs.p("c"), docs.p("d"), docs.p("e"))));
   current.run(review.show(base));
   const at = (state: EditorState, index: number) => {
     let pos = 0;
@@ -235,7 +237,7 @@ test("edits beside removed blocks match a fresh diff", () => {
 test("whole-document replacement keeps the review", () => {
   // a binding that replaces the whole document (y-prosemirror) keeps the review: only what changed is diffed, and the rest maps
   const base = "<p>one</p><p>two</p><p>three</p>";
-  const { view, run } = (current = setup(extension, "<p>one!</p><p>two</p><p>three</p>"));
+  const { view, run } = (current = setup(extension, docs.doc(docs.p("one!"), docs.p("two"), docs.p("three"))));
   run(review.show(base));
   const decorations = () => (view.someProp("decorations", (f) => f.call(view, view.state)) as DecorationSet | undefined)?.find() ?? [];
   const before = decorations().map((d) => d.from);
@@ -277,7 +279,7 @@ test("typing in a long review diffs only typed blocks", () => {
 
 test("a new base and a chosen change apply in order", () => {
   // every effect in a transaction is read, in order: a new base, then a change chosen in it
-  const { view } = (current = setup(extension, "<p>One!</p><p>Two!</p>"));
+  const { view } = (current = setup(extension, docs.doc(docs.p("One!"), docs.p("Two!"))));
   const ids = () => review.changesOf(view.state).map((c) => c.id);
   Command.sequence(review.show("<p>One</p><p>Two</p>"), review.goTo(-1))(view.state, view.dispatch);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
@@ -285,8 +287,8 @@ test("a new base and a chosen change apply in order", () => {
 });
 
 test("two editors from one extension each keep their own review", () => {
-  const a = setup(extension, "<p>One</p><p>Two</p>");
-  const b = setup(extension, "<p>One</p><p>Two</p>");
+  const a = setup(extension, docs.doc(docs.p("One"), docs.p("Two")));
+  const b = setup(extension, docs.doc(docs.p("One"), docs.p("Two")));
   review.show("<p>One</p>")(a.view.state, a.view.dispatch);
   expect(review.changesOf(a.view.state).length).toBe(1);
   expect(review.changesOf(b.view.state)).toEqual([]);
@@ -298,7 +300,7 @@ test("two editors from one extension each keep their own review", () => {
 
 test("removed-block widgets show their own block", () => {
   // after accepting a removed block, each removed block's widget shows its own block, not the one its index named before
-  const { view, run } = (current = setup(extension, "<p>Keep</p>"));
+  const { view, run } = (current = setup(extension, docs.doc(docs.p("Keep"))));
   run(review.show("<p>Keep</p><p>AAA</p><p>BBB</p><p>CCC</p>"));
   const removed = () => Array.from(view.dom.querySelectorAll('[data-review="deleted"]'), (el) => `${el.getAttribute("data-review-id")} ${el.textContent}`);
   expect(removed()).toEqual(["deleted:1 AAA", "deleted:2 BBB", "deleted:3 CCC"]);
@@ -308,7 +310,7 @@ test("removed-block widgets show their own block", () => {
 
 test("reject all's dry run matches its run", () => {
   // rejecting every change answers a dry run as it runs, when rejecting the suggestions leaves the review nothing to reject
-  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), "<p>Keep it</p>");
+  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), docs.doc(docs.p("Keep it")));
   const { run, view } = current;
   run(review.show("<p>Keep it</p>"));
   run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("X", 8)), true)));
@@ -321,7 +323,7 @@ test("reject all's dry run matches its run", () => {
 
 test("Previous steps past a suggestion into reviewed blocks", () => {
   // Previous steps past a suggestion where a reviewed block starts, through every change
-  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), "<p>One</p><p>Two!</p><p>Three!</p>");
+  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), docs.doc(docs.p("One"), docs.p("Two!"), docs.p("Three!")));
   const { run, view } = current;
   run(review.show("<p>One</p><p>Two</p><p>Three</p>"));
   run(suggestions.propose((s, d) => (d?.(s.tr.insertText("X", 6)), true)));
@@ -334,7 +336,7 @@ test("Previous steps past a suggestion into reviewed blocks", () => {
 });
 
 test("rejecting all when every block is new restores base", () => {
-  current = setup(extension, "<p>new words</p>");
+  current = setup(extension, docs.doc(docs.p("new words")));
   current.run(review.show("<p>old text</p>"));
   current.run(review.rejectAll);
   expect(current.doc()).toBe('doc(paragraph("old text"))');
@@ -343,7 +345,7 @@ test("rejecting all when every block is new restores base", () => {
 });
 
 test("accepting a reviewed block undoes and redoes", () => {
-  current = setup(extension, "<p>Hello brave world</p><p>Other words</p>");
+  current = setup(extension, docs.doc(docs.p("Hello brave world"), docs.p("Other words")));
   const { run, view } = current;
   run(review.show("<p>Hello world</p><p>Other words</p>"));
   view.dispatch(view.state.tr.insertText(" too", 31));
@@ -365,7 +367,7 @@ test("accepting a reviewed block undoes and redoes", () => {
 
 test("accepting the base's only removed block stays valid", () => {
   // accepting a removed block that is the base's only block leaves the base an empty paragraph, not an invalid document, and undo puts it back
-  current = setup(union(extension, mode({ mode: "edit" })), "<p>Brand new text</p>");
+  current = setup(union(extension, mode({ mode: "edit" })), docs.doc(docs.p("Brand new text")));
   const { run } = current;
   run(review.show("<p>Old words</p>"));
   expect(review.changesOf(current.view.state).map((c) => c.id)).toEqual(["deleted:0", "inserted:0"]);

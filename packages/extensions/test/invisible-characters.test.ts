@@ -1,5 +1,5 @@
 import { htmlOf, union } from "@editor-components/core";
-import { setup } from "@editor-components/test-utils";
+import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -12,7 +12,8 @@ afterEach(() => {
   current?.destroy();
   vi.useRealTimers();
 });
-const page = (content: string, options?: InvisibleCharactersOptions) => (current = setup(union(basicSetup(), invisibleCharacters(options)), content));
+const { doc: d, p, h1, pre, ul, li } = tagged(union(basicSetup(), invisibleCharacters()));
+const page = (content: string | Tagged, options?: InvisibleCharactersOptions) => (current = setup(union(basicSetup(), invisibleCharacters(options)), content));
 
 /** The indexes of the paragraphs whose ¶ is drawn. */
 const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));
@@ -22,7 +23,7 @@ const kinds = (view: EditorView) => [...view.dom.querySelectorAll<HTMLElement>('
 
 describe("invisible characters", () => {
   test("spaces, line breaks and paragraphs get marks", () => {
-    const { view, run, select } = page("<p>a b c</p><p></p>");
+    const { view, run, select } = page(d(p("a b c"), p()));
     expect(kinds(view)).toEqual(["space", "space", "paragraph", "paragraph"]);
     select(4);
     run(insertHardBreak);
@@ -32,12 +33,12 @@ describe("invisible characters", () => {
   });
 
   test("each block's ¶ is at its end, in headings and code too", () => {
-    const { view } = page("<h1>T</h1><pre><code>x y</code></pre><ul><li><p>i</p></li></ul>");
+    const { view } = page(d(h1("T"), pre("x y"), ul(li(p("i")))));
     expect(kinds(view)).toEqual(["paragraph", "space", "paragraph", "paragraph"]);
   });
 
   test("edits redraw the blocks they touch and map the rest", () => {
-    const { view, type, press, select } = page("<p>one</p><p>two three</p>");
+    const { view, type, press, select } = page(d(p("one"), p("two three")));
     const second = view.dom.querySelectorAll('[data-kind="paragraph"]')[1];
     select(4);
     type(" more words");
@@ -51,7 +52,7 @@ describe("invisible characters", () => {
   });
 
   test("the decorations after a run of edits match a fresh draw", () => {
-    const { view, type, press, select } = page("<p>a b</p><p>c</p>");
+    const { view, type, press, select } = page(d(p("a b"), p("c")));
     select(2);
     type(" x y");
     press("Enter");
@@ -64,7 +65,7 @@ describe("invisible characters", () => {
   });
 
   test("a command toggles them; the option sets the start", () => {
-    const { view, run } = page("<p>a b</p>", { visible: false });
+    const { view, run } = page(d(p("a b")), { visible: false });
     expect(invisibleCharacters.isVisible(view.state)).toBe(false);
     expect(kinds(view)).toEqual([]);
     run(invisibleCharacters.toggle);
@@ -76,7 +77,7 @@ describe("invisible characters", () => {
 
   test("a whole-document peer rewrite redraws one block", () => {
     // another peer's edit that rewrites the whole document, as y-prosemirror's do, redraws only the block it changed
-    const { view } = page("<p>a b</p><p>c d</p>");
+    const { view } = page(d(p("a b"), p("c d")));
     const [first] = view.dom.querySelectorAll('[data-kind="paragraph"]');
     const { doc, schema } = view.state;
     const second = doc.child(1);
@@ -88,7 +89,7 @@ describe("invisible characters", () => {
   });
 
   test("a change of marks only maps them", () => {
-    const { view } = page("<p>a b c</p>");
+    const { view } = page(d(p("a b c")));
     const end = view.dom.querySelector('[data-kind="paragraph"]');
     const { strong } = view.state.schema.marks;
     if (!strong) throw new Error("The basic extension has no strong mark");
@@ -144,7 +145,7 @@ describe("invisible characters", () => {
   });
 
   test("the commands don't apply without the extension", () => {
-    const { view } = (current = setup(basicSetup(), "<p>a</p>"));
+    const { view } = (current = setup(basicSetup(), d(p("a"))));
     expect(invisibleCharacters.toggle(view.state)).toBe(false);
     expect(invisibleCharacters.isVisible(view.state)).toBe(false);
   });

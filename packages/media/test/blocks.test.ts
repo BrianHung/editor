@@ -1,13 +1,15 @@
 import { deleteBackward, enter, htmlOf, keymap, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged, type Tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { file, image, video, mediaBlock } from "../src";
 
+const docs = tagged(union(basicSetup(), image(), video(), file()));
+
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(union(basicSetup(), image(), video(), file()), content));
+const page = (content?: string | Tagged) => (current = setup(union(basicSetup(), image(), video(), file()), content));
 afterEach(() => current?.destroy());
 
 test("media round-trip HTML and drop unsafe sources", () => {
@@ -50,7 +52,7 @@ test("media round-trip HTML and drop unsafe sources", () => {
 });
 
 test("a nameless file reads back nameless", () => {
-  const { view } = page("<p></p>");
+  const { view } = page(docs.doc(docs.p()));
   const { schema } = view.state;
   const file = schema.node("file", { src: "https://cdn.example/dl", name: "" });
   const { view: back } = page(htmlOf(schema.node("doc", null, [file])));
@@ -59,7 +61,7 @@ test("a nameless file reads back nameless", () => {
 
 test("an image address on an empty line becomes the image", () => {
   // an image's address pasted on an empty line becomes the image; elsewhere, and in a code block, it stays text
-  const { view, doc, select } = page("<p></p><pre><code></code></pre>");
+  const { view, doc, select } = page(docs.doc(docs.p(), docs.pre()));
   const paste = (text: string) =>
     view.someProp("handlePaste", (f) =>
       f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty),
@@ -74,7 +76,7 @@ test("an image address on an empty line becomes the image", () => {
 
 test("media block keys for caption and new lines", () => {
   // a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below
-  const { view, doc, run, press, type, select } = page("<p></p>");
+  const { view, doc, run, press, type, select } = page(docs.doc(docs.p()));
   select(1);
   run(mediaBlock.insert("image"));
   expect(doc()).toBe("doc(image, paragraph)");

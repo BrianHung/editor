@@ -1,9 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
 import { mode, undo, union } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { suggestions } from "../src";
+
+const b = tagged(union(basicSetup(), suggestions()));
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -22,7 +24,7 @@ function paste(view: ReturnType<typeof setup>["view"], html: string) {
 // text is in the DOM and never in the state.
 test("suggest mode never refuses composition transactions", () => {
   // the suggest mode never refuses a transaction ProseMirror dispatches during composition
-  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), "<p>hello world</p><p>next</p>");
+  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), b.doc(b.p("hello world"), b.p("next")));
   const { view, select } = current;
   select(6);
   paste(view, "<p>one</p><p>two</p>");
@@ -35,7 +37,7 @@ test("suggest mode never refuses composition transactions", () => {
 });
 
 test("IME text is recorded as a suggestion on composition end", async () => {
-  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), "<p>hello</p>");
+  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), b.doc(b.p("hello")));
   const { view } = current;
   view.dispatch(view.state.tr.insertText("你", 6).setMeta("composition", 1));
   expect(view.state.doc.textContent).toBe("hello你");
@@ -48,7 +50,7 @@ test("IME text is recorded as a suggestion on composition end", async () => {
 // composition is an undo step of its own, so its record maps back over the peer's edit exactly.
 test("undoing a composition is its own step", async () => {
   // an undo of a composition takes back only what was composed, in a step apart from the typing before it
-  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" }), history()), "<p>hello</p>");
+  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" }), history()), b.doc(b.p("hello")));
   const { view } = current;
   view.dispatch(view.state.tr.insertText("!", 6));
   view.dispatch(view.state.tr.insertText("你", 7).setMeta("composition", 1));

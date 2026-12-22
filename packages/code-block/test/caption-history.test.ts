@@ -1,17 +1,19 @@
 import { type Command, redo, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
+import { collabPeers, type Peer, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { codeBlock } from "../src";
 
+const b = tagged(basicSetup());
+
 const extension = basicSetup();
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(extension, content));
+const page = (content?: string | Tagged) => (current = setup(extension, content));
 afterEach(() => current?.destroy());
 
 test("adding and removing a caption undo and redo", () => {
-  const { doc, run } = page("<pre><code>abc</code></pre>");
+  const { doc, run } = page(b.doc(b.pre("abc")));
   expect(run(codeBlock.setCaption("cap", 0))).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("abc"), code_caption("cap")))');
   expect(run(undo)).toBe(true);
@@ -102,7 +104,7 @@ test("random caption edits all undone restore the document", () => {
     return seed % n;
   };
   for (let round = 0; round < 40; round++) {
-    const { view, run, destroy } = setup(extension, "<p>x</p><pre><code>abc</code></pre><p>y</p>");
+    const { view, run, destroy } = setup(extension, b.doc(b.p("x"), b.pre("abc"), b.p("y")));
     const start = view.state.doc;
     const codeAt = () => {
       let at = -1;

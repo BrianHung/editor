@@ -1,13 +1,15 @@
 import { mode, requestMeasure, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { suggestions } from "@editor-components/review";
-import { collabPeers, setup } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged, type Tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { find, findOf } from "../src";
 
+const b = tagged(union(basicSetup(), find()));
+
 let current: ReturnType<typeof setup> | undefined;
-const editor = (content: string) => (current = setup(union(basicSetup(), find()), content));
+const editor = (content: string | Tagged) => (current = setup(union(basicSetup(), find()), content));
 afterEach(() => current?.destroy());
 
 /** The text of each match, and of the current one. */
@@ -18,7 +20,7 @@ const found = (state: Parameters<typeof findOf>[0]) => {
 };
 
 test("matches are marked; next and previous wrap", () => {
-  const { view, run, press } = editor("<p>one cat, two Cats</p><p>a catalog</p>");
+  const { view, run, press } = editor(b.doc(b.p("one cat, two Cats"), b.p("a catalog")));
   expect(press("Mod-f")).toBe(true);
   run(find.setQuery("cat"));
   expect(found(view.state)).toEqual({ all: ["cat", "Cat", "cat"], current: "cat" });
@@ -39,7 +41,7 @@ test("matches are marked; next and previous wrap", () => {
 });
 
 test("case, whole word and regular expression options", () => {
-  const { view, run } = editor("<p>Cat cat catalog c4t</p>");
+  const { view, run } = editor(b.doc(b.p("Cat cat catalog c4t")));
   run(find.openWith("cat"));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat"]);
   run(find.setQuery("cat", { caseSensitive: true }));
@@ -53,7 +55,7 @@ test("case, whole word and regular expression options", () => {
 });
 
 test("replace all is one undoable change with groups", () => {
-  const { view, run, doc } = editor("<p>2024-01-05 and 2025-12-31</p>");
+  const { view, run, doc } = editor(b.doc(b.p("2024-01-05 and 2025-12-31")));
   run(find.open);
   run(find.setQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
   expect(findOf(view.state).matches).toHaveLength(2);
@@ -68,7 +70,7 @@ test("replace all is one undoable change with groups", () => {
 });
 
 test("matches follow edits, and replacing selects the next", () => {
-  const { view, run, select } = editor("<p>red fish</p><p>blue fish</p><p>old fish</p>");
+  const { view, run, select } = editor(b.doc(b.p("red fish"), b.p("blue fish"), b.p("old fish")));
   run(find.openWith("fish"));
   run(find.next);
   expect(findOf(view.state).current).toBe(1);
@@ -108,7 +110,7 @@ test("peer edits move matches and keep the current one", () => {
 
 test("a match scrolls clear of the scroller's padding", () => {
   // a match selected while the text lacks focus is scrolled clear of its scroller's scroll padding
-  const { view, run } = editor("<p>one cat</p>");
+  const { view, run } = editor(b.doc(b.p("one cat")));
   const scroller = view.dom.parentElement as HTMLElement;
   const scrolled: Element[] = [];
   const before = Element.prototype.scrollIntoView;

@@ -1,11 +1,13 @@
 import { createState, type EditorMode, mode, modeOf, setMode, union } from "@editor-components/core";
-import { collabPeers, setup } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged, type Tagged } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { checklist } from "../src/checklist";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { basicSetup } from "@editor-components/basic";
+
+const b = tagged(basicSetup());
 
 /** `state` in `mode`, as the `setMode` command leaves it. */
 function inMode(state: EditorState, mode: EditorMode): EditorState {
@@ -21,7 +23,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (editorMode: EditorMode, content: string) => (current = setup(union(basicSetup(), mode({ mode: editorMode })), content));
+const page = (editorMode: EditorMode, content: string | Tagged) => (current = setup(union(basicSetup(), mode({ mode: editorMode })), content));
 
 describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
@@ -105,7 +107,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
   test("allowDocChange lets the app's own change through", () => {
     // a change marked allowDocChange gets through: the app's own, such as loading a newer version
-    const { view, doc } = page(editorMode, "<p>Old</p>");
+    const { view, doc } = page(editorMode, b.doc(b.p("Old")));
     view.dispatch(mode.allowDocChange(view.state.tr.insertText("New ", 1)));
     expect(doc()).toBe('doc(paragraph("New Old"))');
   });
@@ -124,7 +126,7 @@ describe("the mode", () => {
   });
 
   test("in edit, the text is editable and not read-only", () => {
-    const { view, doc, type, select } = page("edit", "<p>Hi</p>");
+    const { view, doc, type, select } = page("edit", b.doc(b.p("Hi")));
     select(3);
     type("!");
     expect(doc()).toBe('doc(paragraph("Hi!"))');
@@ -137,7 +139,7 @@ describe("the mode", () => {
   });
 
   test("suggest without a recorder changes nothing", () => {
-    const { doc, type, select } = page("suggest", "<p>Hi</p>");
+    const { doc, type, select } = page("suggest", b.doc(b.p("Hi")));
     select(3);
     type("!");
     expect(doc()).toBe('doc(paragraph("Hi"))');

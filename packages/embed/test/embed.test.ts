@@ -10,7 +10,9 @@ import { image, video, mediaBlock } from "@editor-components/media";
 import { type BookmarkMetadata, embed, type EmbedOptions, type EmbedProvider, embedProvider } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
 
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged, type Tagged } from "@editor-components/test-utils";
+
+const b = tagged(union(basicSetup(), video(), embed()));
 
 /** An app's own provider, as the package has none: `https://video.example/v/<id>` plays from `https://player.example/<id>`. */
 const player: EmbedProvider = {
@@ -26,7 +28,7 @@ const player: EmbedProvider = {
 const VIDEO = "https://video.example/v/abc";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, options?: EmbedOptions) => (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
+const page = (content?: string | Tagged, options?: EmbedOptions) => (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
 afterEach(() => current?.destroy());
 
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */
@@ -48,7 +50,7 @@ const savedHTML = (state: EditorState) =>
 
 test("with no providers, links become bookmarks or links", () => {
   // with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link
-  const { view, doc, run } = (current = setup(union(basicSetup(), embed()), "<p></p>"));
+  const { view, doc, run } = (current = setup(union(basicSetup(), embed()), b.doc(b.p())));
   expect(resolveEmbed(VIDEO, [])).toBeNull();
   expect(run(embed.insert(VIDEO))).toBe(false);
   pasteText(view, VIDEO);
@@ -63,7 +65,7 @@ test("with no providers, links become bookmarks or links", () => {
 
 test("an app's provider embeds links that round-trip HTML", () => {
   // an app's provider embeds its links, and its frame round-trips through HTML, from the link
-  const { view, run } = page("<p></p>");
+  const { view, run } = page(b.doc(b.p()));
   expect(run(embed.insert(VIDEO))).toBe(true);
   const html = savedHTML(view.state);
   expect(html).toContain('data-provider="player"');
@@ -119,11 +121,11 @@ test("unsafe frames are refused; sandbox and allow are cut", () => {
 
 test("the generic provider is opt-in and never offered", () => {
   // the generic provider stays opt-in, after the app's, and the paste menu never offers it
-  expect(page("<p></p>").run(embed.insert("https://example.com/page"))).toBe(false);
-  const { view, run } = page("<p></p>", { generic: true });
+  expect(page(b.doc(b.p())).run(embed.insert("https://example.com/page"))).toBe(false);
+  const { view, run } = page(b.doc(b.p()), { generic: true });
   expect(run(embed.insert("https://example.com/page"))).toBe(true);
   expect(savedHTML(view.state)).toContain('data-provider="iframe"');
-  const choices = page("<p></p>", { generic: true });
+  const choices = page(b.doc(b.p()), { generic: true });
   pasteText(choices.view, "https://example.com/page");
   expect(link.pasteChoicesOf(choices.view.state)).toEqual(["bookmark", "link"]);
   // The app's provider still takes its links first.
@@ -163,7 +165,7 @@ test("an embed stores only its link and box", () => {
 
 test("a link on an empty line offers bookmark and embed", () => {
   // a link pasted on an empty line stays a link and the paste menu offers a bookmark and an embed; undo gives the link back
-  const { view, doc, press } = page("<p></p>");
+  const { view, doc, press } = page(b.doc(b.p()));
   pasteText(view, "https://video.example/v/abc");
   expect(doc()).toBe('doc(paragraph(link("https://video.example/v/abc")))');
   expect(link.pastedOf(view.state)?.url).toBe("https://video.example/v/abc");
@@ -177,12 +179,12 @@ test("a link on an empty line offers bookmark and embed", () => {
 
 test("unembeddable links offer a bookmark, or nothing inline", () => {
   // a link no provider takes is offered as a bookmark, and one pasted in a line of text as neither
-  const { view, doc } = page("<p></p>");
+  const { view, doc } = page(b.doc(b.p()));
   pasteText(view, "https://example.com/page");
   expect(link.pasteChoicesOf(view.state)).toEqual(["bookmark", "link"]);
   link.pasteAs("bookmark")(view.state, view.dispatch);
   expect(doc()).toMatch(/^doc\(bookmark/);
-  const text = page("<p>See</p>");
+  const text = page(b.doc(b.p("See")));
   text.select(4);
   pasteText(text.view, "https://video.example/v/abc");
   expect(text.doc()).toBe('doc(paragraph("See", link("https://video.example/v/abc")))');
@@ -191,17 +193,17 @@ test("unembeddable links offer a bookmark, or nothing inline", () => {
 });
 
 test("paste: embed embeds supported links at once", () => {
-  const { view, doc } = page("<p></p>", { paste: "embed" });
+  const { view, doc } = page(b.doc(b.p()), { paste: "embed" });
   pasteText(view, "https://video.example/v/abc");
   expect(doc()).toMatch(/^doc\(embed/);
-  const next = page("<p></p>", { paste: "embed" });
+  const next = page(b.doc(b.p()), { paste: "embed" });
   pasteText(next.view, "https://example.com/page");
   expect(next.doc()).not.toContain("embed");
 });
 
 test("video pickers and embeds swap by link kind", () => {
   // a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video
-  const { view, doc, run, select, press, type } = (current = setup(union(basicSetup(), video(), embed({ providers: [player] })), "<p></p>"));
+  const { view, doc, run, select, press, type } = (current = setup(union(basicSetup(), video(), embed({ providers: [player] })), b.doc(b.p())));
   select(1);
   run(mediaBlock.insert("video"));
   press("Mod-Alt-m");
@@ -224,7 +226,7 @@ test("a bookmark is pending only during fetchBookmark", async () => {
   // a bookmark is pending only while fetchBookmark looks it up; one it found nothing for gets an empty title, and one never asked about shows its link
   const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
   const asked: string[] = [];
-  const { view } = page("<p></p>", {
+  const { view } = page(b.doc(b.p()), {
     fetchBookmark: (url) => {
       asked.push(url);
       return new Promise((resolve) => answers.push(resolve));
@@ -251,7 +253,7 @@ test("a bookmark is pending only during fetchBookmark", async () => {
 test("relative bookmark pictures resolve; unsafe ones drop", async () => {
   // a looked-up picture given as a path is resolved against the bookmark's page, as its Markdown reads one; an unsafe one is dropped
   let answer!: (meta: BookmarkMetadata | null) => void;
-  const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
+  const { view } = page(b.doc(b.p()), { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
   embed.insertBookmark("https://example.com/post/1")(view.state, view.dispatch);
   answer({ title: "Post", image: "/og.png", icon: "javascript:alert(1)" });
   await Promise.resolve();
@@ -265,7 +267,7 @@ test("a later bookmark of a known link gets its card", async () => {
   const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
   const failures: (() => void)[] = [];
   let fail = false;
-  const { view } = page("<p></p>", {
+  const { view } = page(b.doc(b.p()), {
     fetchBookmark: () => new Promise((resolve, reject) => (fail ? failures.push(() => reject(new Error("offline"))) : answers.push(resolve))),
   });
   const settle = async () => {
@@ -304,7 +306,7 @@ test("a later bookmark of a known link gets its card", async () => {
 test("a found title fills the card outside undo history", async () => {
   // a lookup that finds a title fills in the card, outside the undo history, and is no longer pending
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
-  const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
+  const { view } = page(b.doc(b.p()), { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
   const url = "https://example.com/";
   embed.insertBookmark(url)(view.state, view.dispatch);
   expect(isBookmarkPending(view.state, url)).toBe(true);

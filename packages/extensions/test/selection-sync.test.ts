@@ -1,8 +1,10 @@
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { basicSetup } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
+const extension = basicSetup();
+const { doc: page, p } = tagged(extension);
 // jsdom's ranges have no rects; scrolling the cursor into view after a key asks for them.
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => new DOMRect();
@@ -20,10 +22,9 @@ const key = (target: HTMLElement, key: string) => target.dispatchEvent(new Keybo
 
 test("a key right after a click acts at the clicked spot", () => {
   // a key pressed the moment after a click acts where the click put the cursor, as prosemirror-view flushes it on keydown
-  current = setup(basicSetup(), "<p>one</p><p>two</p>");
-  const { view, select, doc } = current;
+  current = setup(extension, page(p("one<a>"), p("two")));
+  const { view, doc } = current;
   view.focus();
-  select(4); // the end of "one"
   const two = view.dom.querySelectorAll("p")[1]?.firstChild;
   if (!two) throw new Error("no text");
   click(two, 1); // after "t"
@@ -32,10 +33,9 @@ test("a key right after a click acts at the clicked spot", () => {
 });
 
 test("beforeinput right after a click acts there too", () => {
-  current = setup(basicSetup(), "<p>one</p><p>two</p>");
-  const { view, select } = current;
+  current = setup(extension, page(p("one<a>"), p("two")));
+  const { view } = current;
   view.focus();
-  select(4);
   const two = view.dom.querySelectorAll("p")[1]?.firstChild;
   if (!two) throw new Error("no text");
   click(two, 1);

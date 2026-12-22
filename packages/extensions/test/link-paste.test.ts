@@ -1,7 +1,7 @@
 import { Effect, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
-import { setup } from "@editor-components/test-utils";
+import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
@@ -9,6 +9,8 @@ import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 import { link, type PasteLinkChoice } from "../src/link";
 import { basicSetup } from "@editor-components/basic";
+
+const b = tagged<"code">(basicSetup());
 
 /** A choice that writes the link's address out in capitals, where its line is only the link. */
 const shout: PasteLinkChoice = {
@@ -21,7 +23,7 @@ const shout: PasteLinkChoice = {
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p>See</p>", choices = [shout]) =>
+const page = (content: Tagged = b.doc(b.p("See")), choices = [shout]) =>
   (current = setup(union(basicSetup(), ...choices.map((choice) => link.pasteChoice.of(choice))), content));
 
 /** Paste plain text as the browser hands it over; jsdom has no ClipboardEvent. Falls back to inserting it, as ProseMirror would. */
@@ -80,7 +82,7 @@ describe("a pasted link", () => {
 
   test("not in code, mixed text, or without a choice", () => {
     // not in code, not for text with more than a link in it, and not without a choice to offer
-    const code = page("<p><code>ab</code></p>");
+    const code = page(b.doc(b.p(b.code("ab"))));
     code.select(2);
     paste(code.view, URL);
     expect(link.pastedOf(code.view.state)).toBeNull();
@@ -90,7 +92,7 @@ describe("a pasted link", () => {
     expect(link.pastedOf(text.view.state)).toBeNull();
     paste(text.view, "javascript:alert(1)");
     expect(link.pastedOf(text.view.state)).toBeNull();
-    const none = page("<p>See</p>", []);
+    const none = page(b.doc(b.p("See")), []);
     none.select(4);
     paste(none.view, URL);
     expect(none.doc()).toBe(`doc(paragraph("See${URL}"))`);
@@ -118,7 +120,7 @@ describe("web addresses in pasted text", () => {
 
   test("become links without trailing punctuation, not in code", () => {
     // are links, as typed ones become with autolink: not their trailing punctuation, nor in code
-    const { view, doc, select } = (current = setup(basicSetup(), "<p>a</p><pre><code>b</code></pre>"));
+    const { view, doc, select } = (current = setup(basicSetup(), b.doc(b.p("a"), b.pre("b"))));
     select(2);
     pasteEvent(view, " see https://example.com/a. or www.prosemirror.net");
     expect(doc()).toContain('paragraph("a see ", link("https://example.com/a"), ". or ", link("www.prosemirror.net"))');
@@ -130,7 +132,7 @@ describe("web addresses in pasted text", () => {
   });
 
   test("are links inside quotes and lists too", () => {
-    const { view } = (current = setup(basicSetup(), "<p></p>"));
+    const { view } = (current = setup(basicSetup(), b.doc(b.p())));
     const html = "<blockquote><p>see https://a.com/</p></blockquote><ul><li><p>go www.b.org</p></li></ul><p>top https://c.com</p>";
     const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
       clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
@@ -145,7 +147,7 @@ describe("web addresses in pasted text", () => {
   });
 
   test("stay text without autolink", () => {
-    const { view, doc: outline, select } = (current = setup(union(doc(), paragraph(), link({ autolink: false })), "<p>a</p>"));
+    const { view, doc: outline, select } = (current = setup(union(doc(), paragraph(), link({ autolink: false })), b.doc(b.p("a"))));
     select(2);
     pasteEvent(view, " https://example.com/a");
     expect(outline()).toBe('doc(paragraph("a https://example.com/a"))');

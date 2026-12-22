@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
 // TRAILING_PUNCTUATION strips every `)` at the end, so a URL whose own parentheses close it (most of
@@ -14,16 +14,18 @@ const hrefs = (ed: ReturnType<typeof setup>) => {
 };
 
 test("a typed URL that ends in its own `)` is linked whole", () => {
-  const ed = setup(basicSetup(), "<p></p>");
-  ed.select(1);
+  const extension = basicSetup();
+  const { doc, p } = tagged(extension);
+  const ed = setup(extension, doc(p("<a>")));
   ed.type("see https://en.wikipedia.org/wiki/Rust_(programming_language) ");
   expect(hrefs(ed)).toEqual(["https://en.wikipedia.org/wiki/Rust_(programming_language)"]);
   ed.destroy();
 });
 
 test("a typed URL in parentheses still leaves the closing one out", () => {
-  const ed = setup(basicSetup(), "<p></p>");
-  ed.select(1);
+  const extension = basicSetup();
+  const { doc, p } = tagged(extension);
+  const ed = setup(extension, doc(p("<a>")));
   ed.type("(see https://a.com/x) ");
   expect(hrefs(ed)).toEqual(["https://a.com/x"]);
   ed.destroy();

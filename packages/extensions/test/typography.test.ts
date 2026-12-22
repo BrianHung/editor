@@ -1,11 +1,13 @@
 import { union } from "@editor-components/core";
-import { setup } from "@editor-components/test-utils";
+import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { doc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break/commands";
 import { paragraph } from "../src/paragraph";
 import { type TypographyOptions, type TypographyRule, typography } from "../src/typography";
 import { basicSetup } from "@editor-components/basic";
+
+const b = tagged<"code">(basicSetup());
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -17,7 +19,7 @@ const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...typ
 /** The default groups but `less`. */
 const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: typography.defaultRules.filter((rule) => !less.includes(rule)) });
 
-const page = (options?: TypographyOptions, content = "<p></p>") => (current = setup(union(basicSetup(), typography(options)), content));
+const page = (options?: TypographyOptions, content: Tagged = b.doc(b.p())) => (current = setup(union(basicSetup(), typography(options)), content));
 const typed = (text: string, options?: TypographyOptions) => {
   const { type, view } = page(options);
   type(text);
@@ -168,7 +170,7 @@ describe("typography", () => {
   });
 
   test("Backspace takes one back without the history extension", () => {
-    const { type, press, view } = (current = setup(union(doc(), paragraph(), typography()), "<p></p>"));
+    const { type, press, view } = (current = setup(union(doc(), paragraph(), typography()), b.doc(b.p())));
     type("(c)");
     expect(view.state.doc.textContent).toBe("©");
     press("Backspace");
@@ -178,7 +180,7 @@ describe("typography", () => {
   test("Backspace takes back a Markdown shortcut too", () => {
     // Backspace takes back a Markdown shortcut too, as it does with or without typography
     for (const extension of [basicSetup(), union(basicSetup(), typography())]) {
-      const { type, press, doc } = (current = setup(extension, "<p></p>"));
+      const { type, press, doc } = (current = setup(extension, b.doc(b.p())));
       type("## ");
       expect(doc()).toBe("doc(heading)");
       press("Backspace");
@@ -189,11 +191,11 @@ describe("typography", () => {
   });
 
   test("never in inline code or a code block", () => {
-    const { type, select, doc } = page(undefined, "<p><code>ab</code></p>");
+    const { type, select, doc } = page(undefined, b.doc(b.p(b.code("ab"))));
     select(2);
     type(`"x"...(c)`);
     expect(doc()).toBe(`doc(paragraph(code("a\\"x\\"...(c)b")))`);
-    const extras = page(also("guillemets", "multiplication", "superscripts"), "<p><code>ab</code></p>");
+    const extras = page(also("guillemets", "multiplication", "superscripts"), b.doc(b.p(b.code("ab"))));
     extras.select(2);
     extras.type("<<2x3^2");
     expect(extras.doc()).toBe(`doc(paragraph(code("a<<2x3^2b")))`);

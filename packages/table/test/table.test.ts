@@ -1,3 +1,4 @@
+import { type Tagged, tagged } from "@editor-components/test-utils";
 import { createState, type Extension, nodeAttr, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { history } from "@editor-components/extensions/history";
@@ -7,13 +8,15 @@ import { afterEach, expect, test, vi } from "vitest";
 import { TableMap } from "prosemirror-tables";
 import { type TableLine, table } from "../src";
 
+const b = tagged(basicSetup());
+
 let view: EditorView | undefined;
 afterEach(() => {
   view?.destroy();
   vi.useRealTimers();
 });
 
-function setup(extension: Extension, content?: string) {
+function setup(extension: Extension, content?: string | Tagged) {
   view = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
   const v = view;
   const press = (combo: string) => {
@@ -35,7 +38,7 @@ function pasteHTML(view: EditorView, html: string) {
 }
 
 // After the basic set, as an app adds it: the table's keys still come before the lists' Tab.
-const page = (content?: string) => setup(union(basicSetup(), table()), content);
+const page = (content?: string | Tagged) => setup(union(basicSetup(), table()), content);
 
 const grid = (rows: string[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
 /** Each row's cells, a header cell written `#text`. */
@@ -93,12 +96,12 @@ test("Tab in the last cell adds a row in one undo step", () => {
 
 test("insertTable replaces an empty line, never above a title", () => {
   // insertTable takes an empty line's place, goes beside a line in a list item, and never before a page's title
-  const { view, doc } = page("<p></p>");
+  const { view, doc } = page(b.doc(b.p()));
   table.insert({ rows: 1, columns: 2, headerRow: true })(view.state, view.dispatch);
   expect(doc()).toBe("doc(table(table_row(table_header, table_header)))");
   view.destroy();
 
-  const list = page("<ul><li><p>a</p></li></ul>");
+  const list = page(b.doc(b.ul(b.li(b.p("a")))));
   list.view.dispatch(list.view.state.tr.setSelection(TextSelection.create(list.view.state.doc, 4)));
   table.insert({ rows: 1, columns: 1 })(list.view.state, list.view.dispatch);
   expect(list.doc()).toBe('doc(bullet_list(list_item(paragraph("a"), table(table_row(table_cell)))))');

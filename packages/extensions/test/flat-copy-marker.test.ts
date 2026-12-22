@@ -1,5 +1,5 @@
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { COPIED_FROM } from "../src/clipboard/copy";
@@ -10,7 +10,9 @@ import { COPIED_FROM } from "../src/clipboard/copy";
 // covers a whole heading.
 test("a copy starting with a flat item pastes back the same", () => {
   // a copy that starts with a flat list's item pastes back into the same editor as it was
-  const ed = setup(flatListSetup(), "<ul><li><p>item</p></li></ul><h2><strong>All bold</strong></h2>");
+  const extension = flatListSetup();
+  const { doc, list, p, h2, strong } = tagged<"list" | "strong">(extension);
+  const ed = setup(extension, doc(list(p("item")), h2(strong("All bold"))));
   const { view } = ed;
   const copied = view.state.doc.slice(0, view.state.doc.content.size);
   const { dom } = view.serializeForClipboard(copied);

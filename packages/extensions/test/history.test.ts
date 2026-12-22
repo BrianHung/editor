@@ -1,7 +1,7 @@
 import { undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { baseKeymap } from "../src/base-keymap";
 import { bold } from "../src/bold";
@@ -13,6 +13,7 @@ import { paragraph } from "../src/paragraph";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
+const burst = tagged(union(doc(), paragraph(), bold()));
 const editor = (options?: Parameters<typeof history>[0]) => (current = setup(union(doc(), paragraph(), history(options))));
 
 test("typing undoes as one step, however many words", () => {
@@ -62,7 +63,10 @@ test('group "typing": typing groups, other edits stand alone', () => {
 });
 
 test('group "burst": typing and formatting undo as one', () => {
-  const { type, press, run, view, select } = (current = setup(union(doc(), paragraph(), bold(), history({ group: history.grouping.burst })), "<p></p>"));
+  const { type, press, run, view, select } = (current = setup(
+    union(doc(), paragraph(), bold(), history({ group: history.grouping.burst })),
+    burst.doc(burst.p()),
+  ));
   type("one **two** three");
   select(1, 4);
   press("Mod-b");

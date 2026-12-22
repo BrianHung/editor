@@ -2,9 +2,11 @@ import { Effect, requestMeasure, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
 import { find } from "../src";
+
+const b = tagged(basicSetup());
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -13,7 +15,7 @@ afterEach(() => {
 });
 
 test("peer typing doesn't scroll back to the current match", () => {
-  const { view, run, press } = (current = setup(union(basicSetup(), find()), "<p>intro</p><p>a cat</p>"));
+  const { view, run, press } = (current = setup(union(basicSetup(), find()), b.doc(b.p("intro"), b.p("a cat"))));
   press("Mod-f");
   run(find.setQuery("cat"));
   requestMeasure.flush(view);

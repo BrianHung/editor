@@ -3,13 +3,15 @@ import { remoteEffect } from "@editor-components/core/internal";
 
 import { basicSetup } from "@editor-components/basic";
 import { link } from "@editor-components/extensions/link";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { mentions, type LinkMetadata, type ResolveLink } from "../src";
 import { linkHost } from "../src/links";
 import { linkMention } from "../src/links";
+
+const b = tagged(union(basicSetup(), mentions()));
 
 let current: ReturnType<typeof setup> | undefined;
 beforeEach(() => void vi.useFakeTimers());
@@ -47,7 +49,7 @@ function paste(view: EditorView, text: string) {
 }
 
 const URL = "https://prosemirror.net/docs/";
-const page = (resolveLink: ResolveLink) => (current = setup(union(basicSetup(), mentions({ resolveLink })), "<p>See</p>"));
+const page = (resolveLink: ResolveLink) => (current = setup(union(basicSetup(), mentions({ resolveLink })), b.doc(b.p("See"))));
 const mention = (view: EditorView) => {
   const node = view.state.doc.firstChild?.child(1);
   return node ? mentions.attrsOf(node) : null;
@@ -116,7 +118,7 @@ test("resolveLink may answer at once; without it no mention", async () => {
   await settled();
   expect(mention(view)?.label).toBe("Docs");
 
-  current = setup(union(basicSetup(), mentions()), "<p>See</p>");
+  current = setup(union(basicSetup(), mentions()), b.doc(b.p("See")));
   current.select(4);
   paste(current.view, URL);
   expect(link.pasteChoicesOf(current.view.state)).toEqual([]);

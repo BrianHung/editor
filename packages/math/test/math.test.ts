@@ -3,7 +3,7 @@ import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { collabPeers, setup } from "@editor-components/test-utils";
+import { collabPeers, setup, tagged, type Tagged } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
@@ -11,8 +11,10 @@ import { math, type MathEditMode } from "../src";
 import { mathClipboardText } from "../src/clipboard";
 import { codeBlock } from "@editor-components/code-block";
 
+const docs = tagged<"code">(union(basicSetup(), math()));
+
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, edit: MathEditMode = "popover") =>
+const page = (content?: string | Tagged, edit: MathEditMode = "popover") =>
   (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ edit })), content));
 afterEach(() => current?.destroy());
 
@@ -44,7 +46,7 @@ describe("typing dollar signs", () => {
   });
 
   test("in a code span, dollar signs stay text", () => {
-    const { type, doc, select } = page("<p><code>ab</code></p>");
+    const { type, doc, select } = page(docs.doc(docs.p(docs.code("ab"))));
     select(2);
     type("$x$");
     expect(doc()).toBe('doc(paragraph(code("a$x$b")))');
@@ -52,13 +54,13 @@ describe("typing dollar signs", () => {
 
   test("$$ and Enter make an open block; Backspace reverts", () => {
     // $$ and Enter on an empty line makes a block equation, open; Backspace right after a conversion takes it back
-    const { type, press, doc, view } = page("<p></p>");
+    const { type, press, doc, view } = page(docs.doc(docs.p()));
     type("$$");
     press("Enter");
     expect(doc()).toBe("doc(math_block)");
     expect(math.editingOf(view.state)).toMatchObject({ pos: 0, block: true, select: "start" });
 
-    const rule = page("<p></p>");
+    const rule = page(docs.doc(docs.p()));
     rule.type("$$ ");
     rule.press("Backspace");
     expect(rule.doc()).toBe('doc(paragraph("$$ "))');
@@ -121,7 +123,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
 
   test("an empty inline equation goes; Backspace selects first", () => {
     // an inline equation closed empty goes; Backspace after one selects it, then deletes it
-    const { run, press, doc, view, select } = page("<p>a</p>", edit);
+    const { run, press, doc, view, select } = page(docs.doc(docs.p("a")), edit);
     select(2);
     run(math.insertInline);
     expect(math.editingOf(view.state)).toMatchObject({ pos: 2, latex: "" });
@@ -207,13 +209,14 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 }
 
 test("exported equations paste as inline and block", () => {
-  const { view, doc } = page("<p></p>");
+  const { view, doc } = page(docs.doc(docs.p()));
   pasteNotion(view, [["Energy "], ["⁍", [["e", "E=mc^2"]]]], { type: "equation", properties: { title: [["\\int f"]] } });
   expect(doc()).toBe('doc(paragraph("Energy ", math_inline("E=mc^2")), math_block("\\\\int f"))');
 });
 
 describe("block equations only", () => {
-  const blocksOnly = (content?: string) => (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ inline: false })), content));
+  const blocksOnly = (content?: string | Tagged) =>
+    (current = setup(union(basicSetup(), clipboard.sourceReaders.of(blockJSON), math({ inline: false })), content));
 
   test("pasted inline math is TeX; displayed math a block", () => {
     // pasted inline math is its TeX in the line; displayed math is still a block equation
