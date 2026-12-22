@@ -3,7 +3,9 @@
  * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
  * above the content's in whatever order the files are imported. Put the class on an ancestor of the
  * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
- * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
+ * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark. * Each layer's rules sit in `@scope` of the class, so a browser drops them by its ancestor filter
+ * outside the look, and a subject never lists alternatives in one `:where()`: each gets its own
+ * selector, so it is only tried on elements with that tag, class or attribute.
  */
 @layer editor-components.tokens,
   editor-components.base,
@@ -62,2212 +64,2300 @@
 }
 /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
 @layer utilities {
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-enter {
-    --tw-duration: 0ms;
-    transition-duration: 0ms;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-motion[data-ending-style] {
-    --tw-duration: 0ms;
-    transition-duration: 0ms;
+  @scope (.style-chatgpt) {
+    *.cn-editor-menu-enter {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+    *.cn-editor-menu-motion[data-ending-style] {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
   }
 }
 /* Messages, as ChatGPT shows them: a reply's 16/26px text, its blocks 8px apart; your own in a
  * blue bubble at the end of its row, 16/24px, 22px corners, 10px by 16px in, at most 70% wide. */
 @layer editor-components.message {
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *):where(.style-chatgpt, .style-chatgpt *) {
-    margin-block-start: 8px;
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(ul, ol, [data-node="checklist_item"])
-    + :where(ul, ol, [data-node="checklist_item"]):where(.style-chatgpt, .style-chatgpt *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="checklist_item"])
-    + :where([data-node="checklist_item"]):where(.style-chatgpt, .style-chatgpt *) {
-    margin-block-start: var(--editor-block-gap);
+  @scope (.style-chatgpt) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
+      margin-block-start: 8px;
+    }
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where([data-node="checklist_item"]) {
+      margin-block-start: var(--editor-block-gap);
+    }
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="checklist_item"])
+      + :where([data-node="checklist_item"]) {
+      margin-block-start: var(--editor-block-gap);
+    }
   }
 }
 @layer utilities {
-  :where(.style-chatgpt, .style-chatgpt *).cn-message-root {
-    max-width: 70%;
-    border-radius: 22px;
-    background-color: light-dark(#e8f3fe, #173e76);
-    padding: 10px 16px;
-    color: light-dark(#0c274a, #f6fafe);
-  }
-  :where(:where(.style-chatgpt, .style-chatgpt *).cn-streamdown-reply-streamdown > :not(:last-child)) {
-    margin-block-start: calc(8px * var(--tw-space-y-reverse));
-    margin-block-end: calc(8px * calc(1 - var(--tw-space-y-reverse)));
+  @scope (.style-chatgpt) {
+    *.cn-message-root {
+      max-width: 70%;
+      border-radius: 22px;
+      background-color: light-dark(#e8f3fe, #173e76);
+      padding: 10px 16px;
+      color: light-dark(#0c274a, #f6fafe);
+    }
+    :where(:where(.style-chatgpt, .style-chatgpt *).cn-streamdown-reply-streamdown > :not(:last-child)) {
+      margin-block-start: calc(8px * var(--tw-space-y-reverse));
+      margin-block-end: calc(8px * calc(1 - var(--tw-space-y-reverse)));
+    }
   }
 }
 /* Lists, measured in ChatGPT: each level 32px in, a disc or a number at every level, in tabular figures. */
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: decimal;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: decimal;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: decimal;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: decimal;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: decimal;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: decimal;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li):where(.style-chatgpt, .style-chatgpt *)::marker {
-    font-variant-numeric: tabular-nums;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(code):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0169cc, #339cff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
+      list-style-type: decimal;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
+      list-style-type: decimal;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
+      list-style-type: decimal;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
+      list-style-type: decimal;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
+      list-style-type: decimal;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
+      list-style-type: decimal;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
+      font-variant-numeric: tabular-nums;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
+      color: light-dark(#0169cc, #339cff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      color: inherit;
+    }
   }
 }
 @layer editor-components.code-block {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#737373, #a3a3a3);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="code-header"])
-    :where(button[aria-pressed="true"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover):where(.style-chatgpt, .style-chatgpt *) {
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
+      color: light-dark(#737373, #a3a3a3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
       color: light-dark(#0d0d0d, #ededed);
     }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover):where(.style-chatgpt, .style-chatgpt *) {
-      color: light-dark(#0d0d0d, #ededed);
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
+        color: light-dark(#0d0d0d, #ededed);
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
+        color: light-dark(#0d0d0d, #ededed);
+      }
     }
   }
 }
 @layer editor-components.extensions {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
-    )
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      [data-list-kind="bullet"]
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(
+        [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
+      )
+      > :where(.list-marker) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(
         [data-list-kind="bullet"]
-        [data-list-kind="bullet"]
-        [data-list-kind="bullet"]
-        [data-list-kind="bullet"]
-        .prosemirror-flat-list[data-list-kind="bullet"]
-    )
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    list-style-type: disc;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="ordered"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *)::marker {
-    font-variant-numeric: tabular-nums;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *)::marker {
-    content: counter(editor-list, decimal) ". ";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *)::marker {
-    content: counter(editor-list, decimal) ". ";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *)::marker {
-    content: counter(editor-list, decimal) ". ";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      [data-list-kind="ordered"]
+          [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          .prosemirror-flat-list[data-list-kind="bullet"]
+      )
+      > :where(.list-marker) {
+      list-style-type: disc;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+      font-variant-numeric: tabular-nums;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::marker {
+      content: counter(editor-list, decimal) ". ";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::marker {
+      content: counter(editor-list, decimal) ". ";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::marker {
+      content: counter(editor-list, decimal) ". ";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(
         [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          .prosemirror-flat-list[data-list-kind="ordered"]
+      )
+      > :where(.list-marker)::marker {
+      content: counter(editor-list, decimal) ". ";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(
         [data-list-kind="ordered"]
-        [data-list-kind="ordered"]
-        .prosemirror-flat-list[data-list-kind="ordered"]
-    )
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *)::marker {
-    content: counter(editor-list, decimal) ". ";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      [data-list-kind="ordered"]
-        [data-list-kind="ordered"]
-        [data-list-kind="ordered"]
-        [data-list-kind="ordered"]
-        [data-list-kind="ordered"]
-        .prosemirror-flat-list[data-list-kind="ordered"]
-    )
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *)::marker {
-    content: counter(editor-list, decimal) ". ";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]):where(.style-chatgpt, .style-chatgpt *) {
-    list-style: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    content: "";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    content: "Empty toggle. Click or drop blocks inside.";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor):where(.style-chatgpt, .style-chatgpt *)::after {
-    content: "";
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="space"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    content: "·";
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="break"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    content: "¬";
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="paragraph"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    content: "¶";
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder]):where(.style-chatgpt, .style-chatgpt *)::before {
-    content: attr(data-placeholder);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
-      .style-chatgpt,
-      .style-chatgpt *
-    )::after {
-    content: "";
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          .prosemirror-flat-list[data-list-kind="ordered"]
+      )
+      > :where(.list-marker)::marker {
+      content: counter(editor-list, decimal) ". ";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
+      list-style: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
+      content: "";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
+      content: "Empty toggle. Click or drop blocks inside.";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor)::after {
+      content: "";
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+      content: "·";
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
+      content: "¬";
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
+      content: "¶";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+      content: attr(data-placeholder);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+      content: "";
+    }
   }
 }
 @layer editor-components.math {
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"], [data-node="math_block"]):hover:where(.style-chatgpt, .style-chatgpt *) {
-      background: light-dark(#f5f5f5, #262626);
+  @scope (.style-chatgpt) {
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):hover,
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):hover {
+        background: light-dark(#f5f5f5, #262626);
+      }
     }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode):where(.style-chatgpt, .style-chatgpt *) {
-    background: var(--editor-selected);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]):where(.style-chatgpt, .style-chatgpt *) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]):where(.style-chatgpt, .style-chatgpt *)::before {
-    background: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])):where(.style-chatgpt, .style-chatgpt *) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])):where(.style-chatgpt, .style-chatgpt *)::before {
-    background: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]):where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(rgb(253 235 236), rgb(80 44 41));
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):where([data-editing], .ProseMirror-selectednode),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
+      background: var(--editor-selected);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
+      background: var(--muted, light-dark(#f5f5f5, #262626));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
+      background: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
+      background: var(--muted, light-dark(#f5f5f5, #262626));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
+      background: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
+      background: light-dark(rgb(253 235 236), rgb(80 44 41));
+    }
   }
 }
 @layer editor-components.mentions {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#737373, #a3a3a3);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0169cc, #339cff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0169cc, #339cff);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
+      color: light-dark(#737373, #a3a3a3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
+      color: light-dark(#0169cc, #339cff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
+      color: light-dark(#0169cc, #339cff);
+    }
   }
 }
 /* A link in the box is the accent, as ChatGPT draws one: medium, underlined only under the pointer. */
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0169cc, #339cff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle):where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(#2563eb, #60a5fa);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
+      color: light-dark(#0169cc, #339cff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
+      background: light-dark(#2563eb, #60a5fa);
+    }
   }
 }
 @layer editor-components.columns {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop]):where(.style-chatgpt, .style-chatgpt *)::after {
-    background: light-dark(#2563eb, #60a5fa);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
+      background: light-dark(#2563eb, #60a5fa);
+    }
   }
 }
 @layer editor-components.extensions {
-  :where([data-slot="editor-drop-indicator"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(#2563eb, #60a5fa);
-  }
-  :where(.editor-drop-cursor):where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
-      .style-chatgpt,
-      .style-chatgpt *
-    ) {
-    background: light-dark(#0075ff, #99c8ff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
-      .style-chatgpt,
-      .style-chatgpt *
-    )::after {
-    background: light-dark(#fff, #3b3b3b);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(#ececec, #424242);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-drop-indicator"]) {
+      background: light-dark(#2563eb, #60a5fa);
+    }
+    :where(.editor-drop-cursor) {
+      background: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
+      background: light-dark(#0075ff, #99c8ff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+      background: light-dark(#fff, #3b3b3b);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
+      background: light-dark(#ececec, #424242);
+    }
   }
 }
 @layer editor-components.media {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress:where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-status"])
-    progress:where(.style-chatgpt, .style-chatgpt *)::-webkit-progress-value {
-    background: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-status"])
-    progress::-moz-progress-bar:where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])):where(.style-chatgpt, .style-chatgpt *) {
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-retry"], [data-slot="media-remove"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: none;
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    background: currentColor;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="file"]:not([data-empty]))
-      :where([data-slot="media-frame"]):hover:where(.style-chatgpt, .style-chatgpt *) {
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress {
+      color: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value {
+      background: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
+      background: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
+      color: light-dark(#0d0d0d, #ededed);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
+      color: var(--destructive, light-dark(#b91c1c, #f87171));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]) {
+      background: none;
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
+      background: var(--muted, light-dark(#f5f5f5, #262626));
+      color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
       background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    background: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]):where(.style-chatgpt, .style-chatgpt *)::-webkit-progress-bar {
-    background: transparent;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="file-progress"]):where(.style-chatgpt, .style-chatgpt *)::-webkit-progress-value {
-    background: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar:where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(#2563eb, #60a5fa);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="file-retry"], [data-slot="file-remove"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: none;
-    color: inherit;
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
+      background: currentColor;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
+        background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+      }
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
+      background: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
+      color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]) {
+      color: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
+      background: transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value {
+      background: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
+      background: light-dark(#2563eb, #60a5fa);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
+      color: var(--destructive, light-dark(#b91c1c, #f87171));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
+      background: none;
+      color: inherit;
+    }
   }
 }
 @layer editor-components.mentions {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 0;
-    padding: 0;
-    background: transparent;
-    color: light-dark(#0169cc, #339cff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 9999px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#737373, #a3a3a3);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode):where(.style-chatgpt, .style-chatgpt *) {
-    background: transparent;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0169cc, #339cff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#0169cc, #339cff);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      color: light-dark(#0169cc, #339cff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
+      border-radius: 9999px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
+      color: light-dark(#737373, #a3a3a3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
+      background: transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
+      color: light-dark(#0169cc, #339cff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
+      color: light-dark(#0169cc, #339cff);
+    }
   }
 }
 @layer utilities {
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu"] {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu-separator"] {
-    height: 0px;
-    background-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu-footer"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu-preview"] {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-rule {
-    background-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slack-composer {
-    background-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="code-language-menu"] {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-field {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-root[data-checked] {
-    background-color: light-dark(#2563eb, #60a5fa);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-popup {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-editor-popover-content {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-options {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-surface {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-    margin-top: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
-    margin-top: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-    margin-bottom: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
-    margin-bottom: calc(calc(8px + 0px) * -1);
-  }
-  :is(:where(.group\/item)[data-checked] :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-switch"]) {
-    background-color: light-dark(#2563eb, #60a5fa);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-separator"] {
-    height: 0px;
-    background-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-header"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-categories"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-popover"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-field {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="find-bar"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-formatting-toolbar-root {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-image-controls-checkbox {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-open {
-    color: light-dark(#0169cc, #339cff);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-preview-popup-preview-radius {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="math-editor"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="media-toolbar-bar"] {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-surface {
-    border-width: 0px;
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-field {
-    --tw-shadow: 0 0 0 1px transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="media-picker-tab-list"] {
-    --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, transparent);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-button-radius {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-button-radius:where(.dark, .dark *) {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-table-controls-grip {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="toolbar-buttons-separator"] {
-    background-color: transparent;
+  @scope (.style-chatgpt) {
+    *[data-slot="autocomplete-menu"] {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *[data-slot="autocomplete-menu-separator"] {
+      height: 0px;
+      background-color: transparent;
+    }
+    *[data-slot="autocomplete-menu-footer"] {
+      border-color: transparent;
+    }
+    *[data-slot="autocomplete-menu-preview"] {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *.cn-notion-page-rule {
+      background-color: transparent;
+    }
+    *.cn-slack-composer {
+      background-color: transparent;
+    }
+    *[data-slot="code-language-menu"] {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *.cn-date-picker-field {
+      border-color: transparent;
+    }
+    *.cn-date-picker-root[data-checked] {
+      background-color: light-dark(#2563eb, #60a5fa);
+    }
+    *.cn-date-picker-popup {
+      border-color: transparent;
+    }
+    *.cn-date-picker-editor-popover-content {
+      border-color: transparent;
+    }
+    *.cn-date-picker-options {
+      border-color: transparent;
+    }
+    *.cn-editor-menu-surface {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
+      margin-top: calc(calc(8px + 0px) * -1);
+    }
+    *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
+      margin-top: calc(calc(8px + 0px) * -1);
+    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
+      margin-bottom: calc(calc(8px + 0px) * -1);
+    }
+    *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
+      margin-bottom: calc(calc(8px + 0px) * -1);
+    }
+    :is(:where(.group\/item)[data-checked] :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-switch"]) {
+      background-color: light-dark(#2563eb, #60a5fa);
+    }
+    *[data-slot="editor-menu-separator"] {
+      height: 0px;
+      background-color: transparent;
+    }
+    *[data-slot="emoji-picker-header"] {
+      border-color: transparent;
+    }
+    *[data-slot="emoji-picker-skin-tone-options"] {
+      border-color: transparent;
+    }
+    *[data-slot="emoji-picker-categories"] {
+      border-color: transparent;
+    }
+    *[data-slot="emoji-picker-popover"] {
+      border-color: transparent;
+    }
+    *.cn-find-bar-field {
+      border-color: transparent;
+    }
+    *[data-slot="find-bar"] {
+      border-color: transparent;
+    }
+    *.cn-formatting-toolbar-root {
+      border-color: transparent;
+    }
+    *.cn-image-controls-checkbox {
+      border-color: transparent;
+    }
+    *.cn-link-popover-editor-popover-content-menu-radius {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *.cn-link-popover-open {
+      color: light-dark(#0169cc, #339cff);
+    }
+    *.cn-link-preview-popup-preview-radius {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *[data-slot="math-editor"] {
+      border-color: transparent;
+    }
+    *[data-slot="media-toolbar-bar"] {
+      border-color: transparent;
+    }
+    *.cn-media-controls-surface {
+      border-width: 0px;
+      border-color: transparent;
+    }
+    *.cn-media-controls-field {
+      --tw-shadow: 0 0 0 1px transparent;
+    }
+    *[data-slot="media-picker-tab-list"] {
+      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, transparent);
+    }
+    *.cn-media-controls-button-radius {
+      border-color: transparent;
+    }
+    *.cn-media-controls-button-radius:where(.dark, .dark *) {
+      border-color: transparent;
+    }
+    *.cn-table-controls-grip {
+      border-color: transparent;
+    }
+    *[data-slot="toolbar-buttons-separator"] {
+      background-color: transparent;
+    }
   }
 }
 /* ChatGPT's #8f8f8f, a step darker in light for 4.5:1 on the menu and its highlight */
 @layer editor-components.toc {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="table_of_contents"])
-    :where([data-slot="toc-link"]:hover):where(.style-chatgpt, .style-chatgpt *) {
-    background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="table_of_contents"])
-    :where([data-slot="toc-link-text"]):where(.style-chatgpt, .style-chatgpt *) {
-    background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
+      background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
+      background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
+    }
   }
 }
 @layer utilities {
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="ai-edit-reply"] {
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="ai-edit-error"] {
-    padding-inline: 8px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="ai-edit-input"] {
-    border-radius: 12px;
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="ai-edit-input"]::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-group {
-    padding: 8px 8px 4px;
-    font-weight: 400;
-    font-size: 14px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where([data-slot="autocomplete-group"]:first-child) :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-group {
-    padding: 4px 8px 4px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-list {
-    padding-block: 8px;
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu-separator"] {
-    margin-inline: calc(8px * -1);
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-status {
-    margin-block: 8px;
-    margin-inline: 8px;
-    padding-inline: 8px;
-    font-size: 14px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu-footer"] {
-    padding-block: 8px;
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-close-item-kbd {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-menu-preview"] {
-    border-radius: 20px;
-    box-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.04),
-      0 2px 8px rgb(0 0 0 / 0.04),
-      0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-row-shortcut"] {
-    color: light-dark(#6e6e6e, #afafaf);
-    --tw-tracking: normal;
-    letter-spacing: normal;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-label"] mark {
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-row-match"] {
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-row-enter-hint"] {
-    color: light-dark(#737373, #a3a3a3);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-row-badge"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-row-menu-row {
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-row-menu-row-description-gap {
-    gap: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-row-menu-row-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-row-menu-row-detail-size {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-row-menu-skeleton {
-    gap: 12px;
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-block-handle {
-    border-radius: 9999px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-block-handle:hover {
+  @scope (.style-chatgpt) {
+    *[data-slot="ai-edit-reply"] {
+      padding-inline: 8px;
+    }
+    *[data-slot="ai-edit-error"] {
+      padding-inline: 8px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="ai-edit-input"] {
+      border-radius: 12px;
+      padding-inline: 8px;
+    }
+    *[data-slot="ai-edit-input"]::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-autocomplete-menu-group {
+      padding: 8px 8px 4px;
+      font-weight: 400;
+      font-size: 14px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    :where([data-slot="autocomplete-group"]:first-child) *.cn-autocomplete-menu-group {
+      padding: 4px 8px 4px;
+    }
+    *[data-slot="autocomplete-menu"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-autocomplete-menu-list {
+      padding-block: 8px;
+      padding-inline: 8px;
+    }
+    *[data-slot="autocomplete-menu-separator"] {
+      margin-inline: calc(8px * -1);
+      margin-top: 0px;
+      margin-bottom: 0px;
+    }
+    *.cn-autocomplete-menu-status {
+      margin-block: 8px;
+      margin-inline: 8px;
+      padding-inline: 8px;
+      font-size: 14px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="autocomplete-menu-footer"] {
+      padding-block: 8px;
+      padding-inline: 8px;
+    }
+    *.cn-autocomplete-menu-close-item-kbd {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="autocomplete-menu-preview"] {
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.04),
+        0 2px 8px rgb(0 0 0 / 0.04),
+        0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="autocomplete-row-shortcut"] {
+      color: light-dark(#6e6e6e, #afafaf);
+      --tw-tracking: normal;
+      letter-spacing: normal;
+    }
+    :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-label"] mark {
+      color: light-dark(#0d0d0d, #ededed);
+    }
+    *[data-slot="autocomplete-row-match"] {
+      color: light-dark(#0d0d0d, #ededed);
+    }
+    *[data-slot="autocomplete-row-enter-hint"] {
+      color: light-dark(#737373, #a3a3a3);
+    }
+    *[data-slot="autocomplete-row-badge"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-block-handle[data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="block-menu-search"] {
-    border-radius: 6px;
-    background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-    font-size: 14px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="block-menu-search"]::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="block-menu-footer"] {
-    padding: 0.25rem 8px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-block-menu-sections-footer {
-    --tw-font-weight: 400;
-    font-weight: 400;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-block-menu-section {
-    padding: 8px 8px 4px;
-    --tw-font-weight: 400;
-    font-weight: 400;
-    font-size: 14px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-send {
-    width: 36px;
-    height: 36px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer {
-    background-color: #2c67c5;
-    color: #fff;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer:hover {
+    *.cn-autocomplete-row-menu-row {
+      color: light-dark(#0d0d0d, #ededed);
+    }
+    *.cn-autocomplete-row-menu-row-description-gap {
+      gap: 8px;
+    }
+    *.cn-autocomplete-row-menu-row-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-autocomplete-row-menu-row-detail-size {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-autocomplete-row-menu-skeleton {
+      gap: 12px;
+      padding-inline: 8px;
+    }
+    *.cn-block-handle {
+      border-radius: 9999px;
+    }
+    @media (hover: hover) {
+      *.cn-block-handle:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-block-handle[data-popup-open] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    *[data-slot="block-menu-search"] {
+      border-radius: 6px;
+      background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+      font-size: 14px;
+    }
+    *[data-slot="block-menu-search"]::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="block-menu-footer"] {
+      padding: 0.25rem 8px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-block-menu-sections-footer {
+      --tw-font-weight: 400;
+      font-weight: 400;
+    }
+    *.cn-block-menu-section {
+      padding: 8px 8px 4px;
+      --tw-font-weight: 400;
+      font-weight: 400;
+      font-size: 14px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-chatgpt-composer-send {
+      width: 36px;
+      height: 36px;
+    }
+    *.cn-chatgpt-composer {
       background-color: #2c67c5;
       color: #fff;
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer:where(.dark, .dark *):hover {
-      background-color: #2c67c5;
+    @media (hover: hover) {
+      *.cn-chatgpt-composer:hover {
+        background-color: #2c67c5;
+        color: #fff;
+      }
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-row {
-    width: 20px;
-    height: 20px;
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-row-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-row-icon {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="chatgpt-composer-search-hint"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-claude-composer-pill {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-claude-composer-model-menu {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-claude-composer-model-menu-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-linear-issue-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-linear-issue-activity-article {
-    border-color: transparent;
-    background-color: light-dark(#fff, #212121);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-linear-issue-properties-circle {
-    stroke: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-linear-issue-properties {
-    border-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-linear-issue-menus-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-icon:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    @media (hover: hover) {
+      *.cn-chatgpt-composer:where(.dark, .dark *):hover {
+        background-color: #2c67c5;
+      }
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page {
-    color: light-dark(#5d5d5d, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-notion-page:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    *.cn-chatgpt-composer-row {
+      width: 20px;
+      height: 20px;
+      color: light-dark(#0d0d0d, #ededed);
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page[data-active] {
-    color: light-dark(#0d0d0d, #fff);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page[data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-rule {
-    background-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-cell[data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-group {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-row:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-notion-page-row[data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slack-composer {
-    background-color: transparent;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slack-composer-row-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slack-composer-row-2 {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slack-composer-row-3 {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="code-language-menu"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="code-language-menu-search"] {
-    margin: 0.25rem 0.25rem 0;
-    border-radius: 6px;
-    background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-    font-size: 14px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="code-language-menu-search"]::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-code-language-menu-empty {
-    padding-inline: calc(8px + 0.5rem);
-    font-size: 14px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-code-language-menu-list {
-    padding-block: 8px;
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="code-language-menu-item"] {
-    border-radius: 12px;
-    font-size: 14px;
-    --tw-leading: unset;
-    line-height: unset;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="code-language-menu-item"][data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="comment-threads"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-comment-threads-active-thread {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="comment-threads-marker"] {
-    border-radius: 9999px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="comment-threads-marker"]:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-control:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-trigger {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-popup {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-item[data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-editor-popover-content {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-date-picker-fields {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-cell:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-button-previous {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-button-next {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-weekday {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-range-start {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-range-middle {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-range-end {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-outside {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-calendar-disabled {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-surface {
-    border-radius: 20px;
-    padding-block: 8px;
-    padding-inline: 8px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-item {
-    gap: 12px;
-    border-radius: 12px;
-    padding-inline: 8px;
-    font-size: 14px;
-    --tw-leading: unset;
-    line-height: unset;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-item[data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-item[data-highlighted]:focus-visible {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-item[data-highlighted][data-focus-visible] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where([data-keys]) :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-item[data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-item[data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :is(:where(.group\/item):focus-visible :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted) {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :is(:where(.group\/item)[data-focus-visible] :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted) {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted)) {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-    margin-top: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
-    margin-top: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-    margin-bottom: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
-    margin-bottom: calc(calc(8px + 0px) * -1);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-label"] {
-    padding: 6px 8px 4px;
-    --tw-font-weight: 400;
-    font-weight: 400;
-    font-size: 14px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-shortcut"] {
-    --tw-tracking: normal;
-    letter-spacing: normal;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-icon"] {
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-row {
-    color: light-dark(#6e6e6e, #afafaf);
-    display: inline;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-row:before {
-    padding-inline-start: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-separator"] {
-    margin-inline: calc(8px * -1);
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-submenu-trigger-icon {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-tooltip-popup {
-    border-radius: 6px;
-    padding-inline: 8px;
-    padding-block: 4px;
-    --tw-leading: 1.4;
-    line-height: 1.4;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-    padding-right: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-editor-tooltip-popup-tooltip-duration {
-    --tw-duration: 0ms;
-    transition-duration: 0ms;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-tooltip-arrow"] {
-    display: none;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-emoji-picker-icon {
-    border-radius: 12px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-emoji-picker-icon:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-emoji-picker-icon:focus-visible {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-emoji-picker-icon[aria-pressed="true"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-emoji-picker-search-icon {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-search-input"]::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-search-clear"] {
-    border-radius: 12px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-search-clear"]:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-empty"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-section-title"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-cell"] {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-cell"][data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker"] {
-    font-size: 14px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-category"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="emoji-picker-popover"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-icon {
-    border-radius: 9999px;
-    color: light-dark(#5d5d5d, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-icon:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      color: light-dark(#5d5d5d, #afafaf);
-    }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-icon:where(.dark, .dark *):hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-text {
-    border-radius: 9999px;
-    color: light-dark(#5d5d5d, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-text:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      color: light-dark(#5d5d5d, #afafaf);
-    }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-text:where(.dark, .dark *):hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-field {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-input::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="find-bar"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-root {
-    padding-block: 8px;
-    padding-inline: 8px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-toggle {
-    border-radius: 9999px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-toggle:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    *.cn-chatgpt-composer-row-menu-muted {
       color: light-dark(#6e6e6e, #afafaf);
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-toggle:where(.dark, .dark *):hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    *.cn-chatgpt-composer-row-icon {
+      color: light-dark(#6e6e6e, #afafaf);
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-toggle[data-pressed] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    color: light-dark(#0d0d0d, #fff);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-toggle[data-pressed]:hover {
+    *[data-slot="chatgpt-composer-search-hint"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-claude-composer-pill {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-claude-composer-model-menu {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-claude-composer-model-menu-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-linear-issue-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-linear-issue-activity-article {
+      border-color: transparent;
+      background-color: light-dark(#fff, #212121);
+    }
+    *.cn-linear-issue-properties-circle {
+      stroke: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-linear-issue-properties {
+      border-color: transparent;
+    }
+    *.cn-linear-issue-menus-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-notion-page-icon:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-notion-page {
+      color: light-dark(#5d5d5d, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-notion-page:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-notion-page[data-active] {
       color: light-dark(#0d0d0d, #fff);
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-find-bar-count {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-formatting-toolbar-root {
-    border-radius: 20px;
-    border-color: transparent;
-    --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-formatting-toolbar-default-buttons {
-    font-size: 14px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-image-controls-alt-field {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-dialog-field {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-dialog {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="link-dialog"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-dialog-close {
-    border-radius: 9999px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-link-dialog-close:hover {
+    *.cn-notion-page[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-link-dialog-close:where(.dark, .dark *):hover {
+    *.cn-notion-page-rule {
+      background-color: transparent;
+    }
+    *.cn-notion-page-cell[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-field {
-    border-radius: 4px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-field::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover {
-    border-radius: 9999px;
-    color: light-dark(#6e6e6e, #afafaf);
-    --tw-duration: 0ms;
-    transition-duration: 0ms;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-link-popover:hover {
+    *.cn-notion-page-group {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-notion-page-row:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-notion-page-row[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-link-popover:where(.dark, .dark *):hover {
+    *.cn-slack-composer {
+      background-color: transparent;
+    }
+    *.cn-slack-composer-row-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-slack-composer-row-2 {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-slack-composer-row-3 {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="code-language-menu"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="code-language-menu-search"] {
+      margin: 0.25rem 0.25rem 0;
+      border-radius: 6px;
+      background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+      font-size: 14px;
+    }
+    *[data-slot="code-language-menu-search"]::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-code-language-menu-empty {
+      padding-inline: calc(8px + 0.5rem);
+      font-size: 14px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-code-language-menu-list {
+      padding-block: 8px;
+      padding-inline: 8px;
+    }
+    *[data-slot="code-language-menu-item"] {
+      border-radius: 12px;
+      font-size: 14px;
+      --tw-leading: unset;
+      line-height: unset;
+    }
+    *[data-slot="code-language-menu-item"][data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-popup-icon {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-popup-icon-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-open {
-    border-radius: 9999px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="link-popover-suggestion"] {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="link-popover-suggestion"][data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-suggestion-row {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-suggestion-row-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-popover-edit-with-suggestions-label-color {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-link-preview-popup-preview-radius {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="link-preview-pending"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="math-editor"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="math-editor-source"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-math-editor-input::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls {
-    border-radius: 9999px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-media-controls:hover {
+    *[data-slot="comment-threads"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-comment-threads-active-thread {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="comment-threads-marker"] {
+      border-radius: 9999px;
+    }
+    @media (hover: hover) {
+      *[data-slot="comment-threads-marker"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-date-picker-control:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-date-picker-trigger {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-date-picker-popup {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-date-picker-item[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls[aria-expanded="true"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls[data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-media-controls:where(.dark, .dark *):hover {
+    *.cn-date-picker-editor-popover-content {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-date-picker-fields {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-editor-calendar-cell:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-editor-calendar-button-previous {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-calendar-button-next {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-calendar-weekday {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-calendar-range-start {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="media-toolbar-bar"] {
-    border-color: transparent;
-    --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-surface {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-field {
-    border-radius: 12px;
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-field::placeholder {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-field:where(.dark, .dark *) {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-primary {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-tab {
-    border-radius: 12px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-tab:hover {
+    *.cn-editor-calendar-range-middle {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="media-link-form-hint"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-button-radius {
-    border-radius: 12px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-button-radius:hover {
+    *.cn-editor-calendar-range-end {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-media-controls-button-radius:where(.dark, .dark *):hover {
+    *.cn-editor-calendar-outside {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-calendar-disabled {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-menu-surface {
+      border-radius: 20px;
+      padding-block: 8px;
+      padding-inline: 8px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-editor-menu-item {
+      gap: 12px;
+      border-radius: 12px;
+      padding-inline: 8px;
+      font-size: 14px;
+      --tw-leading: unset;
+      line-height: unset;
+    }
+    *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row) {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="mention-identifier"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-buttons-send {
-    height: 36px;
-    min-width: 36px;
-    background-color: #2c67c5;
-    color: #fff;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-buttons-send:hover {
-      background-color: #2c67c5;
-    }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-buttons-quiet:hover {
+    *.cn-editor-menu-item[data-highlighted]:focus-visible {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
+    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-send"]:disabled {
-    background-color: #2c67c5;
-    color: #fff;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-cancel"] {
-    height: 36px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-attach"] {
-    width: 36px;
-    height: 36px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-attach"]:hover {
+    :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
+    *.cn-editor-menu-item[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-root {
-    gap: 0 4px;
-    border-radius: 26px;
-    border-color: transparent;
-    background-color: light-dark(#fff, #212121);
-    padding: 8px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-root:focus-within {
-    border-color: transparent;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content {
-    padding-inline: 0;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-expand"]:hover {
+    :is(:where(.group\/item):focus-visible :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted) {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    :is(:where(.group\/item)[data-focus-visible] :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted) {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted)) {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
+      margin-top: calc(calc(8px + 0px) * -1);
+    }
+    *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
+      margin-top: calc(calc(8px + 0px) * -1);
+    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
+      margin-bottom: calc(calc(8px + 0px) * -1);
+    }
+    *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
+      margin-bottom: calc(calc(8px + 0px) * -1);
+    }
+    *[data-slot="editor-menu-label"] {
+      padding: 6px 8px 4px;
+      --tw-font-weight: 400;
+      font-weight: 400;
+      font-size: 14px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="editor-menu-shortcut"] {
+      --tw-tracking: normal;
+      letter-spacing: normal;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="editor-menu-icon"] {
+      color: light-dark(#0d0d0d, #ededed);
+    }
+    *.cn-editor-menu-row {
+      color: light-dark(#6e6e6e, #afafaf);
+      display: inline;
+    }
+    *.cn-editor-menu-row:before {
+      padding-inline-start: 8px;
+    }
+    *[data-slot="editor-menu-separator"] {
+      margin-inline: calc(8px * -1);
+      margin-top: 0px;
+      margin-bottom: 0px;
+    }
+    *.cn-editor-menu-submenu-trigger-icon {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-editor-tooltip-popup {
+      border-radius: 6px;
+      padding-inline: 8px;
+      padding-block: 4px;
+      --tw-leading: 1.4;
+      line-height: 1.4;
+    }
+    *.cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
+      padding-right: 8px;
+    }
+    *.cn-editor-tooltip-popup-tooltip-duration {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+    *[data-slot="editor-tooltip-arrow"] {
+      display: none;
+    }
+    *.cn-emoji-picker-icon {
+      border-radius: 12px;
+    }
+    @media (hover: hover) {
+      *.cn-emoji-picker-icon:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-emoji-picker-icon:focus-visible {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="message-composer-expand"]:where(.dark, .dark *):hover {
+    *.cn-emoji-picker-icon[aria-pressed="true"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="model-menu-option-description"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header-quiet {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-page-header-quiet:hover {
+    *.cn-emoji-picker-search-icon {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="emoji-picker-search-input"]::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="emoji-picker-search-clear"] {
+      border-radius: 12px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *[data-slot="emoji-picker-search-clear"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="emoji-picker-skin-tone-options"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="emoji-picker-empty"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="emoji-picker-section-title"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="emoji-picker-cell"] {
+      border-radius: 12px;
+    }
+    *[data-slot="emoji-picker-cell"][data-highlighted] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    *[data-slot="emoji-picker"] {
+      font-size: 14px;
+    }
+    *[data-slot="emoji-picker-category"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="emoji-picker-popover"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-find-bar-icon {
+      border-radius: 9999px;
+      color: light-dark(#5d5d5d, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-icon:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+        color: light-dark(#5d5d5d, #afafaf);
+      }
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-icon:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-find-bar-text {
+      border-radius: 9999px;
+      color: light-dark(#5d5d5d, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-text:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+        color: light-dark(#5d5d5d, #afafaf);
+      }
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-text:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-find-bar-field {
+      border-radius: 12px;
+    }
+    *.cn-find-bar-input::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="find-bar"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-find-bar-root {
+      padding-block: 8px;
+      padding-inline: 8px;
+    }
+    *.cn-find-bar-toggle {
+      border-radius: 9999px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-toggle:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+        color: light-dark(#6e6e6e, #afafaf);
+      }
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-toggle:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-find-bar-toggle[data-pressed] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      color: light-dark(#0d0d0d, #fff);
+    }
+    @media (hover: hover) {
+      *.cn-find-bar-toggle[data-pressed]:hover {
+        color: light-dark(#0d0d0d, #fff);
+      }
+    }
+    *.cn-find-bar-count {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-formatting-toolbar-root {
+      border-radius: 20px;
+      border-color: transparent;
+      --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
+    }
+    *.cn-formatting-toolbar-default-buttons {
+      font-size: 14px;
+    }
+    *.cn-image-controls-alt-field {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-dialog-field {
+      border-radius: 12px;
+    }
+    *.cn-link-dialog {
+      border-radius: 12px;
+    }
+    *[data-slot="link-dialog"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-link-dialog-close {
+      border-radius: 9999px;
+    }
+    @media (hover: hover) {
+      *.cn-link-dialog-close:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-link-dialog-close:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-link-popover-field {
+      border-radius: 4px;
+    }
+    *.cn-link-popover-field::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-popover {
+      border-radius: 9999px;
+      color: light-dark(#6e6e6e, #afafaf);
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+    @media (hover: hover) {
+      *.cn-link-popover:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-link-popover:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-link-popover-editor-popover-content-menu-radius {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-link-popover-popup-icon {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-popover-popup-icon-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-popover-open {
+      border-radius: 9999px;
+    }
+    *[data-slot="link-popover-suggestion"] {
+      border-radius: 12px;
+    }
+    *[data-slot="link-popover-suggestion"][data-highlighted] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    *.cn-link-popover-suggestion-row {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-popover-suggestion-row-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-popover-edit-with-suggestions-label-color {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-link-preview-popup-preview-radius {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="link-preview-pending"] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    *[data-slot="math-editor"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="math-editor-source"] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    *.cn-math-editor-input::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-media-controls {
+      border-radius: 9999px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-media-controls:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-media-controls[aria-expanded="true"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       color: light-dark(#6e6e6e, #afafaf);
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-page-header-quiet:where(.dark, .dark *):hover {
+    *.cn-media-controls[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header-quiet[aria-expanded="true"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header-remove {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-cover-option"] {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header {
-    border-radius: 12px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-page-header:hover {
+    @media (hover: hover) {
+      *.cn-media-controls:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="media-toolbar-bar"] {
+      border-color: transparent;
+      --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
+    }
+    *.cn-media-controls-surface {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-media-controls-field {
+      border-radius: 12px;
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-page-header:where(.dark, .dark *):hover {
+    *.cn-media-controls-field::placeholder {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-media-controls-field:where(.dark, .dark *) {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header-cover {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header-cover-menu-item {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-cover-actions"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-icon-trigger"] {
-    border-radius: 12px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-icon-trigger"]:hover {
+    *.cn-media-controls-primary {
+      border-radius: 12px;
+    }
+    *.cn-media-controls-tab {
+      border-radius: 12px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-media-controls-tab:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="media-link-form-hint"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-media-controls-button-radius {
+      border-radius: 12px;
+    }
+    @media (hover: hover) {
+      *.cn-media-controls-button-radius:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-mention-menu-row {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row) {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="mention-identifier"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-message-composer-buttons-send {
+      height: 36px;
+      min-width: 36px;
+      background-color: #2c67c5;
+      color: #fff;
+    }
+    @media (hover: hover) {
+      *.cn-message-composer-buttons-send:hover {
+        background-color: #2c67c5;
+      }
+    }
+    @media (hover: hover) {
+      *.cn-message-composer-buttons-quiet:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="message-composer-send"]:disabled {
+      background-color: #2c67c5;
+      color: #fff;
+    }
+    *[data-slot="message-composer-cancel"] {
+      height: 36px;
+    }
+    *[data-slot="message-composer-attach"] {
+      width: 36px;
+      height: 36px;
+    }
+    @media (hover: hover) {
+      *[data-slot="message-composer-attach"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-message-composer-root {
+      gap: 0 4px;
+      border-radius: 26px;
+      border-color: transparent;
+      background-color: light-dark(#fff, #212121);
+      padding: 8px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-message-composer-root:focus-within {
+      border-color: transparent;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-message-composer-content {
+      padding-inline: 0;
+    }
+    @media (hover: hover) {
+      *[data-slot="message-composer-expand"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="model-menu-option-description"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-page-header-quiet {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-page-header-quiet:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+        color: light-dark(#6e6e6e, #afafaf);
+      }
+    }
+    @media (hover: hover) {
+      *.cn-page-header-quiet:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-page-header-quiet[aria-expanded="true"] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-page-header-remove {
+      border-radius: 12px;
+    }
+    *[data-slot="page-header-cover-option"] {
+      border-radius: 12px;
+    }
+    *.cn-page-header {
+      border-radius: 12px;
+    }
+    @media (hover: hover) {
+      *.cn-page-header:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-page-header:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-page-header-cover {
+      border-radius: 12px;
+    }
+    *.cn-page-header-cover-menu-item {
+      border-radius: 12px;
+    }
+    *[data-slot="page-header-cover-actions"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="page-header-icon-trigger"] {
+      border-radius: 12px;
+    }
+    @media (hover: hover) {
+      *[data-slot="page-header-icon-trigger"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="page-header-icon-trigger"][data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-icon-trigger"][data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-header-icon {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-font-item"] {
-    border-radius: 12px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-font-item"][data-highlighted] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-settings-menu"] {
-    border-radius: 9999px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-settings-menu"]:hover {
+    *.cn-page-header-icon {
+      border-radius: 12px;
+    }
+    *[data-slot="page-header-font-item"] {
+      border-radius: 12px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="page-header-font-item"][data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
+    *[data-slot="page-header-settings-menu"] {
+      border-radius: 9999px;
+    }
+    @media (hover: hover) {
+      *[data-slot="page-header-settings-menu"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="page-header-settings-menu"][aria-expanded="true"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-header-settings-menu"][aria-expanded="true"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-page-link-address {
-    border-radius: 9999px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-page-link-address:hover {
+    *.cn-page-link-address {
+      border-radius: 9999px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-page-link-address:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    @media (hover: hover) {
+      *.cn-page-link-address:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *[data-slot="page-link-address"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="page-outline-nav"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *[data-slot="page-outline-link"] {
+      border-radius: 12px;
+    }
+    *.cn-slash-menu-icon {
+      width: 20px;
+      height: 20px;
+    }
+    *.cn-slash-menu-block-row {
+      width: 20px;
+      height: 20px;
+      color: light-dark(#0d0d0d, #ededed);
+    }
+    *.cn-slash-menu-block-row-menu-muted {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *.cn-slash-menu-block-row-description-display {
+      color: light-dark(#6e6e6e, #afafaf);
+      display: inline;
+    }
+    *[data-slot="slash-menu-markdown"] {
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    *[data-slot="slash-menu-shortcut"] {
+      color: light-dark(#6e6e6e, #afafaf);
+      --tw-tracking: normal;
+      letter-spacing: normal;
+    }
+    *.cn-slash-menu-actions-icon {
+      width: 20px;
+      height: 20px;
+    }
+    *.cn-slash-menu-actions-icon-glyph-size {
+      width: 20px;
+      height: 20px;
+    }
+    *.cn-table-controls-grip {
+      border-radius: 12px;
+      color: light-dark(#6e6e6e, #afafaf);
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    }
+    *.cn-table-controls-add {
+      border-radius: 12px;
+      color: light-dark(#6e6e6e, #afafaf);
+    }
+    @media (hover: hover) {
+      *.cn-table-controls-add:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-table-controls-add[data-dragging] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-page-link-address:where(.dark, .dark *):hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    *[data-slot="table-of-contents"] {
+      border-radius: 12px;
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-link-address"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-outline-nav"] {
-    border-radius: 20px;
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="page-outline-link"] {
-    border-radius: 12px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slash-menu-icon {
-    width: 20px;
-    height: 20px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slash-menu-block-row {
-    width: 20px;
-    height: 20px;
-    color: light-dark(#0d0d0d, #ededed);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slash-menu-block-row-menu-muted {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slash-menu-block-row-description-display {
-    color: light-dark(#6e6e6e, #afafaf);
-    display: inline;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="slash-menu-markdown"] {
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="slash-menu-shortcut"] {
-    color: light-dark(#6e6e6e, #afafaf);
-    --tw-tracking: normal;
-    letter-spacing: normal;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slash-menu-actions-icon {
-    width: 20px;
-    height: 20px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-slash-menu-actions-icon-glyph-size {
-    width: 20px;
-    height: 20px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-table-controls-grip {
-    border-radius: 12px;
-    color: light-dark(#6e6e6e, #afafaf);
-    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-table-controls-add {
-    border-radius: 12px;
-    color: light-dark(#6e6e6e, #afafaf);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-table-controls-add:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    @media (hover: hover) {
+      *.cn-table-of-contents-a:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-table-controls-add[data-dragging] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="table-of-contents"] {
-    border-radius: 12px;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-table-of-contents-a:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    *.cn-toolbar-buttons {
+      border-radius: 9999px;
+      color: light-dark(#5d5d5d, #afafaf);
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons {
-    border-radius: 9999px;
-    color: light-dark(#5d5d5d, #afafaf);
-    --tw-duration: 0ms;
-    transition-duration: 0ms;
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons:hover {
+    @media (hover: hover) {
+      *.cn-toolbar-buttons:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+        color: light-dark(#5d5d5d, #afafaf);
+      }
+    }
+    @media (hover: hover) {
+      *.cn-toolbar-buttons:where(.dark, .dark *):hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-toolbar-buttons[aria-expanded="true"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       color: light-dark(#5d5d5d, #afafaf);
     }
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons:where(.dark, .dark *):hover {
+    *.cn-toolbar-buttons[data-active] {
+      background-color: transparent;
+      color: light-dark(#0d0d0d, #fff);
+    }
+    @media (hover: hover) {
+      *.cn-toolbar-buttons[data-active]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
+    }
+    *.cn-toolbar-buttons[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons[aria-expanded="true"] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    color: light-dark(#5d5d5d, #afafaf);
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons[data-active] {
-    background-color: transparent;
-    color: light-dark(#0d0d0d, #fff);
-  }
-  @media (hover: hover) {
-    :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons[data-active]:hover {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    *[data-slot="toolbar-buttons-separator"] {
+      background-color: transparent;
     }
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-toolbar-buttons[data-popup-open] {
-    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="toolbar-buttons-separator"] {
-    background-color: transparent;
   }
 }
 /* Past the cap, ChatGPT's thin scrollbar: a faint thumb, no track */
 @layer utilities {
-  :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content {
-    scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
+  @scope (.style-chatgpt) {
+    *.cn-message-composer-content {
+      scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
+    }
   }
 }
 /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
 @layer utilities {
-  :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-group {
-    padding: 8px 8px 4px;
-    position: sticky;
-    background-color: light-dark(#fff, #212121);
-    --tw-leading: 20px;
-    line-height: 20px;
-  }
-  :where([data-slot="autocomplete-group"]:first-child) :where(.style-chatgpt, .style-chatgpt *).cn-autocomplete-menu-group {
-    padding: 4px 8px 4px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *).cn-block-menu-section {
-    padding: 8px 8px 4px;
-  }
-  :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-label"] {
-    --tw-leading: 20px;
-    line-height: 20px;
+  @scope (.style-chatgpt) {
+    *.cn-autocomplete-menu-group {
+      padding: 8px 8px 4px;
+      position: sticky;
+      background-color: light-dark(#fff, #212121);
+      --tw-leading: 20px;
+      line-height: 20px;
+    }
+    :where([data-slot="autocomplete-group"]:first-child) *.cn-autocomplete-menu-group {
+      padding: 4px 8px 4px;
+    }
+    *.cn-block-menu-section {
+      padding: 8px 8px 4px;
+    }
+    *[data-slot="editor-menu-label"] {
+      --tw-leading: 20px;
+      line-height: 20px;
+    }
   }
 }
 /* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's
      `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px); the box keeps its 26px radius. */
 @layer utilities {
-  :is(:where(.group\/composer)[data-attachments] :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-two-rows) {
-    --editor-min-height: 2lh;
-  }
-  :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content) {
-    --editor-min-height: 2lh;
+  @scope (.style-chatgpt) {
+    :is(:where(.group\/composer)[data-attachments] :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-two-rows) {
+      --editor-min-height: 2lh;
+    }
+    :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content) {
+      --editor-min-height: 2lh;
+    }
   }
 }
 /* Links medium, underlined only under the pointer, in the text's own underline; bold at 600; code in a
      line 14px, 2px by 4px in, 4px corners. */
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong):where(.style-chatgpt, .style-chatgpt *) {
-    font-weight: 600;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(code):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 4px;
-    padding: 2px 4px;
-    font-size: 14px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre):where(.style-chatgpt, .style-chatgpt *) {
-    border: none;
-    border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-    padding: 1rem 1rem;
-    font-size: 0.85em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code):where(.style-chatgpt, .style-chatgpt *) {
-    border: none;
-    padding: 0;
-    font-size: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr):where(.style-chatgpt, .style-chatgpt *) {
-    border: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):where(.style-chatgpt, .style-chatgpt *) {
-    font-weight: 500;
-    text-decoration-line: none;
-    text-decoration-color: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover:where(.style-chatgpt, .style-chatgpt *) {
-    text-decoration-line: underline;
-  }
-  img.ProseMirror-separator:where(.style-chatgpt, .style-chatgpt *) {
-    border: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(td, th):where(.style-chatgpt, .style-chatgpt *) {
-    border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-    padding: 0.25rem 0.5rem;
-    font-size: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th):where(.style-chatgpt, .style-chatgpt *) {
-    font-weight: 600;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell):where(.style-chatgpt, .style-chatgpt *)::after {
-    border: 0 solid transparent;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
+      font-weight: 600;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 14px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+      border: none;
+      border-radius: max(0px, calc(var(--radius, 8px) - 2px));
+      padding: 1rem 1rem;
+      font-size: 0.85em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
+      border: none;
+      padding: 0;
+      font-size: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
+      border: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
+      font-weight: 500;
+      text-decoration-line: none;
+      text-decoration-color: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
+      text-decoration-line: underline;
+    }
+    img.ProseMirror-separator {
+      border: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
+      padding: 0.25rem 0.5rem;
+      font-size: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      font-weight: 600;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
+      border: 0 solid transparent;
+    }
   }
 }
 @layer editor-components.message {
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 6px;
-    padding: 1px 6px;
-    font-size: 0.92em;
-  }
-  :where([data-slot="message-caret"]):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 9999px;
+  @scope (.style-chatgpt) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.92em;
+    }
+    :where([data-slot="message-caret"]) {
+      border-radius: 9999px;
+    }
   }
 }
 /* A message's code in a line, as ChatGPT's replies draw it: rounder and wider than the page's, and a
    * shade over the page in dark mode. */
 @layer editor-components.message {
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 6px;
-    padding: 1px 6px;
-    background: light-dark(#ececec, rgb(246 246 246 / 0.12));
-    font-size: 0.92em;
-  }
-  :where([data-slot="message-caret"]):where(.style-chatgpt, .style-chatgpt *) {
-    border-radius: 9999px;
-    background: currentColor;
+  @scope (.style-chatgpt) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
+      border-radius: 6px;
+      padding: 1px 6px;
+      background: light-dark(#ececec, rgb(246 246 246 / 0.12));
+      font-size: 0.92em;
+    }
+    :where([data-slot="message-caret"]) {
+      border-radius: 9999px;
+      background: currentColor;
+    }
   }
 }
 /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
    * 8px before the text; checked, in the browser's blue with its check, the text left as it is. */
 @layer editor-components.extensions {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]):where(.style-chatgpt, .style-chatgpt *) {
-    padding-inline-start: calc(0.25em + 13px + 8px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="task"])
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    inset-inline-start: 0.25em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]):where(.style-chatgpt, .style-chatgpt *) {
-    padding-inline-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-    > :where(.list-marker):where(.style-chatgpt, .style-chatgpt *) {
-    inset-inline-start: var(--editor-list-indent);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-checked])
-    > :where(.list-content)
-    > :where(:first-child):where(.style-chatgpt, .style-chatgpt *) {
-    color: currentColor;
-    text-decoration: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-    > :where(p, h1, h2, h3, h4, h5, h6):where(:not(:first-child)):where(.style-chatgpt, .style-chatgpt *) {
-    padding-inline-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]):where(.style-chatgpt, .style-chatgpt *) {
-    padding-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]):where(.style-chatgpt, .style-chatgpt *) {
-    color: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]):where(.style-chatgpt, .style-chatgpt *) {
-    padding-inline: 0;
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-invisible-character"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="space"]):where(.style-chatgpt, .style-chatgpt *)::before {
-    inset: 0;
-  }
-  :where([data-slot="editor-markdown-mark"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark):where(.style-chatgpt, .style-chatgpt *) {
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder]):where(.style-chatgpt, .style-chatgpt *)::before {
-    color: light-dark(#8f8f8f, #afafaf);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]):where(.style-chatgpt, .style-chatgpt *) {
-    gap: 8px;
-    padding-inline-start: 0.25em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]):where(.style-chatgpt, .style-chatgpt *) {
-    padding-inline-start: calc(0px + 0.25em);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]):where(.style-chatgpt, .style-chatgpt *) {
-    margin-block-start: calc((1lh - 13px) / 2 + 0px);
-    width: 13px;
-    height: 13px;
-    border: 1px solid light-dark(#8f8f8f, #afafaf);
-    border-radius: 2px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
-      .style-chatgpt,
-      .style-chatgpt *
-    ) {
-    border-color: light-dark(#0075ff, #99c8ff);
-    background: light-dark(#0075ff, #99c8ff);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]):where(
-      .style-chatgpt,
-      .style-chatgpt *
-    )::after {
-    background: light-dark(#fff, #3b3b3b);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]):where(.style-chatgpt, .style-chatgpt *) {
-    color: currentColor;
-    text-decoration: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]):where(.style-chatgpt, .style-chatgpt *) {
-    gap: 0.5rem;
-    border: none;
-    border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-    background: light-dark(#ececec, #424242);
-    padding: 1rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]):where(.style-chatgpt, .style-chatgpt *) {
-    width: auto;
-    height: auto;
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]):where(.style-chatgpt, .style-chatgpt *) {
-    padding: 0px;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+      padding-inline-start: calc(0.25em + 13px + 8px);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+      inset-inline-start: 0.25em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
+      padding-inline-start: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
+      > :where(.list-marker) {
+      inset-inline-start: var(--editor-list-indent);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
+      color: currentColor;
+      text-decoration: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(p):where(:not(:first-child)),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(h1):where(:not(:first-child)),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(h2):where(:not(:first-child)),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(h3):where(:not(:first-child)),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(h4):where(:not(:first-child)),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(h5):where(:not(:first-child)),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(h6):where(:not(:first-child)) {
+      padding-inline-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
+      padding-inline-start: 1.6em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
+      color: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
+      color: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
+      padding-inline: 0;
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-invisible-character"]) {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+      inset: 0;
+    }
+    :where([data-slot="editor-markdown-mark"]) {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
+      gap: 8px;
+      padding-inline-start: 0.25em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
+      padding-inline-start: calc(0px + 0.25em);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
+      margin-block-start: calc((1lh - 13px) / 2 + 0px);
+      width: 13px;
+      height: 13px;
+      border: 1px solid light-dark(#8f8f8f, #afafaf);
+      border-radius: 2px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
+      border-color: light-dark(#0075ff, #99c8ff);
+      background: light-dark(#0075ff, #99c8ff);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+      background: light-dark(#fff, #3b3b3b);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
+      color: currentColor;
+      text-decoration: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
+      gap: 0.5rem;
+      border: none;
+      border-radius: max(0px, calc(var(--radius, 8px) - 2px));
+      background: light-dark(#ececec, #424242);
+      padding: 1rem;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
+      width: auto;
+      height: auto;
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
+      padding: 0px;
+    }
   }
 }
 /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at
    * 24/26, code on black in 12/20 padded 8px and rounder, a quote 12px in past a thin grey rule.
    * Measured in dark; light is code on a light grey. */
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h1):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    font-size: 24px;
-    line-height: 26px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h2):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    font-size: 1.5em;
-    line-height: 1.25;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    font-size: 1.25em;
-    line-height: 1.25;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    font-size: 1.125em;
-    line-height: 1.25;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    font-size: 1em;
-    line-height: 1.25;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    font-size: 0.875em;
-    line-height: 1.25;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border-inline-start: 2px solid light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.25));
-    padding: 0 0 0 12px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: none;
-    padding: 2px 4px;
-    font-size: 1em;
-    line-height: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border-radius: 12px;
-    background: light-dark(#fcfcfc, #000);
-    padding: 8px 8px;
-    font-size: 12px;
-    line-height: 20px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: none;
-    background: none;
-    padding: 0;
-    font-size: 1em;
-    line-height: 18px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(hr):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: 0;
-  }
-  .ProseMirror-hideselection *:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::selection {
-    background: transparent;
-  }
-  img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(td, th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-    padding: 0.25rem 0.5rem;
-    font-size: inherit;
-    line-height: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.selectedCell):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::after {
-    background: var(--editor-selected);
-    border: 0 solid transparent;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    background: light-dark(#2563eb, #60a5fa);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h1):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      font-size: 24px;
+      line-height: 26px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h2):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      font-size: 1.5em;
+      line-height: 1.25;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      font-size: 1.25em;
+      line-height: 1.25;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      font-size: 1.125em;
+      line-height: 1.25;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      font-size: 1em;
+      line-height: 1.25;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      font-size: 0.875em;
+      line-height: 1.25;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border-inline-start: 2px solid light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.25));
+      padding: 0 0 0 12px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: none;
+      padding: 2px 4px;
+      font-size: 1em;
+      line-height: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border-radius: 12px;
+      background: light-dark(#fcfcfc, #000);
+      padding: 8px 8px;
+      font-size: 12px;
+      line-height: 20px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: none;
+      background: none;
+      padding: 0;
+      font-size: 1em;
+      line-height: 18px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(hr):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: 0;
+    }
+    .ProseMirror-hideselection *:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::selection {
+      background: transparent;
+    }
+    img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(td):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
+      padding: 0.25rem 0.5rem;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      background: var(--muted, light-dark(#f5f5f5, #262626));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.selectedCell):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::after {
+      background: var(--editor-selected);
+      border: 0 solid transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      background: light-dark(#2563eb, #60a5fa);
+    }
   }
 }
 @layer editor-components.code-block {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre:has(> [data-slot="code-header"])):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    padding-block-start: calc(8px + 0.875rem);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="code-header"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    padding: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="code-header"])
-    :where(button):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    padding: 0 0.375rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="code-actions"])
-    :where(button):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    padding: 0;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre:has(> [data-slot="code-header"])):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      padding-block-start: calc(8px + 0.875rem);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="code-header"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      padding: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="code-header"])
+      :where(button):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      padding: 0 0.375rem;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="code-actions"])
+      :where(button):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      padding: 0;
+    }
   }
 }
 /* In the box, as ChatGPT draws what is typed there: lists 20px in with no room between items; code in
    * a line at the text's size on a faint shade, 2px corners. */
 @layer editor-components.styles {
-  .style-chatgpt [data-slot="message-composer"] {
-    --editor-list-indent: 20px;
+  @scope (.style-chatgpt) {
+    .style-chatgpt [data-slot="message-composer"] {
+      --editor-list-indent: 20px;
+    }
   }
 }
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(li):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(blockquote, aside):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h1):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1.4em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h2):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1.2em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(pre:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(ul, ol, [data-node="checklist_item"])
-    + :where(ul, ol, [data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="checklist_item"])
-    + :where([data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(li > p):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(hr):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block: 0.75rem;
-  }
-  img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin: 0;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(li):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(aside):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h1):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1.4em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h2):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1.2em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(pre:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where(ul):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where(ol):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where([data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: var(--editor-block-gap);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="checklist_item"])
+      + :where([data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: var(--editor-block-gap);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(li > p):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(hr):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block: 0.75rem;
+    }
+    img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin: 0;
+    }
   }
 }
 @layer editor-components.extensions {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list):where(
-      .style-chatgpt [data-slot="message-composer"],
-      .style-chatgpt [data-slot="message-composer"] *
-    ) {
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(
-      .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
-      .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
-      .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
-      .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]
-    ):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-    > :where(:first-child + *):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_heading"])
-    > :where(h1):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1.4em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_heading"])
-    > :where(h2):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1.2em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_heading"])
-    > :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_heading"])
-    > :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_heading"])
-    > :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_heading"])
-    > :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="toggle_heading"]:first-child)
-    > :where(:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="checklist-box"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: calc((1lh - 13px) / 2 + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="callout-icon"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    margin-block-start: 0px;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list + .prosemirror-flat-list):where(
+        .style-chatgpt [data-slot="message-composer"],
+        .style-chatgpt [data-slot="message-composer"] *
+      ),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.list-content > .prosemirror-flat-list):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]):where(
+        .style-chatgpt [data-slot="message-composer"],
+        .style-chatgpt [data-slot="message-composer"] *
+      ),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]):where(
+        .style-chatgpt [data-slot="message-composer"],
+        .style-chatgpt [data-slot="message-composer"] *
+      ),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]):where(
+        .style-chatgpt [data-slot="message-composer"],
+        .style-chatgpt [data-slot="message-composer"] *
+      ),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]):where(
+        .style-chatgpt [data-slot="message-composer"],
+        .style-chatgpt [data-slot="message-composer"] *
+      ) {
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(:first-child + *):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h1):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1.4em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h2):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1.2em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="toggle_heading"]:first-child)
+      > :where(:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="checklist-box"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: calc((1lh - 13px) / 2 + 0px);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="callout-icon"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      margin-block-start: 0px;
+    }
   }
 }
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border-radius: 2px;
-    background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    font-size: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: none;
-    border-radius: 12px;
-    background: light-dark(#fcfcfc, #000);
-    font-size: 12px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: none;
-    background: none;
-    font-size: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(hr):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: 0;
-  }
-  .ProseMirror-hideselection *:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::selection {
-    background: transparent;
-  }
-  img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(td, th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-    font-size: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.selectedCell):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::after {
-    background: var(--editor-selected);
-    border: 0 solid transparent;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    background: light-dark(#2563eb, #60a5fa);
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border-radius: 2px;
+      background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      font-size: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: none;
+      border-radius: 12px;
+      background: light-dark(#fcfcfc, #000);
+      font-size: 12px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: none;
+      background: none;
+      font-size: 1em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(hr):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: 0;
+    }
+    .ProseMirror-hideselection *:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::selection {
+      background: transparent;
+    }
+    img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(td):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
+      font-size: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      background: var(--muted, light-dark(#f5f5f5, #262626));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.selectedCell):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::after {
+      background: var(--editor-selected);
+      border: 0 solid transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      background: light-dark(#2563eb, #60a5fa);
+    }
   }
 }
 /* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. */
 @layer editor-components.base {
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    line-height: 18px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    display: block;
-    min-height: 20px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre:not([data-wrap]) > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    display: block;
-  }
-  img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    display: inline;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(td, th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-    line-height: inherit;
+  @scope (.style-chatgpt) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      line-height: 18px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      display: block;
+      min-height: 20px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre:not([data-wrap]) > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      display: block;
+    }
+    img.ProseMirror-separator:where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      display: inline;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(td):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(th):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      line-height: inherit;
+    }
   }
 }
 @layer utilities {
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu-preview"] {
-    box-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="code-language-menu"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="comment-threads"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-popup {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-editor-popover-content {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-editor-menu-surface {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-popover"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="find-bar"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-formatting-toolbar-root {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="link-dialog"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-preview-popup-preview-radius {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="math-editor"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="media-toolbar-bar"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-media-controls-surface {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-header-cover-actions"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-outline-nav"] {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-table-controls-grip {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+  @scope (.style-chatgpt) {
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu-preview"] {
+      box-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="code-language-menu"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="comment-threads"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-popup {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-editor-popover-content {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-editor-menu-surface {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-popover"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="find-bar"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-formatting-toolbar-root {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="link-dialog"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-preview-popup-preview-radius {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="math-editor"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="media-toolbar-bar"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-media-controls-surface {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-header-cover-actions"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-outline-nav"] {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-table-controls-grip {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
   }
 }
 /* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy, blurred, not spread */
 @layer utilities {
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-linear-issue-activity-article {
-    background-color: rgb(27 27 27 / 0.95);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-message-composer-root {
-    background-color: rgb(27 27 27 / 0.95);
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-message-composer-root:focus-within {
-    --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+  @scope (.style-chatgpt) {
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-linear-issue-activity-article {
+      background-color: rgb(27 27 27 / 0.95);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-message-composer-root {
+      background-color: rgb(27 27 27 / 0.95);
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-message-composer-root:focus-within {
+      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    }
   }
 }
 /* A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size. */
 @layer editor-components.message {
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-    line-height: 24px;
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(* + *):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(ul, ol, [data-node="checklist_item"])
-    + :where(ul, ol, [data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="checklist_item"])
-    + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-    margin-block-start: var(--editor-block-gap);
+  @scope (.style-chatgpt) {
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
+      line-height: 24px;
+    }
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(* + *):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
+      margin-block-start: var(--editor-block-gap);
+    }
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where(ul):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where(ol):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
+      margin-block-start: var(--editor-block-gap);
+    }
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="checklist_item"])
+      + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
+      margin-block-start: var(--editor-block-gap);
+    }
   }
 }
 @layer utilities {
-  :where(:where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
-    margin-block-start: calc(var(--editor-block-gap) * var(--tw-space-y-reverse));
-    margin-block-end: calc(var(--editor-block-gap) * calc(1 - var(--tw-space-y-reverse)));
+  @scope (.style-chatgpt) {
+    :where(:where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
+      margin-block-start: calc(var(--editor-block-gap) * var(--tw-space-y-reverse));
+      margin-block-end: calc(var(--editor-block-gap) * calc(1 - var(--tw-space-y-reverse)));
+    }
   }
 }
