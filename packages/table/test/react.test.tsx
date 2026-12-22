@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { createState, plugin, union, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -43,7 +44,10 @@ function Controls() {
 test("a grip opens its line's menu, tracking its table", async () => {
   // a grip opens its line's menu, whose actions and header switches act on that table, found again after an edit above it
   render(
-    <Editor.Root extension={extension} defaultContent="<p>x</p><table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>">
+    <Editor.Root
+      extension={extension}
+      defaultContent={docOf(extension, ({ doc, p, table, td, tr }) => doc(p("x"), table(tr(td("a"), td("b")), tr(td("c"), td("d")))))}
+    >
       <Probe />
       <Editor.Content />
       <Controls />
@@ -91,7 +95,7 @@ test("after the menu closes, header switches use the hovered table", async () =>
   };
   try {
     render(
-      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>">
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a"))), table(tr(td("b")))))}>
         <Probe />
         <Editor.Content />
         <Controls />
@@ -114,7 +118,7 @@ test("after the menu closes, header switches use the hovered table", async () =>
 test("the row bar previews rows, then adds them in one step", async () => {
   // dragging the row bar previews rows in this editor alone, then adds them in one transaction and one undo step; the bar still clicks after
   render(
-    <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")))))}>
       <Probe />
       <Editor.Content />
       <Controls />
@@ -179,7 +183,7 @@ test("a row grip drag moves the row in one undo step", async () => {
   };
   try {
     render(
-      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></table>">
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")), tr(td("c")))))}>
         <Probe />
         <Editor.Content />
         <Controls />

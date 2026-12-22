@@ -24,7 +24,7 @@ import { type Action, fuzz, numbers, pick, random } from "./kit";
 //   leaves what rejecting gives as it was;
 // - undoing everything gives back the document the run started with.
 
-const START = "<p>One two</p><p>Three</p>";
+const START = ({ doc, p }) => doc(p("One two"), p("Three"));
 const LIMIT = 16;
 const DELAY = 500;
 
